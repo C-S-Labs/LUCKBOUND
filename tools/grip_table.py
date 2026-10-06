@@ -20,9 +20,9 @@ WEAPONS_LUAU = os.path.join(ROOT, "src", "shared", "Content", "Weapons", "Fixtur
 # fist), lo / hi = the weapon's extent along its +Y (butt, tip) in root-part-local
 # studs, left = the weapon-local y the LEFT hand holds (None = one-handed grip).
 GRIPS = {
-    ("FIXTURE_SWEEP", "ONE"): dict(rot=(-25, 0, 0), g=(0, 0, 0), lo=-0.8, hi=5.0, left=None),
-    ("FIXTURE_SWEEP", "TWO"): dict(rot=(-25, 0, 0), g=(0, 0.4, 0), lo=-0.8, hi=5.0, left=-0.5),
-    ("FIXTURE_HEAVY", "TWO"): dict(rot=(-20, 0, 0), g=(0, 0.35, 0), lo=-0.9, hi=7.3, left=-0.55),
+    ("FIXTURE_SWEEP", "ONE"): dict(rot=(-25, 105, 0), g=(0, 0, 0), lo=-0.8, hi=5.0, left=None),
+    ("FIXTURE_SWEEP", "TWO"): dict(rot=(-25, 75, 0), g=(0, 0.4, 0), lo=-0.8, hi=5.0, left=-0.5),
+    ("FIXTURE_HEAVY", "TWO"): dict(rot=(-20, 75, 0), g=(0, 0.35, 0), lo=-0.9, hi=7.3, left=-0.55),
     ("FIXTURE_THRUST", "TWO"): dict(rot=(-40, 0, 0), g=(0, -1.0, 0), lo=-4.5, hi=6.5, left=-2.6),
     ("FIXTURE_CAST", "ONE"): dict(rot=(30, 0, 0), g=(0, -0.9, 0), lo=-3.25, hi=4.25, left=0.4),
     ("FIXTURE_CAST", "TWO"): dict(rot=(-25, 0, 0), g=(0, -0.5, 0), lo=-3.25, hi=4.25, left=0.5),
@@ -164,6 +164,47 @@ def check_table(attack_defs=None):
             errors.append(f"{key}: in Fixtures.luau but missing from tools/grip_table.py GRIPS")
     if errors:
         raise SystemExit("grip table drift:\n  " + "\n  ".join(errors))
+
+
+_PART = re.compile(
+    r'part\(\s*"(\w+)"\s*,\s*"(\w+)"\s*,\s*' + _VEC + r"\s*,\s*" + _VEC + r"\s*,\s*(\w+)", re.S
+)
+
+
+def parse_models(text=None):
+    """{weaponId: {'cls', 'length', 'parts': [{name, shape, size, offset, color}]}} from Fixtures.luau
+    (weapon-local studs; every part sits on the weapon's +Y axis)."""
+    if text is None:
+        with open(WEAPONS_LUAU, encoding="utf-8") as f:
+            text = f.read()
+    out = {}
+    for block in re.split(r'\n\t\{\n\t\tId = "', text)[1:]:
+        wid = block.split('"', 1)[0]
+        cls = re.search(r'Class = "(\w+)"', block)
+        ln = re.search(r"LengthStuds = ([\d.]+)", block)
+        model = block.split("Model = {", 1)[1].split("GripId", 1)[0] if "Model = {" in block else ""
+        parts = []
+        for m in _PART.finditer(model):
+            v = [float(x) for x in m.groups()[2:8]]
+            parts.append(dict(name=m.group(1), shape=m.group(2), size=tuple(v[:3]), offset=tuple(v[3:6]), color=m.group(9)))
+        out[wid] = dict(cls=cls.group(1) if cls else "", length=float(ln.group(1)) if ln else 0.0, parts=parts)
+    return out
+
+
+def parse_combo(text=None):
+    """{attackId: TransitionAt seconds} for every attack that has a Combo."""
+    if text is None:
+        with open(WEAPONS_LUAU, encoding="utf-8") as f:
+            text = f.read()
+    out = {}
+    parts = re.split(r'\n\t+\w+ = \{\n\t+Id = "', text)[1:]
+    for seg in parts:
+        aid = seg.split('"', 1)[0]
+        seg = seg.split("Impact", 1)[0]
+        m = re.search(r"TransitionAt\s*=\s*(-?[\d.]+)", seg)
+        if m:
+            out[aid] = float(m.group(1))
+    return out
 
 
 if __name__ == "__main__":
