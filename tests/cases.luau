@@ -11936,7 +11936,7 @@ do
 	check(
 		"dev registry: the SERVER commands are exactly DebugSystem's",
 		table.concat(server, ",")
-			== "atmosphere,boss,bossphase,clearboss,colossal,combatdummies,dummies,endevents,enter,equipweapon,event,givekey,god,heal,keychance,keys,leave,ledger,respawn,riftexit,roll,showboss,takekey,unequipweapon,vaultchance"
+			== "atmosphere,boss,bossphase,clearboss,colossal,combatdummies,dummies,endevents,enter,equipweapon,event,givekey,god,grip,griptune,heal,keychance,keys,leave,ledger,respawn,riftexit,roll,showboss,takekey,unequipweapon,vaultchance"
 	)
 
 	-- a broken registry is caught
@@ -13399,6 +13399,490 @@ do
 			"combat stamina is scaled by profile in GameConfig, not in movement",
 			GameConfig.Combat.StaminaMultiplier.HUB == 0
 				and GameConfig.Combat.StaminaMultiplier.EXPEDITION == 1
+		)
+	end
+
+	-- --- aim, input, grips (combat round 2) -----------------------------
+	group("Combat aim resolution (CombatCore.resolveAim)")
+	do
+		local function aimOf(ctx)
+			ctx.RootPosition = ctx.RootPosition or { X = 0, Z = 0 }
+			ctx.RootLook = ctx.RootLook or { X = 0, Z = -1 }
+			ctx.HeldMinMagnitude = 0.1
+			return CombatCore.resolveAim(ctx)
+		end
+		local near = function(a, x, z)
+			return math.abs(a.X - x) < 1e-6 and math.abs(a.Z - z) < 1e-6
+		end
+		-- shift lock: A held (moving -X), camera looks +X: the swing follows the camera
+		check(
+			"shift lock + A held aims at the camera look, not the walk direction",
+			near(
+				aimOf({
+					ShoulderCamera = true,
+					CameraLook = { X = 3, Z = 0 },
+					Held = { X = -1, Z = 0 },
+				}),
+				1,
+				0
+			)
+		)
+		check(
+			"the camera look is flattened and normalised",
+			near(aimOf({ ShoulderCamera = true, CameraLook = { X = 0, Y = -5, Z = 2 } }), 0, 1)
+		)
+		check(
+			"a lock-on target wins over the camera and the held direction",
+			near(
+				aimOf({
+					TargetPosition = { X = 0, Z = 10 },
+					ShoulderCamera = true,
+					CameraLook = { X = 1, Z = 0 },
+					Held = { X = -1, Z = 0 },
+				}),
+				0,
+				1
+			)
+		)
+		check(
+			"free camera + held input aims the held direction",
+			near(
+				aimOf({
+					ShoulderCamera = false,
+					CameraLook = { X = 1, Z = 0 },
+					Held = { X = 0, Z = 1 },
+				}),
+				0,
+				1
+			)
+		)
+		check(
+			"free camera + no input aims where the body faces",
+			near(
+				aimOf({
+					ShoulderCamera = false,
+					CameraLook = { X = 1, Z = 0 },
+					Held = { X = 0, Z = 0 },
+					RootLook = { X = -1, Z = 0 },
+				}),
+				-1,
+				0
+			)
+		)
+		check(
+			"a faint held input is ignored",
+			near(aimOf({ Held = { X = 0.05, Z = 0 }, RootLook = { X = 0, Z = 1 } }), 0, 1)
+		)
+		check(
+			"a tiny camera vector falls back to the root look",
+			near(
+				aimOf({
+					ShoulderCamera = true,
+					CameraLook = { X = 0, Z = 0 },
+					RootLook = { X = 1, Z = 0 },
+				}),
+				1,
+				0
+			)
+		)
+		check(
+			"a target on top of the root falls through to the next rule",
+			near(
+				aimOf({
+					TargetPosition = { X = 0, Z = 0 },
+					ShoulderCamera = true,
+					CameraLook = { X = 1, Z = 0 },
+				}),
+				1,
+				0
+			)
+		)
+		-- the lock facing and the step direction are the aim, nothing else
+		local aim = aimOf({
+			ShoulderCamera = true,
+			CameraLook = { X = 0, Z = 4 },
+			Held = { X = -1, Z = 0 },
+		})
+		local face = CombatCore.movementFace(
+			{ Face = true, StepSpeed = 14, StepSeconds = 0.14, StepStartAt = 0.1 },
+			aim
+		)
+		check(
+			"the lock FaceX/FaceZ equal the aim",
+			face.FaceX == aim.X and face.FaceZ == aim.Z and face.StepSpeed == 14
+		)
+		check(
+			"an attack that does not face adds no facing and no step",
+			next(CombatCore.movementFace({ StepSpeed = 14, StepSeconds = 1 }, aim)) == nil
+				and next(CombatCore.movementFace(nil, aim)) == nil
+		)
+		check(
+			"MaxAimDeviationDegrees is now only a sanity bound (180)",
+			GameConfig.Combat.MaxAimDeviationDegrees == 180
+		)
+	end
+
+	group("Combat input config and heavy click vs drag")
+	do
+		local inputs = GameConfig.Combat.Inputs
+		check(
+			"the input table has LIGHT, HEAVY and GRIP with a mouse/key and a gamepad name each",
+			type(inputs) == "table"
+				and #inputs.LIGHT == 2
+				and #inputs.HEAVY == 2
+				and #inputs.GRIP == 2
+				and inputs.LIGHT[1] == "MouseButton1"
+				and inputs.HEAVY[1] == "MouseButton2"
+				and inputs.GRIP[1] == "Z"
+		)
+		check(
+			"the old LightInput / HeavyInput keys are gone",
+			GameConfig.Combat.LightInput == nil and GameConfig.Combat.HeavyInput == nil
+		)
+		local taken = {}
+		local clash = false
+		for _, names in inputs do
+			for _, name in names do
+				clash = clash or taken[name] == true
+				taken[name] = true
+			end
+		end
+		check("no input name is bound twice", not clash)
+		check(
+			"no combat input uses the gamepad buttons movement owns (roll B, sprint L3, lock R3)",
+			not taken.ButtonB and not taken.ButtonL3 and not taken.ButtonR3
+		)
+		check(
+			"the heavy free-camera mode is a known one",
+			GameConfig.Combat.HeavyFreeCameraMode == "CLICK"
+				or GameConfig.Combat.HeavyFreeCameraMode == "PRESS"
+		)
+		local cfg = GameConfig.Combat
+		check(
+			"a short, still press is a click",
+			CombatCore.isHeavyClick(0.1, 2, cfg)
+				and CombatCore.isHeavyClick(cfg.HeavyClickMaxSeconds, cfg.HeavyClickMaxPixels, cfg)
+		)
+		check(
+			"a long press is a drag, however still",
+			not CombatCore.isHeavyClick(cfg.HeavyClickMaxSeconds + 0.01, 0, cfg)
+		)
+		check(
+			"a moving press is a drag, however short",
+			not CombatCore.isHeavyClick(0.05, cfg.HeavyClickMaxPixels + 1, cfg)
+		)
+		check("a negative interval is never a click", not CombatCore.isHeavyClick(-1, 0, cfg))
+	end
+
+	group("Grips (EquipmentCore) and grip schema")
+	do
+		local stanceIds = {}
+		for id in StancesRegistry do
+			table.insert(stanceIds, id)
+		end
+		table.sort(stanceIds)
+		local stanceA, stanceB = stanceIds[1], stanceIds[2]
+		local function attack(id)
+			return {
+				Id = id,
+				Presentation = { Slot = "Attack" },
+				Timeline = { StartupSeconds = 0.1, ActiveSeconds = 0.1, RecoverySeconds = 0.2 },
+				StaminaCost = 5,
+				Damage = 1,
+				Delivery = {
+					Kind = "SWEEP",
+					Reach = 6,
+					Height = 4,
+					StartAngle = 60,
+					EndAngle = -60,
+					BladeWidthDegrees = 20,
+				},
+			}
+		end
+		local function moveset(id)
+			return { Entry = { GROUND = { LIGHT = id } }, Attacks = { [id] = attack(id) } }
+		end
+		local function zero()
+			return { X = 0, Y = 0, Z = 0 }
+		end
+		local function weapon()
+			return {
+				Id = "TEST_BLADE",
+				Class = "SWORD",
+				DisplayName = "Test Blade",
+				GripId = "ONE",
+				StanceId = stanceA,
+				DamageProfile = { Base = 10, Type = "PHYSICAL" },
+				Model = {
+					RootPartName = "Root",
+					LengthStuds = 3,
+					Parts = {
+						{
+							Name = "Root",
+							Shape = "Block",
+							Size = { X = 1, Y = 1, Z = 1 },
+							Offset = zero(),
+							Color = { R = 1, G = 1, B = 1 },
+						},
+						{
+							Name = "Tip",
+							Shape = "Block",
+							Size = { X = 1, Y = 1, Z = 1 },
+							Offset = { X = 0, Y = 2, Z = 0 },
+							Color = { R = 1, G = 1, B = 1 },
+						},
+					},
+				},
+				Grip = { Offset = zero(), Rotation = { X = -90, Y = 0, Z = 0 } },
+				Moveset = moveset("TEST_ONE"),
+				AltGrips = {
+					TWO = {
+						StanceId = stanceB,
+						Moveset = moveset("TEST_TWO"),
+						Grip = { Offset = { X = 0, Y = 0.5, Z = 0 }, Rotation = zero() },
+					},
+				},
+			}
+		end
+		local blade = weapon()
+		local defs = {
+			TEST_BLADE = blade,
+			PLAIN = (function()
+				local w = weapon()
+				w.Id = "PLAIN"
+				w.AltGrips = nil
+				return w
+			end)(),
+		}
+		local twoDefault = weapon()
+		twoDefault.GripId = "TWO"
+		twoDefault.AltGrips = { ONE = blade.AltGrips.TWO }
+
+		-- gripData / supportedGrips
+		local one = EquipmentCore.gripData(blade, nil)
+		local two = EquipmentCore.gripData(blade, "TWO")
+		check(
+			"gripData: nil and the default id give the top-level data",
+			one.StanceId == stanceA
+				and one.Moveset == blade.Moveset
+				and one.Grip == blade.Grip
+				and EquipmentCore.gripData(blade, "ONE").GripId == "ONE"
+		)
+		check(
+			"gripData: an alternate gives its own stance, moveset and grip",
+			two.StanceId == stanceB
+				and two.Moveset == blade.AltGrips.TWO.Moveset
+				and two.Grip == blade.AltGrips.TWO.Grip
+		)
+		do
+			local inherit = weapon()
+			inherit.AltGrips.TWO.Grip = nil
+			check(
+				"gripData: a missing alternate Grip inherits the default's",
+				EquipmentCore.gripData(inherit, "TWO").Grip == inherit.Grip
+			)
+		end
+		check("gripData: an unsupported grip is nil", EquipmentCore.gripData(blade, "NOPE") == nil)
+		check(
+			"gripData: a definition without GripId defaults to ONE",
+			(function()
+				local w = weapon()
+				w.GripId = nil
+				return EquipmentCore.defaultGripId(w) == "ONE"
+			end)()
+		)
+		check(
+			"supportedGrips lists the default first",
+			table.concat(EquipmentCore.supportedGrips(blade), ",") == "ONE,TWO"
+				and table.concat(EquipmentCore.supportedGrips(twoDefault), ",") == "TWO,ONE"
+				and table.concat(EquipmentCore.supportedGrips(defs.PLAIN), ",") == "ONE"
+		)
+
+		-- resolveWeapon with a grip
+		local resolvedOne = EquipmentCore.resolveWeapon("TEST_BLADE", defs, StancesRegistry, 1)
+		local resolvedTwo =
+			EquipmentCore.resolveWeapon("TEST_BLADE", defs, StancesRegistry, 2, "TWO")
+		check(
+			"resolveWeapon starts at the default grip",
+			resolvedOne.ok
+				and resolvedOne.value.GripId == "ONE"
+				and resolvedOne.value.Moveset == blade.Moveset
+				and resolvedOne.value.Stance == StancesRegistry[stanceA]
+				and table.concat(resolvedOne.value.SupportedGrips, ",") == "ONE,TWO"
+		)
+		check(
+			"resolveWeapon in the alternate grip swaps Stance, Moveset and Grip",
+			resolvedTwo.ok
+				and resolvedTwo.value.GripId == "TWO"
+				and resolvedTwo.value.Stance == StancesRegistry[stanceB]
+				and resolvedTwo.value.Moveset == blade.AltGrips.TWO.Moveset
+				and resolvedTwo.value.Grip == blade.AltGrips.TWO.Grip
+				and resolvedTwo.value.DamageBase == 10
+		)
+		check(
+			"resolveWeapon refuses an unsupported grip as a Result error",
+			EquipmentCore.resolveWeapon("PLAIN", defs, StancesRegistry, 1, "TWO").ok == false
+		)
+
+		-- canSetGrip
+		local armed = EquipmentCore.equip(EquipmentCore.newState(), resolvedOne.value)
+		local idle = { Alive = true, Attacking = false, AllowSwapDuringAttack = false }
+		check(
+			"canSetGrip: unarmed is refused",
+			EquipmentCore.canSetGrip(EquipmentCore.newState(), "TWO", idle).ok == false
+		)
+		check(
+			"canSetGrip: an unsupported grip is refused",
+			EquipmentCore.canSetGrip(armed, "NOPE", idle).ok == false
+				and EquipmentCore.canSetGrip(
+						EquipmentCore.equip(
+							EquipmentCore.newState(),
+							EquipmentCore.resolveWeapon("PLAIN", defs, StancesRegistry, 1).value
+						),
+						"TWO",
+						idle
+					).ok
+					== false
+		)
+		check(
+			"canSetGrip: busy attacking is refused (SwapDuringAttack rules)",
+			EquipmentCore.canSetGrip(
+				armed,
+				"TWO",
+				{ Alive = true, Attacking = true, AllowSwapDuringAttack = false }
+			).ok
+					== false
+				and EquipmentCore.canSetGrip(
+					armed,
+					"TWO",
+					{ Alive = true, Attacking = true, AllowSwapDuringAttack = true }
+				).ok
+		)
+		check(
+			"canSetGrip: a dead character is refused",
+			EquipmentCore.canSetGrip(
+				armed,
+				"TWO",
+				{ Alive = false, Attacking = false, AllowSwapDuringAttack = false }
+			).ok == false
+		)
+		check(
+			"canSetGrip: an idle living armed character may switch",
+			EquipmentCore.canSetGrip(armed, "TWO", idle).ok
+		)
+		check(
+			"canSetGrip: selecting the active grip is ok",
+			EquipmentCore.canSetGrip(armed, "ONE", idle).ok
+		)
+
+		-- setGrip bumps the revision
+		local switched = EquipmentCore.setGrip(
+			armed,
+			EquipmentCore.resolveWeapon(
+				"TEST_BLADE",
+				defs,
+				StancesRegistry,
+				EquipmentCore.nextRevision(armed),
+				"TWO"
+			).value
+		)
+		check(
+			"setGrip advances the revision and changes the active grip",
+			switched.Revision == armed.Revision + 1
+				and switched.Weapon.GripId == "TWO"
+				and switched.Weapon.DefinitionId == "TEST_BLADE"
+		)
+		check(
+			"a combat state built for the old revision cannot match after a grip change",
+			CombatCore.newState(armed.Revision).Revision ~= switched.Revision
+		)
+		check(
+			"formatGrip prints paste-ready text",
+			EquipmentCore.formatGrip({
+				Offset = { X = 0, Y = -0.0001, Z = 1.23456 },
+				Rotation = { X = -90, Y = 0, Z = 180 },
+			})
+				== "Grip = { Offset = { X = 0, Y = 0, Z = 1.235 }, Rotation = { X = -90, Y = 0, Z = 180 } },"
+		)
+
+		-- schema
+		local function validate(w)
+			return Schema.validateWeapons({ [w.Id] = w }, StancesRegistry, GameConfig)
+		end
+		local okBlade, errs = validate(blade)
+		check("an inline two-grip weapon validates", okBlade, table.concat(errs, "; "))
+		check("a two-grip weapon whose default is TWO validates", (validate(twoDefault)))
+		check("a weapon without AltGrips validates", (validate(defs.PLAIN)))
+		check(
+			"a missing GripId defaults to ONE",
+			(function()
+				local w = weapon()
+				w.GripId = nil
+				return (validate(w))
+			end)()
+		)
+		check("an unknown GripId is rejected", not (function()
+			local w = weapon()
+			w.GripId = "THREE"
+			return (validate(w))
+		end)())
+		check("an AltGrips key outside GripIds is rejected", not (function()
+			local w = weapon()
+			w.AltGrips.THREE = w.AltGrips.TWO
+			return (validate(w))
+		end)())
+		check("an alternate equal to the default grip is rejected", not (function()
+			local w = weapon()
+			w.AltGrips = { ONE = w.AltGrips.TWO }
+			return (validate(w))
+		end)())
+		check("an alternate with an unknown stance is rejected", not (function()
+			local w = weapon()
+			w.AltGrips.TWO.StanceId = "NOPE"
+			return (validate(w))
+		end)())
+		check("an alternate without GROUND.LIGHT is rejected", not (function()
+			local w = weapon()
+			w.AltGrips.TWO.Moveset.Entry.GROUND = { HEAVY = "TEST_TWO" }
+			return (validate(w))
+		end)())
+		check("a default grip without GROUND.LIGHT is rejected", not (function()
+			local w = weapon()
+			w.Moveset.Entry.GROUND = { HEAVY = "TEST_ONE" }
+			return (validate(w))
+		end)())
+		check("an alternate with a bad delivery is rejected", not (function()
+			local w = weapon()
+			w.AltGrips.TWO.Moveset.Attacks.TEST_TWO.Delivery = { Kind = "BEAM" }
+			return (validate(w))
+		end)())
+		check("an alternate with a bad PreviewKey is rejected", not (function()
+			local w = weapon()
+			w.AltGrips.TWO.Moveset.Attacks.TEST_TWO.Presentation.PreviewKey = "bad"
+			return (validate(w))
+		end)())
+		check("an alternate Grip with a non-numeric Offset is rejected", not (function()
+			local w = weapon()
+			w.AltGrips.TWO.Grip = { Offset = { X = "a", Y = 0, Z = 0 }, Rotation = zero() }
+			return (validate(w))
+		end)())
+		check("a Grip missing Rotation is rejected", not (function()
+			local w = weapon()
+			w.Grip = { Offset = zero() }
+			return (validate(w))
+		end)())
+		check("a root part away from the origin is rejected", not (function()
+			local w = weapon()
+			w.Model.Parts[1].Offset = { X = 0, Y = 0.5, Z = 0 }
+			return (validate(w))
+		end)())
+		check(
+			"a non-root part may sit away from the origin",
+			(function()
+				local w = weapon()
+				w.Model.Parts[2].Offset = { X = 0, Y = 3, Z = 0 }
+				return (validate(w))
+			end)()
 		)
 	end
 end

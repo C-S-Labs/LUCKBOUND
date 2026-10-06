@@ -25,9 +25,15 @@ WeaponDefinition  (Content/Weapons/<File>.luau returns { WeaponDefinition })
   DisplayName
   Model         { Parts = { {Name, Shape, Size, Offset, Color, Material?} }, RootPartName, LengthStuds }
                 -- fixture/placeholder geometry as data; a real art template is TemplateName? (later)
-  Grip          { HandPartName = "RightHand", C0 = CFrame offset, C1 = CFrame offset }
-  StanceId      -> Content/Animations/Stances
+                -- The ROOT part's Offset MUST be (0,0,0) (Schema error otherwise): the weapon-local origin. Every
+                -- other part is welded at its Offset relative to the root.
+  GripId        "ONE" | "TWO" (default "ONE" when absent)  -- the id of the DEFAULT grip below
+  Grip          { Offset = {X,Y,Z}, Rotation = {X,Y,Z} }  -- the DEFAULT grip (see "Grip semantics")
+  StanceId      -> Content/Animations/Stances            -- the DEFAULT grip's carry
   Moveset       { Entry = { GROUND = {LIGHT=attackId, HEAVY=attackId?}, AIR = {...}? }, Attacks = { [id]=Attack } }
+                -- the DEFAULT grip's moveset. GROUND.LIGHT is required for every grip.
+  AltGrips?     { TWO = { StanceId, Moveset, Grip? } }    -- optional alternates (keys in Combat.GripIds, never the
+                -- default's id); a missing Grip inherits the default's. No AltGrips = no grip toggle for the weapon.
   DamageProfile { Base, Type }       -- resolved ONCE by EquipmentCore.resolveWeapon (modifier seam, §8)
 
 Attack
@@ -65,6 +71,18 @@ StanceSet  (Content/Animations/Stances/<File>.luau returns { StanceSet })
   SlotOverrides { <baseline slot name> = clip }   -- whole-slot replacement of a baseline gait slot
   clip = { AnimationId = "rbxassetid://…"?, PreviewKey = "STANCE_…"? }
 ```
+
+**Grip semantics.** The weapon root part `W` is placed at `W = A * R * T(-g)`, where `A = hand * RightGripAttachment`,
+`R = CFrame.Angles(rad(Grip.Rotation))` is the rotation of the weapon frame relative to the grip attachment frame, and
+`g = Grip.Offset` is the WEAPON-LOCAL point (studs, in the root part's own axes) that sits in the fist. The Motor6D is
+`C0 = attachment.CFrame`, `C1 = CFrame.new(g) * R:Inverse()`. (Attachment +Y is the hand's thumb side, -Z of the hand;
+attachment +Z points up the forearm toward the elbow.) A grip change moves the same Motor6D's `C1` in place.
+`/griptune` edits `Rotation` / `Offset` live and prints the text to paste.
+
+**Grips.** `EquipmentCore.gripData(definition, gripId)` gives `{GripId, StanceId, Moveset, Grip}` for the default or an
+alternate; `supportedGrips(definition)` lists them, default first. `resolveWeapon(..., revision, gripId?)` returns a
+`ResolvedWeapon` whose `Stance` / `Moveset` / `Grip` are the ACTIVE grip's, plus `GripId` and `SupportedGrips`.
+Equip always starts at the default grip. Every grip change bumps the equipment revision.
 
 Adding a weapon = one `Content/Weapons` file (+ a stance file if it needs a new carry). No System changes.
 `WeaponDefinition` is authored content. A future `OwnedWeaponInstance` (Uid, ItemId, RolledStats — already shaped
@@ -120,8 +138,8 @@ intent before Combo.OpenAt or while no transition exists: ONE pending intent is 
   and a wall on the same segment resolve by nearest segment fraction.
   `.Touched` is never used.
 * **Authority.** The server derives origin from the character root (+ OriginOffset), aim from a *sanity-checked* client
-  direction (finite, non-zero, within `GameConfig.Combat.MaxAimDeviationDegrees` of the character facing or a lock-on
-  direction; FLAT projects to horizontal and is frozen at request), and damage from the equipped `ResolvedWeapon`. The client
+  direction (finite, non-zero; `GameConfig.Combat.MaxAimDeviationDegrees` is now 180, i.e. only a sanity bound, because the client
+  aims by camera or lock-on target and either may be directly behind the body; FLAT projects to horizontal and is frozen at request), and damage from the equipped `ResolvedWeapon`. The client
   sends intent only.
 * **Duplicate hits.** Per attack-instance ledger keyed `(TargetId)`: one committed hit per target per attack (projectiles
   included). Explicit multi-hit is a future Delivery field (`RehitDelaySeconds`), not implemented.
@@ -142,9 +160,22 @@ intent before Combo.OpenAt or while no transition exists: ONE pending intent is 
 | `Combat_RequestDodge` | C→S | `{ Action = "ROLL"\|"AIRDASH"\|"BACKSTEP"\|"JUMP"\|"SPRINT" }` | cancel *notice*: server applies `canCancel` with its own clock; ignored when not legal (used to end an attack lifecycle early) |
 | `Combat_StateChanged` | S→C | tagged: `Accepted{RequestId,SourceId,AttackInstanceId,WeaponId,AttackId,ServerNow}` / `Rejected{RequestId,Reason}` / `Ended{AttackInstanceId,Reason}` / `ProjectileLaunched{…}` / `ProjectileEnded{…}` | server only; others see accepted/ended facts for cosmetics |
 | `Combat_HitConfirmed` | S→C | `{AttackInstanceId, TargetId, AppliedAmount, HitPosition, Direction, Impact, Killed}` | committed damage only |
+| `Equipment_RequestGrip` | C→S | `{ Grip = "ONE"\|"TWO" }` (the explicit target, not a toggle) | exact shape (one field); a member of `Combat.GripIds` and of the equipped weapon's `SupportedGrips`; `Combat.GripSwitchCooldownSeconds` per player; refused unarmed / dead / mid-attack (`SwapDuringAttack`); silent on refusal, the replicated attributes are the answer. No client prediction |
 
-No per-frame traffic. Equipped weapon replicates as Player attribute `EquippedWeaponId` (late-joiner safe); the model is
-a server-created child of the character. No equipment remote.
+No per-frame traffic. Equipped weapon replicates as Player attributes `EquippedWeaponId`, `EquippedWeaponGrip` and
+`EquippedWeaponRevision` (in that order, so a client reacting to the revision already sees the grip; late-joiner safe); the model
+is a server-created child of the character. The only equipment remote is `Equipment_RequestGrip`.
+
+**Aim and input (client).** FLAT aim (`CombatCore.resolveAim`, pure): the lock-on target, else (shoulder camera / shift lock)
+the camera's flat look vector, else the held move direction (> 0.1), else the body's facing; the lock facing and step direction are
+that aim (`CombatCore.movementFace`). So strafing with A in shift lock swings where the camera faces. FREE aim is unchanged.
+Inputs are `GameConfig.Combat.Inputs` (`LIGHT` MouseButton1 / ButtonR1, `HEAVY` MouseButton2 / ButtonR2, `GRIP` Z / ButtonY),
+bound with `ContextActionService:BindActionAtPriority` and always returning `Pass`, so the default camera's right-mouse rotate
+and GUI buttons still work. Light fires on press. Heavy fires on press in shoulder camera and lock-on (the mouse is locked, no
+drag exists); in the free camera, `HeavyFreeCameraMode = "CLICK"` fires on release only when the press was a click
+(`CombatCore.isHeavyClick`: held <= `HeavyClickMaxSeconds` and moved <= `HeavyClickMaxPixels`), so a camera drag attacks
+nothing; `"PRESS"` fires on press. The GRIP key sends `Equipment_RequestGrip` for the other supported grip and does nothing when
+unarmed, without an alternate, or while `CombatController.isBusy()`.
 
 **Stamina authority (decision, flagged for owner acceptance):** stamina stays where Movement V2 accepted it — client-owned in
 `LocomotionCore` state. Combat spends through `LocomotionCore.trySpendStamina` (the *same* rules, no CombatStamina).
@@ -176,6 +207,7 @@ Each is inert when its field/listener is absent (explicit nil checks; an explici
    `GameConfig.Combat.StaminaMultiplier[profile]` (0 in the hub, as stamina is unlimited there). The multiplier lives in the combat
    config because a test pins that movement config carries no combat number.
 7. `LocomotionController.lockTargetPosition()`: a read accessor for the lock-on target, so combat can aim at it.
+   `LocomotionController.shoulderCameraActive()`: read-only, `shoulderCamera and lockTarget == nil`, so combat can aim by the camera.
 8. A persistent stance **speed multiplier** is not added (deferral against `PLAYER_ABILITIES.md` section 6.1 recorded there).
 
 ## 7. Stance resolution (`AnimationCore` pure + `CharacterAnimator` playback)
@@ -200,12 +232,18 @@ Each is inert when its field/listener is absent (explicit nil checks; an explici
 and cross-server teleport start unarmed — documented limitation). API: `canEquipWeapon(player, definitionId)`,
 `equipWeapon(player, definitionId)` and `unequipWeapon(player)` return `Result` (value: a frozen snapshot);
 `getEquippedWeapon(player)` returns the frozen snapshot `{Weapon, Revision}` directly (Weapon is nil when unarmed).
-`onChanged(fn)` tells listeners (CombatSystem) EQUIPPED / UNEQUIPPED / CHARACTER_ADDED / CHARACTER_REMOVED / PLAYER_REMOVED.
-Replication: Player attributes `EquippedWeaponId` and `EquippedWeaponRevision` (`GameConfig.Combat`); clients read both.
+`setGrip(player, gripId)` / `canSetGrip(player, gripId)` (Result) switch the held weapon's grip: refused when unarmed, unsupported,
+dead or attacking; selecting the active grip is an OK no-op; a real change bumps `Revision`, mutates the existing `LuckboundGrip`
+Motor6D in place, publishes `EquippedWeaponGrip` before the revision, and reports reason `GRIP_CHANGED` so CombatSystem retires
+the old attack, buffer and projectiles exactly like a swap. A respawn keeps the current grip; an equip starts at the default grip.
+`tuneGrip(player, rotation?, offset?)` is the dev (`/griptune`) override: per player and session, never content.
+`onChanged(fn)` tells listeners (CombatSystem) EQUIPPED / UNEQUIPPED / GRIP_CHANGED / CHARACTER_ADDED / CHARACTER_REMOVED / PLAYER_REMOVED.
+Replication: Player attributes `EquippedWeaponId`, `EquippedWeaponGrip` and `EquippedWeaponRevision` (`GameConfig.Combat`); clients read them.
+`EquipmentController.current()` adds `GripId`, `SupportedGrips` and the ACTIVE grip's `Stance` / `Moveset` / `Grip`.
 Swap transaction: validate/resolve → build model+Motor6D grip (R15 `RightHand`, unanchored/massless/non-colliding) → retire old
 combat (clear state/buffer/ledgers/projectiles, bump `Revision`) → destroy old model → commit → set `EquippedWeaponId`. Failure
 before commit keeps the old weapon; character teardown always cleans. Async callbacks check `Revision` + character identity.
-Dev `/equipweapon <id>` and `/unequipweapon` call these same functions; there is no `/giveweapon` (nothing persists).
+Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same functions (`/griptune` is the live tuning override); there is no `/giveweapon` (nothing persists).
 
 ## 9. Boundaries deliberately deferred
 

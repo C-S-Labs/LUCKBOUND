@@ -65,6 +65,9 @@ local REMOTES = {
 	"Combat_RequestDodge", -- C->S, { RequestId, Action }; a cancel NOTICE for the current attack, ignored unless legal
 	"Combat_StateChanged", -- S->C, tagged: Accepted / Rejected / Ended / ProjectileLaunched / ProjectileEnded
 	"Combat_HitConfirmed", -- S->C, committed damage only
+	-- Equipment (build spec §7.9): the ONE client request, a grip change. The
+	-- equipped weapon itself replicates as Player attributes, never a remote.
+	"Equipment_RequestGrip", -- C->S, { Grip = "ONE"|"TWO" }; exact shape, weapon's SupportedGrips, cooldown, not mid-attack
 }
 
 local Net = {}

@@ -665,6 +665,13 @@ function LocomotionController.lockTargetPosition(): Vector3?
 	return lockTarget
 end
 
+--- Is the shoulder camera (shift lock) steering the character right now? True
+--- only without a lock-on target (a target overrides it). Read-only: combat
+--- aims by the camera while it is.
+function LocomotionController.shoulderCameraActive(): boolean
+	return shoulderCamera and lockTarget == nil
+end
+
 --- Where the lock-on target is, or nil. Set every frame by LockOnController;
 --- while set, the character strafes facing it.
 function LocomotionController.setLockTarget(position: Vector3?): ()

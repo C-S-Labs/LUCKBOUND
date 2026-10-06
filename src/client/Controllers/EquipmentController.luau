@@ -2,20 +2,29 @@
 -- EQUIPMENT, CLIENT SIDE: what the local player holds, as the server says.
 --
 -- The server owns equipment (EquipmentSystem). It publishes the held
--- weapon's definition id and the equipment revision as Player attributes; this
--- controller READS them (so a late join, a respawn and a swap all land the
--- same way), resolves the authored definition and stance from content, and
--- hands the stance to CharacterAnimator. It never decides what is held.
+-- weapon's definition id, the active grip id and the equipment revision as
+-- Player attributes (the revision last); this controller READS them (so a late
+-- join, a respawn, a swap and a grip change all land the same way), resolves
+-- the authored definition and the ACTIVE GRIP's stance and moveset from
+-- content, and hands the stance to CharacterAnimator. It never decides what is
+-- held or how.
+--
+-- The grip key only ASKS (Equipment_RequestGrip carries the explicit target
+-- grip); the answer is the replicated attributes. No client prediction.
 --
 -- It carries no combat and no movement: the stance is presentation, and
 -- CombatController consumes `current()` for the moveset. Where the weapon
 -- came from is invisible here, by design (docs/COMBAT_FOUNDATION.md §8).
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Root = ReplicatedStorage:WaitForChild("Luckbound")
+local EquipmentCore = require(Root.Core.EquipmentCore)
 local GameConfig = require(Root.Core.GameConfig)
+local Net = require(Root.Core.Net)
+local InputNames = require(Root.Util.InputNames)
 local Weapons = require(Root.Content.Weapons)
 local Stances = require(Root.Content.Animations.Stances)
 local CharacterAnimator = require(script.Parent.CharacterAnimator)
@@ -28,25 +37,52 @@ type Current = {
 	WeaponId: string?,
 	Revision: number,
 	Definition: any?,
+	GripId: string?,
+	SupportedGrips: { string },
 	Stance: any?,
 	Moveset: any?,
+	Grip: any?,
 }
 
-local state: Current =
-	{ WeaponId = nil, Revision = 0, Definition = nil, Stance = nil, Moveset = nil }
+local EMPTY_GRIPS: { string } = {}
+
+local state: Current = {
+	WeaponId = nil,
+	Revision = 0,
+	Definition = nil,
+	GripId = nil,
+	SupportedGrips = EMPTY_GRIPS,
+	Stance = nil,
+	Moveset = nil,
+	Grip = nil,
+}
 local listeners: { (Current, Current) -> () } = {}
+local busyProbe: (() -> boolean)? = nil
 
 local function read(): Current
 	local cfg = GameConfig.Combat
 	local id = player:GetAttribute(cfg.EquippedWeaponAttribute)
+	local gripAttribute = player:GetAttribute(cfg.EquippedWeaponGripAttribute)
 	local revision = player:GetAttribute(cfg.EquipmentRevisionAttribute)
 	local definition = if type(id) == "string" then Weapons[id] else nil
+	-- An unknown or missing grip falls back to the weapon's default grip.
+	local data = if definition
+		then (EquipmentCore.gripData(
+			definition,
+			if type(gripAttribute) == "string" then gripAttribute else nil
+		) or EquipmentCore.gripData(definition, nil))
+		else nil
 	return {
 		WeaponId = if definition then id else nil,
 		Revision = if type(revision) == "number" then revision else 0,
 		Definition = definition,
-		Stance = if definition then Stances[definition.StanceId] else nil,
-		Moveset = if definition then definition.Moveset else nil,
+		GripId = if data then data.GripId else nil,
+		SupportedGrips = if definition
+			then EquipmentCore.supportedGrips(definition)
+			else EMPTY_GRIPS,
+		Stance = if data then Stances[data.StanceId] else nil,
+		Moveset = if data then data.Moveset else nil,
+		Grip = if data then data.Grip else nil,
 	}
 end
 
@@ -57,13 +93,15 @@ local function apply()
 		return
 	end
 	state = nextState
-	if nextState.WeaponId ~= previous.WeaponId or nextState.Revision ~= previous.Revision then
-		if nextState.Stance == nil then
-			-- Unarmed: an Unequip clip (if the old stance has one), then the baseline.
-			CharacterAnimator.playEquipmentAction("Unequip")
-			CharacterAnimator.setStance(nil)
-		else
-			CharacterAnimator.setStance(nextState.Stance)
+	if nextState.Stance == nil then
+		-- Unarmed: an Unequip clip (if the old stance has one), then the baseline.
+		CharacterAnimator.playEquipmentAction("Unequip")
+		CharacterAnimator.setStance(nil)
+	else
+		CharacterAnimator.setStance(nextState.Stance)
+		-- A grip change on the same weapon crossfades the carry; only a
+		-- newly drawn weapon plays its Equip clip.
+		if nextState.WeaponId ~= previous.WeaponId or previous.Stance == nil then
 			CharacterAnimator.playEquipmentAction("Equip")
 		end
 	end
@@ -76,14 +114,42 @@ local function apply()
 end
 
 --- The held weapon as the server last said: { WeaponId, Revision, Definition,
---- Stance, Moveset }; WeaponId is nil when unarmed. Treat as read-only.
+--- GripId, SupportedGrips, Stance, Moveset, Grip } (the last three are the
+--- ACTIVE grip's); WeaponId is nil when unarmed. Treat as read-only.
 function EquipmentController.current(): Current
 	return state
 end
 
---- fn(newCurrent, previousCurrent) on every change (equip, swap, unequip).
+--- fn(newCurrent, previousCurrent) on every change (equip, swap, unequip, grip).
 function EquipmentController.onChanged(fn: (Current, Current) -> ()): ()
 	table.insert(listeners, fn)
+end
+
+--- CombatController registers "is an attack running or pending?": a grip
+--- request is not even sent mid-attack (the server refuses it anyway).
+function EquipmentController.setBusyProbe(probe: () -> boolean): ()
+	busyProbe = probe
+end
+
+--- Ask the server for the OTHER supported grip. Does nothing when unarmed,
+--- when the weapon has no alternate grip, or while combat reports busy.
+function EquipmentController.requestOtherGrip(): ()
+	if state.WeaponId == nil or #state.SupportedGrips < 2 then
+		return
+	end
+	if busyProbe ~= nil and busyProbe() then
+		return
+	end
+	local target: string? = nil
+	for _, id in state.SupportedGrips do
+		if id ~= state.GripId then
+			target = id
+			break
+		end
+	end
+	if target then
+		Net.get("Equipment_RequestGrip"):FireServer({ Grip = target })
+	end
 end
 
 function EquipmentController.init(): ()
@@ -91,6 +157,19 @@ function EquipmentController.init(): ()
 	player:GetAttributeChangedSignal(cfg.EquippedWeaponAttribute):Connect(apply)
 	player:GetAttributeChangedSignal(cfg.EquipmentRevisionAttribute):Connect(apply)
 	apply()
+
+	ContextActionService:BindActionAtPriority(
+		"LuckboundGrip",
+		function(_, inputState)
+			if inputState == Enum.UserInputState.Begin then
+				EquipmentController.requestOtherGrip()
+			end
+			return Enum.ContextActionResult.Pass
+		end,
+		false,
+		Enum.ContextActionPriority.Default.Value,
+		table.unpack(InputNames.resolve(cfg.Inputs.GRIP))
+	)
 end
 
 return EquipmentController

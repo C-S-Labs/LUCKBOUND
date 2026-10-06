@@ -2016,12 +2016,33 @@ local GameConfig = {
 		StaminaMultiplier = { HUB = 0, EXPEDITION = 1 },
 		-- ONE pending attack intent is kept this long before it expires.
 		InputBufferSeconds = 0.35,
-		-- Input bindings (Enum.KeyCode / Enum.UserInputType names).
-		LightInput = "MouseButton1",
-		HeavyInput = "F",
+		-- Input bindings: each action lists Enum.UserInputType / Enum.KeyCode
+		-- names (a name resolves as a UserInputType first, then a KeyCode).
+		-- Bound through ContextActionService with a Pass result, so the default
+		-- camera and GUI buttons still see the input.
+		Inputs = {
+			LIGHT = { "MouseButton1", "ButtonR1" },
+			HEAVY = { "MouseButton2", "ButtonR2" },
+			GRIP = { "Z", "ButtonY" },
+		},
+		-- Heavy in the FREE camera, where the right mouse button also drags the
+		-- camera: "CLICK" fires on release only when the press was a click (held
+		-- no longer than HeavyClickMaxSeconds and moved no more than
+		-- HeavyClickMaxPixels); "PRESS" fires on press. Shoulder camera and
+		-- lock-on keep the mouse at the centre, so heavy always fires on press.
+		HeavyFreeCameraMode = "CLICK",
+		HeavyClickMaxSeconds = 0.25,
+		HeavyClickMaxPixels = 6,
 		-- A request's aim may differ this much from the character's facing
-		-- (or its lock-on direction) before the server refuses it.
-		MaxAimDeviationDegrees = 120,
+		-- (or its lock-on direction) before the server refuses it. 180 makes it
+		-- only a sanity bound (finite, non-zero): the client aims by camera or
+		-- target, which may be directly behind the body.
+		MaxAimDeviationDegrees = 180,
+		-- Grips: a weapon's default grip id and an optional alternate.
+		GripIds = { "ONE", "TWO" },
+		EquippedWeaponGripAttribute = "EquippedWeaponGrip",
+		-- Per-player pause between accepted grip requests.
+		GripSwitchCooldownSeconds = 0.4,
 		-- The server accepts a cancel notice this much after its window
 		-- closed on its own clock (the notice crosses the network).
 		CancelToleranceSeconds = 0.12,

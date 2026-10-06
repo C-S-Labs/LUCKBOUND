@@ -447,6 +447,27 @@ local COMMANDS: { Command } = {
 		Summary = "Unequip your weapon and return to the unarmed baseline.",
 	},
 	{
+		Name = "grip",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Switch the held weapon's grip (ONE or TWO hands); no argument reports it.",
+		Args = { { Name = "grip", Type = "choice", Options = { "ONE", "TWO" }, Optional = true } },
+	},
+	{
+		Name = "griptune",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Live-tune the active grip (rotation degrees, optional offset studs) and print the text to paste into the weapon file.",
+		Args = {
+			{ Name = "rx", Type = "number", Optional = true, Suggest = { "-90", "0", "90" } },
+			{ Name = "ry", Type = "number", Optional = true, Suggest = { "0", "90", "180" } },
+			{ Name = "rz", Type = "number", Optional = true, Suggest = { "0", "90", "180" } },
+			{ Name = "ox", Type = "number", Optional = true, Suggest = { "0" } },
+			{ Name = "oy", Type = "number", Optional = true, Suggest = { "0" } },
+			{ Name = "oz", Type = "number", Optional = true, Suggest = { "0" } },
+		},
+	},
+	{
 		Name = "combatdummies",
 		Category = "COMBAT",
 		Side = "SERVER",

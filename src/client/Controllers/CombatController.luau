@@ -19,6 +19,7 @@
 --
 -- ONE animator: CharacterAnimator plays the action over the stance.
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -30,6 +31,7 @@ local Root = ReplicatedStorage:WaitForChild("Luckbound")
 local CombatCore = require(Root.Core.CombatCore)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
+local InputNames = require(Root.Util.InputNames)
 local CharacterAnimator = require(script.Parent.CharacterAnimator)
 
 local CombatController = {}
@@ -67,14 +69,14 @@ end
 
 -- === aim =====================================================================
 
---- Where an attack is aimed: toward the lock-on target; else the held move
+--- Where an attack is aimed. FLAT (CombatCore.resolveAim): the lock-on
+--- target; else, in shoulder camera (shift lock), the camera's flat look (so
+--- strafing with A still swings where the camera faces); else the held move
 --- direction; else the way the body faces. A "FREE" aim (a cast) uses the
 --- camera, or the lock-on target in 3D.
 local function aimFor(attack: any): Vector3
 	local _, humanoid, root = character()
 	local look = if root then root.CFrame.LookVector else Vector3.new(0, 0, -1)
-	local flatLook = Vector3.new(look.X, 0, look.Z)
-	flatLook = if flatLook.Magnitude > 1e-3 then flatLook.Unit else Vector3.new(0, 0, -1)
 	local target = Locomotion.lockTargetPosition()
 	if attack.Aim == "FREE" then
 		if target and root then
@@ -87,21 +89,21 @@ local function aimFor(attack: any): Vector3
 		if camera then
 			return camera.CFrame.LookVector
 		end
-		return flatLook
+		local flat = Vector3.new(look.X, 0, look.Z)
+		return if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
 	end
-	if target and root then
-		local d = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
-		if d.Magnitude > 1e-3 then
-			return d.Unit
-		end
-	end
-	if humanoid then
-		local held = Vector3.new(humanoid.MoveDirection.X, 0, humanoid.MoveDirection.Z)
-		if held.Magnitude > 0.1 then
-			return held.Unit
-		end
-	end
-	return flatLook
+	local camera = Workspace.CurrentCamera
+	local cameraLook = if camera then camera.CFrame.LookVector else nil
+	local move = if humanoid then humanoid.MoveDirection else nil
+	local aim = CombatCore.resolveAim({
+		RootPosition = if root then { X = root.Position.X, Z = root.Position.Z } else nil,
+		TargetPosition = if target then { X = target.X, Z = target.Z } else nil,
+		ShoulderCamera = Locomotion.shoulderCameraActive(),
+		CameraLook = if cameraLook then { X = cameraLook.X, Z = cameraLook.Z } else nil,
+		Held = if move then { X = move.X, Z = move.Z } else nil,
+		RootLook = { X = look.X, Z = look.Z },
+	})
+	return Vector3.new(aim.X, 0, aim.Z)
 end
 
 -- === the movement lock =======================================================
@@ -121,12 +123,9 @@ local function lockFor(attack: any, aim: Vector3, startedAt: number)
 		AllowSprint = permissions.AllowSprint,
 		Source = attack.Id,
 	}
-	if m.Face then
-		spec.FaceX, spec.FaceZ = aim.X, aim.Z
-		if m.StepSpeed and m.StepSeconds then
-			spec.StepSpeed, spec.StepSeconds, spec.StepStartAt =
-				m.StepSpeed, m.StepSeconds, m.StepStartAt or 0
-		end
+	-- The facing and the step both come from the aim (CombatCore.movementFace).
+	for key, value in CombatCore.movementFace(m, { X = aim.X, Z = aim.Z }) do
+		spec[key] = value
 	end
 	Locomotion.lock(spec)
 end
@@ -220,24 +219,44 @@ local function press(input: string)
 	sendAttack(input, aim, c.Mode)
 end
 
-local function bindKey(name: string, input: string)
-	local function matches(obj: InputObject): boolean
-		local okType, userInput = pcall(function()
-			return (Enum.UserInputType :: any)[name]
-		end)
-		if okType and userInput and obj.UserInputType == userInput then
-			return true
+--- Heavy in the FREE camera: the right mouse button also drags the camera, so a
+--- press is held until release and only a CLICK (short, nearly still) attacks.
+local heavyPress: { At: number, Moved: number }? = nil
+
+local function onHeavy(input: InputObject, inputState: Enum.UserInputState)
+	local cfg = GameConfig.Combat
+	if inputState == Enum.UserInputState.Begin then
+		local locked = Locomotion.shoulderCameraActive() or Locomotion.lockTargetPosition() ~= nil
+		local dragCapable = input.UserInputType == Enum.UserInputType.MouseButton2
+		if locked or not dragCapable or cfg.HeavyFreeCameraMode ~= "CLICK" then
+			heavyPress = nil
+			press("HEAVY")
+		else
+			heavyPress = { At = now(), Moved = 0 }
 		end
-		local okKey, key = pcall(function()
-			return (Enum.KeyCode :: any)[name]
-		end)
-		return okKey and key ~= nil and obj.KeyCode == key
+	elseif inputState == Enum.UserInputState.End then
+		local held = heavyPress
+		heavyPress = nil
+		if held and CombatCore.isHeavyClick(now() - held.At, held.Moved, cfg) then
+			press("HEAVY")
+		end
+	else
+		heavyPress = nil
 	end
-	UserInputService.InputBegan:Connect(function(obj, processed)
-		if not processed and matches(obj) then
-			press(input)
-		end
-	end)
+end
+
+--- Binds an action to every name in GameConfig.Combat.Inputs through
+--- ContextActionService. The handler PASSES the input on, so the default
+--- camera (right-mouse rotate) and GUI buttons still receive it.
+local function bindAction(
+	name: string,
+	inputs: { string },
+	handler: (InputObject, Enum.UserInputState) -> ()
+)
+	ContextActionService:BindActionAtPriority(name, function(_, inputState, input)
+		handler(input, inputState)
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.ContextActionPriority.Default.Value, table.unpack(InputNames.resolve(inputs)))
 end
 
 -- === the frame ===============================================================
@@ -404,6 +423,11 @@ local function reset(revision: number)
 	state = CombatCore.newState(revision)
 end
 
+--- Is an attack running or pending? (EquipmentController asks before a grip request.)
+function CombatController.isBusy(): boolean
+	return CombatCore.isBusy(state) or state.Buffered ~= nil
+end
+
 --- `deps` = { Locomotion, Equipment }. Called once PLAY is pressed, after both.
 function CombatController.init(deps: any): ()
 	Locomotion = deps.Locomotion
@@ -418,8 +442,21 @@ function CombatController.init(deps: any): ()
 		reset(Equipment.current().Revision)
 	end)
 
-	bindKey(GameConfig.Combat.LightInput, "LIGHT")
-	bindKey(GameConfig.Combat.HeavyInput, "HEAVY")
+	local inputs = GameConfig.Combat.Inputs
+	bindAction("LuckboundLight", inputs.LIGHT, function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			press("LIGHT")
+		end
+	end)
+	bindAction("LuckboundHeavy", inputs.HEAVY, onHeavy)
+	-- Accumulates mouse travel while a heavy press is held (click vs drag).
+	UserInputService.InputChanged:Connect(function(input)
+		local held = heavyPress
+		if held and input.UserInputType == Enum.UserInputType.MouseMovement then
+			held.Moved += input.Delta.Magnitude
+		end
+	end)
+	Equipment.setBusyProbe(CombatController.isBusy)
 
 	Net.get("Combat_StateChanged").OnClientEvent:Connect(onStateChanged)
 	Net.get("Combat_HitConfirmed").OnClientEvent:Connect(function(payload: any)

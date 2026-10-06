@@ -24,6 +24,7 @@ local RunService = game:GetService("RunService")
 local Root = ReplicatedStorage:WaitForChild("Luckbound")
 local Constants = require(Root.Core.Constants)
 local DamageCore = require(Root.Core.DamageCore)
+local EquipmentCore = require(Root.Core.EquipmentCore)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
 local Worlds = require(Root.Content.Worlds)
@@ -203,6 +204,51 @@ COMMANDS.unequipweapon = function(player: Player, _args: { string }): (boolean, 
 		return false, `could not unequip: {result.err}`
 	end
 	return true, "unarmed"
+end
+
+--- /grip [ONE|TWO] -- switch the held weapon's grip through the same server
+--- call the grip key uses; no argument reports the current grip.
+COMMANDS.grip = function(player: Player, args: { string }): (boolean, string)
+	local weapon = EquipmentSystem.getEquippedWeapon(player).Weapon
+	if weapon == nil then
+		return false, "unarmed"
+	end
+	local supported = table.concat(weapon.SupportedGrips, ", ")
+	local id = args[1] and string.upper(args[1])
+	if id == nil then
+		return true, `{weapon.DefinitionId} grip {weapon.GripId} (supports {supported})`
+	end
+	local result = EquipmentSystem.setGrip(player, id)
+	if not result.ok then
+		return false, `could not set grip {id}: {result.err}`
+	end
+	return true, `{weapon.DefinitionId} grip {id} (revision {result.value.Revision})`
+end
+
+--- /griptune <rx> <ry> <rz> [ox oy oz] -- live-tune the held weapon's active grip
+--- for YOU only (never the content) and get the text to paste into the weapon
+--- file. No arguments: the grip in force. Rotation is degrees; Offset is the
+--- weapon-local point (studs) that sits in the fist.
+COMMANDS.griptune = function(player: Player, args: { string }): (boolean, string)
+	local nums: { number } = {}
+	for _, a in args do
+		local n = tonumber(a)
+		if n == nil or n ~= n or math.abs(n) == math.huge then
+			return false, "usage: /griptune <rx> <ry> <rz> [ox oy oz] (numbers)"
+		end
+		table.insert(nums, n)
+	end
+	if #nums ~= 0 and #nums ~= 3 and #nums ~= 6 then
+		return false, "usage: /griptune <rx> <ry> <rz> [ox oy oz]"
+	end
+	local rotation = if #nums >= 3 then { X = nums[1], Y = nums[2], Z = nums[3] } else nil
+	local offset = if #nums == 6 then { X = nums[4], Y = nums[5], Z = nums[6] } else nil
+	local result = EquipmentSystem.tuneGrip(player, rotation, offset)
+	if not result.ok then
+		return false, result.err
+	end
+	local v = result.value
+	return true, `{v.WeaponId} grip {v.GripId}: {EquipmentCore.formatGrip(v.Grip)}`
 end
 
 --- /combatdummies [count] -- damageable test targets in front of you, registered

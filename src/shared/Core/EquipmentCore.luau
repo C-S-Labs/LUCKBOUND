@@ -27,28 +27,84 @@ function EquipmentCore.nextRevision(state: any): number
 	return state.Revision + 1
 end
 
---- Builds the ResolvedWeapon for a definition id at `revision`.
+--- The id of a definition's DEFAULT grip (top-level Grip/StanceId/Moveset).
+--- A definition that does not name one is a one-hand weapon.
+function EquipmentCore.defaultGripId(definition: any): string
+	return definition.GripId or "ONE"
+end
+
+--- Every grip a definition supports, the default first, then the alternates
+--- in name order. A weapon without AltGrips has exactly one (no toggle).
+function EquipmentCore.supportedGrips(definition: any): { string }
+	local out = { EquipmentCore.defaultGripId(definition) }
+	if type(definition.AltGrips) == "table" then
+		local alts = {}
+		for id in definition.AltGrips do
+			table.insert(alts, id)
+		end
+		table.sort(alts)
+		for _, id in alts do
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+--- What a grip carries: { GripId, StanceId, Moveset, Grip }, or nil when the
+--- definition has no such grip. nil or the default id gives the top-level
+--- fields; an alternate gives its own StanceId and Moveset, and its own Grip
+--- when it has one (else it inherits the default's).
+function EquipmentCore.gripData(definition: any, gripId: string?): any?
+	local default = EquipmentCore.defaultGripId(definition)
+	if gripId == nil or gripId == default then
+		return {
+			GripId = default,
+			StanceId = definition.StanceId,
+			Moveset = definition.Moveset,
+			Grip = definition.Grip,
+		}
+	end
+	local alt = if type(definition.AltGrips) == "table" then definition.AltGrips[gripId] else nil
+	if alt == nil then
+		return nil
+	end
+	return {
+		GripId = gripId,
+		StanceId = alt.StanceId,
+		Moveset = alt.Moveset,
+		Grip = alt.Grip or definition.Grip,
+	}
+end
+
+--- Builds the ResolvedWeapon for a definition id at `revision`, in grip
+--- `gripId` (nil = the definition's default grip).
 function EquipmentCore.resolveWeapon(
 	definitionId: string,
 	definitions: { [string]: any },
 	stances: { [string]: any },
-	revision: number
+	revision: number,
+	gripId: string?
 ): any
 	local definition = definitions[definitionId]
 	if definition == nil then
 		return Result.err(`unknown weapon {tostring(definitionId)}`)
 	end
-	local stance = stances[definition.StanceId]
+	local data = EquipmentCore.gripData(definition, gripId)
+	if data == nil then
+		return Result.err(`weapon {definitionId} has no grip {tostring(gripId)}`)
+	end
+	local stance = stances[data.StanceId]
 	if stance == nil then
-		return Result.err(
-			`weapon {definitionId} names unknown stance {tostring(definition.StanceId)}`
-		)
+		return Result.err(`weapon {definitionId} names unknown stance {tostring(data.StanceId)}`)
 	end
 	return Result.ok({
 		DefinitionId = definitionId,
 		Definition = definition,
+		GripId = data.GripId,
+		SupportedGrips = EquipmentCore.supportedGrips(definition),
+		Grip = data.Grip,
 		Stance = stance,
-		Moveset = definition.Moveset,
+		Moveset = data.Moveset,
 		-- THE effective-stat resolution point (docs/COMBAT_FOUNDATION.md §2):
 		-- persistent attributes and Fate modifiers will adjust these here.
 		DamageBase = definition.DamageProfile.Base,
@@ -75,6 +131,50 @@ function EquipmentCore.canEquip(
 		return Result.err("busy attacking")
 	end
 	return Result.ok(true)
+end
+
+--- May this character switch to `gripId` now? `ctx` = { Alive, Attacking,
+--- AllowSwapDuringAttack }. Selecting the grip already held is allowed (and
+--- changes nothing: the caller must not bump the revision for it).
+function EquipmentCore.canSetGrip(state: any, gripId: string, ctx: any): any
+	local weapon = state.Weapon
+	if weapon == nil then
+		return Result.err("unarmed")
+	end
+	if type(gripId) ~= "string" or table.find(weapon.SupportedGrips, gripId) == nil then
+		return Result.err(`{weapon.DefinitionId} does not support grip {tostring(gripId)}`)
+	end
+	if not ctx.Alive then
+		return Result.err("not alive")
+	end
+	if gripId == weapon.GripId then
+		return Result.ok(true)
+	end
+	if ctx.Attacking and not ctx.AllowSwapDuringAttack then
+		return Result.err("busy attacking")
+	end
+	return Result.ok(true)
+end
+
+--- The state after a grip change: the same weapon re-resolved in the new grip
+--- (it carries the new revision, so every grip change advances it).
+function EquipmentCore.setGrip(_state: any, resolved: any): any
+	return { Weapon = resolved, Revision = resolved.Revision }
+end
+
+--- "Grip = { Offset = {...}, Rotation = {...} }" as paste-ready weapon-file text.
+function EquipmentCore.formatGrip(grip: any): string
+	local function num(n: number): string
+		local r = math.round(n * 1000) / 1000
+		if r == 0 then
+			r = 0
+		end
+		return tostring(r)
+	end
+	local function vec(v: any): string
+		return `\{ X = {num(v.X)}, Y = {num(v.Y)}, Z = {num(v.Z)} }`
+	end
+	return `Grip = \{ Offset = {vec(grip.Offset)}, Rotation = {vec(grip.Rotation)} },`
 end
 
 --- The state after equipping `resolved` (it carries the new revision).

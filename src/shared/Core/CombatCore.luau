@@ -346,6 +346,85 @@ function CombatCore.reset(revision: number): any
 	return CombatCore.newState(revision)
 end
 
+local function flatUnit(v: any): (number?, number?)
+	if type(v) ~= "table" then
+		return nil, nil
+	end
+	local x, z = v.X, v.Z
+	if type(x) ~= "number" or type(z) ~= "number" then
+		return nil, nil
+	end
+	local m = math.sqrt(x * x + z * z)
+	if m < 1e-3 or m ~= m then
+		return nil, nil
+	end
+	return x / m, z / m
+end
+
+--- Where a FLAT attack is aimed (client side, pure: plain {X, Z} tables).
+--- `ctx` = { RootPosition, TargetPosition?, ShoulderCamera, CameraLook?,
+--- Held?, RootLook, HeldMinMagnitude }. Order: the lock-on target; else the
+--- shoulder camera's flat look (the camera is what the player steers); else
+--- the held move direction (when stronger than HeldMinMagnitude); else the
+--- way the body faces. Returns a flat UNIT { X, Z }.
+function CombatCore.resolveAim(ctx: any): { X: number, Z: number }
+	if ctx.TargetPosition ~= nil and ctx.RootPosition ~= nil then
+		local x, z = flatUnit({
+			X = ctx.TargetPosition.X - ctx.RootPosition.X,
+			Z = ctx.TargetPosition.Z - ctx.RootPosition.Z,
+		})
+		if x and z then
+			return { X = x, Z = z }
+		end
+	end
+	if ctx.ShoulderCamera then
+		local x, z = flatUnit(ctx.CameraLook)
+		if x and z then
+			return { X = x, Z = z }
+		end
+	end
+	local held = ctx.Held
+	if
+		type(held) == "table"
+		and math.sqrt(held.X * held.X + held.Z * held.Z) > (ctx.HeldMinMagnitude or 0.1)
+	then
+		local x, z = flatUnit(held)
+		if x and z then
+			return { X = x, Z = z }
+		end
+	end
+	local x, z = flatUnit(ctx.RootLook)
+	if x and z then
+		return { X = x, Z = z }
+	end
+	return { X = 0, Z = -1 }
+end
+
+--- The movement-lock fields an attack's authored Movement policy adds for an
+--- aim { X, Z }: the facing (FaceX/FaceZ) and, only when it faces, the step.
+--- The step runs along the facing, so it equals the aim by construction.
+function CombatCore.movementFace(movement: any, aim: any): { [string]: number }
+	local out: { [string]: number } = {}
+	local m = movement or {}
+	if m.Face then
+		out.FaceX, out.FaceZ = aim.X, aim.Z
+		if m.StepSpeed and m.StepSeconds then
+			out.StepSpeed, out.StepSeconds, out.StepStartAt =
+				m.StepSpeed, m.StepSeconds, m.StepStartAt or 0
+		end
+	end
+	return out
+end
+
+--- Was a right-mouse press a CLICK (heavy attack) rather than a camera drag?
+--- Held no longer than `cfg.HeavyClickMaxSeconds` and moved no more than
+--- `cfg.HeavyClickMaxPixels` in total.
+function CombatCore.isHeavyClick(heldSeconds: number, movedPixels: number, cfg: any): boolean
+	return heldSeconds >= 0
+		and heldSeconds <= cfg.HeavyClickMaxSeconds
+		and movedPixels <= cfg.HeavyClickMaxPixels
+end
+
 local function validWindow(w: any, total: number): boolean
 	return type(w) == "table"
 		and type(w.From) == "number"

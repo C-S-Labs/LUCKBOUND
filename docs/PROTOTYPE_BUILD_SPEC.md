@@ -458,10 +458,11 @@ Created by `Core/Net.luau` and nowhere else.
 | `Loot_Result` | RemoteEvent | S→C | `{Source, Drops, KeyGained?, KeySpent?, Message?}` | per player; opening is a server-side `ProximityPrompt` (§7.5) |
 | `Debug_Command` | RemoteEvent | C→S | `{Name, Args}` | **Studio or place creator, + `Debug.AllowCommands`** |
 | `Debug_Reply` | RemoteEvent | S→C | `{Ok, Text}` | — |
-| `Combat_RequestAttack` | RemoteEvent | C→S | `{RequestId, Input = "LIGHT"\|"HEAVY", Aim = Vector3, Mode = "GROUND"\|"AIR"}` (§7.9) | exact shape; finite non-zero aim within `Combat.MaxAimDeviationDegrees` of facing; per-player token budget; equipped weapon + revision; legality decided by the server's own `CombatCore` on its own clock; **never carries damage, a target or a position** |
+| `Combat_RequestAttack` | RemoteEvent | C→S | `{RequestId, Input = "LIGHT"\|"HEAVY", Aim = Vector3, Mode = "GROUND"\|"AIR"}` (§7.9) | exact shape; finite non-zero aim (`Combat.MaxAimDeviationDegrees` is now 180: only a sanity bound); per-player token budget; equipped weapon + revision; legality decided by the server's own `CombatCore` on its own clock; **never carries damage, a target or a position** |
 | `Combat_RequestDodge` | RemoteEvent | C→S | `{RequestId, Action = "ROLL"\|"BACKSTEP"\|"AIRDASH"\|"JUMP"\|"SPRINT"}` (§7.9) | a cancel NOTICE for the player's CURRENT attack (RequestId must match it); honoured only inside that attack's authored cancel window (+ `Combat.CancelToleranceSeconds`); ignored otherwise; same token budget |
 | `Combat_StateChanged` | RemoteEvent | S→C | tagged by `Kind`: `Accepted {RequestId, AttackInstanceId, SourceId, WeaponId, AttackId, ServerNow}` / `Rejected {RequestId, Reason}` (owner only) / `Ended {AttackInstanceId, SourceId, Reason}` / `ProjectileLaunched {ProjectileId, SourceId, WeaponId, AttackId, Origin, Direction, Speed, Radius, LifetimeSeconds, ServerNow}` / `ProjectileEnded {ProjectileId, Reason, Position}` (§7.9) | server only; presentation facts, never state a client needs to be correct |
 | `Combat_HitConfirmed` | RemoteEvent | S→C | `{AttackInstanceId, TargetId, AppliedAmount, HitPosition, Direction, Impact, Killed}` (§7.9) | to the attacker only; committed damage only |
+| `Equipment_RequestGrip` | RemoteEvent | C→S | `{Grip = "ONE"\|"TWO"}` (§7.9) | the explicit TARGET grip, never a toggle; exact shape (one field); a member of `Combat.GripIds` and of the equipped weapon's `SupportedGrips`; per-player `Combat.GripSwitchCooldownSeconds`; refused while attacking, unarmed or dead; silent on refusal (the replicated `EquippedWeaponGrip` / revision attributes are the answer) |
 
 The two `Debug_*` remotes always **exist** but are **inert**: `DebugSystem`
 connects no handler unless `GameConfig.Debug.AllowCommands` is true, and every
@@ -1375,10 +1376,10 @@ bosses and stays closed.
 |---|---|
 | ✅ **Pure cores** | `CombatCore` (attack lifecycle, combo, buffer, cancels), `HitDeliveryCore` (sweep / thrust / projectile geometry), `DamageCore` (one event, one ledger, one resolver), `EquipmentCore` (equip rules and the single effective-stat resolution point); stance resolution in `AnimationCore` |
 | ✅ **Systems** | `EquipmentSystem` and `CombatSystem` (server), `EquipmentController` and `CombatController` (client). Boot: after `ExpeditionSystem`/`HubUISystem`, before `DebugSystem` |
-| ✅ **Remotes** | `Combat_RequestAttack`, `Combat_RequestDodge`, `Combat_StateChanged`, `Combat_HitConfirmed` (the first, second and fourth were reserved in §4 from the beginning; `Combat_StateChanged` is the one addition) |
+| ✅ **Remotes** | `Combat_RequestAttack`, `Combat_RequestDodge`, `Combat_StateChanged`, `Combat_HitConfirmed` (the first, second and fourth were reserved in §4 from the beginning; `Combat_StateChanged` is an addition) and `Equipment_RequestGrip` (the grip toggle; an addition, §4 row in the same change) |
 | ✅ **Content** | `Content/Weapons/*` (weapon definitions: model, grip, stance id, moveset of attacks), `Content/Animations/Stances/*`; validated at boot by `Schema.validateWeapons` |
 | ✅ **Config** | `GameConfig.Combat`, the `CharacterAnimation` stance fades, `Locomotion.MaxLockStepSpeed`, and `Combat.StaminaMultiplier` (hub free) |
-| ✅ **Dev tooling** | `/equipweapon`, `/unequipweapon`, `/combatdummies` — equip goes through the same `EquipmentSystem.equipWeapon` a future inventory will use |
+| ✅ **Dev tooling** | `/equipweapon`, `/unequipweapon`, `/combatdummies`, `/grip`, `/griptune` — equip goes through the same `EquipmentSystem.equipWeapon` a future inventory will use |
 | ❌ **Not opened** | Enemies and bosses (§7.6), inventory and its UI, loot contents, persistence of anything weapon-related (nothing is saved), Fate modifiers, parry/block logic, `Inventory_RequestEquip`, the player as a damage target (`LocomotionCore.isInvulnerable` stays reserved) |
 
 ### Rules this amendment fixes
