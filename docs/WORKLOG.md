@@ -36,6 +36,32 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 246 — 2026-10-06 — Combat round 2: grips, aim, input, animation rework
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,508 passing
+
+### Done
+- Owner Studio test of Session 245 found: sword held like a dagger / wrong way, arm extended at rest, only left-click attacks, attacks aimed by walk direction in shift lock, single attacks per weapon, spear in the floor, staff held like an RPG, greatsword like a knife. Re-orchestrated in Mode C (Claude subagents only; the owner asked): three read-only design investigations (grip geometry with the Studio MCP, input/aim/grip toggle, animation set), synthesized, then two implementers in separate worktrees (code, animation), reviewed and merged.
+- Root cause of the dagger hold: `Grip.Rotation X=-90` stacked on the hand's `RightGripAttachment` (-90), pointing the weapon down the forearm; `Grip.Offset` was also applied in the wrong frame and the staff orb / spear head offsets were authored wrong. New semantics: `Offset` = weapon-local fist point, `C1 = T(g) * R^-1`, root part at the origin (Schema-enforced); correct hold is blade out of the thumb side, tilted by `Rotation.X`.
+- Aim: shift lock aims at the camera's flat look (`CombatCore.resolveAim`, one additive `LocomotionController.shoulderCameraActive`); lock-on at the target; free at held direction/facing. Server aim bound widened to a sanity check (180).
+- Input: `GameConfig.Combat.Inputs` through ContextActionService (LMB light, RMB heavy with click-vs-drag in free camera, Z grip). Grip mode: `GripId` / `AltGrips` data, server-authoritative, new remote `Equipment_RequestGrip` (spec section 4), every grip change bumps the revision and retires combat. Dev: `/grip`, `/griptune` (live grip tuning that prints the paste-ready `Grip = {...}`).
+- Animation/content rework: real grip FK and a numeric pose fitter; all four fixtures re-authored (53 clips): sword one-hand 3-hit chain + heavy and a new two-handed sword grip, greatsword chop chain + slam, spear jabs + lunge + slash heavy, staff cast + planted hold and a melee quarterstaff grip; wider sweeps (95 to -75 degrees for the sword); floor clearance verified on every baked frame; reference sheets re-rendered from the true grip transform.
+
+### Decisions made
+- Heavy = right mouse; grip key = Z, to be revisited when weapon abilities arrive (owner). Scope was fix-foundation-and-fixtures; the four real weapons are a world-themed brainstorm only (staff not Ethereal Scape, sword not Astral Reach, greatsword not Emberfall, spear not Sky Citadel).
+- Spear left hand is the REAR hand (a lead hand cannot follow a thrust); staff caster-grip rotation X is 30 (60 twisted the arm).
+
+### Stopped at
+Merged and validated locally; NOT pushed, no PR. Owner Studio gate (`TESTING.md` Test U incl. section F) pending. The thumb-side grip orientation is verified analytically against a live rig's attachment but not yet seen in play; use `/griptune` if the grip is off. Left-hand finger posing / IK is not modelled (R15 hands have no fingers).
+
+### Next
+1. Owner reruns Test U (esp. F); iterate on grips with `/griptune`.
+2. Author the four real basic weapons (world-themed, Common tier) on this foundation; then Enemy AI V1.
+
+### Leftovers
+Old `LightInput`/`HeavyInput` config and the old grip data are gone. `STANCE_ATK_THRUST_L2` was deleted. Fixture weapons/clips remain placeholders. Worktrees `C:/Dev/branch/combat-r2-code` and `combat-r2-anim` (branches `agent/combat-r2-code`, `agent/combat-r2-anim`) are merged and can be removed.
+
+---
+
 ## Session 245 — 2026-10-05 — Combat + weapon foundation (build spec §7.9)
 **Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071 (from main `34f6c1e`, Movement V2 present)   **Tests:** 1,454 passing
 

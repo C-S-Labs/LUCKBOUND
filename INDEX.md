@@ -52,7 +52,7 @@
 | `assets/textures/` | source images uploaded as Roblox textures (`lightning_strip.png` â†’ id in `LightningRigs`) | â€” |
 | `docs/` | design, spec, status, worklog, briefs | â€” |
 | `tests/` | `cases.luau` (the tests), `build_suite.py` (assembles `generated_suite.luau`, git-ignored), `run.sh` | â€” |
-| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips, plus the masked weapon-stance fixture clips from `stance_clips.py`; `render_stance_refs.py` draws their pose references to `docs/design/stance_refs/`), shared Blender launcher and VV import/collision checks | — |
+| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips, plus the masked weapon-stance fixture clips from `stance_clips.py`; `stance_specs/stance_fit/stance_poses/grip_fk/grip_table.py` fit and verify them against the real grip transform, `render_stance_refs.py` draws their pose references to `docs/design/stance_refs/`), shared Blender launcher and VV import/collision checks | — |
 | `rokit.toml` | pinned local CLI tools: Rojo, StyLua, Selene and Luau | — |
 | `.claude/skills/orchestrate*/`, `.agents/skills/orchestrate*/` | thin, explicit-only entry points for the orchestration protocol: `/orchestrate`, `/orchestrate-resume` (Claude Code) and `$orchestrate`, `$orchestrate-resume` (Codex). Not read by plain Claude or Codex sessions | — |
 | `.github/workflows/` | `ci.yml` (syntax, forbidden names, tests, index check), `index.yml` (regenerate index on `main`) | â€” |
