@@ -1,76 +1,84 @@
-"""Dev probe: fit two-handed stance poses so the hands share one grip.
+"""Verify every weapon stance clip against the real grip transform.
 
     python tools/probe_stance.py
 
-Used while tuning tools/stance_clips.py. For each target carry it searches the
-arm angles (up, yaw, out, elbow) of both arms for hands about `sep` apart whose
-weapon line has the wanted pitch (degrees above horizontal, + = up) and lean
-(dz: + = tip BEHIND the character, - = forward), then prints the best pose.
+For EVERY baked frame (30 fps, gen.sample on the clip keys, not only the keys) of
+every STANCE_* clip it reports the lowest weapon point (tip or butt) against the
+floor (tools/grip_fk.FLOOR + MIN_CLEAR), and on two-handed frames the largest gap
+between the left palm and the weapon point it should hold (0 = the hands meet).
+Exits non-zero if any weapon point is below the floor clearance. The solver that
+produces the poses is tools/stance_fit.py; the attack arcs are tools/probe_attacks.py.
 """
 
 from __future__ import annotations
 
-import itertools
-import math
+import sys
 
 import gen_player_anims as gen
+import grip_fk as fk
 import render_stance_refs as ref
-import stance_clips as sc
+import stance_clips
+import stance_specs as specs
+
+LIMIT = fk.FLOOR + fk.MIN_CLEAR
 
 
-def hands(r, l, t):
-    p = sc.pose(r, l, t)
-    values = {part: (0, 0, 0, 0, 0, 0) for part in gen.PARTS}
-    for part, v in p.items():
-        values[part] = tuple(list(v) + [0] * (6 - len(v)))
-    pos = ref.fk(values)
-    return pos["RightHand"], pos["LeftHand"]
+def frames(clip):
+    n = max(2, round(clip["length"] * gen.FPS) + 1)
+    for f in range(n):
+        u = f / (n - 1)
+        yield u, ref.frame_values(clip, u)
 
 
-def line(rh, lh, mode):
-    if mode == "rl":  # right hand = butt, left hand leads to the tip
-        return ref.unit(ref.sub(lh, rh))
-    if mode == "rl":  # tip beyond the higher hand (a shouldered blade)
-        low, high = (rh, lh) if rh[1] < lh[1] else (lh, rh)
-        d = ref.unit(ref.sub(high, low))
-    else:  # "rl": tip beyond the more forward hand (a shaft)
-        front, rear = (rh, lh) if rh[2] < lh[2] else (lh, rh)
-        d = ref.unit(ref.sub(front, rear))
-    return d
+def two_handed(name):
+    """Is the left hand on the weapon in this clip (per tools/stance_specs.py)?"""
+    if name.startswith("STANCE_ATK_"):
+        return specs.ATTACK_DEFS[name[len("STANCE_ATK_") :]][2]
+    prefix, gait = name[len("STANCE_") :].rsplit("_", 1)
+    if prefix not in fk.STANCE_GRIP or fk.grip_for(prefix)["left"] is None:
+        return False
+    gait = specs.CARRY_ALIAS.get((prefix, gait.lower()), gait.lower())
+    for (g, _t, two, _l, _kw) in specs.CARRY_DEFS[prefix]:
+        if g == gait:
+            return two
+    return False
 
 
-def fit(name, mode, pitch, dz, torso, sep=1.2, hand_y=(0.2, 2.6)):
-    best = None
-    ups = range(10, 111, 25)
-    elbows = range(30, 131, 25)
-    outs = (-40, -20, 0)
-    yaws = (-30, 0, 30)
-    for ru, re, lu, le, ro, lo, ry, ly in itertools.product(ups, elbows, ups, elbows, outs, outs, yaws, yaws):
-        rh, lh = hands((ru, ry, ro, re), (lu, ly, lo, le), torso)
-        s = math.dist(rh, lh)
-        if s > sep + 0.9:
-            continue
-        d = line(rh, lh, mode)
-        p = math.degrees(math.asin(d[1]))
-        yavg = (rh[1] + lh[1]) / 2
-        penalty = 0 if hand_y[0] <= yavg <= hand_y[1] else 3 + abs(yavg - sum(hand_y) / 2)
-        score = abs(p - pitch) / 30 + abs(d[2] - dz) * 1.5 + abs(s - sep) + penalty
-        if best is None or score < best[0]:
-            best = (score, (ru, ry, ro, re), (lu, ly, lo, le), round(p), round(d[2], 2), round(s, 2))
-    print(name, "->", f"r={best[1]} l={best[2]} pitch={best[3]} dz={best[4]} sep={best[5]}")
+def stance_of(name):
+    if name.startswith("STANCE_ATK_"):
+        return specs.ATTACK_DEFS[name[len("STANCE_ATK_") :]][0]
+    return name[len("STANCE_") :].rsplit("_", 1)[0]
+
+
+def main():
+    clips = stance_clips.clips()
+    worst = 0
+    bad = []
+    print(f"{'clip':28s} {'lowest weapon pt':>17s} {'max left gap':>13s}")
+    for name, clip in clips.items():
+        stance = stance_of(name)
+        grip = fk.grip_for(stance)
+        low, gap = 99.0, 0.0
+        window = (0.0, 1.0)  # an attack's left hand is on the weapon from the wind-up to the follow-through
+        if name.startswith("STANCE_ATK_"):
+            d = specs.ATTACK_DEFS[name[len("STANCE_ATK_") :]]
+            t = specs.phase_times(*d[1])
+            window = (t["ant"], t["f"])
+        for u, values in frames(clip):
+            pose = ref.pose_dict(values)
+            low = min(low, fk.lowest_weapon(pose, grip))
+            if two_handed(name) and window[0] <= u <= window[1]:
+                gap = max(gap, fk.left_gap(pose, grip)[0])
+        flag = "" if low >= LIMIT else "  BELOW FLOOR"
+        if low < LIMIT:
+            bad.append(name)
+        print(f"{name:28s} {low:17.2f} {gap:13.2f}{flag}")
+        worst = min(worst, low) if worst else low
+    print(f"floor {fk.FLOOR} + clearance {fk.MIN_CLEAR} = {LIMIT:.2f}; lowest anywhere {worst:.2f}")
+    if bad:
+        print("FAIL:", ", ".join(bad))
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    # greatsword: blade up and back over the shoulder
-    fit("HEAVY idle", "rl", 55, 0.55, (5, 10, 0))
-    fit("HEAVY run", "rl", 50, 0.6, (8, 6, 0))
-    fit("HEAVY sprint", "rl", 35, 0.8, (-12, 6, 0))
-    fit("HEAVY lockon", "rl", 20, -0.85, (-7, -4, 0), sep=1.4, hand_y=(-0.5, 1.8))
-    # spear: level shaft, tip forward
-    fit("POLE idle", "rl", 0, -0.98, (-4, -8, 0), sep=1.8, hand_y=(-0.2, 1.8))
-    fit("POLE run", "rl", -8, -0.95, (-9, -6, 0), sep=1.8, hand_y=(-0.2, 1.8))
-    fit("POLE sprint", "rl", -18, -0.9, (-16, -4, 0), sep=1.8, hand_y=(-0.2, 1.8))
-    fit("POLE lockon", "rl", 10, -0.95, (-6, -14, 0), sep=2.2, hand_y=(0.2, 2.2))
-    # staff, two-handed carries
-    fit("CAST run", "rl", 40, -0.5, (-6, 0, 0), sep=1.2)
-    fit("CAST sprint", "rl", 45, -0.4, (-12, 0, 0), sep=1.2)
+    main()

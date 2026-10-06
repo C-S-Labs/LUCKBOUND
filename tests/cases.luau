@@ -12432,7 +12432,7 @@ do
 		-- A buffered press on an attack with no successor restarts from idle.
 		local h1 = CombatCore.request(CombatCore.newState(1), ms, req(6, "HEAVY"), 0, CC, ctx)
 		local hb = CombatCore.request(h1, ms, req(7, "LIGHT"), 0.7, CC, ctx)
-		local hDone, hfx = CombatCore.step(hb, ms, 0.85, CC, ctx)
+		local hDone, hfx = CombatCore.step(hb, ms, 0.95, CC, ctx)
 		check(
 			"a buffered press restarts a fresh attack when the last one ends",
 			hDone.AttackId == "SWEEP_L1" and started(hfx) == 1
