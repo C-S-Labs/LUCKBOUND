@@ -641,7 +641,25 @@ CLIPS = {
 # tools/stance_clips.py. They are not baseline slots and never grounded.
 import stance_clips  # noqa: E402  (tools/ is on sys.path when this runs as a script)
 
-CLIPS.update(stance_clips.clips())
+
+
+def motion_spec_ids():
+    """The ids of every non-demo spec in tools/motion_specs (read without solving), so the old fitter
+    pipeline can skip the clips a spec now owns."""
+    directory = os.path.join(ROOT, "tools", "motion_specs")
+    ids = set()
+    if os.path.isdir(directory):
+        for name in sorted(os.listdir(directory)):
+            if name.endswith(".py") and not name.startswith(("demo_", "_")):
+                ns = {}
+                with open(os.path.join(directory, name), encoding="utf-8") as f:
+                    exec(compile(f.read(), name, "exec"), ns)
+                for spec in ns["SPECS"] if "SPECS" in ns else [ns["SPEC"]]:
+                    ids.add(spec["id"])
+    return ids
+
+
+CLIPS.update(stance_clips.clips(motion_spec_ids()))
 
 
 # === XML =====================================================================
@@ -813,7 +831,12 @@ def load_motion_clips():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    CLIPS.update(load_motion_clips())
+    solved = load_motion_clips()
+    CLIPS.update(solved)
+    import grip_table
+
+    # Every STANCE_* clip (old fit or solved) must match a PreviewKey in the game data and vice versa.
+    grip_table.check_clip_names({n for n in CLIPS if n.startswith("STANCE_")})
     if "--scratch" in argv:
         # python tools/gen_player_anims.py --scratch DIR [--only NAME,NAME]: bake clips into DIR and touch
         # nothing under assets/ (no GroundSpeeds, no stale cleanup).

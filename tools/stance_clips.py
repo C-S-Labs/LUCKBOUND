@@ -193,12 +193,18 @@ for _aid, (_stance, (_S, _A, _R), _two, _left, _phases) in ATTACK_DEFS.items():
     CLIPS_RAW[f"STANCE_ATK_{_aid}"] = (seq(*_keys), round(_S + _A + _R, 3), False)
 
 
-def clips():
-    """The generator's clip table entries: name -> clip dict (masked, ungrounded)."""
-    check_table(ATTACK_DEFS)  # the grip numbers the fits used must still equal the game data
-    check_clip_names(CLIPS_RAW)
+def clips(overridden=frozenset()):
+    """The generator's clip table entries: name -> clip dict (masked, ungrounded).
+
+    `overridden` = clip names a tools/motion_specs spec now solves: they are not produced here (the old
+    fit is retired clip by clip as the weapons are re-authored) and are exempt from the old drift checks;
+    the generator checks the union of old and solved names against the game data's PreviewKeys."""
+    remaining = {k: v for k, v in ATTACK_DEFS.items() if f"STANCE_ATK_{k}" not in overridden}
+    check_table(remaining)  # the grip numbers the fits used must still equal the game data
     out = {}
     for name, (keys, length, is_loop) in CLIPS_RAW.items():
+        if name in overridden:
+            continue
         out[name] = {
             "keys": keys,
             "length": length,
