@@ -459,7 +459,14 @@ export type AttackMovement = {
 
 export type AttackDefinition = {
 	Id: string,
-	Presentation: { Slot: string, PreviewKey: string?, AnimationId: string? },
+	Presentation: {
+		Slot: string,
+		PreviewKey: string?,
+		AnimationId: string?,
+		FadeInSeconds: number?, -- overrides CharacterAnimation.CombatFadeInSeconds
+		FadeOutSeconds: number?, -- overrides CombatFadeOutSeconds
+		ChainFadeInSeconds: number?, -- overrides CombatChainFadeInSeconds
+	},
 	Timeline: { StartupSeconds: number, ActiveSeconds: number, RecoverySeconds: number },
 	StaminaCost: number,
 	Damage: number, -- multiplier on the weapon's DamageProfile.Base

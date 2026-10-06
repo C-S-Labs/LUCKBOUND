@@ -28,6 +28,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Root = ReplicatedStorage:WaitForChild("Luckbound")
+local AnimationCore = require(Root.Core.AnimationCore)
 local CombatCore = require(Root.Core.CombatCore)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
@@ -147,6 +148,7 @@ local function handle(effects: { any })
 				ActionId = e.AttackId,
 				Presentation = e.Attack.Presentation,
 				DurationSeconds = CombatCore.totalSeconds(e.Attack),
+				Chained = e.Chained,
 			})
 		elseif e.Kind == "AttackEnded" then
 			if e.Reason == "COMPLETED" then
@@ -185,6 +187,16 @@ local function press(input: string)
 	end
 	-- Rolling is a dodge, not a window to swing in.
 	if Locomotion.mode() == "ROLL" then
+		return
+	end
+	-- No attack STARTS in the air until jump attacks exist; a running attack is
+	-- never re-checked here (this gates presses only).
+	if
+		not AnimationCore.canStartAttack(
+			Locomotion.get().Grounded,
+			GameConfig.Combat.AllowAirborneAttacks
+		)
+	then
 		return
 	end
 	if state.Revision ~= current.Revision then
@@ -295,7 +307,7 @@ local function onAction(action: string)
 	local updated, effects = CombatCore.cancel(state, "CANCELLED")
 	state = updated
 	Locomotion.unlock()
-	CharacterAnimator.stopCombatAction()
+	CharacterAnimator.stopCombatAction(GameConfig.CharacterAnimation.CombatCancelFadeSeconds)
 	handle(effects)
 	Net.get("Combat_RequestDodge"):FireServer({ RequestId = attackRequest, Action = action })
 end

@@ -38,6 +38,10 @@ WeaponDefinition  (Content/Weapons/<File>.luau returns { WeaponDefinition })
 
 Attack
   Id, Presentation = { Slot = "Attack"|"Cast"..., PreviewKey?, AnimationId? }
+                -- Presentation also takes optional FadeInSeconds / FadeOutSeconds / ChainFadeInSeconds, each a
+                -- number in [0, 0.5] (Schema error otherwise; checked for the default grip and every AltGrips
+                -- moveset). They override CharacterAnimation.CombatFadeInSeconds / CombatFadeOutSeconds /
+                -- CombatChainFadeInSeconds for that attack only. There is no Speed override: Timeline is authority.
   Timeline      { StartupSeconds, ActiveSeconds, RecoverySeconds }       -- the AUTHORITY on timing (see §7 note)
                 -- total must be <= GameConfig.Locomotion.MaxLockSeconds (Schema error otherwise)
   StaminaCost
@@ -220,6 +224,22 @@ Each is inert when its field/listener is absent (explicit nil checks; an explici
 * `CharacterAnimator.setStance(stance?)` crossfades outgoing/incoming stance tracks (never `bind()`); `playCombatAction`
   fades the attack in over the carry and out into the *current* carry (no snap), `stopCombatAction`; `playEquipmentAction`
   for Equip/Unequip. Fade times live in `GameConfig.CharacterAnimation`.
+* **Combat action layer (attack clips are full-body at `Action3`).**
+  * *Procedural suppression.* While an attack track plays the animator scales its procedural layer (lean pitch/bank,
+    strafe leg yaw, waist counter-yaw, head look) by `AnimationCore.suppressScale(combatSuppress, residual)`; roll tumble and
+    roll yaw are never scaled. `combatSuppress` (0..1) is stepped linearly by `AnimationCore.suppressStep` toward 1 while a
+    combat track exists and toward 0 otherwise, over max(`CombatSuppressInSeconds`, the attack's fade-in) and
+    max(`CombatSuppressOutSeconds`, its fade-out), so it follows the clip's weight with no pop. Residuals (1 = untouched,
+    0 = removed): `CombatSuppressLean`, `CombatSuppressLegYaw`, `CombatSuppressWaist`, `CombatSuppressHeadLook` (all 0).
+    The smoothed procedural state keeps running unscaled underneath, so release is continuous. Factor 0 (no attack) = identical to before.
+  * *Chained crossfade.* `AttackStarted.Chained` reaches `playCombatAction({ Chained })`. `AnimationCore.combatFades(presentation,
+    chained, config)` returns `(fadeIn, fadeOut, previousFadeOut)`: an entry start = (`FadeInSeconds` or `CombatFadeInSeconds`,
+    own fade-out, `CombatFadeOutSeconds`); a chained start = (`ChainFadeInSeconds` or `CombatChainFadeInSeconds`, own fade-out,
+    the same chain time), so the previous clip is crossfaded out, never stopped abruptly. Own fade-out = `FadeOutSeconds` or `CombatFadeOutSeconds`.
+  * *Cancel.* A roll / air-dash / jump / sprint cancel (`CombatController.onAction`) calls `stopCombatAction(CombatCancelFadeSeconds)`
+    (short) so the hip does not fight the incoming Action2 roll pose; normal endings and swaps keep the attack's fade-out.
+  * *Airborne gate.* `CombatController.press` refuses to start an attack unless `AnimationCore.canStartAttack(grounded,
+    Combat.AllowAirborneAttacks)` (default false: reserved for the jump-attack work). A running attack is not re-checked when the player leaves the ground.
 * **Timing.** `Attack.Timeline` seconds ARE the baked marker offsets (`Tell`-`HitStart` = Startup, `HitStart`-`HitEnd` = Active,
   `HitEnd`-clip end = Recovery, `ENEMY_AI.md` section 4): authoring exports marker times into the weapon file; the server runs the data, never
   a client marker callback. Placeholder clips are fitted with `AdjustSpeed` to the Timeline total; real clips are authored to it.

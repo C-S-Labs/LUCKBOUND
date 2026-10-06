@@ -1901,6 +1901,24 @@ local GameConfig = {
 		-- An attack fades in OVER the carry and out INTO it: never a snap.
 		CombatFadeInSeconds = 0.07,
 		CombatFadeOutSeconds = 0.18,
+		-- A CHAINED attack (momentum inheritance) fades in this long and the
+		-- previous attack clip leaves over the same time: a crossfade, never a cut.
+		CombatChainFadeInSeconds = 0.14,
+		-- A cancelled attack (roll, air dash, jump, sprint) retires this fast so a
+		-- half-rotated hip does not fight the incoming move's pose.
+		CombatCancelFadeSeconds = 0.05,
+		-- While an attack clip plays, the procedural layer (lean, strafe leg yaw,
+		-- waist counter-yaw, head look) is scaled toward its residual, because the
+		-- clip drives the whole body. The factor ramps up over at least
+		-- CombatSuppressInSeconds (or the attack's own fade-in, if longer) and back
+		-- down over at least CombatSuppressOutSeconds (or its fade-out).
+		CombatSuppressInSeconds = 0.07,
+		CombatSuppressOutSeconds = 0.18,
+		-- Residual fraction at full suppression: 0 = component removed, 1 = untouched.
+		CombatSuppressLean = 0,
+		CombatSuppressLegYaw = 0,
+		CombatSuppressWaist = 0,
+		CombatSuppressHeadLook = 0,
 		-- Equip / unequip one-shots.
 		EquipmentFadeSeconds = 0.15,
 		-- After an attack the body stays combat-ready (the CombatReady carry,
@@ -2014,6 +2032,9 @@ local GameConfig = {
 		-- profile: stamina is unlimited in the hub (owner, 2026-09-28), so
 		-- attacks are free there too.
 		StaminaMultiplier = { HUB = 0, EXPEDITION = 1 },
+		-- Attacks cannot START while airborne unless this is true (a gate for the
+		-- later jump-attack work). A running attack is unaffected by leaving the ground.
+		AllowAirborneAttacks = false,
 		-- ONE pending attack intent is kept this long before it expires.
 		InputBufferSeconds = 0.35,
 		-- Input bindings: each action lists Enum.UserInputType / Enum.KeyCode

@@ -1914,6 +1914,14 @@ function Schema.validateWeapons(weapons: any, stances: any, config: any): (boole
 				then
 					bad(`{label}: Presentation.PreviewKey must look like STANCE_<NAME>`)
 				end
+				if type(attack.Presentation) == "table" then
+					for _, field in { "FadeInSeconds", "FadeOutSeconds", "ChainFadeInSeconds" } do
+						local v = attack.Presentation[field]
+						if v ~= nil and (type(v) ~= "number" or not (v >= 0 and v <= 0.5)) then
+							bad(`{label}: Presentation.{field} must be a number in [0, 0.5]`)
+						end
+					end
+				end
 				local delivery = attack.Delivery
 				if
 					type(delivery) == "table"

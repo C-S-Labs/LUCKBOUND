@@ -41,6 +41,59 @@ function AnimationCore.smoothAlpha(dt: number, seconds: number): number
 	return 1 - math.exp(-dt / seconds)
 end
 
+--- Fade selection for an attack clip. `presentation` may carry the optional
+--- per-attack FadeInSeconds / FadeOutSeconds / ChainFadeInSeconds (they win over
+--- the global tunables). Returns (fadeIn, fadeOut, previousFadeOut): the new
+--- clip's fade-in, its own eventual fade-out, and how long the PREVIOUS attack
+--- clip takes to leave. A chained start crossfades: the previous clip leaves
+--- over the same time the new one arrives; an entry start keeps the plain fade.
+function AnimationCore.combatFades(
+	presentation: any,
+	chained: boolean,
+	config: any
+): (number, number, number)
+	local tune = config.CharacterAnimation
+	local p = if type(presentation) == "table" then presentation else {}
+	local fadeOut = p.FadeOutSeconds or tune.CombatFadeOutSeconds
+	if chained then
+		local fadeIn = p.ChainFadeInSeconds or tune.CombatChainFadeInSeconds
+		return fadeIn, fadeOut, fadeIn
+	end
+	return p.FadeInSeconds or tune.CombatFadeInSeconds, fadeOut, tune.CombatFadeOutSeconds
+end
+
+--- Moves the combat-suppression factor (0..1) toward 1 while an attack track
+--- plays and toward 0 otherwise, linearly over `inSeconds` / `outSeconds`.
+function AnimationCore.suppressStep(
+	factor: number,
+	active: boolean,
+	dt: number,
+	inSeconds: number,
+	outSeconds: number
+): number
+	if active then
+		if inSeconds <= 0 then
+			return 1
+		end
+		return math.min(1, factor + dt / inSeconds)
+	end
+	if outSeconds <= 0 then
+		return 0
+	end
+	return math.max(0, factor - dt / outSeconds)
+end
+
+--- Multiplier for one procedural component at suppression `factor`: 1 with no
+--- attack, `residual` (0 = removed, 1 = untouched) at full suppression.
+function AnimationCore.suppressScale(factor: number, residual: number): number
+	return 1 - math.clamp(factor, 0, 1) * (1 - residual)
+end
+
+--- Whether an attack may START now. An attack already running is never asked.
+function AnimationCore.canStartAttack(grounded: boolean, allowAirborne: boolean): boolean
+	return grounded or allowAirborne
+end
+
 --- A velocity split along the character's facing: (forward, right), in the
 --- velocity's units. Facing is a flat direction (x, z), not necessarily unit.
 function AnimationCore.localVelocity(

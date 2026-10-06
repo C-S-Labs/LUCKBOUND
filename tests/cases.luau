@@ -13887,6 +13887,136 @@ do
 	end
 end
 
+-- Combat round 3: procedural suppression, chain crossfade, per-attack fades,
+-- airborne gate.
+do
+	local WeaponsReg = __require("Weapons")
+	local StancesReg = __require("Stances")
+	print("\n=== Combat r3: fades, suppression, airborne gate ===")
+
+	local function firstWeapon()
+		for _, w in WeaponsReg do
+			return w
+		end
+		return nil
+	end
+	local function copyWeapon(field: string, value: any)
+		local w = table.clone(firstWeapon())
+		local moveset = table.clone(w.Moveset)
+		local attacks = table.clone(moveset.Attacks)
+		local id = next(attacks)
+		local attack = table.clone(attacks[id])
+		local pres = table.clone(attack.Presentation)
+		pres[field] = value
+		attack.Presentation = pres
+		attacks[id] = attack
+		moveset.Attacks = attacks
+		w.Moveset = moveset
+		return Schema.validateWeapons({ [w.Id] = w }, StancesReg, GameConfig)
+	end
+	check(
+		"a weapon with no fade overrides validates",
+		(Schema.validateWeapons({ [firstWeapon().Id] = firstWeapon() }, StancesReg, GameConfig))
+	)
+	check("FadeInSeconds in range validates", (copyWeapon("FadeInSeconds", 0.1)))
+	check("FadeOutSeconds 0 validates", (copyWeapon("FadeOutSeconds", 0)))
+	check("ChainFadeInSeconds 0.5 validates", (copyWeapon("ChainFadeInSeconds", 0.5)))
+	check("a negative FadeInSeconds is rejected", not (copyWeapon("FadeInSeconds", -0.1)))
+	check("FadeOutSeconds above 0.5 is rejected", not (copyWeapon("FadeOutSeconds", 0.6)))
+	check(
+		"a non-number ChainFadeInSeconds is rejected",
+		not (copyWeapon("ChainFadeInSeconds", "x"))
+	)
+	check("NaN fade is rejected", not (copyWeapon("FadeInSeconds", 0 / 0)))
+
+	local tune = GameConfig.CharacterAnimation
+	local inA, outA, prevA = AnimationCore.combatFades({ Slot = "LIGHT" }, false, GameConfig)
+	check(
+		"an entry attack uses the global fades and the plain previous fade-out",
+		inA == tune.CombatFadeInSeconds
+			and outA == tune.CombatFadeOutSeconds
+			and prevA == tune.CombatFadeOutSeconds
+	)
+	local inB, outB, prevB = AnimationCore.combatFades({ Slot = "LIGHT" }, true, GameConfig)
+	check(
+		"a chained attack fades in over the chain time and crossfades the previous clip",
+		inB == tune.CombatChainFadeInSeconds and prevB == inB and outB == tune.CombatFadeOutSeconds
+	)
+	check("the chain fade is longer than the entry fade", inB > inA)
+	local inC, outC, prevC = AnimationCore.combatFades(
+		{ Slot = "LIGHT", FadeInSeconds = 0.02, FadeOutSeconds = 0.3, ChainFadeInSeconds = 0.25 },
+		false,
+		GameConfig
+	)
+	check(
+		"per-attack overrides win for an entry start",
+		inC == 0.02 and outC == 0.3 and prevC == tune.CombatFadeOutSeconds
+	)
+	local inD, _, prevD = AnimationCore.combatFades(
+		{ Slot = "LIGHT", FadeInSeconds = 0.02, ChainFadeInSeconds = 0.25 },
+		true,
+		GameConfig
+	)
+	check(
+		"ChainFadeInSeconds wins for a chained start; FadeInSeconds does not",
+		inD == 0.25 and prevD == 0.25
+	)
+	local inE =
+		AnimationCore.combatFades({ Slot = "LIGHT", FadeInSeconds = 0.02 }, true, GameConfig)
+	check(
+		"a chained start without ChainFadeInSeconds uses the global chain fade",
+		inE == tune.CombatChainFadeInSeconds
+	)
+	check(
+		"a nil presentation falls back to the globals",
+		(AnimationCore.combatFades(nil, false, GameConfig)) == tune.CombatFadeInSeconds
+	)
+
+	-- suppression
+	check(
+		"suppression stays 0 with no attack",
+		AnimationCore.suppressStep(0, false, 1 / 60, 0.07, 0.18) == 0
+	)
+	local f = 0
+	for _ = 1, 3 do
+		f = AnimationCore.suppressStep(f, true, 0.01, 0.07, 0.18)
+	end
+	check("suppression ramps up linearly and not instantly", math.abs(f - 0.03 / 0.07) < 1e-9)
+	check("suppression caps at 1", AnimationCore.suppressStep(0.99, true, 1, 0.07, 0.18) == 1)
+	check(
+		"suppression releases to 0 and never below",
+		AnimationCore.suppressStep(0.05, false, 1, 0.07, 0.18) == 0
+	)
+	check(
+		"suppression release is gradual",
+		math.abs(AnimationCore.suppressStep(1, false, 0.09, 0.07, 0.18) - 0.5) < 1e-9
+	)
+	check(
+		"zero fade-in snaps on; zero fade-out snaps off",
+		AnimationCore.suppressStep(0, true, 0.01, 0, 0.1) == 1
+			and AnimationCore.suppressStep(1, false, 0.01, 0.1, 0) == 0
+	)
+	check("suppressScale is 1 with no attack", AnimationCore.suppressScale(0, 0) == 1)
+	check(
+		"suppressScale reaches the residual at full suppression",
+		AnimationCore.suppressScale(1, 0.25) == 0.25
+	)
+	check("suppressScale clamps an out-of-range factor", AnimationCore.suppressScale(2, 0) == 0)
+
+	-- airborne gate
+	check("grounded may start an attack", AnimationCore.canStartAttack(true, false))
+	check(
+		"airborne may not start an attack by default",
+		not AnimationCore.canStartAttack(false, false)
+	)
+	check("airborne may start when the gate is open", AnimationCore.canStartAttack(false, true))
+	check("the shipped gate defaults closed", GameConfig.Combat.AllowAirborneAttacks == false)
+	check(
+		"cancel fade is shorter than the normal fade-out",
+		tune.CombatCancelFadeSeconds < tune.CombatFadeOutSeconds
+	)
+end
+
 print(
 	string.format(
 		"\n%s\n%d passed, %d failed, %d total",

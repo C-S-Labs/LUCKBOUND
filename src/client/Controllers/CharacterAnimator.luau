@@ -84,6 +84,11 @@ local stance: any = nil
 local stanceLayers: { [string]: Layer } = {}
 local combatTrack: AnimationTrack? = nil
 local combatEndsAt = 0
+-- Fade times of the live attack, and the smoothed 0..1 factor that scales the
+-- procedural layer down while it plays (0 = no attack = no change).
+local combatInSeconds = 0
+local combatOutSeconds = 0
+local combatSuppress = 0
 local combatReadyUntil = 0
 -- One-shot tracks loaded for the current rig, by action id.
 local actionTracks: { [string]: AnimationTrack } = {}
@@ -256,6 +261,7 @@ local function stopCombat(fade: number)
 	if combatTrack then
 		combatTrack:Stop(fade)
 		combatTrack = nil
+		combatOutSeconds = fade
 	end
 	combatEndsAt = 0
 end
@@ -432,6 +438,7 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 	actionTracks = {}
 	combatTrack = nil
 	combatEndsAt = 0
+	combatSuppress = 0
 	buildStanceLayers(rig :: Rig)
 
 	legYaw, leanPitch, leanBank, headYaw, headPitch = 0, 0, 0, 0, 0
@@ -800,9 +807,22 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	-- already weighted underneath, so there is no snap.
 	local acting = combatTrack
 	if acting and now >= combatEndsAt - tune.CombatFadeOutSeconds then
-		acting:Stop(tune.CombatFadeOutSeconds)
+		acting:Stop(combatOutSeconds)
 		combatTrack = nil
 	end
+	-- The clip drives the whole body: the procedural layer yields to it while it
+	-- plays and returns as it fades out (0 with no attack = unchanged).
+	combatSuppress = AnimationCore.suppressStep(
+		combatSuppress,
+		combatTrack ~= nil,
+		dt,
+		math.max(tune.CombatSuppressInSeconds, combatInSeconds),
+		math.max(tune.CombatSuppressOutSeconds, combatOutSeconds)
+	)
+	local leanScale = AnimationCore.suppressScale(combatSuppress, tune.CombatSuppressLean)
+	local legYawScale = AnimationCore.suppressScale(combatSuppress, tune.CombatSuppressLegYaw)
+	local waistScale = AnimationCore.suppressScale(combatSuppress, tune.CombatSuppressWaist)
+	local headScale = AnimationCore.suppressScale(combatSuppress, tune.CombatSuppressHeadLook)
 
 	-- === procedural: legs ===
 	-- Only while the fallback strafe is in use and the feet are on the floor.
@@ -887,13 +907,18 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	if r.RootJoint then
 		r.RootJoint.C0 = bend(
 			r.RootC0,
-			CFrame.Angles(0, legYaw + rollYawNow, 0)
-				* CFrame.Angles(leanPitch + tumblePitch, 0, leanBank + tumbleBank),
+			CFrame.Angles(0, legYaw * legYawScale + rollYawNow, 0)
+				* CFrame.Angles(
+					leanPitch * leanScale + tumblePitch,
+					0,
+					leanBank * leanScale + tumbleBank
+				),
 			Vector3.new(0, -(dip + tumbleDip), 0)
 		)
 	end
 	if r.Waist then
-		r.Waist.C0 = bend(r.WaistC0, CFrame.Angles(0, -legYaw * tune.WaistCounterFraction, 0))
+		r.Waist.C0 =
+			bend(r.WaistC0, CFrame.Angles(0, -legYaw * tune.WaistCounterFraction * waistScale, 0))
 	end
 
 	-- === head look ===
@@ -917,7 +942,10 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 		local headAlpha = AnimationCore.smoothAlpha(dt, tune.HeadSmoothSeconds)
 		headYaw += (wantYaw - headYaw) * headAlpha
 		headPitch += (wantPitch2 - headPitch) * headAlpha
-		neck.C0 = bend(r.NeckC0, CFrame.Angles(0, headYaw, 0) * CFrame.Angles(headPitch, 0, 0))
+		neck.C0 = bend(
+			r.NeckC0,
+			CFrame.Angles(0, headYaw * headScale, 0) * CFrame.Angles(headPitch * headScale, 0, 0)
+		)
 	end
 
 	-- === sounds ===
@@ -1002,13 +1030,16 @@ function CharacterAnimator.playCombatAction(request: any): boolean
 	if not track then
 		return false
 	end
+	local fadeIn, fadeOut, previousOut =
+		AnimationCore.combatFades(request.Presentation, request.Chained == true, GameConfig)
 	if combatTrack and combatTrack ~= track then
-		combatTrack:Stop(tune.CombatFadeOutSeconds)
+		combatTrack:Stop(previousOut)
 	end
 	if track.IsPlaying then
 		track:Stop(0)
 	end
-	track:Play(tune.CombatFadeInSeconds, 1, 1)
+	track:Play(fadeIn, 1, 1)
+	combatInSeconds, combatOutSeconds = fadeIn, fadeOut
 	if request.DurationSeconds > 0 and track.Length > 0 then
 		track:AdjustSpeed(track.Length / request.DurationSeconds)
 	end
@@ -1018,9 +1049,9 @@ function CharacterAnimator.playCombatAction(request: any): boolean
 end
 
 --- Retires the attack clip now (cancelled by a roll, a swap, death), fading
---- into the carry.
-function CharacterAnimator.stopCombatAction(): ()
-	stopCombat(GameConfig.CharacterAnimation.CombatFadeOutSeconds)
+--- into the carry over `fadeSeconds` (default CombatFadeOutSeconds).
+function CharacterAnimator.stopCombatAction(fadeSeconds: number?): ()
+	stopCombat(fadeSeconds or GameConfig.CharacterAnimation.CombatFadeOutSeconds)
 end
 
 --- The stance one-shot Equip / Unequip clip, if it has one. Returns whether
