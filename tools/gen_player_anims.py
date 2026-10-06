@@ -760,6 +760,12 @@ def main():
             f.write(build(name, clip))
         print(f"wrote {os.path.relpath(path, ROOT)}")
 
+    # Stance clips this run no longer produces are stale: remove them.
+    for stale in sorted(os.listdir(OUT_DIR)):
+        if stale.startswith("STANCE_") and stale.endswith(".rbxmx") and stale[:-6] not in CLIPS:
+            os.remove(os.path.join(OUT_DIR, stale))
+            print(f"removed stale {stale}")
+
     # The measured ground speed of every looping gait clip, for playback.
     lines = [
         "--!strict",
