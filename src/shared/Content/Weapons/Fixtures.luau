@@ -23,6 +23,11 @@
 -- fist. The attachment's +Y is the hand's thumb side, so Rotation X = -phi points the
 -- weapon's +Y out of the thumb side tilted phi degrees toward the fingers. The model's
 -- root part Offset is always (0,0,0): the root sits at the weapon-local origin.
+-- Rotation.Y is a pure ROLL of the weapon about its own blade axis (the order is Rx * Ry * Rz,
+-- so a Y-only rotation turns the weapon about its +Y). It decides where the sharp edges point:
+-- a blade's edges are its local +-X sides, its flat faces +-Z. Rotation.Y = 105 (sword, one
+-- hand) and 75 (sword and greatsword, two hands) put the edges at the head and the feet in the
+-- carry; the spear and staff stay at 0.
 -- tools/grip_fk.py holds the same numbers and fails the generator if they drift.
 --
 -- Each weapon's top-level Grip / StanceId / Moveset are its DEFAULT grip (GripId names it).
@@ -92,7 +97,7 @@ return {
 			},
 		},
 		GripId = "ONE",
-		Grip = { Offset = { X = 0, Y = 0, Z = 0 }, Rotation = { X = -25, Y = 0, Z = 0 } },
+		Grip = { Offset = { X = 0, Y = 0, Z = 0 }, Rotation = { X = -25, Y = 105, Z = 0 } },
 		StanceId = "FIXTURE_ONEHAND",
 		DamageProfile = { Base = 20, Type = "PHYSICAL" },
 		Moveset = {
@@ -203,7 +208,7 @@ return {
 		AltGrips = {
 			-- Both hands on the hilt: slower, heavier, wider.
 			TWO = {
-				Grip = { Offset = { X = 0, Y = 0.4, Z = 0 }, Rotation = { X = -25, Y = 0, Z = 0 } },
+				Grip = { Offset = { X = 0, Y = 0.4, Z = 0 }, Rotation = { X = -25, Y = 75, Z = 0 } },
 				StanceId = "FIXTURE_TWOHAND_SWORD",
 				Moveset = {
 					Entry = { GROUND = { LIGHT = "SWEEP2H_L1", HEAVY = "SWEEP2H_H1" } },
@@ -316,7 +321,7 @@ return {
 			},
 		},
 		GripId = "TWO",
-		Grip = { Offset = { X = 0, Y = 0.35, Z = 0 }, Rotation = { X = -20, Y = 0, Z = 0 } },
+		Grip = { Offset = { X = 0, Y = 0.35, Z = 0 }, Rotation = { X = -20, Y = 75, Z = 0 } },
 		StanceId = "FIXTURE_TWOHAND_HEAVY",
 		DamageProfile = { Base = 28, Type = "PHYSICAL" },
 		Moveset = {

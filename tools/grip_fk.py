@@ -126,3 +126,124 @@ def to_values(pose):
 def lowest_weapon(pose, grip):
     tip, butt, _ = tip_butt(pose, grip)
     return min(tip[1], butt[1])
+
+
+# === exact-body forward kinematics (tools/r15_body.py) =========================
+# The functions above keep the generator's OLD approximate body (the stance fitter and its
+# probes use them unchanged). Everything below uses the exact R15 rig of r15_body and returns
+# numpy frames; `body=r15_body.BODY_LEGACY` reproduces the old numbers (the equivalence test).
+
+import numpy as np  # noqa: E402
+
+import r15_body as body_model  # noqa: E402
+from grip_table import parse_models  # noqa: E402
+
+RA_NP = np.array(RA, float)
+WEAPON_SAMPLE_STEP = 0.25
+BLOCK_RADIUS_CAP = 0.3  # a blade, guard or head counts as at most this thick for clearance
+
+
+def hand_frames(frames, side):
+    """(wrist joint frame R, wrist position) of one hand from body_model.fk frames."""
+    return frames[f"{side}Hand"]
+
+
+def grip_point(frames, side, body=body_model.BODY_EXACT):
+    r, p = frames[f"{side}Hand"]
+    return p + r @ np.array(body["grip_from_wrist"], float)
+
+
+def weapon_world(frames, grip, body=body_model.BODY_EXACT):
+    """W = A * R * T(-g): returns (R, p) of the weapon root part. The weapon's +Y is the blade axis,
+    local X the EDGE axis (a sword's sharp sides), local Z the FLAT normal."""
+    rh, _ = frames["RightHand"]
+    gp = grip_point(frames, "Right", body)
+    rw = rh @ RA_NP @ body_model.euler(*grip["rot"])
+    return rw, gp - rw @ np.array(grip["g"], float)
+
+
+def weapon_point(w, y):
+    return w[1] + w[0] @ np.array([0.0, y, 0.0])
+
+
+def weapon_axis_edge(w):
+    """(blade axis, edge axis, flat normal) unit vectors in character space."""
+    return w[0][:, 1], w[0][:, 0], w[0][:, 2]
+
+
+_PROFILE_CACHE = {}
+
+
+def weapon_profile(weapon_id):
+    """[(y0, y1, radius)] of the weapon along its axis, for clearance."""
+    if weapon_id not in _PROFILE_CACHE:
+        out = []
+        for p in parse_models()[weapon_id]["parts"]:
+            sx, sy, sz = p["size"]
+            oy = p["offset"][1]
+            r = sx / 2 if p["shape"] == "Ball" else min(BLOCK_RADIUS_CAP, max(sx, sz) / 2)
+            out.append((oy - sy / 2, oy + sy / 2, r))
+        _PROFILE_CACHE[weapon_id] = out
+    return _PROFILE_CACHE[weapon_id]
+
+
+def weapon_samples(w, grip, weapon_id, step=WEAPON_SAMPLE_STEP):
+    """[(point, radius)] along the whole weapon (butt to tip), character space."""
+    prof = weapon_profile(weapon_id)
+    lo, hi = grip["lo"], grip["hi"]
+    n = max(1, int(math.ceil((hi - lo) / step)))
+    pts, rads = [], []
+    for i in range(n + 1):
+        y = lo + (hi - lo) * i / n
+        r = max([pr for (a, b, pr) in prof if a - 1e-6 <= y <= b + 1e-6] or [0.1])
+        pts.append(weapon_point(w, y))
+        rads.append(r)
+    return pts, rads
+
+
+def left_contact(frames, grip, w, body=body_model.BODY_EXACT):
+    """(left palm grip point, wanted point on the weapon axis, gap) for a two-handed grip, else None."""
+    if grip.get("left") is None:
+        return None
+    lp = grip_point(frames, "Left", body)
+    want = weapon_point(w, grip["left"])
+    return lp, want, float(np.linalg.norm(lp - want))
+
+
+def edge_vertical_error(w):
+    """Degrees between the weapon's edge axis and the vertical (0 = edges point exactly at head and feet)."""
+    e = w[0][:, 0]
+    return math.degrees(math.acos(min(1.0, abs(float(e[1])))))
+
+
+# === body clearance (shared by the solver and the checker) =====================
+
+HAND_ZONE = 0.35  # studs round a grip point inside which the weapon is not checked against the body
+CLEARANCE_MARGIN = 0.05  # air beyond the weapon radius
+FOREARM_RADIUS = 0.32
+
+
+def clearance_report(frames, weapon_id, grip, two_handed, body=body_model.BODY_EXACT):
+    """Weapon and forearm clearance against the body primitives, for one set of FK frames.
+
+    Returns dict(weapon=smallest (distance - radius - margin) over the weapon samples outside the hand zones,
+    worst=(primitive name, sample index, outward normal), floor=lowest weapon point minus the floor (radius
+    included), forearm=smallest forearm clearance, W=the weapon frame)."""
+    w = weapon_world(frames, grip, body)
+    pts, rads = weapon_samples(w, grip, weapon_id)
+    prims = body_model.primitives_world(frames)
+    zones = [(grip_point(frames, "Right", body), HAND_ZONE)]
+    skip = {"RightUpperArm", "RightForearm"}
+    if two_handed:
+        zones.append((grip_point(frames, "Left", body), HAND_ZONE))
+        skip |= {"LeftForearm"}
+    c, idx, name, normal = body_model.clearance(pts, [r + CLEARANCE_MARGIN for r in rads], prims, skip=skip, zones=zones)
+    floor = min(p[1] - r for p, r in zip(pts, rads)) - body_model.FLOOR_Y
+    arms = {"LeftUpperArm", "RightUpperArm", "LeftForearm", "RightForearm"}
+    fa = math.inf
+    for side in ("Right", "Left"):
+        e, wr = frames[f"{side}LowerArm"][1], frames[f"{side}Hand"][1]
+        q = body_model.segment_points(e, wr, 0.2)
+        fc, _, _, _ = body_model.clearance(q, [FOREARM_RADIUS] * len(q), prims, skip=arms, zones=[(wr, 0.4)])
+        fa = min(fa, fc)
+    return dict(weapon=c, worst=(name, idx, normal), floor=floor, forearm=fa, W=w, points=pts)

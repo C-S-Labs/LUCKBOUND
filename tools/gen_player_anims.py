@@ -671,6 +671,38 @@ class Refs:
         return f"RBX{self.n:08X}"
 
 
+# MASK PRESETS (a clip's "mask" field). A string names a preset, a list/tuple is an explicit parts list
+# (the existing stance clips use one), and a dict {"preset": ..., "add": [...], "remove": [...]} edits a
+# preset. A part outside the mask is written at Weight 0, so the running gait keeps it.
+#   upper / carry : UpperTorso, both arm chains and both wrists (legs and pelvis stay with the gait)
+#   full          : every joint except HumanoidRootPart (LowerTorso, legs, feet, head, wrists included)
+MASK_UPPER = (
+    "UpperTorso",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+)
+MASK_PRESETS = {"upper": MASK_UPPER, "carry": MASK_UPPER, "full": tuple(PARTS)}
+
+
+def resolve_mask(mask):
+    """None (drive everything, the baseline clips) or a tuple of driven part names."""
+    if mask is None:
+        return None
+    if isinstance(mask, str):
+        if mask not in MASK_PRESETS:
+            raise ValueError(f"unknown mask preset {mask!r}")
+        return MASK_PRESETS[mask]
+    if isinstance(mask, dict):
+        parts = list(MASK_PRESETS[mask["preset"]]) if "preset" in mask else list(mask.get("parts", ()))
+        parts += [p for p in mask.get("add", ()) if p not in parts]
+        return tuple(p for p in parts if p not in mask.get("remove", ()))
+    return tuple(mask)
+
+
 def pose_xml(part, frame_values, refs, indent, mask=None):
     """One Pose and its children. A MASKED clip (weapon stances) drives only the
     parts in `mask`: every other part is written at Weight 0 with an identity
@@ -692,6 +724,7 @@ def pose_xml(part, frame_values, refs, indent, mask=None):
 
 def build(name, clip):
     refs = Refs()
+    mask = resolve_mask(clip.get("mask"))
     frames = max(2, round(clip["length"] * FPS) + 1)
     body = []
     for f in range(frames):
@@ -703,7 +736,7 @@ def build(name, clip):
         body.append(
             f'\t<Item class="Keyframe" referent="{refs.next()}"><Properties>'
             f'<string name="Name">Keyframe</string><float name="Time">{fmt(time)}</float>'
-            f"</Properties>\n{pose_xml('HumanoidRootPart', values, refs, 2, clip.get('mask'))}\t</Item>\n"
+            f"</Properties>\n{pose_xml('HumanoidRootPart', values, refs, 2, mask)}\t</Item>\n"
         )
     return (
         '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" '
@@ -737,18 +770,39 @@ def check(name, clip):
     if clip["loop"] and keys[0]["pose"] != keys[-1]["pose"]:
         errors.append("a loop's last key must equal its first")
     start, end = sample(keys, "LowerTorso", 0), sample(keys, "LowerTorso", 1)
-    for c in range(3):
+    free_root = clip.get("free_root")  # a chained attack starts mid-motion and ends at rest
+    for c in range(0 if free_root else 3):
         if abs(((end[c] - start[c]) + 180) % 360 - 180) > 1e-6:
             errors.append("the root must end upright (a whole number of turns)")
             break
     for c in range(3, 6):
-        if not clip.get("grounded") and abs(end[c] - start[c]) > 1e-6:
+        if not clip.get("grounded") and not free_root and abs(end[c] - start[c]) > 1e-6:
             errors.append("the root must end where it began (no drift)")
             break
     return [f"{name}: {e}" for e in errors]
 
 
-def main():
+def write_clips(clips, directory):
+    """Writes the given {name: clip} to `directory` as .rbxmx (scratch sets for the preview and checker)."""
+    os.makedirs(directory, exist_ok=True)
+    for name, clip in clips.items():
+        errors = check(name, clip)
+        if errors:
+            raise ValueError("; ".join(errors))
+        with open(os.path.join(directory, f"{name}.rbxmx"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(build(name, clip))
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--scratch" in argv:
+        # python tools/gen_player_anims.py --scratch DIR [--only NAME,NAME]: bake clips into DIR and touch
+        # nothing under assets/ (no GroundSpeeds, no stale cleanup).
+        directory = argv[argv.index("--scratch") + 1]
+        only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(CLIPS)
+        write_clips({n: CLIPS[n] for n in only}, directory)
+        print(f"wrote {len(only)} clips to {directory}")
+        return
     errors = [e for name, clip in CLIPS.items() for e in check(name, clip)]
     if errors:
         print("\n".join(errors))
