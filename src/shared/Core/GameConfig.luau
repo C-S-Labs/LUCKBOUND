@@ -1845,6 +1845,9 @@ local GameConfig = {
 		-- The longest any weapon move may hold movement, however long it asks
 		-- for. A forgotten unlock still hands control back.
 		MaxLockSeconds = 2.5,
+		-- The fastest an authored attack step may drive the body (a spear
+		-- thrust's drive, a sword's step); a larger ask is clamped.
+		MaxLockStepSpeed = 40,
 
 		-- === CONTROLLER ===
 		-- Ordinary free/shoulder traversal follows input without speed ramps.
@@ -1891,6 +1894,18 @@ local GameConfig = {
 		-- Directional blend weights settle over this long, so a change of
 		-- direction flows instead of snapping between clips.
 		DirectionSmoothSeconds = 0.09,
+
+		-- === WEAPON STANCE / COMBAT PRESENTATION (docs/COMBAT_FOUNDATION.md §7) ===
+		-- A stance crossfades in and out of the baseline gait (equip, swap).
+		StanceFadeSeconds = 0.2,
+		-- An attack fades in OVER the carry and out INTO it: never a snap.
+		CombatFadeInSeconds = 0.07,
+		CombatFadeOutSeconds = 0.18,
+		-- Equip / unequip one-shots.
+		EquipmentFadeSeconds = 0.15,
+		-- After an attack the body stays combat-ready (the CombatReady carry,
+		-- where a stance has one) this long before settling to Idle.
+		CombatReadySeconds = 2.5,
 
 		-- === PROCEDURAL FALLBACK (no directional clips yet) ===
 		-- Strafing: the legs turn toward the movement (up to this far) while
@@ -1989,6 +2004,59 @@ local GameConfig = {
 		-- unit-direction space) to count as "that way", so two enemies stood
 		-- almost in line do not flip-flop.
 		SwitchMinOffset = 0.02,
+	},
+
+	-- Player combat, weapons and equipment (build spec §7.9,
+	-- docs/COMBAT_FOUNDATION.md). Shared thresholds only: every attack's own
+	-- timing, reach and damage live in its weapon file under Content/Weapons.
+	Combat = {
+		-- An attack costs its authored StaminaCost times this, by movement
+		-- profile: stamina is unlimited in the hub (owner, 2026-09-28), so
+		-- attacks are free there too.
+		StaminaMultiplier = { HUB = 0, EXPEDITION = 1 },
+		-- ONE pending attack intent is kept this long before it expires.
+		InputBufferSeconds = 0.35,
+		-- Input bindings (Enum.KeyCode / Enum.UserInputType names).
+		LightInput = "MouseButton1",
+		HeavyInput = "F",
+		-- A request's aim may differ this much from the character's facing
+		-- (or its lock-on direction) before the server refuses it.
+		MaxAimDeviationDegrees = 120,
+		-- The server accepts a cancel notice this much after its window
+		-- closed on its own clock (the notice crosses the network).
+		CancelToleranceSeconds = 0.12,
+		-- The server's budget per player for attack requests AND cancel
+		-- notices: a burst, refilled steadily.
+		RequestBurst = 6,
+		RequestRefillPerSecond = 5,
+		-- Hard caps so no tick's work can grow without bound.
+		MaxLiveAttacks = 48,
+		MaxLiveProjectiles = 96,
+		MaxTargetsPerQuery = 48,
+		-- Hits are only tested against targets inside this reach beyond an
+		-- attack's own reach (a cheap broad phase over registered targets).
+		BroadPhaseSlackStuds = 6,
+		-- A projectile spawned this far (studs) from the validated root at
+		-- most; the server never takes a client muzzle position.
+		MaxProjectileSpawnOffsetStuds = 8,
+		-- Equipment / model.
+		WeaponModelName = "LuckboundWeapon",
+		EquippedWeaponAttribute = "EquippedWeaponId",
+		EquipmentRevisionAttribute = "EquippedWeaponRevision",
+		GripHandPartName = "RightHand",
+		-- How a swap treats an attack in flight: refused unless this is true.
+		SwapDuringAttack = false,
+		-- Test targets for /combatdummies.
+		Dummy = {
+			Health = 400,
+			Radius = 2.2,
+			Height = 6,
+			Count = 3,
+			MaxCount = 8,
+			ForwardStuds = 12,
+			SpacingStuds = 9,
+			RespawnSeconds = 3,
+		},
 	},
 
 	Debug = {

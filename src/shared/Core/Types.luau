@@ -416,6 +416,128 @@ export type ItemInstance = {
 	RolledStats: { [string]: number }?,
 }
 
+-- Combat, weapons, stances (build spec §7.9, docs/COMBAT_FOUNDATION.md) -------
+-- Authored CONTENT (Content/Weapons, Content/Animations/Stances) plus the
+-- runtime shapes the pure cores pass around. WeaponDefinition is authored
+-- content; a future owned weapon (ItemInstance) resolves into the same
+-- ResolvedWeapon through EquipmentCore.resolveWeapon.
+
+export type AttackInput = "LIGHT" | "HEAVY"
+export type CancelAction = "ROLL" | "AIRDASH" | "JUMP" | "SPRINT"
+
+export type TimeWindow = { From: number, To: number }
+
+export type HitDelivery = {
+	Kind: "SWEEP" | "THRUST" | "PROJECTILE",
+	OriginOffset: { X: number, Y: number, Z: number }?, -- root-local studs
+	-- SWEEP: a yaw band swept from StartAngle to EndAngle (degrees, relative to
+	-- aim) across the ACTIVE window, BladeWidthDegrees wide.
+	Reach: number?,
+	Height: number?,
+	StartAngle: number?,
+	EndAngle: number?,
+	BladeWidthDegrees: number?,
+	-- THRUST: a capsule TipLength long ending at a tip that advances from
+	-- TipStartFraction to TipEndFraction of Reach.
+	Radius: number?,
+	TipLength: number?,
+	TipStartFraction: number?,
+	TipEndFraction: number?,
+	-- PROJECTILE
+	Speed: number?,
+	LifetimeSeconds: number?,
+	Pierce: boolean?,
+}
+
+export type AttackMovement = {
+	SpeedMultiplier: number?,
+	Face: boolean?, -- face the attack's aim for its length
+	StepSpeed: number?,
+	StepSeconds: number?,
+	StepStartAt: number?,
+}
+
+export type AttackDefinition = {
+	Id: string,
+	Presentation: { Slot: string, PreviewKey: string?, AnimationId: string? },
+	Timeline: { StartupSeconds: number, ActiveSeconds: number, RecoverySeconds: number },
+	StaminaCost: number,
+	Damage: number, -- multiplier on the weapon's DamageProfile.Base
+	Aim: "FLAT" | "FREE"?,
+	Delivery: HitDelivery,
+	Movement: AttackMovement?,
+	Next: { [string]: string }?,
+	Combo: { OpenAt: number, TransitionAt: number }?,
+	Cancels: { [string]: TimeWindow }?,
+	Impact: { StaggerWeight: number, ReactionId: string? }?,
+}
+
+export type MovesetDefinition = {
+	Entry: { GROUND: { [string]: string }?, AIR: { [string]: string }? },
+	Attacks: { [string]: AttackDefinition },
+}
+
+export type StanceClip = { AnimationId: string?, PreviewKey: string? }
+
+export type StanceSet = {
+	Id: string,
+	Slots: { [string]: StanceClip }?,
+	SlotOverrides: { [string]: StanceClip }?,
+}
+
+export type WeaponModelPart = {
+	Name: string,
+	Shape: string,
+	Size: { X: number, Y: number, Z: number },
+	Offset: { X: number, Y: number, Z: number },
+	Color: { R: number, G: number, B: number },
+	Material: string?,
+}
+
+export type WeaponDefinition = {
+	Id: string,
+	Class: string, -- descriptive metadata only; no generic module branches on it
+	DisplayName: string,
+	Model: { Parts: { WeaponModelPart }, RootPartName: string, LengthStuds: number },
+	Grip: { HandPartName: string?, C0: { [string]: number }?, C1: { [string]: number }? },
+	StanceId: string,
+	Moveset: MovesetDefinition,
+	DamageProfile: { Base: number, Type: string },
+}
+
+--- What combat and stance see: the single effective-stat resolution result.
+export type ResolvedWeapon = {
+	DefinitionId: string,
+	Definition: WeaponDefinition,
+	Stance: StanceSet?,
+	Moveset: MovesetDefinition,
+	DamageBase: number,
+	DamageType: string,
+	Revision: number,
+}
+
+export type DamageEvent = {
+	SourceId: number,
+	AttackInstanceId: string,
+	WeaponId: string?,
+	AttackId: string,
+	DeliveryKind: string,
+	Amount: number,
+	DamageType: string,
+	HitPosition: { X: number, Y: number, Z: number },
+	Direction: { X: number, Y: number, Z: number },
+	Impact: { StaggerWeight: number, ReactionId: string? },
+	ModifierContext: { [string]: any },
+}
+
+export type DamageReceipt = {
+	TargetId: string,
+	Outcome: "HIT" | "KILLED" | "IGNORED",
+	AppliedAmount: number,
+	HealthRemaining: number,
+	Killed: boolean,
+}
+
 export type ProfileStats = {
 	ExpeditionsCompleted: number,
 	BossesDefeated: number,

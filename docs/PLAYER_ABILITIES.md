@@ -428,7 +428,30 @@ That is where weapon types get their feel: light weapons allow cancels, heavy
 ones root and commit. The timing windows themselves come from the animation
 markers (`ENEMY_AI.md` §4), not from here.
 
+**BUILT 2026-10-05 (build spec §7.9, `docs/COMBAT_FOUNDATION.md`).** `CombatController` is the first caller of `lock` / `unlock` / `mode`. It
+needed these additions to the weapon hook, all **additive and inert when a lock does not carry them** (Movement V2 is unchanged for
+everything else):
+
+| Addition | Why |
+|---|---|
+| lock `AllowAirDash` (nil follows `AllowRoll`; explicit false stays false) | an attack may allow a ground roll but not an air dash |
+| lock `FaceX`, `FaceZ` | the body faces the attack's aim for its length (applied after WASD / shoulder camera / lock-on) |
+| lock `StepSpeed`, `StepSeconds`, `StepStartAt` | an authored forward step, executed by locomotion (never a velocity written by combat); there is no universal lunge |
+| `LocomotionCore.setLockPermissions` / `LocomotionController.setLockPermissions` | cancel windows open and close the Allow* flags without restarting the lock |
+| `LocomotionController.setActionListener` | told when a jump, roll, backstep, air dash or sprint actually begins, so combat retires the attack before movement computes speed |
+| `LocomotionCore.trySpendStamina` / `LocomotionController.trySpendStamina` | attacks spend the SAME stamina; the cost is scaled by `GameConfig.Combat.StaminaMultiplier` (hub free) |
+| `LocomotionController.lockTargetPosition` | read accessor so combat can aim at the lock-on target |
+| `Locomotion.MaxLockStepSpeed` | cap on an authored step |
+
+Timelines must fit the lock cap (`MaxLockSeconds`, 2.5 s): `Schema.validateWeapons` rejects an attack that does not.
+
 ### 6.1 Weapon stances: how holding a weapon changes the body (design, owner question 2026-09-28)
+
+> **BUILT 2026-10-05** as `AnimationCore.stanceSlot / stanceWeights / resolveBaseSlot / validateStance` (pure) and `CharacterAnimator.setStance /
+> playCombatAction / stopCombatAction / playEquipmentAction`. Stance files are `Content/Animations/Stances/*` (one list per file, validated at boot);
+> the slots actually played are `AnimationCore.STANCE_SLOTS` (Idle, Walk, Run, Sprint, CombatReady, LockOn, Rise, Fall, Equip, Unequip); `SlotOverrides`
+> is validated but not yet applied (RESERVED). The persistent stance speed multiplier below is **deferred** (it would change normal movement semantics):
+> weight comes from attack `Movement` policy and clips. Attack clips are not stance slots; they come from each Attack.
 
 A sword, a greatsword and bare hands should move differently. The framework handles this as **layers**, so
 no weapon needs a second movement system:

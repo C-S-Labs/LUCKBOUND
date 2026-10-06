@@ -41,6 +41,10 @@ PURE_MODULES = [
     ("LootCore",         "src/shared/Core/LootCore.luau"),
     ("KeyCore",          "src/shared/Core/KeyCore.luau"),
     ("AnimationCore",    "src/shared/Core/AnimationCore.luau"),
+    ("CombatCore",       "src/shared/Core/CombatCore.luau"),
+    ("HitDeliveryCore",  "src/shared/Core/HitDeliveryCore.luau"),
+    ("DamageCore",       "src/shared/Core/DamageCore.luau"),
+    ("EquipmentCore",    "src/shared/Core/EquipmentCore.luau"),
     ("PlayerAnimations", "src/shared/Content/Animations/Player.luau"),
     ("Schema",           "src/shared/Util/Schema.luau"),
     ("UITheme",          "src/shared/Core/UITheme.luau"),
@@ -227,7 +231,10 @@ def main():
     # either a single Id-bearing table (Worlds, Events) or a LIST of them
     # (Chunks, one file per kit). Detected at runtime rather than configured.
     registries = 0
-    for folder in sorted((ROOT / "src/shared/Content").iterdir()):
+    # Registries one level down (Content/Animations/Stances) are listed here:
+    # Content/Animations itself is not a registry folder.
+    nested = [ROOT / "src/shared/Content/Animations/Stances"]
+    for folder in sorted((ROOT / "src/shared/Content").iterdir()) + nested:
         if not folder.is_dir() or not (folder / "init.luau").exists():
             continue
         name = folder.name

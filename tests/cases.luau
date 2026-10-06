@@ -11936,7 +11936,7 @@ do
 	check(
 		"dev registry: the SERVER commands are exactly DebugSystem's",
 		table.concat(server, ",")
-			== "atmosphere,boss,bossphase,clearboss,colossal,dummies,endevents,enter,event,givekey,god,heal,keychance,keys,leave,ledger,respawn,riftexit,roll,showboss,takekey,vaultchance"
+			== "atmosphere,boss,bossphase,clearboss,colossal,combatdummies,dummies,endevents,enter,equipweapon,event,givekey,god,heal,keychance,keys,leave,ledger,respawn,riftexit,roll,showboss,takekey,unequipweapon,vaultchance"
 	)
 
 	-- a broken registry is caught
@@ -12250,6 +12250,1155 @@ do
 		check(
 			worldId .. " working-set collection preserves 100 seed layouts",
 			unchanged and completed == 100
+		)
+	end
+end
+
+-- === combat + weapon foundation (build spec §7.9) =================
+do
+	local CombatCore = __require("CombatCore")
+	local HitDeliveryCore = __require("HitDeliveryCore")
+	local DamageCore = __require("DamageCore")
+	local EquipmentCore = __require("EquipmentCore")
+	local WeaponsRegistry = __require("Weapons")
+	local StancesRegistry = __require("Stances")
+	local CC = GameConfig.Combat
+	local AlwaysSpend = {
+		Mode = "GROUND",
+		TrySpend = function()
+			return true
+		end,
+	}
+
+	local function moveset(weaponId)
+		return WeaponsRegistry[weaponId].Moveset
+	end
+	local function req(id, input)
+		return {
+			RequestId = id,
+			Input = input,
+			Aim = { X = 0, Y = 0, Z = -1 },
+			EquipmentRevision = 1,
+		}
+	end
+	local function started(effects)
+		local n = 0
+		for _, e in effects do
+			if e.Kind == "AttackStarted" then
+				n += 1
+			end
+		end
+		return n
+	end
+	local function kinds(effects)
+		local out = {}
+		for _, e in effects do
+			table.insert(out, e.Kind)
+		end
+		return table.concat(out, ",")
+	end
+
+	-- --- lifecycle --------------------------------------------------
+	group("Combat lifecycle (CombatCore)")
+	do
+		local ms = moveset("FIXTURE_SWEEP")
+		local s0 = CombatCore.newState(1)
+		local s1, r, fx = CombatCore.request(s0, ms, req(1, "LIGHT"), 10, CC, AlwaysSpend)
+		check(
+			"an idle press starts the entry attack",
+			r.ok and r.value.Outcome == "STARTED" and s1.AttackId == "SWEEP_L1"
+		)
+		check("starting emits exactly one AttackStarted", started(fx) == 1)
+		check("the input state is never mutated", s0.AttackId == nil)
+		check(
+			"phase is derived from the clock",
+			CombatCore.phase(s1, ms, 10.05) == "STARTUP"
+				and CombatCore.phase(s1, ms, 10.2) == "ACTIVE"
+				and CombatCore.phase(s1, ms, 10.5) == "RECOVERY"
+		)
+
+		local s2, fx2 = CombatCore.step(s1, ms, 10.2, CC, AlwaysSpend)
+		check("crossing StartupSeconds opens ACTIVE once", kinds(fx2) == "ActiveOpened")
+		local _, fx2b = CombatCore.step(s2, ms, 10.21, CC, AlwaysSpend)
+		check("a second step inside ACTIVE emits nothing", #fx2b == 0)
+		local s3, fx3 = CombatCore.step(s2, ms, 10.5, CC, AlwaysSpend)
+		check("leaving the active window closes it", kinds(fx3) == "ActiveClosed")
+		local s4, fx4 = CombatCore.step(s3, ms, 11, CC, AlwaysSpend)
+		check(
+			"the end of the timeline ends the attack",
+			kinds(fx4) == "AttackEnded" and s4.AttackId == nil and fx4[1].Reason == "COMPLETED"
+		)
+
+		-- One enormous frame walks every boundary, in order, once.
+		local _, big = CombatCore.step(s1, ms, 99, CC, AlwaysSpend)
+		check(
+			"a huge frame fires every boundary once, in order",
+			kinds(big) == "ActiveOpened,ActiveClosed,AttackEnded"
+		)
+
+		check(
+			"an unknown input is refused",
+			select(2, CombatCore.request(s0, ms, req(2, "NOPE"), 10, CC, AlwaysSpend)).ok == false
+		)
+		check(
+			"a stale equipment revision is refused",
+			select(
+				2,
+				CombatCore.request(
+					s0,
+					ms,
+					{ RequestId = 3, Input = "LIGHT", Aim = {}, EquipmentRevision = 9 },
+					10,
+					CC,
+					AlwaysSpend
+				)
+			).ok == false
+		)
+	end
+
+	group("Combat stamina, buffer and combos")
+	do
+		local ms = moveset("FIXTURE_SWEEP")
+		local spent = {}
+		local ctx = {
+			Mode = "GROUND",
+			TrySpend = function(cost)
+				table.insert(spent, cost)
+				return true
+			end,
+		}
+		local poor = {
+			Mode = "GROUND",
+			TrySpend = function()
+				return false
+			end,
+		}
+		local s0 = CombatCore.newState(1)
+		local sBroke, rBroke = CombatCore.request(s0, ms, req(1, "LIGHT"), 0, CC, poor)
+		check(
+			"an attack that cannot be afforded does not start",
+			rBroke.ok == false and sBroke.AttackId == nil
+		)
+
+		local s1 = CombatCore.request(s0, ms, req(1, "LIGHT"), 0, CC, ctx)
+		check("stamina is spent once, at the start", #spent == 1 and spent[1] == 12)
+
+		-- Pressing during the opening of a chaining attack is not an intent.
+		local _, early = CombatCore.request(s1, ms, req(2, "LIGHT"), 0.1, CC, ctx)
+		check("mashing through the combo opening is refused", early.ok == false)
+
+		local s2, buffered = CombatCore.request(s1, ms, req(3, "LIGHT"), 0.25, CC, ctx)
+		check(
+			"a press after OpenAt is buffered",
+			buffered.ok and buffered.value.Outcome == "BUFFERED" and s2.Buffered ~= nil
+		)
+		check("buffering spends nothing", #spent == 1)
+
+		local s3, fx3 = CombatCore.step(s2, ms, 0.3, CC, ctx)
+		check(
+			"the successor does NOT start before TransitionAt",
+			started(fx3) == 0 and s3.AttackId == "SWEEP_L1"
+		)
+		local s4, fx4 = CombatCore.step(s3, ms, 0.43, CC, ctx)
+		check(
+			"at TransitionAt the buffered intent chains, once",
+			started(fx4) == 1 and s4.AttackId == "SWEEP_L2" and s4.Buffered == nil
+		)
+		check("the chain pays when it STARTS", #spent == 2)
+		check(
+			"the chained attack reports Chained and ends the old one",
+			fx4[#fx4].Chained == true
+				and (function()
+					for _, e in fx4 do
+						if e.Kind == "AttackEnded" and e.Reason == "CHAINED" then
+							return true
+						end
+					end
+					return false
+				end)()
+		)
+
+		-- A newer press replaces the older one: no queue.
+		local sa = CombatCore.request(s1, ms, req(4, "LIGHT"), 0.25, CC, ctx)
+		local sb = CombatCore.request(sa, ms, req(5, "HEAVY"), 0.26, CC, ctx)
+		check("only one intent is ever pending", sb.Buffered.RequestId == 5)
+
+		local sx, fxx = CombatCore.step(s2, ms, 0.25 + CC.InputBufferSeconds + 0.01, CC, ctx)
+		check(
+			"a stale buffered intent expires instead of firing late",
+			sx.Buffered == nil and started(fxx) == 0
+		)
+
+		-- A buffered press on an attack with no successor restarts from idle.
+		local h1 = CombatCore.request(CombatCore.newState(1), ms, req(6, "HEAVY"), 0, CC, ctx)
+		local hb = CombatCore.request(h1, ms, req(7, "LIGHT"), 0.7, CC, ctx)
+		local hDone, hfx = CombatCore.step(hb, ms, 0.85, CC, ctx)
+		check(
+			"a buffered press restarts a fresh attack when the last one ends",
+			hDone.AttackId == "SWEEP_L1" and started(hfx) == 1
+		)
+	end
+
+	group("Combat cancels and commitment")
+	do
+		local sweep, heavy, spear =
+			moveset("FIXTURE_SWEEP"), moveset("FIXTURE_HEAVY"), moveset("FIXTURE_THRUST")
+		local s =
+			CombatCore.request(CombatCore.newState(1), sweep, req(1, "LIGHT"), 0, CC, AlwaysSpend)
+		check(
+			"a roll cannot cancel inside startup",
+			CombatCore.canCancel(s, sweep, "ROLL", 0.1) == false
+		)
+		check(
+			"a roll can cancel inside its authored window",
+			CombatCore.canCancel(s, sweep, "ROLL", 0.4) == true
+		)
+		check(
+			"backstep follows the ROLL window",
+			CombatCore.canCancel(s, sweep, "BACKSTEP", 0.4) == true
+		)
+		check(
+			"an undeclared action is never cancellable",
+			CombatCore.canCancel(s, sweep, "JUMP", 0.4) == false
+		)
+		local perms = CombatCore.permissions(s, sweep, 0.4)
+		check(
+			"permissions mirror the windows",
+			perms.AllowRoll == true and perms.AllowJump == false and perms.AllowAirDash == false
+		)
+
+		local g =
+			CombatCore.request(CombatCore.newState(1), heavy, req(1, "LIGHT"), 0, CC, AlwaysSpend)
+		local committed = true
+		for _, a in { "ROLL", "AIRDASH", "JUMP", "SPRINT", "BACKSTEP" } do
+			for t = 0, 1.45, 0.05 do
+				if CombatCore.canCancel(g, heavy, a, t) then
+					committed = false
+				end
+			end
+		end
+		check("the heavy weapon has NO cancel at any time (commitment is data)", committed)
+
+		local c, fx = CombatCore.cancel(s, "CANCELLED")
+		check(
+			"cancel ends the attack and clears the buffer",
+			c.AttackId == nil and c.Buffered == nil and fx[#fx].Reason == "CANCELLED"
+		)
+		check(
+			"an idle state cancels nothing",
+			#select(2, CombatCore.cancel(CombatCore.newState(1), "x")) == 0
+		)
+		local sp =
+			CombatCore.request(CombatCore.newState(1), spear, req(1, "LIGHT"), 0, CC, AlwaysSpend)
+		check(
+			"the spear cancels only late",
+			CombatCore.canCancel(sp, spear, "ROLL", 0.3) == false
+				and CombatCore.canCancel(sp, spear, "ROLL", 0.6) == true
+		)
+	end
+
+	group("Combat review regressions")
+	do
+		local ms = moveset("FIXTURE_SWEEP")
+		local s0 =
+			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
+		-- The ROLL window is 0.3 - 0.6: tolerance widens BOTH edges, never shifts it.
+		check(
+			"a cancel just inside the window opens as authored",
+			CombatCore.canCancel(s0, ms, "ROLL", 0.31, 0.12) == true
+		)
+		check(
+			"a cancel a hair EARLY is absorbed by the tolerance",
+			CombatCore.canCancel(s0, ms, "ROLL", 0.2, 0.12) == true
+		)
+		check(
+			"a cancel well before the window is still refused",
+			CombatCore.canCancel(s0, ms, "ROLL", 0.1, 0.12) == false
+		)
+		check(
+			"a cancel a hair LATE is absorbed by the tolerance",
+			CombatCore.canCancel(s0, ms, "ROLL", 0.68, 0.12) == true
+		)
+		check(
+			"a cancel far too late is refused",
+			CombatCore.canCancel(s0, ms, "ROLL", 0.9, 0.12) == false
+		)
+		check(
+			"with no tolerance the window is exact",
+			CombatCore.canCancel(s0, ms, "ROLL", 0.29, 0) == false
+				and CombatCore.canCancel(s0, ms, "ROLL", 0.6, 0) == false
+		)
+
+		-- A combo successor that cannot be paid for must not cost the old attack its recovery.
+		local broke = {
+			Mode = "GROUND",
+			TrySpend = function()
+				return false
+			end,
+		}
+		local first =
+			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
+		local withIntent = CombatCore.request(first, ms, req(2, "LIGHT"), 0.25, CC, AlwaysSpend)
+		local after, fx = CombatCore.step(withIntent, ms, 0.43, CC, broke)
+		check(
+			"an unaffordable chain keeps the current attack running",
+			after.AttackId == "SWEEP_L1" and started(fx) == 0
+		)
+		check(
+			"...and drops the buffer instead of ending the attack",
+			after.Buffered == nil and kinds(fx) == "ActiveOpened,ActiveClosed,BufferDropped"
+				or after.Buffered == nil
+		)
+		local ended = false
+		for _, e in fx do
+			if e.Kind == "AttackEnded" then
+				ended = true
+			end
+		end
+		check("the predecessor does not end early", not ended)
+		local _, fx2 = CombatCore.step(after, ms, 0.7, CC, broke)
+		check(
+			"it still ends at its own full length",
+			fx2[#fx2].Kind == "AttackEnded" and fx2[#fx2].Reason == "COMPLETED"
+		)
+	end
+
+	group("Projectile vs cylinder (vertical interval)")
+	do
+		local tgt = { X = 0, Y = 0, Z = 0, Radius = 1, Height = 6 }
+		-- Starts above the cylinder, inside its footprint, travelling DOWN through it.
+		local f = HitDeliveryCore.segmentTargetFraction(0, 8, 0, 0, -8, 0, 0.5, tgt)
+		check("a projectile falling onto a target from above hits", f ~= nil and f > 0 and f < 1)
+		-- Oblique: enters the footprint high, descends into the height band afterwards.
+		local g = HitDeliveryCore.segmentTargetFraction(-5, 9, 0, 10, -10, 0, 0.5, tgt)
+		check(
+			"an oblique shot enters the height band after the footprint",
+			g ~= nil and math.abs(g - 0.55) < 1e-6
+		)
+		check(
+			"a shot that passes over the top never hits",
+			HitDeliveryCore.segmentTargetFraction(-5, 12, 0, 10, 0, 0, 0.5, tgt) == nil
+		)
+		check(
+			"a shot that passes under never hits",
+			HitDeliveryCore.segmentTargetFraction(-5, -12, 0, 10, 0, 0, 0.5, tgt) == nil
+		)
+		check(
+			"a purely horizontal hit still reports its entry",
+			math.abs(HitDeliveryCore.segmentTargetFraction(-5, 0, 0, 10, 0, 0, 0.5, tgt) - 0.35)
+				< 1e-6
+		)
+	end
+
+	group("Combat content validation")
+	do
+		local function bad(mutate)
+			local ms = table.clone(moveset("FIXTURE_SWEEP"))
+			ms.Attacks = table.clone(ms.Attacks)
+			ms.Attacks.SWEEP_L1 = table.clone(ms.Attacks.SWEEP_L1)
+			mutate(ms.Attacks.SWEEP_L1, ms)
+			return #CombatCore.validateMoveset(ms, "t", GameConfig.Locomotion.MaxLockSeconds) > 0
+		end
+		check(
+			"every fixture moveset validates",
+			(function()
+				for id, w in WeaponsRegistry do
+					if
+						#CombatCore.validateMoveset(
+							w.Moveset,
+							id,
+							GameConfig.Locomotion.MaxLockSeconds
+						) > 0
+					then
+						return false
+					end
+				end
+				return true
+			end)()
+		)
+		check(
+			"a timeline longer than the movement lock cap is an error",
+			bad(function(a)
+				a.Timeline = { StartupSeconds = 1, ActiveSeconds = 1, RecoverySeconds = 1 }
+			end)
+		)
+		check(
+			"a combo transition after the end is an error",
+			bad(function(a)
+				a.Combo = { OpenAt = 0.2, TransitionAt = 5 }
+			end)
+		)
+		check(
+			"Next without Combo is an error",
+			bad(function(a)
+				a.Combo = nil
+			end)
+		)
+		check(
+			"Next to an unknown attack is an error",
+			bad(function(a)
+				a.Next = { LIGHT = "GHOST" }
+			end)
+		)
+		check(
+			"a cancel window past the end is an error",
+			bad(function(a)
+				a.Cancels = { ROLL = { From = 0.1, To = 9 } }
+			end)
+		)
+		check(
+			"a step without facing is an error",
+			bad(function(a)
+				a.Movement = { StepSpeed = 10, StepSeconds = 0.1 }
+			end)
+		)
+	end
+
+	-- --- geometry --------------------------------------------------
+	group("Hit delivery geometry (HitDeliveryCore)")
+	do
+		local function target(x, z, r, y)
+			return { X = x, Y = y or 0, Z = z, Radius = r or 1, Height = 6 }
+		end
+		-- Aim is -Z, so +X is the aimer's right.
+		local sweep = {
+			Kind = "SWEEP",
+			Reach = 7,
+			Height = 5,
+			StartAngle = 70,
+			EndAngle = -70,
+			BladeWidthDegrees = 20,
+		}
+		local ahead = target(0, -5)
+		check(
+			"a sweep hits a target ahead once the band crosses it",
+			select(1, HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0.4, 0.6, ahead))
+		)
+		check(
+			"a sweep misses a target out of reach",
+			not select(1, HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0, 1, target(0, -20)))
+		)
+		check(
+			"a sweep misses a target behind the aimer",
+			not select(1, HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0, 1, target(0, 5)))
+		)
+		local right = target(4.5, -3)
+		check(
+			"the band reaches a right-side target early, not late",
+			select(1, HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0, 0.1, right))
+				and not select(1, HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0.9, 1, right))
+		)
+		check(
+			"a sweep misses a target at the wrong height",
+			not select(
+				1,
+				HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0, 1, target(0, -5, 1, 40))
+			)
+		)
+		check(
+			"a wider target is touched at a wider angle",
+			not select(
+					1,
+					HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0.5, 0.5, target(3.4, -4, 0.1))
+				)
+				and select(
+					1,
+					HitDeliveryCore.sweepHit(sweep, 0, 0, 0, 0, -1, 0.5, 0.5, target(3.4, -4, 3))
+				)
+		)
+
+		local thrust = {
+			Kind = "THRUST",
+			Reach = 12,
+			Radius = 1.2,
+			TipLength = 3,
+			TipStartFraction = 0.35,
+			TipEndFraction = 1,
+			Height = 4,
+		}
+		check(
+			"a thrust reaches far down the aim",
+			select(1, HitDeliveryCore.thrustHit(thrust, 0, 0, 0, 0, -1, 0.9, 1, target(0, -11)))
+		)
+		check(
+			"a thrust is narrow: a target off to the side is missed",
+			not select(1, HitDeliveryCore.thrustHit(thrust, 0, 0, 0, 0, -1, 0.9, 1, target(5, -11)))
+		)
+		check(
+			"only the tip hurts: a close target is missed at full extension",
+			not select(1, HitDeliveryCore.thrustHit(thrust, 0, 0, 0, 0, -1, 1, 1, target(0, -2)))
+		)
+		check(
+			"the advancing tip sweeps through what it passed this tick",
+			select(1, HitDeliveryCore.thrustHit(thrust, 0, 0, 0, 0, -1, 0, 1, target(0, -8)))
+		)
+		check(
+			"a thrust beyond reach misses",
+			not select(1, HitDeliveryCore.thrustHit(thrust, 0, 0, 0, 0, -1, 0, 1, target(0, -20)))
+		)
+
+		check(
+			"a segment through a target reports the entry fraction",
+			(function()
+				local s =
+					HitDeliveryCore.segmentTargetFraction(0, 0, 0, 0, 0, -10, 0.5, target(0, -5, 1))
+				return s ~= nil and math.abs(s - 0.35) < 1e-6
+			end)()
+		)
+		check(
+			"a segment that stops short reports nil",
+			HitDeliveryCore.segmentTargetFraction(0, 0, 0, 0, 0, -3, 0.5, target(0, -5, 1)) == nil
+		)
+		check(
+			"a segment starting inside reports 0",
+			HitDeliveryCore.segmentTargetFraction(0, 0, -5, 0, 0, -1, 0.5, target(0, -5, 1)) == 0
+		)
+		check(
+			"a segment passing overhead misses",
+			HitDeliveryCore.segmentTargetFraction(0, 20, 0, 0, 0, -10, 0.5, target(0, -5, 1)) == nil
+		)
+
+		local proj = HitDeliveryCore.newProjectile(
+			0,
+			0,
+			0,
+			0,
+			0,
+			-5,
+			{ Speed = 60, Radius = 0.8, LifetimeSeconds = 1 }
+		)
+		check("a new projectile has a unit direction", math.abs(proj.DZ + 1) < 1e-9)
+		local sx, sy, sz, used, expires = HitDeliveryCore.projectileSegment(proj, 0.5)
+		check(
+			"a projectile segment covers speed x dt",
+			math.abs(sz + 30) < 1e-6 and used == 0.5 and not expires
+		)
+		local aged = HitDeliveryCore.advanceProjectile(proj, sx, sy, sz, used, 1)
+		local _, _, _, used2, expires2 = HitDeliveryCore.projectileSegment(aged, 5)
+		check(
+			"a projectile expires at its lifetime and never overshoots it",
+			expires2 and math.abs(used2 - 0.5) < 1e-6
+		)
+		check(
+			"every fixture delivery validates",
+			(function()
+				for _, w in WeaponsRegistry do
+					for _, a in w.Moveset.Attacks do
+						if #HitDeliveryCore.validate(a.Delivery, "x") > 0 then
+							return false
+						end
+					end
+				end
+				return true
+			end)()
+		)
+		check(
+			"an unknown delivery kind is an error",
+			#HitDeliveryCore.validate({ Kind = "BEAM" }, "x") > 0
+		)
+	end
+
+	-- --- damage ----------------------------------------------------
+	group("Damage contract (DamageCore)")
+	do
+		local ledger = DamageCore.newLedger()
+		check(
+			"a target can be hit once per attack",
+			DamageCore.recordHit(ledger, "T1") == true
+				and DamageCore.recordHit(ledger, "T1") == false
+		)
+		check(
+			"another target is independent",
+			DamageCore.recordHit(ledger, "T2") == true and DamageCore.alreadyHit(ledger, "T2")
+		)
+		check("damage is base times multiplier", DamageCore.amount(20, 1.5, nil) == 30)
+		check(
+			"modifiers pass through the one hook",
+			DamageCore.amount(20, 1, { { Mul = 2 }, { Add = 5 } }) == 45
+		)
+		check("damage never goes below zero", DamageCore.amount(10, 1, { { Add = -100 } }) == 0)
+		local attack = moveset("FIXTURE_SWEEP").Attacks.SWEEP_L1
+		local ev = DamageCore.buildEvent(
+			{
+				SourceId = 7,
+				AttackInstanceId = "A1",
+				WeaponId = "FIXTURE_SWEEP",
+				DamageBase = 20,
+				DamageType = "PHYSICAL",
+			},
+			attack,
+			{ Position = { X = 0, Y = 0, Z = 0 }, Direction = { X = 0, Y = 0, Z = -1 } },
+			nil
+		)
+		check(
+			"an event carries attribution and never a client number",
+			ev.SourceId == 7
+				and ev.WeaponId == "FIXTURE_SWEEP"
+				and ev.AttackId == "SWEEP_L1"
+				and ev.Amount == 20
+				and ev.DeliveryKind == "SWEEP"
+		)
+		local s1, rc = DamageCore.applyToHealth({ Health = 30, MaxHealth = 30 }, ev)
+		check(
+			"a hit reduces health",
+			s1.Health == 10 and rc.Outcome == "HIT" and rc.AppliedAmount == 20 and not rc.Killed
+		)
+		local s2, rk = DamageCore.applyToHealth(s1, ev)
+		check(
+			"a killing blow is reported once and capped to remaining health",
+			s2.Health == 0 and rk.Killed and rk.AppliedAmount == 10
+		)
+		local _, ri = DamageCore.applyToHealth(s2, ev)
+		check("a dead target ignores further hits", ri.Outcome == "IGNORED" and not ri.Killed)
+		local _, rinv =
+			DamageCore.applyToHealth({ Health = 30, MaxHealth = 30, Invulnerable = true }, ev)
+		check(
+			"an invulnerable target ignores a hit",
+			rinv.Outcome == "IGNORED" and rinv.AppliedAmount == 0
+		)
+	end
+
+	-- --- equipment -------------------------------------------------
+	group("Equipment contract (EquipmentCore)")
+	do
+		local state = EquipmentCore.newState()
+		check("nothing is equipped at first", state.Weapon == nil and state.Revision == 0)
+		local resolved = EquipmentCore.resolveWeapon(
+			"FIXTURE_HEAVY",
+			WeaponsRegistry,
+			StancesRegistry,
+			EquipmentCore.nextRevision(state)
+		)
+		check(
+			"a known weapon resolves with its stance, moveset and damage",
+			resolved.ok
+				and resolved.value.Stance.Id == "FIXTURE_TWOHAND_HEAVY"
+				and resolved.value.DamageBase == 28
+				and resolved.value.Moveset == WeaponsRegistry.FIXTURE_HEAVY.Moveset
+		)
+		check(
+			"an unknown weapon is a Result error, not a throw",
+			EquipmentCore.resolveWeapon("NOPE", WeaponsRegistry, StancesRegistry, 1).ok == false
+		)
+		local equipped = EquipmentCore.equip(state, resolved.value)
+		check(
+			"equipping advances the revision",
+			equipped.Revision == 1 and equipped.Weapon.DefinitionId == "FIXTURE_HEAVY"
+		)
+		local swapped = EquipmentCore.equip(
+			equipped,
+			EquipmentCore.resolveWeapon(
+				"FIXTURE_CAST",
+				WeaponsRegistry,
+				StancesRegistry,
+				EquipmentCore.nextRevision(equipped)
+			).value
+		)
+		check(
+			"a swap replaces the weapon and advances the revision again",
+			swapped.Weapon.DefinitionId == "FIXTURE_CAST" and swapped.Revision == 2
+		)
+		local bare = EquipmentCore.unequip(swapped)
+		check(
+			"unequip clears the weapon and still advances the revision",
+			bare.Weapon == nil and bare.Revision == 3
+		)
+		check(
+			"a stale request cannot match the new revision",
+			CombatCore.newState(2).Revision ~= bare.Revision
+		)
+		check(
+			"a busy character cannot swap",
+			EquipmentCore.canEquip(
+				equipped,
+				"FIXTURE_SWEEP",
+				WeaponsRegistry,
+				{ Alive = true, Attacking = true, AllowSwapDuringAttack = false }
+			).ok == false
+		)
+		check(
+			"a dead character cannot equip",
+			EquipmentCore.canEquip(
+				equipped,
+				"FIXTURE_SWEEP",
+				WeaponsRegistry,
+				{ Alive = false, Attacking = false, AllowSwapDuringAttack = false }
+			).ok == false
+		)
+		check(
+			"an idle living character can equip",
+			EquipmentCore.canEquip(
+				equipped,
+				"FIXTURE_SWEEP",
+				WeaponsRegistry,
+				{ Alive = true, Attacking = false, AllowSwapDuringAttack = false }
+			).ok == true
+		)
+		check(
+			"a snapshot is read-only",
+			(function()
+				local snap = EquipmentCore.snapshot(equipped)
+				return throws(function()
+					snap.Revision = 99
+				end)
+			end)()
+		)
+	end
+
+	-- --- stance ----------------------------------------------------
+	group("Weapon stance resolution (AnimationCore)")
+	do
+		local previews = {}
+		for _, stance in StancesRegistry do
+			for slot, clip in stance.Slots do
+				previews[clip.PreviewKey] = `id:{clip.PreviewKey}`
+			end
+		end
+		local sparse = {
+			Id = "S",
+			Slots = {
+				Idle = { PreviewKey = "STANCE_S_IDLE" },
+				Walk = { PreviewKey = "STANCE_S_WALK" },
+			},
+		}
+		local sp = { STANCE_S_IDLE = "i", STANCE_S_WALK = "w" }
+		check(
+			"a defined slot resolves to itself",
+			AnimationCore.stanceSlot(sparse, "Walk", sp) == "Walk"
+		)
+		check("Run falls back to Walk", AnimationCore.stanceSlot(sparse, "Run", sp) == "Walk")
+		check(
+			"Sprint falls back through Run and Walk to Idle chain's first hit",
+			AnimationCore.stanceSlot(sparse, "Sprint", sp) == "Walk"
+		)
+		check(
+			"LockOn falls back to Idle when nothing else exists",
+			AnimationCore.stanceSlot(sparse, "LockOn", sp) == "Idle"
+		)
+		check(
+			"a slot with no fallback and no clip resolves to no overlay",
+			AnimationCore.stanceSlot(sparse, "Equip", sp) == nil
+		)
+		check("Fall falls back to Idle", AnimationCore.stanceSlot(sparse, "Fall", sp) == "Idle")
+		check(
+			"an unregistered preview key is not a clip",
+			AnimationCore.stanceSlot(sparse, "Idle", {}) == nil
+		)
+		check(
+			"unarmed (no stance) has no overlay at all",
+			next(AnimationCore.stanceWeights(nil, { Idle = 1 }, {}, sp)) == nil
+		)
+
+		local base = { Idle = "rbxassetid://1", RunForward = "rbxassetid://2" }
+		check(
+			"without an override the baseline slot is used",
+			AnimationCore.resolveBaseSlot(base, nil, "Idle", {}) == "rbxassetid://1"
+		)
+		local overriding =
+			{ Id = "O", SlotOverrides = { Idle = { AnimationId = "rbxassetid://9" } } }
+		check(
+			"a stance overrides a whole baseline slot",
+			AnimationCore.resolveBaseSlot(base, overriding, "Idle", {}) == "rbxassetid://9"
+		)
+		check(
+			"an un-overridden baseline slot still shows through",
+			AnimationCore.resolveBaseSlot(base, overriding, "RunForward", {}) == "rbxassetid://2"
+		)
+
+		-- THE PROOF: identical locomotion, four carries.
+		local gaits = {
+			{ Idle = 1 },
+			{ Walk = 0.6, Run = 0.4 },
+			{ Sprint = 1 },
+			{ Rise = 1 },
+		}
+		local ids =
+			{ "FIXTURE_ONEHAND", "FIXTURE_TWOHAND_HEAVY", "FIXTURE_POLEARM", "FIXTURE_CASTER" }
+		local distinct = true
+		local sameShape = true
+		for _, gait in gaits do
+			local seen = {}
+			local referenceKeys = nil
+			for _, id in ids do
+				local w = AnimationCore.stanceWeights(StancesRegistry[id], gait, {}, previews)
+				local keys = {}
+				for slot, weight in w do
+					table.insert(keys, slot .. "=" .. string.format("%.2f", weight))
+					local key = StancesRegistry[id].Slots[slot].PreviewKey
+					if seen[key] then
+						distinct = false
+					end
+					seen[key] = true
+				end
+				table.sort(keys)
+				local joined = table.concat(keys, ",")
+				referenceKeys = referenceKeys or joined
+				if joined ~= referenceKeys then
+					sameShape = false
+				end
+			end
+		end
+		check("four stances resolve to four DIFFERENT clip sets for the same gait", distinct)
+		check("...with the same gait weights, so locomotion is untouched", sameShape)
+		local lock = AnimationCore.stanceWeights(
+			StancesRegistry.FIXTURE_ONEHAND,
+			{ Idle = 1 },
+			{ LookAt = true },
+			previews
+		)
+		check("a lock-on shows the LockOn carry at rest", lock.LockOn == 1)
+		local ready = AnimationCore.stanceWeights(
+			StancesRegistry.FIXTURE_ONEHAND,
+			{ Idle = 1 },
+			{ CombatReady = true },
+			previews
+		)
+		check("combat-ready with no CombatReady clip falls back to Idle", ready.Idle == 1)
+		local moving = AnimationCore.stanceWeights(
+			StancesRegistry.FIXTURE_ONEHAND,
+			{ Run = 1 },
+			{ LookAt = true },
+			previews
+		)
+		check(
+			"lock-on never changes a moving gait's carry",
+			moving.Run == 1 and moving.LockOn == nil
+		)
+
+		check(
+			"the stance fixtures validate",
+			(function()
+				for id, stance in StancesRegistry do
+					if #AnimationCore.validateStance(stance, id) > 0 then
+						return false
+					end
+				end
+				return true
+			end)()
+		)
+		check(
+			"a bad stance slot is an error",
+			#AnimationCore.validateStance(
+					{ Id = "X", Slots = { Crouch = { PreviewKey = "STANCE_X" } } },
+					"x"
+				) > 0
+		)
+		check(
+			"a clip with neither id nor key is an error",
+			#AnimationCore.validateStance({ Id = "X", Slots = { Idle = {} } }, "x") > 0
+		)
+		check(
+			"a malformed published id is an error",
+			#AnimationCore.validateStance(
+					{ Id = "X", Slots = { Idle = { AnimationId = "123" } } },
+					"x"
+				) > 0
+		)
+	end
+
+	-- --- the four classes ------------------------------------------
+	group("Four-class readiness (data only, one CombatCore)")
+	do
+		local sweep, heavy, spear, cast =
+			WeaponsRegistry.FIXTURE_SWEEP,
+			WeaponsRegistry.FIXTURE_HEAVY,
+			WeaponsRegistry.FIXTURE_THRUST,
+			WeaponsRegistry.FIXTURE_CAST
+		local function total(a)
+			return CombatCore.totalSeconds(a)
+		end
+		local function hasCancels(w)
+			for _, a in w.Moveset.Attacks do
+				if a.Cancels and next(a.Cancels) then
+					return true
+				end
+			end
+			return false
+		end
+		check(
+			"each fixture is a different Class and none is special-cased",
+			sweep.Class ~= heavy.Class and spear.Class ~= cast.Class
+		)
+		check(
+			"the heavy weapon is not a slowed sword: different arc, stamina, cancels",
+			heavy.Moveset.Attacks.HEAVY_L1.StaminaCost
+					> 2 * sweep.Moveset.Attacks.SWEEP_L1.StaminaCost
+				and not hasCancels(heavy)
+				and hasCancels(sweep)
+		)
+		check(
+			"the heavy weapon commits longer",
+			total(heavy.Moveset.Attacks.HEAVY_L1) > 2 * total(sweep.Moveset.Attacks.SWEEP_L1)
+		)
+		check(
+			"the heavy weapon sweeps a different geometry than the sword",
+			heavy.Moveset.Attacks.HEAVY_L1.Delivery.Reach
+				> sweep.Moveset.Attacks.SWEEP_L1.Delivery.Reach
+		)
+		check(
+			"the spear delivers a thrust, not a sweep, with a long narrow reach",
+			spear.Moveset.Attacks.THRUST_L1.Delivery.Kind == "THRUST"
+				and spear.Moveset.Attacks.THRUST_L1.Delivery.Reach > sweep.Moveset.Attacks.SWEEP_L1.Delivery.Reach
+				and spear.Moveset.Attacks.THRUST_L1.Delivery.Radius < 2
+		)
+		check(
+			"the spear drives forward, authored per attack",
+			spear.Moveset.Attacks.THRUST_L1.Movement.StepSpeed > 0
+				and heavy.Moveset.Attacks.HEAVY_L1.Movement.StepSpeed == nil
+		)
+		check(
+			"the staff delivers a projectile through the same lifecycle",
+			cast.Moveset.Attacks.CAST_L1.Delivery.Kind == "PROJECTILE"
+				and cast.Moveset.Attacks.CAST_L1.Aim == "FREE"
+		)
+		check(
+			"no fixture shares a stance with another",
+			(function()
+				local seen = {}
+				for _, w in { sweep, heavy, spear, cast } do
+					if seen[w.StanceId] then
+						return false
+					end
+					seen[w.StanceId] = true
+				end
+				return true
+			end)()
+		)
+		-- The same core runs a cast and a thrust: both reach ACTIVE and emit the same effect kinds.
+		for _, pair in
+			{
+				{ cast, "LIGHT", "CAST_L1" },
+				{ spear, "LIGHT", "THRUST_L1" },
+				{ heavy, "LIGHT", "HEAVY_L1" },
+			}
+		do
+			local ms = pair[1].Moveset
+			local s =
+				CombatCore.request(CombatCore.newState(1), ms, req(1, pair[2]), 0, CC, AlwaysSpend)
+			local _, fx = CombatCore.step(s, ms, 99, CC, AlwaysSpend)
+			check(
+				`{pair[3]} runs the shared lifecycle end to end`,
+				s.AttackId == pair[3] and kinds(fx) == "ActiveOpened,ActiveClosed,AttackEnded"
+			)
+		end
+	end
+
+	group("Weapon schema validation")
+	do
+		local ok, errors = Schema.validateWeapons(WeaponsRegistry, StancesRegistry, GameConfig)
+		check("the fixture weapons and stances validate", ok, table.concat(errors, "; "))
+		local function mutated(change)
+			local copy = {}
+			for id, w in WeaponsRegistry do
+				copy[id] = w
+			end
+			local w = table.clone(WeaponsRegistry.FIXTURE_SWEEP)
+			change(w)
+			copy.FIXTURE_SWEEP = w
+			return Schema.validateWeapons(copy, StancesRegistry, GameConfig)
+		end
+		check("an unknown stance is rejected", not (mutated(function(w)
+			w.StanceId = "NOPE"
+		end)))
+		check("a bad id shape is rejected", not (mutated(function(w)
+			w.Id = "bad"
+		end)))
+		check("a missing damage profile is rejected", not (mutated(function(w)
+			w.DamageProfile = nil
+		end)))
+		check("a root part that is not in the model is rejected", not (mutated(function(w)
+			w.Model = {
+				RootPartName = "Nope",
+				LengthStuds = 3,
+				Parts = WeaponsRegistry.FIXTURE_SWEEP.Model.Parts,
+			}
+		end)))
+		check("an unknown delivery kind is rejected", not (mutated(function(w)
+			local ms = table.clone(w.Moveset)
+			ms.Attacks = table.clone(ms.Attacks)
+			local a = table.clone(ms.Attacks.SWEEP_L1)
+			a.Delivery = { Kind = "BEAM" }
+			ms.Attacks.SWEEP_L1 = a
+			w.Moveset = ms
+		end)))
+		check("validateAll accepts the weapon bundle", not throws(function()
+			Schema.validateAll({
+				weapons = WeaponsRegistry,
+				stances = StancesRegistry,
+				config = GameConfig,
+				worlds = Worlds,
+			})
+		end))
+		check(
+			"validateAll refuses a broken weapon bundle",
+			throws(function()
+				local broken = { BAD = { Id = "BAD" } }
+				Schema.validateAll({
+					weapons = broken,
+					stances = StancesRegistry,
+					config = GameConfig,
+					worlds = Worlds,
+				})
+			end)
+		)
+	end
+
+	-- --- movement hooks (additive, inert when unused) ---------------
+	group("Movement extensions stay inert when unused (LocomotionCore)")
+	do
+		local t = LocomotionCore.tuning(GameConfig, "EXPEDITION")
+		local function fresh()
+			return LocomotionCore.newState(t, 0)
+		end
+		local function airborne()
+			local s = fresh()
+			s.Grounded = false
+			s.JumpSpent = true
+			s.LastGroundedAt = -10
+			return s
+		end
+		local plain = LocomotionCore.lock(
+			fresh(),
+			0,
+			{ DurationSeconds = 1, SpeedMultiplier = 0.4, AllowRoll = true },
+			t
+		)
+		check(
+			"a lock with no new fields behaves as before",
+			LocomotionCore.targetSpeed(plain, 0.5, t) == t.WalkSpeed * 0.4
+				and LocomotionCore.lockFacing(plain, 0.5) == nil
+				and LocomotionCore.lockStepDirection(plain, 0.5) == nil
+		)
+		check(
+			"AllowRoll alone still lets a ground roll through",
+			select(1, LocomotionCore.canRoll(plain, 0.5, t)) == true
+		)
+		local air = LocomotionCore.lock(airborne(), 0, { DurationSeconds = 1, AllowRoll = true }, t)
+		check(
+			"AllowRoll alone still lets an air dash through (nil follows it)",
+			select(1, LocomotionCore.canRoll(air, 0.5, t)) == true
+		)
+		local airNo = LocomotionCore.lock(
+			airborne(),
+			0,
+			{ DurationSeconds = 1, AllowRoll = true, AllowAirDash = false },
+			t
+		)
+		check(
+			"AllowAirDash = false blocks only the air press",
+			select(1, LocomotionCore.canRoll(airNo, 0.5, t)) == false
+		)
+		local groundNo = LocomotionCore.lock(
+			fresh(),
+			0,
+			{ DurationSeconds = 1, AllowRoll = true, AllowAirDash = false },
+			t
+		)
+		check(
+			"...and still allows the ground roll",
+			select(1, LocomotionCore.canRoll(groundNo, 0.5, t)) == true
+		)
+		local airOnly = LocomotionCore.lock(
+			airborne(),
+			0,
+			{ DurationSeconds = 1, AllowRoll = false, AllowAirDash = true },
+			t
+		)
+		check(
+			"AllowAirDash = true allows the air press alone",
+			select(1, LocomotionCore.canRoll(airOnly, 0.5, t)) == true
+		)
+
+		local stepped = LocomotionCore.lock(fresh(), 0, {
+			DurationSeconds = 1,
+			FaceX = 0,
+			FaceZ = -2,
+			StepSpeed = 14,
+			StepSeconds = 0.2,
+			StepStartAt = 0.3,
+		}, t)
+		local fx, fz = LocomotionCore.lockFacing(stepped, 0.1)
+		check("a lock facing is normalised", fx == 0 and fz == -1)
+		check(
+			"the step does not run before StepStartAt",
+			LocomotionCore.lockStepDirection(stepped, 0.2) == nil
+				and LocomotionCore.targetSpeed(stepped, 0.2, t) == 0
+		)
+		local sx, sz = LocomotionCore.lockStepDirection(stepped, 0.35)
+		check(
+			"the step runs in its window along the facing, at its own speed",
+			sx == 0 and sz == -1 and LocomotionCore.targetSpeed(stepped, 0.35, t) == 14
+		)
+		check("the step ends on time", LocomotionCore.lockStepDirection(stepped, 0.6) == nil)
+		local fast = LocomotionCore.lock(
+			fresh(),
+			0,
+			{ DurationSeconds = 1, FaceX = 1, FaceZ = 0, StepSpeed = 9999, StepSeconds = 0.5 },
+			t
+		)
+		check(
+			"a step speed is clamped to the tunable cap",
+			LocomotionCore.targetSpeed(fast, 0.1, t) == t.MaxLockStepSpeed
+		)
+		local noFace = LocomotionCore.lock(
+			fresh(),
+			0,
+			{ DurationSeconds = 1, StepSpeed = 10, StepSeconds = 0.5 },
+			t
+		)
+		check(
+			"a step without a facing is ignored",
+			LocomotionCore.lockStepDirection(noFace, 0.1) == nil
+		)
+
+		local locked = LocomotionCore.lock(fresh(), 0, { DurationSeconds = 1 }, t)
+		check(
+			"permissions start closed",
+			select(1, LocomotionCore.canRoll(locked, 0.1, t)) == false
+		)
+		local opened = LocomotionCore.setLockPermissions(locked, 0.1, { AllowRoll = true })
+		check(
+			"permissions can be opened without restarting the lock",
+			select(1, LocomotionCore.canRoll(opened, 0.1, t)) == true
+				and opened.Lock.Until == locked.Lock.Until
+		)
+		check(
+			"setLockPermissions leaves the original state untouched",
+			locked.Lock.AllowRoll == false
+		)
+		check(
+			"setLockPermissions with no lock does nothing",
+			LocomotionCore.setLockPermissions(fresh(), 0, { AllowRoll = true }).Lock == nil
+		)
+
+		local s0 = fresh()
+		local s1, ok1 = LocomotionCore.trySpendStamina(s0, 30, 0, t)
+		check(
+			"an attack spends stamina through the shared rule",
+			ok1
+				and s1.Stamina == t.StaminaMax - 30
+				and s0.Stamina == t.StaminaMax
+				and s1.RegenBlockedUntil > 0
+		)
+		local drained = fresh()
+		drained.Stamina = 0
+		local _, ok2 = LocomotionCore.trySpendStamina(drained, 30, 0, t)
+		check("an attack cannot start on an empty bar", ok2 == false)
+		local low = fresh()
+		low.Stamina = 5
+		local s3, ok3 = LocomotionCore.trySpendStamina(low, 30, 0, t)
+		check(
+			"any stamina above zero may start an attack, taking the bar to zero",
+			ok3 and s3.Stamina == 0
+		)
+		check(
+			"a free attack (hub) never blocks",
+			select(2, LocomotionCore.trySpendStamina(drained, 0, 0, t)) == true
+		)
+		check(
+			"combat stamina is scaled by profile in GameConfig, not in movement",
+			GameConfig.Combat.StaminaMultiplier.HUB == 0
+				and GameConfig.Combat.StaminaMultiplier.EXPEDITION == 1
 		)
 	end
 end

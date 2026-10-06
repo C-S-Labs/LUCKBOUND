@@ -20,6 +20,8 @@ local FixtureController = require(Controllers.FixtureController)
 local RiftController = require(Controllers.RiftController)
 local LocomotionController = require(Controllers.LocomotionController)
 local LockOnController = require(Controllers.LockOnController)
+local EquipmentController = require(Controllers.EquipmentController)
+local CombatController = require(Controllers.CombatController)
 local EventController = require(Controllers.EventController)
 local ThemeController = require(Controllers.ThemeController)
 local SkyController = require(Controllers.SkyController)
@@ -101,6 +103,11 @@ LoadingScreen.onFinished(function()
 	FateHud.init()
 	LocomotionController.init({ Vitals = Vitals })
 	LockOnController.init({ Locomotion = LocomotionController })
+	-- Weapons and combat (build spec §7.9): equipment first (it hands the stance
+	-- to the animator and tells combat what is held), then combat, which talks
+	-- to movement only through lock / unlock / mode (PLAYER_ABILITIES.md §6).
+	EquipmentController.init()
+	CombatController.init({ Locomotion = LocomotionController, Equipment = EquipmentController })
 end)
 
 -- Last: developer tooling must never be load-bearing for anything above it.

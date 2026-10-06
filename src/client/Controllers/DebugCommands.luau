@@ -548,6 +548,16 @@ local SOURCES: { [string]: any } = {
 		table.insert(ids, 1, "BASE")
 		return ids
 	end,
+	WEAPONS = function()
+		local ids = {}
+		local ok, weapons = pcall(require, Root.Content.Weapons)
+		if ok then
+			for id in weapons :: any do
+				table.insert(ids, id)
+			end
+		end
+		return sorted(ids)
+	end,
 	COLOSSALS = function()
 		local ids = {}
 		local ok, creatures = pcall(require, Root.Content.Hub.SkyCreatures)

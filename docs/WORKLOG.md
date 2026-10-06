@@ -36,6 +36,35 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 245 — 2026-10-05 — Combat + weapon foundation (build spec §7.9)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071 (from main `34f6c1e`, Movement V2 present)   **Tests:** 1,454 passing
+
+### Done
+- Orchestrated (Mode A, Codex read-only workers for audit/contract research and two reviews; a Codex write worker for the clips failed on a sandbox Python denial, so the lead authored the clips). Five investigations were synthesized into one contract, `docs/COMBAT_FOUNDATION.md`, then attacked by a four-class adversarial review (6 blockers, all folded in) before any code.
+- New pure cores: `CombatCore` (lifecycle, combo, buffer, cancels, validation), `HitDeliveryCore` (sweep / thrust / projectile geometry), `DamageCore` (one event, ledger, resolver, modifier seam), `EquipmentCore` (equip rules, single effective-stat resolution point); stance resolution in `AnimationCore`.
+- Server `EquipmentSystem` (state, model, grip, replication) and `CombatSystem` (requests, the same timeline on its own clock, one Heartbeat for attacks and projectiles, target registry, damage); client `EquipmentController`, `CombatController` (input, prediction, movement lock, cancel wiring, damage numbers, cosmetic projectiles); `CharacterAnimator.setStance / playCombatAction / stopCombatAction / playEquipmentAction`.
+- Content: `Content/Weapons` (four fixtures: sweep, heavy, thrust, cast), `Content/Animations/Stances`; `Schema.validateWeapons` at boot; `GameConfig.Combat`; four remotes (`Net` + §4 rows); dev commands `/equipweapon`, `/unequipweapon`, `/combatdummies`.
+- Movement V2 touched only through additive, inert-when-unused hooks (lock `AllowAirDash`, `FaceX/FaceZ`, step fields; `setLockPermissions`, `setActionListener`, `trySpendStamina`, `lockTargetPosition`; `MaxLockStepSpeed`). Baseline suite unchanged and green.
+- 33 masked upper-body stance/attack clips (`tools/stance_clips.py`, generator mask path) and 9 pose-reference sheets (`docs/design/stance_refs/`). A final code review found 8 defects: 2-8 fixed with regression tests (rejection by RequestId, symmetric cancel tolerance, combo admission before ending the predecessor, vertical projectile interval, SlotOverrides wired, animation cache identity/disposal, early-end melee flush).
+- 1,454 tests (155 new); StyLua clean; Selene clean on new files; Rojo build ok.
+
+### Decisions made
+- Stamina stays client-owned (Movement V2's accepted contract); the server bounds attack cadence by the authored timeline. Known limitation, owner to accept (`RESERVED.md`).
+- Timeline seconds are the baked marker offsets; the server never trusts client markers. `Mode` (GROUND/AIR) is client-reported and only selects between a weapon's own entries.
+- Equipment is session-only; nothing weapon-related is saved. Inventory, loot, Fate modifiers, enemy AI, parry/block and the player as a damage target are NOT built.
+
+### Stopped at
+Implementation complete and locally committed; NOT pushed, NO PR. Owner Studio gate (`docs/TESTING.md` Test U) pending. Nothing has run in Studio yet (grip rotation, stance feel, hit timing are unverified).
+
+### Next
+1. Owner runs Test U; iterate on what it finds (expect grip rotation and clip timing tweaks).
+2. Author the four real playtest weapons as data on this foundation; then Enemy AI V1 (consumes `CombatSystem.registerTarget` / `receive`).
+
+### Leftovers
+Failed-worker worktree `C:/Dev/branch/combat-stance-clips` (branch `agent/combat-foundation-stance-clips`) held nothing and was removed. The fixture weapons, stances and `STANCE_*` clips are placeholders to be replaced by real content, not deleted before then. Probe scripts (`probe_stance.py`, `probe_attacks.py`) are dev tools for fitting grips.
+
+---
+
 ## Session 244 — 2026-10-05 — Accept movement baseline and prepare PR
 **Merged:** none   **Branch:** agent/player-movement-refinement
 

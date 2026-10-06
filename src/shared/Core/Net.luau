@@ -58,6 +58,13 @@ local REMOTES = {
 	-- handler otherwise, so an unguarded remote is not left listening.
 	"Debug_Command", -- C->S, { Name, Args }; permission-checked server-side
 	"Debug_Reply", -- S->C, { Ok, Text }
+	-- Player combat (build spec §7.9). The first three were RESERVED by §4 from
+	-- the beginning and are promoted here; Combat_StateChanged is the one
+	-- addition. A request carries INTENT only -- never damage, never a target.
+	"Combat_RequestAttack", -- C->S, { RequestId, Input, Aim }; shape + budget + equipment + legality validated
+	"Combat_RequestDodge", -- C->S, { RequestId, Action }; a cancel NOTICE for the current attack, ignored unless legal
+	"Combat_StateChanged", -- S->C, tagged: Accepted / Rejected / Ended / ProjectileLaunched / ProjectileEnded
+	"Combat_HitConfirmed", -- S->C, committed damage only
 }
 
 local Net = {}

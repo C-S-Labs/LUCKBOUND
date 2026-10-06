@@ -76,6 +76,18 @@ type Rig = {
 local rig: Rig? = nil
 local generatedIds: () -> { [string]: string }
 
+-- WEAPON STANCE (docs/COMBAT_FOUNDATION.md section 7). The equipped weapon's
+-- StanceSet (nil = unarmed) plays as UPPER-BODY loops at Action priority over
+-- the shared locomotion, weighted by the same gait weights; an attack plays at
+-- Action3 over it and fades back INTO it. Persists across bind() (respawn).
+local stance: any = nil
+local stanceLayers: { [string]: Layer } = {}
+local combatTrack: AnimationTrack? = nil
+local combatEndsAt = 0
+local combatReadyUntil = 0
+-- One-shot tracks loaded for the current rig, by action id.
+local actionTracks: { [string]: AnimationTrack } = {}
+
 -- DEV: slot overrides set live with /animslot, so a freshly uploaded clip
 -- can be tried in Play without editing Content/Animations/Player.luau.
 -- Cleared on rejoin; the content file is what ships.
@@ -184,7 +196,13 @@ generatedIds = function(): { [string]: string }
 		return found
 	end
 	for _, sequence in folder:GetChildren() do
-		if sequence:IsA("KeyframeSequence") and table.find(AnimationCore.SLOTS, sequence.Name) then
+		if
+			sequence:IsA("KeyframeSequence")
+			and (
+				table.find(AnimationCore.SLOTS, sequence.Name)
+				or string.sub(sequence.Name, 1, 7) == "STANCE_"
+			)
+		then
 			local ok, id = pcall(function()
 				return KeyframeSequenceProvider:RegisterKeyframeSequence(sequence)
 			end)
@@ -196,6 +214,50 @@ generatedIds = function(): { [string]: string }
 		end
 	end
 	return found
+end
+
+local function stopStanceLayers(fade: number)
+	for _, l in stanceLayers do
+		local track = l.Track
+		track:Stop(fade)
+		-- Destroyed once the fade is done, so repeated swaps do not pile
+		-- dead tracks onto the Animator.
+		task.delay(fade + 0.1, function()
+			track:Destroy()
+		end)
+	end
+	stanceLayers = {}
+end
+
+--- Loads and starts the current stance loops on `r` animator.
+--- Equip/Unequip are one-shots (playEquipmentAction), not layers.
+local function buildStanceLayers(r: Rig)
+	stanceLayers = {}
+	local current = stance
+	if not current or not current.Slots then
+		return
+	end
+	local previews = generatedIds()
+	for slotName, clip in current.Slots do
+		if slotName ~= "Equip" and slotName ~= "Unequip" then
+			local id = AnimationCore.clipId(clip, previews)
+			if id then
+				local track = loadTrack(r.Animator, id, Enum.AnimationPriority.Action, true)
+				if track then
+					track:Play(GameConfig.CharacterAnimation.StanceFadeSeconds, MIN_WEIGHT, 1)
+					stanceLayers[slotName] = { Track = track, Weight = MIN_WEIGHT }
+				end
+			end
+		end
+	end
+end
+
+local function stopCombat(fade: number)
+	if combatTrack then
+		combatTrack:Stop(fade)
+		combatTrack = nil
+	end
+	combatEndsAt = 0
 end
 
 --- Called by LocomotionController once it has taken the character over.
@@ -241,6 +303,15 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 	end
 	for name, id in overrides do
 		set[name] = id
+	end
+	-- The equipped stance may replace whole baseline slots (a heavier run).
+	if stance and stance.SlotOverrides then
+		for name in stance.SlotOverrides do
+			local id = AnimationCore.resolveBaseSlot(set, stance, name, generatedIds())
+			if id then
+				set[name] = id
+			end
+		end
 	end
 	local directionalWalk = AnimationCore.hasDirectionalSet(set, "Walk")
 	local directionalRun = AnimationCore.hasDirectionalSet(set, "Run")
@@ -358,6 +429,11 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 		Land = if tune.Sounds then makeSound(root, SOUND_LAND, tune.LandVolume, false) else nil,
 	}
 
+	actionTracks = {}
+	combatTrack = nil
+	combatEndsAt = 0
+	buildStanceLayers(rig :: Rig)
+
 	legYaw, leanPitch, leanBank, headYaw, headPitch = 0, 0, 0, 0, 0
 	direction = { Forward = 1, Backward = 0, Left = 0, Right = 0 }
 	lastForwardSpeed = 0
@@ -384,6 +460,12 @@ function CharacterAnimator.unbind(): ()
 	for _, l in r.Layers do
 		l.Track:Stop(0)
 	end
+	stopStanceLayers(0)
+	stopCombat(0)
+	for _, track in actionTracks do
+		track:Stop(0)
+	end
+	actionTracks = {}
 	if r.Running then
 		r.Running:Stop()
 	end
@@ -679,6 +761,49 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	setWeight("Rise", if rising then 1 else 0, airBlend)
 	setWeight("Fall", if airborne and not rising then 1 else 0, airBlend)
 
+	-- === weapon stance: the SAME gait weights, an upper-body carry on top ===
+	if next(stanceLayers) ~= nil then
+		local gait = {
+			Idle = ground * (1 - moving) * (1 - turning),
+			Walk = walkWeight + ground * turning,
+			Run = runWeight * (1 - sprintFraction),
+			Sprint = ground * moving * run * sprintFraction,
+			Rise = if rising then 1 else 0,
+			Fall = if airborne and not rising then 1 else 0,
+		}
+		local flags = {
+			LookAt = ctx.LookAt ~= nil and not ctx.Sprinting,
+			CombatReady = now < combatReadyUntil,
+		}
+		local wanted = AnimationCore.stanceWeights(stance, gait, flags, generatedIds())
+		local stanceAlpha = if airborne then airBlend else blend
+		for slotName, layer in stanceLayers do
+			local target = wanted[slotName] or 0
+			layer.Weight += (target - layer.Weight) * stanceAlpha
+			layer.Track:AdjustWeight(math.max(layer.Weight, MIN_WEIGHT), 0)
+			if slotName == "Walk" then
+				layer.Track:AdjustSpeed(walkRate)
+			elseif slotName == "Run" then
+				layer.Track:AdjustSpeed(runRate)
+			elseif slotName == "Sprint" then
+				layer.Track:AdjustSpeed(
+					AnimationCore.playbackRate(
+						speed,
+						GroundSpeeds.Sprint or tune.SprintClipSpeed,
+						GameConfig
+					)
+				)
+			end
+		end
+	end
+	-- An attack hands back to the carry: fade it out while the carry is
+	-- already weighted underneath, so there is no snap.
+	local acting = combatTrack
+	if acting and now >= combatEndsAt - tune.CombatFadeOutSeconds then
+		acting:Stop(tune.CombatFadeOutSeconds)
+		combatTrack = nil
+	end
+
 	-- === procedural: legs ===
 	-- Only while the fallback strafe is in use and the feet are on the floor.
 	local strafeLegs = not (if run > 0.5 then r.DirectionalRun else r.DirectionalWalk)
@@ -808,6 +933,118 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 			running:Stop()
 		end
 	end
+end
+
+--- THE WEAPON STANCE (or nil = unarmed). Crossfades: the old carry fades
+--- out while the new one fades in; the rig is not rebuilt. Any attack in
+--- flight is retired.
+function CharacterAnimator.setStance(newStance: any): ()
+	local old = stance
+	stance = newStance
+	combatReadyUntil = 0
+	local r = rig
+	-- A stance that overrides baseline slots (either side of the swap) needs
+	-- the baseline tracks rebuilt: bind() does that (a visible re-seat, only
+	-- for such stances). Every other swap is the smooth crossfade below.
+	if r and ((old and old.SlotOverrides) or (newStance and newStance.SlotOverrides)) then
+		CharacterAnimator.bind(r.Character, r.Humanoid, r.Root)
+		return
+	end
+	stopStanceLayers(GameConfig.CharacterAnimation.StanceFadeSeconds)
+	stopCombat(GameConfig.CharacterAnimation.CombatFadeOutSeconds)
+	if r then
+		buildStanceLayers(r)
+	end
+end
+
+local function actionTrack(
+	r: Rig,
+	key: string,
+	clip: any,
+	priority: Enum.AnimationPriority
+): AnimationTrack?
+	-- Keyed by the RESOLVED clip and priority, never by an attack id alone: two
+	-- weapons may both have a "LIGHT_1" with different clips.
+	local id = AnimationCore.clipId(clip, generatedIds())
+	if not id then
+		return nil
+	end
+	local identity = `{key}|{id}|{priority.Name}`
+	local cached = actionTracks[identity]
+	if cached then
+		return cached
+	end
+	local track = loadTrack(r.Animator, id, priority, false)
+	if track then
+		actionTracks[identity] = track
+	end
+	return track
+end
+
+--- An attack or cast: `request` = { ActionId, Presentation = { PreviewKey?,
+--- AnimationId? }, DurationSeconds }. It fades in over the carry, is fitted to
+--- the attack own Timeline, and fades out INTO the carry. Returns whether a
+--- clip played (no clip = the carry simply stays; timing is unaffected).
+function CharacterAnimator.playCombatAction(request: any): boolean
+	local r = rig
+	if not r then
+		return false
+	end
+	local tune = GameConfig.CharacterAnimation
+	local now = os.clock()
+	combatReadyUntil = now + request.DurationSeconds + tune.CombatReadySeconds
+	local track = actionTrack(
+		r,
+		"ATK_" .. request.ActionId,
+		request.Presentation,
+		Enum.AnimationPriority.Action3
+	)
+	if not track then
+		return false
+	end
+	if combatTrack and combatTrack ~= track then
+		combatTrack:Stop(tune.CombatFadeOutSeconds)
+	end
+	if track.IsPlaying then
+		track:Stop(0)
+	end
+	track:Play(tune.CombatFadeInSeconds, 1, 1)
+	if request.DurationSeconds > 0 and track.Length > 0 then
+		track:AdjustSpeed(track.Length / request.DurationSeconds)
+	end
+	combatTrack = track
+	combatEndsAt = now + request.DurationSeconds
+	return true
+end
+
+--- Retires the attack clip now (cancelled by a roll, a swap, death), fading
+--- into the carry.
+function CharacterAnimator.stopCombatAction(): ()
+	stopCombat(GameConfig.CharacterAnimation.CombatFadeOutSeconds)
+end
+
+--- The stance one-shot Equip / Unequip clip, if it has one. Returns whether
+--- a clip played.
+function CharacterAnimator.playEquipmentAction(slot: string): boolean
+	local r = rig
+	local current = stance
+	if not r or not current or not current.Slots or not current.Slots[slot] then
+		return false
+	end
+	local track = actionTrack(
+		r,
+		`EQ_{current.Id}_{slot}`,
+		current.Slots[slot],
+		Enum.AnimationPriority.Action3
+	)
+	if not track then
+		return false
+	end
+	if track.IsPlaying then
+		track:Stop(0)
+	end
+	track:Play(GameConfig.CharacterAnimation.EquipmentFadeSeconds, 1, 1)
+	return true
 end
 
 --- DEV: override one slot live ("" clears the override) and rebuild the

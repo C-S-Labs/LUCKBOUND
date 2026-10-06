@@ -159,13 +159,22 @@ end
 --- tests and the dev panel, never shown to a player.
 function LocomotionCore.canRoll(state: any, now: number, t: any): (boolean, string?)
 	local lock = activeLock(state, now)
-	if lock and not lock.AllowRoll then
-		return false, "locked"
+	local onFloor = LocomotionCore.onFloor(state, now, t)
+	if lock then
+		-- A lock may allow a ground roll but not an air dash (or the reverse):
+		-- AllowAirDash, when present, governs the air press; nil follows AllowRoll.
+		local allowed = lock.AllowRoll
+		if not onFloor and lock.AllowAirDash ~= nil then
+			allowed = lock.AllowAirDash
+		end
+		if not allowed then
+			return false, "locked"
+		end
 	end
 	if state.RollKind and now < state.RollRecoverUntil then
 		return false, "rolling"
 	end
-	if not LocomotionCore.onFloor(state, now, t) then
+	if not onFloor then
 		-- In the air the roll button is the AIR DASH, once per airtime.
 		if (state.AirDashesUsed or 0) >= t.AirDashes then
 			return false, "airborne"
@@ -353,6 +362,9 @@ end
 function LocomotionCore.targetSpeed(state: any, now: number, t: any): number
 	local lock = activeLock(state, now)
 	if lock then
+		if lock.StepSpeed and now >= lock.StepFrom and now < lock.StepUntil then
+			return lock.StepSpeed
+		end
 		return t.WalkSpeed * lock.SpeedMultiplier
 	end
 	if state.RollKind then
@@ -457,10 +469,91 @@ function LocomotionCore.lock(state: any, now: number, spec: any, t: any): any
 		SpeedMultiplier = math.clamp(spec.SpeedMultiplier or 0, 0, 1),
 		AllowJump = spec.AllowJump == true,
 		AllowRoll = spec.AllowRoll == true,
+		-- nil follows AllowRoll; an explicit false stays false.
+		AllowAirDash = spec.AllowAirDash,
 		AllowSprint = spec.AllowSprint == true,
 		Source = spec.Source,
 	}
+	local lockTable = updated.Lock
+	-- FACING (optional): the body faces (FaceX, FaceZ) for the lock's length.
+	if spec.FaceX ~= nil and spec.FaceZ ~= nil then
+		local length = math.sqrt(spec.FaceX * spec.FaceX + spec.FaceZ * spec.FaceZ)
+		if length > 1e-6 then
+			lockTable.FaceX = spec.FaceX / length
+			lockTable.FaceZ = spec.FaceZ / length
+		end
+	end
+	-- AUTHORED STEP (optional, needs a facing): drives the body along it from
+	-- StepStartAt for StepSeconds, replacing the multiplier's speed while it runs.
+	-- There is no default step: absent means none.
+	if lockTable.FaceX ~= nil and (spec.StepSpeed or 0) > 0 and (spec.StepSeconds or 0) > 0 then
+		local from = now + math.clamp(spec.StepStartAt or 0, 0, duration)
+		lockTable.StepSpeed = math.min(spec.StepSpeed, t.MaxLockStepSpeed)
+		lockTable.StepFrom = from
+		lockTable.StepUntil = math.min(from + spec.StepSeconds, now + duration)
+	end
 	return updated
+end
+
+--- The active lock's facing as a flat unit (x, z), or nil when it has none.
+function LocomotionCore.lockFacing(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if lock and lock.FaceX ~= nil then
+		return lock.FaceX, lock.FaceZ
+	end
+	return nil, nil
+end
+
+--- Is an authored step driving the body right now? Returns its flat
+--- direction (x, z) or nil.
+function LocomotionCore.lockStepDirection(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if
+		lock
+		and lock.StepSpeed
+		and lock.FaceX ~= nil
+		and now >= lock.StepFrom
+		and now < lock.StepUntil
+	then
+		return lock.FaceX, lock.FaceZ
+	end
+	return nil, nil
+end
+
+--- Changes WHAT the active lock allows without restarting it. `perms` may carry
+--- AllowRoll / AllowAirDash / AllowJump / AllowSprint (booleans); absent fields
+--- are left alone. The combat layer drives these from an attack's cancel windows.
+function LocomotionCore.setLockPermissions(state: any, now: number, perms: any): any
+	local lock = activeLock(state, now)
+	if not lock then
+		return state
+	end
+	local updatedLock = table.clone(lock)
+	for _, key in { "AllowRoll", "AllowAirDash", "AllowJump", "AllowSprint" } do
+		if perms[key] ~= nil then
+			updatedLock[key] = perms[key] == true
+		end
+	end
+	local updated = table.clone(state)
+	updated.Lock = updatedLock
+	return updated
+end
+
+--- Spend stamina for an action the caller has already priced (an attack).
+--- Same admission rule as every other action: it may start on any stamina
+--- above zero, and the cost may take the bar to zero. Returns (state, ok).
+function LocomotionCore.trySpendStamina(
+	state: any,
+	cost: number,
+	now: number,
+	t: any
+): (any, boolean)
+	if not hasStaminaFor(state, cost) then
+		return state, false
+	end
+	local updated = table.clone(state)
+	spend(updated, cost, now, t)
+	return updated, true
 end
 
 --- Releases the lock early (a move that ended or was cancelled).

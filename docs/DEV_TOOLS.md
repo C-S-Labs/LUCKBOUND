@@ -34,6 +34,7 @@ place goes public.
 | Events | `/event <id>`, `/endevents` |
 | Ambience | `/atmosphere <id>`, `/tint`, `/props on/off`, `/clock <hour>` |
 | Bosses | `/showboss <boss> [height]`, `/bossphase <1/2>`, `/clearboss`, `/dummies [count]` (lock-on targets; 0 clears) |
+| Combat | `/equipweapon <weapon>` (the fixture weapons; through the SAME `EquipmentSystem.equipWeapon` a future inventory uses), `/unequipweapon`, `/combatdummies [count]` (targets with health that respawn; 0 clears) |
 | Diagnostics | `/stats [on/off]` (FPS, ping, memory, instances), `/assets` (which chunks drew as blockout) |
 | General | `/panel`, `/help`, `/clear` |
 

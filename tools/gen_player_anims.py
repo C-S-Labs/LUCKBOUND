@@ -637,6 +637,12 @@ CLIPS = {
     "AirDashRight": {"keys": mirror(AIRDASH_LEFT), "length": 0.2, "loop": False},
 }
 
+# Weapon stance fixtures (build spec 7.9): masked upper-body clips, defined in
+# tools/stance_clips.py. They are not baseline slots and never grounded.
+import stance_clips  # noqa: E402  (tools/ is on sys.path when this runs as a script)
+
+CLIPS.update(stance_clips.clips())
+
 
 # === XML =====================================================================
 
@@ -665,15 +671,22 @@ class Refs:
         return f"RBX{self.n:08X}"
 
 
-def pose_xml(part, frame_values, refs, indent):
-    values = NEUTRAL if part == "HumanoidRootPart" else frame_values[part]
+def pose_xml(part, frame_values, refs, indent, mask=None):
+    """One Pose and its children. A MASKED clip (weapon stances) drives only the
+    parts in `mask`: every other part is written at Weight 0 with an identity
+    pose, so Roblox blends nothing from it and the running legs / root keep
+    their own animation. Structural ancestors of a masked part (LowerTorso)
+    are weight 0 too; they only exist to nest the Pose tree."""
+    driven = mask is None or part in mask
+    values = NEUTRAL if (part == "HumanoidRootPart" or not driven) else frame_values[part]
+    weight = 1 if driven else 0
     pad = "\t" * indent
-    children = "".join(pose_xml(c, frame_values, refs, indent + 1) for c in TREE[part])
+    children = "".join(pose_xml(c, frame_values, refs, indent + 1, mask) for c in TREE[part])
     return (
         f'{pad}<Item class="Pose" referent="{refs.next()}"><Properties>'
         f'<string name="Name">{part}</string>{cframe_xml(values)}'
         f'<token name="EasingDirection">0</token><token name="EasingStyle">0</token>'
-        f'<float name="Weight">1</float></Properties>\n{children}{pad}</Item>\n'
+        f'<float name="Weight">{weight}</float></Properties>\n{children}{pad}</Item>\n'
     )
 
 
@@ -690,7 +703,7 @@ def build(name, clip):
         body.append(
             f'\t<Item class="Keyframe" referent="{refs.next()}"><Properties>'
             f'<string name="Name">Keyframe</string><float name="Time">{fmt(time)}</float>'
-            f"</Properties>\n{pose_xml('HumanoidRootPart', values, refs, 2)}\t</Item>\n"
+            f"</Properties>\n{pose_xml('HumanoidRootPart', values, refs, 2, clip.get('mask'))}\t</Item>\n"
         )
     return (
         '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" '

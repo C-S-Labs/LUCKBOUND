@@ -458,6 +458,10 @@ Created by `Core/Net.luau` and nowhere else.
 | `Loot_Result` | RemoteEvent | S→C | `{Source, Drops, KeyGained?, KeySpent?, Message?}` | per player; opening is a server-side `ProximityPrompt` (§7.5) |
 | `Debug_Command` | RemoteEvent | C→S | `{Name, Args}` | **Studio or place creator, + `Debug.AllowCommands`** |
 | `Debug_Reply` | RemoteEvent | S→C | `{Ok, Text}` | — |
+| `Combat_RequestAttack` | RemoteEvent | C→S | `{RequestId, Input = "LIGHT"\|"HEAVY", Aim = Vector3, Mode = "GROUND"\|"AIR"}` (§7.9) | exact shape; finite non-zero aim within `Combat.MaxAimDeviationDegrees` of facing; per-player token budget; equipped weapon + revision; legality decided by the server's own `CombatCore` on its own clock; **never carries damage, a target or a position** |
+| `Combat_RequestDodge` | RemoteEvent | C→S | `{RequestId, Action = "ROLL"\|"BACKSTEP"\|"AIRDASH"\|"JUMP"\|"SPRINT"}` (§7.9) | a cancel NOTICE for the player's CURRENT attack (RequestId must match it); honoured only inside that attack's authored cancel window (+ `Combat.CancelToleranceSeconds`); ignored otherwise; same token budget |
+| `Combat_StateChanged` | RemoteEvent | S→C | tagged by `Kind`: `Accepted {RequestId, AttackInstanceId, SourceId, WeaponId, AttackId, ServerNow}` / `Rejected {RequestId, Reason}` (owner only) / `Ended {AttackInstanceId, SourceId, Reason}` / `ProjectileLaunched {ProjectileId, SourceId, WeaponId, AttackId, Origin, Direction, Speed, Radius, LifetimeSeconds, ServerNow}` / `ProjectileEnded {ProjectileId, Reason, Position}` (§7.9) | server only; presentation facts, never state a client needs to be correct |
+| `Combat_HitConfirmed` | RemoteEvent | S→C | `{AttackInstanceId, TargetId, AppliedAmount, HitPosition, Direction, Impact, Killed}` (§7.9) | to the attacker only; committed damage only |
 
 The two `Debug_*` remotes always **exist** but are **inert**: `DebugSystem`
 connects no handler unless `GameConfig.Debug.AllowCommands` is true, and every
@@ -494,7 +498,7 @@ attack surface (§5, rule 5).
 
 Declaring these now stops an agent from inventing `CombatHit2` when it needs one.
 
-`Combat_RequestAttack`, `Combat_RequestAbility`, `Combat_RequestDodge`, `Combat_HitConfirmed`, `Combat_EnemyStateChanged`, `Loot_Awarded`, `Discovery_Found`, `Discovery_BookSync`, `Inventory_RequestEquip`, `Inventory_Changed`, `Event_FatebreakStarted`, `Event_FatebreakEnded`.
+`Combat_RequestAbility`, `Combat_EnemyStateChanged`, `Loot_Awarded`, `Discovery_Found`, `Discovery_BookSync`, `Inventory_RequestEquip`, `Inventory_Changed`, `Event_FatebreakStarted`, `Event_FatebreakEnded`.
 
 ### 4.1 Late joiners — the rule that is easy to get wrong
 
@@ -647,6 +651,7 @@ Four lessons worth keeping:
 | **§7.6** | Enemy AI and combat — number reserved, nothing opened yet | 2026-09-26 |
 | **§7.7** | Universal map generation: blueprints, filled junctions, miniboss arenas, backdrop | 2026-09-27 |
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
+| **§7.9** | Player combat, weapons, stances and equipment foundation (no enemies, inventory or loot) | 2026-10-05 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
 the collision was caught by hand during a merge. An amendment number is
@@ -654,7 +659,7 @@ allocated by adding a row here in the same change that writes the amendment.
 
 Listed so no agent "helpfully" adds them:
 
-Combat of any kind · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
+Combat of any kind *(player combat, weapons, stances and equipment only: see §7.9; enemy and boss combat stay excluded, §7.6)* · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
 
 If a task seems to require one of these, the task is wrong. Raise it; do not implement it.
 
@@ -1354,3 +1359,41 @@ Fate engine's logic and UI: all unchanged and still excluded.
 and `GateAnchor*` config are removed; the `EXPEDITION_GATE` district id stays because Menu, Palettes and Cinematics key on
 it). Step 3b waits on the owner's Studio import; step 7 continues.*
 
+
+
+---
+
+## 7.9 Amendment: player combat, weapons, stances and equipment foundation — opened 2026-10-05
+
+**Owner-directed** (orchestrated task `combat-foundation`, after Movement V2 was accepted and frozen). Opens the
+foundation four basic weapons are authored on; the contract is `docs/COMBAT_FOUNDATION.md`. §7.6 still owns enemy AI and
+bosses and stays closed.
+
+### What was opened
+
+| | |
+|---|---|
+| ✅ **Pure cores** | `CombatCore` (attack lifecycle, combo, buffer, cancels), `HitDeliveryCore` (sweep / thrust / projectile geometry), `DamageCore` (one event, one ledger, one resolver), `EquipmentCore` (equip rules and the single effective-stat resolution point); stance resolution in `AnimationCore` |
+| ✅ **Systems** | `EquipmentSystem` and `CombatSystem` (server), `EquipmentController` and `CombatController` (client). Boot: after `ExpeditionSystem`/`HubUISystem`, before `DebugSystem` |
+| ✅ **Remotes** | `Combat_RequestAttack`, `Combat_RequestDodge`, `Combat_StateChanged`, `Combat_HitConfirmed` (the first, second and fourth were reserved in §4 from the beginning; `Combat_StateChanged` is the one addition) |
+| ✅ **Content** | `Content/Weapons/*` (weapon definitions: model, grip, stance id, moveset of attacks), `Content/Animations/Stances/*`; validated at boot by `Schema.validateWeapons` |
+| ✅ **Config** | `GameConfig.Combat`, the `CharacterAnimation` stance fades, `Locomotion.MaxLockStepSpeed`, and `Combat.StaminaMultiplier` (hub free) |
+| ✅ **Dev tooling** | `/equipweapon`, `/unequipweapon`, `/combatdummies` — equip goes through the same `EquipmentSystem.equipWeapon` a future inventory will use |
+| ❌ **Not opened** | Enemies and bosses (§7.6), inventory and its UI, loot contents, persistence of anything weapon-related (nothing is saved), Fate modifiers, parry/block logic, `Inventory_RequestEquip`, the player as a damage target (`LocomotionCore.isInvulnerable` stays reserved) |
+
+### Rules this amendment fixes
+
+1. **Ownership.** Locomotion owns movement; the equipped weapon owns the stance (how the body carries itself); combat owns
+   the attack. No weapon has its own movement and no generic module branches on a weapon `Class`.
+2. **The server decides outcomes.** A request is intent; damage, targets, hits and projectiles are server-side. The
+   server runs the same `CombatCore` timeline on its own clock, so a modified client cannot attack faster than the data allows.
+3. **Stamina stays client-owned** (Movement V2's accepted contract); attacks spend it through `LocomotionCore.trySpendStamina`.
+   Known limitation recorded in `docs/RESERVED.md`: a modified client can skip the cost.
+4. **Movement is touched only through additive, inert-when-unused hooks** (`AllowAirDash`, a lock facing and authored step,
+   `setLockPermissions`, an action listener, `trySpendStamina`, a lock-target accessor): see `PLAYER_ABILITIES.md` §6.
+5. **Equipment is session-only.** It survives a respawn on the same server; a rejoin or teleport starts unarmed.
+
+### Build order
+
+Foundation (this amendment): spec and doc, pure cores and tests, content and schema, remotes and systems, client, fixtures,
+docs. **Next (separate task):** author Sword, Greatsword, Spear and Staff as data on this foundation; then Enemy AI V1.

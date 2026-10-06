@@ -52,7 +52,7 @@
 | `assets/textures/` | source images uploaded as Roblox textures (`lightning_strip.png` â†’ id in `LightningRigs`) | â€” |
 | `docs/` | design, spec, status, worklog, briefs | â€” |
 | `tests/` | `cases.luau` (the tests), `build_suite.py` (assembles `generated_suite.luau`, git-ignored), `run.sh` | â€” |
-| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips), shared Blender launcher and VV import/collision checks | — |
+| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips, plus the masked weapon-stance fixture clips from `stance_clips.py`; `render_stance_refs.py` draws their pose references to `docs/design/stance_refs/`), shared Blender launcher and VV import/collision checks | — |
 | `rokit.toml` | pinned local CLI tools: Rojo, StyLua, Selene and Luau | — |
 | `.claude/skills/orchestrate*/`, `.agents/skills/orchestrate*/` | thin, explicit-only entry points for the orchestration protocol: `/orchestrate`, `/orchestrate-resume` (Claude Code) and `$orchestrate`, `$orchestrate-resume` (Codex). Not read by plain Claude or Codex sessions | — |
 | `.github/workflows/` | `ci.yml` (syntax, forbidden names, tests, index check), `index.yml` (regenerate index on `main`) | â€” |
@@ -85,6 +85,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/ART_DIRECTION.md` | the look, scale, palette rules |
 | `docs/WEAPONS.md` | weapon design and rarity rules |
 | `docs/PLAYER_ANIMATION_BRIEF.md` | what to animate for the player: every clip slot, its spec, the order to make them, and the `/animslot` try-it loop |
+| `docs/COMBAT_FOUNDATION.md` | **combat + weapon foundation contract** (build spec §7.9): ownership (movement / stance / combat / equipment), WeaponDefinition, Attack, Moveset, StanceSet, lifecycle, hit delivery, damage, network, equipment API, inventory/loot seams, how to add a weapon |
 | `docs/PLAYER_UI.md` / `docs/PLAYER_ABILITIES.md` / `docs/EVENTS.md` | hub UI / player movement, stamina, lock-on and the weapon-movement contract / live events |
 | `docs/TOOLCHAIN_ACCESS.md` / `docs/PARTNER_SETUP.md` | Rojo, Studio, Blender setup / testing on your own place |
 | `docs/ADDENDUM_ASSET_PIPELINE.md` | future asset and procgen architecture (target, not built) |
@@ -116,6 +117,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | player movement (own controller, profiles, stamina, jump, roll, weapon lock) | `Core/LocomotionCore.luau` (rules), `client/Controllers/LocomotionController.luau` (ControllerManager), `GameConfig.Locomotion`; doc `docs/PLAYER_ABILITIES.md` Â§1â€“Â§2.5, Â§6 |
 | lock-on and its camera | `Core/LockOnCore.luau`, `client/Controllers/LockOnController.luau`, `GameConfig.LockOn`, tag `Constants.NAMES.LOCK_ON_TAG`; doc `PLAYER_ABILITIES.md` Â§2.6 |
 | health and stamina bars (later charge) | `client/UI/Vitals.luau` |
+| **weapons, combat, stances, equipment** (what a weapon/attack/stance IS; how to add a weapon) | `docs/COMBAT_FOUNDATION.md` (contract); content `Content/Weapons/*`, `Content/Animations/Stances/*`; pure `Core/CombatCore`, `HitDeliveryCore`, `DamageCore`, `EquipmentCore`, stance resolution in `Core/AnimationCore`; server `Systems/CombatSystem`, `EquipmentSystem`; client `Controllers/CombatController`, `EquipmentController`, `CharacterAnimator.setStance/playCombatAction`; config `GameConfig.Combat`; validation `Schema.validateWeapons`; spec §7.9; Studio test `docs/TESTING.md` Test U |
 | player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` Â§2.7 |
 | rolling (Fate) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
 | expedition rifts (entrance/exit) | `Core/RiftCore.luau` (motion), `Util/RiftRig.luau` (build, seal/open), `client/Controllers/RiftController.luau`, `Core/ExpeditionCore.luau` (`payoutFor`), `GameConfig.Rift`; spec §7.8 |

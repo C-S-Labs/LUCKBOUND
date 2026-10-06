@@ -90,6 +90,16 @@ local lockTarget: Vector3? = nil
 local shoulderCamera = false
 -- Dev overrides (/moveprofile, /stamina): nil = normal behaviour.
 local forcedProfile: string? = nil
+-- The combat layer's ear (docs/COMBAT_FOUNDATION.md section 6): told when a
+-- jump, roll, air dash or sprint ACTUALLY begins. nil = nobody is listening.
+local actionListener: ((string) -> ())? = nil
+
+local function notifyAction(action: string)
+	local listener = actionListener
+	if listener then
+		listener(action)
+	end
+end
 
 -- === input ===========================================================
 
@@ -126,6 +136,7 @@ local function launchJump(now: number)
 	local velocity = root.AssemblyLinearVelocity
 	root.AssemblyLinearVelocity = Vector3.new(velocity.X, tuning.JumpPower, velocity.Z)
 	CharacterAnimator.onJump()
+	notifyAction("JUMP")
 end
 
 --- Is facing held by something other than the movement (the shoulder
@@ -162,6 +173,7 @@ local function beginRoll(kind: string)
 		rollDirection = -facing
 	end
 	CharacterAnimator.onRoll(kind, relative, now, duration, rollDirection, yaw)
+	notifyAction(kind)
 end
 
 local function onJumpPressed()
@@ -349,6 +361,7 @@ local function step(dt: number)
 	local held = moveDirection()
 	local moving = held.Magnitude > 0
 
+	local wasSprinting = state.Sprinting
 	local updated, events = LocomotionCore.step(state, dt, {
 		WantsSprint = wantsSprint,
 		Moving = moving,
@@ -362,6 +375,9 @@ local function step(dt: number)
 	end
 	if events.Rolled then
 		beginRoll(events.Rolled)
+	end
+	if state.Sprinting and not wasSprinting then
+		notifyAction("SPRINT")
 	end
 
 	local mode = LocomotionCore.mode(state, now)
@@ -387,6 +403,12 @@ local function step(dt: number)
 				facing = held.Unit
 			end
 		end
+		-- An attack's authored step (a lock that carries one) drives the
+		-- body along its own facing; absent, this does nothing.
+		local stepX, stepZ = LocomotionCore.lockStepDirection(state, now)
+		if stepX and stepZ then
+			direction = Vector3.new(stepX, 0, stepZ)
+		end
 	end
 	-- Shoulder camera (our shift lock): face where the camera looks.
 	local camera = Workspace.CurrentCamera
@@ -403,6 +425,12 @@ local function step(dt: number)
 		if toTarget.Magnitude > 1e-3 then
 			facing = toTarget.Unit
 		end
+	end
+
+	-- An attack's own facing wins over every source above, for its length.
+	local lockFaceX, lockFaceZ = LocomotionCore.lockFacing(state, now)
+	if lockFaceX and lockFaceZ then
+		facing = Vector3.new(lockFaceX, 0, lockFaceZ)
 	end
 
 	-- Input controls travel independently of the smooth visual turn below.
@@ -593,6 +621,28 @@ function LocomotionController.unlock(): ()
 	state = LocomotionCore.unlock(state)
 end
 
+--- Changes what the active weapon lock allows (AllowRoll / AllowAirDash /
+--- AllowJump / AllowSprint) without restarting it. Used by CombatController.
+function LocomotionController.setLockPermissions(perms: any): ()
+	state = LocomotionCore.setLockPermissions(state, os.clock(), perms)
+end
+
+--- Listen for a jump / roll / backstep / air dash / sprint that ACTUALLY
+--- begins ("JUMP", "ROLL", "BACKSTEP", "AIRDASH", "SPRINT"). nil to stop.
+function LocomotionController.setActionListener(listener: ((string) -> ())?): ()
+	actionListener = listener
+end
+
+--- Spends stamina for an attack with the same rules as every other action.
+--- `cost` is the attack's authored StaminaCost; the profile's combat
+--- multiplier (free in the hub) is applied here. Returns whether it may start.
+function LocomotionController.trySpendStamina(cost: number): boolean
+	local multiplier = GameConfig.Combat.StaminaMultiplier[tuning.ProfileId] or 1
+	local updated, ok = LocomotionCore.trySpendStamina(state, cost * multiplier, os.clock(), tuning)
+	state = updated
+	return ok
+end
+
 --- DEV: force a movement profile ("HUB" / "EXPEDITION"), or nil for the
 --- normal inside-a-stage rule. For /moveprofile.
 function LocomotionController.forceProfile(id: string?): ()
@@ -608,6 +658,11 @@ end
 --- The active profile id, for the dev panel.
 function LocomotionController.profile(): string
 	return profileId
+end
+
+--- The lock-on target position held right now, or nil (combat aims at it).
+function LocomotionController.lockTargetPosition(): Vector3?
+	return lockTarget
 end
 
 --- Where the lock-on target is, or nil. Set every frame by LockOnController;

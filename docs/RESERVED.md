@@ -81,9 +81,8 @@ loot pools are constructed").
 
 | Declaration | Status | Consumer |
 |---|---|---|
-| `LocomotionController.lock` / `unlock` | RESERVED | Weapon moves rooting or slowing the player for a swing (`PLAYER_ABILITIES.md` §6). The rules behind them, `LocomotionCore.lock`/`unlock`, are consumed by the tests. Blocked by build spec §7.6 (combat not opened). |
-| `LocomotionController.mode` | RESERVED | The weapon layer reading GROUND / AIR / ROLL / LOCKED to pick a move. Same block. |
-| `LocomotionCore.isInvulnerable` + `Roll/BackstepInvulnerableFrom/To` | RESERVED | Combat's hit resolution skipping a rolling player. Declared so the roll's feel is tuned with its window in mind; tested, but nothing is invulnerable yet. Same block. |
+| `LocomotionController.lock` / `unlock` / `mode` | **CONSUMED** (build spec §7.9, 2026-10-05) | `CombatController`: every attack locks movement for its Timeline with its authored policy; `mode` gates attacks during a roll. Plus the additive hooks `setLockPermissions`, `setActionListener`, `trySpendStamina`, `lockTargetPosition` and the lock fields `AllowAirDash`, `FaceX/FaceZ`, `StepSpeed/StepSeconds/StepStartAt` (`PLAYER_ABILITIES.md` §6). |
+| `LocomotionCore.isInvulnerable` + `Roll/BackstepInvulnerableFrom/To` | RESERVED | Combat's hit resolution skipping a rolling player. Needs the PLAYER as a damage target (enemies deal damage, §7.6); `CombatSystem` only registers targets that call `receive`, and the player is not one yet. |
 | `LocomotionCore.tuning(…, upgrades)` | RESERVED | Fate Tree stamina and movement nodes, as per-field multipliers (`PLAYER_ABILITIES.md` §2, §3). Tested; no caller passes it yet. |
 | `LocomotionCore` lock `Source` | RESERVED | The dev panel showing which move holds movement. Stored, not yet displayed. |
 
@@ -104,3 +103,22 @@ loot pools are constructed").
 
 The boat flyers are fully removed (2026-10-05): docking config and code, the ship generators, their exported meshes, the imported
 `HUB_ORBITERS` ship meshes and the ship `OrbiterParts` rows. Nothing about them remains outside git history.
+
+## Combat, weapons, stances and equipment — build spec §7.9
+
+Declared by the foundation so the four real weapons, enemies, inventory and Fate land without redesign. Anything unread is
+listed; nothing else in this area is unread.
+
+| Declaration | Status | Consumer |
+|---|---|---|
+| `Attack.Impact` (`StaggerWeight`, `ReactionId`) | RESERVED | Carried in every `DamageEvent` and in `Combat_HitConfirmed`. Read by enemy / boss stagger and hit reactions (`ENEMY_AI.md` §10) and by hit-stop / camera impulse. Nothing consumes it yet. |
+| `DamageEvent.ModifierContext` and the `modifiers` list of `DamageCore.amount` | RESERVED | The one seam Fate and persistent weapon attributes plug into. Always empty today; the arithmetic is the identity. |
+| `EquipmentCore.resolveWeapon` effective stats (`DamageBase`, `DamageType`) | RESERVED seam | A future owned weapon (`ItemInstance`: `Uid`, `ItemId`, `RolledStats`) resolves into the same `ResolvedWeapon` here. Only authored `DamageProfile` is read today. |
+| `PlayerProfile.Inventory`, `PlayerProfile.EquippedSlots`, `ItemInstance.RolledStats` | RESERVED | Inventory and persistence (not built). Equipment is session-only; nothing weapon-related is saved. `LootSystem.grantDrops` stays the loot seam. |
+| `WeaponDefinition.Model.LengthStuds` | RESERVED | Validated only. A future cross-check of melee reach against the model, and sheath placement. |
+| `StanceSet.SlotOverrides` (`AnimationCore.resolveBaseSlot`) | **CONSUMED** (not yet authored) | `CharacterAnimator.bind` applies a stance's whole-slot gait overrides and `setStance` rebuilds the baseline tracks when either side of a swap has them. No fixture uses it yet, so it is only exercised by the pure tests. |
+| `Combat_StateChanged` `Accepted` / `Ended` as seen by OTHER players | RESERVED | Remote players' swing cosmetics (trails, sounds). They are broadcast; clients act only on `Rejected` and projectiles today. |
+| `Inventory_RequestEquip` (§4 reserved) | RESERVED | The inventory's equip request; it will validate ownership and call `EquipmentSystem.equipWeapon`. |
+| **KNOWN LIMITATION** stamina is client-owned | DECISION (owner to accept) | Movement V2 left stamina in the client's `LocomotionCore`; attacks spend it there. A modified client can skip the cost and so sustain more damage output. Damage, targets, aim and hits stay server-side and attack cadence is bounded by the authored Timeline. Fix = a server shadow of `LocomotionCore` fed by validated movement intents (out of scope, would reopen Movement V2). |
+| **KNOWN LIMITATION** `Combat_RequestAttack.Mode` is client-reported | DECISION | The server has no authoritative air state. `Mode` only chooses between the weapon's own authored GROUND / AIR entries. |
+| **KNOWN LIMITATION** a stance speed multiplier | DEFERRED | `PLAYER_ABILITIES.md` §6.1 promised a persistent stance speed multiplier; it is not built (it would change normal movement semantics). Weight is expressed by attack `Movement` policy and clips. |

@@ -10,6 +10,8 @@ local PropCore = require(script.Parent.Parent.Core.PropCore)
 local FixtureCore = require(script.Parent.Parent.Core.FixtureCore)
 local AnimationCore = require(script.Parent.Parent.Core.AnimationCore)
 local ChunkRuntimeCore = require(script.Parent.Parent.Core.ChunkRuntimeCore)
+local CombatCore = require(script.Parent.Parent.Core.CombatCore)
+local HitDeliveryCore = require(script.Parent.Parent.Core.HitDeliveryCore)
 
 local Schema = {}
 
@@ -1858,6 +1860,125 @@ function Schema.validateSkyCreatures(creatures: any, skyLife: any): (boolean, { 
 	return #errors == 0, errors
 end
 
+--- Weapons and stances (build spec §7.9, docs/COMBAT_FOUNDATION.md): every
+--- definition, its stance reference, its moveset (CombatCore) and every
+--- attack's delivery (HitDeliveryCore) are checked before any player can arrive.
+function Schema.validateWeapons(weapons: any, stances: any, config: any): (boolean, { string })
+	local errors: { string } = {}
+	local function bad(message: string)
+		table.insert(errors, message)
+	end
+	if type(weapons) ~= "table" or type(stances) ~= "table" then
+		return false, { "weapons: needs a weapons table and a stances table" }
+	end
+	local maxLock = config.Locomotion.MaxLockSeconds
+	local maxSpawn = config.Combat.MaxProjectileSpawnOffsetStuds
+
+	for id, stance in stances do
+		for _, e in AnimationCore.validateStance(stance, `stance {tostring(id)}`) do
+			bad(e)
+		end
+		if stance.Id ~= id then
+			bad(`stance {tostring(id)}: Id must equal its key`)
+		end
+	end
+
+	for id, weapon in weapons do
+		local where = `weapon {tostring(id)}`
+		if type(id) ~= "string" or not string.match(id, "^[A-Z][A-Z0-9_]*$") then
+			bad(`{where}: Id must be UPPER_SNAKE`)
+		end
+		if weapon.Id ~= id then
+			bad(`{where}: Id must equal its key`)
+		end
+		if type(weapon.Class) ~= "string" or weapon.Class == "" then
+			bad(`{where}: Class (descriptive) is required`)
+		end
+		if type(weapon.DisplayName) ~= "string" or weapon.DisplayName == "" then
+			bad(`{where}: DisplayName is required`)
+		end
+		if stances[weapon.StanceId] == nil then
+			bad(`{where}: StanceId {tostring(weapon.StanceId)} is not a known stance`)
+		end
+		local damage = weapon.DamageProfile
+		if
+			type(damage) ~= "table"
+			or type(damage.Base) ~= "number"
+			or damage.Base <= 0
+			or type(damage.Type) ~= "string"
+		then
+			bad(`{where}: DamageProfile needs Base > 0 and a Type`)
+		end
+		local model = weapon.Model
+		if type(model) ~= "table" or type(model.Parts) ~= "table" or #model.Parts == 0 then
+			bad(`{where}: Model.Parts must be a non-empty list`)
+		else
+			local hasRoot = false
+			for _, p in model.Parts do
+				if
+					type(p.Name) ~= "string"
+					or type(p.Shape) ~= "string"
+					or type(p.Size) ~= "table"
+					or type(p.Offset) ~= "table"
+					or type(p.Color) ~= "table"
+				then
+					bad(`{where}: every model part needs Name, Shape, Size, Offset and Color`)
+				elseif p.Name == model.RootPartName then
+					hasRoot = true
+				end
+			end
+			if not hasRoot then
+				bad(
+					`{where}: Model.RootPartName {tostring(model.RootPartName)} is not one of its parts`
+				)
+			end
+			if type(model.LengthStuds) ~= "number" or model.LengthStuds <= 0 then
+				bad(`{where}: Model.LengthStuds must be > 0`)
+			end
+		end
+		local grip = weapon.Grip
+		if
+			type(grip) ~= "table"
+			or type(grip.Offset) ~= "table"
+			or type(grip.Rotation) ~= "table"
+		then
+			bad(`{where}: Grip needs Offset and Rotation tables`)
+		end
+		for _, e in CombatCore.validateMoveset(weapon.Moveset, where, maxLock) do
+			bad(e)
+		end
+		if type(weapon.Moveset) == "table" and type(weapon.Moveset.Attacks) == "table" then
+			for attackId, attack in weapon.Moveset.Attacks do
+				local label = `{where}.{tostring(attackId)}`
+				for _, e in HitDeliveryCore.validate(attack.Delivery, `{label}.Delivery`) do
+					bad(e)
+				end
+				local key = attack.Presentation and attack.Presentation.PreviewKey
+				if
+					key ~= nil
+					and (type(key) ~= "string" or not string.match(key, "^STANCE_[A-Z0-9_]+$"))
+				then
+					bad(`{label}: Presentation.PreviewKey must look like STANCE_<NAME>`)
+				end
+				local delivery = attack.Delivery
+				if
+					type(delivery) == "table"
+					and delivery.Kind == "PROJECTILE"
+					and type(delivery.OriginOffset) == "table"
+				then
+					local o = delivery.OriginOffset
+					if math.sqrt(o.X * o.X + o.Y * o.Y + o.Z * o.Z) > maxSpawn then
+						bad(
+							`{label}: projectile OriginOffset is farther than Combat.MaxProjectileSpawnOffsetStuds`
+						)
+					end
+				end
+			end
+		end
+	end
+	return #errors == 0, errors
+end
+
 local VALIDATORS: { { Kind: string, Required: boolean?, Run: (any) -> (boolean, { string }) } } = {
 	{
 		Kind = "worlds",
@@ -1977,6 +2098,12 @@ local VALIDATORS: { { Kind: string, Required: boolean?, Run: (any) -> (boolean, 
 		Kind = "lootPools",
 		Run = function(c)
 			return Schema.validateLoot(c.lootPools, c.worlds)
+		end,
+	},
+	{
+		Kind = "weapons",
+		Run = function(c)
+			return Schema.validateWeapons(c.weapons, c.stances or {}, c.config)
 		end,
 	},
 }
