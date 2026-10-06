@@ -24,11 +24,11 @@ import stance_specs as specs
 def main():
     import re
 
-    with open(grip_table.WEAPONS_LUAU, encoding="utf-8") as fh:
+    with grip_table.open_weapons() as fh:
         om = re.search(r"OriginOffset = \{ X = (\S+), Y = (\S+), Z = (-?[\d.]+) \}", fh.read())
     origin = f"({om.group(1).strip(chr(44))}, {om.group(2).strip(chr(44))}, {om.group(3)})"
     steps = {}
-    with open(grip_table.WEAPONS_LUAU, encoding="utf-8") as fh:
+    with grip_table.open_weapons() as fh:
         for aid, seg in re.findall(r'Id = "(\w+)",(.*?)Impact', fh.read(), re.S):
             ss, sd = re.search(r"StepSpeed = ([\d.]+)", seg), re.search(r"StepSeconds = ([\d.]+)", seg)
             steps[aid] = float(ss.group(1)) * float(sd.group(1)) if ss and sd else 0.0

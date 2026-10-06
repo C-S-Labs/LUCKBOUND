@@ -14,7 +14,21 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WEAPONS_LUAU = os.path.join(ROOT, "src", "shared", "Content", "Weapons", "Fixtures.luau")
+WEAPONS_DIR = os.path.join(ROOT, "src", "shared", "Content", "Weapons")
+WEAPONS_LUAU = WEAPONS_DIR  # kept for old imports; use open_weapons()
+
+
+def open_weapons():
+    """A file-like object over the concatenated source of every weapon file (one per weapon)."""
+    import io
+
+    parts = []
+    for name in sorted(os.listdir(WEAPONS_DIR)):
+        if name.endswith(".luau") and name != "init.luau":
+            with open(os.path.join(WEAPONS_DIR, name), encoding="utf-8") as fh:
+                parts.append(fh.read())
+    return io.StringIO("\n".join(parts))
+
 
 # rot = Grip.Rotation (deg), g = Grip.Offset (weapon-local studs: the point in the
 # fist), lo / hi = the weapon's extent along its +Y (butt, tip) in root-part-local
@@ -52,7 +66,7 @@ def parse_luau_grips(text=None):
     grip is its top-level Grip (named by GripId, default ONE); an AltGrips entry with
     no Grip of its own inherits the default's."""
     if text is None:
-        with open(WEAPONS_LUAU, encoding="utf-8") as f:
+        with open_weapons() as f:
             text = f.read()
     out = {}
     for block in re.split(r'\n\t\{\n\t\tId = "', text)[1:]:
@@ -80,7 +94,7 @@ def parse_attacks(text=None):
     """{attackId: {Kind, Reach, StartAngle, EndAngle, BladeWidthDegrees, Startup,
     Active, Recovery, PreviewKey}} from Fixtures.luau."""
     if text is None:
-        with open(WEAPONS_LUAU, encoding="utf-8") as f:
+        with open_weapons() as f:
             text = f.read()
     out = {}
     parts = re.split(r'\n\t+\w+ = \{\n\t+Id = "', text)[1:]
@@ -175,7 +189,7 @@ def parse_models(text=None):
     """{weaponId: {'cls', 'length', 'parts': [{name, shape, size, offset, color}]}} from Fixtures.luau
     (weapon-local studs; every part sits on the weapon's +Y axis)."""
     if text is None:
-        with open(WEAPONS_LUAU, encoding="utf-8") as f:
+        with open_weapons() as f:
             text = f.read()
     out = {}
     for block in re.split(r'\n\t\{\n\t\tId = "', text)[1:]:
@@ -194,7 +208,7 @@ def parse_models(text=None):
 def parse_combo(text=None):
     """{attackId: TransitionAt seconds} for every attack that has a Combo."""
     if text is None:
-        with open(WEAPONS_LUAU, encoding="utf-8") as f:
+        with open_weapons() as f:
             text = f.read()
     out = {}
     parts = re.split(r'\n\t+\w+ = \{\n\t+Id = "', text)[1:]

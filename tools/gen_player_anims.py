@@ -793,8 +793,27 @@ def write_clips(clips, directory):
             f.write(build(name, clip))
 
 
+def load_motion_clips():
+    """SOLVED clips: every tools/motion_specs/*.py spec file whose name does not start with demo_ or _ is solved
+    by tools/motion_solver.py (files in name order, specs in file order, so chain_from resolves against
+    earlier specs) and its clips REPLACE any old-pipeline clip of the same name."""
+    directory = os.path.join(ROOT, "tools", "motion_specs")
+    if not os.path.isdir(directory):
+        return {}
+    import motion_solver
+
+    specs = []
+    for name in sorted(os.listdir(directory)):
+        if name.endswith(".py") and not name.startswith(("demo_", "_")):
+            specs.extend(motion_solver.load_spec(os.path.join(directory, name)))
+    if not specs:
+        return {}
+    return {k: v[0] for k, v in motion_solver.solve_specs(specs).items()}
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    CLIPS.update(load_motion_clips())
     if "--scratch" in argv:
         # python tools/gen_player_anims.py --scratch DIR [--only NAME,NAME]: bake clips into DIR and touch
         # nothing under assets/ (no GroundSpeeds, no stale cleanup).

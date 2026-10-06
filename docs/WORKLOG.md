@@ -36,6 +36,31 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 247 — 2026-10-06 — Combat round 3: animation pipeline overhaul (infrastructure)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,537 passing (+24 pipeline tests)
+
+### Done
+- Owner's second Studio test rejected the animations (spear thrusts clip the torso, flat sword slash, weak carries, sword edges wrong, sword must run blade-behind). Owner decisions: attack clips full-body (no leg-changing stances), spear needs real substance, sword light 1 a diagonal down-cut, greatsword chop chain + wide cleave/slam, sprint carries behind/over shoulder, jump/dash/rolling attacks DRAFT only, offline preview first.
+- Round 3 (Claude subagents only): three deep research specs written to `docs/design/combat_motion/` (sword+greatsword, spear+staff, timing/transitions/feel), each sourced from Souls frame data and HEMA/spear/staff sources; a pipeline implementer and a Luau integration implementer, reviewed and merged.
+- Pipeline: exact R15 body (`r15_body.py`), wrist/hip/leg-capable masks (upper/carry/full), a spec-driven two-bone IK solver with chain lag, short-way twist, body clearance and `chain_from` momentum inheritance, an offline 3D preview that renders the BAKED clip XML with real body boxes and a visible blade, and an automated clip checker. Baseline audit of the 53 current clips: 37 have clipping frames (1038 of 1765), spear thrusts clip the torso/pelvis up to 0.68 stud, left hand 1-4 studs off the weapon in 38 clips. Grip roll (`Rotation.Y`) set: sword 105 / 75 two-hand, greatsword 75.
+- Luau: combat suppression of the procedural lean/waist/head-look while attacking, chained-attack crossfade, per-attack fade data, short cancel fade, airborne-attack gate (AllowAirborneAttacks=false).
+- Integration by the lead: the solver is wired into `gen_player_anims.py` (non-demo specs in `tools/motion_specs/` replace same-named old clips); the four fixture weapons are split into one content file each (`Content/Weapons/Sword|Greatsword|Spear|Staff.luau`).
+
+### Decisions made
+- Wrist swing in the demo cut is 100-170 degrees (R15 grips out of the thumb side); content authors must hold the wrist to human-plausible limits and share twist with the elbow/shoulder.
+
+### Stopped at
+Infrastructure merged and green; NO new weapon content authored yet (the clips and fixtures are still the round-2 ones). Content pass (re-author every carry and attack from the research specs through the solver, check with `clip_check.py`, review with `preview_render.py`) is next. Not pushed, no PR.
+
+### Next
+1. Content pass: four per-weapon author agents (disjoint files), then a reviewer, then your Studio test.
+2. Weapon-aware locomotion beyond carries (start/stop/turn/landing settle) and the draft jump/dash/rolling attacks stay specs.
+
+### Leftovers
+Old `stance_*` fitter pipeline and the 53 round-2 clips remain until the content pass replaces them and Studio accepts the result.
+
+---
+
 ## Session 246 — 2026-10-06 — Combat round 2: grips, aim, input, animation rework
 **Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,508 passing
 
