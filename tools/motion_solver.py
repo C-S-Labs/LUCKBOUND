@@ -87,12 +87,13 @@ BODY_DEFAULTS = {
     "lf1": LEFT_FREE_DEFAULT[1],
     "lf2": LEFT_FREE_DEFAULT[2],
     "lf3": LEFT_FREE_DEFAULT[3],
+    "left_u": 0.0,  # weapon-local y the LEFT hand holds; the spec's grip["left"] unless a key slides it (set in Motion._defaults)
 }
 SCALAR_NAMES = list(BODY_DEFAULTS)
 GROUP_OF = {n: "hip" for n in SCALAR_NAMES}
 for _n in ("torso_yaw", "torso_pitch", "torso_roll", "head_yaw"):
     GROUP_OF[_n] = "torso"
-for _n in ("left_w", "lf0", "lf1", "lf2", "lf3"):
+for _n in ("left_w", "lf0", "lf1", "lf2", "lf3", "left_u"):
     GROUP_OF[_n] = "arm"
 
 
@@ -138,6 +139,9 @@ class Motion:
         self.spec = spec
         self.length = spec["length"]
         self.loop = bool(spec.get("loop", False))
+        grip = dict(GRIPS[(spec["weapon"], spec.get("grip", "ONE"))])
+        grip.update(spec.get("grip_override", {}))
+        self.left_default = float(grip["left"]) if grip.get("left") is not None else 0.0
         self.keys = self._keys(spec)
         lag = spec.get("lag", {})
         top = max([lag.get(k, 0.0) for k in ("hip", "torso", "arm", "hilt", "weapon")] + [0.0])
@@ -162,12 +166,13 @@ class Motion:
             keys.append(kk)
         keys.sort(key=lambda k: key_time(k, self.length))
         out = []
-        carry = dict(BODY_DEFAULTS)
+        defaults = dict(BODY_DEFAULTS, left_u=self.left_default)
+        carry = dict(defaults)
         for k in keys:
             body = dict(k.get("body", {}))
             if k.get("_ref"):
-                carry = dict(BODY_DEFAULTS)  # a return to the idle resets the whole body
-            for n in ("left_w", "lf0", "lf1", "lf2", "lf3"):
+                carry = dict(defaults)  # a return to the idle resets the whole body
+            for n in ("left_w", "lf0", "lf1", "lf2", "lf3", "left_u"):
                 if n in k:
                     body[n] = k[n]
             if "left_hand" in k:
@@ -274,6 +279,17 @@ def wrist_swing_twist(r):
     return swing, twist
 
 
+def wrist_decomp(r):
+    """(twist about the forearm axis, flexion/extension about X, deviation about Z) degrees of a hand rotation."""
+    q = B.quat_of(r)
+    tw = ((math.degrees(2.0 * math.atan2(q[2], q[0])) + 180.0) % 360.0) - 180.0
+    qs = B.quat_of(r @ B.axis_angle(np.array([0.0, 1.0, 0.0]), -tw))
+    ang = 2.0 * math.acos(max(-1.0, min(1.0, qs[0])))
+    ang = ang if ang <= math.pi else ang - 2.0 * math.pi
+    n = math.sqrt(max(1e-12, 1.0 - qs[0] * qs[0]))
+    return tw, math.degrees(ang * qs[1] / n), math.degrees(ang * qs[3] / n)
+
+
 # === inverse kinematics ======================================================
 
 
@@ -345,6 +361,7 @@ class Solver:
         self.rg = B.euler(*self.grip["rot"])
         self.body = B.BODY_EXACT
         self.prev = {}
+        self.left_psi = None
         self.report = dict(reach_clamped=0, left_gap_max=0.0, wrist_max=0.0, clearance_min=math.inf, floor_min=math.inf,
                            pelvis_max=0.0, clamped_frames=[])
 
@@ -424,6 +441,9 @@ class Solver:
         ut = frames["UpperTorso"][0]
         p0 = ut @ np.array([sg * 1.0, -0.55, 0.35])
         shoulder = frames[f"{side}UpperArm"][1]
+        wp = self.spec.get("wrist_primary")  # optional spec flag: dict(swing=75, twist=80) (degrees) or True
+        if wp is True:
+            wp = dict(swing=75.0, twist=80.0)
         skip = {f"{side}UpperArm", f"{side}Forearm", f"{'Left' if side == 'Right' else 'Right'}UpperArm",
                 f"{'Left' if side == 'Right' else 'Right'}Forearm"}
 
@@ -435,12 +455,21 @@ class Solver:
             cost = 1.0 * bias
             rl = ru @ B.rx(theta)
             swing, twist = wrist_swing_twist(rl.T @ hand_world)
-            cost += (swing / WRIST_SWING) ** 2 + (twist / WRIST_TWIST) ** 2
+            if wp:  # wrist_primary: the wrist is an actuator up to human limits; the arm keeps its natural shape
+                cost += (swing / 90.0) ** 2 + (twist / 90.0) ** 2
+                _, fl_, dv_ = wrist_decomp(rl.T @ hand_world)
+                cost += 25.0 * (max(abs(fl_) - wp["swing"], 0.0) / 10.0) ** 2 + 25.0 * (max(abs(dv_) - wp.get("dev", 35.0), 0.0) / 10.0) ** 2
+                cost += 25.0 * (max(abs(twist) - wp["twist"], 0.0) / 15.0) ** 2
+                q_sh = B.quat_of(ut.T @ ru)  # shoulder axial rotation (twist about the upper arm axis) shares the load
+                sh = abs(((math.degrees(2.0 * math.atan2(q_sh[2], q_sh[0])) + 180.0) % 360.0) - 180.0)
+                cost += (sh / 90.0) ** 2 + 25.0 * (max(sh - wp.get("shoulder", 90.0), 0.0) / 15.0) ** 2
+            else:
+                cost += (swing / WRIST_SWING) ** 2 + (twist / WRIST_TWIST) ** 2
             # forearm and elbow against the torso, pelvis, head, legs
             pts = B.segment_points(elbow, wrist, 0.4)
             c, _, _, _ = B.clearance(pts, [0.32] * len(pts), prims, skip=skip, zones=[(wrist, 0.4)])
             if c < FOREARM_MARGIN:
-                cost += 40.0 * (FOREARM_MARGIN - c) ** 2 + 2.0
+                cost += (400.0 if wp else 40.0) * (FOREARM_MARGIN - c) ** 2 + 2.0
             ua = B.segment_points(shoulder, elbow, 0.45)
             c2, _, _, _ = B.clearance(ua, [0.38] * len(ua), prims, skip=skip, zones=[(shoulder, 0.75)])
             if c2 < 0.0:
@@ -473,9 +502,52 @@ class Solver:
         res["wrist_angle"] = res["wrist_swing"]
         return res
 
-    def prepare(self, st, hilt_offset):
+    def pick_psis(self, states, rolls=(-150.0, -120.0, -90.0, -60.0, -30.0, 0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0), tilts=(0.0, -25.0, 25.0)):
+        """Spec flag left_free_roll: the lead hand holds a ROUND shaft, so its roll about the shaft is free and it may grip at
+        a slight tilt (+-25 degrees about the shaft's X or Z axis). Per frame the cheapest left arm (smallest wrist bend /
+        twist, clear forearm), chosen over the whole clip by a dynamic program with a continuity cost so the grip does not
+        flip between frames. Returns [(roll, axis, tilt)] per frame."""
+        cands = [(r, 0, 0.0) for r in rolls] + [(r, ax, t) for r in rolls for ax in (0, 2) for t in tilts if t]
+        n = len(states)
+        static = []
+        for st in states:
+            if float(st["s"]["left_w"]) < 0.5 or not self.two:
+                static.append(None)
+                continue
+            static.append([float(self.prepare(st, np.zeros(3), psi=c, only_left=True)["left"]["costs"].min()) for c in cands]
+                          )
+
+        def vec(c):
+            return np.array([c[0], tilt_of(c, 0), tilt_of(c, 2)])
+
+        def tilt_of(c, axis):
+            return c[2] if (c[2] and c[1] == axis) else 0.0
+
+        vecs = np.array([vec(c) for c in cands])
+        d = ((vecs[:, None, :] - vecs[None, :, :]) / np.array([45.0, 25.0, 25.0])) ** 2
+        trans = 1.5 * d.sum(-1)
+        total = np.zeros(len(cands))
+        back = []
+        for i in range(n):
+            cost = np.array(static[i]) if static[i] is not None else np.zeros(len(cands))
+            if i == 0:
+                total = cost
+                continue
+            tot = total[:, None] + trans
+            arg = tot.argmin(axis=0)
+            total = tot[arg, np.arange(len(cands))] + cost
+            back.append(arg)
+        idx = [int(total.argmin())]
+        for arg in reversed(back):
+            idx.append(int(arg[idx[-1]]))
+        idx.reverse()
+        return [cands[k] if static[i] is not None else (0.0, 0, 0.0) for i, k in enumerate(idx)]
+
+    def prepare(self, st, hilt_offset, idx=None, psi=None, only_left=False):
         """Everything of a frame that does not depend on the clip-wide elbow choice."""
         s = st["s"]
+        if psi is None:
+            psi = self.left_psi[idx] if (self.left_psi is not None and idx is not None) else (0.0, 0, 0.0)
         pose = self.body_pose(s)
         self.solve_legs(s, pose)
         frames = B.fk(pose, self.body)
@@ -485,15 +557,21 @@ class Solver:
         hilt = st["hilt"] + hilt_offset
         rhand = rw @ self.rg.T @ gfk.RA_NP.T
         prep = dict(s=s, pose=pose, frames=frames, ut_r=frames["UpperTorso"][0])
-        prep["right"] = self.arm_set("Right", frames, rhand, hilt, arm_prims)
+        prep["right"] = None if only_left else self.arm_set("Right", frames, rhand, hilt, arm_prims)
         left_w = float(np.clip(s["left_w"], 0.0, 1.0)) if self.two else 0.0
         prep["left"], prep["gap"], prep["left_w"] = None, 0.0, left_w
         if left_w > 0:
             m = np.diag([-1.0, 1.0, 1.0])
             q_rel = rhand.T @ rw
             rl_hand = rw @ (m @ q_rel @ m).T
+            if psi != (0.0, 0, 0.0):
+                roll, axis, tilt = psi
+                if tilt:
+                    rl_hand = B.axis_angle(rw[:, axis], tilt) @ rl_hand
+                if roll:
+                    rl_hand = B.axis_angle(rw[:, 1], roll) @ rl_hand
             # the point on the blade axis at weapon-local y = left (the grip point is at local g)
-            target = hilt + rw @ (np.array([0.0, self.grip["left"], 0.0]) - np.array(self.grip["g"], float))
+            target = hilt + rw @ (np.array([0.0, float(s.get("left_u", self.grip["left"])), 0.0]) - np.array(self.grip["g"], float))
             lset = self.arm_set("Left", frames, rl_hand, target, arm_prims)
             wr = target - rl_hand @ np.array(self.body["grip_from_wrist"], float)
             prep["gap"] = float(np.linalg.norm(lset["wrist"] - wr))
@@ -563,9 +641,11 @@ def solve(spec, previous=None, length=None):
     us = [f / (n - 1) for f in range(n)]
     states = [motion.state_at(u) for u in us]
     offsets = [np.zeros(3) for _ in range(n)]
+    if spec.get("left_free_roll"):
+        solver.left_psi = solver.pick_psis(states)
     results = None
     for sweep in range(CLEARANCE_PASSES):
-        preps = [solver.prepare(st, offsets[i]) for i, st in enumerate(states)]
+        preps = [solver.prepare(st, offsets[i], idx=i) for i, st in enumerate(states)]
         ridx = viterbi([p["right"] for p in preps], motion.loop)
         k = len(preps[0]["right"]["cands"])
         dummy = dict(elbows=np.zeros((k, 3)), costs=np.zeros(k), wquats=np.tile(np.array([1.0, 0, 0, 0]), (k, 1)))
@@ -724,6 +804,8 @@ def solve_specs(specs):
             at = spec["chain_from"]["at"] / pclip["length"]
             j = min(range(len(pclip["keys"])), key=lambda k: abs(pclip["keys"][k]["t"] - at))
             blend_from_pose(clip, pclip["keys"][j]["pose"])
+        if spec.get("start_pose_from"):  # an entry attack begins exactly on the stance idle's first frame
+            blend_from_pose(clip, out[spec["start_pose_from"]][0]["keys"][0]["pose"])
         if spec.get("end_pose_from"):
             target = out[spec["end_pose_from"]][0]["keys"][0]["pose"]
             blend_to_pose(clip, target)
