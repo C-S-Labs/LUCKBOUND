@@ -281,9 +281,10 @@ Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same fun
 * **Fate / persistent attributes:** plug into `EquipmentCore.resolveWeapon` and `DamageCore`'s modifier hook only.
 * **Enemy/boss:** implement `receive(event)`; stagger/phase/armour are theirs.
 * **Parry (owner direction, 2026-10-07):** weapons need their own parry animation. The defensive action must be resolved
-  from weapon content, rather than a zero-damage attack or a Class branch. Eligibility, tap/hold behavior, success
-  outcome, input, facing and interruption rules are being clarified before runtime implementation and the §7.9
-  contract update. Existing code has no parry logic. Future shields and parry daggers may supply the same resolved
+  from weapon content, rather than a zero-damage attack or a Class branch. [COMBAT_DEFENSE.md](COMBAT_DEFENSE.md)
+  records settled eligibility, tap/hold, physical/projectile outcomes, input and attack exclusion, with a proposed
+  facing rule for owner testing. Owner chose contracts/animations first, then shared server stamina authority before
+  combat finalization. Amend §7.9 and §4 before defensive runtime. Existing code has no parry logic. Future shields and parry daggers may supply the same resolved
   defensive action through equipment. The PRIMARY weapon always provides its own parry with no offhand required.
   A future second inventory equip slot may optionally hold a shield, parry dagger or other defensive item; an empty
   offhand slot never disables primary-weapon parry. Neither those items nor the second slot/offhand system is

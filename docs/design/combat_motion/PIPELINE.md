@@ -153,12 +153,16 @@ Round-3 specs use one field set: `wrist_primary` is a boolean; `wrist_limits` ho
 `shoulder` in degrees. These guide candidate costs; they do not certify that an infeasible key passed.
 `wrist_limit_weight`, `arm_clear_weight` and `arm_continuity` tune the shared search.
 `left_u` is the authored left contact coordinate along a shaft; `left_free_roll` permits round-shaft hand roll.
+Shaft-roll continuity uses the shortest wrapped turn across ±180 degrees. During partial regrips the support
+forearm remains a collision obstacle; solver and checker grant the held-shaft exclusion only at `left_w >= 0.999`.
+The checker resolves inherited contact coordinates and hand weights through the complete authored attack chain,
+matching the solver instead of checking each child as an isolated motion.
 The right contact remains fixed by the weapon's real Grip. `refit`/`refit_roll` permit bounded hilt/edge-roll fitting,
 never a different blade direction. `roll="auto"` is for round shafts. There is no alternate `forearm_twist` mode.
 
 Use `--strict` for acceptance. It checks actual forearm axial twist as well as wrist hinges, joint steps, body/floor
 clearance, authored left contact, hand placement and edge/axis velocity. An explicitly authored left release is
-exempt from contact only while released; the solver failing to reach a required contact is still a failure.
+  exempt from contact only while released; the solver failing to reach a required contact is still a failure.
 Carries may not drive pelvis or legs; sword/greatsword sprint blades must trail behind. Passing checks still requires
 owner visual acceptance. Proposed author waivers have no authority until the owner accepts them.
 

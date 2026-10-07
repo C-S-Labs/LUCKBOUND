@@ -4,6 +4,10 @@
 
 **Studio gate: CLOSED.** Author waivers remain unaccepted. Results measure current XML after endpoint blending; parked draft metrics are separate historical probes.
 
+This is the committed sword-integration bake snapshot at `c680b0c`. Subsequent shared partial-regrip, wrapped-roll
+and inherited-contact repairs pass 38 Python tests, but their replacement bakes are not yet promoted. Spear scratch
+validation is in progress; this snapshot does not certify that pending source or the isolated staff development.
+
 | Weapon | Fixtures passing | Attacks passing |
 |---|---|---|
 | FIXTURE_SWEEP | 7/19 | 2/7 |
@@ -91,5 +95,3 @@ Studio is blocked until all current attacks pass the strict checker or the owner
 - Record clip-specific acceptance or failures. A numeric pass alone does not establish visual quality.
 
 Keep legacy stance modules, demo specs, historical author notes/previews and the parked staff draft. Replacement CI and owner Studio acceptance are still pending; no cleanup deletion is approved.
-
-

@@ -617,7 +617,10 @@ class Solver:
             return c[2] if (c[2] and c[1] == axis) else 0.0
 
         vecs = np.array([vec(c) for c in cands])
-        d = ((vecs[:, None, :] - vecs[None, :, :]) / np.array([45.0, 25.0, 25.0])) ** 2
+        delta = vecs[:, None, :] - vecs[None, :, :]
+        # Shaft roll is periodic: 180 -> -150 is a 30-degree turn, not 330.
+        delta[..., 0] = (delta[..., 0] + 180.0) % 360.0 - 180.0
+        d = (delta / np.array([45.0, 25.0, 25.0])) ** 2
         trans = 1.5 * d.sum(-1)
         total = np.zeros(len(cands))
         back = []
@@ -889,10 +892,12 @@ class Solver:
     def weapon_world(self, frames):
         return gfk.weapon_world(frames, self.grip, self.body)
 
-    def evaluate(self, pose):
+    def evaluate(self, pose, left_w=1.0):
         """(frames, weapon frame, min clearance, normal at the worst point, floor margin, index, primitive)."""
         frames = B.fk(pose, self.body)
-        rep = gfk.clearance_report(frames, self.weapon, self.grip, self.two, self.body)
+        # A partially blended regrip still has a free forearm. Match the baked checker:
+        # only an actually attached support hand permits the held-shaft exclusion.
+        rep = gfk.clearance_report(frames, self.weapon, self.grip, self.two and left_w >= 0.999, self.body)
         self.last_forearm = rep["forearm"]
         name, idx, normal = rep["worst"]
         return frames, rep["W"], rep["weapon"], normal, rep["floor"], idx, name
@@ -1000,7 +1005,7 @@ def solve(spec, previous=None, length=None):
         need = []
         for i, prep in enumerate(preps):
             res = solver.assemble(prep, ridx[i], lidx[i])
-            frames, w, c, normal, floor, idx, name = solver.evaluate(res["pose"])
+            frames, w, c, normal, floor, idx, name = solver.evaluate(res["pose"], res["left_w"])
             res.update(clear=c, floor=floor, frames=frames, w=w, worst=name, forearm=solver.last_forearm)
             push = np.zeros(3)
             if c < 0.01:

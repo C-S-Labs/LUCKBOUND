@@ -80,8 +80,8 @@ CARRY_IDLE = dict(
     keys=[_breath(0.0, 0.0, 4.0), _breath(1.0, 0.04, 5.5), _breath(2.0, 0.0, 4.0)],
 )
 
-# WALK: guard held, the tip sways with the steps, the lead hand counter-bobs. Torso a little less yawed.
-WALKT = -46.0
+# WALK: guard held in the same clear profile as idle; the tip sways and the lead hand counter-bobs.
+WALKT = -58.0
 
 
 def _walk(sec, sway, bob, ty):
@@ -93,7 +93,7 @@ def _walk(sec, sway, bob, ty):
 CARRY_WALK = dict(
     id="STANCE_POLEARM_WALK", check=dict(two=True), kind="carry", weapon="FIXTURE_THRUST", grip="TWO", wrist_primary=True, left_free_roll=True, mask="carry", length=1.0, loop=True,
     lag=dict(torso=0.0, arm=0.04, hilt=0.06, weapon=0.1),
-    keys=[_walk(0.0, 0, 0, WALKT), _walk(0.25, 1, 1, WALKT - 5), _walk(0.5, 0, 0, WALKT), _walk(0.75, -1, 1, WALKT + 5), _walk(1.0, 0, 0, WALKT)],
+    keys=[_walk(0.0, 0, 0, WALKT), _walk(0.25, 1, 1, WALKT - 2), _walk(0.5, 0, 0, WALKT), _walk(0.75, -1, 1, WALKT + 2), _walk(1.0, 0, 0, WALKT)],
 )
 
 # RUN / SPRINT: the spear LOW AND BACK, tip trailing behind and down (never below the floor); only the right
@@ -135,13 +135,13 @@ CARRY_LOCKON = dict(
 # EQUIP: a bring-up from the carried-low pose: the spear rises on the right side, the tip comes up and forward, the lead
 # hand joins the shaft at 0.3 s; ends exactly on the idle.
 CARRY_EQUIP = dict(
-    id="STANCE_POLEARM_EQUIP", check=dict(two=True, lgap_skip=(0.0, 0.42)), kind="carry", weapon="FIXTURE_THRUST", grip="TWO", wrist_primary=True, left_free_roll=True, mask="carry", length=0.6,
+    id="STANCE_POLEARM_EQUIP", end_pose_from="STANCE_POLEARM_IDLE", check=dict(two=True), kind="carry", weapon="FIXTURE_THRUST", grip="TWO", wrist_primary=True, left_free_roll=True, mask="carry", length=0.6,
     idle=IDLE,
     lag=dict(torso=0.0, arm=0.02, hilt=0.03, weapon=0.05),
     keys=[
         P(0.0, rear=RUN_R, tip=_tipv(RUN_R, -6, -6), left=False, body=dict(torso_yaw=-14, torso_pitch=8), left_free=[10, 0, 10, 28]),
         P(0.2, ease="accelerate", rear=[1.3, 0.95, 0.2], tip=_tipv([1.3, 0.95, 0.2], -4, 18), left=False, body=dict(torso_yaw=-36, torso_pitch=6), left_free=[30, 0, 14, 40]),
-        P(0.34, ease="follow", rear=[1.15, 1.2, 0.3], tip=[0.0, 2.9, -8.5], lead=[0.78, 1.44, -1.97], left=None, left_w=0.7, body=dict(torso_yaw=-52, torso_pitch=5), left_free=[30, 0, 14, 40]),
+        P(0.30, ease="follow", rear=[1.15, 1.2, 0.3], tip=[0.0, 2.9, -8.5], lead=[0.78, 1.44, -1.97], left=True, body=dict(torso_yaw=-52, torso_pitch=5), left_free=[30, 0, 14, 40]),
         dict(sec=0.6, ref="idle", ease="recover"),
     ],
 )
@@ -239,13 +239,14 @@ L2 = dict(
     keys=[
         P(0.0, phase="coil"),
         # the beat: spine-driven, the pelvis leads, the torso and then the arms whip the shaft across the front
-        SB(0.06, 2, -3, [0.8, 1.4, -2.0], 2.0, -62, phase="anticipation", ease="anticipate", rl=0.1, rz=0.5, lz=-0.5, fwd=-0.05),
+        SB(0.06, 2, -3, [0.8, 1.4, -2.0], 2.4, -62, phase="anticipation", ease="anticipate", rl=0.1, rz=0.5, lz=-0.5, fwd=-0.05),
         SB(0.17, -6, -2, [0.8, 1.43, -2.0], 1.9, -56, phase="strike_start", ease="accelerate", rl=0.1, rz=0.5, lz=-0.6, fwd=0.15, ryaw=-30),
         SB(0.22, -22, 0, [0.6, 1.42, -2.0], 1.8, -52, phase="contact", ease="accelerate", rl=0.1, rz=0.5, lz=-0.7, fwd=0.25, ryaw=-40),
         SB(0.29, -38, 2, [0.4, 1.42, -1.9], 1.7, -46, phase="contact_end", ease="accelerate", rl=0.05, rz=0.5, lz=-0.75, fwd=0.3, ryaw=-45),
         SB(0.40, -44, 3, [0.3, 1.42, -1.9], 1.7, -44, phase="follow_through", ease="follow", rz=0.45, lz=-0.7, fwd=0.3),
         SB(0.46, -35, 3, [0.4, 1.42, -1.9], 1.9, -48, phase="handoff", ease="recover", rz=0.4, lz=-0.6, fwd=0.2),
-        SB(0.62, -12, 3, [0.7, 1.43, -2.0], 2.2, -55, phase="recovery", ease="recover", rz=0.3, lz=-0.5, fwd=0.1, py=-0.1),
+        P(0.62, phase="recovery", ease="recover", rear=R0, tip=T0, lead=L0,
+          body=B(-6, -58, 5, fwd=0.1, py=-0.1, lz=-0.5, rz=0.3, rl=0.06)),
         dict(sec=0.77, ref="idle", phase="rest", ease="recover"),
     ],
 )
@@ -260,11 +261,11 @@ L3 = dict(
     chain_from=dict(spec="STANCE_ATK_THRUST_L2", at=0.46),
     keys=[
         P(0.0, roll=-60, phase="shuttle"),
-        SB(0.10, -48, 8, [0.0, 1.3, -1.9], 1.6, -40, roll=-60, phase="anticipation", ease="anticipate", fwd=0.2, py=-0.3, lz=-0.6, rz=0.2, rl=0.0),
-        SB(0.24, -56, -3, [-0.1, 1.4, -1.6], 1.3, -34, roll=-60, phase="strike_start", ease="accelerate", fwd=0.35, py=-0.3, lz=-0.6, rz=0.1, rl=0.0, ryaw=-20),
-        SB(0.32, -62, -5, [-0.6, 1.35, -1.6], 1.2, -34, roll=-60, phase="contact", ease="strike", fwd=0.4, py=-0.3, lz=-0.6, rz=0.0, rl=0.0, ryaw=-20),
-        SB(0.40, -64, -6, [-0.6, 1.35, -1.6], 1.2, -32, roll=-60, phase="contact_end", ease="follow", fwd=0.4, py=-0.3, lz=-0.6, rz=0.0, rl=0.0, ryaw=-20),
-        SB(0.49, -50, -6, [0.0, 1.4, -1.9], 1.9, -44, roll=-60, phase="recovery", ease="recover", fwd=0.25, py=-0.2, lz=-0.5, rz=0.2, rl=0.0),
+        SB(0.10, -48, 8, [0.0, 1.3, -2.2], 1.6, -40, roll=-60, phase="anticipation", ease="anticipate", fwd=0.2, py=-0.3, lz=-0.6, rz=0.2, rl=0.0),
+        SB(0.24, -56, -3, [-0.1, 1.4, -2.0], 1.3, -34, roll=-60, phase="strike_start", ease="accelerate", fwd=0.35, py=-0.3, lz=-0.6, rz=0.1, rl=0.0, ryaw=-20),
+        SB(0.32, -62, -5, [-0.6, 1.35, -2.0], 1.2, -34, roll=-60, phase="contact", ease="strike", fwd=0.4, py=-0.3, lz=-0.6, rz=0.0, rl=0.0, ryaw=-20),
+        SB(0.40, -64, -6, [-0.6, 1.35, -2.0], 1.2, -32, roll=-60, phase="contact_end", ease="follow", fwd=0.4, py=-0.3, lz=-0.6, rz=0.0, rl=0.0, ryaw=-20),
+        SB(0.49, -50, -6, [0.0, 1.4, -2.2], 1.9, -44, roll=-60, phase="recovery", ease="recover", fwd=0.25, py=-0.2, lz=-0.5, rz=0.2, rl=0.0),
         P(0.60, roll=-60, phase="recovery", ease="recover", rear=[1.15, 1.2, 0.3], tip=[-1.0, 2.3, -8.4], lead=L0,
           body=B(-6, -52, 6, fwd=0.1, py=-0.12, lz=-0.5, rz=0.3, rl=0.05)),
         dict(sec=0.76, ref="idle", roll=-60, phase="rest", ease="recover"),
@@ -274,7 +275,6 @@ L3 = dict(
 H1 = dict(
     id="STANCE_ATK_THRUST_H1", start_pose_from="STANCE_POLEARM_IDLE", end_pose_from="STANCE_POLEARM_IDLE", kind="attack", weapon="FIXTURE_THRUST", grip="TWO", wrist_primary=True, left_free_roll=True, mask="full", length=0.99,
     timeline=(0.40, 0.16, 0.43), lag=LAG, idle=IDLE,
-    check=dict(lgap_skip=(0.26, 0.74)),
     keys=[
         dict(sec=0.0, ref="idle", phase="rest"),
         # coil: weight on the rear leg, shoulders wound back, the tip rises: the tell
@@ -292,7 +292,7 @@ H1 = dict(
         P(0.56, phase="contact_end", ease="follow", rear=[1.0, 1.3, -1.65], tip=[-0.2, 2.3, -10.5], left=False,
           body=B(-4, -22, 12, fwd=0.82, py=-0.2, lz=-0.1, rz=-1.2, rl=0.0), left_free=[40, 0, 45, 25]),
         # follow-through: the lead hand comes back and catches the shaft, then the rear foot steps back to the guard
-        P(0.62, phase="regrip", left=None, left_w=0.5, rear=[1.05, 1.25, -1.1], tip=[-0.15, 2.1, -9.5], lead=[0.6, 1.4, -2.4],
+        P(0.62, phase="regrip", left=True, rear=[1.05, 1.25, -1.1], tip=[-0.15, 2.1, -9.5], lead=[0.6, 1.4, -2.4],
           body=B(-8, -30, 10, fwd=0.7, py=-0.2, lz=-0.1, rz=-1.1, rl=0.0), left_free=[45, 0, 35, 25]),
         P(0.70, phase="follow_through", ease="follow", rear=[1.1, 1.2, -0.7], tip=[-0.1, 2.0, -9.0], lead=[0.6, 1.4, -2.3],
           body=B(-14, -42, 8, fwd=0.6, py=-0.2, lz=-0.1, rz=-1.0, rl=0.0), left_free=[40, 0, 30, 28]),
