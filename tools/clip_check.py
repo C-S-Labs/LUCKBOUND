@@ -49,6 +49,14 @@ POSE_MATCH_MAX = 2.0  # degrees per joint
 SWEEP_AZ_TOL = 25.0  # degrees
 REACH_WARN_FRACTION = 0.6
 SWORD_CLASSES = ("SWORD", "GREATSWORD")
+# strict (opt-in, `strict=True` / `--strict`) human-motion assertions
+WRIST_FLEX_MAX = 75.0  # wrist flexion / extension, degrees
+WRIST_DEV_MAX = 35.0  # radial / ulnar deviation
+WRIST_TWIST_MAX = 80.0  # hand twist about the forearm (pronation / supination)
+EDGE_LEAD_MAX = 35.0  # edge-first: angle between the cutting-point velocity (across the blade) and the edge axis, any Active frame
+EDGE_LEAD_MIN_SPEED = 0.25  # frames slower than this fraction of the Active peak are skipped
+JOINT_STEP_MAX = 70.0  # degrees any arm joint may turn between two baked frames (no long way round)
+HAND_GRIP_MAX = 0.35  # grip point to hand centre, studs
 
 
 def pose_at(frames, i):
@@ -93,7 +101,7 @@ def identify(name):
 
 
 def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=None, kind=None, reach=None,
-               idle=None, chain_from=None, chain_at=None, sample_step=1):
+               idle=None, chain_from=None, chain_at=None, sample_step=1, strict=False, left_on=None):
     name, loop, data = parse_clip(path)
     aid = None
     if weapon is None:
@@ -211,8 +219,71 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
             res["reach"] = (reach, far)
             if reach and far < REACH_WARN_FRACTION * reach:
                 res["warns"].append(f"reach {far:.1f} of {reach}")
+    if strict:
+        _strict_checks(res, data, frames_fk, wmats, g, times, timeline, kind, cls, two, left_on)
     res["ok"] = not res["fails"]
     return res
+
+
+def _strict_checks(res, data, frames_fk, wmats, g, times, timeline, kind, cls, two, left_on):
+    """Opt-in human-motion assertions: wrist ranges, no long-way twists, hands hold the grip, the edge leads the cut."""
+    import motion_solver as ms
+
+    n = len(data)
+    wr_max = [0.0, 0.0, 0.0]
+    wl_max = [0.0, 0.0, 0.0]
+    step_max, step_at = 0.0, (0, "")
+    hand_r = hand_l = 0.0
+    lon = [i for i in range(n) if left_on and any(a - 1e-6 <= times[i] <= b + 1e-6 for a, b in left_on)]
+    for i, (t, pose, driven) in enumerate(data):
+        fl, dv, tw = ms.wrist_flex_dev_twist(pose["RightHand"][0]) if "RightHand" in pose else (0, 0, 0)
+        for j, v in enumerate((fl, dv, tw)):
+            wr_max[j] = max(wr_max[j], abs(v))
+        fr = frames_fk[i]
+        gp = gfk.grip_point(fr, "Right")
+        hand_r = max(hand_r, float(np.linalg.norm(gp - B.part_box_world(fr, "RightHand")[0])))
+        if i in lon:
+            fl, dv, tw = ms.wrist_flex_dev_twist(pose["LeftHand"][0])
+            for j, v in enumerate((fl, dv, tw)):
+                wl_max[j] = max(wl_max[j], abs(v))
+            hand_l = max(hand_l, float(np.linalg.norm(gfk.left_contact(fr, g, wmats[i])[1] - B.part_box_world(fr, "LeftHand")[0])))
+        if i:
+            for part in ("RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand"):
+                if part in pose and part in data[i - 1][1]:
+                    a = joint_angle(data[i - 1][1][part][0], pose[part][0])
+                    if a > step_max:
+                        step_max, step_at = a, (i, part)
+    res["wrist_r"], res["wrist_l"] = tuple(wr_max), (tuple(wl_max) if lon else None)
+    res["hand_r"], res["hand_l"] = hand_r, (hand_l if lon else None)
+    res["step"] = (step_max, step_at)
+    for tag, m in (("R", wr_max), ("L", wl_max if lon else [0, 0, 0])):
+        if m[0] > WRIST_FLEX_MAX + 0.5 or m[1] > WRIST_DEV_MAX + 0.5 or m[2] > WRIST_TWIST_MAX + 0.5:
+            res["fails"].append(f"wrist{tag} flex {m[0]:.0f} dev {m[1]:.0f} twist {m[2]:.0f}")
+    if step_max > JOINT_STEP_MAX:
+        res["fails"].append(f"jointstep {step_max:.0f}deg {step_at[1]}@{step_at[0]}")
+    if hand_r > HAND_GRIP_MAX:
+        res["fails"].append(f"handR {hand_r:.2f}")
+    if lon and hand_l > HAND_GRIP_MAX:
+        res["fails"].append(f"handL {hand_l:.2f}")
+    res["edge_lead"] = None
+    if timeline and cls in SWORD_CLASSES and kind == "SWEEP":
+        lo, hi = _active_window(times, timeline)
+        lo, hi = max(lo, 1), min(hi, n - 2)
+        tips = [wmats[k][0] @ np.array([0, g["hi"], 0]) + wmats[k][1] for k in range(n)]
+        vs = {j: tips[j + 1] - tips[j - 1] for j in range(lo, hi + 1)}
+        peak = max([float(np.linalg.norm(v)) for v in vs.values()] or [1.0])
+        worst, worst_at = 0.0, -1
+        for j, v in vs.items():
+            ax = wmats[j][0][:, 1]
+            v = v - np.dot(v, ax) * ax
+            if np.linalg.norm(v) < EDGE_LEAD_MIN_SPEED * peak:
+                continue
+            ang = math.degrees(math.acos(min(1.0, abs(float(np.dot(wmats[j][0][:, 0], B.norm(v)))))))
+            if ang > worst:
+                worst, worst_at = ang, j
+        res["edge_lead"] = (worst, worst_at)
+        if worst > EDGE_LEAD_MAX:
+            res["fails"].append(f"edgeLead {worst:.0f}deg@{worst_at}")
 
 
 def _active_window(times, timeline):
@@ -247,6 +318,13 @@ def fmt_table(results):
         notes = ("FAIL " + "; ".join(r["fails"])) if r["fails"] else "ok"
         if r["warns"]:
             notes += " WARN " + "; ".join(r["warns"])
+        if "wrist_r" in r:
+            wl = r["wrist_l"]
+            notes += (f" | strict: wristR {r['wrist_r'][0]:.0f}/{r['wrist_r'][1]:.0f}/{r['wrist_r'][2]:.0f}"
+                      + (f" wristL {wl[0]:.0f}/{wl[1]:.0f}/{wl[2]:.0f}" if wl else "")
+                      + f" step {r['step'][0]:.0f} handR {r['hand_r']:.2f}"
+                      + (f" handL {r['hand_l']:.2f}" if r["hand_l"] is not None else "")
+                      + (f" edgeLead {r['edge_lead'][0]:.0f}" if r.get("edge_lead") else ""))
         lines.append(
             f"{r['name']:30s} {r['frames']:3d} {r['bad_frames']:3d} {r['clear']:6.2f} {r['fore']:6.2f} {r['floor']:6.2f} "
             f"{f(r['edge'], '5.0f'):>5} {f(r['lgap'], '5.2f'):>5} {r['pelv']:5.2f} {f(r['idle'], '5.1f'):>5}  {az}  {notes}"
@@ -268,6 +346,8 @@ def main(argv=None):
     ap.add_argument("--idle")
     ap.add_argument("--chain-from")
     ap.add_argument("--at", type=float)
+    ap.add_argument("--strict", action="store_true", help="human-motion assertions (wrist ranges, joint steps, hand on grip, edge-first)")
+    ap.add_argument("--left-on", help="seconds the left hand must hold the grip: a,b[;c,d]")
     a = ap.parse_args(argv)
     results = []
     for path in a.clips:
@@ -295,6 +375,8 @@ def main(argv=None):
                 idle=idle,
                 chain_from=a.chain_from,
                 chain_at=a.at,
+                strict=a.strict,
+                left_on=[tuple(float(x) for x in w.split(",")) for w in a.left_on.split(";")] if a.left_on else None,
             )
         )
     print(fmt_table(results))
