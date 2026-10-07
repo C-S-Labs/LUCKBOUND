@@ -154,6 +154,16 @@ class Motion:
             self.keys[0]["t"] = 0.0
             self.prev_hint = previous.state_at(max(0.0, at - spec["chain_from"].get("hint_sec", 0.05) / previous.length))
 
+    @staticmethod
+    def _defaults(spec):
+        """BODY_DEFAULTS with the left hand's weapon-local hold point set to the grip's `left` (optional key
+        field `left_u` slides it along the shaft: a visible re-grip)."""
+        d = dict(BODY_DEFAULTS)
+        g = dict(GRIPS.get((spec["weapon"], spec.get("grip", "ONE")), {}))
+        g.update(spec.get("grip_override", {}))
+        d["left_u"] = float(g.get("left") or 0.0)
+        return d
+
     def _keys(self, spec):
         keys = []
         idle = spec.get("idle")
@@ -288,6 +298,22 @@ def wrist_decomp(r):
     ang = ang if ang <= math.pi else ang - 2.0 * math.pi
     n = math.sqrt(max(1e-12, 1.0 - qs[0] * qs[0]))
     return tw, math.degrees(ang * qs[1] / n), math.degrees(ang * qs[3] / n)
+
+
+def wrist_flex_dev_twist(r):
+    """(flex, deviation, twist) degrees of a hand rotation relative to its forearm: twist about the forearm axis (Y),
+    flexion/extension about the hand's Z axis (the palm faces +-X), radial/ulnar deviation about X (the thumb side is -Z).
+    Additive helper for the optional spec field `wrist_limits`; wrist_swing_twist is unchanged."""
+    q = B.quat_of(r)
+    w, y = q[0], q[2]
+    twist = math.degrees(2.0 * math.atan2(y, w))
+    twist = ((twist + 180.0) % 360.0) - 180.0
+    qs = B.quat_of(r @ B.ry(-twist))
+    ang = math.degrees(2.0 * math.acos(min(1.0, max(-1.0, qs[0]))))
+    if ang > 180.0:
+        ang -= 360.0
+    s = math.sqrt(max(1e-12, 1.0 - qs[0] ** 2))
+    return ang * qs[3] / s, ang * qs[1] / s, twist
 
 
 # === inverse kinematics ======================================================
@@ -444,6 +470,9 @@ class Solver:
         wp = self.spec.get("wrist_primary")  # optional spec flag: dict(swing=75, twist=80) (degrees) or True
         if wp is True:
             wp = dict(swing=75.0, twist=80.0)
+        limits = self.spec.get("wrist_limits")  # optional dict(flex, dev, twist): excess penalty (greatsword)
+        wlw = float(self.spec.get("wrist_limit_weight", 6.0))
+        aw = float(self.spec.get("arm_clear_weight", 1.0))  # optional: scale the forearm / upper-arm clearance cost
         skip = {f"{side}UpperArm", f"{side}Forearm", f"{'Left' if side == 'Right' else 'Right'}UpperArm",
                 f"{'Left' if side == 'Right' else 'Right'}Forearm"}
 
@@ -465,15 +494,20 @@ class Solver:
                 cost += (sh / 90.0) ** 2 + 25.0 * (max(sh - wp.get("shoulder", 90.0), 0.0) / 15.0) ** 2
             else:
                 cost += (swing / WRIST_SWING) ** 2 + (twist / WRIST_TWIST) ** 2
+            if limits:  # optional human wrist range: penalise the excess (flex, deviation, twist degrees)
+                fl, dv, tw2 = wrist_flex_dev_twist(rl.T @ hand_world)
+                over = (max(0.0, abs(fl) - limits.get("flex", 180.0)) + max(0.0, abs(dv) - limits.get("dev", 180.0))
+                        + max(0.0, abs(tw2) - limits.get("twist", 180.0)))
+                cost += wlw * (over / 10.0) ** 2
             # forearm and elbow against the torso, pelvis, head, legs
             pts = B.segment_points(elbow, wrist, 0.4)
             c, _, _, _ = B.clearance(pts, [0.32] * len(pts), prims, skip=skip, zones=[(wrist, 0.4)])
             if c < FOREARM_MARGIN:
-                cost += (400.0 if wp else 40.0) * (FOREARM_MARGIN - c) ** 2 + 2.0
+                cost += aw * ((400.0 if wp else 40.0) * (FOREARM_MARGIN - c) ** 2 + 2.0)
             ua = B.segment_points(shoulder, elbow, 0.45)
             c2, _, _, _ = B.clearance(ua, [0.38] * len(ua), prims, skip=skip, zones=[(shoulder, 0.75)])
             if c2 < 0.0:
-                cost += 40.0 * c2 * c2 + 1.0
+                cost += aw * (40.0 * c2 * c2 + 1.0)
             return cost
 
         return ctx
@@ -500,6 +534,7 @@ class Solver:
         res["hand_local"] = rl.T @ aset["hand_world"]
         res["wrist_swing"], res["wrist_twist"] = wrist_swing_twist(res["hand_local"])
         res["wrist_angle"] = res["wrist_swing"]
+        res["wrist_flex"], res["wrist_dev"], _ = wrist_flex_dev_twist(res["hand_local"])
         return res
 
     def pick_psis(self, states, rolls=(-150.0, -120.0, -90.0, -60.0, -30.0, 0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0), tilts=(0.0, -25.0, 25.0)):
@@ -561,9 +596,13 @@ class Solver:
         left_w = float(np.clip(s["left_w"], 0.0, 1.0)) if self.two else 0.0
         prep["left"], prep["gap"], prep["left_w"] = None, 0.0, left_w
         if left_w > 0:
-            m = np.diag([-1.0, 1.0, 1.0])
+            m = np.diag([-1.0, 1.0, 1.0])  # the left hand is the right hand mirrored across the hand's own x
+            # Optional spec field `left_mirror`: the plane the WEAPON is mirrored across for the left hand. "x" (default, as
+            # always) puts the left forearm on the opposite edge side of the right one; "z" keeps both forearms on the same
+            # side (right for a grip whose edge axis is vertical: both forearms come from above).
+            mw = {"z": np.diag([1.0, 1.0, -1.0]), "xz": np.diag([-1.0, 1.0, -1.0]), "y": np.eye(3)}.get(self.spec.get("left_mirror"), m)
             q_rel = rhand.T @ rw
-            rl_hand = rw @ (m @ q_rel @ m).T
+            rl_hand = rw @ (m @ q_rel @ mw).T
             if psi != (0.0, 0, 0.0):
                 roll, axis, tilt = psi
                 if tilt:
@@ -646,11 +685,12 @@ def solve(spec, previous=None, length=None):
     results = None
     for sweep in range(CLEARANCE_PASSES):
         preps = [solver.prepare(st, offsets[i], idx=i) for i, st in enumerate(states)]
-        ridx = viterbi([p["right"] for p in preps], motion.loop)
+        cont = float(spec.get("arm_continuity", 1.0))  # optional: scales the Viterbi elbow / wrist travel penalties
+        ridx = viterbi([p["right"] for p in preps], motion.loop, cont)
         k = len(preps[0]["right"]["cands"])
         dummy = dict(elbows=np.zeros((k, 3)), costs=np.zeros(k), wquats=np.tile(np.array([1.0, 0, 0, 0]), (k, 1)))
         lsets = [p["left"] if p["left"] is not None else dummy for p in preps]
-        lidx = viterbi(lsets, motion.loop) if any(p["left"] is not None for p in preps) else [0] * n
+        lidx = viterbi(lsets, motion.loop, cont) if any(p["left"] is not None for p in preps) else [0] * n
         results = []
         need = []
         for i, prep in enumerate(preps):
@@ -674,7 +714,7 @@ def solve(spec, previous=None, length=None):
     keys = []
     rep = dict(solver.report)
     rep.update(frames=n, forearm_min=math.inf, twist_max=0.0, clearance_min=math.inf, floor_min=math.inf, wrist_max=0.0, left_gap_max=0.0,
-               reach_clamped=0, pelvis_max=0.0, clearance_worst=("", -1), hilt_push_max=0.0)
+               reach_clamped=0, pelvis_max=0.0, clearance_worst=("", -1), hilt_push_max=0.0, wrist_flex_max=0.0, wrist_dev_max=0.0)
     for i, res in enumerate(results):
         vals = euler_values(res["pose"], prev)
         prev = vals
@@ -686,6 +726,8 @@ def solve(spec, previous=None, length=None):
         rep["forearm_min"] = min(rep["forearm_min"], res["forearm"])
         rep["twist_max"] = max(rep["twist_max"], abs(res["right"]["wrist_twist"]))
         rep["wrist_max"] = max(rep["wrist_max"], res["right"]["wrist_angle"])
+        rep["wrist_flex_max"] = max(rep["wrist_flex_max"], abs(res["right"]["wrist_flex"]))
+        rep["wrist_dev_max"] = max(rep["wrist_dev_max"], abs(res["right"]["wrist_dev"]))
         rep["left_gap_max"] = max(rep["left_gap_max"], res["gap"])
         rep["reach_clamped"] += int(res["right"]["clamped"])
         t = res["pose"]["LowerTorso"][1]
@@ -699,7 +741,7 @@ def solve(spec, previous=None, length=None):
     return clip, rep, results
 
 
-def viterbi(sets, loop=False):
+def viterbi(sets, loop=False, cont=1.0):
     """The elbow candidate index of every frame that minimises the summed static cost plus the elbow's travel
     between frames (W_TRANSITION per stud^2): a globally consistent arm path, so a twist takes the short way and
     a pose cannot be trapped on the wrong branch. A loop is solved over two periods and the second is kept."""
@@ -708,9 +750,9 @@ def viterbi(sets, loop=False):
     cost = seq[0]["costs"].copy()
     back = []
     for i in range(1, n):
-        d = ((seq[i - 1]["elbows"][:, None, :] - seq[i]["elbows"][None, :, :]) ** 2).sum(-1) * W_TRANSITION
+        d = ((seq[i - 1]["elbows"][:, None, :] - seq[i]["elbows"][None, :, :]) ** 2).sum(-1) * (W_TRANSITION * cont)
         dq = np.abs(seq[i - 1]["wquats"] @ seq[i]["wquats"].T).clip(0.0, 1.0)
-        d = d + W_WRIST_STEP * (np.degrees(2.0 * np.arccos(dq)) / 30.0) ** 2
+        d = d + (W_WRIST_STEP * cont) * (np.degrees(2.0 * np.arccos(dq)) / 30.0) ** 2
         tot = cost[:, None] + d
         arg = tot.argmin(axis=0)
         cost = tot[arg, np.arange(tot.shape[1])] + seq[i]["costs"]
@@ -808,6 +850,8 @@ def solve_specs(specs):
             blend_from_pose(clip, out[spec["start_pose_from"]][0]["keys"][0]["pose"])
         if spec.get("end_pose_from"):
             target = out[spec["end_pose_from"]][0]["keys"][0]["pose"]
+            if spec.get("end_pose_parts") == "upper":  # optional: meet only the upper body (the legs / pelvis belong to the gait)
+                target = {k: v for k, v in target.items() if k in ("UpperTorso", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand")}
             blend_to_pose(clip, target)
         motions[spec["id"]] = Motion(spec, prev)
         out[spec["id"]] = (clip, rep)
