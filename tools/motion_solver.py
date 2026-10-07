@@ -567,6 +567,12 @@ class Solver:
         res["wquats"] = np.array([B.quat_of((c[2] @ rl_t).T @ hand_world) for c in res["cands"]])
         ut = frames["UpperTorso"][0]
         res["twists"] = np.array([[wrist_ytz((c[2] @ rl_t).T @ hand_world)[0], shoulder_twist(ut.T @ c[2])] for c in res["cands"]])
+        angles = np.array([wrist_ytz((c[2] @ rl_t).T @ hand_world) for c in res["cands"]])
+        limits = self.wrist_limits
+        res["feasible"] = ((np.abs(angles[:, 0]) <= limits["twist"])
+                           & (np.abs(angles[:, 1]) <= limits["flex"])
+                           & (np.abs(angles[:, 2]) <= limits["dev"])
+                           & (np.abs(res["twists"][:, 1]) <= limits["shoulder"]))
         res["joint_quats"] = np.array([
             [B.quat_of(ut.T @ c[2]),
              B.quat_of(rl_t @ B.ry(tw)),
@@ -645,6 +651,16 @@ class Solver:
         rhand = rw @ self.rg.T @ gfk.RA_NP.T
         prep = dict(s=s, pose=pose, frames=frames, ut_r=frames["UpperTorso"][0])
         prep["right"] = None if only_left else self.arm_set("Right", frames, rhand, hilt, arm_prims)
+        # The weapon is welded to the reachable right wrist, even when the requested hilt is clamped.
+        if prep["right"] is not None:
+            right_wrist = prep["right"]["wrist"]
+        else:
+            # Psi search needs only reach geometry, not a second expensive right-arm clearance search.
+            right_wrist = two_bone(frames["RightUpperArm"][1],
+                                   hilt - rhand @ np.array(self.body["grip_from_wrist"], float),
+                                   np.array(self.body["offset"]["RightLowerArm"], float), B.FOREARM,
+                                   +1, None, lambda *args: 0.0, candidates=True)["wrist"]
+        contact_hilt = right_wrist + rhand @ np.array(self.body["grip_from_wrist"], float)
         left_w = float(np.clip(s["left_w"], 0.0, 1.0)) if self.two else 0.0
         prep["left"], prep["gap"], prep["left_w"] = None, 0.0, left_w
         if left_w > 0:
@@ -656,7 +672,7 @@ class Solver:
                 if roll:
                     rl_hand = B.axis_angle(rw[:, 1], roll) @ rl_hand
             # the point on the blade axis at weapon-local y = left (the grip point is at local g)
-            target = hilt + rw @ (np.array([0.0, float(s.get("left_u", self.grip["left"])), 0.0]) - np.array(self.grip["g"], float))
+            target = contact_hilt + rw @ (np.array([0.0, float(s.get("left_u", self.grip["left"])), 0.0]) - np.array(self.grip["g"], float))
             lset = self.arm_set("Left", frames, rl_hand, target, arm_prims)
             wr = target - rl_hand @ np.array(self.body["grip_from_wrist"], float)
             prep["gap"] = float(np.linalg.norm(lset["wrist"] - wr))
@@ -664,12 +680,20 @@ class Solver:
             prep["left"] = lset
             # Continuity must score the rotations actually emitted after release/contact blending.
             local_quats = []
+            feasible = []
             for ci in range(len(lset["cands"])):
                 lp = {}
                 contact = self.arm_finish(lset, ci)
                 self._put_left(lp, prep["ut_r"], self._free_arm(s), contact, prep["left_w"])
                 local_quats.append([B.quat_of(lp[f"Left{part}"][0]) for part in ("UpperArm", "LowerArm", "Hand")])
+                hand_twist, flex, dev = wrist_ytz(lp["LeftHand"][0])
+                twist = (wrist_swing_twist(lp["LeftLowerArm"][0])[1] + hand_twist + 180.0) % 360.0 - 180.0
+                shoulder = shoulder_twist(lp["LeftUpperArm"][0])
+                limits = self.wrist_limits
+                feasible.append(abs(flex) <= limits["flex"] and abs(dev) <= limits["dev"]
+                                and abs(twist) <= limits["twist"] and abs(shoulder) <= limits["shoulder"])
             lset["joint_quats"] = np.array(local_quats)
+            lset["feasible"] = np.array(feasible)
         return prep
 
     def assemble(self, prep, r_index, l_index):
@@ -760,7 +784,7 @@ class Solver:
             roll, axis, tilt = psi
             left = B.axis_angle(rw[:, axis], tilt) @ left
             left = B.axis_angle(rw[:, 1], roll) @ left
-            target = hilt + rw @ (np.array([0.0, st["s"]["left_u"], 0.0]) - np.array(self.grip["g"]))
+            target = baked_hilt + rw @ (np.array([0.0, st["s"]["left_u"], 0.0]) - np.array(self.grip["g"]))
             best += st["s"]["left_w"] * excess("Left", left, target)[0]
         # The welded weapon follows the actual clamped wrist, rather than the requested hilt.
         origin = baked_hilt - rw @ np.array(self.grip["g"])
@@ -1044,7 +1068,14 @@ def viterbi(sets, loop=False, w_trans=W_TRANSITION, w_wstep=W_WRIST_STEP):
     a pose cannot be trapped on the wrong branch. A loop is solved over two periods and the second is kept."""
     seq = list(sets[:-1]) * 2 if loop else list(sets)
     n = len(seq)
-    cost = seq[0]["costs"].copy()
+    def static_cost(layer):
+        costs = layer["costs"].copy()
+        feasible = layer.get("feasible")
+        if feasible is not None and np.any(feasible):
+            costs[~feasible] = np.inf
+        return costs
+
+    cost = static_cost(seq[0])
     back = []
     for i in range(1, n):
         d = ((seq[i - 1]["elbows"][:, None, :] - seq[i]["elbows"][None, :, :]) ** 2).sum(-1) * w_trans
@@ -1064,7 +1095,7 @@ def viterbi(sets, loop=False, w_trans=W_TRANSITION, w_wstep=W_WRIST_STEP):
             d += scale * AXIAL_STEP_W * ((np.maximum(0.0, np.abs(dtw) - AXIAL_STEP_MAX) / 10.0) ** 2).sum(-1)
         tot = cost[:, None] + d
         arg = tot.argmin(axis=0)
-        cost = tot[arg, np.arange(tot.shape[1])] + seq[i]["costs"]
+        cost = tot[arg, np.arange(tot.shape[1])] + static_cost(seq[i])
         back.append(arg)
     idx = [int(cost.argmin())]
     for arg in reversed(back):

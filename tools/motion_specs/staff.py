@@ -142,7 +142,7 @@ attack("STANCE_ATK_CAST_L1", "ONE", (0.30, 0.04, 0.40), [
       body=B_(hip_yaw=5, torso_yaw=10, torso_pitch=4, lunge=[0, 0.18], pelvis_y=-0.14, feet_L=[-0.55, -0.3], feet_R=[0.55, 0.05]),
       left_free=[0, 0, 28, 20]),
     dict(sec=0.74, ref="idle", phase="rest", ease="recover"),
-], CI)
+], CI, start_pose_from="STANCE_CASTER_IDLE", end_pose_from="STANCE_CASTER_IDLE")
 
 
 # Not yet passing the checker (kept out so the old fitter clips stay in force): see tools/motion_specs/_staff_draft.py

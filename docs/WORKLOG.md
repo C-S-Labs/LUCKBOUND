@@ -36,6 +36,30 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 250 — 2026-10-07 — Combat continuation: contact and content-contract corrections
+**Local:** task branch, following `9d96994`   **Tests:** Python 35/35; targeted SWEEP_L3 and CAST_L1 strict passes
+
+### Done
+- Resumed orchestration on owner instruction, using two Codex read-only reviewers and preserving all partial work.
+- Removed sword TWO's obsolete right-arm-only refit disable/cap override; the shared both-hand refit now applies with its authored bounds.
+- Corrected greatsword's `xz` mirror to its documented `z` setup, without changing grip, moveset or attack timing.
+- Left contact, refit and gap reporting now follow the actual welded hilt after right reach clamps. An independent FK regression proves the requested and baked targets differ and checks both prepare and refit paths.
+- Added anatomical feasibility masks to the continuity search, evaluated on actual blended left joints including residual Hand axial rotation; all-infeasible frames retain truthful diagnostics. Eliminated redundant right-arm clearance scoring from left-roll reach probes. Python 35/35 and grip drift pass. Targeted SWEEP_L3 and CAST_L1 now pass strict checks; complete final regeneration is running. Live CAST_L1 now has actual carry entry/recovery references.
+- Owner clarified magic-only versus hybrid staffs per design; separate draft review document, three sheets and fresh geometry evidence are complete without promotion. Owner requested primary-weapon timed parry/held block, physical-only stagger and future boss pressure, explicitly eligible magic projectile parry without caster stagger, and optional future offhand slot (not implemented). COMBAT_DEFENSE.md records the contract; shared stamina authority decision is pending.
+
+### Decisions made
+- No checker thresholds or waivers changed. Staff draft stays parked; owner is reviewing the fresh hybrid proposal.
+- Shared failures remain distinct from legacy staff content failures. Do not assume a passing code test certifies visual motion.
+
+### Stopped at
+Continuing regeneration and current strict validation; Studio remains CLOSED under the previous 1/19 attack result until new XML is measured. No push, PR or main merge.
+
+### Next
+1. Measure current regenerated XML and update the failure report and offline sheets.
+2. Continue targeted repairs within documented design; request a design choice only when needed.
+
+### Leftovers
+Preserve legacy stance modules, demo specs, historical sheets and parked staff draft until replacement CI and owner Studio acceptance. No deletion approved.
 ## Session 249 — 2026-10-07 — Combat round 3 resume: shared repairs, Studio gate closed
 **Local:** staff merge `06a4ebe`   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** Luau 1,537/1,537; Python 32/32
 

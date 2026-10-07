@@ -87,7 +87,9 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/PLAYER_ANIMATION_BRIEF.md` | what to animate for the player: every clip slot, its spec, the order to make them, and the `/animslot` try-it loop |
 | `docs/design/combat_motion/` | combat motion research specs per weapon (`SWORD_GREATSWORD`, `SPEAR_STAFF`, `TIMING_TRANSITIONS_FEEL`), the motion pipeline (`PIPELINE.md`), the baseline clip audit and the weapon file conventions |
 | `docs/design/combat_motion/ROUND3_VALIDATION.md` | current strict baked-XML results and owner gates; `round3_validation.json` records source/clip hashes and actual Active-window motion; current attack/hand/carry sheets in `previews/round3/`; `round3_staff_draft_probe.json` is a separate pre-final-repair, non-promoted draft snapshot |
+| `docs/design/combat_motion/STAFF_DRAFT_REVIEW.md` | owner review of live versus parked hybrid staff roles/timings; magic-only staffs need no melee alternate; separate draft-only previews/evidence are not runtime acceptance |
 | `docs/COMBAT_FOUNDATION.md` | **combat + weapon foundation contract** (build spec §7.9): ownership (movement / stance / combat / equipment), WeaponDefinition, Attack, Moveset, StanceSet, lifecycle, hit delivery, damage, network, equipment API, inventory/loot seams, how to add a weapon |
+| `docs/COMBAT_DEFENSE.md` | owner-directed primary-weapon parry/block contract, projectile/physical eligibility and future boss/offhand seams; shared stamina authority prerequisite and implementation gates |
 | `docs/PLAYER_UI.md` / `docs/PLAYER_ABILITIES.md` / `docs/EVENTS.md` | hub UI / player movement, stamina, lock-on and the weapon-movement contract / live events |
 | `docs/TOOLCHAIN_ACCESS.md` / `docs/PARTNER_SETUP.md` | Rojo, Studio, Blender setup / testing on your own place |
 | `docs/ADDENDUM_ASSET_PIPELINE.md` | future asset and procgen architecture (target, not built) |

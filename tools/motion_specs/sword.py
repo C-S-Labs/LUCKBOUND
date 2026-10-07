@@ -302,8 +302,5 @@ def _free_roll(spec):
 
 
 for _spec in SPECS:
-    if _spec["grip"] == TWO:  # the refit only knows the right arm; the left hand needs the fitted keys as they are
-        _spec["refit"] = False
-        _spec["push_cap"] = 0.12
     if "timeline" in _spec and _spec["grip"] == ONE:
         _spec["refit_roll"] = _free_roll(_spec)

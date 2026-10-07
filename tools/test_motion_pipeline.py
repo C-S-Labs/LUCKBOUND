@@ -218,6 +218,67 @@ class InverseKinematics(unittest.TestCase):
 
 
 class SolverRepairs(unittest.TestCase):
+    def test_partial_left_candidate_feasibility_matches_checker_axes(self):
+        spec = dict(id="T_PARTIAL_LEFT", kind="carry", weapon="FIXTURE_THRUST", grip="TWO", length=0.1,
+                    keys=[dict(t=0, hilt=[0.6, 0.8, 0.65], blade=[-70, 5], left_hand=True),
+                          dict(t=1, hilt=[0.6, 0.8, 0.65], blade=[-70, 5], left_hand=True)])
+        motion = ms.Motion(spec)
+        solver = ms.Solver(spec, motion)
+        state = motion.state_at(0)
+        state["s"]["left_w"] = 0.5
+        prep = solver.prepare(state, np.zeros(3))
+        self.assertGreater(prep["left_w"], 0)
+        expected = []
+        for ua, ll, hand in prep["left"]["joint_quats"]:
+            ua, ll, hand = (B.mat_of(q) for q in (ua, ll, hand))
+            hand_twist, flex, dev = clip_check._wrist_angles(hand)
+            twist = (clip_check._twist_about_y(ll) + hand_twist + 180) % 360 - 180
+            expected.append(abs(flex) <= 75 and abs(dev) <= 35 and abs(twist) <= 80
+                            and abs(ms.shoulder_twist(ua)) <= 90)
+        np.testing.assert_array_equal(prep["left"]["feasible"], expected)
+
+    def test_viterbi_keeps_available_anatomical_feasibility(self):
+        def layer(feasible):
+            return dict(costs=np.array([0.0, 100.0]), elbows=np.array([[0, 0, 0], [100, 0, 0]]),
+                        wquats=np.tile([1.0, 0, 0, 0], (2, 1)), feasible=np.array(feasible))
+        self.assertEqual(ms.viterbi([layer([True, False]), layer([False, True])]), [0, 1])
+        # An infeasible layer retains its diagnostics and available choices instead of deleting the frame.
+        self.assertEqual(ms.viterbi([layer([False, False]), layer([False, False])]), [0, 0])
+
+    def test_left_contact_tracks_reach_clamped_welded_weapon(self):
+        from unittest.mock import patch
+
+        spec = dict(id="T_CLAMPED_CONTACT", kind="carry", weapon="FIXTURE_THRUST", grip="TWO",
+                    length=0.1, keys=[dict(t=0, hilt=[4, 1, -1], blade=[-70, 5], left_hand=True),
+                                      dict(t=1, hilt=[4, 1, -1], blade=[-70, 5], left_hand=True)])
+        motion = ms.Motion(spec)
+        solver = ms.Solver(spec, motion)
+        state = motion.state_at(0)
+        prep = solver.prepare(state, np.zeros(3))
+        self.assertTrue(prep["right"]["clamped"])
+        pose = solver.assemble(prep, 0, 0)["pose"]
+        weapon = solver.weapon_world(B.fk(pose))
+        expected = weapon[1] + weapon[0] @ np.array([0, state["s"]["left_u"], 0])
+        requested = state["hilt"] + B.mat_of(state["q"]) @ (np.array([0, state["s"]["left_u"], 0]) - np.array(solver.grip["g"]))
+        self.assertGreater(float(np.linalg.norm(expected - requested)), 1.0)
+        actual = prep["left"]["wrist"] + prep["left"]["hand_world"] @ np.array(solver.body["grip_from_wrist"])
+        # A left clamp may leave a gap; the solver must report the gap to the actual welded shaft.
+        self.assertAlmostEqual(prep["gap"], float(np.linalg.norm(actual - expected)), places=10)
+        with patch.object(solver, "arm_set", wraps=solver.arm_set):
+            left_only = solver.prepare(state, np.zeros(3), only_left=True)
+        np.testing.assert_allclose(left_only["left"]["wrist"], prep["left"]["wrist"], atol=1e-10)
+        targets = []
+        original = ms.two_bone
+
+        def capture(shoulder, target, *args, **kwargs):
+            targets.append(np.array(target))
+            return original(shoulder, target, *args, **kwargs)
+
+        with patch.object(ms, "two_bone", side_effect=capture):
+            solver.wrist_excess(state, solver.prepare_body(state), np.zeros(3))
+        left_hand = ms.left_hand_rotation(weapon[0], prep["right"]["hand_world"])
+        np.testing.assert_allclose(targets[-1] + left_hand @ np.array(solver.body["grip_from_wrist"]), expected, atol=1e-10)
+
     def test_endpoint_blends_preserve_unrelated_interior_and_far_endpoint(self):
         import copy
 

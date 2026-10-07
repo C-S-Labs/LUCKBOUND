@@ -7,7 +7,7 @@ z BACK (forward -z), origin = pelvis root, studs.
 """
 
 WL = dict(flex=75, dev=35, twist=80)
-W = dict(weapon="FIXTURE_HEAVY", grip="TWO", wrist_limits=WL, left_mirror="xz", arm_clear_weight=8.0, wrist_limit_weight=200.0, arm_continuity=6.0)
+W = dict(weapon="FIXTURE_HEAVY", grip="TWO", wrist_limits=WL, left_mirror="z", arm_clear_weight=8.0, wrist_limit_weight=200.0, arm_continuity=6.0)
 IDLE = dict(hilt=[1.0, 0.5, -0.7], blade=[180, -8], roll=80, body=dict(torso_pitch=2, pelvis_y=0.0))
 ATK_LAG = dict(hip=0.0, torso=0.02, arm=0.03, hilt=0.035, weapon=0.04)
 FREE = [8, 0, 8, 25]

@@ -114,13 +114,18 @@ Per baked frame (30 fps), for the spec's `n` frames:
    to 0.98 of the maximum (reported). The elbow may sit anywhere on the circle round the shoulder-wrist axis: 60
    candidates per frame are scored (outward and down bias, wrist swing and twist relative to the forearm, forearm and
    upper arm against the torso/pelvis/head/thighs) and a **Viterbi pass over the whole clip** picks the cheapest
-   consistent path (elbow travel and actual baked UpperArm/LowerArm/Hand rotations are penalised), so the arm cannot be trapped on the
+   consistent path (elbow travel and actual baked UpperArm/LowerArm/Hand rotations are penalised). When a frame has
+   anatomically valid candidates, invalid candidates are excluded from the path search; continuity cannot buy a wrist-limit violation.
+   Frames with no valid candidate retain their available choices and truthful failure diagnostics. Left-arm feasibility uses
+   the actual emitted contact/free blend. The arm cannot be trapped on the
    wrong branch: a twist takes the short way, a transition meets the loop it leads into. The shoulder is a full 3-DOF
    rotation (yaw range +-180, never limited) written as Euler XYZ with the **shortest signed twist**, unwrapped against the
    previous frame (`r15_body.euler_of`). The shared anatomical model factors the hand-relative rotation exactly as
    `Ry(twist) * Rz(flex) * Rx(dev)`: axial twist is written on LowerArm, and Hand holds flexion and deviation.
    Solver and checker use these same axes; the former spear swing-log and greatsword swing-log models are removed.
-5. **Left hand**: contact IK to the weapon axis on a two-handed grip, blended with the relaxed free pose by weight.
+5. **Left hand**: contact IK to the actual welded weapon axis on a two-handed grip, blended with the relaxed free pose by weight.
+   If right reach clamps, the reachable right wrist defines the hilt used by left IK, refit and contact-gap reporting.
+   The requested hilt is never treated as the shaft's actual location after a clamp.
 6. **Bounded refit** defaults on, with explicit `refit=False` available. It scores both required hand contacts,
    wrist/shoulder limits, reach, arm clearance and weapon/body/floor clearance. Wrist-primary defaults on.
    Hilt displacement respects `push_cap` (default 0.6 stud); blade direction is fixed and roll adjustments are

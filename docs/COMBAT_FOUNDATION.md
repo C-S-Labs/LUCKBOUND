@@ -86,6 +86,13 @@ attachment +Z points up the forearm toward the elbow.) A grip change moves the s
 **Grips.** `EquipmentCore.gripData(definition, gripId)` gives `{GripId, StanceId, Moveset, Grip}` for the default or an
 alternate; `supportedGrips(definition)` lists them, default first. `resolveWeapon(..., revision, gripId?)` returns a
 `ResolvedWeapon` whose `Stance` / `Moveset` / `Grip` are the ACTIVE grip's, plus `GripId` and `SupportedGrips`.
+
+**Staff designs (owner, 2026-10-07).** A staff may be magic-only or combine melee and ranged magic, determined by
+that weapon's design. A magic-only staff needs no melee moveset or alternate grip. A hybrid can mix `PROJECTILE`,
+`SWEEP` and `THRUST` attacks in the same moveset, or offer an alternate grip. Class remains metadata; generic
+Systems do not branch on staff type. The Ascendant's legendary greataxe/staff is an example of hybrid intent,
+not authorization to build or overwrite its owner-edited asset here. The parked fixture draft is a proposed
+hybrid moveset and remains an owner review choice.
 Equip always starts at the default grip. Every grip change bumps the equipment revision.
 
 Adding a weapon = one `Content/Weapons` file (+ a stance file if it needs a new carry). No System changes.
@@ -271,7 +278,15 @@ Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same fun
 * **Loot:** `LootSystem.grantDrops` → future inventory award → explicit equip; loot never auto-equips; combat never sees the source.
 * **Persistence:** `Profile.Inventory`/`EquippedSlots` stay unread (listed in `RESERVED.md`); nothing weapon-related is saved.
 * **Fate / persistent attributes:** plug into `EquipmentCore.resolveWeapon` and `DamageCore`'s modifier hook only.
-* **Enemy/boss:** implement `receive(event)`; stagger/phase/armour are theirs. **Parry/block:** per-weapon slots reserved in StanceSet, no logic.
+* **Enemy/boss:** implement `receive(event)`; stagger/phase/armour are theirs.
+* **Parry (owner direction, 2026-10-07):** weapons need their own parry animation. The defensive action must be resolved
+  from weapon content, rather than a zero-damage attack or a Class branch. Eligibility, tap/hold behavior, success
+  outcome, input, facing and interruption rules are being clarified before runtime implementation and the §7.9
+  contract update. Existing code has no parry logic. Future shields and parry daggers may supply the same resolved
+  defensive action through equipment. The PRIMARY weapon always provides its own parry with no offhand required.
+  A future second inventory equip slot may optionally hold a shield, parry dagger or other defensive item; an empty
+  offhand slot never disables primary-weapon parry. Neither those items nor the second slot/offhand system is
+  implemented in this round (explicit owner clarification, 2026-10-07).
 * **Player as damage target / i-frames:** `LocomotionCore.isInvulnerable` stays reserved until enemies deal damage.
 
 ## 9b. Fixture clips and references
