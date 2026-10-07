@@ -49,6 +49,50 @@ POSE_MATCH_MAX = 2.0  # degrees per joint
 SWEEP_AZ_TOL = 25.0  # degrees
 REACH_WARN_FRACTION = 0.6
 SWORD_CLASSES = ("SWORD", "GREATSWORD")
+WRIST_FLEX_MAX = 78.0  # degrees, wrist flexion / extension (human about 75)
+WRIST_DEV_MAX = 38.0  # degrees, radial / ulnar deviation (human about 35)
+TWIST_MAX = 82.0  # degrees, forearm pronation / supination (the hand twist about the forearm axis)
+SHOULDER_TWIST_MAX = 92.0  # degrees, upper-arm axial rotation
+JOINT_STEP_MAX = 75.0  # degrees per baked frame: a larger step is a long-way-round spin
+GRIP_IN_HAND_MAX = 0.35  # studs, weapon grip point to the hand grip attachment
+EDGE_FIRST_MAX = 30.0  # degrees, mean angle between the head edge axis and the cutting velocity (spec check edge_first)
+
+
+def spec_meta(name):
+    """The optional `check` dict of the motion spec that owns this clip (tools/motion_specs/*.py, by id):
+    two=False/True (is the left hand on the weapon), lgap_skip=(t0, t1) seconds (the left hand is released)."""
+    directory = os.path.join(os.path.dirname(os.path.abspath(__file__)), "motion_specs")
+    if not os.path.isdir(directory):
+        return {}
+    for fn in sorted(os.listdir(directory)):
+        if not fn.endswith(".py") or fn.startswith(("demo_", "_")):
+            continue
+        ns = {}
+        with open(os.path.join(directory, fn), encoding="utf-8") as fh:
+            exec(compile(fh.read(), fn, "exec"), ns)
+        for sp in ns["SPECS"] if "SPECS" in ns else [ns["SPEC"]]:
+            if sp["id"] == name:
+                return dict(sp.get("check", {}))
+    return {}
+
+
+def _twist_about_y(r):
+    q = B.quat_of(r)
+    t = math.degrees(2.0 * math.atan2(q[2], q[0]))
+    return ((t + 180.0) % 360.0) - 180.0
+
+
+def _wrist_angles(r):
+    """(forearm twist, flexion/extension, deviation) degrees of a hand rotation relative to its forearm:
+    twist about the forearm axis (Y), then the remaining swing split into X (flex/ext) and Z (deviation)."""
+    tw = _twist_about_y(r)
+    sw = r @ B.axis_angle(np.array([0.0, 1.0, 0.0]), -tw)
+    q = B.quat_of(sw)
+    ang = 2.0 * math.acos(max(-1.0, min(1.0, q[0])))
+    ang = ang if ang <= math.pi else ang - 2 * math.pi
+    n = math.sqrt(max(1e-12, 1.0 - q[0] * q[0]))
+    ax = np.array([q[1], q[2], q[3]]) / n
+    return tw, math.degrees(ang * ax[0]), math.degrees(ang * ax[2])
 
 
 def pose_at(frames, i):
@@ -80,13 +124,34 @@ def two_handed_of(name, weapon_grip):
     return GRIPS[weapon_grip]["left"] is not None
 
 
+def stance_of_attack(aid):
+    """The stance key (PreviewKey prefix) of an attack: the old fitter table, else the weapon file that declares the attack."""
+    import re
+
+    import stance_specs as specs
+    from grip_table import open_weapons
+
+    if aid in specs.ATTACK_DEFS:
+        return specs.ATTACK_DEFS[aid][0]
+    with open_weapons() as f:
+        text = f.read()
+    for block in re.split(r'\n\t\{\n\t\tId = "', text)[1:]:
+        if f'Id = "{aid}"' in block:
+            wid = block.split('"', 1)[0]
+            gid = re.search(r'GripId\s*=\s*"(\w+)"', block)
+            for key, wg in STANCE_GRIP.items():
+                if wg == (wid, gid.group(1) if gid else "ONE"):
+                    return key
+    raise KeyError(aid)
+
+
 def identify(name):
     """(weapon, grip id, attack id or None) for a STANCE_* clip name."""
     if name.startswith("STANCE_ATK_"):
         import stance_specs as specs
 
         aid = name[len("STANCE_ATK_") :]
-        stance = specs.ATTACK_DEFS[aid][0]
+        stance = stance_of_attack(aid)
         return (*STANCE_GRIP[stance], aid)
     stance = name.split("_")[1]
     return (*STANCE_GRIP[stance], None)
@@ -110,8 +175,9 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         if azimuth is None and att["StartAngle"] is not None:
             azimuth = (att["StartAngle"], att["EndAngle"])
         reach = reach or att["Reach"]
+    meta = spec_meta(name)
     if two is None:
-        two = two_handed_of(name, (weapon, grip)) and g["left"] is not None
+        two = meta.get("two", two_handed_of(name, (weapon, grip)) and g["left"] is not None)
     res = dict(name=name, weapon=weapon, grip=grip, frames=len(data), fails=[], warns=[])
     times = [d[0] for d in data]
 
@@ -136,7 +202,12 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         if rep["weapon"] < CLEAR_MIN or rep["forearm"] < FOREARM_MIN:
             bad_frames.append(i)
         if two:
-            gap_max = max(gap_max, gfk.left_contact(fr, g, rep["W"])[2])
+            if g.get("left_slide"):  # a sliding lead hand: the gap is to the shaft, not to one point
+                skip_gap = meta.get("lgap_skip") and meta["lgap_skip"][0] <= t <= meta["lgap_skip"][1]
+                if not skip_gap:
+                    gap_max = max(gap_max, gfk.left_axis_gap(fr, g, rep["W"]))
+            else:
+                gap_max = max(gap_max, gfk.left_contact(fr, g, rep["W"])[2])
         pelvis = max(pelvis, float(np.linalg.norm(fr["LowerTorso"][1])))
         edge_vals.append(gfk.edge_vertical_error(rep["W"]))
     res.update(clear=clear_min, clear_frame=clear_frame, clear_prim=clear_prim, fore=fore_min, fore_frame=fore_frame,
@@ -200,7 +271,7 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         s, a, r = timeline
         lo, hi = _active_window(times, timeline)
         if kind == "SWEEP" and azimuth is not None:
-            tips = [wmats[k][0] @ np.array([0, g["hi"], 0]) + wmats[k][1] for k in (lo, hi)]
+            tips = [wmats[k][0] @ np.array([0, g["lo"] if meta.get("sweep_point") == "butt" else g["hi"], 0]) + wmats[k][1] for k in (lo, hi)]
             meas = [gfk.azimuth(tp) for tp in tips]
             res["az"] = (azimuth, tuple(meas))
             for want, got, tag in zip(azimuth, meas, ("start", "end")):
@@ -211,6 +282,58 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
             res["reach"] = (reach, far)
             if reach and far < REACH_WARN_FRACTION * reach:
                 res["warns"].append(f"reach {far:.1f} of {reach}")
+    # human limits, joint continuity, grip in hand, edge-first cuts (owner rules, round 3)
+    res.update(wrist_flex=0.0, wrist_dev=0.0, forearm_twist=0.0, shoulder_twist=0.0, joint_step=0.0, grip_r=0.0, edge_first=None)
+    hands_on = lambda t: not (meta.get("lgap_skip") and meta["lgap_skip"][0] <= t <= meta["lgap_skip"][1])  # noqa: E731
+    prev_pose = None
+    for i, (t, pose, driven) in enumerate(data):
+        for side in ("Right", "Left"):
+            if side == "Left" and (not two or not hands_on(t)):
+                continue
+            hr = pose.get(f"{side}Hand")
+            if hr is not None:
+                tw, fl, dv = _wrist_angles(hr[0])
+                res["forearm_twist"] = max(res["forearm_twist"], abs(tw))
+                res["wrist_flex"] = max(res["wrist_flex"], abs(fl))
+                res["wrist_dev"] = max(res["wrist_dev"], abs(dv))
+            ua = pose.get(f"{side}UpperArm")
+            if ua is not None:
+                res["shoulder_twist"] = max(res["shoulder_twist"], abs(_twist_about_y(ua[0])))
+        if prev_pose is not None:
+            for part, (r, _) in pose.items():
+                if part in prev_pose:
+                    res["joint_step"] = max(res["joint_step"], joint_angle(prev_pose[part][0], r))
+        prev_pose = pose
+        res["grip_r"] = max(res["grip_r"], float(np.linalg.norm(gfk.grip_point(frames_fk[i], "Right") - (wmats[i][0] @ np.array(g["g"], float) + wmats[i][1]))))
+    limits_on = name.startswith("STANCE_") or bool(meta.get("human_limits"))  # the DEMO_* worked examples predate the owner limits
+    if limits_on and res["wrist_flex"] > WRIST_FLEX_MAX:
+        res["fails"].append(f"wrist flex {res['wrist_flex']:.0f}")
+    if limits_on and res["wrist_dev"] > WRIST_DEV_MAX:
+        res["fails"].append(f"wrist dev {res['wrist_dev']:.0f}")
+    if limits_on and res["forearm_twist"] > TWIST_MAX:
+        res["fails"].append(f"twist {res['forearm_twist']:.0f}")
+    if limits_on and res["shoulder_twist"] > SHOULDER_TWIST_MAX:
+        res["fails"].append(f"shoulder twist {res['shoulder_twist']:.0f}")
+    if limits_on and res["joint_step"] > JOINT_STEP_MAX:
+        res["fails"].append(f"joint step {res['joint_step']:.0f}")
+    if res["grip_r"] > GRIP_IN_HAND_MAX:
+        res["fails"].append(f"grip {res['grip_r']:.2f}")
+    if meta.get("edge_first") and timeline:
+        lo, hi = _active_window(times, timeline)
+        errs = []
+        for i in range(max(lo, 1), min(hi, len(data) - 2) + 1):
+            p0 = wmats[i - 1][0] @ np.array([0, 5.5, 0]) + wmats[i - 1][1]
+            p1 = wmats[i + 1][0] @ np.array([0, 5.5, 0]) + wmats[i + 1][1]
+            v = p1 - p0
+            a = wmats[i][0][:, 1]
+            v = v - np.dot(v, a) * a
+            if np.linalg.norm(v) < 1e-6:
+                continue
+            errs.append(math.degrees(math.acos(min(1.0, abs(float(np.dot(wmats[i][0][:, 0], B.norm(v))))))))
+        res["edge_first"] = (float(np.mean(errs)), float(np.max(errs))) if errs else None
+        if res["edge_first"] and res["edge_first"][0] > EDGE_FIRST_MAX:
+            res["fails"].append(f"edge-first {res['edge_first'][0]:.0f}deg")
+
     res["ok"] = not res["fails"]
     return res
 
@@ -223,11 +346,13 @@ def _active_window(times, timeline):
 
 
 def _pose_diff(pa, pb):
+    """Worst joint angle between two poses. Parts driven by only ONE of the clips are skipped when `pa` or `pb` is a
+    carry (upper-body mask) next to a full-body attack: an attack's legs/pelvis have no carry counterpart."""
     worst = 0.0
     for part in set(pa) | set(pb):
-        ra = pa.get(part, (np.eye(3), None))[0]
-        rb = pb.get(part, (np.eye(3), None))[0]
-        worst = max(worst, joint_angle(ra, rb))
+        if (part in pa) != (part in pb):
+            continue
+        worst = max(worst, joint_angle(pa[part][0], pb[part][0]))
     return worst
 
 
@@ -278,7 +403,7 @@ def main(argv=None):
             if nm.startswith("STANCE_ATK_"):
                 import stance_specs as specs
 
-                p = os.path.join(os.path.dirname(path), f"STANCE_{specs.ATTACK_DEFS[nm[11:]][0]}_IDLE.rbxmx")
+                p = os.path.join(os.path.dirname(path), f"STANCE_{stance_of_attack(nm[11:])}_IDLE.rbxmx")
             else:
                 p = os.path.join(os.path.dirname(path), f"STANCE_{nm.split('_')[1]}_IDLE.rbxmx")
             if nm.startswith("STANCE_ATK_") and os.path.exists(p):

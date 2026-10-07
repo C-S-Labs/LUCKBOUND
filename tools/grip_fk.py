@@ -210,6 +210,15 @@ def left_contact(frames, grip, w, body=body_model.BODY_EXACT):
     return lp, want, float(np.linalg.norm(lp - want))
 
 
+def left_axis_gap(frames, grip, w, body=body_model.BODY_EXACT):
+    """Distance from the left palm grip point to the weapon axis SEGMENT (butt to tip). A sliding grip (spear, staff:
+    grip["left_slide"]) holds any point of the shaft, so the gap is measured to the axis, not to one point."""
+    lp = grip_point(frames, "Left", body)
+    a = w[0][:, 1]
+    t = float(np.clip(np.dot(lp - w[1], a), grip["lo"], grip["hi"]))
+    return float(np.linalg.norm(lp - (w[1] + a * t)))
+
+
 def edge_vertical_error(w):
     """Degrees between the weapon's edge axis and the vertical (0 = edges point exactly at head and feet)."""
     e = w[0][:, 0]
