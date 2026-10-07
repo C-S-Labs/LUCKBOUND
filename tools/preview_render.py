@@ -228,7 +228,7 @@ def frame_pose(frames_data, time):
     return best[1], best[0]
 
 
-def render_frames(poses, weapon, grip, out, views=("side", "front", "top", "iso"), title="", half=4.4):
+def render_frames(poses, weapon, grip, out, views=("side", "front", "top", "iso"), title="", half=4.4, panel=2.3, dpi=80, focus=None):
     """poses = [(label, pose dict)]. Writes a PNG: rows = views, columns = poses."""
     import matplotlib
 
@@ -236,7 +236,7 @@ def render_frames(poses, weapon, grip, out, views=("side", "front", "top", "iso"
     import matplotlib.pyplot as plt
 
     cols, rows = len(poses), len(views)
-    fig, axes = plt.subplots(rows, cols, figsize=(2.3 * cols, 2.3 * rows + 0.3), squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(panel * cols, panel * rows + 0.3), squeeze=False)
     floor = floor_faces()
     for c, (label, pose) in enumerate(poses):
         frames = B.fk(pose)
@@ -246,18 +246,20 @@ def render_frames(poses, weapon, grip, out, views=("side", "front", "top", "iso"
         for r, view in enumerate(views):
             centre = np.array([0.0, 0.5, -1.6]) if view != "top" else np.array([0.0, 0.0, -1.5])
             h = half if view != "top" else half * 0.9
+            if focus == "hand":  # a close-up of the right fist and the hilt
+                centre, h = np.array(gp, float), 1.5
             draw_panel(axes[r][c], faces, view, centre, h, label=(label if r == 0 else None), grip_pt=gp)
             if c == 0:
                 axes[r][c].set_ylabel(view, fontsize=7)
     if title:
         fig.suptitle(title, fontsize=8)
     fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.97))
-    fig.savefig(out, dpi=80)
+    fig.savefig(out, dpi=dpi)
     plt.close(fig)
     return out
 
 
-def render_clip(path, weapon, grip, out, frames=8, times=None, views=("side", "front", "top", "iso"), title=None):
+def render_clip(path, weapon, grip, out, frames=8, times=None, views=("side", "front", "top", "iso"), title=None, half=4.4, panel=2.3, dpi=80, focus=None):
     """Renders a baked clip. `grip` is 'ONE'/'TWO' (looked up in grip_table.GRIPS) or a grip dict;
     `frames` evenly spaced frames, or `times` (seconds)."""
     name, loop, data = parse_clip(path)
@@ -269,7 +271,7 @@ def render_clip(path, weapon, grip, out, frames=8, times=None, views=("side", "f
     for t in times:
         pose, tt = frame_pose(data, t)
         poses.append((f"{tt:.2f}s", pose))
-    return render_frames(poses, weapon, g, out, views, title or f"{name}  ({weapon} {grip if isinstance(grip, str) else ''})")
+    return render_frames(poses, weapon, g, out, views, title or f"{name}  ({weapon} {grip if isinstance(grip, str) else ''})", half=half, panel=panel, dpi=dpi, focus=focus)
 
 
 def main(argv=None):
