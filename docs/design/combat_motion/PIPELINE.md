@@ -3,8 +3,8 @@
 Offline Python tools that turn a description of what a weapon does into a baked full-body R15 clip, draw it on the
 real body, and check it. Nothing here runs in the game; the output is the same `.rbxmx` KeyframeSequence the
 generator already writes (`tools/gen_player_anims.py`). The existing fitter pipeline (`stance_specs.py` ->
-`stance_fit.py` -> `stance_poses.py` -> `stance_clips.py`) is untouched and still bakes the 53 `STANCE_*` clips
-exactly as committed (a test compares them with git HEAD).
+`stance_fit.py` -> `stance_poses.py` -> `stance_clips.py`) remains the fallback for clips without a loaded spec.
+Current content requires 55 fixture clips plus 20 locomotion clips; the latter are compared with git HEAD.
 
 | tool | role |
 |---|---|
@@ -90,7 +90,8 @@ dict(
 Notes. `hilt` is the grip point in the fist (`W * g`), so it is the same number for every weapon; the solver derives the
 hand from the grip table (`Rotation`, `Offset`). On a two-handed grip the left hand goes to the weapon-axis point
 `grip["left"]` (any distance behind or in front of the right hand, so the right hand can be the rear hand on a spear), with the
-mirrored hand orientation; if it cannot be reached (gap > 0.2) its weight fades to zero and the relaxed pose takes over.
+mirrored hand orientation. The solver's unreachable fallback fades contact weight, but the strict checker still
+rejects missing required contact. Only an authored release exempts contact checking.
 The right hand always holds the weapon (the weld is on the right hand).
 
 ## The solver (`motion_solver.py`)
@@ -113,16 +114,25 @@ Per baked frame (30 fps), for the spec's `n` frames:
    to 0.98 of the maximum (reported). The elbow may sit anywhere on the circle round the shoulder-wrist axis: 60
    candidates per frame are scored (outward and down bias, wrist swing and twist relative to the forearm, forearm and
    upper arm against the torso/pelvis/head/thighs) and a **Viterbi pass over the whole clip** picks the cheapest
-   consistent path (elbow travel and wrist rotation between frames are penalised), so the arm cannot be trapped on the
+   consistent path (elbow travel and actual baked UpperArm/LowerArm/Hand rotations are penalised), so the arm cannot be trapped on the
    wrong branch: a twist takes the short way, a transition meets the loop it leads into. The shoulder is a full 3-DOF
    rotation (yaw range +-180, never limited) written as Euler XYZ with the **shortest signed twist**, unwrapped against the
-   previous frame (`r15_body.euler_of`); the wrist is a full 3-DOF hand rotation (this is where edge roll lives).
+   previous frame (`r15_body.euler_of`). The shared anatomical model factors the hand-relative rotation exactly as
+   `Ry(twist) * Rz(flex) * Rx(dev)`: axial twist is written on LowerArm, and Hand holds flexion and deviation.
+   Solver and checker use these same axes; the former spear swing-log and greatsword swing-log models are removed.
 5. **Left hand**: contact IK to the weapon axis on a two-handed grip, blended with the relaxed free pose by weight.
-6. **Clearance iteration** (up to 8 passes): weapon samples (every 0.25 stud, per-part radius, a block part counts as at
+6. **Bounded refit** defaults on, with explicit `refit=False` available. It scores both required hand contacts,
+   wrist/shoulder limits, reach, arm clearance and weapon/body/floor clearance. Wrist-primary defaults on.
+   Hilt displacement respects `push_cap` (default 0.6 stud); blade direction is fixed and roll adjustments are
+   permitted only inside authored `refit_roll` ranges, including after smoothing.
+7. **Clearance iteration** (up to 8 passes): weapon samples (every 0.25 stud, per-part radius, a block part counts as at
    most 0.3) must stay `radius + 0.05` clear of every body primitive outside a 0.35 stud hand zone round each grip point,
    and 0.1 above the floor. A violation moves the whole weapon out along the primitive's surface normal (smoothed over
    time, never more than 0.6 stud from the authored hilt) and the clip is re-solved; what cannot be fixed within the reach
-   is reported.
+   is reported. A final assembly/evaluation follows the last offset update, so baked poses and offsets agree.
+8. **Endpoint blending** preserves the target and opposite endpoint. Its continuity trigger only measures the
+   affected window plus its boundary; attack entry/recovery spans may expand only within Startup/Recovery.
+   Interior faults remain visible to the strict checker. Solver reports precede these blends, so acceptance uses XML.
 
 Output: `clip` (keys at every frame, so the generator's Catmull-Rom hits each baked frame exactly) and a report
 (`clearance_min`, `forearm_min`, `floor_min`, `wrist_swing`, `twist`, `left_gap`, `reach_clamped`, `pelvis`, `push`).
@@ -134,6 +144,19 @@ Attacks use `full`; carries (idle / walk / run / sprint / lockon / equip) use `c
 
 ## Running it
 
+Round-3 specs use one field set: `wrist_primary` is a boolean; `wrist_limits` holds `flex`, `dev`, `twist`,
+`shoulder` in degrees. These guide candidate costs; they do not certify that an infeasible key passed.
+`wrist_limit_weight`, `arm_clear_weight` and `arm_continuity` tune the shared search.
+`left_u` is the authored left contact coordinate along a shaft; `left_free_roll` permits round-shaft hand roll.
+The right contact remains fixed by the weapon's real Grip. `refit`/`refit_roll` permit bounded hilt/edge-roll fitting,
+never a different blade direction. `roll="auto"` is for round shafts. There is no alternate `forearm_twist` mode.
+
+Use `--strict` for acceptance. It checks actual forearm axial twist as well as wrist hinges, joint steps, body/floor
+clearance, authored left contact, hand placement and edge/axis velocity. An explicitly authored left release is
+exempt from contact only while released; the solver failing to reach a required contact is still a failure.
+Carries may not drive pelvis or legs; sword/greatsword sprint blades must trail behind. Passing checks still requires
+owner visual acceptance. Proposed author waivers have no authority until the owner accepts them.
+
 ```
 python tools/motion_solver.py --demo --out OUT_DIR                  # solve all tools/motion_specs/demo_*.py to a scratch dir
 python tools/motion_solver.py tools/motion_specs/x.py --out OUT_DIR
@@ -143,13 +166,13 @@ python tools/preview_render.py OUT_DIR/DEMO_SWORD_CUT.rbxmx --weapon FIXTURE_SWE
         [--views front,side,top,iso] [--times 0.1,0.3]               # rows = views, columns = frames; the blade's flat face is steel,
                                                                      # its edges orange; the red dot is the grip point
 
-python tools/clip_check.py assets/rbxm/animations/STANCE_*.rbxmx    # the 53 stance clips: weapon/grip are inferred
+python tools/clip_check.py assets/rbxm/animations/STANCE_*.rbxmx --strict # all 55 current fixture clips
 python tools/clip_check.py OUT_DIR/DEMO_SWORD_CUT.rbxmx --weapon FIXTURE_SWEEP --grip ONE --timeline 0.2,0.18,0.4 --azimuth 55,-35 --kind SWEEP
 python tools/clip_check.py RUN.rbxmx --weapon FIXTURE_SWEEP --grip ONE --chain-from TRANSITION.rbxmx --at 0.5
 python tools/test_motion_pipeline.py
 ```
 
-Solving takes 1 to 5 seconds per clip. `render_clip(...)` (preview) and `check_clip(...)` (checker) are importable.
+Bounded fitting can dominate solve time. `render_clip(...)` (preview) and `check_clip(...)` (checker) are importable.
 
 ## Checker thresholds (`clip_check.py` constants)
 
@@ -165,8 +188,13 @@ Solving takes 1 to 5 seconds per clip. `render_clip(...)` (preview) and `check_c
 | `POSE_MATCH_MAX` | 2 deg | first/last pose vs the stance idle; first pose vs the previous attack (`--chain-from`) |
 | `SWEEP_AZ_TOL` | 25 deg | tip azimuth at Active start/end vs the content StartAngle/EndAngle |
 | `REACH_WARN_FRACTION` | 0.6 | spear tip reach vs the content Reach (warning only) |
+| wrist flex / deviation | 75 / 35 deg (+1.5 tolerance) | actual Hand hinges under strict checking |
+| forearm / shoulder twist | 80 / 90 deg (+2 tolerance) | actual local axial rotation |
+| joint / axial step | 75 deg per baked frame | actual matrix continuity / wrapped twist |
+| edge lead mean / maximum | 30 / 45 deg | fast Active-frame cutting velocity |
+| grip in hand | 0.35 stud | fixed weapon grip to right hand centre |
 
-Exit status is 1 if any clip fails. `docs/design/combat_motion/BASELINE_CLIP_AUDIT.md` is the result on the current 53 clips.
+Exit status is 1 if any clip fails. `BASELINE_CLIP_AUDIT.md` is historical round-2 evidence for 53 clips.
 
 ## The worked examples (demonstrations of the pipeline, not final content)
 
@@ -180,10 +208,8 @@ Exit status is 1 if any clip fails. `docs/design/combat_motion/BASELINE_CLIP_AUD
 
 ## Known limits and open points
 
-* **Wrist range.** The R15 grip holds the blade out of the thumb side (a hammer grip), so a blade that points along the
-  forearm needs about 65 degrees of wrist bend, and a raised wind-up with the blade pointing back needs 140 to 170. The solver
-  minimises wrist swing and twist but does not forbid them; the report states the maxima (cut: swing 168 in the wind-up, twist
-  47; run: swing 57, twist 97). If the real animation rig is unforgiving there, the grip rotation (`Grip.Rotation`) is the lever.
+* **Wrist range.** Candidate costs and bounded fitting cannot make every authored pose feasible. Strict baked checks
+  remain authoritative; changing the grip or high guard/release choreography requires owner design agreement.
 * The reach clamp can leave the hilt short of an authored target (reported as `reach_clamped` / `clamped` frames): author the
   hilt about 1.1 to 1.4 studs from the shoulder for an extended arm.
 * The clearance iteration moves the weapon, not the body; a key that asks for a weapon through the torso is corrected by at most

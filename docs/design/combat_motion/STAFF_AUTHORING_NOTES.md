@@ -1,5 +1,8 @@
 # Staff (FIXTURE_CAST) authoring notes, round 3: PARTIAL
 
+> Historical author snapshot. The unified Codex repair and current XML measurements are recorded in
+> [ROUND3_VALIDATION.md](ROUND3_VALIDATION.md). Numbers and proposed waivers below do not certify current clips.
+
 Status: the staff run was interrupted twice and the melee moveset does NOT yet pass the checker. Only the clips below are
 solver-owned and shipped; every other staff clip is still the old fitter clip. Do not treat this as a finished staff.
 

@@ -58,6 +58,10 @@ WRIST_DEV_MAX = 35.0  # degrees, radial/ulnar deviation
 FOREARM_TWIST_MAX = 80.0  # degrees, forearm pronation/supination (the LowerArm twist)
 SHOULDER_TWIST_MAX = 90.0  # degrees, upper-arm axial rotation
 TWIST_STEP_W = 12.0  # Viterbi cost per (25 degrees of twist change between frames)^2
+JOINT_STEP_W = 8.0  # cost per (30 degrees of baked local joint motion)^2
+AXIAL_STEP_MAX = 45.0  # wrapped axial step allowed between baked frames
+AXIAL_STEP_W = 1000.0  # penalise paths that exceed the wrapped axial step limit
+BLEND_STEP_MAX = 60.0  # transition fitting target, below the strict baked 75-degree limit
 
 EASES = {
     "linear": lambda u: u,
@@ -365,6 +369,44 @@ def two_bone(s, w, v1, l2, hinge, pole, ctx, candidates=False):
 # === the solver ===============================================================
 
 
+def left_hand_rotation(rw, rhand, mirror="x"):
+    """Reflect both coordinate frames, so the result remains a proper rotation.
+
+    x/z/y name weapon reflection planes. xz is a half turn in weapon space;
+    paired with a half turn in hand space it also preserves handedness.
+    """
+    weapon_mirrors = {
+        "x": np.diag([-1.0, 1.0, 1.0]),
+        "z": np.diag([1.0, 1.0, -1.0]),
+        "y": np.diag([1.0, -1.0, 1.0]),
+        "xz": np.diag([-1.0, 1.0, -1.0]),
+    }
+    if mirror not in weapon_mirrors:
+        raise ValueError(f"unsupported left mirror: {mirror}")
+    hand_mirror = weapon_mirrors["xz"] if mirror == "xz" else weapon_mirrors["x"]
+    return rw @ (hand_mirror @ (rhand.T @ rw) @ weapon_mirrors[mirror]).T
+
+
+def clearance_values(points, radii, prims, zones=()):
+    """Distance-only batch equivalent of B.clearance for the bounded refit objective."""
+    points = np.asarray(points, float)
+    best = np.full(points.shape[:-1], math.inf)
+    for prim in prims:
+        if prim[1] == "box":
+            q = np.abs((points - prim[2]) @ prim[3]) - prim[4]
+            dist = np.linalg.norm(np.maximum(q, 0.0), axis=-1) + np.minimum(np.max(q, axis=-1), 0.0)
+        elif prim[1] == "sphere":
+            dist = np.linalg.norm(points - prim[2], axis=-1) - prim[3]
+        else:
+            ab = prim[3] - prim[2]
+            t = np.clip(((points - prim[2]) * ab).sum(-1) / max(float(ab @ ab), 1e-12), 0.0, 1.0)
+            dist = np.linalg.norm(points - (prim[2] + t[..., None] * ab), axis=-1) - prim[4]
+        best = np.minimum(best, dist - radii)
+    for centre, radius in zones:
+        best = np.where(np.linalg.norm(points - centre, axis=-1) < radius, math.inf, best)
+    return best
+
+
 class Solver:
     def __init__(self, spec, motion):
         self.spec = spec
@@ -382,7 +424,7 @@ class Solver:
         # hinges (flex/extension +-WRIST_FLEX_MAX, radial/ulnar +-WRIST_DEV_MAX), which the elbow search keeps in range.
         # wrist_primary: the WRIST carries the blade rotation (up to its limits) and the arm only brings the hand along:
         # the elbow search stops preferring a straight wrist, the elbow may travel less and the wrist more between frames.
-        self.wrist_primary = bool(spec.get("wrist_primary", False))
+        self.wrist_primary = bool(spec.get("wrist_primary", True))
         self.wrist_limits = dict(flex=WRIST_FLEX_MAX, dev=WRIST_DEV_MAX, twist=FOREARM_TWIST_MAX, shoulder=SHOULDER_TWIST_MAX)
         self.wrist_limits.update(spec.get("wrist_limits", {}))
         self.w_trans = W_TRANSITION * (3.0 if self.wrist_primary else 1.0)
@@ -525,6 +567,13 @@ class Solver:
         res["wquats"] = np.array([B.quat_of((c[2] @ rl_t).T @ hand_world) for c in res["cands"]])
         ut = frames["UpperTorso"][0]
         res["twists"] = np.array([[wrist_ytz((c[2] @ rl_t).T @ hand_world)[0], shoulder_twist(ut.T @ c[2])] for c in res["cands"]])
+        res["joint_quats"] = np.array([
+            [B.quat_of(ut.T @ c[2]),
+             B.quat_of(rl_t @ B.ry(tw)),
+             B.quat_of(B.rz(fl) @ B.rx(dv))]
+            for c in res["cands"]
+            for tw, fl, dv in [wrist_ytz((c[2] @ rl_t).T @ hand_world)]
+        ])
         return res
 
     @staticmethod
@@ -599,13 +648,7 @@ class Solver:
         left_w = float(np.clip(s["left_w"], 0.0, 1.0)) if self.two else 0.0
         prep["left"], prep["gap"], prep["left_w"] = None, 0.0, left_w
         if left_w > 0:
-            m = np.diag([-1.0, 1.0, 1.0])  # the left hand is the right hand mirrored across the hand's own x
-            # Optional spec field `left_mirror`: the plane the WEAPON is mirrored across for the left hand. "x" (default, as
-            # always) puts the left forearm on the opposite edge side of the right one; "z" keeps both forearms on the same
-            # side (right for a grip whose edge axis is vertical: both forearms come from above).
-            mw = {"z": np.diag([1.0, 1.0, -1.0]), "xz": np.diag([-1.0, 1.0, -1.0]), "y": np.eye(3)}.get(self.spec.get("left_mirror"), m)
-            q_rel = rhand.T @ rw
-            rl_hand = rw @ (m @ q_rel @ mw).T
+            rl_hand = left_hand_rotation(rw, rhand, self.spec.get("left_mirror", "x"))
             if psi != (0.0, 0, 0.0):
                 roll, axis, tilt = psi
                 if tilt:
@@ -619,6 +662,14 @@ class Solver:
             prep["gap"] = float(np.linalg.norm(lset["wrist"] - wr))
             prep["left_w"] = left_w * float(np.clip(1.0 - (prep["gap"] - 0.2) / 0.5, 0.0, 1.0))  # relax if unreachable
             prep["left"] = lset
+            # Continuity must score the rotations actually emitted after release/contact blending.
+            local_quats = []
+            for ci in range(len(lset["cands"])):
+                lp = {}
+                contact = self.arm_finish(lset, ci)
+                self._put_left(lp, prep["ut_r"], self._free_arm(s), contact, prep["left_w"])
+                local_quats.append([B.quat_of(lp[f"Left{part}"][0]) for part in ("UpperArm", "LowerArm", "Hand")])
+            lset["joint_quats"] = np.array(local_quats)
         return prep
 
     def assemble(self, prep, r_index, l_index):
@@ -670,18 +721,57 @@ class Solver:
         frames, arm_prims = body
         rw = B.mat_of(st["q"])
         rhand = rw @ self.rg.T @ gfk.RA_NP.T
-        aset = self.arm_set("Right", frames, rhand, st["hilt"] + offset, arm_prims)
-        best = math.inf
-        for ci, c in enumerate(aset["cands"]):
-            rl = c[2] @ B.rx(aset["theta"])
-            tw, fl, dv = wrist_ytz(rl.T @ aset["hand_world"])
-            e = (max(0.0, abs(fl) - (WRIST_FLEX_MAX - 8.0)) / 10.0) ** 2 + (max(0.0, abs(dv) - (WRIST_DEV_MAX - 8.0)) / 10.0) ** 2
-            e += (max(0.0, abs(tw) - (FOREARM_TWIST_MAX - 12.0)) / 10.0) ** 2
-            e += (max(0.0, abs(shoulder_twist(frames["UpperTorso"][0].T @ c[2])) - (SHOULDER_TWIST_MAX - 15.0)) / 10.0) ** 2
-            e += (max(0.0, 0.07 - float(aset["fc"][ci])) / 0.05) ** 2
-            best = min(best, e)
-        d = aset["dist"]
-        best += (max(0.0, d - aset["dmax"]) / 0.08) ** 2 + (max(0.0, aset["dmin"] - d) / 0.08) ** 2
+        hilt = st["hilt"] + offset
+        limits = self.wrist_limits
+
+        def excess(side, hand, target):
+            shoulder = frames[f"{side}UpperArm"][1]
+            wrist = target - hand @ np.array(self.body["grip_from_wrist"])
+            v1 = np.array(self.body["offset"][f"{side}LowerArm"])
+            aset = two_bone(shoulder, wrist, v1, B.FOREARM, +1, None, lambda *args: 0.0, candidates=True)
+            ru = np.array([c[2] for c in aset["cands"]])
+            elbows = np.array([c[3] for c in aset["cands"]])
+            relative = np.swapaxes(ru @ B.rx(aset["theta"]), -1, -2) @ hand
+            tw = np.degrees(np.arctan2(-relative[:, 2, 0], relative[:, 0, 0]))
+            fl = np.degrees(np.arcsin(np.clip(relative[:, 1, 0], -1.0, 1.0)))
+            dv = np.degrees(np.arctan2(-relative[:, 1, 2], relative[:, 1, 1]))
+            sh = np.array([shoulder_twist(frames["UpperTorso"][0].T @ r) for r in ru])
+            e = (np.maximum(0.0, np.abs(fl) - (limits["flex"] - 8.0)) / 10.0) ** 2
+            e += (np.maximum(0.0, np.abs(dv) - (limits["dev"] - 8.0)) / 10.0) ** 2
+            e += (np.maximum(0.0, np.abs(tw) - (limits["twist"] - 12.0)) / 10.0) ** 2
+            e += (np.maximum(0.0, np.abs(sh) - (limits["shoulder"] - 15.0)) / 10.0) ** 2
+            # Segment sample counts match the scalar candidate objective exactly.
+            nf = max(1, int(math.ceil(B.FOREARM / 0.4)))
+            nu = max(1, int(math.ceil(float(np.linalg.norm(v1)) / 0.45)))
+            fore = elbows[:, None, :] + np.linspace(0, 1, nf + 1)[None, :, None] * (aset["wrist"] - elbows)[:, None, :]
+            upper = shoulder + np.linspace(0, 1, nu + 1)[None, :, None] * (elbows - shoulder)[:, None, :]
+            fc = clearance_values(fore, 0.32, arm_prims, [(aset["wrist"], 0.4)]).min(-1)
+            uc = clearance_values(upper, 0.38, arm_prims, [(shoulder, 0.75)]).min(-1)
+            e += (np.maximum(0.0, 0.07 - np.minimum(fc, uc + 0.05)) / 0.05) ** 2
+            d = aset["dist"]
+            return (float(e.min()) + (max(0.0, d - aset["dmax"]) / 0.08) ** 2
+                    + (max(0.0, aset["dmin"] - d) / 0.08) ** 2, aset["wrist"])
+
+        best, wrist = excess("Right", rhand, hilt)
+        baked_hilt = wrist + rhand @ np.array(self.body["grip_from_wrist"])
+        if self.two and st["s"]["left_w"] > 0:
+            left = left_hand_rotation(rw, rhand, self.spec.get("left_mirror", "x"))
+            psi = st.get("left_psi", (0.0, 0, 0.0))
+            roll, axis, tilt = psi
+            left = B.axis_angle(rw[:, axis], tilt) @ left
+            left = B.axis_angle(rw[:, 1], roll) @ left
+            target = hilt + rw @ (np.array([0.0, st["s"]["left_u"], 0.0]) - np.array(self.grip["g"]))
+            best += st["s"]["left_w"] * excess("Left", left, target)[0]
+        # The welded weapon follows the actual clamped wrist, rather than the requested hilt.
+        origin = baked_hilt - rw @ np.array(self.grip["g"])
+        points, radii = gfk.weapon_samples((rw, origin), self.grip, self.weapon)
+        zones = [(baked_hilt, gfk.HAND_ZONE)]
+        if self.two and st["s"]["left_w"] > 0:
+            zones.append((target, gfk.HAND_ZONE))
+        clearance = float(clearance_values(points, np.array(radii) + gfk.CLEARANCE_MARGIN, arm_prims, zones).min())
+        best += (max(0.0, 0.03 - clearance) / 0.05) ** 2
+        floor = min(float(p[1]) - r - B.FLOOR_Y for p, r in zip(points, radii))
+        best += 100.0 * (max(0.0, FLOOR_MARGIN - floor) / 0.05) ** 2
         return best
 
     def refit_frame(self, st, body, start, limit, roll_max, rng):
@@ -742,7 +832,7 @@ class Solver:
             for i, st in enumerate(states):
                 apply(i)
                 if self.wrist_excess(st, bodies[i], offs[i]) >= 0.02:
-                    o, r = self.refit_frame(dict(hilt=st["hilt"], q=base_q[i], s=st["s"]), bodies[i],
+                    o, r = self.refit_frame(dict(st, q=base_q[i]), bodies[i],
                                             np.concatenate([offs[i], [rolls[i]]]), limit, roll_max(i), rng)
                     offs[i], rolls[i] = o, r
                     changed = True
@@ -751,6 +841,7 @@ class Solver:
             if rnd < 3:  # the last rounds only repair the frames the smoothing broke
                 offs = _spread(offs)
                 rolls = np.array([0.25 * rolls[max(i - 1, 0)] + 0.5 * rolls[i] + 0.25 * rolls[min(i + 1, n - 1)] for i in range(n)])
+                rolls = np.array([np.clip(r, -roll_max(i), roll_max(i)) for i, r in enumerate(rolls)])
         for i in range(n):
             apply(i)
         self._rf = dict(bodies=bodies, base_q=base_q, rolls=rolls, rng=rng, roll_max=roll_max, limit=limit)
@@ -763,7 +854,7 @@ class Solver:
             return
         for i, st in enumerate(states):
             if self.wrist_excess(st, rf["bodies"][i], offsets[i]) >= 0.02:
-                base = dict(hilt=st["hilt"], q=rf["base_q"][i], s=st["s"])
+                base = dict(st, q=rf["base_q"][i])
                 o, r = self.refit_frame(base, rf["bodies"][i], np.concatenate([offsets[i], [rf["rolls"][i]]]), rf["limit"],
                                         rf["roll_max"](i), rf["rng"])
                 offsets[i] = o
@@ -857,16 +948,29 @@ def solve(spec, previous=None, length=None):
     offsets = [np.zeros(3) for _ in range(n)]
     if spec.get("left_free_roll"):
         solver.left_psi = solver.pick_psis(states)
+        for st, psi in zip(states, solver.left_psi):
+            st["left_psi"] = psi
     cap = float(spec.get("push_cap", PUSH_CAP))
-    if spec.get("refit"):
+    refit_enabled = spec.get("refit", True)
+    if refit_enabled:
         offsets = solver.refit(states, cap)
     results = None
-    for sweep in range(CLEARANCE_PASSES):
+    # The final iteration only assembles/evaluates: every reported pose uses the last offsets.
+    for sweep in range(CLEARANCE_PASSES + 1):
         preps = [solver.prepare(st, offsets[i], idx=i) for i, st in enumerate(states)]
         ridx = viterbi([p["right"] for p in preps], motion.loop, solver.w_trans, solver.w_wstep)
         k = len(preps[0]["right"]["cands"])
-        dummy = dict(elbows=np.zeros((k, 3)), costs=np.zeros(k), wquats=np.tile(np.array([1.0, 0, 0, 0]), (k, 1)))
-        lsets = [p["left"] if p["left"] is not None else dummy for p in preps]
+        lsets = []
+        for prep in preps:
+            if prep["left"] is not None:
+                lsets.append(prep["left"])
+                continue
+            free = solver._free_arm(prep["s"])
+            jq = np.array([B.quat_of(free["ua"]), B.quat_of(B.rx(free["theta"])), B.quat_of(np.eye(3))])
+            elbow = prep["frames"]["LeftUpperArm"][1] + prep["ut_r"] @ free["ua"] @ np.array(solver.body["offset"]["LeftLowerArm"])
+            lsets.append(dict(elbows=np.tile(elbow, (k, 1)), costs=np.zeros(k),
+                              wquats=np.tile(np.array([1.0, 0, 0, 0]), (k, 1)),
+                              joint_quats=np.tile(jq, (k, 1, 1))))
         lidx = viterbi(lsets, motion.loop, solver.w_trans, solver.w_wstep) if any(p["left"] is not None for p in preps) else [0] * n
         results = []
         need = []
@@ -883,10 +987,12 @@ def solve(spec, previous=None, length=None):
             results.append(res)
         if all(float(np.linalg.norm(p)) < 1e-6 for p in need):
             break
+        if sweep == CLEARANCE_PASSES:
+            break
         sm = _spread(need)
         offsets = [o + d for o, d in zip(offsets, sm)]
         offsets = [o if float(np.linalg.norm(o)) <= cap else o * (cap / float(np.linalg.norm(o))) for o in offsets]
-        if spec.get("refit"):
+        if refit_enabled:
             solver.refit_repair(states, offsets)
     # euler pass with continuity
     prev = {}
@@ -921,8 +1027,8 @@ def solve(spec, previous=None, length=None):
         w0, w1 = results[lo]["w"][0], results[hi]["w"][0]
         rep["active_blade_turn"] = B.angle_of(w0.T @ w1)
         rep["active_wrist_turn"] = B.angle_of(r0["hand_local"].T @ r1["hand_local"])
-        f0 = r0["R"] @ B.rx(r0["theta"])
-        f1 = r1["R"] @ B.rx(r1["theta"])
+        f0 = results[lo]["frames"]["RightLowerArm"][0]
+        f1 = results[hi]["frames"]["RightLowerArm"][0]
         rep["active_forearm_turn"] = B.angle_of(f0.T @ f1)
     if motion.loop:
         keys[-1]["pose"] = keys[0]["pose"]
@@ -944,9 +1050,18 @@ def viterbi(sets, loop=False, w_trans=W_TRANSITION, w_wstep=W_WRIST_STEP):
         d = ((seq[i - 1]["elbows"][:, None, :] - seq[i]["elbows"][None, :, :]) ** 2).sum(-1) * w_trans
         dq = np.abs(seq[i - 1]["wquats"] @ seq[i]["wquats"].T).clip(0.0, 1.0)
         d = d + w_wstep * (np.degrees(2.0 * np.arccos(dq)) / 30.0) ** 2
+        if "joint_quats" in seq[i] and "joint_quats" in seq[i - 1]:
+            for joint in range(3):
+                a = seq[i - 1]["joint_quats"][:, joint, :]
+                b = seq[i]["joint_quats"][:, joint, :]
+                dot = np.abs(a @ b.T).clip(0.0, 1.0)
+                angle = np.degrees(2.0 * np.arccos(dot))
+                d += JOINT_STEP_W * (w_trans / W_TRANSITION) * (angle / 30.0) ** 2
         if "twists" in seq[i] and "twists" in seq[i - 1]:
             dtw = (seq[i - 1]["twists"][:, None, :] - seq[i]["twists"][None, :, :] + 180.0) % 360.0 - 180.0
-            d = d + TWIST_STEP_W * ((dtw / 25.0) ** 2).sum(-1)
+            scale = w_trans / W_TRANSITION
+            d = d + scale * TWIST_STEP_W * ((dtw / 25.0) ** 2).sum(-1)
+            d += scale * AXIAL_STEP_W * ((np.maximum(0.0, np.abs(dtw) - AXIAL_STEP_MAX) / 10.0) ** 2).sum(-1)
         tot = cost[:, None] + d
         arg = tot.argmin(axis=0)
         cost = tot[arg, np.arange(tot.shape[1])] + seq[i]["costs"]
@@ -983,11 +1098,19 @@ def load_spec(path):
     return ns["SPECS"] if "SPECS" in ns else [ns["SPEC"]]
 
 
-def blend_to_pose(clip, target_pose, frames=4):
+def _pose_step_max(keys):
+    return max([B.angle_of(B.euler(*a["pose"][p][:3]).T @ B.euler(*b["pose"][p][:3]))
+                for a, b in zip(keys, keys[1:]) for p in a["pose"] if p in b["pose"]] + [0.0])
+
+
+def blend_to_pose(clip, target_pose, frames=4, max_frames=None):
     """Eases the last `frames` frames of a clip onto `target_pose` ({part: values}) so it ends EXACTLY there
     (a transition meets the loop it leads into). Joint rotations are slerped, translations lerped."""
     keys = clip["keys"]
     n = len(keys)
+    limit = min(n - 1, max_frames if max_frames is not None else n - 1)
+    frames = min(frames, limit)
+    source = [dict(k, pose=dict(k["pose"])) for k in keys]
     prev = keys[n - frames - 1]["pose"] if n > frames else {}
     for j in range(frames + 1):
         i = n - 1 - frames + j
@@ -1005,16 +1128,22 @@ def blend_to_pose(clip, target_pose, frames=4):
             pose[part] = tuple(float(x) for x in e) + tuple(float((1 - w) * a + w * b) for a, b in zip(v[3:6], tv[3:6]))
         keys[i]["pose"] = pose
         prev = pose
+    if _pose_step_max(keys[max(0, n - frames - 2):]) > BLEND_STEP_MAX and frames < limit:
+        clip["keys"] = source
+        return blend_to_pose(clip, target_pose, frames + 1, limit)
     return clip
 
 
-def blend_from_pose(clip, start_pose, frames=3):
+def blend_from_pose(clip, start_pose, frames=3, max_frames=None):
     """Makes a chained attack's FIRST frame exactly `start_pose` (the previous attack's frame at its
     TransitionAt) and eases the next few frames from it onto the solved motion."""
     keys = clip["keys"]
+    limit = min(len(keys) - 1, max_frames if max_frames is not None else len(keys) - 1)
+    frames = min(frames, limit)
+    source = [dict(k, pose=dict(k["pose"])) for k in keys]
     prev = start_pose
     for i in range(0, frames + 1):
-        w = 1.0 - i / (frames + 1)
+        w = 1.0 - i / frames
         w = w * w * (3 - 2 * w)
         pose = {}
         for part, v in keys[i]["pose"].items():
@@ -1024,6 +1153,9 @@ def blend_from_pose(clip, start_pose, frames=3):
             pose[part] = tuple(float(x) for x in e) + tuple(float((1 - w) * a + w * b) for a, b in zip(v[3:6], tv[3:6]))
         keys[i]["pose"] = pose
         prev = pose
+    if _pose_step_max(keys[:frames + 2]) > BLEND_STEP_MAX and frames < limit:
+        clip["keys"] = source
+        return blend_from_pose(clip, start_pose, frames + 1, limit)
     return clip
 
 
@@ -1035,18 +1167,21 @@ def solve_specs(specs):
     for spec in specs:
         prev = motions.get(spec["chain_from"]["spec"]) if spec.get("chain_from") else None
         clip, rep, _ = solve(spec, prev)
+        timeline = spec.get("timeline") if spec.get("kind") == "attack" else None
+        entry_frames = max(1, round(timeline[0] * gen.FPS)) if timeline else None
+        recovery_frames = max(1, round(timeline[2] * gen.FPS)) if timeline else None
         if spec.get("chain_from"):
             pclip = out[spec["chain_from"]["spec"]][0]
             at = spec["chain_from"]["at"] / pclip["length"]
             j = min(range(len(pclip["keys"])), key=lambda k: abs(pclip["keys"][k]["t"] - at))
-            blend_from_pose(clip, pclip["keys"][j]["pose"])
+            blend_from_pose(clip, pclip["keys"][j]["pose"], max_frames=entry_frames)
         if spec.get("start_pose_from"):  # an entry attack starts exactly on the stance idle pose (a carry clip)
-            blend_from_pose(clip, out[spec["start_pose_from"]][0]["keys"][0]["pose"])
+            blend_from_pose(clip, out[spec["start_pose_from"]][0]["keys"][0]["pose"], max_frames=entry_frames)
         if spec.get("end_pose_from"):
             target = out[spec["end_pose_from"]][0]["keys"][0]["pose"]
             if spec.get("end_pose_parts") == "upper":  # optional: meet only the upper body (the legs / pelvis belong to the gait)
                 target = {k: v for k, v in target.items() if k in ("UpperTorso", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand")}
-            blend_to_pose(clip, target)
+            blend_to_pose(clip, target, max_frames=recovery_frames)
         motions[spec["id"]] = Motion(spec, prev)
         out[spec["id"]] = (clip, rep)
     return out

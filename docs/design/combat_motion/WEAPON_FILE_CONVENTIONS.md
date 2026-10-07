@@ -29,10 +29,10 @@ One file per weapon. The shared conventions this folder follows (formerly the he
 -- root part Offset is always (0,0,0): the root sits at the weapon-local origin.
 -- Rotation.Y is a pure ROLL of the weapon about its own blade axis (the order is Rx * Ry * Rz,
 -- so a Y-only rotation turns the weapon about its +Y). It decides where the sharp edges point:
--- a blade's edges are its local +-X sides, its flat faces +-Z. Rotation.Y = 105 (sword, one
--- hand) and 75 (sword and greatsword, two hands) put the edges at the head and the feet in the
--- carry; the spear and staff stay at 0.
--- tools/grip_fk.py holds the same numbers and fails the generator if they drift.
+-- a blade's edges are its local +-X sides, its flat faces +-Z. Grip rotations are authored
+-- per weapon/grip (current sword ONE is {-45, 40, 0}); compound rotations must be checked
+-- with real FK, rather than assuming one Y value sets the carry edge direction.
+-- tools/grip_table.py holds matching rows and checks content for drift.
 --
 -- Each weapon's top-level Grip / StanceId / Moveset are its DEFAULT grip (GripId names it).
 -- AltGrips = { TWO = { StanceId, Moveset, Grip? } } adds the toggle (a missing Grip

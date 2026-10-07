@@ -46,7 +46,7 @@
 | `assets/source/portals/` | the expedition rifts (spec §7.8): `build_expedition_portals.py`, `.blend`, previews; FBX in `assets/export/portals/`; flow texture in `assets/textures/` | — |
 | `assets/rbxm/maps/` | prebuilt whole maps (`ES_ENVIRONMENT_FULL` = Ethereal Scape) | `ServerStorage.LuckboundMaps` |
 | `assets/rbxm/bosses/` | imported boss rigs for `/showboss` (`WingedSentinel`) | `ServerStorage.LuckboundBosses` |
-| `assets/rbxm/animations/` | 20 generated player clips including forward Sprint (KeyframeSequences, from `tools/gen_player_anims.py`); Studio plays them unuploaded | `ReplicatedStorage.LuckboundAnimations` |
+| `assets/rbxm/animations/` | 20 baseline player clips plus 55 current fixture PreviewKeys (KeyframeSequences, from `tools/gen_player_anims.py`); solved attacks use full body, carries preserve locomotion legs; Studio plays them unuploaded | `ReplicatedStorage.LuckboundAnimations` |
 | `assets/source/` | Blender sources + headless Python generators (never loaded by the game) | â€” |
 | `assets/export/` | FBX outputs from the generators, which get uploaded or imported into Studio | â€” |
 | `assets/textures/` | source images uploaded as Roblox textures (`lightning_strip.png` â†’ id in `LightningRigs`) | â€” |
@@ -86,6 +86,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/WEAPONS.md` | weapon design and rarity rules |
 | `docs/PLAYER_ANIMATION_BRIEF.md` | what to animate for the player: every clip slot, its spec, the order to make them, and the `/animslot` try-it loop |
 | `docs/design/combat_motion/` | combat motion research specs per weapon (`SWORD_GREATSWORD`, `SPEAR_STAFF`, `TIMING_TRANSITIONS_FEEL`), the motion pipeline (`PIPELINE.md`), the baseline clip audit and the weapon file conventions |
+| `docs/design/combat_motion/ROUND3_VALIDATION.md` | current strict baked-XML results and owner gates; `round3_validation.json` records source/clip hashes and actual Active-window motion; current attack/hand/carry sheets in `previews/round3/`; `round3_staff_draft_probe.json` is a separate pre-final-repair, non-promoted draft snapshot |
 | `docs/COMBAT_FOUNDATION.md` | **combat + weapon foundation contract** (build spec §7.9): ownership (movement / stance / combat / equipment), WeaponDefinition, Attack, Moveset, StanceSet, lifecycle, hit delivery, damage, network, equipment API, inventory/loot seams, how to add a weapon |
 | `docs/PLAYER_UI.md` / `docs/PLAYER_ABILITIES.md` / `docs/EVENTS.md` | hub UI / player movement, stamina, lock-on and the weapon-movement contract / live events |
 | `docs/TOOLCHAIN_ACCESS.md` / `docs/PARTNER_SETUP.md` | Rojo, Studio, Blender setup / testing on your own place |

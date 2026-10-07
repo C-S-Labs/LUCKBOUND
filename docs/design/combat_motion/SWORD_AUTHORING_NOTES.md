@@ -1,5 +1,8 @@
 # Sword authoring notes (FIXTURE_SWEEP, round 3)
 
+> Historical author snapshot. The unified Codex repair and current XML measurements are recorded in
+> [ROUND3_VALIDATION.md](ROUND3_VALIDATION.md). Numbers and proposed waivers below do not certify current clips.
+
 Specs: `tools/motion_specs/sword.py` (19 clips). Content: `src/shared/Content/Weapons/Sword.luau`. Previews:
 `docs/design/combat_motion/previews/sword/` (one sheet per clip, plus `*_HAND_CLOSEUP.png` for the fist). Numbers below are
 read from the baked clips in `assets/rbxm/animations` (`tools/clip_check.py --wrist-limits --twist-limits --edge-first`).

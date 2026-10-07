@@ -2,8 +2,8 @@
 
 Covers: the R15 body model, equivalence of the new FK with the old tools/grip_fk.py on old inputs, the IK (reach,
 limits), the shortest-twist rule, the body-clearance constraint on a synthetic thrust that would clip, the worked
-examples against the checker, the mask presets, the grip roll data, and that the baseline clips regenerate
-byte-identically to git HEAD.
+examples against the checker, the mask presets, the grip roll data, stance PreviewKey coverage, and that
+unaffected locomotion baseline clips regenerate byte-identically to git HEAD.
 """
 
 from __future__ import annotations
@@ -86,11 +86,58 @@ class ForwardKinematics(unittest.TestCase):
         self.assertLess(float(np.abs(w[0].T @ w[0] - np.eye(3)).max()), 1e-9)
         self.assertAlmostEqual(float(np.linalg.det(w[0])), 1.0, places=9)
 
-    def test_edges_vertical_in_the_hanging_grip(self):
-        # Rotation.Y 105 / 75 put the sword's edges at the head and the feet when the arm hangs.
+    def test_edge_axes_follow_the_authored_grip(self):
+        # A neutral arm is not an authored carry: the grip's tilt need not leave edges vertical.
+        # Local X is the sharp edge, Y the blade and Z the flat; all must rotate with the hand.
         for key in (("FIXTURE_SWEEP", "ONE"), ("FIXTURE_SWEEP", "TWO"), ("FIXTURE_HEAVY", "TWO")):
-            w = gfk.weapon_world(B.fk_values({}), grip_table.GRIPS[key])
-            self.assertLess(gfk.edge_vertical_error(w), 30.0, key)
+            frames = B.fk_values({"RightHand": (20, -15, 10)})
+            grip = grip_table.GRIPS[key]
+            w = gfk.weapon_world(frames, grip)
+            blade, edge, flat = gfk.weapon_axis_edge(w)
+            expected = frames["RightHand"][0] @ gfk.RA_NP @ B.euler(*grip["rot"])
+            np.testing.assert_allclose(edge, expected[:, 0], atol=1e-9, err_msg=str(key))
+            np.testing.assert_allclose(blade, expected[:, 1], atol=1e-9, err_msg=str(key))
+            np.testing.assert_allclose(np.cross(edge, blade), flat, atol=1e-9, err_msg=str(key))
+
+    def test_left_hand_mirrors_are_proper_rotations(self):
+        world_turn = B.euler(-18, 47, 31)
+        for weapon, hand in ((np.eye(3), np.eye(3)),
+                             (B.euler(25, -65, 15), B.euler(-40, 32, -28))):
+            for mirror in ("x", "z", "y", "xz"):
+                with self.subTest(mirror=mirror, weapon=weapon.tolist()):
+                    left = ms.left_hand_rotation(weapon, hand, mirror)
+                    np.testing.assert_allclose(left.T @ left, np.eye(3), atol=1e-9, rtol=0)
+                    self.assertAlmostEqual(float(np.linalg.det(left)), 1.0, places=9)
+                    # Quaternion conversion must preserve it: reflections silently corrupt this path.
+                    np.testing.assert_allclose(B.mat_of(B.quat_of(left)), left, atol=1e-9, rtol=0)
+                    turned = ms.left_hand_rotation(world_turn @ weapon, world_turn @ hand, mirror)
+                    np.testing.assert_allclose(turned, world_turn @ left, atol=1e-9, rtol=0)
+
+    def test_left_hand_mirrors_preserve_full_contact_after_ik(self):
+        spec = dict(id="T_LEFT_CONTACT", kind="carry", weapon="FIXTURE_SWEEP", grip="TWO", mask="carry",
+                    length=0.2, keys=[dict(sec=0, hilt=[1, 1, 0], blade=[0, 0]),
+                                     dict(sec=0.2, hilt=[1, 1, 0], blade=[0, 0])])
+        solver = ms.Solver(spec, ms.Motion(spec))
+        weapon = B.euler(25, -65, 15)
+        hand = B.euler(-40, 32, -28)
+        target = np.array([-1.1, 0.75, -0.25])  # every mirrored wrist target remains within arm reach
+        grip = grip_table.GRIPS[("FIXTURE_SWEEP", "TWO")]
+        # Set the weapon's hilt so its authored left-hand grip lies at this reachable world point.
+        hilt = target - weapon @ (np.array([0, grip["left"], 0]) - np.array(grip["g"]))
+        weapon_frame = (weapon, hilt - weapon @ np.array(grip["g"]))
+        wanted = gfk.weapon_point(weapon_frame, grip["left"])
+        for mirror in ("x", "z", "y", "xz"):
+            with self.subTest(mirror=mirror):
+                pose = {}
+                frames = B.fk(pose)
+                left = ms.left_hand_rotation(weapon, hand, mirror)
+                candidates = solver.arm_set("Left", frames, left, wanted, [])
+                self.assertFalse(candidates["clamped"])
+                solved = solver.arm_finish(candidates, int(np.argmin(candidates["costs"])))
+                solver._put_arm(pose, "Left", frames["UpperTorso"][0], solved)
+                actual = B.fk(pose)
+                np.testing.assert_allclose(actual["LeftHand"][0], left, atol=1e-8, rtol=0)
+                np.testing.assert_allclose(gfk.grip_point(actual, "Left"), wanted, atol=1e-8, rtol=0)
 
 
 class InverseKinematics(unittest.TestCase):
@@ -134,14 +181,97 @@ class InverseKinematics(unittest.TestCase):
         near = B.euler_of(m, (170.0, 100.0, 170.0))
         self.assertLess(max(abs(a - b) for a, b in zip(near, (170.0, 100.0, 170.0))), 1e-6)
 
+    def test_canonical_wrist_decomposition_preserves_signed_hinges(self):
+        # Construct the anatomical rotation independently of solver/body Euler helpers.
+        def rotation(twist, flex, dev):
+            t, f, d = map(math.radians, (twist, flex, dev))
+            ct, st = math.cos(t), math.sin(t)
+            cf, sf = math.cos(f), math.sin(f)
+            cd, sd = math.cos(d), math.sin(d)
+            ry = np.array([[ct, 0, st], [0, 1, 0], [-st, 0, ct]])
+            rz = np.array([[cf, -sf, 0], [sf, cf, 0], [0, 0, 1]])
+            rx = np.array([[1, 0, 0], [0, cd, -sd], [0, sd, cd]])
+            return ry @ rz @ rx
+
+        # Isolated axes catch swapped hinges; mixed signs and near-wrap twists catch sign/order bugs.
+        for angles in ((0, 0, 0), (65, 0, 0), (0, -55, 0), (0, 0, 30),
+                       (72, -64, 28), (-78, 61, -33), (179, 70, -32), (-179, -70, 32)):
+            with self.subTest(angles=angles):
+                matrix = rotation(*angles)
+                solved = ms.wrist_ytz(matrix)
+                checked = clip_check._wrist_angles(matrix)
+                np.testing.assert_allclose(solved, angles, atol=1e-9, rtol=0)
+                np.testing.assert_allclose(checked, angles, atol=1e-9, rtol=0)
+                np.testing.assert_allclose(rotation(*solved), matrix, atol=1e-9, rtol=0)
+                np.testing.assert_allclose(rotation(*checked), matrix, atol=1e-9, rtol=0)
+
     def test_idle_to_run_twist_is_continuous(self):
         solved = _solve_demos()
         clip = solved["DEMO_SWORD_IDLE_TO_RUN"][0]
         worst = 0.0
         for a, b in zip(clip["keys"], clip["keys"][1:]):
             for part in ("RightUpperArm", "RightLowerArm", "RightHand"):
-                worst = max(worst, max(abs(x - y) for x, y in zip(a["pose"][part][:3], b["pose"][part][:3])))
-        self.assertLess(worst, 100.0, "no joint may jump between baked frames (the long way round)")
+                ra = B.euler(*a["pose"][part][:3])
+                rb = B.euler(*b["pose"][part][:3])
+                worst = max(worst, B.angle_of(ra.T @ rb))
+        self.assertLessEqual(worst, clip_check.JOINT_STEP_MAX, "no joint may jump between baked frames")
+
+
+class SolverRepairs(unittest.TestCase):
+    def test_endpoint_blends_preserve_unrelated_interior_and_far_endpoint(self):
+        import copy
+
+        source = dict(keys=[dict(t=i / 10, pose={"RightUpperArm": (0, 160 if i == 4 else 0, 0, 0, 0, 0)})
+                            for i in range(11)])
+        end = ms.blend_to_pose(copy.deepcopy(source), {"RightUpperArm": (0, 20, 0, 0, 0, 0)}, frames=2)
+        self.assertEqual(end["keys"][:8], source["keys"][:8])
+        self.assertAlmostEqual(end["keys"][-1]["pose"]["RightUpperArm"][1], 20)
+        start = ms.blend_from_pose(copy.deepcopy(source), {"RightUpperArm": (0, 20, 0, 0, 0, 0)}, max_frames=2)
+        self.assertEqual(start["keys"][3:], source["keys"][3:])
+        self.assertAlmostEqual(start["keys"][0]["pose"]["RightUpperArm"][1], 20)
+
+    def test_batch_clearance_matches_independent_scalar_geometry(self):
+        rng = np.random.default_rng(19)
+        points = rng.uniform(-2, 2, (3, 17, 3))
+        radii = rng.uniform(0.05, 0.4, (3, 17))
+        prims = B.primitives_world(B.fk_values({"UpperTorso": (18, 32, -14)}))
+        zones = [(points[0, 0], 0.35)]
+        actual = ms.clearance_values(points, radii, prims, zones)
+        expected = np.array([[B.clearance([p], [r], prims, zones=zones)[0]
+                              for p, r in zip(row, rad)] for row, rad in zip(points, radii)])
+        np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
+
+    def test_viterbi_scores_baked_upper_and_lower_rotations(self):
+        def layer(turns, costs):
+            joints = np.array([[B.quat_of(B.ry(turn)), B.quat_of(B.ry(turn)), B.quat_of(np.eye(3))] for turn in turns])
+            return dict(costs=np.array(costs, float), elbows=np.zeros((2, 3)),
+                        wquats=np.tile([1.0, 0, 0, 0], (2, 1)), joint_quats=joints)
+        first = layer([0, 0], [0, 100])
+        second = layer([100, 5], [0, 1])
+        self.assertEqual(ms.viterbi([first, second]), [0, 1])
+
+    def test_last_clearance_update_is_present_in_baked_pose(self):
+        from unittest.mock import patch
+
+        hilt = np.array([1.2, 0.8, -0.4])
+        spec = dict(id="T_FINAL_ASSEMBLY", kind="carry", weapon="FIXTURE_SWEEP", grip="ONE",
+                    length=0.04, refit=False, push_cap=0.05,
+                    keys=[dict(t=0, hilt=hilt, blade=[0, 20]), dict(t=1, hilt=hilt, blade=[0, 20])])
+        original = ms.Solver.evaluate
+
+        def force_push(solver, pose):
+            result = list(original(solver, pose))
+            result[2], result[3], result[4] = -0.02, np.array([1.0, 0, 0]), 1.0
+            return tuple(result)
+
+        with patch.object(ms, "CLEARANCE_PASSES", 1), patch.object(ms.Solver, "evaluate", force_push):
+            clip, report, results = ms.solve(spec)
+        for key, result in zip(clip["keys"], results):
+            frames = B.fk_values(key["pose"])
+            actual = gfk.grip_point(frames, "Right")
+            np.testing.assert_allclose(actual, hilt + [0.05, 0, 0], atol=1e-8)
+            np.testing.assert_allclose(actual, gfk.grip_point(result["frames"], "Right"), atol=1e-8)
+        self.assertAlmostEqual(report["hilt_push_max"], 0.05)
 
 
 class Clearance(unittest.TestCase):
@@ -150,17 +280,19 @@ class Clearance(unittest.TestCase):
         return dict(
             id="T_CLIP", kind="attack", weapon="FIXTURE_THRUST", grip="TWO", mask="full", length=0.4,
             keys=[
-                dict(sec=0.0, hilt=[0.55, 1.0, -0.3], blade=[-25, 5], roll=0, left_hand=True),
-                dict(sec=0.2, hilt=[0.5, 1.0, -0.5], blade=[-20, 5], roll=0, left_hand=True),
-                dict(sec=0.4, hilt=[0.55, 1.0, -0.3], blade=[-25, 5], roll=0, left_hand=True),
+                # Current grip separates the hands by 2.3 studs. Across-body yaw keeps
+                # both contacts reachable; the old forward probe required an unreachable left hand.
+                dict(sec=0.0, hilt=[0.6, 0.8, 0.65], blade=[-70, 5], roll=0, left_hand=True),
+                dict(sec=0.2, hilt=[0.6, 0.8, 0.65], blade=[-70, 5], roll=0, left_hand=True),
+                dict(sec=0.4, hilt=[0.6, 0.8, 0.65], blade=[-70, 5], roll=0, left_hand=True),
             ],
         )
 
     def test_unconstrained_thrust_clips_and_the_solver_fixes_it(self):
         old = ms.CLEARANCE_PASSES
         try:
-            ms.CLEARANCE_PASSES = 1
-            _, rep_raw, _ = ms.solve(self._thrust())
+            ms.CLEARANCE_PASSES = 0
+            _, rep_raw, _ = ms.solve(dict(self._thrust(), refit=False))
         finally:
             ms.CLEARANCE_PASSES = old
         self.assertLess(rep_raw["clearance_min"], -0.05, "the synthetic thrust must clip when left alone")
@@ -171,9 +303,9 @@ class Clearance(unittest.TestCase):
     def test_floor_is_kept(self):
         spec = self._thrust()
         for k in spec["keys"]:
-            k["blade"] = [0, -20]  # tip driven towards the floor
+            k["blade"] = [-70, -16]  # reachable two-hand pose, just below the floor margin
         _, rep, _ = ms.solve(spec)
-        self.assertGreaterEqual(rep["floor_min"], ms.FLOOR_MARGIN - 0.02)
+        self.assertGreaterEqual(rep["floor_min"], clip_check.FLOOR_MIN)
 
 
 class WorkedExamples(unittest.TestCase):
@@ -288,17 +420,23 @@ class MasksAndBaseline(unittest.TestCase):
 
     def test_grip_roll_data(self):
         grips = grip_table.GRIPS
-        self.assertEqual(grips[("FIXTURE_SWEEP", "ONE")]["rot"][1], 105)
+        self.assertEqual(grips[("FIXTURE_SWEEP", "ONE")]["rot"], (-45, 40, 0))
         self.assertEqual(grips[("FIXTURE_SWEEP", "TWO")]["rot"][1], 75)
         self.assertEqual(grips[("FIXTURE_HEAVY", "TWO")]["rot"][1], 75)
         self.assertEqual(grips[("FIXTURE_THRUST", "TWO")]["rot"][1], 0)
         grip_table.check_table()  # raises SystemExit on drift from Fixtures.luau
 
+    def test_stance_clip_names_match_current_content(self):
+        produced = set(gen.CLIPS) | gen.motion_spec_ids()
+        stance_names = {name for name in produced if name.startswith("STANCE_")}
+        self.assertEqual(stance_names, grip_table.expected_clip_names())
+
     def test_clips_regenerate_identically_to_git_head(self):
-        """The 20 baseline clips and the 53 STANCE_* clips still bake exactly as committed."""
+        """Unchanged locomotion clips still bake exactly as committed; solved stances replace legacy bakes."""
         root = gen.ROOT
+        baseline = {name: clip for name, clip in gen.CLIPS.items() if not name.startswith("STANCE_")}
         checked = 0
-        for name, clip in gen.CLIPS.items():
+        for name, clip in baseline.items():
             rel = f"assets/rbxm/animations/{name}.rbxmx"
             try:
                 head = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=root, capture_output=True, check=True).stdout
@@ -306,7 +444,7 @@ class MasksAndBaseline(unittest.TestCase):
                 self.skipTest("git HEAD not available")
             self.assertEqual(gen.build(name, clip).replace("\r\n", "\n"), head.decode("utf-8").replace("\r\n", "\n"), name)
             checked += 1
-        self.assertEqual(checked, 20 + 53)
+        self.assertEqual(checked, len(baseline))
 
 
 if __name__ == "__main__":

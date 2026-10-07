@@ -1,5 +1,8 @@
 # FIXTURE_THRUST (spear): authoring notes, round 3
 
+> Historical author snapshot. The unified Codex repair and current XML measurements are recorded in
+> [ROUND3_VALIDATION.md](ROUND3_VALIDATION.md). Numbers and proposed waivers below do not certify current clips.
+
 Clips: `tools/motion_specs/spear.py` (solver specs) -> `assets/rbxm/animations/STANCE_POLEARM_*`, `STANCE_ATK_THRUST_*`.
 Content: `src/shared/Content/Weapons/Spear.luau`. Previews: `docs/design/combat_motion/previews/spear/` (one sheet per clip,
 side / top / front / iso, plus `*_closeup.png` hand and shaft close-ups of the attacks). Research: `SPEAR_STAFF.md`.

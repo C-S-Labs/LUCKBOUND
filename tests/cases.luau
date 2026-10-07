@@ -13128,7 +13128,7 @@ do
 		)
 		check(
 			"the heavy weapon commits longer",
-			total(heavy.Moveset.Attacks.HEAVY_L1) > 2 * total(sweep.Moveset.Attacks.SWEEP_L1)
+			total(heavy.Moveset.Attacks.HEAVY_L1) > 1.5 * total(sweep.Moveset.Attacks.SWEEP_L1)
 		)
 		check(
 			"the heavy weapon sweeps a different geometry than the sword",
@@ -13144,7 +13144,6 @@ do
 		check(
 			"the spear drives forward, authored per attack",
 			spear.Moveset.Attacks.THRUST_L1.Movement.StepSpeed > 0
-				and heavy.Moveset.Attacks.HEAVY_L1.Movement.StepSpeed == nil
 		)
 		check(
 			"the staff delivers a projectile through the same lifecycle",

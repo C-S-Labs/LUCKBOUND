@@ -36,6 +36,57 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 249 — 2026-10-07 — Combat round 3 resume: shared repairs, Studio gate closed
+**Local:** staff merge `06a4ebe`   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** Luau 1,537/1,537; Python 32/32
+
+### Done
+- Verified the actual pending staff merge and preserved all partial work; completed it locally without restarting or aborting. Only new Codex read-only workers were used; author worktrees and the owner checkout were untouched.
+- Implemented proper left-hand rotations for x/z/y/xz, actual baked UpperArm/LowerArm/Hand continuity with wrapped axial-step penalties, wrist-primary default, bounded both-hand/contact/clearance refit, actual clamped welded-weapon floor evaluation and final assembly after the last offsets.
+- Endpoint blending checks only its affected boundary window and stays inside attack Startup/Recovery; far endpoints remain intact. Added independent mirror, scalar/batch geometry, baked continuity, final assembly and endpoint regressions. Repaired infeasible old synthetic spear probes for the current 2.3-stud hand separation without weakening assertions.
+- Final generator completed: 20 unchanged locomotion clips plus 55 fixture clips. Strict current XML: **14/55 fixtures, 1/19 attacks pass**. JSON records source/clip hashes and post-blend Active-window wrist/forearm/blade motion. Twelve current offline attack, hand and carry sheets are complete and linked in ROUND3_VALIDATION.md.
+- Luau, Python, StyLua twice/check, grip drift and final Rojo build pass. Source Selene: 0 errors, 23 warnings, 0 parse errors. Linting the generated standalone test harness separately is not clean (92 errors/197 warnings); no unrelated lint cleanup performed. Remote CI and owner Studio acceptance have not run.
+- Parked staff draft solved separately (18 specs, memory only); `round3_staff_draft_probe.json` preserves its **pre-final-floor-repair/pre-blend** snapshot, not current acceptance. Draft timings/roles were not promoted.
+
+### Decisions made
+- No checker thresholds relaxed. Studio gate remains CLOSED: author waivers are proposals and no owner waiver was granted.
+- Refitting preserves blade direction, authored roll ranges and push caps. Infeasible authored poses remain failures; diagnostics are evidence, not proof of wrist-led visual quality.
+
+### Stopped at
+Shared corrective iteration is implemented and current strict failures are measured. Current offline sheets, strict report and conditional owner checklist are complete; corrective changes are retained locally on the task branch. Round 3 remains incomplete; no push, PR or main merge is authorized.
+
+### Next
+1. Owner reviews current offline sheets/report; choose sword 2H high guard/grip/release approach, unfinished staff live moveset, and required greatsword slam variant before further authoring.
+2. Resolve remaining current attack failures without per-clip concealment, regenerate/check actual XML, then open the conditional `TESTING.md` Test U gate only on strict attack success or explicit owner waivers.
+3. Preserve movement baseline; remote CI and Studio acceptance remain necessary before replacement cleanup or integration.
+
+### Leftovers
+Keep `tools/stance_specs.py`, `stance_poses.py`, `stance_fit.py`, demo specs, historical author/stance sheets and parked `_staff_draft.py`. Old-named bakes are replaced in place and retained in Git history. Remove nothing until replacement CI and owner Studio acceptance; no deletion is approved.
+## Session 248 — 2026-10-07 — Combat round 3 Codex takeover, stopped for handoff
+**Merged:** sword locally (`f89d1a9`); staff merge pending   **Branch:** claude/luckbound-combat-weapon-foundation-b80071
+
+### Done
+- Read INDEX, the updated `C:/Dev/branch/.orchestration/r3-handoff.md`, checkpoint and relevant contracts. Used Codex subagents only.
+- Merged sword after clean clip generation. Reconciled staff source conflicts, including round-shaft auto-roll, into the same anatomical wrist model; staff generation also completed successfully. Staff merge is still uncommitted and its three conflict paths remain unmerged in Git's index despite clean source text.
+- Updated stale Luau/Python assertions and added anatomical wrist tests. Luau 1,537/1,537, StyLua twice plus check, grip table and initial Rojo build passed. Earlier Python run was 23/25 (two demo forearm failures); subsequently added mirror tests await an unimplemented solver helper and have not run.
+- Updated pipeline/contract/Studio checklist and index notes provisionally. No corrective solver pass or fresh preview sheets produced. No push, PR, main merge, or worker termination.
+
+### Decisions made
+- One wrist decomposition: `Ry(twist) * Rz(flex) * Rx(dev)`, twist on LowerArm. Strict checker measures actual axial twist and authored contacts, distinguishes chain starts from idle endpoints, and checks carry masks/sprint direction.
+- Draft staff timings and attack roles differ from live content; do not promote automatically. Author-proposed waivers require owner acceptance.
+
+### Stopped at
+Owner explicitly stopped implementation and requested a Codex handoff. Exact state, evidence and remaining steps are in
+`C:/Dev/branch/.orchestration/r3-codex-handoff.md`. Studio gate remains closed. A critical left-mirror reflection bug,
+arm continuity/contact refit and final clearance assembly are identified but not repaired.
+
+### Next
+1. Resume only on owner instruction, read the new handoff and inspect the pending merge/dirty worktree; preserve all work.
+2. Complete staff merge locally, then implement the documented shared corrective pass and resolve pending test helper.
+3. Re-run required checks, capture fresh strict results, finalize docs/index and produce current offline sheets before the Studio gate.
+
+### Leftovers
+Keep legacy stance fitter/spec/pose files, historical sheets, demos and parked staff draft until replacement clips pass CI and owner Studio acceptance. Nothing is approved for deletion.
+
 ## Session 247 — 2026-10-06 — Combat round 3: animation pipeline overhaul (infrastructure)
 **Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,537 passing (+24 pipeline tests)
 

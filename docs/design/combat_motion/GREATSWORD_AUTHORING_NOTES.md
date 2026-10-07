@@ -1,5 +1,8 @@
 # Greatsword (FIXTURE_HEAVY) authoring notes
 
+> Historical author snapshot. The unified Codex repair and current XML measurements are recorded in
+> [ROUND3_VALIDATION.md](ROUND3_VALIDATION.md). Numbers and proposed waivers below do not certify current clips.
+
 Spec file: `tools/motion_specs/greatsword.py` (10 solved clips). Content: `src/shared/Content/Weapons/Greatsword.luau`.
 Previews: `docs/design/combat_motion/previews/greatsword/<CLIP>.png` (8-frame side/front/top filmstrip) and
 `<CLIP>_hands.png` (close-up of the hilt in both hands). Character space: x right, y up, z back (forward -z), origin = pelvis root.

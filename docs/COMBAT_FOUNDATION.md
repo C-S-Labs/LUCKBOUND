@@ -276,12 +276,18 @@ Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same fun
 
 ## 9b. Fixture clips and references
 
-The fixtures' stance and attack clips are generated, upper-body-only placeholders. The pipeline is: `tools/stance_specs.py` (what each
+Round 3 replaces authored `STANCE_*` ids in place using `tools/motion_specs/<weapon>.py` and the shared
+`motion_solver.py` through `gen_player_anims.py`. Solved attacks are full-body; carries remain upper-body-only.
+The current content PreviewKeys define the count. Staff's underscore-prefixed draft is excluded and its remaining
+clips still use the legacy fallback; it is not a finished moveset. The strict offline gate and owner acceptance
+procedure are in `docs/TESTING.md` Test U and `docs/design/combat_motion/PIPELINE.md`.
+
+The retained legacy fixture pipeline is: `tools/stance_specs.py` (what each
 key must achieve) -> `tools/stance_fit.py` (numerically fits arm and torso angles against the REAL grip transform in
 `tools/grip_fk.py`) -> `tools/stance_poses.py` (generated poses) -> `tools/stance_clips.py` -> `tools/gen_player_anims.py`, which writes
 `assets/rbxm/animations/STANCE_*.rbxmx` (53 clips, masked to the torso and arms so legs and root keep the shared locomotion). They play
 unuploaded in Studio; published play needs group uploads like every other clip. `tools/grip_table.py` fails if its Python grip table drifts
-from the `Grip` data in `Content/Weapons/Fixtures.luau`. `tools/render_stance_refs.py` draws pose references (the weapon is drawn from the
+from the `Grip` data in `Content/Weapons/Sword|Greatsword|Spear|Staff.luau`. `tools/render_stance_refs.py` draws pose references (the weapon is drawn from the
 true grip transform) into `docs/design/stance_refs/`; `probe_stance.py` / `probe_attacks.py` verify floor clearance, hand contact and the
 configured-versus-measured sweep arcs. Real weapons replace these with authored clips; nothing else changes.
 
@@ -289,8 +295,9 @@ configured-versus-measured sweep arcs. Real weapons replace these with authored 
 
 `RightGripAttachment` sits at the hand (0, -0.158, 0) rotated (-90, 0, 0): its +Y is the hand's -Z (the thumb side). The weapon root is
 `A * R * T(-g)` with `A = hand * RightGripAttachment`, `R = CFrame.Angles(Grip.Rotation)` and `g = Grip.Offset`, the weapon-local point in the
-fist. A correct hold is `Rotation = (-phi, 0, 0)`: the blade leaves the thumb side tilted phi toward the fingers (sword 25, greatsword 20,
-spear 40, staff 30 or -25 in the quarterstaff grip). The first build used `-90`, which stacked on the attachment's own -90 and pointed the weapon
+fist. Rotation is authored per grip in `Content/Weapons/*` and verified by `tools/grip_table.py`; the current sword ONE
+row is `(-45, 40, 0)`, with compound tilt and edge roll. A simple `(-phi, 0, 0)` hold is only an initial authoring example.
+The first build used `-90`, which stacked on the attachment's own -90 and pointed the weapon
 down the forearm (the dagger hold). Tune live in Studio with `/griptune`, then paste the printed `Grip = {...}` into the weapon file.
 
 ## 10. How to add a weapon (after this foundation)
