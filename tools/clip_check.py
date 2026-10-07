@@ -93,7 +93,7 @@ def identify(name):
 
 
 def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=None, kind=None, reach=None,
-               idle=None, chain_from=None, chain_at=None, sample_step=1):
+               idle=None, chain_from=None, chain_at=None, sample_step=1, left_slide=False, strike_end="tip"):
     name, loop, data = parse_clip(path)
     aid = None
     if weapon is None:
@@ -136,7 +136,13 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         if rep["weapon"] < CLEAR_MIN or rep["forearm"] < FOREARM_MIN:
             bad_frames.append(i)
         if two:
-            gap_max = max(gap_max, gfk.left_contact(fr, g, rep["W"])[2])
+            if left_slide:  # a hand that slides along the shaft (spec key `left_u`): gap to the nearest point of the shaft
+                lp = gfk.grip_point(fr, "Left")
+                ax = rep["W"][0][:, 1]
+                y = float(np.clip(np.dot(lp - rep["W"][1], ax), g["lo"], g["hi"]))
+                gap_max = max(gap_max, float(np.linalg.norm(lp - gfk.weapon_point(rep["W"], y))))
+            else:
+                gap_max = max(gap_max, gfk.left_contact(fr, g, rep["W"])[2])
         pelvis = max(pelvis, float(np.linalg.norm(fr["LowerTorso"][1])))
         edge_vals.append(gfk.edge_vertical_error(rep["W"]))
     res.update(clear=clear_min, clear_frame=clear_frame, clear_prim=clear_prim, fore=fore_min, fore_frame=fore_frame,
@@ -200,7 +206,8 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         s, a, r = timeline
         lo, hi = _active_window(times, timeline)
         if kind == "SWEEP" and azimuth is not None:
-            tips = [wmats[k][0] @ np.array([0, g["hi"], 0]) + wmats[k][1] for k in (lo, hi)]
+            end_y = g["lo"] if strike_end == "butt" else g["hi"]  # which end strikes (default: the tip / orb end)
+            tips = [wmats[k][0] @ np.array([0, end_y, 0]) + wmats[k][1] for k in (lo, hi)]
             meas = [gfk.azimuth(tp) for tp in tips]
             res["az"] = (azimuth, tuple(meas))
             for want, got, tag in zip(azimuth, meas, ("start", "end")):
@@ -262,6 +269,8 @@ def main(argv=None):
     ap.add_argument("--weapon")
     ap.add_argument("--grip")
     ap.add_argument("--two", action="store_true")
+    ap.add_argument("--strike-end", default="tip", choices=("tip", "butt"), help="SWEEP azimuth is measured at this end of the weapon")
+    ap.add_argument("--left-slide", action="store_true", help="the left hand may slide along the shaft (gap to the nearest shaft point)")
     ap.add_argument("--timeline")
     ap.add_argument("--azimuth")
     ap.add_argument("--kind")
@@ -295,6 +304,8 @@ def main(argv=None):
                 idle=idle,
                 chain_from=a.chain_from,
                 chain_at=a.at,
+                left_slide=a.left_slide,
+                strike_end=a.strike_end,
             )
         )
     print(fmt_table(results))

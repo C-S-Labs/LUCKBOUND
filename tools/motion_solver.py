@@ -87,12 +87,13 @@ BODY_DEFAULTS = {
     "lf1": LEFT_FREE_DEFAULT[1],
     "lf2": LEFT_FREE_DEFAULT[2],
     "lf3": LEFT_FREE_DEFAULT[3],
+    "left_u": 0.0,  # weapon-local y the LEFT hand holds; the real default is the grip's `left` (Motion._defaults)
 }
 SCALAR_NAMES = list(BODY_DEFAULTS)
 GROUP_OF = {n: "hip" for n in SCALAR_NAMES}
 for _n in ("torso_yaw", "torso_pitch", "torso_roll", "head_yaw"):
     GROUP_OF[_n] = "torso"
-for _n in ("left_w", "lf0", "lf1", "lf2", "lf3"):
+for _n in ("left_w", "lf0", "lf1", "lf2", "lf3", "left_u"):
     GROUP_OF[_n] = "arm"
 
 
@@ -150,6 +151,16 @@ class Motion:
             self.keys[0]["t"] = 0.0
             self.prev_hint = previous.state_at(max(0.0, at - spec["chain_from"].get("hint_sec", 0.05) / previous.length))
 
+    @staticmethod
+    def _defaults(spec):
+        """BODY_DEFAULTS with the left hand's weapon-local hold point set to the grip's `left` (optional key
+        field `left_u` slides it along the shaft: a visible re-grip)."""
+        d = dict(BODY_DEFAULTS)
+        g = dict(GRIPS.get((spec["weapon"], spec.get("grip", "ONE")), {}))
+        g.update(spec.get("grip_override", {}))
+        d["left_u"] = float(g.get("left") or 0.0)
+        return d
+
     def _keys(self, spec):
         keys = []
         idle = spec.get("idle")
@@ -162,12 +173,12 @@ class Motion:
             keys.append(kk)
         keys.sort(key=lambda k: key_time(k, self.length))
         out = []
-        carry = dict(BODY_DEFAULTS)
+        carry = self._defaults(spec)
         for k in keys:
             body = dict(k.get("body", {}))
             if k.get("_ref"):
-                carry = dict(BODY_DEFAULTS)  # a return to the idle resets the whole body
-            for n in ("left_w", "lf0", "lf1", "lf2", "lf3"):
+                carry = self._defaults(spec)  # a return to the idle resets the whole body
+            for n in ("left_w", "lf0", "lf1", "lf2", "lf3", "left_u"):
                 if n in k:
                     body[n] = k[n]
             if "left_hand" in k:
@@ -183,6 +194,9 @@ class Motion:
                     body[f"foot_{foot}_x"], body[f"foot_{foot}_z"] = x, z
             carry.update(body)
             roll = k.get("roll", 0.0)
+            auto_roll = roll == "auto"  # a round shaft: the roll is free, chosen by auto_rolls() to ease the wrists
+            if auto_roll:
+                roll = 0.0
             blade = k.get("blade", k.get("dir"))
             prefer = out[-1]["edge_axis"] if out else None
             lead = k.get("edge") == "lead"
@@ -194,6 +208,7 @@ class Motion:
                     hilt=np.array(k["hilt"], float),
                     q=B.quat_of(wr := weapon_rotation(blade, roll, None if lead else k.get("edge"), prefer)),
                     lead=lead,
+                    auto_roll=auto_roll and not lead,
                     blade=blade,
                     edge_axis=wr[:, 0].copy(),
                     s=dict(carry),
@@ -339,6 +354,8 @@ class Solver:
         gid = spec.get("grip", "ONE")
         self.grip = dict(GRIPS[(self.weapon, gid)])
         self.grip.update(spec.get("grip_override", {}))
+        wl = spec.get("wrist_limits")  # optional: True or dict(flex=75, dev=35, twist=100)
+        self.limits = None if not wl else dict(flex=75.0, dev=35.0, twist=100.0, **(wl if isinstance(wl, dict) else {}))
         self.mask = spec.get("mask", "carry" if spec.get("kind") == "carry" else "full")
         self.full = self.mask == "full" or (isinstance(self.mask, (list, tuple)) and "LowerTorso" in self.mask)
         self.two = self.grip.get("left") is not None and spec.get("two_handed", True)
@@ -434,8 +451,14 @@ class Solver:
             bias = 0.5 * (1.0 - float(np.dot(B.norm(e_perp), B.norm(p_perp)))) if np.linalg.norm(p_perp) > 1e-6 else 0.0
             cost = 1.0 * bias
             rl = ru @ B.rx(theta)
-            swing, twist = wrist_swing_twist(rl.T @ hand_world)
+            hand_local = rl.T @ hand_world
+            swing, twist = wrist_swing_twist(hand_local)
             cost += (swing / WRIST_SWING) ** 2 + (twist / WRIST_TWIST) ** 2
+            if self.limits:  # spec["wrist_limits"]: flex/extension and deviation inside human range (degrees)
+                fx, ty, dz = B.euler_of(hand_local)
+                cost += 2.0 * (max(0.0, abs(fx) - self.limits["flex"]) / 10.0) ** 2
+                cost += 2.0 * (max(0.0, abs(dz) - self.limits["dev"]) / 8.0) ** 2
+                cost += 1.0 * (max(0.0, abs(ty) - self.limits["twist"]) / 15.0) ** 2
             # forearm and elbow against the torso, pelvis, head, legs
             pts = B.segment_points(elbow, wrist, 0.4)
             c, _, _, _ = B.clearance(pts, [0.32] * len(pts), prims, skip=skip, zones=[(wrist, 0.4)])
@@ -493,7 +516,7 @@ class Solver:
             q_rel = rhand.T @ rw
             rl_hand = rw @ (m @ q_rel @ m).T
             # the point on the blade axis at weapon-local y = left (the grip point is at local g)
-            target = hilt + rw @ (np.array([0.0, self.grip["left"], 0.0]) - np.array(self.grip["g"], float))
+            target = hilt + rw @ (np.array([0.0, s.get("left_u", self.grip["left"]), 0.0]) - np.array(self.grip["g"], float))
             lset = self.arm_set("Left", frames, rl_hand, target, arm_prims)
             wr = target - rl_hand @ np.array(self.body["grip_from_wrist"], float)
             prep["gap"] = float(np.linalg.norm(lset["wrist"] - wr))
@@ -555,10 +578,65 @@ def euler_values(pose, prev):
     return out
 
 
+AUTO_ROLL_STEP = 15  # degrees between the roll candidates of a key with roll="auto"
+AUTO_ROLL_W = 0.5  # cost per (40 degrees of twist)^2 between neighbouring keys' weapon rotations
+
+
+def auto_rolls(motion, solver):
+    """roll="auto" keys: a round shaft (staff) looks the same at every roll, so the roll is chosen per key to give the
+    wrists the least work (the arm cost of the best elbow position, including spec["wrist_limits"]), with a penalty
+    for turning the weapon about its own axis between neighbouring keys (a dynamic-programming pass over the keys)."""
+    keys = motion.keys
+    if not any(k.get("auto_roll") for k in keys):
+        return
+    rolls = list(range(-180, 180, AUTO_ROLL_STEP))
+    layers = []
+    for k in keys:
+        if not k.get("auto_roll"):
+            layers.append([(k["q"], 0.0, None)])
+            continue
+        a = dir_from(*k["blade"]) if len(k["blade"]) == 2 else B.norm(np.array(k["blade"], float))
+        row = []
+        for r in rolls:
+            wr = weapon_rotation(k["blade"], float(r))
+            q = B.quat_of(wr)
+            prep = solver.prepare(dict(hilt=k["hilt"], q=q, s=k["s"]), np.zeros(3))
+            c = float(prep["right"]["costs"].min())
+            if prep["left"] is not None:
+                c += prep["left_w"] * float(prep["left"]["costs"].min())
+            row.append((q, c, wr))
+        layers.append(row)
+    best = [[c for (_, c, _) in layers[0]]]
+    back = []
+    for i in range(1, len(layers)):
+        cur, prv = layers[i], layers[i - 1]
+        row, arg = [], []
+        for (q, c, _) in cur:
+            m = B.mat_of(q)
+            tot = []
+            for j, (qp, _, _) in enumerate(prv):
+                twist = wrist_swing_twist(B.mat_of(qp).T @ m)[1]
+                tot.append(best[-1][j] + AUTO_ROLL_W * (twist / 40.0) ** 2)
+            j = int(np.argmin(tot))
+            row.append(tot[j] + c)
+            arg.append(j)
+        best.append(row)
+        back.append(arg)
+    idx = [int(np.argmin(best[-1]))]
+    for arg in reversed(back):
+        idx.append(arg[idx[-1]])
+    idx.reverse()
+    for k, row, j in zip(keys, layers, idx):
+        if k.get("auto_roll"):
+            q, _, wr = row[j]
+            k["q"], k["edge_axis"] = q, wr[:, 0].copy()
+
+
 def solve(spec, previous=None, length=None):
     """Bakes a spec. Returns (clip dict for gen_player_anims, report dict, frame data list)."""
     motion = Motion(spec, previous)
     solver = Solver(spec, motion)
+    auto_rolls(motion, solver)
     n = max(2, round(motion.length * gen.FPS) + 1)
     us = [f / (n - 1) for f in range(n)]
     states = [motion.state_at(u) for u in us]
