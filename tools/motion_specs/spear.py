@@ -141,7 +141,8 @@ CARRY_EQUIP = dict(
     keys=[
         P(0.0, rear=RUN_R, tip=_tipv(RUN_R, -6, -6), left=False, body=dict(torso_yaw=-14, torso_pitch=8), left_free=[10, 0, 10, 28]),
         P(0.2, ease="accelerate", rear=[1.3, 0.95, 0.2], tip=_tipv([1.3, 0.95, 0.2], -4, 18), left=False, body=dict(torso_yaw=-36, torso_pitch=6), left_free=[30, 0, 14, 40]),
-        P(0.30, ease="follow", rear=[1.15, 1.2, 0.3], tip=[0.0, 2.9, -8.5], lead=[0.78, 1.44, -1.97], left=True, body=dict(torso_yaw=-52, torso_pitch=5), left_free=[30, 0, 14, 40]),
+        P(0.30, ease="follow", left=False, left_free=[30, 0, 14, 40]),
+        P(0.40, ease="follow", left=True, left_free=[30, 0, 14, 40]),
         dict(sec=0.6, ref="idle", ease="recover"),
     ],
 )
@@ -239,14 +240,13 @@ L2 = dict(
     keys=[
         P(0.0, phase="coil"),
         # the beat: spine-driven, the pelvis leads, the torso and then the arms whip the shaft across the front
-        SB(0.06, 2, -3, [0.8, 1.4, -2.0], 2.4, -62, phase="anticipation", ease="anticipate", rl=0.1, rz=0.5, lz=-0.5, fwd=-0.05),
+        SB(0.06, 2, -3, [0.8, 1.4, -2.0], 2.0, -62, phase="anticipation", ease="anticipate", rl=0.1, rz=0.5, lz=-0.5, fwd=-0.05),
         SB(0.17, -6, -2, [0.8, 1.43, -2.0], 1.9, -56, phase="strike_start", ease="accelerate", rl=0.1, rz=0.5, lz=-0.6, fwd=0.15, ryaw=-30),
         SB(0.22, -22, 0, [0.6, 1.42, -2.0], 1.8, -52, phase="contact", ease="accelerate", rl=0.1, rz=0.5, lz=-0.7, fwd=0.25, ryaw=-40),
         SB(0.29, -38, 2, [0.4, 1.42, -1.9], 1.7, -46, phase="contact_end", ease="accelerate", rl=0.05, rz=0.5, lz=-0.75, fwd=0.3, ryaw=-45),
         SB(0.40, -44, 3, [0.3, 1.42, -1.9], 1.7, -44, phase="follow_through", ease="follow", rz=0.45, lz=-0.7, fwd=0.3),
         SB(0.46, -35, 3, [0.4, 1.42, -1.9], 1.9, -48, phase="handoff", ease="recover", rz=0.4, lz=-0.6, fwd=0.2),
-        P(0.62, phase="recovery", ease="recover", rear=R0, tip=T0, lead=L0,
-          body=B(-6, -58, 5, fwd=0.1, py=-0.1, lz=-0.5, rz=0.3, rl=0.06)),
+        SB(0.62, -12, 3, [0.7, 1.43, -2.0], 2.2, -55, phase="recovery", ease="recover", rz=0.3, lz=-0.5, fwd=0.1, py=-0.1),
         dict(sec=0.77, ref="idle", phase="rest", ease="recover"),
     ],
 )
@@ -278,11 +278,11 @@ H1 = dict(
     keys=[
         dict(sec=0.0, ref="idle", phase="rest"),
         # coil: weight on the rear leg, shoulders wound back, the tip rises: the tell
-        P(0.14, phase="anticipation", ease="anticipate", rear=[1.2, 1.0, 0.9], tip=[0.0, 2.9, -7.9], lead=[0.6, 1.3, -2.0],
+        P(0.14, phase="anticipation", ease="anticipate", rear=[1.4, 1.0, 0.9], tip=[0.2, 2.9, -7.9], lead=[0.6, 1.3, -2.0],
           body=B(-16, -56, 8, fwd=-0.15, py=-0.3, lz=0.0, rz=0.55, rl=0.0)),
-        P(0.30, phase="fake_hold", rear=[1.2, 1.0, 0.95], tip=[0.0, 2.95, -7.8], lead=[0.45, 1.3, -2.1],
+        P(0.30, phase="fake_hold", rear=[1.4, 1.0, 0.95], tip=[0.2, 2.95, -7.8], lead=[0.45, 1.3, -2.1],
           body=B(-18, -56, 9, fwd=-0.17, py=-0.32, lz=-0.1, rz=0.55, rl=0.0, ll=0.1)),
-        P(0.35, phase="release", left=None, left_w=0.35, rear=[1.2, 1.0, 0.6], tip=[0.0, 2.8, -8.2], lead=[0.4, 1.3, -2.2],
+        P(0.35, phase="release", left=None, left_w=0.35, rear=[1.4, 1.0, 0.6], tip=[0.2, 2.8, -8.2], lead=[0.4, 1.3, -2.2],
           body=B(-16, -48, 9, fwd=0.1, py=-0.3, lz=-0.1, rz=0.2, rl=0.05, ll=0.1), left_free=[50, 0, 35, 25]),
         # the lead hand releases and swings behind, the rear leg passes through, the right arm drives alone
         P(0.40, phase="strike_start", ease="accelerate", rear=[1.1, 1.15, -0.5], tip=[-0.1, 2.5, -9.2], left=False,
