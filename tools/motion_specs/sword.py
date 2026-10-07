@@ -180,7 +180,7 @@ SPECS = [
             dict(sec=0.39, phase="contact", ease="strike", hilt=[0.72, 1.98, -2.73], blade=[9, 19], roll=110,
                  body=dict(hip_yaw=4, torso_yaw=6, torso_pitch=24, lunge=[0.0, 0.5], pelvis_y=-0.4,
                            feet_L=[-0.6, 0.2], feet_R=[0.55, -0.9], foot_R_lift=0.0), left_free=[-20, 0, 26, 30]),
-            dict(sec=0.48, phase="contact_end", ease="follow", hilt=[1.26, 1.35, -2.81], blade=[10, 30], roll=74,
+            dict(sec=0.48, phase="contact_end", ease="follow", hilt=[1.26, 1.35, -2.81], blade=[10, 30], roll=105,
                  body=dict(hip_yaw=4, torso_yaw=6, torso_pitch=32, lunge=[0.0, 0.6], pelvis_y=-0.45)),
             dict(sec=0.62, phase="follow_through", ease="follow", hilt=[1.16, 0.76, -2.38], blade=[-2, -2], roll=74,
                  body=dict(hip_yaw=3, torso_yaw=4, torso_pitch=28, lunge=[0.0, 0.6], pelvis_y=-0.42)),
@@ -295,10 +295,10 @@ SPECS = [
 def _free_roll(spec):
     """The edge roll may turn (the solver refit) outside the Active window to keep the wrist and the arm twist inside
     their limits (the wind-up and the recovery have no edge to keep); inside Active it stays within 35 degrees of the
-    authored edge-leading roll. A chained attack keeps its first 0.05 s exactly (it starts on the previous pose)."""
+    authored edge-leading roll. The overhead chop permits only 10 degrees so its edge continues to lead the cut. A chained attack keeps its first 0.05 s exactly (it starts on the previous pose)."""
     s, a, r = spec["timeline"]
     start = 0.06 if spec.get("chain_from") else 0.03
-    return [(start, s, 120), (s, s + a, 35), (s + a, s + a + r - 0.1, 120)]
+    return [(start, s, 120), (s, s + a, 10 if spec["id"] == "STANCE_ATK_SWEEP_H1" else 35), (s + a, s + a + r - 0.1, 120)]
 
 
 for _spec in SPECS:
