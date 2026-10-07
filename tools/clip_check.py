@@ -81,6 +81,22 @@ def spec_meta(name):
     return {}
 
 
+def _authored_motion(name, seen=()):
+    """Resolve the same inherited contact state used by the chained solver."""
+    if name in seen:
+        raise ValueError(f"cyclic motion chain: {name}")
+    spec = spec_meta(name).get("_spec")
+    if spec is None:
+        return None
+    from motion_solver import Motion
+    previous = None
+    if spec.get("chain_from"):
+        previous = _authored_motion(spec["chain_from"]["spec"], seen + (name,))
+        if previous is None:
+            raise ValueError(f"missing authored chain source for {name}")
+    return Motion(spec, previous)
+
+
 def _twist_about_y(r):
     q = B.quat_of(r)
     t = math.degrees(2.0 * math.atan2(q[2], q[0]))
@@ -174,10 +190,7 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
             azimuth = (att["StartAngle"], att["EndAngle"])
         reach = reach or att["Reach"]
     meta = spec_meta(name)
-    authored_motion = None
-    if meta.get("_spec"):
-        from motion_solver import Motion
-        authored_motion = Motion(meta["_spec"])
+    authored_motion = _authored_motion(name) if meta.get("_spec") else None
 
     def hands_on(t):
         if meta.get("lgap_skip") and meta["lgap_skip"][0] <= t <= meta["lgap_skip"][1]:

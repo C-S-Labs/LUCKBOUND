@@ -102,3 +102,26 @@ Hilt in the fist: `grip` column of the checker (max distance weapon grip point t
 * L1/L2/H1/equip residuals above; the fitted keys are numeric optima, a hand-tuned pass on L1 (0.40 to 0.43 recovery) and H1 (contact, head) would close them.
 * Generated clips of the other weapons show as modified in `git status` (line endings only: identical with `--ignore-cr-at-eol`).
 * Leftovers: none of the old fitter clips for these ids remain (they are overwritten by the solved ones); `demo_sword_*.py` are untouched.
+
+
+## Codex continuation — 2026-10-07 (base 5811ac5)
+
+The retained content repair changes only the one-hand overhead chop's contact-end roll from 74 to 105 degrees and restricts its Active-window refit roll to 10 degrees instead of 35. Its timing, blade direction, hilt path, body keys, grip and movement baseline are unchanged. The sharp edge continues to lead the authored overhead cut instead of letting wrist fitting rotate the flat into the stroke.
+
+Current strict baked XML: **7/10 one-hand clips pass** (five locomotion carries, `SWEEP_L3` and now `SWEEP_H1`). H1 measures clearance +0.043 stud, forearm +0.120, edge-leading mean/max 17.16/36.21 degrees, wrist flex/deviation 71.26/34.46, maximum joint step 74.61 degrees and entry/recovery mismatch 0.06 degree. The checker and all thresholds are unchanged. Numeric passing is still subject to owner visual acceptance.
+
+Two scoped correction rounds also explored equip draw, L1 recovery/edge alignment and L2 cross-load geometry. Those attempts did not pass all constraints and were **not retained in the source**. Their source snapshots, generated XML and strict JSON are preserved separately in the temporary `luckbound-r3-sword-one-round1` and `luckbound-r3-sword-one-round2` evidence, with matching `*-source.py` files. Final evidence is `luckbound-r3-sword-one-final/results.json`; source SHA256 `762dfea20c4bf94d078620b95569017e21d8f11578b2161f4dbec4f2f635c99b`, H1 XML SHA256 `f4c9062347a123f718a359eb8a3382effd53349c616b2d025b03a30c34b6337c`. No unrelated clips, shared solver/checker, runtime, tests or private settings were edited.
+
+Remaining one-hand failures under the unchanged design:
+
+| Clip | Current strict failures |
+|---|---|
+| ONEHAND_EQUIP | torso clearance -0.06 at frame 6, forearm -0.13 at frame 3, carry edge 30 degrees, joint step 146 degrees, twist step 148 degrees |
+| SWEEP_L1 | torso clearance -0.09 at frame 14, forearm -0.08 at frame 13, edge-first 38/53 degrees, joint step 163 degrees, twist step 86 degrees |
+| SWEEP_L2 | floor -0.19 at frame 2, wrist deviation 39 degrees, joint step 97 degrees |
+
+A targeted before/after blend diagnostic distinguishes mechanisms: equip's 146.34-degree RightLowerArm jump at frame 3 (0.100 s) already exists before blending. L1's RightUpperArm jump at frame 13 (0.433 s) grows from 139.36 to 162.55 degrees after recovery blending. L2 begins with a 147.50-degree unblended RightUpperArm jump at frame 1; entry blending reduces/relocates the largest jump to 97.28 degrees at frame 4 (0.136 s). These are measured continuity/content constraints, not proof that the documented attack roles need redesign. Further work should address the feasible pose path and endpoint constraints rather than repeat blind key tuning. Passing L3 and H1 controls must remain intact.
+
+The owner keeps the current two-hand high guard for review and may change it after the Studio walkthrough. The high blade pitch mathematically conflicts with the carry edge-up/down check: an edge axis perpendicular to a blade at 77 degrees above horizontal cannot lie within 25 degrees of vertical. No two-hand content was changed here, and no attack failure waiver is accepted. **Studio gate remains closed** while current attacks fail.
+
+Keep legacy stance sources, demo specs, historical sheets and these correction snapshots until replacement CI and owner Studio acceptance establish safe cleanup. No files were deleted.

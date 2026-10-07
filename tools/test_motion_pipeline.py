@@ -218,6 +218,67 @@ class InverseKinematics(unittest.TestCase):
 
 
 class SolverRepairs(unittest.TestCase):
+    def test_checker_inherits_contact_state_across_motion_chain(self):
+        from unittest.mock import patch
+
+        base = dict(id="T_CHAIN_BASE", kind="carry", weapon="FIXTURE_THRUST", grip="TWO", length=1,
+                    keys=[dict(t=0, hilt=[1, 1, -1], blade=[0, 0], left_u=-0.7, left_w=0.2),
+                          dict(t=1, hilt=[1, 1, -1], blade=[0, 0], left_u=-0.1, left_w=1)])
+        child = dict(base, id="T_CHAIN_CHILD", chain_from=dict(spec=base["id"], at=0.4))
+        grandchild = dict(base, id="T_CHAIN_GRANDCHILD", chain_from=dict(spec=child["id"], at=0.2))
+        specs = {s["id"]: s for s in (base, child, grandchild)}
+        expected_base = ms.Motion(base)
+        expected_child = ms.Motion(child, expected_base)
+        expected = ms.Motion(grandchild, expected_child)
+        with patch.object(clip_check, "spec_meta", side_effect=lambda name: dict(_spec=specs[name])):
+            actual = clip_check._authored_motion(grandchild["id"])
+        for u in (0, 0.1, 0.5, 1):
+            for field in ("left_u", "left_w"):
+                self.assertAlmostEqual(actual.state_at(u)["s"][field], expected.state_at(u)["s"][field])
+        self.assertNotAlmostEqual(actual.state_at(0)["s"]["left_u"], ms.Motion(grandchild).state_at(0)["s"]["left_u"])
+
+    def test_shaft_roll_path_uses_short_wrapped_transition(self):
+        from unittest.mock import patch
+
+        spec = ms.load_spec(os.path.join(SPECS_DIR, "spear.py"))[0]
+        solver = ms.Solver(spec, ms.Motion(spec))
+        states = [dict(s=dict(left_w=1), frame=i) for i in range(2)]
+
+        def candidate_cost(state, offset, psi, only_left):
+            # First frame chooses 180. The next frame prefers -150; its true
+            # 30-degree transition beats staying at 180 with cost 1.
+            cost = (100 if psi[0] == -150 else 0) if state["frame"] == 0 else (0 if psi[0] == -150 else 1)
+            return dict(left=dict(costs=np.array([float(cost)])))
+
+        with patch.object(solver, "prepare", side_effect=candidate_cost):
+            path = solver.pick_psis(states, rolls=(-150.0, 180.0), tilts=(0.0,))
+        self.assertEqual(path, [(180.0, 0, 0.0), (-150.0, 0, 0.0)])
+
+    def test_partial_regrip_clearance_matches_baked_geometry(self):
+        spec = ms.load_spec(os.path.join(SPECS_DIR, "spear.py"))[0]
+        motion = ms.Motion(spec)
+        solver = ms.Solver(spec, motion)
+        # Measured partial-regrip frame: the released forearm intersects the shaft.
+        # Keep the pose independent of subsequent authored fixes and regenerated XML.
+        values = {
+            "UpperTorso": (-4.006720, -57.960439, 0, 0, 0, 0),
+            "LeftUpperArm": (53.264931, -16.266352, 8.806052, 0, 0, 0),
+            "LeftLowerArm": (55.854610, 50.968240, 0, 0, 0, 0),
+            "LeftHand": (7.503686, -5.364583, -35.301949, 0, 0, 0),
+            "RightUpperArm": (-62.200133, 27.120346, 68.501085, 0, 0, 0),
+            "RightLowerArm": (133.399219, -16.569011, 0, 0, 0, 0),
+            "RightHand": (-28.471551, -0.397818, 0.733510, 0, 0, 0),
+        }
+        pose = {part: (B.euler(*v[:3]), np.array(v[3:])) for part, v in values.items()}
+        frames = B.fk(pose, solver.body)
+        self.assertLess(gfk.clearance_report(frames, solver.weapon, solver.grip, False, solver.body)["weapon"], -0.25)
+        self.assertGreater(gfk.clearance_report(frames, solver.weapon, solver.grip, True, solver.body)["weapon"], 0.15)
+        for weight in (0.0, 0.5, 0.999, 1.0):
+            expected = gfk.clearance_report(frames, solver.weapon, solver.grip, weight >= 0.999, solver.body)
+            actual = solver.evaluate(pose, weight)
+            self.assertAlmostEqual(actual[2], expected["weapon"], places=10)
+            self.assertEqual(actual[6], expected["worst"][0])
+
     def test_partial_left_candidate_feasibility_matches_checker_axes(self):
         spec = dict(id="T_PARTIAL_LEFT", kind="carry", weapon="FIXTURE_THRUST", grip="TWO", length=0.1,
                     keys=[dict(t=0, hilt=[0.6, 0.8, 0.65], blade=[-70, 5], left_hand=True),
@@ -320,8 +381,8 @@ class SolverRepairs(unittest.TestCase):
                     keys=[dict(t=0, hilt=hilt, blade=[0, 20]), dict(t=1, hilt=hilt, blade=[0, 20])])
         original = ms.Solver.evaluate
 
-        def force_push(solver, pose):
-            result = list(original(solver, pose))
+        def force_push(solver, pose, left_w=1.0):
+            result = list(original(solver, pose, left_w))
             result[2], result[3], result[4] = -0.02, np.array([1.0, 0, 0]), 1.0
             return tuple(result)
 

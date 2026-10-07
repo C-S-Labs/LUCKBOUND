@@ -237,7 +237,7 @@ L2 = dict(
     timeline=(0.17, 0.14, 0.46), lag=LAG, idle=IDLE,
     chain_from=dict(spec="STANCE_ATK_THRUST_L1", at=0.44),
     keys=[
-        P(0.0, phase="coil", left_u=0.06852964163439051),
+        P(0.0, phase="coil"),
         # the beat: spine-driven, the pelvis leads, the torso and then the arms whip the shaft across the front
         SB(0.06, 2, -3, [0.8, 1.4, -2.0], 2.4, -62, phase="anticipation", ease="anticipate", rl=0.1, rz=0.5, lz=-0.5, fwd=-0.05),
         SB(0.17, -6, -2, [0.8, 1.43, -2.0], 1.9, -56, phase="strike_start", ease="accelerate", rl=0.1, rz=0.5, lz=-0.6, fwd=0.15, ryaw=-30),
@@ -260,7 +260,7 @@ L3 = dict(
     check=dict(sweep_point="butt"),
     chain_from=dict(spec="STANCE_ATK_THRUST_L2", at=0.46),
     keys=[
-        P(0.0, roll=-60, phase="shuttle", left_u=-0.6688545509505724),
+        P(0.0, roll=-60, phase="shuttle"),
         SB(0.10, -48, 8, [0.0, 1.3, -2.2], 1.6, -40, roll=-60, phase="anticipation", ease="anticipate", fwd=0.2, py=-0.3, lz=-0.6, rz=0.2, rl=0.0),
         SB(0.24, -56, -3, [-0.1, 1.4, -2.0], 1.3, -34, roll=-60, phase="strike_start", ease="accelerate", fwd=0.35, py=-0.3, lz=-0.6, rz=0.1, rl=0.0, ryaw=-20),
         SB(0.32, -62, -5, [-0.6, 1.35, -2.0], 1.2, -34, roll=-60, phase="contact", ease="strike", fwd=0.4, py=-0.3, lz=-0.6, rz=0.0, rl=0.0, ryaw=-20),

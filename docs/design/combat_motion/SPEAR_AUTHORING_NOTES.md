@@ -145,3 +145,11 @@ twist 82, shoulder twist 92, per-frame joint step 75 degrees (no long-way spin),
 
 The old fitter definitions of the three spear attacks and the POLEARM carries in `tools/stance_specs.py` / `stance_poses.py`
 are now unused (the solved clips replace them, `motion_spec_ids`): remove them once the Studio check passes. Nothing else left.
+
+## Codex partial-regrip repair boundary — 2026-10-07
+
+The orchestrator independently verified a released-forearm collision that the solver incorrectly exempted: a measured equip pose reports -0.286 stud against the free forearm versus +0.154 when treated as held. The shared solver now uses the authored emitted support-hand weight (held only at >=0.999), matching strict baked checks. A geometry regression preserves this measured pose independently of future bakes. Shaft-roll transitions now wrap 180 to -150 as 30 degrees; the checker resolves inherited contact state through complete chains instead of isolated children. Python 38/38 passes; checker thresholds are unchanged.
+
+Reviewed bounded worker source changes stage the walk torso in its idle profile with smaller sway; equip reaches its documented .30-second join and exact idle endpoint; heavy completes regrip at .62; L2 has a shorter early slide and idle-aligned recovery; L3 shifts its lead pivot forward while retaining butt-end intent. Obsolete contact-skip ranges were removed, strengthening checks. Redundant copied first-key contact constants were removed because the checker now resolves the same inherited chain state as the solver. Timings, runtime delivery, grip and passing L1 source are unchanged.
+
+This is a source-development boundary, not clip acceptance. Fresh ten-clip scratch solve is running in TEMP/luckbound-r3-regrip-spear (log/script with the same prefix); live bakes remain the previous committed snapshot until strict replacement results are reviewed. Worker partial source remains preserved at C:/Dev/branch/r3-codex-spear-pass after its usage-limit failure. No worker restart authorized. Keep legacy sources, old bakes and historical evidence until replacement validation and owner Studio acceptance.
