@@ -1,6 +1,6 @@
 {
   "date": "2026-10-07",
-  "summary": "17/55 fixture clips; 3/19 attacks pass strict checks",
+  "summary": "18/55 fixture clips; 4/19 attacks pass strict checks",
   "gate": "CLOSED",
   "source_sha256": {
     "tools/motion_solver.py": "08080e0a0698cd7bf0c106a6e19c3774991ff7ae53db39f4ed32f95054c7c494",
@@ -10,7 +10,7 @@
     "tools/grip_fk.py": "deb1c7c99cee2103baef2a4d5acc548c39201c236ee28fb89581a94b027bef91",
     "tools/grip_table.py": "3b7dc4ebbed950e065237a1893d527de5e63d8853f8d1b7c7861bc76f3a911c6",
     "tools/gen_player_anims.py": "f46bb3cceb7bf9f02d0ba8718079ef93fe15a12f5c705856f7a6c8da77082f12",
-    "tools/motion_specs/sword.py": "3429ec5ecf706beab8b8616395a6b7fa560a1e2a40a1e6f040f4a31d41935ee0",
+    "tools/motion_specs/sword.py": "fb4b396808942b4017e946c6b00fb4aa275049b0626fef35122643b7fd97d5d4",
     "tools/motion_specs/greatsword.py": "28db582bcc4f7b36875042c333ba0027d8ddecb33a5a07349a88d74a8a32b687",
     "tools/motion_specs/spear.py": "94c53d0902e985457665c5b7d43de4f9e140caf17d665125fce8bb0d445e426d",
     "tools/motion_specs/staff.py": "23b9a57c6e7e7c96765a91ce5d7c6088a8845033082ff61e83a7765da544c23c"
@@ -1018,30 +1018,26 @@
     {
       "name": "STANCE_ATK_SWEEP_H1",
       "weapon": "FIXTURE_SWEEP",
-      "grip": 0.15800018841884864,
+      "grip": 0.1580002201953662,
       "frames": 28,
-      "fails": [
-        "edge-first 37/51deg",
-        "joint step 162",
-        "twist step 84"
-      ],
+      "fails": [],
       "warns": [],
-      "clear": 0.031915176082303265,
-      "clear_frame": 17,
-      "clear_prim": "torso",
-      "fore": 0.01728343454830389,
-      "fore_frame": 4,
-      "floor": 1.9576892858005916,
-      "floor_frame": 2,
+      "clear": 0.0429530461046983,
+      "clear_frame": 11,
+      "clear_prim": "head",
+      "fore": 0.12040025615965172,
+      "fore_frame": 9,
+      "floor": 1.9664782229791562,
+      "floor_frame": 26,
       "lgap": null,
       "pelv": 0.77608299378417,
       "bad_frames": 0,
       "bad_list": [],
       "edge_lead": [
-        37.402804755814984,
-        50.83100085962422
+        17.159584229140194,
+        36.20692684605671
       ],
-      "edge": 38.85636362015713,
+      "edge": 17.74080321988084,
       "idle": 0.05538332222188133,
       "start": 0.05538332222188133,
       "chain": null,
@@ -1051,37 +1047,37 @@
           5.0
         ],
         [
-          18.176676445401846,
-          13.785301906423781
+          15.06582990928204,
+          14.02799605984547
         ]
       ],
       "reach": null,
-      "wrist_flex": 50.36286961447583,
-      "wrist_dev": 34.33447807482957,
-      "forearm_twist": 59.55872697646858,
-      "shoulder_twist": 48.52214774651307,
-      "joint_step": 162.4632726978076,
+      "wrist_flex": 71.26442031090886,
+      "wrist_dev": 34.4616562891293,
+      "forearm_twist": 73.7271356034298,
+      "shoulder_twist": 52.70328636335529,
+      "joint_step": 74.60631843192914,
       "grip_r": 0.0,
       "edge_first": [
-        37.402804755814984,
-        50.83100085962422
+        17.159584229140194,
+        36.20692684605671
       ],
       "wrist": [
-        50.36286961447583,
-        34.33447807482957
+        71.26442031090886,
+        34.4616562891293
       ],
       "twist": [
-        59.55872697646858,
-        48.52214774651307,
-        84.03585370352795
+        73.7271356034298,
+        52.70328636335529,
+        45.26188806118546
       ],
       "behind": null,
-      "ok": false,
-      "sha256": "339243efb6f76fcec7588a86b51d4ace1ca81579e63092fae77b6b6978b18ea0",
+      "ok": true,
+      "sha256": "f4c9062347a123f718a359eb8a3382effd53349c616b2d025b03a30c34b6337c",
       "solver_owned": true,
-      "active_blade_turn": 68.89725282633076,
-      "active_wrist_turn": 3.567740842883547,
-      "active_forearm_turn": 70.33905182076276
+      "active_blade_turn": 28.155015673290677,
+      "active_wrist_turn": 6.211693200913915,
+      "active_forearm_turn": 23.273531992419244
     },
     {
       "name": "STANCE_ATK_SWEEP_L1",

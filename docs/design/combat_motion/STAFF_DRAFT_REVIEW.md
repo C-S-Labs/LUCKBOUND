@@ -1,6 +1,6 @@
 # Staff live versus parked draft — owner review
 
-The draft remains parked. This comparison does not promote clips or change runtime content. Current live validation and previews are in [ROUND3_VALIDATION.md](ROUND3_VALIDATION.md).
+The owner approved developing the draft three-light chain plus separate heavy on 2026-10-07. The parked source remains preserved. This comparison does not certify or promote its failing bakes. Partial development is isolated in `C:/Dev/branch/r3-codex-staff-draft-pass`; it is not yet integrated into live content. Current live validation and previews are in [ROUND3_VALIDATION.md](ROUND3_VALIDATION.md).
 
 Owner clarification (2026-10-07): staff designs may be magic-only or hybrid melee/magic. Melee is optional per weapon;
 this draft is one hybrid proposal, not a mandatory moveset for every staff. A magic-only staff needs no TWO grip.

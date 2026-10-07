@@ -92,7 +92,8 @@ that weapon's design. A magic-only staff needs no melee moveset or alternate gri
 `SWEEP` and `THRUST` attacks in the same moveset, or offer an alternate grip. Class remains metadata; generic
 Systems do not branch on staff type. The Ascendant's legendary greataxe/staff is an example of hybrid intent,
 not authorization to build or overwrite its owner-edited asset here. The parked fixture draft is a proposed
-hybrid moveset and remains an owner review choice.
+hybrid moveset whose three-light chain and separate heavy the owner approved for development on 2026-10-07.
+Its parked source remains preserved; failing draft bakes are not accepted for Studio.
 Equip always starts at the default grip. Every grip change bumps the equipment revision.
 
 Adding a weapon = one `Content/Weapons` file (+ a stance file if it needs a new carry). No System changes.

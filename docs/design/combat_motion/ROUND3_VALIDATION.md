@@ -1,12 +1,12 @@
 # Round 3 current baked validation — 2026-10-07
 
-17/55 fixture clips; 3/19 attacks pass strict checks.
+18/55 fixture clips; 4/19 attacks pass strict checks.
 
 **Studio gate: CLOSED.** Author waivers remain unaccepted. Results measure current XML after endpoint blending; parked draft metrics are separate historical probes.
 
 | Weapon | Fixtures passing | Attacks passing |
 |---|---|---|
-| FIXTURE_SWEEP | 6/19 | 1/7 |
+| FIXTURE_SWEEP | 7/19 | 2/7 |
 | FIXTURE_HEAVY | 2/10 | 0/4 |
 | FIXTURE_THRUST | 5/10 | 1/4 |
 | FIXTURE_CAST | 4/16 | 1/4 |
@@ -25,7 +25,6 @@
 | STANCE_ATK_SWEEP2H_H1 | clear -0.61@6 (torso); fore -0.64@5; lgap 0.86; az start 106 vs 75; wrist flex 81; wrist dev 168; twist 127; shoulder twist 175; joint step 179 |
 | STANCE_ATK_SWEEP2H_L1 | clear -0.44@16 (torso); fore -0.67@16; lgap 0.49; edge-first 36/62deg; az end 59 vs -40; wrist flex 78; wrist dev 152; twist 150; shoulder twist 170; joint step 179; twist step 179 |
 | STANCE_ATK_SWEEP2H_L2 | clear -0.62@1 (torso); fore -0.81@5; lgap 0.41; edge-first 40/45deg; wrist flex 79; wrist dev 83; twist 177; joint step 90 |
-| STANCE_ATK_SWEEP_H1 | edge-first 37/51deg; joint step 162; twist step 84 |
 | STANCE_ATK_SWEEP_L1 | clear -0.09@14 (torso); fore -0.08@13; edge-first 38/53deg; joint step 163; twist step 86 |
 | STANCE_ATK_SWEEP_L2 | floor -0.19@2; wrist dev 39; joint step 97 |
 | STANCE_ATK_THRUST_H1 | clear -0.28@21 (LeftForearm) |
@@ -70,10 +69,9 @@ All sheets below use the same current XML snapshot as the JSON manifest. PASS/FA
 - [staff attacks](previews/round3/staff_attacks.png)
 - [staff hands](previews/round3/staff_hands.png)
 - [staff carries](previews/round3/staff_carries.png)
-
 ## Validation and provenance
 
-The generator completed all 75 clips from source boundary `5811ac5`. Python regressions pass 35/35; Luau passes 1,537/1,537. StyLua, grip drift and Rojo build pass. Source Selene reports 0 errors, 23 warnings and 0 parse errors. The generated standalone test harness has separate lint failures (92 errors/197 warnings); no unrelated cleanup was attempted. Remote CI and owner Studio acceptance remain pending.
+The generator completed all 75 clips from shared source boundary `5811ac5`; the independently checked sword overhead repair `231e223` was integrated at `0f8defe` and its current XML is included. Python regressions pass 35/35; Luau passes 1,537/1,537. StyLua, grip drift and Rojo build pass. Source Selene reports 0 errors, 23 warnings and 0 parse errors. The generated standalone test harness has separate lint failures (92 errors/197 warnings); no unrelated cleanup was attempted. Remote CI and owner Studio acceptance remain pending.
 
 [Current JSON evidence](round3_validation.json) records source/clip SHA256 hashes, strict checker output and actual post-blend Active-window blade, wrist and forearm turns. Solver diagnostics precede endpoint blending; current XML checks govern acceptance. [Parked staff probe](round3_staff_draft_probe.json) is a separate historical memory-only snapshot. [Draft review](STAFF_DRAFT_REVIEW.md) has separate fresh draft geometry evidence and sheets; neither is current runtime acceptance.
 
@@ -93,3 +91,5 @@ Studio is blocked until all current attacks pass the strict checker or the owner
 - Record clip-specific acceptance or failures. A numeric pass alone does not establish visual quality.
 
 Keep legacy stance modules, demo specs, historical author notes/previews and the parked staff draft. Replacement CI and owner Studio acceptance are still pending; no cleanup deletion is approved.
+
+
