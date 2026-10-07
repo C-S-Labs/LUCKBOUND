@@ -37,26 +37,28 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 ---
 
 ## Session 250 — 2026-10-07 — Combat continuation: contact and content-contract corrections
-**Local:** task branch, following `9d96994`   **Tests:** Python 35/35; targeted SWEEP_L3 and CAST_L1 strict passes
+**Local:** source boundary `5811ac5`   **Tests:** Python 35/35; Luau 1,537/1,537; strict 17/55 fixtures, 3/19 attacks
 
 ### Done
 - Resumed orchestration on owner instruction, using two Codex read-only reviewers and preserving all partial work.
 - Removed sword TWO's obsolete right-arm-only refit disable/cap override; the shared both-hand refit now applies with its authored bounds.
 - Corrected greatsword's `xz` mirror to its documented `z` setup, without changing grip, moveset or attack timing.
 - Left contact, refit and gap reporting now follow the actual welded hilt after right reach clamps. An independent FK regression proves the requested and baked targets differ and checks both prepare and refit paths.
-- Added anatomical feasibility masks to the continuity search, evaluated on actual blended left joints including residual Hand axial rotation; all-infeasible frames retain truthful diagnostics. Eliminated redundant right-arm clearance scoring from left-roll reach probes. Python 35/35 and grip drift pass. Targeted SWEEP_L3 and CAST_L1 now pass strict checks; complete final regeneration is running. Live CAST_L1 now has actual carry entry/recovery references.
-- Owner clarified magic-only versus hybrid staffs per design; separate draft review document, three sheets and fresh geometry evidence are complete without promotion. Owner requested primary-weapon timed parry/held block, physical-only stagger and future boss pressure, explicitly eligible magic projectile parry without caster stagger, and optional future offhand slot (not implemented). COMBAT_DEFENSE.md records the contract; shared stamina authority decision is pending.
+- Added anatomical feasibility masks to the continuity search, evaluated on actual blended left joints including residual Hand axial rotation; all-infeasible frames retain truthful diagnostics. Eliminated redundant right-arm clearance scoring from left-roll reach probes. Python 35/35 and grip drift pass. Complete regeneration finished all 75 clips; current XML passes 17/55 fixtures and 3/19 attacks (SWEEP_L3, THRUST_L1, CAST_L1). Live CAST_L1 now has actual carry entry/recovery references. Twelve current sheets and hashed evidence regenerated.
+- Owner clarified magic-only versus hybrid staffs per design; separate draft review document, three sheets and fresh geometry evidence are complete. Owner approved developing the hybrid draft three-light chain plus separate heavy, preserving magic-only support. Three isolated Codex workers are developing/reviewing sword, spear and staff content at the shared source boundary; no failing draft bake is accepted automatically.
+- Owner requested primary-weapon timed parry/held block, physical-only stagger and future boss pressure, explicitly eligible magic projectile parry without caster stagger, and optional future offhand slot (not implemented). COMBAT_DEFENSE.md records the contract. Owner chose contract/animations first, then shared server stamina authority before combat finalization.
 
 ### Decisions made
-- No checker thresholds or waivers changed. Staff draft stays parked; owner is reviewing the fresh hybrid proposal.
+- No checker thresholds or attack waivers changed. Parked staff source stays preserved while its approved design is developed separately. Sword high guard remains for owner Studio review and possible change; revisit it during the walkthrough.
 - Shared failures remain distinct from legacy staff content failures. Do not assume a passing code test certifies visual motion.
 
 ### Stopped at
-Continuing regeneration and current strict validation; Studio remains CLOSED under the previous 1/19 attack result until new XML is measured. No push, PR or main merge.
+Current source/bake baseline measured; integrating bounded worker repairs next. Studio remains CLOSED: 3/19 current attacks pass. Spear diagnostics exposed an unconditional held-forearm exclusion during partial regrip; shared repair is pending. No push, PR or main merge.
 
 ### Next
-1. Measure current regenerated XML and update the failure report and offline sheets.
-2. Continue targeted repairs within documented design; request a design choice only when needed.
+1. Review and integrate bounded worker changes, then correct shared partial-regrip clearance and continuity blockers with targeted regressions.
+2. Develop the approved hybrid staff chain; settle S3 single versus multiple hit windows with owner (question pending).
+3. Author per-weapon defense contracts/animations, then migrate shared stamina authority before completing defensive runtime and finalizing combat.
 
 ### Leftovers
 Preserve legacy stance modules, demo specs, historical sheets and parked staff draft until replacement CI and owner Studio acceptance. No deletion approved.

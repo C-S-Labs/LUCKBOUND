@@ -455,7 +455,7 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/COMBAT_DEFENSE.md
 
-- `docs/COMBAT_DEFENSE.md` (57) - Weapon defense contract — owner direction, 2026-10-07 · new
+- `docs/COMBAT_DEFENSE.md` (57) - Weapon defense contract — owner direction, 2026-10-07 · 2026-10-07
   - `COMBAT_DEFENSE.md`: Required behavior:7, Authority and integration:24, Future optional offhand slot:44, Validation gates:50
 
 ### docs/COMBAT_FOUNDATION.md
@@ -650,8 +650,8 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9336) - LUCKBOUND — Work Log · 2026-10-07
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 250 — 2026-10-07 — Combat continuation: contact and :39, Done:42, Decisions made:50, Stopped at:54, Next:57, Leftovers:61, Session 249 — 2026-10-07 — Combat round 3 resume: shared rep:63, Done:66, Decisions made:74, Stopped at:78, Next:81, Leftovers:86, Session 248 — 2026-10-07 — Combat round 3 Codex takeover, st:88, Done:91, Decisions made:97, Stopped at:101, Next:106, Leftovers:111, Session 247 — 2026-10-06 — Combat round 3: animation pipelin:114, Done:117, Decisions made:124, Stopped at:127, Next:130, Leftovers:134, Session 246 — 2026-10-06 — Combat round 2: grips, aim, input:139, Done:142, Decisions made:149, Stopped at:153, Next:156, Leftovers:160, Session 245 — 2026-10-05 — Combat + weapon foundation (build:165, Done:168, Decisions made:177, Stopped at:182, ... +1268 more
+- `docs/WORKLOG.md` (9338) - LUCKBOUND — Work Log · 2026-10-07
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 250 — 2026-10-07 — Combat continuation: contact and :39, Done:42, Decisions made:51, Stopped at:55, Next:58, Leftovers:63, Session 249 — 2026-10-07 — Combat round 3 resume: shared rep:65, Done:68, Decisions made:76, Stopped at:80, Next:83, Leftovers:88, Session 248 — 2026-10-07 — Combat round 3 Codex takeover, st:90, Done:93, Decisions made:99, Stopped at:103, Next:108, Leftovers:113, Session 247 — 2026-10-06 — Combat round 3: animation pipelin:116, Done:119, Decisions made:126, Stopped at:129, Next:132, Leftovers:136, Session 246 — 2026-10-06 — Combat round 2: grips, aim, input:141, Done:144, Decisions made:151, Stopped at:155, Next:158, Leftovers:162, Session 245 — 2026-10-05 — Combat + weapon foundation (build:167, Done:170, Decisions made:179, Stopped at:184, ... +1268 more
 
 ### docs/archive
 
@@ -698,15 +698,15 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
   - `GREATSWORD_AUTHORING_NOTES.md`: Design decisions:10, Timings (TIMING doc wins) and content:26, Per-clip facts:40, Checker results (tools/clip_check.py --strict; see "waivers":54, What could not be met (and why):72, Sanity list (owner checklist), per attack:85, Leftovers recommended for removal (after Studio confirmation:99
 - `docs/design/combat_motion/PIPELINE.md` (224) - Motion pipeline: spec, solver, preview, checker · 2026-10-07
   - `PIPELINE.md`: The body (`r15_body.py`):19, The spec (a Python dict; a file may define `SPEC` or a list :43, The solver (`motion_solver.py`):97, Running it:150, Checker thresholds (`clip_check.py` constants):182, The worked examples (demonstrations of the pipeline, not fin:204, Known limits and open points:214
-- `docs/design/combat_motion/ROUND3_VALIDATION.md` (77) - Round 3 current baked validation — 2026-10-07 · 2026-10-07
-  - `ROUND3_VALIDATION.md`: Current failures:16, Current preview sheets:62
+- `docs/design/combat_motion/ROUND3_VALIDATION.md` (95) - Round 3 current baked validation — 2026-10-07 · 2026-10-07
+  - `ROUND3_VALIDATION.md`: Current failures:14, Current preview sheets:57, Validation and provenance:74, Owner decisions and conditional Studio checklist:80
 - `docs/design/combat_motion/SPEAR_AUTHORING_NOTES.md` (147) - FIXTURE_THRUST (spear): authoring notes, round 3 · 2026-10-07
   - `SPEAR_AUTHORING_NOTES.md`: Decisions as built:10, Attack table:26, Phases (percent of the clip) and body chain:38, Cancel windows and next compatible:55, Recovery endpoints:60, Carries (loops are upper body only):64, Checker results (final, `python tools/clip_check.py` logic, :71, Sanity list per clip (frame-by-frame review of the previews,:96, What could not be met (honest limits):110, Tool changes (additive, for merging with the sibling authors:130, Leftovers:144
 - `docs/design/combat_motion/SPEAR_STAFF.md` (407) - SPEAR and STAFF — Motion Spec (R15) · 2026-10-06
   - `SPEAR_STAFF.md`: 0. Conventions (read first):8, A. Principles and chosen techniques:39, A.1 What the research says (with source tags):41, A.2 Chosen techniques:107, B. Attack tables:135, B.1 SPEAR Guard (start pose of SL1 and home of all spear cli:140, B.2 SL1 DRIVE THRUST:147, B.3 SL2 SWEEPING BEAT:169, B.4 SL3 SHUTTLE BUTT-RISE:188, B.5 SH PASSING LUNGE (heavy):206, B.6 STAFF — caster grip:226, B.7 STAFF — melee grip (quarterstaff):255, C. Weapon-aware locomotion (upper-body-only poses):317, C.1 Spear:322, C.2 Staff:341, D. DRAFT specs (NOT in scope now):356, E. Satisfying versus effective:367, F. Open questions:377, G. Source log and research disclosure:387
 - `docs/design/combat_motion/STAFF_AUTHORING_NOTES.md` (57) - Staff (FIXTURE_CAST) authoring notes, round 3: PARTIAL · 2026-10-07
   - `STAFF_AUTHORING_NOTES.md`: Shipped (solver-owned, `tools/motion_specs/staff.py`):9, NOT shipped (kept in `tools/motion_specs/_staff_draft.py`, w:25, Design that is ready to resume (from the draft):41, Sanity list (owner list) and rules A/B:50
-- `docs/design/combat_motion/STAFF_DRAFT_REVIEW.md` (38) - Staff live versus parked draft — owner review · new
+- `docs/design/combat_motion/STAFF_DRAFT_REVIEW.md` (38) - Staff live versus parked draft — owner review · 2026-10-07
   - `STAFF_DRAFT_REVIEW.md`: Separate offline draft review:21
 - `docs/design/combat_motion/SWORD_AUTHORING_NOTES.md` (104) - Sword authoring notes (FIXTURE_SWEEP, round 3) · 2026-10-07
   - `SWORD_AUTHORING_NOTES.md`: Decisions and the changes they forced:17, Attack table (S/A/R, measured against configured):37, Checker results (final assets):60, Sanity list (visual review of the sheets; 1H clips only, 2H :81, Tool changes (all additive; see the handoff):91, Open issues:98
@@ -716,8 +716,8 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
   - `TIMING_TRANSITIONS_FEEL.md`: A. Principles and findings:27, A1. Responsiveness beats realism; spend frames on follow-thr:29, A2. Souls reference numbers (motion references only, not cop:43, A3. Cancels and buffers:62, A4. Hit-stop, shake:76, A5. Transitions:86, A6. Server authority and 30 fps:100, B. Recommended timings:113, B1. Reasoning: feel versus risk:155, B2. Stamina economy check (100 max, regen 30/s after 0.45 s :173, C. Momentum inheritance on our system:202, C1. Mechanism, plainly:208, C2. Authoring contract (proposed, mark as the rule for the a:212, C3. Fade-time numbers and whether they should be data:230, D. Transition specs:252, D1. Sprint -> attack:281, D2. Roll -> attack:289, D3. Landing -> movement:294, D4. Airborne attack rules (spec only; today attacks are gate:299, E. Hit feedback spec:310, E1. Impact timing versus contact:315, E2. Hit-stop by weapon weight (client, attacker and target t:321, E3. Server timeline:339, E4. Camera impulse (CombatController.onHit):346, E5. Enemy flinch hooks:359, F. Weapon-aware locomotion timing:366, G. Acceptance checklist (measurable):394, H. Open questions:424, Sources:444
 - `docs/design/combat_motion/WEAPON_FILE_CONVENTIONS.md` (45) - Content/Weapons · 2026-10-07
 - `docs/design/combat_motion/round3_staff_draft_probe.json` (30) · 2026-10-07
-- `docs/design/combat_motion/round3_validation.json` (3922) · 2026-10-07
-- `docs/design/combat_motion/staff_draft_review.json` (642) · new
+- `docs/design/combat_motion/round3_validation.json` (3892) · 2026-10-07
+- `docs/design/combat_motion/staff_draft_review.json` (642) · 2026-10-07
 
 ### (root)
 

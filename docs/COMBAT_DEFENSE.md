@@ -28,8 +28,8 @@ client clock, target, stamina or claimed outcome. A matching release closes the 
 death, character removal, lost input capture and touch cancellation release defense safely.
 
 The current stamina pool is client-owned (`CombatSystem` spends through `SPEND_FREE`). Authoritative depletion
-must use the existing shared pool rather than a second defense resource. The owner is deciding whether this round
-includes the additive server-authority/prediction bridge or first delivers the contract/animations. Client-reported
+must use the existing shared pool rather than a second defense resource. The owner chose contracts and weapon
+animations first, followed by the server-authority/prediction bridge before combat is finalized. Client-reported
 stamina cannot authorize mitigation. Accepted movement controls and feel remain the baseline.
 
 Defensive action parameters and presentation belong to weapon content and its resolved equipment snapshot.
