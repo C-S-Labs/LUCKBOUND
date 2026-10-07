@@ -62,9 +62,9 @@ return {
 					Id = "CAST_L1",
 					Presentation = { Slot = "Cast", PreviewKey = "STANCE_ATK_CAST_L1" },
 					Timeline = {
-						StartupSeconds = 0.35,
-						ActiveSeconds = 0.08,
-						RecoverySeconds = 0.5,
+						StartupSeconds = 0.3,
+						ActiveSeconds = 0.04,
+						RecoverySeconds = 0.4,
 					},
 					StaminaCost = 10,
 					Damage = 1,
@@ -75,10 +75,11 @@ return {
 						Speed = 60,
 						Radius = 0.8,
 						LifetimeSeconds = 1.6,
-						OriginOffset = { X = 1, Y = 3, Z = -4.3 },
+						-- The orb's position in the clip at the release frame (0.30 s), root-local.
+						OriginOffset = { X = 1.5, Y = 3.2, Z = -5.2 },
 					},
 					Movement = { SpeedMultiplier = 0.2, Face = true },
-					Cancels = { ROLL = { From = 0.5, To = 0.93 } },
+					Cancels = { ROLL = { From = 0.5, To = 0.72 } },
 					Impact = { StaggerWeight = 1 },
 				},
 				CAST_H1 = {

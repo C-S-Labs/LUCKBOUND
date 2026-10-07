@@ -156,7 +156,7 @@ def identify(name):
 
 
 def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=None, kind=None, reach=None,
-               idle=None, chain_from=None, chain_at=None, sample_step=1, wrist_limits=False, idle_end_only=False, edge_first=False, twist_limits=False):
+               idle=None, chain_from=None, chain_at=None, sample_step=1, wrist_limits=False, idle_end_only=False, edge_first=False, twist_limits=False, left_slide=False, strike_end=None):
     name, loop, data = parse_clip(path)
     aid = None
     if weapon is None:
@@ -211,7 +211,12 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         if rep["weapon"] < CLEAR_MIN or rep["forearm"] < FOREARM_MIN:
             bad_frames.append(i)
         if two and hands_on(t):
-            if g.get("left_slide"):
+            if authored_motion is not None:
+                state = authored_motion.state_at(t / authored_motion.length)
+                hold = state["s"]["left_u"]
+                target = gfk.weapon_point(rep["W"], hold)
+                gap_max = max(gap_max, float(np.linalg.norm(gfk.grip_point(fr, "Left") - target)))
+            elif g.get("left_slide") or left_slide:
                 gap_max = max(gap_max, gfk.left_axis_gap(fr, g, rep["W"]))
             else:
                 gap_max = max(gap_max, gfk.left_contact(fr, g, rep["W"])[2])
@@ -288,7 +293,24 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
             if res["edge"] is not None and res["edge"] > EDGE_ATTACK_MAX:
                 res["fails"].append(f"edge {res['edge']:.0f}deg")
 
-    # first / last pose vs the stance idle, and chain continuity
+    # Resolve authored entry, chain and recovery targets independently.
+    authored = meta.get("_spec", {})
+
+    def reference(clip_id):
+        ref_path = os.path.join(os.path.dirname(path), clip_id + ".rbxmx")
+        if not os.path.exists(ref_path):
+            res["fails"].append(f"missing transition reference {clip_id}")
+            return None
+        return ref_path
+
+    end_id = authored.get("end_pose_from")
+    start_id = authored.get("start_pose_from")
+    chain = authored.get("chain_from")
+    if end_id:
+        idle = reference(end_id)
+        idle_end_only = True
+    elif chain:
+        idle_end_only = True
     res["idle"] = None
     if idle:
         _, _, idata = parse_clip(idle)
@@ -296,6 +318,17 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         res["idle"] = _pose_diff(data[-1][1], ip) if idle_end_only else max(_pose_diff(data[0][1], ip), _pose_diff(data[-1][1], ip))
         if res["idle"] > POSE_MATCH_MAX:
             res["fails"].append(f"idle {res['idle']:.1f}deg")
+    res["start"] = None
+    if start_id:
+        start_path = reference(start_id)
+        if start_path:
+            _, _, start_data = parse_clip(start_path)
+            res["start"] = _pose_diff(data[0][1], start_data[0][1])
+            if res["start"] > POSE_MATCH_MAX:
+                res["fails"].append(f"start {res['start']:.1f}deg")
+    if chain and chain_from is None:
+        chain_from = reference(chain["spec"])
+        chain_at = chain["at"]
     res["chain"] = None
     if chain_from:
         _, _, pdata = parse_clip(chain_from)
@@ -310,7 +343,7 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         s, a, r = timeline
         lo, hi = _active_window(times, timeline)
         if kind == "SWEEP" and azimuth is not None:
-            tips = [wmats[k][0] @ np.array([0, g["lo"] if meta.get("sweep_point") == "butt" else g["hi"], 0]) + wmats[k][1] for k in (lo, hi)]
+            tips = [wmats[k][0] @ np.array([0, g["lo"] if (strike_end or meta.get("sweep_point")) == "butt" else g["hi"], 0]) + wmats[k][1] for k in (lo, hi)]
             meas = [gfk.azimuth(tp) for tp in tips]
             res["az"] = (azimuth, tuple(meas))
             for want, got, tag in zip(azimuth, meas, ("start", "end")):
@@ -449,6 +482,8 @@ def main(argv=None):
     ap.add_argument("--weapon")
     ap.add_argument("--grip")
     ap.add_argument("--two", action="store_true")
+    ap.add_argument("--strike-end", default=None, choices=("tip", "butt"), help="SWEEP azimuth is measured at this end of the weapon")
+    ap.add_argument("--left-slide", action="store_true", help="the left hand may slide along the shaft (gap to the nearest shaft point)")
     ap.add_argument("--timeline")
     ap.add_argument("--azimuth")
     ap.add_argument("--kind")
@@ -460,8 +495,17 @@ def main(argv=None):
     ap.add_argument("--twist-limits", action="store_true", help="assert forearm twist <= 80, shoulder twist <= 90, no long-way step")
     ap.add_argument("--wrist-limits", action="store_true", help="fail clips whose wrist exceeds flex 75 / deviation 35")
     a = ap.parse_args(argv)
+    import glob
+
+    paths = []
+    for pattern in a.clips:
+        matches = sorted(glob.glob(pattern))
+        if not matches:
+            ap.error(f"no clips match: {pattern}")
+        paths.extend(matches)
+    paths = list(dict.fromkeys(paths))
     results = []
-    for path in a.clips:
+    for path in paths:
         stance = os.path.basename(path).startswith("STANCE_")
         idle = a.idle
         if idle is None and stance:
@@ -489,6 +533,8 @@ def main(argv=None):
                 wrist_limits=a.strict or a.wrist_limits,
                 edge_first=a.strict or a.edge_first,
                 twist_limits=a.strict or a.twist_limits,
+                left_slide=a.left_slide,
+                strike_end=a.strike_end,
             )
         )
     print(fmt_table(results))
