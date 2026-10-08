@@ -1,18 +1,14 @@
 # Round 3 current baked validation — 2026-10-07
 
-18/55 fixture clips; 4/19 attacks pass strict checks.
+21/55 fixture clips; 6/19 attacks pass strict checks.
 
 **Studio gate: CLOSED.** Author waivers remain unaccepted. Results measure current XML after endpoint blending; parked draft metrics are separate historical probes.
-
-This is the committed sword-integration bake snapshot at `c680b0c`. Subsequent shared partial-regrip, wrapped-roll
-and inherited-contact repairs pass 38 Python tests, but their replacement bakes are not yet promoted. Spear scratch
-validation is in progress; this snapshot does not certify that pending source or the isolated staff development.
 
 | Weapon | Fixtures passing | Attacks passing |
 |---|---|---|
 | FIXTURE_SWEEP | 7/19 | 2/7 |
 | FIXTURE_HEAVY | 2/10 | 0/4 |
-| FIXTURE_THRUST | 5/10 | 1/4 |
+| FIXTURE_THRUST | 8/10 | 3/4 |
 | FIXTURE_CAST | 4/16 | 1/4 |
 
 ## Current failures
@@ -31,9 +27,7 @@ validation is in progress; this snapshot does not certify that pending source or
 | STANCE_ATK_SWEEP2H_L2 | clear -0.62@1 (torso); fore -0.81@5; lgap 0.41; edge-first 40/45deg; wrist flex 79; wrist dev 83; twist 177; joint step 90 |
 | STANCE_ATK_SWEEP_L1 | clear -0.09@14 (torso); fore -0.08@13; edge-first 38/53deg; joint step 163; twist step 86 |
 | STANCE_ATK_SWEEP_L2 | floor -0.19@2; wrist dev 39; joint step 97 |
-| STANCE_ATK_THRUST_H1 | clear -0.28@21 (LeftForearm) |
-| STANCE_ATK_THRUST_L2 | lgap 0.48; joint step 111 |
-| STANCE_ATK_THRUST_L3 | fore -0.58@8; lgap 0.36; joint step 86 |
+| STANCE_ATK_THRUST_L2 | lgap 0.41; joint step 111 |
 | STANCE_CASTER_EQUIP | fore -0.51@12; floor -0.13@8; lgap 3.85 |
 | STANCE_CASTER_LOCKON | fore -0.36@15; lgap 1.51 |
 | STANCE_CASTER_RUN | fore -0.48@13; floor -0.00@0; lgap 1.50 |
@@ -48,8 +42,7 @@ validation is in progress; this snapshot does not certify that pending source or
 | STANCE_HEAVY_RUN | fore -0.09@18 |
 | STANCE_HEAVY_WALK | fore -0.12@26 |
 | STANCE_ONEHAND_EQUIP | clear -0.06@6 (torso); fore -0.13@3; edge 30deg; joint step 146; twist step 148 |
-| STANCE_POLEARM_EQUIP | clear -0.29@17 (LeftForearm) |
-| STANCE_POLEARM_WALK | clear -0.12@15 (torso); joint step 84 |
+| STANCE_POLEARM_EQUIP | clear -0.27@10 (LeftForearm) |
 | STANCE_SWORD2H_EQUIP | clear -0.07@3 (torso); fore -0.06@16; edge 79deg; wrist flex 89; wrist dev 50; twist 82 |
 | STANCE_SWORD2H_IDLE | fore -0.09@27; edge 79deg; wrist flex 81 |
 | STANCE_SWORD2H_LOCKON | fore -0.09@46; edge 74deg; wrist flex 89; wrist dev 68; twist 124 |
@@ -73,9 +66,10 @@ All sheets below use the same current XML snapshot as the JSON manifest. PASS/FA
 - [staff attacks](previews/round3/staff_attacks.png)
 - [staff hands](previews/round3/staff_hands.png)
 - [staff carries](previews/round3/staff_carries.png)
+
 ## Validation and provenance
 
-The generator completed all 75 clips from shared source boundary `5811ac5`; the independently checked sword overhead repair `231e223` was integrated at `0f8defe` and its current XML is included. Python regressions pass 35/35; Luau passes 1,537/1,537. StyLua, grip drift and Rojo build pass. Source Selene reports 0 errors, 23 warnings and 0 parse errors. The generated standalone test harness has separate lint failures (92 errors/197 warnings); no unrelated cleanup was attempted. Remote CI and owner Studio acceptance remain pending.
+Current strict checking at primary HEAD `6874dc8` measures **21/55 fixtures and 6/19 attacks passing**. This is a mixed bake snapshot: baseline clips were generated at `5811ac5`; sword overhead XML came from `231e223`; the ten spear clips were generated and integrated at `6874dc8` against shared repair boundary `7167071`. The JSON source hashes identify the current validation inputs, not a claim that every clip was regenerated from those inputs. Python regressions pass 38/38; Luau 1,537/1,537 and StyLua/grip/Rojo remain the prior validated boundary, with no semantic runtime changes integrated since. Source Selene previously reported 0 errors/23 warnings; generated harness lint failures remain separate. Remote CI and owner Studio acceptance are pending.
 
 [Current JSON evidence](round3_validation.json) records source/clip SHA256 hashes, strict checker output and actual post-blend Active-window blade, wrist and forearm turns. Solver diagnostics precede endpoint blending; current XML checks govern acceptance. [Parked staff probe](round3_staff_draft_probe.json) is a separate historical memory-only snapshot. [Draft review](STAFF_DRAFT_REVIEW.md) has separate fresh draft geometry evidence and sheets; neither is current runtime acceptance.
 

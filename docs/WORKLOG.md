@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 251 — 2026-10-07 — Orchestration restart blocked by provider limits
+**Local:** HEAD `6874dc8`; refreshed strict snapshot 21/55 fixtures, 6/19 attacks; no new clips promoted in this restart.
+
+### Done
+- Verified primary HEAD and preserved dirty weapon files/private settings. Spear integration at `6874dc8` is present; the published report still describes the older 18/55, 4/19 snapshot.
+- Restarted the three existing Codex workers on solver, sword and staff repairs. All three immediately failed with usage-limit errors; no retry launched. Sword/staff source hashes match their completed handoffs; the spear worker solver differs from primary only in line endings.
+- Report/sheet refresh was not executed: automatic approval review itself failed with a usage-limit error, reporting 10:07 PM as its reset. This was not a safety rejection.
+- Owner subsequently confirmed the five-hour reset and authorized continuing. Three Codex workers restarted on final-geometry joint selection, sword body/lead-hand choreography and staff reachable S1 choreography. Usage exhaustion is recorded separately from code/validation failures; partial work remains preserved.
+- Current strict report, hashed manifest and twelve offline sheets refreshed successfully: 21/55 fixtures, 6/19 attacks. Mixed generation lineage is explicit. A TEMP-only post-blend left-contact projection reduces spear L2 gap from .410 to .0048 stud with safe geometry/wrist limits, but a 109-degree joint step still fails; no prototype promoted.
+
+### Stopped at
+Provider reset confirmed; workers and lead repairs are active. Studio remains CLOSED: six of nineteen current attacks pass. No push, PR, main merge or legacy deletion.
+
+### Next
+1. On authorization, implement the measured final-geometry joint psi/elbow repair and transition contact repair; retain safety masks and truthful failures.
+2. Repair sword/staff reachable choreography, refresh current strict evidence and sheets, then continue defense animations and server stamina in the approved order.
+
+### Leftovers
+Keep legacy clips, parked staff draft, failed scratch candidates and worker worktrees until replacement checks and owner Studio acceptance.
+
 ## Session 250 — 2026-10-07 — Combat continuation: contact and content-contract corrections
 **Local:** source boundary `5811ac5`   **Tests:** Python 35/35; Luau 1,537/1,537; strict 18/55 fixtures, 4/19 attacks
 

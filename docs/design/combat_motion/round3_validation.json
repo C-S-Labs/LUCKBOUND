@@ -1,10 +1,10 @@
 {
   "date": "2026-10-07",
-  "summary": "18/55 fixture clips; 4/19 attacks pass strict checks",
+  "summary": "21/55 fixture clips; 6/19 attacks pass strict checks",
   "gate": "CLOSED",
   "source_sha256": {
-    "tools/motion_solver.py": "08080e0a0698cd7bf0c106a6e19c3774991ff7ae53db39f4ed32f95054c7c494",
-    "tools/clip_check.py": "200c364686c7ff3242f9f34286b7c131d19d2ecc9dfa2b3305d97962d26b8481",
+    "tools/motion_solver.py": "e8c50ebba391c8e6bf91bc9981418a96e811c8fba6faefdca1f9a2a51bdee815",
+    "tools/clip_check.py": "4ff2f439d6a57099f1e342beeeaa493032b60d1727238b50f76ef2d975405db1",
     "tools/preview_render.py": "766c6590ea736ced54cd0f2d97399219ed08c7e1ca85500cb72e59b9eec20272",
     "tools/r15_body.py": "332d4280c822f0aaa2f036616b34be3d69060b486fb7176863729ce8389a5be0",
     "tools/grip_fk.py": "deb1c7c99cee2103baef2a4d5acc548c39201c236ee28fb89581a94b027bef91",
@@ -12,7 +12,7 @@
     "tools/gen_player_anims.py": "f46bb3cceb7bf9f02d0ba8718079ef93fe15a12f5c705856f7a6c8da77082f12",
     "tools/motion_specs/sword.py": "fb4b396808942b4017e946c6b00fb4aa275049b0626fef35122643b7fd97d5d4",
     "tools/motion_specs/greatsword.py": "28db582bcc4f7b36875042c333ba0027d8ddecb33a5a07349a88d74a8a32b687",
-    "tools/motion_specs/spear.py": "94c53d0902e985457665c5b7d43de4f9e140caf17d665125fce8bb0d445e426d",
+    "tools/motion_specs/spear.py": "5bcaecf46164c8fb9d6223e67710d8f86e3f9f538ae8ecb18bea87541e280592",
     "tools/motion_specs/staff.py": "23b9a57c6e7e7c96765a91ce5d7c6088a8845033082ff61e83a7765da544c23c"
   },
   "results": [
@@ -1281,63 +1281,54 @@
     {
       "name": "STANCE_ATK_THRUST_H1",
       "weapon": "FIXTURE_THRUST",
-      "grip": 0.15800018915892694,
+      "grip": 0.15800018445833766,
       "frames": 31,
-      "fails": [
-        "clear -0.28@21 (LeftForearm)"
-      ],
+      "fails": [],
       "warns": [],
-      "clear": -0.28074603482214777,
-      "clear_frame": 21,
-      "clear_prim": "LeftForearm",
-      "fore": 0.09072790461660424,
-      "fore_frame": 21,
-      "floor": 2.0445734619711926,
-      "floor_frame": 7,
-      "lgap": 0.08544456314642893,
+      "clear": 0.010689520387275692,
+      "clear_frame": 17,
+      "clear_prim": "torso",
+      "fore": 0.06520961123883401,
+      "fore_frame": 18,
+      "floor": 2.132838480101683,
+      "floor_frame": 6,
+      "lgap": 0.09326009194827024,
       "pelv": 0.8620158629132064,
-      "bad_frames": 6,
-      "bad_list": [
-        8,
-        9,
-        19,
-        20,
-        21,
-        22
-      ],
+      "bad_frames": 0,
+      "bad_list": [],
       "edge_lead": null,
       "edge": null,
-      "idle": 0.09264884462686791,
-      "start": 0.09264884462686791,
+      "idle": 0.07044753612931301,
+      "start": 0.07044753612931301,
       "chain": null,
       "az": null,
       "reach": [
         10.6,
-        10.689668982454362
+        10.761978958735595
       ],
-      "wrist_flex": 58.68844060259572,
-      "wrist_dev": 34.01175919308648,
-      "forearm_twist": 68.7706793988012,
-      "shoulder_twist": 77.25297250662999,
-      "joint_step": 65.19387929120617,
-      "grip_r": 2.220446049250313e-16,
+      "wrist_flex": 59.99903701125627,
+      "wrist_dev": 34.70947158965744,
+      "forearm_twist": 67.31082752869384,
+      "shoulder_twist": 68.80537610913018,
+      "joint_step": 54.28487107288353,
+      "grip_r": 4.440892098500626e-16,
       "edge_first": null,
       "wrist": [
-        58.68844060259572,
-        34.01175919308648
+        59.99903701125627,
+        34.70947158965744
       ],
       "twist": [
-        68.7706793988012,
-        77.25297250662999,
-        39.621766603064515
+        67.31082752869384,
+        68.80537610913018,
+        32.326809797273256
       ],
       "behind": null,
-      "ok": false,
-      "sha256": "3d27cdeb08c1ee9c43c889da2bd1d422d63bb2a0224e07755a440f7858274d98",
+      "ok": true,
+      "sha256": "a921e89df944411af6eaef9f3acc918f31983f7ffd8aa60e6a84f36bce51de0b",
       "solver_owned": true,
-      "active_blade_turn": 2.7820530447539498,
-      "active_wrist_turn": 42.670573721849784,
-      "active_forearm_turn": 41.14698349445276
+      "active_blade_turn": 2.781732675595964,
+      "active_wrist_turn": 30.46990786690677,
+      "active_forearm_turn": 30.753509669226652
     },
     {
       "name": "STANCE_ATK_THRUST_L1",
@@ -1397,7 +1388,7 @@
       "grip": 0.15800018557258558,
       "frames": 24,
       "fails": [
-        "lgap 0.48",
+        "lgap 0.41",
         "joint step 111"
       ],
       "warns": [],
@@ -1406,15 +1397,15 @@
       "clear_prim": "torso",
       "fore": 0.03629181573771362,
       "fore_frame": 10,
-      "floor": 2.8332679974590778,
+      "floor": 2.833267718959074,
       "floor_frame": 0,
-      "lgap": 0.4785243779977996,
+      "lgap": 0.40989175313498366,
       "pelv": 0.39755453754296405,
       "bad_frames": 0,
       "bad_list": [],
       "edge_lead": null,
       "edge": null,
-      "idle": 0.09264884462686791,
+      "idle": 0.07044753612931301,
       "start": null,
       "chain": 0.07406552157423081,
       "az": [
@@ -1433,7 +1424,7 @@
       "forearm_twist": 79.77308842336262,
       "shoulder_twist": 78.85936034057897,
       "joint_step": 111.38980736625314,
-      "grip_r": 2.220446049250313e-16,
+      "grip_r": 2.7755575615628914e-16,
       "edge_first": null,
       "wrist": [
         59.1200990028714,
@@ -1446,7 +1437,7 @@
       ],
       "behind": null,
       "ok": false,
-      "sha256": "6e9d9dafb10a3335cbc4c1a38dbeb5a22624e0f7ea0fa65998eedc05e8cca3eb",
+      "sha256": "487f63a4394fdd3bd65464233693d7248a3e5568d2aa5cd005cc05156c6091a9",
       "solver_owned": true,
       "active_blade_turn": 34.061742857797256,
       "active_wrist_turn": 41.76015943861056,
@@ -1455,40 +1446,24 @@
     {
       "name": "STANCE_ATK_THRUST_L3",
       "weapon": "FIXTURE_THRUST",
-      "grip": 0.15800023836052496,
+      "grip": 0.15800012955490883,
       "frames": 24,
-      "fails": [
-        "fore -0.58@8",
-        "lgap 0.36",
-        "joint step 86"
-      ],
+      "fails": [],
       "warns": [],
-      "clear": 0.019028853020083114,
-      "clear_frame": 7,
-      "clear_prim": "LeftUpperArm",
-      "fore": -0.5849600787940542,
-      "fore_frame": 8,
-      "floor": 2.279065401408082,
-      "floor_frame": 12,
-      "lgap": 0.3643679079688263,
+      "clear": 0.0829597530848194,
+      "clear_frame": 6,
+      "clear_prim": "torso",
+      "fore": -0.009354197466898417,
+      "fore_frame": 10,
+      "floor": 2.383122582267216,
+      "floor_frame": 11,
+      "lgap": 0.14717700434401315,
       "pelv": 0.5148681948809811,
-      "bad_frames": 11,
-      "bad_list": [
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        16
-      ],
+      "bad_frames": 0,
+      "bad_list": [],
       "edge_lead": null,
       "edge": null,
-      "idle": 0.09264884462686791,
+      "idle": 0.07044753612931301,
       "start": null,
       "chain": 0.07649536702803536,
       "az": [
@@ -1497,34 +1472,34 @@
           75.0
         ],
         [
-          92.76631329152701,
-          76.34242499686319
+          88.10597772860108,
+          75.27055053624782
         ]
       ],
       "reach": null,
-      "wrist_flex": 66.4893586123306,
-      "wrist_dev": 34.7926220598697,
-      "forearm_twist": 70.23819348570703,
-      "shoulder_twist": 89.85487538690546,
-      "joint_step": 85.9103487209416,
-      "grip_r": 2.2887833992611187e-16,
+      "wrist_flex": 59.15762905567659,
+      "wrist_dev": 34.26703467401102,
+      "forearm_twist": 71.73062540531777,
+      "shoulder_twist": 87.99667446740654,
+      "joint_step": 74.18886133345848,
+      "grip_r": 3.1401849173675503e-16,
       "edge_first": null,
       "wrist": [
-        66.4893586123306,
-        34.7926220598697
+        59.15762905567659,
+        34.26703467401102
       ],
       "twist": [
-        70.23819348570703,
-        89.85487538690546,
-        46.47306154350838
+        71.73062540531777,
+        87.99667446740654,
+        56.51321423375893
       ],
       "behind": null,
-      "ok": false,
-      "sha256": "05369f6baa02da89a7b31dcd497db1376a4c4612864361a009b72af4be0b7086",
+      "ok": true,
+      "sha256": "b73e4c99babb90c3ba324c4bb8fe75912c3d90a7ecfebab6bbb0a078280e305d",
       "solver_owned": true,
-      "active_blade_turn": 9.944044555984608,
-      "active_wrist_turn": 57.868511689039366,
-      "active_forearm_turn": 50.97058623525311
+      "active_blade_turn": 9.943898283504147,
+      "active_wrist_turn": 30.3061322679078,
+      "active_forearm_turn": 21.890878881627113
     },
     {
       "name": "STANCE_CASTER_EQUIP",
@@ -3074,60 +3049,52 @@
     {
       "name": "STANCE_POLEARM_EQUIP",
       "weapon": "FIXTURE_THRUST",
-      "grip": 0.1580001636088235,
+      "grip": 0.15800012765762306,
       "frames": 19,
       "fails": [
-        "clear -0.29@17 (LeftForearm)"
+        "clear -0.27@10 (LeftForearm)"
       ],
       "warns": [],
-      "clear": -0.2861602557690108,
-      "clear_frame": 17,
+      "clear": -0.27224009072606586,
+      "clear_frame": 10,
       "clear_prim": "LeftForearm",
-      "fore": 0.17828398631110354,
-      "fore_frame": 12,
-      "floor": 1.2652156268150654,
+      "fore": 0.09452240977229426,
+      "fore_frame": 10,
+      "floor": 1.3487969969013085,
       "floor_frame": 0,
-      "lgap": 2.470902390425514e-06,
+      "lgap": 0.0012279782799450086,
       "pelv": 0.0,
-      "bad_frames": 10,
+      "bad_frames": 2,
       "bad_list": [
-        1,
         9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17
+        10
       ],
       "edge_lead": null,
       "edge": null,
-      "idle": null,
+      "idle": 0.07044753612931301,
       "start": null,
       "chain": null,
       "az": null,
       "reach": null,
-      "wrist_flex": 35.52970810601102,
-      "wrist_dev": 29.406757803186185,
-      "forearm_twist": 51.19425651066274,
-      "shoulder_twist": 75.43787799664477,
-      "joint_step": 30.97716141772598,
-      "grip_r": 2.482534153247273e-16,
+      "wrist_flex": 39.71751583311066,
+      "wrist_dev": 23.678147872137437,
+      "forearm_twist": 48.15168751509401,
+      "shoulder_twist": 76.81321625511521,
+      "joint_step": 61.813563709557606,
+      "grip_r": 2.3714374201337736e-16,
       "edge_first": null,
       "wrist": [
-        35.52970810601102,
-        29.406757803186185
+        39.71751583311066,
+        23.678147872137437
       ],
       "twist": [
-        51.19425651066274,
-        75.43787799664477,
-        26.739100038241588
+        48.15168751509401,
+        76.81321625511521,
+        14.235079091291595
       ],
       "behind": null,
       "ok": false,
-      "sha256": "c3eba149395a3190337e34a838d0b631e515e11dd6bb09f2fac6460aa8a604f1",
+      "sha256": "0021f8a288d438bd845214e0d87141889b1984aafec9997bcc165168fc8ea139",
       "solver_owned": true
     },
     {
@@ -3317,32 +3284,21 @@
     {
       "name": "STANCE_POLEARM_WALK",
       "weapon": "FIXTURE_THRUST",
-      "grip": 0.15800022144972667,
+      "grip": 0.1580002292281837,
       "frames": 31,
-      "fails": [
-        "clear -0.12@15 (torso)",
-        "joint step 84"
-      ],
+      "fails": [],
       "warns": [],
-      "clear": -0.11848074961586447,
-      "clear_frame": 15,
+      "clear": 0.13989024950898055,
+      "clear_frame": 24,
       "clear_prim": "torso",
-      "fore": 0.05195421495047764,
-      "fore_frame": 13,
-      "floor": 2.445991476467283,
-      "floor_frame": 28,
-      "lgap": 0.08220599126085001,
+      "fore": 0.1504437346799769,
+      "fore_frame": 15,
+      "floor": 2.8513293771310337,
+      "floor_frame": 14,
+      "lgap": 3.6366218400716713e-06,
       "pelv": 0.0,
-      "bad_frames": 7,
-      "bad_list": [
-        7,
-        11,
-        15,
-        19,
-        21,
-        28,
-        29
-      ],
+      "bad_frames": 0,
+      "bad_list": [],
       "edge_lead": null,
       "edge": null,
       "idle": null,
@@ -3350,25 +3306,25 @@
       "chain": null,
       "az": null,
       "reach": null,
-      "wrist_flex": 50.26327817013748,
-      "wrist_dev": 34.947960626421654,
-      "forearm_twist": 71.15153946096746,
-      "shoulder_twist": 66.08515876343947,
-      "joint_step": 83.94152862296241,
+      "wrist_flex": 37.840251281474714,
+      "wrist_dev": 31.323358943226918,
+      "forearm_twist": 46.27826213007509,
+      "shoulder_twist": 65.64663007721435,
+      "joint_step": 2.0525426346174056,
       "grip_r": 3.1401849173675503e-16,
       "edge_first": null,
       "wrist": [
-        50.26327817013748,
-        34.947960626421654
+        37.840251281474714,
+        31.323358943226918
       ],
       "twist": [
-        71.15153946096746,
-        66.08515876343947,
-        59.09878993691811
+        46.27826213007509,
+        65.64663007721435,
+        1.1231234249732154
       ],
       "behind": null,
-      "ok": false,
-      "sha256": "06a3483948a05e19409a42e1bbcae736dadc404c10d260883ce7b3a88fab547b",
+      "ok": true,
+      "sha256": "2cdf07814b8d2d60919e7480eacc42ea70715957399fefe44fe8a98160e527ce",
       "solver_owned": true
     },
     {
@@ -3884,5 +3840,11 @@
       "sha256": "e702f642a5ff564e82a9a58ee78c92bcf9e3475d481ac41fd7ad355fb535474b",
       "solver_owned": true
     }
-  ]
+  ],
+  "validation_head": "6874dc85f547ce7b1b384b9bfa20021b1de93941",
+  "generation_lineage": {
+    "baseline": "5811ac5",
+    "STANCE_ATK_SWEEP_H1": "231e223",
+    "FIXTURE_THRUST": "6874dc8 (shared solver 7167071)"
+  }
 }
