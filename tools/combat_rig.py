@@ -56,7 +56,7 @@ def catmull(p0, p1, p2, p3, t):
     return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t**3)
 
 
-def ease(kind, u):
+def ease(kind, u, decel=0.5):
     if kind == "in":  # accelerate (a strike gathering speed)
         return u * u
     if kind == "out":  # decelerate (follow-through bleeding off)
@@ -64,7 +64,7 @@ def ease(kind, u):
     if kind == "inout":
         return u * u * (3 - 2 * u)
     if kind == "strike":  # trapezoid speed: snap up to speed (first 22%), full speed through contact, long bleed-off (last 50%)
-        a, d = 0.22, 0.5
+        a, d = 0.22, decel
         v = 1.0 / (1.0 - a / 2 - d / 2)
         if u < a:
             return 0.5 * v * u * u / a
@@ -148,7 +148,8 @@ def weapon_track(keys, length):
         k0, k1 = keys[i], keys[i + 1]
         u = min(1.0, max(0.0, (t - k0["t"]) / (k1["t"] - k0["t"])))
         kind = k1.get("seg", "inout")
-        e = ease(kind, u)
+        decel = float(k1.get("decel", 0.5))  # a strike's deceleration share (shorter = full speed further round)
+        e = ease(kind, u, decel)
 
         def grip_at(ee):
             return catmull(grips[max(i - 1, 0)], grips[i], grips[i + 1], grips[min(i + 2, len(keys) - 1)], ee)
@@ -165,7 +166,7 @@ def weapon_track(keys, length):
         if kind == "strike":
             path = [k0] + list(k1.get("via", ())) + [k1]
             span = k1["t"] - k0["t"]
-            ea, eb = ease("strike", max(0.0, u - 0.5 / FPS / span)), ease("strike", min(1.0, u + 0.5 / FPS / span))
+            ea, eb = ease("strike", max(0.0, u - 0.5 / FPS / span), decel), ease("strike", min(1.0, u + 0.5 / FPS / span), decel)
             g, blade = strike_point(path, e)
             vel = sum(strike_point(path, eb)) - sum(strike_point(path, ea))  # (grip + tip) travel ~ the cutting band
             vel = strike_tip(path, eb) - strike_tip(path, ea)
@@ -474,18 +475,20 @@ def sword_l2():
         w0,
         dict(t=0.2, grip=(-1.12, 1.3, -2.12), blade=(-0.3, 0.25, 0.92), edge=(-0.94, 0.0, -0.33)),  # up past the left shoulder, cocked
         dict(
-            t=0.44,
-            grip=(2.55, 0.9, 0.0),
-            blade=(0.5, 0.08, -0.86),
+            t=0.5,
+            grip=(2.25, 0.93, 0.3),
+            blade=(0.96, 0.05, -0.08),
             free=True,
             seg="strike",
+            decel=0.3,  # owner: the slice finishes THEN the arm retracts: full speed far round, a short brake at the end
             via=[
                 dict(grip=(-0.4, 1.15, -2.45), blade=(-0.62, 0.25, 0.74)),
                 dict(grip=(1.2, 0.85, -2.05), blade=(-0.55, 0.1, -0.83), free=True),  # contact: chest height, full stretch
                 dict(grip=(2.2, 0.88, -1.15), blade=(0.02, 0.1, -0.995), free=True),  # past contact: arm still forward, tip still travelling out
+                dict(grip=(2.4, 0.92, -0.25), blade=(0.55, 0.08, -0.83), free=True),  # still cutting, swinging round to the right
             ],
         ),
-        dict(t=0.55, grip=(2.45, 0.9, 0.15), blade=(0.45, 0.08, -0.89), edge=None, seg="out", free=True),  # slice complete out right, then draws in
+        dict(t=0.58, grip=(2.2, 0.95, 0.4), blade=(0.97, 0.05, 0.02), edge=None, seg="out", free=True),  # slice complete, held out right (L3's draw-back takes over)
         dict(t=0.78, grip=(1.5, 0.7, -0.95), blade=(-0.1, 0.1, -0.99), edge=None, free=True),
         idle_key(0.95),
     ]
@@ -495,8 +498,8 @@ def sword_l2():
         pose(0.32, (0, -8, 0), (-2, -9, 0), (0, -0.45, -0.1), (-1.66, 0.1, -1.36)),
         pose(0.36, (-13.5, -6, 0), (-15.5, -6, 2), (0.09, -0.47, -0.075), (-1.63, 0.27, -1.41)),
         pose(0.42, (-24, -6, 0), (-26, -5, 4), (0.18, -0.48, -0.05), (-1.54, 1.08, -1.57)),
-        pose(0.5, (-30, -6, 0), (-31, -5, 3), (0.215, -0.45, -0.05), (-1.49, 1.35, -1.7)),
-        pose(0.6, (-32, -6, 0), (-32, -6, 1), (0.25, -0.4, -0.05), (-1.3, 1.04, -1.72)),
+        pose(0.5, (-31, -6, 0), (-32, -5, 3), (0.215, -0.45, -0.05), (-1.49, 1.35, -1.7)),
+        pose(0.6, (-33, -6, 0), (-33, -6, 1), (0.25, -0.4, -0.05), (-1.3, 1.04, -1.72)),
         pose(0.69, (-21, -4, 0), (-20, -5, -1.5), (0.145, -0.26, -0.025), (-1.65, 0.58, -0.97)),
         pose(0.78, (-10, -3, 0), (-8, -4, 0), (0.04, -0.2, 0), (-1.57, 0.22, -0.44)),
         idle_pose(0.95),

@@ -130,8 +130,8 @@ return {
 					},
 					Timeline = {
 						StartupSeconds = 0.27,
-						ActiveSeconds = 0.11,
-						RecoverySeconds = 0.36,
+						ActiveSeconds = 0.13,
+						RecoverySeconds = 0.34,
 					},
 					StaminaCost = 12,
 					Damage = 1.1,
@@ -139,8 +139,8 @@ return {
 						Kind = "SWEEP",
 						Reach = 7,
 						Height = 6,
-						StartAngle = -58,
-						EndAngle = 40,
+						StartAngle = -72,
+						EndAngle = 67,
 						BladeWidthDegrees = 28,
 					},
 					Movement = {
