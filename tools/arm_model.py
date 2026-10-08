@@ -151,14 +151,36 @@ def solve(poses, loop=False, weapon=None):
     psis_out = [0.0] * len(poses)
     gfw = np.array(B.BODY_EXACT["grip_from_wrist"], float)
     for side in ("Right", "Left"):
+        hands = (weapon or {}).get("hands")  # two-handed: both hands come from the weapon's pose, not the rig
+        two = hands is not None and side in hands[0]
         rolls = [0.0]
-        if side == "Right" and weapon is not None:
+        if two and side == "Left":
+            rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))]
+        elif side == "Right" and weapon is not None:
             rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))] if weapon.get("roll_mode") == "free" else list(ROLLS)
         cands = []
         for i, (f, pr) in enumerate(zip(frames, prims)):
             row = []
             rh0, w0 = f[f"{side}Hand"]
+            if two:  # the hand on the hilt: weapon rotation, this hand's grip point and its hold
+                h = hands[i]
+                r_w = np.asarray(h["R"], float)
+                rel = np.asarray(weapon["rel"][side], float)
+                rh0 = r_w @ rel.T
+                w0 = np.asarray(h[side], float) - rh0 @ gfw
             for psi in rolls:
+                if two:
+                    locked_here = side == "Right" and (i in weapon["locked"]) and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0
+                    fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
+                    rh = r_w @ B.ry(psi) @ rel.T
+                    cs = arm_candidates(side, f, pr, np.asarray(h[side], float) - rh @ gfw, rh)
+                    if locked_here or (fixed and psi and side == "Right"):  # the left hold has no keyed roll: free, held steady by ROLL_SMOOTH and the anchors
+                        for c in cs:
+                            c["cost"] = 1e9
+                    for c in cs:
+                        c["psi"] = psi
+                    row.extend(cs)
+                    continue
                 if psi:
                     fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
                     if fixed or (i in weapon["locked"] and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0):  # strike: an edge leads, within 15 degrees

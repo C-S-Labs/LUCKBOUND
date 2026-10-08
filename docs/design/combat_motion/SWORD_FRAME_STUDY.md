@@ -31,3 +31,16 @@ Leg 0.822 + 0.926 = 1.748 studs hip-to-ankle. With the pelvis dropped d, the far
 horizontally is sqrt(1.748^2 - (1.748 - d)^2): d = 0.6 gives 1.32. A full lunge is therefore about 1.05 ahead of
 the pelvis (front) and 1.25-1.3 behind (rear), stride ~2.4, pelvis drop 0.55-0.65. Arm: shoulder to grip at most
 ~1.8 at full stretch.
+
+## Two-handed (same video: idle 8:40, light combo 9:26, heavy 10:48; sampled 2026-10-09)
+
+- Guard / idle: the sword is held UPRIGHT in front of the right side, both hands together on the hilt at waist to
+  low-chest height, blade tip up and slightly forward; knees soft, feet apart, a little staggered.
+- Light attacks: from the upright guard the sword is raised and driven DOWN diagonally across to low-left with both
+  hands, out of a very wide, low stance (deeper than one-handed); the body turns through; the next light comes back
+  across from the low position (low wide sweep), then the sword returns to the upright guard. Both hands stay on the
+  hilt throughout; the reach comes from the lunge and torso, not a single extended arm.
+- Heavy: crouch with the blade drawn back, then a big lunge with a two-handed drive at full stretch (blade level,
+  forward), held in a deep wide stance before rising back into the upright guard.
+- Rules from the one-hand log still apply (edge leads; the damage window is fastest; a cut finishes, then retracts;
+  loaded wind-ups; clean transitions).

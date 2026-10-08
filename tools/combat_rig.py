@@ -362,6 +362,20 @@ def feet_track(length, step, steps, start=None):
     return out
 
 
+GRIP_TWO = dict(rot=(-25, 75, 0), g=(0.0, 0.4, 0.0), left=-0.3)  # Sword.luau AltGrips.TWO (grip_table FIXTURE_SWEEP TWO)
+
+
+def two_hands(track, grip=GRIP_TWO):
+    """Per-frame hand targets for a two-handed hold, from the weapon track [(R, right grip point)]: the weapon root
+    sits Grip.Offset below the right fist, the left hand at weapon-local y = grip["left"]."""
+    out = []
+    for r, gp in track:
+        r = np.asarray(r, float)
+        root = np.asarray(gp, float) - r @ np.array(grip["g"], float)
+        out.append(dict(R=r.tolist(), Right=[float(x) for x in gp], Left=[float(x) for x in root + r @ np.array([0.0, grip["left"], 0.0])]))
+    return out
+
+
 def chain_start(fn, t):
     """(weapon key, body key, feet) of clip `fn` at time t, as the t=0 state of the attack it chains into."""
     c = fn()
@@ -392,6 +406,7 @@ IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (-3, 0, 0), (-5, -6, 0), (0, -0.
 
 # Locomotion step per attack (start, seconds, distance): the clip's footwork and Sword.luau's Movement agree on these.
 STEPS = {"SWEEP_L1": (0.36, 0.14, 1.0), "SWEEP_L2": (0.16, 0.14, 0.5), "SWEEP_L3": (0.34, 0.16, 1.2), "SWEEP_H1": (0.62, 0.16, 1.0)}
+STEPS.update({"SWEEP2H_L1": (0.36, 0.16, 0.8), "SWEEP2H_L2": (0.16, 0.18, 0.5), "SWEEP2H_H1": (0.62, 0.2, 1.0)})
 
 
 def pose(t, hips, torso, hip_t, lhand, head=None):
@@ -694,7 +709,221 @@ def sword_equip():
     return dict(name="STANCE_ONEHAND_EQUIP", length=length, loop=False, mask="carry", weapon=weapon_track(rolled("STANCE_ONEHAND_EQUIP", held(w, b)), length), body=b)
 
 
+# === the two-hand sword moveset ===============================================================================
+# Frame study "Two-handed" (SWORD_FRAME_STUDY.md): an UPRIGHT guard in front of the right side, both hands on the hilt
+# at waist to low-chest height, the body turned right so the left shoulder can reach; wider, deeper stance than one
+# hand. Lights: raise and drive DOWN diagonally to low left out of a very wide low lunge, then a wide low sweep back
+# across to the right, then back to the guard. Heavy: crouch drawn back, a big lunging two-handed drive at full
+# stretch, held, rise to the guard. The weapon keys place the right fist; two_hands() puts the left hand 0.7 lower on
+# the hilt (the body keys' lhand is ignored for these clips).
+
+SW2_IDLE = "STANCE_SWORD2H_IDLE"
+SW2_FEET = {"L": (-0.85, REST_FEET["L"][1], -0.55), "R": (0.85, REST_FEET["R"][1], 0.45)}  # wide, off-hand foot leads
+SW2_GRIP = (0.4, 0.95, -1.05)  # right fist in front of the right hip, low-chest height
+SW2_BLADE = (0.05, 0.95, -0.3)  # upright, tip slightly forward
+SW2_EDGE = (0.0, 0.3, 0.95)
+SW2_HIPS, SW2_TORSO, SW2_HIP_T = (-15, 0, 0), (-20, -9, 0), (0.05, -0.28, 0.05)  # turned right so the left arm reaches the hilt
+SW2_LHAND = (0.3, 0.3, -0.9)  # required by pose() but unused: two_hands() puts the left hand on the hilt
+
+
+def sw2_pose(t):
+    return pose(t, SW2_HIPS, SW2_TORSO, SW2_HIP_T, SW2_LHAND)
+
+
+def sw2_key(t, **w):
+    return dict(t=t, grip=SW2_GRIP, blade=SW2_BLADE, edge=SW2_EDGE, exact=True, free=True, **w)
+
+
+def sw2_clip(name, length, w, b, **extra):
+    track = weapon_track(rolled(name, held(w, b)), length)
+    c = dict(name=name, length=length, loop=False, mask="full", weapon=track, grip=GRIP_TWO, idle=SW2_IDLE, hands=two_hands(track), body=b)
+    c.update(extra)
+    return c
+
+
+def sword2h_idle():
+    """Upright two-handed guard, wide staggered stance, knees soft; a slow breath."""
+    length = 2.0
+    w = [sw2_key(0.0), dict(t=1.0, grip=(0.4, 0.9, -1.07), blade=SW2_BLADE, edge=SW2_EDGE, free=True), sw2_key(2.0)]
+    b = [sw2_pose(0.0), pose(1.0, SW2_HIPS, (-20, -10.5, 0), (0.05, -0.32, 0.05), SW2_LHAND), sw2_pose(2.0)]
+    feet = feet_track(length, (0.0, 1.0, 0.0), [], start=SW2_FEET)
+    return sw2_clip(SW2_IDLE, length, w, b, loop=True, feet=feet)
+
+
+def sword2h_l1():
+    """Raise over the right shoulder (body coiled right, weight back), then a very wide low LEFT-foot lunge drives the
+    blade DOWN diagonally across the front to low left with both hands, the body turning through; draw back up."""
+    name, length = "STANCE_ATK_SWEEP2H_L1", 1.0
+    w = [
+        sw2_key(0.0),
+        dict(t=0.14, grip=(0.75, 1.75, -0.75), blade=(0.35, 0.93, 0.05), edge=None, free=True),
+        dict(t=0.28, grip=(0.9, 2.05, -0.15), blade=(0.4, -0.12, 0.91), edge=(0.0, 0.99, 0.13), free=True),  # loaded: high over the right shoulder, blade back
+        dict(t=0.34, grip=(0.9, 2.1, -0.1), blade=(0.4, -0.17, 0.9), edge=(0.0, 0.98, 0.18), free=True),
+        dict(
+            t=0.6,
+            grip=(-0.75, -0.2, -1.75),
+            blade=(-0.7, -0.22, -0.68),
+            free=True,
+            seg="strike",
+            decel=0.35,
+            via=[
+                dict(grip=(1.0, 2.25, -0.85), blade=(0.4, 0.7, 0.6), free=True),  # comes over, blade still cocked back
+                dict(grip=(0.4, 1.65, -1.75), blade=(0.25, 0.95, -0.2), free=True),  # blade upright, driving down
+                dict(grip=(-0.15, 0.75, -2.2), blade=(-0.3, 0.3, -0.9), free=True),  # contact: full stretch, chest height
+            ],
+        ),
+        dict(t=0.7, grip=(-0.8, -0.25, -1.65), blade=(-0.72, -0.25, -0.65), edge=None, seg="out", free=True),  # finished low left
+        dict(t=0.78, grip=(-0.3, 0.3, -1.6), blade=(-0.45, 0.3, -0.84), edge=None, free=True),
+        dict(t=0.88, grip=(0.3, 0.8, -1.35), blade=(0.03, 0.85, -0.53), edge=None, free=True),
+        sw2_key(1.0),
+    ]
+    b = [
+        sw2_pose(0.0),
+        pose(0.14, (-22, 2, 0), (-20, 0, -2), (0.08, -0.3, 0.08), SW2_LHAND),
+        pose(0.28, (-26, 2, 0), (-18, 0, -4), (0.1, -0.3, 0.08), SW2_LHAND),
+        pose(0.34, (-27, 2, 0), (-19, 1, -4), (0.11, -0.31, 0.09), SW2_LHAND),
+        pose(0.42, (-14, -8, 0), (-10, -10, -1), (0.05, -0.5, 0.05), SW2_LHAND),
+        pose(0.5, (8, -18, 0), (8, -24, 3), (-0.05, -0.68, -0.12), SW2_LHAND),
+        pose(0.6, (22, -20, 0), (18, -28, 4), (-0.1, -0.74, -0.08), SW2_LHAND),
+        pose(0.62, (23, -20, 0), (19, -28, 4), (-0.1, -0.74, -0.08), SW2_LHAND),
+        pose(0.7, (18, -17, 0), (14, -23, 3), (-0.08, -0.68, -0.06), SW2_LHAND),
+        pose(0.84, (-2, -8, 0), (-10, -12, 1), (0.0, -0.42, 0.0), SW2_LHAND),
+        sw2_pose(1.0),
+    ]
+    step = STEPS["SWEEP2H_L1"]
+    d = step[2]
+    feet = feet_track(length, step, [("L", 0.34, 0.5, (-0.95, -2.1), 0.35), ("L", 0.72, 0.86, (SW2_FEET["L"][0], -d + SW2_FEET["L"][2]), 0.25), ("R", 0.86, 0.98, (SW2_FEET["R"][0], -d + SW2_FEET["R"][2]), 0.18)], start=SW2_FEET)
+    return sw2_clip(name, length, w, b, locked=strike_frames(w, length), feet=feet)
+
+
+def sword2h_l2():
+    """From the low-left finish the blade is cocked back to the left, then a wide LOW sweep carries it across to the
+    right at full stretch as the body unwinds and the rear foot steps wide; held extended, THEN back to the guard."""
+    name, length = "STANCE_ATK_SWEEP2H_L2", 1.0
+    w0, b0, f0 = chain_start(sword2h_l1, 0.62)
+    w = [
+        w0,
+        dict(t=0.2, grip=(-0.95, 0.15, -1.7), blade=(-0.92, -0.15, -0.36), edge=(-0.36, 0.0, 0.93), free=True),  # cocked back to the left, low
+        dict(
+            t=0.52,
+            grip=(1.25, 0.25, -0.85),
+            blade=(0.95, -0.12, 0.28),
+            free=True,
+            seg="strike",
+            decel=0.3,
+            via=[
+                dict(grip=(-0.75, 0.15, -1.85), blade=(-0.8, -0.18, -0.57), free=True),
+                dict(grip=(0.2, 0.2, -2.2), blade=(-0.05, -0.2, -0.98), free=True),  # contact: centre line, thigh height, full stretch
+                dict(grip=(1.05, 0.25, -1.75), blade=(0.65, -0.15, -0.74), free=True),  # still cutting, round to the right
+            ],
+        ),
+        dict(t=0.62, grip=(1.2, 0.3, -0.8), blade=(0.96, -0.08, 0.27), edge=None, seg="out", free=True),  # slice complete, held out right
+        dict(t=0.82, grip=(0.45, 0.75, -1.2), blade=(0.15, 0.75, -0.64), edge=None, free=True),
+        sw2_key(1.0),
+    ]
+    b = [
+        b0,
+        pose(0.2, (12, -16, 0), (8, -20, 3), (-0.08, -0.7, -0.05), SW2_LHAND),
+        pose(0.3, (14, -16, 0), (10, -20, 2), (-0.05, -0.72, -0.05), SW2_LHAND),
+        pose(0.4, (-10, -16, 0), (-14, -20, 0), (0.05, -0.72, -0.05), SW2_LHAND),
+        pose(0.52, (-32, -14, 0), (-34, -16, -2), (0.15, -0.68, -0.02), SW2_LHAND),
+        pose(0.62, (-35, -13, 0), (-36, -15, -2), (0.16, -0.64, 0.0), SW2_LHAND),
+        pose(0.8, (-12, -6, 0), (-14, -10, -1), (0.06, -0.38, 0.03), SW2_LHAND),
+        sw2_pose(1.0),
+    ]
+    step = STEPS["SWEEP2H_L2"]
+    d = step[2]
+    feet = feet_track(length, step, [("R", 0.14, 0.34, (1.1, -0.95), 0.3), ("L", 0.66, 0.8, (SW2_FEET["L"][0], -d + SW2_FEET["L"][2]), 0.22), ("R", 0.8, 0.94, (SW2_FEET["R"][0], -d + SW2_FEET["R"][2]), 0.18)], start=f0)
+    return sw2_clip(name, length, w, b, locked=strike_frames(w, length), chain_from=("STANCE_ATK_SWEEP2H_L1", 0.62), feet=feet)
+
+
+def sword2h_h1():
+    """Heavy: sink into a deep crouch with the blade drawn back low (weight on the rear leg), a held beat, then a big
+    LEFT-foot lunge drives it forward with both hands at full stretch, rising to level; held, then up into the guard."""
+    name, length = "STANCE_ATK_SWEEP2H_H1", 1.4
+    w = [
+        sw2_key(0.0),
+        dict(t=0.3, grip=(0.3, 0.3, -1.3), blade=(0.4, -0.28, -0.87), edge=(0.0, 0.95, -0.31), free=True),  # drawn back low to the hips, tip forward and low
+        dict(t=0.6, grip=(0.32, 0.25, -1.27), blade=(0.42, -0.3, -0.86), edge=(0.0, 0.94, -0.33), free=True),
+        dict(
+            t=0.8,
+            grip=(0.05, 0.68, -2.8),
+            blade=(-0.02, 0.06, -1.0),
+            free=True,
+            seg="strike",
+            decel=0.35,
+            via=[dict(grip=(0.25, 0.4, -2.1), blade=(0.18, -0.08, -0.98), free=True)],  # contact: driving through, rising to level
+        ),
+        dict(t=1.05, grip=(0.05, 0.66, -2.76), blade=(-0.02, 0.08, -1.0), edge=None, seg="out", free=True),  # held at full stretch
+        dict(t=1.27, grip=(0.25, 0.75, -1.6), blade=(0.03, 0.6, -0.8), edge=None, free=True),
+        sw2_key(1.4),
+    ]
+    b = [
+        sw2_pose(0.0),
+        pose(0.3, (-6, 3, 0), (-4, -26, -2), (0.06, -0.58, 0.12), SW2_LHAND),
+        pose(0.6, (-7, 4, 0), (-5, -28, -2), (0.07, -0.62, 0.15), SW2_LHAND),
+        pose(0.7, (-3, -10, 0), (-2, -20, 0), (0.03, -0.64, 0.0), SW2_LHAND),
+        pose(0.8, (2, -18, 0), (0, -26, 0), (-0.04, -0.78, -0.3), SW2_LHAND),
+        pose(1.05, (3, -19, 0), (1, -27, 0), (-0.05, -0.8, -0.32), SW2_LHAND),
+        pose(1.27, (-8, -10, 0), (-14, -14, 0), (0.02, -0.45, -0.02), SW2_LHAND),
+        sw2_pose(1.4),
+    ]
+    step = STEPS["SWEEP2H_H1"]
+    d = step[2]
+    feet = feet_track(
+        length,
+        step,
+        [("L", 0.6, 0.78, (-0.95, -2.3), 0.4), ("R", 0.74, 0.92, (0.85, -0.3), 0.12), ("L", 1.1, 1.24, (SW2_FEET["L"][0], -d + SW2_FEET["L"][2]), 0.25), ("R", 1.24, 1.36, (SW2_FEET["R"][0], -d + SW2_FEET["R"][2]), 0.18)],
+        start=SW2_FEET,
+    )
+    return sw2_clip(name, length, w, b, locked=strike_frames(w, length), feet=feet)
+
+
+def carry2h(name, length, grip, blade, edge, torso_pitch, sway, lift=0.05, torso_yaw=-30, twist=3):
+    """A two-handed carry loop synced to the gait: no opposite arm swing (both hands are on the hilt); the hands sway
+    together fore-aft with the steps and the shoulders turn a little with them."""
+    h, q = length / 2, length / 4
+    g = np.array(grip, float)
+
+    def wk(t, z, dy):
+        return dict(t=t, grip=tuple(g + np.array([0.0, dy, z])), blade=blade, edge=edge, free=True)
+
+    w = [wk(0.0, -sway, lift), wk(q, 0.0, 0.0), wk(h, sway, lift), wk(3 * q, 0.0, 0.0), wk(length, -sway, lift)]
+
+    def bk(t, yaw):
+        return pose(t, (0, 0, 0), (torso_yaw + yaw, torso_pitch, 0), (0, 0, 0), SW2_LHAND)
+
+    b = [bk(0.0, twist), bk(q, 0.0), bk(h, -twist), bk(3 * q, 0.0), bk(length, twist)]
+    return sw2_clip(name, length, w, b, loop=True, mask="carry")
+
+
+def sword2h_walk():
+    return carry2h("STANCE_SWORD2H_WALK", 1.0, (0.4, 1.1, -1.1), SW2_BLADE, SW2_EDGE, -8, 0.1)
+
+
+def sword2h_run():
+    return carry2h("STANCE_SWORD2H_RUN", 0.7, (0.4, 1.0, -1.15), (0.1, 0.85, -0.5), (0.0, 0.5, 0.86), -12, 0.15, lift=0.08, twist=5)
+
+
+def sword2h_sprint():
+    """Sprint: the sword carried low with both hands, hilt in front of the right hip, the blade trailing down and back
+    outside the right leg."""
+    return carry2h("STANCE_SWORD2H_SPRINT", 0.55, (0.45, 0.6, -1.3), (0.85, -0.3, 0.43), (0.0, 0.82, 0.57), -16, 0.06, lift=0.06, torso_yaw=-20, twist=2)
+
+
+def sword2h_lockon():
+    return carry2h("STANCE_SWORD2H_LOCKON", 1.6, (0.35, 1.1, -1.15), (0.03, 0.93, -0.36), (0.0, 0.36, 0.93), -10, 0.03, lift=0.02, torso_yaw=-30, twist=1)
+
+
+def sword2h_equip():
+    name, length = "STANCE_SWORD2H_EQUIP", 0.5
+    w = [dict(t=0.0, grip=(0.5, 0.65, -1.2), blade=(0.35, 0.5, -0.79), edge=(0.0, 0.85, 0.53), free=True), sw2_key(length)]  # from a lowered point, up into the guard
+    b = [sw2_pose(0.0), sw2_pose(length)]
+    return sw2_clip(name, length, w, b, mask="carry")
+
+
 CLIPS = [sword_idle, sword_walk, sword_run, sword_sprint, sword_lockon, sword_equip, sword_l1, sword_l2, sword_l3, sword_h1]
+CLIPS += [sword2h_idle, sword2h_walk, sword2h_run, sword2h_sprint, sword2h_lockon, sword2h_equip, sword2h_l1, sword2h_l2, sword2h_h1]
 RIG_OWNED = os.path.join(ROOT, "assets", "source", "animation", "rig_clips.json")
 
 
@@ -768,6 +997,11 @@ def main():
             args += ["--grip=" + ",".join(str(x) for x in c.get("grip", SWORD_GRIP)["rot"]), "--locked=" + ",".join(str(f) for f in c.get("locked", ()))]
             fixed = "all" if c["loop"] or c["mask"] == "carry" else (f"{n - 1}" if c.get("chain_from") else f"0,{n - 1}")
             args += ["--fixed=" + fixed, "--anchors", apath, "--arms-out", arms_out, "--roll-mode", "near" if "--near" in sys.argv else "free"]
+            if c.get("hands"):
+                hpath = os.path.join(WORK, f"{name}.hands.json")
+                with open(hpath, "w", encoding="utf-8") as fh:
+                    json.dump(c["hands"], fh)
+                args += ["--hands", hpath]
             if act["loop"]:
                 args.append("--loop")
             elif c["mask"] == "full":  # owner 2026-10-09: attacks play slightly faster than authored

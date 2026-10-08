@@ -28,6 +28,11 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
 11. **Walking arms swing**, both of them, phase-locked to the legs (05).
 12. **Transitions between chained attacks stay clean** (owner explicitly likes them) (07).
 13. Sword length stays; slight blade-tip floor clipping is acceptable (04).
+14. **Chains flow; the blade never crosses the body except while cutting** (owner + lead, 2026-10-09). Each attack
+    ENDS where the next one BEGINS (a figure-eight: L1 down-cut ends low-left, L2 backhand ends right, L3 forehand
+    ends left, L4 rising cut low-left to high-right ends in L1's wind-up, so the loop is continuous). A crossfade
+    blends joint angles, not the blade's path, so a return across the torso must be a cut or go over the head. Design
+    every class's chains this way.
 
 ## Passes
 
@@ -44,3 +49,9 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
 | 08 | 11a805b | L1 vertical, L2 extended | PARTIAL | L2 arc finishes too early: swing, THEN retract | rule 5 |
 | 09 | c22f675 | L2 follow-through | APPROVED | asked for the same on L3 | rule 5 |
 | 10 | 69a0b78 | L3 follow-through | APPROVED | "I like this"; a little snappy, which is good | current one-hand baseline |
+
+## Decided next (owner, 2026-10-09)
+
+Elden Ring's straight sword uses a 5-hit light chain (looping) and a 2-hit heavy chain, but its hits repeat motions.
+LUCKBOUND: one-hand **4 lights** (L4 = a RISING diagonal, low-left to high-right, ending in L1's wind-up: rule 14), two-hand **3 lights** (add 2H L3), and **2-hit heavies** for both (H2 chains from H1 on a
+second heavy press). Authored as one batch after the two-handed pass.
