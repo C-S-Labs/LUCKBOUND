@@ -84,7 +84,9 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 > **2026-10-08: combat animation moved to a Blender control rig (`docs/design/combat_motion/RIG_PIPELINE.md`).**
 > One-hand sword set re-keyed with Elden Ring timing (10 clips, rig-owned; light string loops L3 -> L1; L3 is a
 > horizontal cut, not a thrust; heavy is a committed overhead chop). 1,537 tests pass. **Next:** owner Studio test of
-> the sword, then directional walk sway, greatsword (shoulder carry), spear, staff. Solver clips remain for the other
+> the sword; then `docs/design/combat_motion/MOTION_WARPING_PLAN.md` (owner, HIGH: lower-body footwork, foot IK,
+> motion warping, mid-swing retargeting; attacks are no longer move-locked by design), directional walk sway,
+> greatsword (shoulder carry), spear, staff. Solver clips remain for the other
 > weapons until re-keyed. Not pushed.
 
 > **2026-09-30: expedition portals wired locally on `agent/expedition-portal`.** Owner verified the corrected
