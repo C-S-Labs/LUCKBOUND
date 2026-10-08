@@ -12313,13 +12313,13 @@ do
 		check(
 			"phase is derived from the clock",
 			CombatCore.phase(s1, ms, 10.05) == "STARTUP"
-				and CombatCore.phase(s1, ms, 10.5) == "ACTIVE"
+				and CombatCore.phase(s1, ms, 10.4) == "ACTIVE"
 				and CombatCore.phase(s1, ms, 10.7) == "RECOVERY"
 		)
 
-		local s2, fx2 = CombatCore.step(s1, ms, 10.5, CC, AlwaysSpend)
+		local s2, fx2 = CombatCore.step(s1, ms, 10.4, CC, AlwaysSpend)
 		check("crossing StartupSeconds opens ACTIVE once", kinds(fx2) == "ActiveOpened")
-		local _, fx2b = CombatCore.step(s2, ms, 10.51, CC, AlwaysSpend)
+		local _, fx2b = CombatCore.step(s2, ms, 10.41, CC, AlwaysSpend)
 		check("a second step inside ACTIVE emits nothing", #fx2b == 0)
 		local s3, fx3 = CombatCore.step(s2, ms, 10.7, CC, AlwaysSpend)
 		check("leaving the active window closes it", kinds(fx3) == "ActiveClosed")
@@ -12502,14 +12502,14 @@ do
 		local ms = moveset("FIXTURE_SWEEP")
 		local s0 =
 			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
-		-- The ROLL window is 0.65 - 1.0: tolerance widens BOTH edges, never shifts it.
+		-- The ROLL window is 0.5 - 0.78: tolerance widens BOTH edges, never shifts it.
 		check(
 			"a cancel just inside the window opens as authored",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.66, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", 0.51, 0.12) == true
 		)
 		check(
 			"a cancel a hair EARLY is absorbed by the tolerance",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.55, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", 0.42, 0.12) == true
 		)
 		check(
 			"a cancel well before the window is still refused",
@@ -12517,16 +12517,16 @@ do
 		)
 		check(
 			"a cancel a hair LATE is absorbed by the tolerance",
-			CombatCore.canCancel(s0, ms, "ROLL", 1.08, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", 0.86, 0.12) == true
 		)
 		check(
 			"a cancel far too late is refused",
-			CombatCore.canCancel(s0, ms, "ROLL", 1.3, 0.12) == false
+			CombatCore.canCancel(s0, ms, "ROLL", 1.1, 0.12) == false
 		)
 		check(
 			"with no tolerance the window is exact",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.64, 0) == false
-				and CombatCore.canCancel(s0, ms, "ROLL", 1.02, 0) == false
+			CombatCore.canCancel(s0, ms, "ROLL", 0.49, 0) == false
+				and CombatCore.canCancel(s0, ms, "ROLL", 0.8, 0) == false
 		)
 
 		-- A combo successor that cannot be paid for must not cost the old attack its recovery.

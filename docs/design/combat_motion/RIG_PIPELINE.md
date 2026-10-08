@@ -72,3 +72,14 @@ After editing the .blend in Blender, save it and run `export` only.
 - Sprint tuck moved further out from the left leg.
 - Strict residuals: L1 torso graze 0.29; L2 wrist flex 78 / dev 42; L3 left-arm graze, dev 62, shoulder 119;
   H1 dev 71, twist 104; sprint dev 63, shoulder 110.
+
+## Owner review of the frame-study set (2026-10-09, Studio)
+
+- "Most promising iteration yet"; blade direction and form are right ("the exact motion of an actual sword fighter").
+- Keep the fixture sword length (blade lengths will vary with progression). Small blade-tip floor clipping is
+  acceptable; idea for later: a sparking "cleaving into the floor" reaction (VFX hook, not built).
+- Wider sweeps are liked; they may go wider still at points.
+- To fix: idle arms slightly flared out (Elden Ring stand); the off arm needs real momentum (it springs in and stays
+  near-stationary); the whole swing slightly faster, and the end of an attack must not hold movement too long.
+  Speed: baked attacks now play 10% faster (`ATTACK_SPEED` in combat_rig.py; game timings are divided by it) and each
+  attack's Timeline ends before its clip does, so movement returns while the clip blends out.

@@ -382,11 +382,12 @@ def chain_start(fn, t):
 # Character space: x right, y up, forward -z, origin the Root joint; yaw positive turns LEFT.
 
 STANCE_X = 0.65
+ATTACK_SPEED = 1.1  # baked attack clips play this much faster than their authored key times (game data is divided by it)
 IDLE_FEET = {"L": (-STANCE_X, REST_FEET["L"][1], 0.0), "R": (STANCE_X, REST_FEET["R"][1], 0.0)}
-IDLE_GRIP = (1.3, 0.3, -0.5)
-IDLE_BLADE = (-0.1, -0.36, -0.93)  # hanging low, tip down and forward (the 5-stud fixture blade clears the floor)
-IDLE_EDGE = (0.0, 0.93, -0.36)
-IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (0, 0, 0), (-5, -6, 0), (0, -0.12, 0), (-1.25, 0.35, -0.2)
+IDLE_GRIP = (1.85, 0.3, -0.55)  # arm flared out from the thigh (R15 rest wrist is at x 1.5), nearly straight
+IDLE_BLADE = (0.12, -0.38, -0.92)  # hanging low, tip down and forward, angled a little outward
+IDLE_EDGE = (0.0, 0.92, -0.38)
+IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (0, 0, 0), (-5, -6, 0), (0, -0.12, 0), (-1.82, 0.33, -0.3)
 
 # Locomotion step per attack (start, seconds, distance): the clip's footwork and Sword.luau's Movement agree on these.
 STEPS = {"SWEEP_L1": (0.36, 0.14, 1.0), "SWEEP_L2": (0.16, 0.14, 0.5), "SWEEP_L3": (0.34, 0.16, 1.2), "SWEEP_H1": (0.62, 0.16, 1.0)}
@@ -413,8 +414,8 @@ def idle_key(t, **w):
 def sword_idle():
     """Loose but ready: weight low, feet apart, sword hanging away from the thigh, off arm free; a slow breath."""
     length = 2.0
-    w = [idle_key(0.0), dict(t=1.0, grip=(1.3, 0.26, -0.5), blade=IDLE_BLADE, edge=IDLE_EDGE, free=True), idle_key(2.0)]
-    b = [idle_pose(0.0), pose(1.0, IDLE_HIPS, (-5, -7.5, 0), (0, -0.16, 0), (-1.25, 0.31, -0.2)), idle_pose(2.0)]
+    w = [idle_key(0.0), dict(t=1.0, grip=(1.85, 0.26, -0.55), blade=IDLE_BLADE, edge=IDLE_EDGE, free=True), idle_key(2.0)]
+    b = [idle_pose(0.0), pose(1.0, IDLE_HIPS, (-5, -7.5, 0), (0, -0.16, 0), (-1.82, 0.29, -0.3)), idle_pose(2.0)]
     feet = feet_track(length, (0.0, 1.0, 0.0), [], start=IDLE_FEET)
     return dict(name="STANCE_ONEHAND_IDLE", length=length, loop=True, mask="full", weapon=weapon_track(rolled("STANCE_ONEHAND_IDLE", held(w, b)), length), body=b, feet=feet)
 
@@ -440,16 +441,21 @@ def sword_l1():
             ],
         ),
         dict(t=0.7, grip=(-0.7, 0.49, -2.44), blade=(-0.36, 0.35, -0.86), edge=None, seg="out", free=True),
-        dict(t=0.86, grip=(1.04, 0.67, -1.66), blade=(-0.14, 0.2, -0.97), edge=None, free=True),
+        dict(t=0.86, grip=(1.4, 0.62, -1.5), blade=(-0.1, 0.12, -0.99), edge=None, free=True),
         idle_key(1.0),
     ]
     b = [
         idle_pose(0.0),
-        pose(0.28, (-25, 4, 0), (-22, 8, -4), (0.12, -0.18, 0.22), (-0.85, 1.05, -1.05)),
-        pose(0.34, (-27, 5, 0), (-24, 9, -4), (0.14, -0.2, 0.25), (-0.85, 1.1, -1.05)),
-        pose(0.46, (8, -12, 0), (12, -16, 3), (0.0, -0.5, -0.18), (-1.3, 0.75, 0.4)),
-        pose(0.62, (26, -16, 0), (22, -20, 4), (-0.05, -0.6, -0.25), (-1.45, 0.85, 0.95)),
-        pose(0.8, (10, -6, 0), (8, -7, 2), (0.0, -0.3, -0.1), (-1.25, 0.45, 0.1)),
+        pose(0.14, (-12.5, 2, 0), (-13.5, 1, -2), (0.06, -0.15, 0.11), (-1.14, 0.68, -1.39)),
+        pose(0.28, (-25, 4, 0), (-22, 8, -4), (0.12, -0.18, 0.22), (-0.61, 1.35, -1.71)),
+        pose(0.34, (-27, 5, 0), (-24, 9, -4), (0.14, -0.2, 0.25), (-0.42, 1.49, -1.72)),
+        pose(0.4, (-9.5, -3.5, 0), (-6, -3.5, -0.5), (0.07, -0.35, 0.035), (-1.66, 0.31, -1.15)),
+        pose(0.46, (8, -12, 0), (12, -16, 3), (0, -0.5, -0.18), (-1.73, -0.03, 0.42)),
+        pose(0.53, (15.875, -13.75, 0), (16.375, -17.75, 3.438), (-0.022, -0.544, -0.211), (-1.17, 0.92, 1.2)),
+        pose(0.62, (26, -16, 0), (22, -20, 4), (-0.05, -0.6, -0.25), (-0.87, 1.36, 1.35)),
+        pose(0.71, (18, -11, 0), (15, -13.5, 3), (-0.025, -0.45, -0.175), (-1.17, 0.91, 1.32)),
+        pose(0.8, (10, -6, 0), (8, -7, 2), (0, -0.3, -0.1), (-1.51, 0.25, 0.75)),
+        pose(0.9, (5, -3, 0), (1.5, -6.5, 1), (0, -0.21, -0.05), (-1.7, 0.17, -0.26)),
         idle_pose(1.0),
     ]
     step = STEPS["SWEEP_L1"]
@@ -477,17 +483,20 @@ def sword_l2():
                 dict(grip=(1.18, 1.32, -2.04), blade=(-0.84, 0.09, -0.54), free=True),  # contact: shoulder height, full stretch
             ],
         ),
-        dict(t=0.6, grip=(2.39, 1.41, -0.26), blade=(0.17, 0.05, -0.98), edge=None, seg="out", free=True),  # extended out right
-        dict(t=0.78, grip=(1.18, 0.72, -0.99), blade=(-0.3, 0.13, -0.94), edge=None, free=True),
+        dict(t=0.6, grip=(2.56, 1.41, 0.03), blade=(0.26, 0.05, -0.96), edge=None, seg="out", free=True),  # extended out right
+        dict(t=0.78, grip=(1.5, 0.7, -0.95), blade=(-0.1, 0.1, -0.99), edge=None, free=True),
         idle_key(0.95),
     ]
     b = [
         b0,
-        pose(0.16, (32, -10, 0), (26, -12, 3), (-0.05, -0.5, -0.2), (-1.4, 0.8, 0.7)),
-        pose(0.32, (0, -8, 0), (-2, -10, 0), (0.0, -0.4, -0.1), (-1.3, 0.7, 0.2)),
-        pose(0.46, (-24, -6, 0), (-26, -8, -3), (0.08, -0.35, -0.05), (-1.0, 0.9, -1.0)),
-        pose(0.6, (-28, -5, 0), (-28, -6, -3), (0.1, -0.32, -0.05), (-0.95, 0.95, -1.05)),
-        pose(0.78, (-10, -3, 0), (-8, -4, 0), (0.04, -0.2, 0.0), (-1.15, 0.5, -0.4)),
+        pose(0.16, (32, -10, 0), (26, -12, 3), (-0.05, -0.5, -0.2), (-0.66, 0.17, 1.43)),
+        pose(0.32, (0, -8, 0), (-2, -10, 0), (0, -0.4, -0.1), (-1.66, 0.1, -1.36)),
+        pose(0.39, (-13.5, -7, 0), (-15.5, -9, -1.5), (0.09, -0.375, -0.075), (-1.63, 0.27, -1.41)),
+        pose(0.46, (-27, -6, 0), (-29, -8, -3), (0.18, -0.35, -0.05), (-1.54, 1.08, -1.57)),
+        pose(0.53, (-29.5, -5.5, 0), (-30.5, -7, -3), (0.215, -0.335, -0.05), (-1.49, 1.35, -1.7)),
+        pose(0.6, (-32, -5, 0), (-32, -6, -3), (0.25, -0.32, -0.05), (-1.3, 1.04, -1.72)),
+        pose(0.69, (-21, -4, 0), (-20, -5, -1.5), (0.145, -0.26, -0.025), (-1.65, 0.58, -0.97)),
+        pose(0.78, (-10, -3, 0), (-8, -4, 0), (0.04, -0.2, 0), (-1.57, 0.22, -0.44)),
         idle_pose(0.95),
     ]
     step = STEPS["SWEEP_L2"]
@@ -502,12 +511,12 @@ def sword_l3():
     w0, b0, f0 = chain_start(sword_l2, 0.6)
     w = [
         w0,
-        dict(t=0.26, grip=(2.02, 1.26, 1.43), blade=(-0.1, 0.2, 0.98), edge=None),  # drawn far back to the right
-        dict(t=0.32, grip=(1.95, 1.23, 1.57), blade=(-0.1, 0.2, 0.98), edge=None),
+        dict(t=0.26, grip=(2.55, 1.25, 1.5), blade=(-0.1, 0.2, 0.98), edge=None),  # drawn far back to the right
+        dict(t=0.32, grip=(2.5, 1.22, 1.62), blade=(-0.1, 0.2, 0.98), edge=None),
         dict(
             t=0.6,
-            grip=(-1.48, 0.58, -2.31),
-            blade=(-0.29, 0.0, -0.96),
+            grip=(-1.7, 0.6, -2.1),
+            blade=(-0.33, 0.0, -0.94),
             free=True,
             seg="strike",
             via=[
@@ -515,17 +524,22 @@ def sword_l3():
                 dict(grip=(0.45, 0.63, -3.2), blade=(0.84, -0.11, -0.53), free=True),  # contact: centre line, full stretch
             ],
         ),
-        dict(t=0.76, grip=(-1.17, 0.96, -1.96), blade=(-0.29, 0.0, -0.96), edge=None, seg="out", free=True),
-        dict(t=0.9, grip=(1.02, 0.64, -1.74), blade=(-0.3, 0.13, -0.94), edge=None, free=True),
+        dict(t=0.76, grip=(-1.36, 0.98, -1.82), blade=(-0.33, 0.0, -0.94), edge=None, seg="out", free=True),
+        dict(t=0.9, grip=(1.2, 0.62, -1.74), blade=(-0.15, 0.13, -0.98), edge=None, free=True),
         idle_key(1.05),
     ]
     b = [
         b0,
-        pose(0.26, (-30, 2, 0), (-26, 4, -3), (0.12, -0.25, 0.15), (-0.9, 1.0, -1.1)),
-        pose(0.32, (-31, 3, 0), (-27, 5, -3), (0.13, -0.27, 0.17), (-0.9, 1.05, -1.1)),
-        pose(0.46, (8, -14, 0), (10, -16, 2), (0.0, -0.55, -0.25), (-1.3, 0.8, 0.4)),
-        pose(0.66, (32, -14, 0), (28, -16, 4), (-0.05, -0.62, -0.3), (-1.45, 0.85, 1.0)),
-        pose(0.85, (12, -5, 0), (10, -6, 2), (0.0, -0.3, -0.1), (-1.25, 0.45, 0.1)),
+        pose(0.13, (-31, -1.5, 0), (-27.5, -1, -3), (0.335, -0.285, 0.05), (-0.54, 0.34, -1.71)),
+        pose(0.26, (-30, 2, 0), (-23, 4, -3), (0.42, -0.25, 0.15), (-0.03, 1.14, -1.95)),
+        pose(0.32, (-31, 3, 0), (-24, 5, -3), (0.43, -0.27, 0.17), (0.1, 1.27, -1.95)),
+        pose(0.39, (-11.5, -5.5, 0), (-7, -5.5, -0.5), (0.215, -0.41, -0.04), (-1.44, 0.19, -1.34)),
+        pose(0.46, (8, -14, 0), (10, -16, 2), (0, -0.55, -0.25), (-1.76, -0.06, 0.26)),
+        pose(0.56, (22, -14, 0), (20.5, -16, 3), (-0.06, -0.585, -0.275), (-0.92, 0.94, 1.32)),
+        pose(0.66, (36, -14, 0), (31, -16, 4), (-0.12, -0.62, -0.3), (-0.2, 1.33, 1.52)),
+        pose(0.75, (24.632, -9.737, 0), (21.053, -11.263, 3.053), (-0.063, -0.468, -0.205), (-0.8, 0.86, 1.55)),
+        pose(0.85, (12, -5, 0), (10, -6, 2), (0, -0.3, -0.1), (-1.44, 0.24, 0.86)),
+        pose(0.95, (6, -2.5, 0), (2.5, -6, 1), (0, -0.21, -0.05), (-1.71, 0.18, -0.2)),
         idle_pose(1.05),
     ]
     step = STEPS["SWEEP_L3"]
@@ -562,18 +576,21 @@ def sword_h1():
             ],
         ),
         dict(t=1.02, grip=(0.8, -0.52, -2.65), blade=(0.0, -0.02, -1.0), edge=None, seg="out", free=True),  # impact hold
-        dict(t=1.2, grip=(1.1, 0.52, -1.77), blade=(-0.3, 0.13, -0.94), edge=None, free=True),
+        dict(t=1.2, grip=(1.4, 0.5, -1.6), blade=(-0.1, 0.12, -0.99), edge=None, free=True),
         idle_key(1.4),
     ]
     b = [
         idle_pose(0.0),
-        pose(0.24, (-10, 2, 0), (-8, 4, 0), (0.05, -0.15, 0.1), (-0.9, 0.9, -0.9)),
-        pose(0.5, (-12, 8, 0), (-6, 12, 0), (0.08, -0.1, 0.3), (-0.8, 1.3, -0.9)),
-        pose(0.62, (-13, 9, 0), (-7, 13, 0), (0.08, -0.08, 0.33), (-0.8, 1.35, -0.9)),
-        pose(0.69, (-3.5, -3.5, 0), (-1.5, -2.5, 0), (0.04, -0.37, 0.04), (-1.9, 0.75, -0.1)),  # off arm swings round the side
-        pose(0.76, (6, -16, 0), (4, -18, 0), (0.0, -0.65, -0.25), (-1.4, 0.8, 0.9)),
-        pose(1.02, (8, -18, 0), (5, -20, 0), (0.0, -0.68, -0.27), (-1.45, 0.75, 1.0)),
-        pose(1.2, (4, -8, 0), (2, -8, 0), (0.0, -0.35, -0.12), (-1.25, 0.45, 0.1)),
+        pose(0.24, (-10, 2, 0), (-8, 4, 0), (0.05, -0.15, 0.1), (-1.09, 1.11, -1.52)),
+        pose(0.5, (-12, 8, 0), (-6, 12, 0), (0.08, -0.1, 0.3), (-1.09, 1.96, -1.04)),
+        pose(0.62, (-13, 9, 0), (-7, 13, 0), (0.08, -0.08, 0.33), (-1.01, 2.13, -0.97)),
+        pose(0.69, (-3.5, -3.5, 0), (-1.5, -2.5, 0), (0.04, -0.37, 0.04), (-1.71, 0.14, -0.73)),
+        pose(0.76, (6, -16, 0), (4, -18, 0), (0, -0.65, -0.25), (-1.76, 0.35, 0.35)),
+        pose(0.84, (6.615, -16.615, 0), (4.308, -18.615, 0), (0, -0.659, -0.256), (-1.84, 0.87, 0.45)),
+        pose(0.92, (7.231, -17.231, 0), (4.615, -19.231, 0), (0, -0.668, -0.262), (-1.89, 1.09, 0.43)),
+        pose(1.02, (8, -18, 0), (5, -20, 0), (0, -0.68, -0.27), (-1.65, 1.06, 0.45)),
+        pose(1.2, (4, -8, 0), (2, -8, 0), (0, -0.35, -0.12), (-1.66, 0.26, 0.36)),
+        pose(1.3, (2, -4, 0), (-1.5, -7, 0), (0, -0.235, -0.06), (-1.67, 0.16, -0.46)),
         idle_pose(1.4),
     ]
     return dict(name="STANCE_ATK_SWEEP_H1", length=length, loop=False, mask="full", weapon=weapon_track(rolled("STANCE_ATK_SWEEP_H1", held(w, b)), length), body=b, locked=strike_frames(w, length), feet=heavy_feet(length))
@@ -609,7 +626,7 @@ def sword_h1_sweep():
     return dict(name="STANCE_ATK_SWEEP_H1", length=length, loop=False, mask="full", weapon=weapon_track(rolled("STANCE_ATK_SWEEP_H1", held(w, b)), length), body=b, locked=strike_frames(w, length), feet=heavy_feet(length))
 
 
-def carry(name, length, grip_a, grip_b, blade, edge, torso_pitch, swing, lhand_y=0.35, lhand_z=-0.2, torso_yaw=-5, lhand_x=-1.2):
+def carry(name, length, grip_a, grip_b, blade, edge, torso_pitch, swing, lhand_y=0.35, lhand_z=-0.3, torso_yaw=-5, lhand_x=-1.72):
     """A looping upper-body carry: the weapon bobs between two grips, the off arm swings `swing` studs fore/aft."""
     h = length / 2
     w = [
@@ -626,11 +643,11 @@ def carry(name, length, grip_a, grip_b, blade, edge, torso_pitch, swing, lhand_y
 
 
 def sword_walk():
-    return carry("STANCE_ONEHAND_WALK", 1.0, IDLE_GRIP, (1.3, 0.26, -0.48), IDLE_BLADE, IDLE_EDGE, -6, 0.25)
+    return carry("STANCE_ONEHAND_WALK", 1.0, IDLE_GRIP, (1.85, 0.26, -0.53), IDLE_BLADE, IDLE_EDGE, -6, 0.25)
 
 
 def sword_run():
-    return carry("STANCE_ONEHAND_RUN", 0.7, (1.25, 0.5, -0.6), (1.25, 0.42, -0.55), (-0.1, -0.4, -0.91), (0.0, 0.91, -0.4), -10, 0.45, 0.5, -0.2, -5, -1.15)
+    return carry("STANCE_ONEHAND_RUN", 0.7, (1.7, 0.5, -0.65), (1.7, 0.42, -0.6), (0.08, -0.4, -0.91), (0.0, 0.91, -0.4), -10, 0.45, 0.5, -0.3, -5, -1.62)
 
 
 def sword_sprint():
@@ -656,7 +673,7 @@ def sword_sprint():
 
 
 def sword_lockon():
-    return carry("STANCE_ONEHAND_LOCKON", 1.6, (1.05, 0.7, -1.0), (1.05, 0.67, -1.0), (-0.25, 0.2, -0.95), (0.0, 0.98, 0.2), -8, 0.04, 0.55, -0.7, -10, -1.1)
+    return carry("STANCE_ONEHAND_LOCKON", 1.6, (1.35, 0.7, -1.0), (1.35, 0.67, -1.0), (-0.25, 0.2, -0.95), (0.0, 0.98, 0.2), -8, 0.04, 0.55, -0.7, -10, -1.45)
 
 
 def sword_equip():
@@ -733,6 +750,8 @@ def main():
             args += ["--fixed=" + fixed, "--anchors", apath, "--arms-out", arms_out, "--roll-mode", "near" if "--near" in sys.argv else "free"]
             if act["loop"]:
                 args.append("--loop")
+            elif c["mask"] == "full":  # owner 2026-10-09: attacks play slightly faster than authored
+                args += ["--speed", str(ATTACK_SPEED)]
             mocap_retarget.main(args)
             with open(arms_out, encoding="utf-8") as fh:
                 arms[name] = json.load(fh)
