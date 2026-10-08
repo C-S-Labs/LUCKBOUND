@@ -62,6 +62,8 @@ JOINT_STEP_W = 8.0  # cost per (30 degrees of baked local joint motion)^2
 AXIAL_STEP_MAX = 45.0  # wrapped axial step allowed between baked frames
 AXIAL_STEP_W = 1000.0  # penalise paths that exceed the wrapped axial step limit
 BLEND_STEP_MAX = 60.0  # transition fitting target, below the strict baked 75-degree limit
+LEFT_PATH_KEEP = 4  # retain several elbow branches per shaft orientation, rather than one representative
+LEFT_CONTACT_MAX = 0.15  # safe held-contact search target; failed reach remains reported
 
 EASES = {
     "linear": lambda u: u,
@@ -639,6 +641,70 @@ class Solver:
         idx.reverse()
         return [cands[k] if static[i] is not None else (0.0, 0, 0.0) for i, k in enumerate(idx)]
 
+    @staticmethod
+    def left_path_candidates(aset):
+        """Shortlist only after anatomical and arm-clearance filtering.
+
+        If that pool is empty, retain explicit best-effort anatomical candidates (or
+        all candidates when anatomy is impossible). Actual blended FK safety is still
+        checked afterwards; absence of a safe retained node is not a global proof.
+        """
+        anatomical = np.flatnonzero(aset["feasible"])
+        safe = np.flatnonzero(aset["feasible"] & (aset["fc"] >= 0.0))
+        pool = safe if len(safe) else anatomical if len(anatomical) else np.arange(len(aset["costs"]))
+        return pool[np.argsort(aset["costs"][pool])[:LEFT_PATH_KEEP]]
+
+    def pick_left_path(self, states, offsets, preps, right_indices, anchors, loop=False):
+        """Joint shaft-orientation/elbow search on the FINAL welded hilt and blade geometry.
+
+        The earlier psi search only seeds wrist refitting. Its cheapest elbow can differ from
+        the subsequent clip-wide elbow choice, and refitting changes the rotations again.
+        Keep both choices in this DP, score the emitted joints, and never buy continuity by
+        accepting an unsafe candidate when a safe one exists. Layers without a safe retained node keep honest
+        best-effort candidates and are recorded; the shortlist is not a global proof.
+        """
+        rolls = (-150.0, -120.0, -90.0, -60.0, -30.0, 0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0)
+        psis = [(r, 0, 0.0) for r in rolls] + [(r, ax, tilt) for r in rolls for ax in (0, 2) for tilt in (-25.0, 25.0)]
+        layers = []
+        fallback = []
+        for i, st in enumerate(states):
+            nodes = []
+            choices = psis if self.two and st["s"]["left_w"] > 0 else [(0.0, 0, 0.0)]
+            for psi in choices:
+                prep = self.prepare(st, offsets[i], psi=psi, only_left=True)
+                prep["right"] = preps[i]["right"]
+                aset = prep["left"]
+                if aset is None:
+                    indices = [0]
+                else:
+                    indices = self.left_path_candidates(aset)
+                for j in indices:
+                    res = self.assemble(prep, right_indices[i], int(j))
+                    frames, weapon, clear, _, floor, _, _ = self.evaluate(res["pose"], res["left_w"])
+                    fore = self.last_forearm
+                    held = self.two and st["s"]["left_w"] >= 0.999
+                    gap = (float(np.linalg.norm(gfk.grip_point(frames, "Left") -
+                           gfk.weapon_point(weapon, float(st["s"]["left_u"])))) if held else 0.0)
+                    feasible = aset is None or bool(aset["feasible"][j])
+                    safe = (feasible and clear >= 0.0 and fore >= 0.0 and floor >= FLOOR_MARGIN
+                            and (not held or (res["left_w"] >= 0.999 and gap <= LEFT_CONTACT_MAX)))
+                    pose = res["pose"]
+                    quats = np.array([B.quat_of(pose[f"Left{part}"][0]) for part in ("UpperArm", "LowerArm", "Hand")])
+                    elbow = frames["LeftLowerArm"][1]
+                    nodes.append(dict(prep=prep, index=int(j), psi=psi, quats=quats, elbow=elbow,
+                                      cost=float(aset["costs"][j]) if aset is not None else 0.0, safe=safe))
+            safe_nodes = [node for node in nodes if node["safe"]]
+            if not safe_nodes:
+                fallback.append(i)
+            layers.append(safe_nodes or nodes)
+        indices = left_joint_path(layers, anchors, loop, self.w_trans)
+        self.report["left_path_no_safe_retained_frames"] = fallback
+        selected = [layers[i][j] for i, j in enumerate(indices)]
+        self.left_psi = [node["psi"] for node in selected]
+        for st, psi in zip(states, self.left_psi):
+            st["left_psi"] = psi
+        return [node["prep"] for node in selected], [node["index"] for node in selected]
+
     def prepare(self, st, hilt_offset, idx=None, psi=None, only_left=False):
         """Everything of a frame that does not depend on the clip-wide elbow choice."""
         s = st["s"]
@@ -1023,6 +1089,15 @@ def solve(spec, previous=None, length=None):
         offsets = [o if float(np.linalg.norm(o)) <= cap else o * (cap / float(np.linalg.norm(o))) for o in offsets]
         if refit_enabled:
             solver.refit_repair(states, offsets)
+    if spec.get("left_free_roll"):
+        anchors = (results[0]["pose"], results[-1]["pose"])
+        preps, lidx = solver.pick_left_path(states, offsets, preps, ridx, anchors, motion.loop)
+        results = []
+        for i, prep in enumerate(preps):
+            res = solver.assemble(prep, ridx[i], lidx[i])
+            frames, w, c, _, floor, _, name = solver.evaluate(res["pose"], res["left_w"])
+            res.update(clear=c, floor=floor, frames=frames, w=w, worst=name, forearm=solver.last_forearm)
+            results.append(res)
     # euler pass with continuity
     prev = {}
     keys = []
@@ -1065,6 +1140,70 @@ def solve(spec, previous=None, length=None):
     if spec.get("chain_from"):
         clip["free_root"] = True
     return clip, rep, results
+
+
+def left_joint_path(layers, anchors=None, loop=False, w_trans=W_TRANSITION):
+    """DP over coupled (shaft psi, elbow) nodes, using actual emitted local joint rotations.
+
+    Safety is a feasibility constraint, not a price that continuity may outbid. A layer with
+    no safe node remains available as a diagnosed fallback. Anchors preserve the existing
+    feasible boundary poses; this search does not replace transition fitting.
+    """
+    original = layers
+    layers = [[node for node in layer if node["safe"]] or list(layer) for layer in layers]
+    loop = loop and len(layers) > 1
+    seq = layers[:-1] * 2 if loop else layers
+    scale = w_trans / W_TRANSITION
+
+    def joint_cost(a, b):
+        cost = np.zeros((len(a), len(b)))
+        for joint in range(3):
+            qa = np.array([node["quats"][joint] for node in a])
+            qb = np.array([node["quats"][joint] for node in b])
+            angle = np.degrees(2.0 * np.arccos(np.abs(qa @ qb.T).clip(0.0, 1.0)))
+            cost += scale * JOINT_STEP_W * (angle / 30.0) ** 2
+            cost += AXIAL_STEP_W * (np.maximum(0.0, angle - BLEND_STEP_MAX) / 10.0) ** 2
+        return cost
+
+    def anchor_node(pose):
+        return dict(quats=np.array([B.quat_of(pose[f"Left{part}"][0]) for part in ("UpperArm", "LowerArm", "Hand")]))
+
+    def psi_vector(node):
+        roll, axis, tilt = node["psi"]
+        return (roll, tilt if axis == 0 else 0.0, tilt if axis == 2 else 0.0)
+
+    total = np.array([node["cost"] for node in seq[0]], dtype=float)
+    if anchors is not None and not loop:
+        total += joint_cost([anchor_node(anchors[0])], seq[0])[0]
+    back = []
+    for i in range(1, len(seq)):
+        a, b = seq[i - 1], seq[i]
+        trans = joint_cost(a, b)
+        ea = np.array([node["elbow"] for node in a])
+        eb = np.array([node["elbow"] for node in b])
+        trans += w_trans * ((ea[:, None] - eb[None, :]) ** 2).sum(-1)
+        delta = np.array([psi_vector(node) for node in a])[:, None] - np.array([psi_vector(node) for node in b])[None, :]
+        delta[..., 0] = (delta[..., 0] + 180.0) % 360.0 - 180.0
+        trans += 1.5 * ((delta / np.array([45.0, 25.0, 25.0])) ** 2).sum(-1)
+        candidates = total[:, None] + trans
+        arg = candidates.argmin(axis=0)
+        total = candidates[arg, np.arange(len(b))] + np.array([node["cost"] for node in b])
+        back.append(arg)
+    if anchors is not None and not loop:
+        total += joint_cost(seq[-1], [anchor_node(anchors[1])])[:, 0]
+    path = [int(total.argmin())]
+    for arg in reversed(back):
+        path.append(int(arg[path[-1]]))
+    path.reverse()
+    if loop:
+        path = path[len(layers) - 1:]
+        # Safe-layer widths can differ at the seam: an index from frame zero is
+        # not necessarily an index in the last layer. Match its actual rotation.
+        seam = joint_cost(layers[-1], [layers[0][path[0]]])[:, 0]
+        path.append(int(seam.argmin()))
+    # Return indices in the caller's original layers, including layers with unsafe nodes.
+    return [next(j for j, node in enumerate(layer) if node is seq_node)
+            for layer, seq_node in zip(original, [layers[i][j] for i, j in enumerate(path)])]
 
 
 def viterbi(sets, loop=False, w_trans=W_TRANSITION, w_wstep=W_WRIST_STEP):

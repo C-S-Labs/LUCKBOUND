@@ -218,6 +218,74 @@ class InverseKinematics(unittest.TestCase):
 
 
 class SolverRepairs(unittest.TestCase):
+    @staticmethod
+    def _joint_node(angle=0.0, cost=0.0, safe=True, roll=0.0, sign=1.0):
+        q = sign * B.quat_of(B.rx(angle))
+        return dict(quats=np.array([q, q, q]), elbow=np.zeros(3), psi=(roll, 0, 0.0), cost=cost, safe=safe)
+
+    def test_joint_shaft_path_scores_actual_rotations_and_quaternion_sign(self):
+        node = self._joint_node
+        # Abstract psi changes are equal. The cheap second node flips the actual wrist;
+        # the other node preserves the same rotation through an antipodal quaternion.
+        layers = [[node()], [node(120, cost=0, roll=30), node(cost=1, roll=30, sign=-1)]]
+        self.assertEqual(ms.left_joint_path(layers), [0, 1])
+
+    def test_joint_shaft_path_safety_dominates_cost_and_has_honest_fallback(self):
+        node = self._joint_node
+        layers = [[node(cost=-1e8, safe=False), node(cost=1)],
+                  [node(cost=2, safe=False), node(cost=0, safe=False)]]
+        self.assertEqual(ms.left_joint_path(layers), [1, 1])
+        # No safe second-frame node: return its real best-effort candidate, not an
+        # invented safe pose or an empty path. The producer records this frame.
+        self.assertFalse(layers[1][1]["safe"])
+
+    def test_joint_shaft_path_anchors_existing_boundary_rotations(self):
+        node = self._joint_node
+        pose = {f"Left{part}": (np.eye(3), np.zeros(3)) for part in ("UpperArm", "LowerArm", "Hand")}
+        layers = [[node(100, cost=0), node(cost=2)], [node(100, cost=0), node(cost=2)]]
+        self.assertEqual(ms.left_joint_path(layers, (pose, pose)), [1, 1])
+
+    def test_joint_shaft_shortlist_keeps_fifth_clear_candidate_and_truthful_fallback(self):
+        aset = dict(costs=np.arange(6, dtype=float), feasible=np.ones(6, dtype=bool),
+                    fc=np.array([-0.2, -0.1, -0.1, -0.1, 0.1, 0.2]))
+        np.testing.assert_array_equal(ms.Solver.left_path_candidates(aset), [4, 5])
+        aset["fc"][:] = -0.1
+        np.testing.assert_array_equal(ms.Solver.left_path_candidates(aset), [0, 1, 2, 3])
+        self.assertTrue(np.all(aset["fc"][ms.Solver.left_path_candidates(aset)] < 0))
+
+    def test_joint_shaft_loop_handles_different_safe_layer_widths(self):
+        node = self._joint_node
+        layers = [[node(cost=100), node(30)], [node(30)], [node(30)]]
+        self.assertEqual(ms.left_joint_path(layers, loop=True), [1, 0, 0])
+
+    def test_final_joint_search_uses_final_offset_and_records_unsafe_layer(self):
+        from unittest.mock import patch
+
+        spec = ms.load_spec(os.path.join(SPECS_DIR, "spear.py"))[0]
+        solver = ms.Solver(spec, ms.Motion(spec))
+        state = dict(s=dict(left_w=0))
+        offset = np.array([0.23, -0.11, 0.08])
+        pose = {f"Left{part}": (np.eye(3), np.zeros(3)) for part in ("UpperArm", "LowerArm", "Hand")}
+        base = dict(right=object())
+        frames = dict(LeftLowerArm=(np.eye(3), np.zeros(3)))
+
+        def prepare(st, actual_offset, psi, only_left):
+            np.testing.assert_array_equal(actual_offset, offset)
+            self.assertTrue(only_left)
+            return dict(left=None)
+
+        def evaluate(*args):
+            solver.last_forearm = -0.2
+            return frames, (np.eye(3), np.zeros(3)), 0.1, None, 1.0, 0, "torso"
+
+        with patch.object(solver, "prepare", side_effect=prepare), \
+             patch.object(solver, "assemble", return_value=dict(pose=pose, left_w=0)), \
+             patch.object(solver, "evaluate", side_effect=evaluate):
+            preps, indices = solver.pick_left_path([state], [offset], [base], [0], (pose, pose))
+        self.assertIs(preps[0]["right"], base["right"])
+        self.assertEqual(indices, [0])
+        self.assertEqual(solver.report["left_path_no_safe_retained_frames"], [0])
+
     def test_checker_inherits_contact_state_across_motion_chain(self):
         from unittest.mock import patch
 

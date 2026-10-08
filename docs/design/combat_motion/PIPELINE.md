@@ -139,6 +139,14 @@ Per baked frame (30 fps), for the spec's `n` frames:
    affected window plus its boundary; attack entry/recovery spans may expand only within Startup/Recovery.
    Interior faults remain visible to the strict checker. Solver reports precede these blends, so acceptance uses XML.
 
+For round-shaft specs (`left_free_roll`), the initial shaft-orientation search seeds refitting. After the final
+hilt/roll geometry settles, a joint shaft-orientation/elbow search scores the actual emitted left joints.
+Anatomical and forearm feasibility filter candidates before the bounded elbow shortlist; actual contact,
+weapon, forearm and floor safety then constrain the path. Endpoint rotation costs anchor the existing poses.
+`left_path_no_safe_retained_frames` reports frames without a safe retained candidate; this is a bounded-search
+diagnostic, not proof that no physical pose exists. The repair does not certify endpoint blending or repair
+independent right-arm hilt discontinuities; current baked XML still governs acceptance.
+
 Output: `clip` (keys at every frame, so the generator's Catmull-Rom hits each baked frame exactly) and a report
 (`clearance_min`, `forearm_min`, `floor_min`, `wrist_swing`, `twist`, `left_gap`, `reach_clamped`, `pelvis`, `push`).
 

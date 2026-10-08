@@ -650,8 +650,8 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9360) - LUCKBOUND — Work Log · 2026-10-07
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 251 — 2026-10-07 — Orchestration restart blocked by :39, Done:42, Stopped at:49, Next:52, Leftovers:56, Session 250 — 2026-10-07 — Combat continuation: contact and :59, Done:62, Decisions made:73, Stopped at:77, Next:80, Leftovers:85, Session 249 — 2026-10-07 — Combat round 3 resume: shared rep:87, Done:90, Decisions made:98, Stopped at:102, Next:105, Leftovers:110, Session 248 — 2026-10-07 — Combat round 3 Codex takeover, st:112, Done:115, Decisions made:121, Stopped at:125, Next:130, Leftovers:135, Session 247 — 2026-10-06 — Combat round 3: animation pipelin:138, Done:141, Decisions made:148, Stopped at:151, Next:154, Leftovers:158, Session 246 — 2026-10-06 — Combat round 2: grips, aim, input:163, Done:166, Decisions made:173, Stopped at:177, Next:180, ... +1273 more
+- `docs/WORKLOG.md` (9361) - LUCKBOUND — Work Log · 2026-10-07
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 251 — 2026-10-07 — Orchestration restart blocked by :39, Done:42, Stopped at:50, Next:53, Leftovers:57, Session 250 — 2026-10-07 — Combat continuation: contact and :60, Done:63, Decisions made:74, Stopped at:78, Next:81, Leftovers:86, Session 249 — 2026-10-07 — Combat round 3 resume: shared rep:88, Done:91, Decisions made:99, Stopped at:103, Next:106, Leftovers:111, Session 248 — 2026-10-07 — Combat round 3 Codex takeover, st:113, Done:116, Decisions made:122, Stopped at:126, Next:131, Leftovers:136, Session 247 — 2026-10-06 — Combat round 3: animation pipelin:139, Done:142, Decisions made:149, Stopped at:152, Next:155, Leftovers:159, Session 246 — 2026-10-06 — Combat round 2: grips, aim, input:164, Done:167, Decisions made:174, Stopped at:178, Next:181, ... +1273 more
 
 ### docs/archive
 
@@ -696,8 +696,8 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
   - `BASELINE_CLIP_AUDIT.md`: Result:8, Why (root causes, now measured):36, Per clip:47
 - `docs/design/combat_motion/GREATSWORD_AUTHORING_NOTES.md` (103) - Greatsword (FIXTURE_HEAVY) authoring notes · 2026-10-07
   - `GREATSWORD_AUTHORING_NOTES.md`: Design decisions:10, Timings (TIMING doc wins) and content:26, Per-clip facts:40, Checker results (tools/clip_check.py --strict; see "waivers":54, What could not be met (and why):72, Sanity list (owner checklist), per attack:85, Leftovers recommended for removal (after Studio confirmation:99
-- `docs/design/combat_motion/PIPELINE.md` (228) - Motion pipeline: spec, solver, preview, checker · 2026-10-07
-  - `PIPELINE.md`: The body (`r15_body.py`):19, The spec (a Python dict; a file may define `SPEC` or a list :43, The solver (`motion_solver.py`):97, Running it:150, Checker thresholds (`clip_check.py` constants):186, The worked examples (demonstrations of the pipeline, not fin:208, Known limits and open points:218
+- `docs/design/combat_motion/PIPELINE.md` (236) - Motion pipeline: spec, solver, preview, checker · 2026-10-07
+  - `PIPELINE.md`: The body (`r15_body.py`):19, The spec (a Python dict; a file may define `SPEC` or a list :43, The solver (`motion_solver.py`):97, Running it:158, Checker thresholds (`clip_check.py` constants):194, The worked examples (demonstrations of the pipeline, not fin:216, Known limits and open points:226
 - `docs/design/combat_motion/ROUND3_VALIDATION.md` (91) - Round 3 current baked validation — 2026-10-07 · 2026-10-07
   - `ROUND3_VALIDATION.md`: Current failures:14, Current preview sheets:53, Validation and provenance:70, Owner decisions and conditional Studio checklist:76
 - `docs/design/combat_motion/SPEAR_AUTHORING_NOTES.md` (168) - FIXTURE_THRUST (spear): authoring notes, round 3 · 2026-10-07
@@ -1119,8 +1119,8 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/motion_solver.py
 
-- `tools/motion_solver.py` (1247) - Data-driven motion solver: weapon motion in, baked full-body R15 clip out (docs/design/combat_motion/PIPELINE.md). · 2026-10-07
-  - `motion_solver.py`: dir_from:112, weapon_rotation:117, key_time:138, Motion:144, wrist_ytz:283, shoulder_twist:293, wrist_swing_twist:303, two_bone:318, left_hand_rotation:372, clearance_values:390, Solver:410, euler_values:906, auto_rolls:920, solve:969, viterbi:1070, _spread:1116, load_spec:1130, _pose_step_max:1137, blend_to_pose:1142, blend_from_pose:1173, solve_specs:1198, main:1226
+- `tools/motion_solver.py` (1386) - Data-driven motion solver: weapon motion in, baked full-body R15 clip out (docs/design/combat_motion/PIPELINE.md). · 2026-10-07
+  - `motion_solver.py`: dir_from:114, weapon_rotation:119, key_time:140, Motion:146, wrist_ytz:285, shoulder_twist:295, wrist_swing_twist:305, two_bone:320, left_hand_rotation:374, clearance_values:392, Solver:412, euler_values:972, auto_rolls:986, solve:1035, left_joint_path:1145, viterbi:1209, _spread:1255, load_spec:1269, _pose_step_max:1276, blend_to_pose:1281, blend_from_pose:1312, solve_specs:1337, main:1365
 
 ### tools/motion_specs
 
@@ -1229,8 +1229,8 @@ _543 text files, 1150 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/test_motion_pipeline.py
 
-- `tools/test_motion_pipeline.py` (573) - Tests of the motion pipeline: python tools/test_motion_pipeline.py  (plain unittest, prints OK / FAIL). · 2026-10-07
-  - `test_motion_pipeline.py`: _solve_demos:34, BodyModel:41, ForwardKinematics:65, InverseKinematics:143, SolverRepairs:220, Clearance:399, WorkedExamples:433, MasksAndBaseline:516
+- `tools/test_motion_pipeline.py` (641) - Tests of the motion pipeline: python tools/test_motion_pipeline.py  (plain unittest, prints OK / FAIL). · 2026-10-07
+  - `test_motion_pipeline.py`: _solve_demos:34, BodyModel:41, ForwardKinematics:65, InverseKinematics:143, SolverRepairs:220, Clearance:467, WorkedExamples:501, MasksAndBaseline:584
 
 ### tools/test_vv_collision_verifier.py
 

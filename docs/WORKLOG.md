@@ -45,6 +45,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Report/sheet refresh was not executed: automatic approval review itself failed with a usage-limit error, reporting 10:07 PM as its reset. This was not a safety rejection.
 - Owner subsequently confirmed the five-hour reset and authorized continuing. Three Codex workers restarted on final-geometry joint selection, sword body/lead-hand choreography and staff reachable S1 choreography. Usage exhaustion is recorded separately from code/validation failures; partial work remains preserved.
 - Current strict report, hashed manifest and twelve offline sheets refreshed successfully: 21/55 fixtures, 6/19 attacks. Mixed generation lineage is explicit. A TEMP-only post-blend left-contact projection reduces spear L2 gap from .410 to .0048 stud with safe geometry/wrist limits, but a 109-degree joint step still fails; no prototype promoted.
+- Reviewed and integrated final-geometry coupled shaft-orientation/elbow selection, with actual joint rotations, safety filtering before shortlist, endpoint costs and truthful retained-candidate fallback diagnostics. Full Python 44/44 passes. L2 left jump falls 111.39 to 66.31 degrees. Root combined TEMP contact/geometry proof passes strict L2 with joint59.63 and gap.00482; reusable implementation is being developed separately, no prototype XML promoted.
 
 ### Stopped at
 Provider reset confirmed; workers and lead repairs are active. Studio remains CLOSED: six of nineteen current attacks pass. No push, PR, main merge or legacy deletion.
