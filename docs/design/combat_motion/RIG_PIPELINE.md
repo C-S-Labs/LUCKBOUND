@@ -104,5 +104,6 @@ After editing the .blend in Blender, save it and run `export` only.
 Every animation pass, for every weapon class, ships real-time motion previews, not only still sheets:
 `python tools/preview_motion.py NAME SEGMENT... [--compare BASELINE_DIR] [--slow 2]` writes
 `previews/motion/NAME.gif` and `.mp4` (MP4 for phones; encoded by Blender's FFmpeg). Chain attacks as the game does
-(each until its Combo.TransitionAt). Keep the previous pass's clips in `assets/source/animation/baseline/<date>/`
-and render a side-by-side comparison with `--compare`.
+(each until its Combo.TransitionAt). Archive every pass in `assets/source/animation/history/<class>/<NN>_<slug>/` (clips + motion video) and log the
+owner's verdict in `docs/design/combat_motion/history/<CLASS>.md`; compare against the previous pass with `--compare`.
+Iterate fast with `python tools/combat_rig.py export --only=CLIP,CLIP` (re-bakes just those; seconds, not minutes).

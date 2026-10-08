@@ -84,12 +84,15 @@ def main(argv=None):
     ap.add_argument("--compare", default=None)
     ap.add_argument("--title", default=None)
     ap.add_argument("--slow", type=float, default=0.0)
+    ap.add_argument("--dir", default=None, help="read the clips from this folder instead of assets/rbxm/animations")
+    ap.add_argument("--out-dir", default=None, help="write the previews here instead of previews/motion")
     a = ap.parse_args(argv)
     from PIL import Image
 
     grip = grip_table.GRIPS[(a.weapon, a.grip)]
     views = tuple(a.views.split(","))
-    cur = [f for s in a.segments for f in segment_frames(ANIMS, s)]
+    cur = [f for s in a.segments for f in segment_frames(a.dir or ANIMS, s)]
+    out_dir = a.out_dir or OUT_DIR
     base = [f for s in a.segments for f in segment_frames(a.compare, s)] if a.compare else None
     tmp = tempfile.mkdtemp(prefix="lb_motion_")
     imgs = []
@@ -103,9 +106,9 @@ def main(argv=None):
         path = os.path.join(tmp, f"{i:05d}.png")
         PR.render_frames(poses, a.weapon, grip, path, views=views, title=a.title or a.out, panel=2.6, dpi=70)
         imgs.append(path)
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     frames = [Image.open(p).convert("P", palette=Image.ADAPTIVE) for p in imgs]
-    gif = os.path.join(OUT_DIR, a.out + ".gif")
+    gif = os.path.join(out_dir, a.out + ".gif")
     frames[0].save(gif, save_all=True, append_images=frames[1:], duration=33, loop=0, optimize=True)
     py = sys.executable
     script = os.path.join(tmp, "encode.py")
@@ -113,7 +116,7 @@ def main(argv=None):
         fh.write(ENCODE)
     outs = [gif]
     for suffix, fps in [("", 30)] + ([(f"_slow{a.slow:g}x", max(1, round(30 / a.slow)))] if a.slow else []):
-        mp4 = os.path.join(OUT_DIR, a.out + suffix + ".mp4")
+        mp4 = os.path.join(out_dir, a.out + suffix + ".mp4")
         subprocess.run([py, os.path.join(HERE, "run_blender.py"), "-b", "--factory-startup", "--python", script, "--", tmp, mp4, str(fps)],
                        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         outs.append(mp4)

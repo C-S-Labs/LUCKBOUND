@@ -741,22 +741,31 @@ def main():
         clips = {c["name"]: c for c in (fn() for fn in CLIPS)}
         with open(os.path.join(WORK, "actions.json"), encoding="utf-8") as fh:
             actions = {x["name"]: x for x in json.load(fh)}
+        # --only=NAME,NAME re-bakes just those clips (the slow part); every other clip keeps its last bake, and its
+        # solved arms (WORK/<name>.arms.json) still anchor the chains and idle returns of the clips being re-baked.
+        only = next((set(x.split("=", 1)[1].split(",")) for x in sys.argv if x.startswith("--only=")), None)
         arms = {}
         for name, c in clips.items():  # CLIPS order: the idle, then each chain predecessor, before its successors
             act = actions[name]
             n = round(c["length"] * FPS) + 1
+            arms_out = os.path.join(WORK, f"{name}.arms.json")
+            if only is not None and name not in only:
+                if os.path.isfile(arms_out):
+                    with open(arms_out, encoding="utf-8") as fh:
+                        arms[name] = json.load(fh)
+                continue
             anchors = {}
-            if not c["loop"] and "STANCE_ONEHAND_IDLE" in arms:
-                idle0 = arms["STANCE_ONEHAND_IDLE"][0]
+            idle_name = c.get("idle", "STANCE_ONEHAND_IDLE")
+            if not c["loop"] and idle_name in arms:
+                idle0 = arms[idle_name][0]
                 anchors[n - 1] = idle0
                 src = c.get("chain_from")
                 anchors[0] = arms[src[0]][round(src[1] * FPS)] if src else idle0
             apath = os.path.join(WORK, f"{name}.anchors.json")
             with open(apath, "w", encoding="utf-8") as fh:
                 json.dump({str(k): v for k, v in anchors.items()}, fh)
-            arms_out = os.path.join(WORK, f"{name}.arms.json")
             args = [act["dump"], os.path.join(out_dir, f"{name}.rbxmx"), "--name", name, "--rig", "r15", "--mask", act["mask"]]
-            args += ["--grip=" + ",".join(str(x) for x in SWORD_GRIP["rot"]), "--locked=" + ",".join(str(f) for f in c.get("locked", ()))]
+            args += ["--grip=" + ",".join(str(x) for x in c.get("grip", SWORD_GRIP)["rot"]), "--locked=" + ",".join(str(f) for f in c.get("locked", ()))]
             fixed = "all" if c["loop"] or c["mask"] == "carry" else (f"{n - 1}" if c.get("chain_from") else f"0,{n - 1}")
             args += ["--fixed=" + fixed, "--anchors", apath, "--arms-out", arms_out, "--roll-mode", "near" if "--near" in sys.argv else "free"]
             if act["loop"]:
@@ -786,11 +795,15 @@ def main():
             import shutil
 
             dest = os.path.join(ROOT, "assets", "rbxm", "animations")
-            names = sorted(a["name"] for a in actions)
+            names = sorted(a["name"] for a in actions if only is None or a["name"] in only)
             for n in names:
                 shutil.copyfile(os.path.join(out_dir, f"{n}.rbxmx"), os.path.join(dest, f"{n}.rbxmx"))
+            owned = {a["name"] for a in actions}
+            if os.path.isfile(RIG_OWNED):
+                with open(RIG_OWNED, encoding="utf-8") as fh:
+                    owned |= set(json.load(fh))
             with open(RIG_OWNED, "w", encoding="utf-8", newline="\n") as fh:
-                json.dump(names, fh, indent=1)
+                json.dump(sorted(owned), fh, indent=1)
                 fh.write("\n")
             print(f"installed {len(names)} rig clips")
 

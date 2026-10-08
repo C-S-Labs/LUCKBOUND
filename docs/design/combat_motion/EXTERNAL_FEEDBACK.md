@@ -12,4 +12,4 @@ rig and in Studio, keep a baseline for blind A/B.
 | EXT-SWORD-03 | L2 | not enough follow-through | one | the combo chains into L3 at L2's TransitionAt, before L2's follow-through plays; move it earlier |
 | EXT-SWORD-04 | all | "really clean" | one | preserve; targeted changes only |
 
-Baseline kept for A/B: `assets/source/animation/baseline/2026-10-09/` (L1-L3 before the refinement pass).
+Baseline for the A/B: pass 06 in `assets/source/animation/history/sword_onehand/06_stagger_walk_swing/`.
