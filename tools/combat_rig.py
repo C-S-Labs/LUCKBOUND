@@ -519,17 +519,19 @@ def sword_l3():
         dict(t=0.26, grip=(2.55, 1.25, 1.5), blade=(-0.1, 0.2, 0.98), edge=(-0.42, 0.87, -0.26)),  # drawn far back to the right (edge keyed: the roll no longer depends on where L2 ended)
         dict(t=0.32, grip=(2.5, 1.22, 1.62), blade=(-0.1, 0.2, 0.98), edge=None),
         dict(
-            t=0.6,
-            grip=(-1.7, 0.6, -2.1),
-            blade=(-0.33, 0.0, -0.94),
+            t=0.64,
+            grip=(-0.9, 0.85, -1.85),
+            blade=(-0.97, 0.0, 0.18),
             free=True,
             seg="strike",
+            decel=0.3,  # owner: like L2, the finishing slice carries round at speed, THEN the arm retracts
             via=[
                 dict(grip=(2.57, 0.99, -1.32), blade=(0.54, 0.0, 0.84)),
                 dict(grip=(0.45, 0.63, -3.2), blade=(0.84, -0.11, -0.53), free=True),  # contact: centre line, full stretch
+                dict(grip=(-1.0, 0.65, -2.2), blade=(-0.6, 0.0, -0.8), free=True),  # still cutting, round to the left
             ],
         ),
-        dict(t=0.76, grip=(-1.36, 0.98, -1.82), blade=(-0.33, 0.0, -0.94), edge=None, seg="out", free=True),
+        dict(t=0.76, grip=(-0.85, 0.9, -1.72), blade=(-0.96, 0.02, 0.26), edge=None, seg="out", free=True),  # slice complete, held out left
         dict(t=0.9, grip=(1.2, 0.62, -1.74), blade=(-0.15, 0.13, -0.98), edge=None, free=True),
         idle_key(1.05),
     ]
