@@ -54,3 +54,21 @@ After editing the .blend in Blender, save it and run `export` only.
 - Attacks commence slowly relative to the clip length (lengths are right). Weight the swing so the swipe through the
   damage window is clearly the fastest part: shorter acceleration, peak speed centred on the Active window,
   decelerate in the follow-through.
+
+## Combined pass (2026-10-09): footwork, keyed wrists, weighted strikes, two heavies
+
+- Phase A audit (MOTION_WARPING_PLAN.md): the feet were IK controls never keyed in attacks while the pelvis keys and
+  the locomotion step moved the body, so the character slid. Now every attack keys `IK_Foot.L/R` per frame from
+  `feet_track()`: steps authored in WORLD space (the character frame at t = 0) and offset by the attack's own step
+  displacement (`STEPS`, which Sword.luau Movement mirrors), so a planted foot never slides. Lead foot steps into the
+  cut; recovery steps square the stance; chained attacks start from the predecessor's feet.
+- Wrist: the hand's roll is rate-limited (15 degrees per frame, strong preference to hold) and stays within 15 degrees
+  of an edge-leading hold through strikes; strike edges are smoothed so the hand never snaps over at contact.
+- Weighting: strike speed profile snaps up in the first 22% and holds top speed through the hit window, then a long
+  bleed-off. Hit windows re-measured on the fast frames.
+- Heavy: VERTICAL chop on the right-shoulder line (default). The horizontal heavy sweep is kept for comparison:
+  `LUCKBOUND_HEAVY=sweep python tools/combat_rig.py build` + `export`, baked copy in
+  `assets/source/animation/alt/STANCE_ATK_SWEEP_H1.horizontal.rbxmx` (its Luau timings differ; ask before swapping).
+- Sprint tuck moved further out from the left leg.
+- Strict residuals: L1 torso graze 0.29; L2 wrist flex 78 / dev 42; L3 left-arm graze, dev 62, shoulder 119;
+  H1 dev 71, twist 104; sprint dev 63, shoulder 110.

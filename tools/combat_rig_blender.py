@@ -215,7 +215,7 @@ def build(setup_path):
         act.use_fake_user = True
         arm.animation_data_create()
         arm.animation_data.action = act
-        for b in pb:
+        for b in pb:  # every action starts from the rest pose (unkeyed controls, e.g. the feet in carries, stay there)
             b.location = (0, 0, 0)
             b.rotation_quaternion = (1, 0, 0, 0)
         bpy.context.view_layer.update()
@@ -232,6 +232,10 @@ def build(setup_path):
         for f, w in enumerate(clip["weapon"]):
             set_world("Weapon", mb(w["r"]) @ rest_m["Weapon"].to_3x3().inverted(), vb(w["p"]))
             key(["Weapon"], f)
+        for f, ft in enumerate(clip.get("feet") or ()):
+            set_world("IK_Foot.L", Matrix.Identity(3), vb(ft["l"]))
+            set_world("IK_Foot.R", Matrix.Identity(3), vb(ft["r"]))
+            key(["IK_Foot.L", "IK_Foot.R"], f)
         scene.frame_start, scene.frame_end = 0, len(clip["weapon"]) - 1
     bpy.ops.object.mode_set(mode="OBJECT")
     os.makedirs(os.path.dirname(S["blend"]), exist_ok=True)

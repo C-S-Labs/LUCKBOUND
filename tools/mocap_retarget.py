@@ -109,6 +109,7 @@ def main(argv=None):
     ap.add_argument("--fixed", default=None, help="'all' or frame indices where the roll may not change at all")
     ap.add_argument("--anchors", default=None, help="JSON {frame: arms} poses the solved arms must meet")
     ap.add_argument("--arms-out", default=None, help="write the solved arm rotations per frame (JSON)")
+    ap.add_argument("--roll-mode", default="near", choices=("near", "free"), help="free: any roll (the tuning pass)")
     a = ap.parse_args(argv)
     with open(a.src, encoding="utf-8") as fh:
         dump = json.load(fh)
@@ -125,7 +126,7 @@ def main(argv=None):
 
             r_rel = grip_fk.RA_NP @ B.euler(*(float(x) for x in a.grip.split(",")))
             locked = {int(x) for x in a.locked.split(",") if x} if a.locked else set()
-            weapon = dict(r_rel=r_rel, locked=locked, fixed=True if a.fixed == "all" else {int(x) for x in (a.fixed or "").split(",") if x})
+            weapon = dict(r_rel=r_rel, locked=locked, roll_mode=a.roll_mode, fixed=True if a.fixed == "all" else {int(x) for x in (a.fixed or "").split(",") if x})
             if a.anchors:
                 with open(a.anchors, encoding="utf-8") as fh:
                     weapon["anchors"] = {int(k): v for k, v in json.load(fh).items()}

@@ -67,8 +67,11 @@ def over(v, soft, hard, w_soft=1.0, w_hard=40.0):
     return w_soft * (a / max(soft, 1e-6)) ** 2 * 0.25 + w_hard * (max(0.0, a - hard) / 10.0) ** 2
 
 
-ROLL_STEP = 30.0  # degrees: the weapon's roll in the hand is chosen from these candidates
-ROLL_SMOOTH = 1.2
+ROLL_STEP = 15.0
+# Owner (2026-10-09): the wrist must not wander. The roll about the blade stays within 30 degrees of the authored hold,
+# or of the same hold with the other edge leading (a half turn), never anything in between.
+ROLLS = (0.0, 30.0, 330.0, 150.0, 180.0, 210.0)
+ROLL_SMOOTH = 3.0  # cost per (15 degrees of roll change per frame)^2: the hold changes only when it must
 ANCHOR_W = 20.0  # cost per (10 degrees of arm difference from an anchor pose)^2  # cost per (30 degrees of roll change per frame)^2
 LOCK_TOL = 0.0  # in a locked (edge-leading) frame only the authored roll or its half turn are allowed
 
@@ -145,11 +148,12 @@ def solve(poses, loop=False, weapon=None):
     frames = [B.fk(m) for m in mats]
     prims = [B.primitives_world(f) for f in frames]
     report = {}
+    psis_out = [0.0] * len(poses)
     gfw = np.array(B.BODY_EXACT["grip_from_wrist"], float)
     for side in ("Right", "Left"):
         rolls = [0.0]
         if side == "Right" and weapon is not None:
-            rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))]
+            rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))] if weapon.get("roll_mode") == "free" else list(ROLLS)
         cands = []
         for i, (f, pr) in enumerate(zip(frames, prims)):
             row = []
@@ -157,7 +161,7 @@ def solve(poses, loop=False, weapon=None):
             for psi in rolls:
                 if psi:
                     fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
-                    if fixed or (i in weapon["locked"] and psi not in (0.0, 180.0)):
+                    if fixed or (i in weapon["locked"] and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0):  # strike: an edge leads, within 15 degrees
                         bad = arm_candidates(side, f, pr)
                         for c in bad:
                             c["cost"] = 1e9
@@ -187,9 +191,11 @@ def solve(poses, loop=False, weapon=None):
         psis = np.array([c["psi"] for c in cands[0]])
         dphi = (phis[:, None] - phis[None, :] + 180.0) % 360.0 - 180.0
         dpsi = (psis[:, None] - psis[None, :] + 180.0) % 360.0 - 180.0
-        trans = SMOOTH * (dphi / 10.0) ** 2 + ROLL_SMOOTH * (dpsi / 30.0) ** 2 + 400.0 * (np.maximum(0.0, np.abs(dpsi) - 30.0) / 30.0) ** 2
+        trans = SMOOTH * (dphi / 10.0) ** 2 + ROLL_SMOOTH * (dpsi / 15.0) ** 2 + 400.0 * (np.maximum(0.0, np.abs(dpsi) - 15.0) / 15.0) ** 2
         idx = _dp(cands, trans)
         worst = dict(p=0.0, sh=0.0, fl=0.0, dv=0.0)
+        if side == "Right":
+            psis_out = [cands[i][ci]["psi"] for i, ci in enumerate(idx)]
         for i, ci in enumerate(idx):
             c = cands[i][ci]
             rt = frames[i]["UpperTorso"][0]
@@ -207,5 +213,5 @@ def solve(poses, loop=False, weapon=None):
             prev[part] = e
             q[part] = (e[0], e[1], e[2]) + tuple(p[part][3:6])
         out.append(q)
-    arms = [{side: {k: m[f"{side}{k}"][0].tolist() for k in ("UpperArm", "LowerArm", "Hand")} for side in ("Right", "Left")} for m in mats]
+    arms = [dict({side: {k: m[f"{side}{k}"][0].tolist() for k in ("UpperArm", "LowerArm", "Hand")} for side in ("Right", "Left")}, psi=psi) for m, psi in zip(mats, psis_out)]
     return out, report, arms
