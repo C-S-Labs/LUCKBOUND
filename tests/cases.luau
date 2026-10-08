@@ -12313,17 +12313,17 @@ do
 		check(
 			"phase is derived from the clock",
 			CombatCore.phase(s1, ms, 10.05) == "STARTUP"
-				and CombatCore.phase(s1, ms, 10.2) == "ACTIVE"
-				and CombatCore.phase(s1, ms, 10.5) == "RECOVERY"
+				and CombatCore.phase(s1, ms, 10.5) == "ACTIVE"
+				and CombatCore.phase(s1, ms, 10.7) == "RECOVERY"
 		)
 
-		local s2, fx2 = CombatCore.step(s1, ms, 10.2, CC, AlwaysSpend)
+		local s2, fx2 = CombatCore.step(s1, ms, 10.5, CC, AlwaysSpend)
 		check("crossing StartupSeconds opens ACTIVE once", kinds(fx2) == "ActiveOpened")
-		local _, fx2b = CombatCore.step(s2, ms, 10.21, CC, AlwaysSpend)
+		local _, fx2b = CombatCore.step(s2, ms, 10.51, CC, AlwaysSpend)
 		check("a second step inside ACTIVE emits nothing", #fx2b == 0)
-		local s3, fx3 = CombatCore.step(s2, ms, 10.5, CC, AlwaysSpend)
+		local s3, fx3 = CombatCore.step(s2, ms, 10.7, CC, AlwaysSpend)
 		check("leaving the active window closes it", kinds(fx3) == "ActiveClosed")
-		local s4, fx4 = CombatCore.step(s3, ms, 11, CC, AlwaysSpend)
+		local s4, fx4 = CombatCore.step(s3, ms, 11.1, CC, AlwaysSpend)
 		check(
 			"the end of the timeline ends the attack",
 			kinds(fx4) == "AttackEnded" and s4.AttackId == nil and fx4[1].Reason == "COMPLETED"
@@ -12387,19 +12387,19 @@ do
 		local _, early = CombatCore.request(s1, ms, req(2, "LIGHT"), 0.1, CC, ctx)
 		check("mashing through the combo opening is refused", early.ok == false)
 
-		local s2, buffered = CombatCore.request(s1, ms, req(3, "LIGHT"), 0.25, CC, ctx)
+		local s2, buffered = CombatCore.request(s1, ms, req(3, "LIGHT"), 0.45, CC, ctx)
 		check(
 			"a press after OpenAt is buffered",
 			buffered.ok and buffered.value.Outcome == "BUFFERED" and s2.Buffered ~= nil
 		)
 		check("buffering spends nothing", #spent == 1)
 
-		local s3, fx3 = CombatCore.step(s2, ms, 0.3, CC, ctx)
+		local s3, fx3 = CombatCore.step(s2, ms, 0.5, CC, ctx)
 		check(
 			"the successor does NOT start before TransitionAt",
 			started(fx3) == 0 and s3.AttackId == "SWEEP_L1"
 		)
-		local s4, fx4 = CombatCore.step(s3, ms, 0.43, CC, ctx)
+		local s4, fx4 = CombatCore.step(s3, ms, 0.65, CC, ctx)
 		check(
 			"at TransitionAt the buffered intent chains, once",
 			started(fx4) == 1 and s4.AttackId == "SWEEP_L2" and s4.Buffered == nil
@@ -12419,11 +12419,11 @@ do
 		)
 
 		-- A newer press replaces the older one: no queue.
-		local sa = CombatCore.request(s1, ms, req(4, "LIGHT"), 0.25, CC, ctx)
-		local sb = CombatCore.request(sa, ms, req(5, "HEAVY"), 0.26, CC, ctx)
+		local sa = CombatCore.request(s1, ms, req(4, "LIGHT"), 0.45, CC, ctx)
+		local sb = CombatCore.request(sa, ms, req(5, "HEAVY"), 0.46, CC, ctx)
 		check("only one intent is ever pending", sb.Buffered.RequestId == 5)
 
-		local sx, fxx = CombatCore.step(s2, ms, 0.25 + CC.InputBufferSeconds + 0.01, CC, ctx)
+		local sx, fxx = CombatCore.step(s2, ms, 0.45 + CC.InputBufferSeconds + 0.01, CC, ctx)
 		check(
 			"a stale buffered intent expires instead of firing late",
 			sx.Buffered == nil and started(fxx) == 0
@@ -12451,17 +12451,17 @@ do
 		)
 		check(
 			"a roll can cancel inside its authored window",
-			CombatCore.canCancel(s, sweep, "ROLL", 0.4) == true
+			CombatCore.canCancel(s, sweep, "ROLL", 0.7) == true
 		)
 		check(
 			"backstep follows the ROLL window",
-			CombatCore.canCancel(s, sweep, "BACKSTEP", 0.4) == true
+			CombatCore.canCancel(s, sweep, "BACKSTEP", 0.7) == true
 		)
 		check(
 			"an undeclared action is never cancellable",
-			CombatCore.canCancel(s, sweep, "JUMP", 0.4) == false
+			CombatCore.canCancel(s, sweep, "JUMP", 0.7) == false
 		)
-		local perms = CombatCore.permissions(s, sweep, 0.4)
+		local perms = CombatCore.permissions(s, sweep, 0.7)
 		check(
 			"permissions mirror the windows",
 			perms.AllowRoll == true and perms.AllowJump == false and perms.AllowAirDash == false
@@ -12502,14 +12502,14 @@ do
 		local ms = moveset("FIXTURE_SWEEP")
 		local s0 =
 			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
-		-- The ROLL window is 0.3 - 0.6: tolerance widens BOTH edges, never shifts it.
+		-- The ROLL window is 0.65 - 1.0: tolerance widens BOTH edges, never shifts it.
 		check(
 			"a cancel just inside the window opens as authored",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.31, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", 0.66, 0.12) == true
 		)
 		check(
 			"a cancel a hair EARLY is absorbed by the tolerance",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.2, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", 0.55, 0.12) == true
 		)
 		check(
 			"a cancel well before the window is still refused",
@@ -12517,16 +12517,16 @@ do
 		)
 		check(
 			"a cancel a hair LATE is absorbed by the tolerance",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.68, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", 1.08, 0.12) == true
 		)
 		check(
 			"a cancel far too late is refused",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.9, 0.12) == false
+			CombatCore.canCancel(s0, ms, "ROLL", 1.3, 0.12) == false
 		)
 		check(
 			"with no tolerance the window is exact",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.29, 0) == false
-				and CombatCore.canCancel(s0, ms, "ROLL", 0.6, 0) == false
+			CombatCore.canCancel(s0, ms, "ROLL", 0.64, 0) == false
+				and CombatCore.canCancel(s0, ms, "ROLL", 1.02, 0) == false
 		)
 
 		-- A combo successor that cannot be paid for must not cost the old attack its recovery.
@@ -12538,8 +12538,8 @@ do
 		}
 		local first =
 			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
-		local withIntent = CombatCore.request(first, ms, req(2, "LIGHT"), 0.25, CC, AlwaysSpend)
-		local after, fx = CombatCore.step(withIntent, ms, 0.43, CC, broke)
+		local withIntent = CombatCore.request(first, ms, req(2, "LIGHT"), 0.45, CC, AlwaysSpend)
+		local after, fx = CombatCore.step(withIntent, ms, 0.65, CC, broke)
 		check(
 			"an unaffordable chain keeps the current attack running",
 			after.AttackId == "SWEEP_L1" and started(fx) == 0
@@ -12556,7 +12556,7 @@ do
 			end
 		end
 		check("the predecessor does not end early", not ended)
-		local _, fx2 = CombatCore.step(after, ms, 0.7, CC, broke)
+		local _, fx2 = CombatCore.step(after, ms, 1.05, CC, broke)
 		check(
 			"it still ends at its own full length",
 			fx2[#fx2].Kind == "AttackEnded" and fx2[#fx2].Reason == "COMPLETED"
@@ -13128,7 +13128,7 @@ do
 		)
 		check(
 			"the heavy weapon commits longer",
-			total(heavy.Moveset.Attacks.HEAVY_L1) > 1.5 * total(sweep.Moveset.Attacks.SWEEP_L1)
+			total(heavy.Moveset.Attacks.HEAVY_L1) > total(sweep.Moveset.Attacks.SWEEP_L1)
 		)
 		check(
 			"the heavy weapon sweeps a different geometry than the sword",

@@ -1,0 +1,158 @@
+"""Anatomical arm model for keyframed clips: keeps each hand exactly where (and how) it was authored and chooses
+the rest of the arm the way a human arm can do it.
+
+Per frame and arm, the wrist position W and hand rotation R_h are fixed (they come from the rig's weapon / hand
+controls). The elbow is a HINGE (flexion about the upper arm's X axis, 0..150 degrees, never hyperextended); the
+forearm twists about its own axis (pronation, about +-85 degrees from the rest palm-in pose); the shoulder can turn
+the upper arm about its own axis (about +-90). For a given W the flexion is fixed by the distance shoulder -> wrist,
+and the only free choice is the SWIVEL of the elbow round the shoulder-wrist line. Every swivel candidate gets a
+cost (wrist bend, pronation, shoulder twist, arm-into-body clearance) and one dynamic-programming pass picks the
+smoothest low-cost swivel path. The pronation is taken by the forearm, so the wrist only bends (flex / deviation).
+
+Used by tools/mocap_retarget.py (`--rig r15`). The R15 geometry is r15_body.py's exact rig."""
+
+import math
+
+import numpy as np
+
+import r15_body as B
+
+FLEX_MAX = 150.0
+PRONATION_SOFT, PRONATION_MAX = 60.0, 85.0
+SHOULDER_SOFT, SHOULDER_MAX = 60.0, 88.0
+WRIST_FLEX_SOFT, WRIST_FLEX_MAX = 45.0, 70.0
+WRIST_DEV_SOFT, WRIST_DEV_MAX = 20.0, 32.0
+CLEAR_MARGIN = 0.12  # studs between an arm capsule and the torso / pelvis / head
+SWIVEL_STEP = 5.0  # degrees
+SMOOTH = 0.6  # cost per (10 degrees of swivel change per frame)^2
+BODY_PRIMS = ("torso", "pelvis", "head")
+
+
+def unit(v):
+    return v / np.linalg.norm(v)
+
+
+def axis_angle(axis, deg):
+    return B.axis_angle(unit(axis), deg)
+
+
+def shortest_arc(a, b):
+    a, b = unit(a), unit(b)
+    v, c = np.cross(a, b), float(a @ b)
+    if c < -0.999999:
+        perp = np.cross(a, [1.0, 0.0, 0.0])
+        if np.linalg.norm(perp) < 1e-6:
+            perp = np.cross(a, [0.0, 0.0, 1.0])
+        return B.axis_angle(unit(perp), 180.0)
+    vx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + vx + vx @ vx / (1.0 + c)
+
+
+def twist_y(r):
+    q = B.quat_of(r)
+    t = math.degrees(2.0 * math.atan2(q[2], q[0]))
+    return ((t + 180.0) % 360.0) - 180.0
+
+
+def swing_angles(r):
+    """(flexion, deviation) degrees of a hand rotation relative to its forearm, as tools/clip_check.py measures
+    them (Ry(twist) Rz(flexion) Rx(deviation): the palm faces +-X, so flexion turns about Z)."""
+    flex = math.degrees(math.asin(max(-1.0, min(1.0, r[1][0]))))
+    dev = math.degrees(math.atan2(-r[1][2], r[1][1]))
+    return flex, dev
+
+
+def over(v, soft, hard, w_soft=1.0, w_hard=40.0):
+    a = abs(v)
+    return w_soft * (a / max(soft, 1e-6)) ** 2 * 0.25 + w_hard * (max(0.0, a - hard) / 10.0) ** 2
+
+
+def arm_candidates(side, frames, prims):
+    off = B.BODY_EXACT["offset"]
+    d_u = np.array(off[f"{side}LowerArm"], float)
+    fore = -float(off[f"{side}Hand"][1])
+    rt, _ = frames["UpperTorso"]
+    s = frames[f"{side}UpperArm"][1]
+    w = frames[f"{side}Hand"][1]
+    rh = frames[f"{side}Hand"][0]
+    up_len = float(np.linalg.norm(d_u))
+    sw = w - s
+    L = float(np.linalg.norm(sw))
+    # |d_u + Rx(th)(0,-F,0)|^2 = dx^2 + (uy + F cos th)^2 + (F sin th)^2 with uy = -d_u.y
+    dx, uy = d_u[0], -d_u[1]
+    c = (L * L - dx * dx - uy * uy - fore * fore) / (2.0 * uy * fore)
+    th = math.degrees(math.acos(max(math.cos(math.radians(FLEX_MAX)), min(1.0, c))))
+    v = d_u + B.rx(th) @ np.array([0.0, -fore, 0.0])
+    a0 = shortest_arc(v, sw)
+    n = unit(sw)
+    out = []
+    for k in range(int(360 / SWIVEL_STEP)):
+        phi = -180.0 + k * SWIVEL_STEP
+        ru = axis_angle(n, phi) @ a0
+        rf0 = ru @ B.rx(th)
+        p = twist_y(rf0.T @ rh)
+        rf = rf0 @ B.ry(p)
+        r_w = rf.T @ rh  # residual hand twist (the Ry of the clip_check decomposition) also goes to the forearm
+        p2 = math.degrees(math.atan2(-r_w[2][0], r_w[0][0]))
+        rf = rf @ B.ry(p2)
+        p += p2
+        fl, dv = swing_angles(rf.T @ rh)
+        sh = twist_y(rt.T @ ru)
+        cost = over(fl, WRIST_FLEX_SOFT, WRIST_FLEX_MAX) + over(dv, WRIST_DEV_SOFT, WRIST_DEV_MAX)
+        cost += over(p, PRONATION_SOFT, PRONATION_MAX) + over(sh, SHOULDER_SOFT, SHOULDER_MAX)
+        e = s + ru @ d_u
+        mid_u = s + ru @ np.array([d_u[0], d_u[1] * 0.5, 0.0])
+        for pt, rad in ((e, 0.36), (mid_u, 0.4), (e + rf @ np.array([0.0, -fore * 0.5, 0.0]), 0.32)):
+            for prim in prims:
+                if prim[0] in BODY_PRIMS:
+                    d, _ = B.signed_distance(pt, prim)
+                    gap = d - rad
+                    if gap < CLEAR_MARGIN:
+                        cost += 30.0 * ((CLEAR_MARGIN - gap) / 0.1) ** 2
+        out.append(dict(phi=phi, ru=ru, rf=rf, cost=cost, p=p, sh=sh, fl=fl, dv=dv, th=th, reach=L - up_len - fore))
+    return out
+
+
+def solve(poses, loop=False):
+    """poses: [{part: (rx, ry, rz, tx, ty, tz)}] (the retarget output) -> the same with both arms re-chosen."""
+    mats = [B.pose_mats(p) for p in poses]
+    frames = [B.fk(m) for m in mats]
+    prims = [B.primitives_world(f) for f in frames]
+    report = {}
+    for side in ("Right", "Left"):
+        cands = [arm_candidates(side, f, pr) for f, pr in zip(frames, prims)]
+        n, k = len(cands), len(cands[0])
+        phis = np.array([c["phi"] for c in cands[0]])
+        dphi = (phis[:, None] - phis[None, :] + 180.0) % 360.0 - 180.0
+        trans = SMOOTH * (dphi / 10.0) ** 2
+        acc = np.array([c["cost"] for c in cands[0]])
+        back = []
+        for i in range(1, n):
+            tot = acc[:, None] + trans
+            j = np.argmin(tot, axis=0)
+            back.append(j)
+            acc = tot[j, np.arange(k)] + np.array([c["cost"] for c in cands[i]])
+        idx = [int(np.argmin(acc))]
+        for j in reversed(back):
+            idx.append(int(j[idx[-1]]))
+        idx.reverse()
+        worst = dict(p=0.0, sh=0.0, fl=0.0, dv=0.0)
+        for i, ci in enumerate(idx):
+            c = cands[i][ci]
+            rt = frames[i]["UpperTorso"][0]
+            rh = frames[i][f"{side}Hand"][0]
+            mats[i][f"{side}UpperArm"] = (rt.T @ c["ru"], mats[i][f"{side}UpperArm"][1])
+            mats[i][f"{side}LowerArm"] = (c["ru"].T @ c["rf"], mats[i][f"{side}LowerArm"][1])
+            mats[i][f"{side}Hand"] = (c["rf"].T @ rh, mats[i][f"{side}Hand"][1])
+            for key in worst:
+                worst[key] = max(worst[key], abs(c[key]))
+        report[side] = {k: round(v) for k, v in worst.items()}
+    out, prev = [], {}
+    for p, m in zip(poses, mats):
+        q = dict(p)
+        for part in ("RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand"):
+            e = B.euler_of(m[part][0], prev.get(part))
+            prev[part] = e
+            q[part] = (e[0], e[1], e[2]) + tuple(p[part][3:6])
+        out.append(q)
+    return out, report
