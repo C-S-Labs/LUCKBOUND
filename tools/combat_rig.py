@@ -426,29 +426,30 @@ def sword_l1():
     length = 1.0
     w = [
         idle_key(0.0),
-        dict(t=0.14, grip=(1.75, 1.33, -0.67), blade=(0.44, 0.86, -0.25), edge=None),  # rises OUT to the right, not across the head
-        dict(t=0.28, grip=(1.3, 2.6, 0.2), blade=(-0.25, 0.7, 0.67), edge=(-0.3, -0.62, 0.53)),
-        dict(t=0.34, grip=(1.28, 2.65, 0.26), blade=(-0.25, 0.68, 0.69), edge=(-0.3, -0.64, 0.51)),
+        dict(t=0.14, grip=(1.7, 1.55, -0.45), blade=(0.35, 0.93, 0.1), edge=None),  # rises OUT to the right, not across the head
+        dict(t=0.28, grip=(1.05, 2.85, 1.05), blade=(-0.1, -0.57, 0.815), edge=(0.0, 0.815, 0.57), free=True),  # loaded: grip above / behind the shoulder, blade hanging down the back
+        dict(t=0.34, grip=(1.0, 2.9, 1.12), blade=(-0.1, -0.52, 0.85), edge=(0.0, 0.85, 0.52), free=True),
         dict(
-            t=0.56,
-            grip=(-0.5, -0.15, -2.6),
-            blade=(-0.22, -0.15, -0.96),
+            t=0.6,
+            grip=(-0.35, -0.35, -2.5),
+            blade=(-0.2, -0.22, -0.955),
             free=True,
             seg="strike",
             via=[
-                dict(grip=(1.4, 2.72, -1.11), blade=(0.0, 0.7, 0.71)),  # comes over the top, blade cocked back
-                dict(grip=(0.25, 0.0, -2.8), blade=(0.0, 0.15, -0.99), free=True),  # contact: arm at full stretch, near the centre line
+                dict(grip=(1.1, 3.0, -0.3), blade=(-0.05, 0.2, 0.98), free=True),  # comes over the top, blade still cocked back
+                dict(grip=(0.8, 2.1, -2.05), blade=(-0.08, 0.98, -0.15), free=True),  # blade upright, driving down
+                dict(grip=(0.4, 1.0, -2.8), blade=(-0.1, 0.55, -0.83), free=True),  # contact: full stretch, tip still forward-up
             ],
         ),
-        dict(t=0.7, grip=(-0.42, 0.0, -2.4), blade=(-0.22, -0.1, -0.97), edge=None, seg="out", free=True),
+        dict(t=0.7, grip=(-0.42, -0.3, -2.35), blade=(-0.22, -0.18, -0.96), edge=None, seg="out", free=True),  # finishes low in front
         dict(t=0.86, grip=(1.4, 0.62, -1.5), blade=(-0.1, 0.12, -0.99), edge=None, free=True),
         idle_key(1.0),
     ]
     b = [
         idle_pose(0.0),
         pose(0.14, (-12.5, 2, 0), (-13.5, 1, -2), (0.06, -0.15, 0.11), (-1.14, 0.68, -1.39)),
-        pose(0.28, (-25, 4, 0), (-22, 8, -4), (0.12, -0.18, 0.22), (-0.61, 1.35, -1.71)),
-        pose(0.34, (-27, 5, 0), (-24, 9, -4), (0.14, -0.2, 0.25), (-0.42, 1.49, -1.72)),
+        pose(0.28, (-25, 4, 0), (-22, 11, -4), (0.12, -0.18, 0.22), (-0.61, 1.35, -1.71)),
+        pose(0.34, (-27, 5, 0), (-24, 12, -4), (0.14, -0.2, 0.25), (-0.42, 1.49, -1.72)),
         pose(0.4, (-9.5, -3.5, 0), (-6, -3.5, -0.5), (0.07, -0.35, 0.035), (-1.66, 0.31, -1.15)),
         pose(0.46, (7, -15, 0), (10, -21, 2), (0, -0.52, -0.2), (-1.73, -0.03, 0.42)),
         pose(0.53, (13, -18, 0), (13, -25, 3), (-0.022, -0.58, -0.24), (-1.17, 0.92, 1.2)),
@@ -473,18 +474,18 @@ def sword_l2():
         w0,
         dict(t=0.2, grip=(-1.12, 1.3, -2.12), blade=(-0.3, 0.25, 0.92), edge=(-0.94, 0.0, -0.33)),  # up past the left shoulder, cocked
         dict(
-            t=0.42,
-            grip=(2.33, 0.86, -0.42),
-            blade=(0.2, 0.09, -0.975),
+            t=0.44,
+            grip=(2.55, 0.9, 0.0),
+            blade=(0.5, 0.08, -0.86),
             free=True,
             seg="strike",
             via=[
                 dict(grip=(-0.4, 1.15, -2.45), blade=(-0.62, 0.25, 0.74)),
-                dict(grip=(1.15, 0.85, -2.1), blade=(-0.84, 0.1, -0.53), free=True),  # contact: chest height, full stretch
-                dict(grip=(2.0, 0.85, -1.35), blade=(-0.35, 0.1, -0.93), free=True),  # past contact, still at full stretch
+                dict(grip=(1.2, 0.85, -2.05), blade=(-0.55, 0.1, -0.83), free=True),  # contact: chest height, full stretch
+                dict(grip=(2.2, 0.88, -1.15), blade=(0.02, 0.1, -0.995), free=True),  # past contact: arm still forward, tip still travelling out
             ],
         ),
-        dict(t=0.55, grip=(2.42, 0.9, 0.06), blade=(0.33, 0.08, -0.94), edge=None, seg="out", free=True),  # carries on out right
+        dict(t=0.55, grip=(2.45, 0.9, 0.15), blade=(0.45, 0.08, -0.89), edge=None, seg="out", free=True),  # slice complete out right, then draws in
         dict(t=0.78, grip=(1.5, 0.7, -0.95), blade=(-0.1, 0.1, -0.99), edge=None, free=True),
         idle_key(0.95),
     ]
@@ -493,7 +494,7 @@ def sword_l2():
         pose(0.16, (32, -10, 0), (26, -12, 3), (-0.05, -0.5, -0.2), (-0.66, 0.17, 1.43)),
         pose(0.32, (0, -8, 0), (-2, -9, 0), (0, -0.45, -0.1), (-1.66, 0.1, -1.36)),
         pose(0.36, (-13.5, -6, 0), (-15.5, -6, 2), (0.09, -0.47, -0.075), (-1.63, 0.27, -1.41)),
-        pose(0.42, (-27, -6, 0), (-29, -5, 4), (0.18, -0.48, -0.05), (-1.54, 1.08, -1.57)),
+        pose(0.42, (-24, -6, 0), (-26, -5, 4), (0.18, -0.48, -0.05), (-1.54, 1.08, -1.57)),
         pose(0.5, (-30, -6, 0), (-31, -5, 3), (0.215, -0.45, -0.05), (-1.49, 1.35, -1.7)),
         pose(0.6, (-32, -6, 0), (-32, -6, 1), (0.25, -0.4, -0.05), (-1.3, 1.04, -1.72)),
         pose(0.69, (-21, -4, 0), (-20, -5, -1.5), (0.145, -0.26, -0.025), (-1.65, 0.58, -0.97)),
@@ -512,7 +513,7 @@ def sword_l3():
     w0, b0, f0 = chain_start(sword_l2, 0.6)
     w = [
         w0,
-        dict(t=0.26, grip=(2.55, 1.25, 1.5), blade=(-0.1, 0.2, 0.98), edge=None),  # drawn far back to the right
+        dict(t=0.26, grip=(2.55, 1.25, 1.5), blade=(-0.1, 0.2, 0.98), edge=(-0.42, 0.87, -0.26)),  # drawn far back to the right (edge keyed: the roll no longer depends on where L2 ended)
         dict(t=0.32, grip=(2.5, 1.22, 1.62), blade=(-0.1, 0.2, 0.98), edge=None),
         dict(
             t=0.6,

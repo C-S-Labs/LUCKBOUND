@@ -12350,13 +12350,13 @@ do
 		check(
 			"phase is derived from the clock",
 			CombatCore.phase(s1, ms, 10.05) == "STARTUP"
-				and CombatCore.phase(s1, ms, 10.4) == "ACTIVE"
+				and CombatCore.phase(s1, ms, 10.45) == "ACTIVE"
 				and CombatCore.phase(s1, ms, 10.7) == "RECOVERY"
 		)
 
-		local s2, fx2 = CombatCore.step(s1, ms, 10.4, CC, AlwaysSpend)
+		local s2, fx2 = CombatCore.step(s1, ms, 10.45, CC, AlwaysSpend)
 		check("crossing StartupSeconds opens ACTIVE once", kinds(fx2) == "ActiveOpened")
-		local _, fx2b = CombatCore.step(s2, ms, 10.41, CC, AlwaysSpend)
+		local _, fx2b = CombatCore.step(s2, ms, 10.46, CC, AlwaysSpend)
 		check("a second step inside ACTIVE emits nothing", #fx2b == 0)
 		local s3, fx3 = CombatCore.step(s2, ms, 10.7, CC, AlwaysSpend)
 		check("leaving the active window closes it", kinds(fx3) == "ActiveClosed")
