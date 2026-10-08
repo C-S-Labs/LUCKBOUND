@@ -38,11 +38,19 @@ return {
 			RootPartName = "Handle",
 			LengthStuds = 5.8,
 			Parts = {
+				-- A real one-hand hilt: the pommel ends 0.55 past the fist (was 0.8, which clipped the torso).
 				part(
 					"Handle",
 					"Block",
-					{ X = 0.35, Y = 1.6, Z = 0.35 },
+					{ X = 0.35, Y = 1.1, Z = 0.35 },
 					{ X = 0, Y = 0, Z = 0 },
+					DARK
+				),
+				part(
+					"Hilt",
+					"Block",
+					{ X = 0.3, Y = 0.26, Z = 0.3 },
+					{ X = 0, Y = 0.66, Z = 0 },
 					DARK
 				),
 				part(
@@ -77,6 +85,8 @@ return {
 						Slot = "Attack",
 						PreviewKey = "STANCE_ATK_SWEEP_L1",
 						FadeInSeconds = 0.05,
+						-- The string loops (L3 -> L1): a longer blend out of L3's follow-through.
+						ChainFadeInSeconds = 0.12,
 						FadeOutSeconds = 0.16,
 					},
 					Timeline = {
@@ -90,8 +100,8 @@ return {
 						Kind = "SWEEP",
 						Reach = 7,
 						Height = 6,
-						StartAngle = -1,
-						EndAngle = -22,
+						StartAngle = -8,
+						EndAngle = -18,
 						BladeWidthDegrees = 28,
 					},
 					-- Rig proof (tools/combat_rig.py): Elden Ring straight-sword timing, the step lands with the strike.
@@ -117,9 +127,9 @@ return {
 						ChainFadeInSeconds = 0.05,
 					},
 					Timeline = {
-						StartupSeconds = 0.13,
-						ActiveSeconds = 0.15,
-						RecoverySeconds = 0.33,
+						StartupSeconds = 0.3,
+						ActiveSeconds = 0.13,
+						RecoverySeconds = 0.52,
 					},
 					StaminaCost = 12,
 					Damage = 1.1,
@@ -127,8 +137,8 @@ return {
 						Kind = "SWEEP",
 						Reach = 7,
 						Height = 6,
-						StartAngle = -34,
-						EndAngle = 56,
+						StartAngle = -54,
+						EndAngle = 68,
 						BladeWidthDegrees = 28,
 					},
 					Movement = {
@@ -136,14 +146,15 @@ return {
 						Face = true,
 						StepSpeed = 9,
 						StepSeconds = 0.12,
-						StepStartAt = 0.08,
+						StepStartAt = 0.22,
 					},
 					Next = { LIGHT = "SWEEP_L3" },
-					Combo = { OpenAt = 0.16, TransitionAt = 0.38 },
-					Cancels = { ROLL = { From = 0.28, To = 0.58 } },
+					Combo = { OpenAt = 0.35, TransitionAt = 0.6 },
+					Cancels = { ROLL = { From = 0.62, To = 0.95 } },
 					Impact = { StaggerWeight = 1 },
 				},
-				-- L3: the committed finisher, a lunging thrust (the lunge is the authored step).
+				-- L3: the finisher, a stepping forehand horizontal cut (rig re-key: the old thrust read as a rapier).
+				-- The light string loops: L3 chains back into L1.
 				SWEEP_L3 = {
 					Id = "SWEEP_L3",
 					Presentation = {
@@ -153,32 +164,33 @@ return {
 						ChainFadeInSeconds = 0.05,
 					},
 					Timeline = {
-						StartupSeconds = 0.22,
-						ActiveSeconds = 0.16,
-						RecoverySeconds = 0.4,
+						StartupSeconds = 0.43,
+						ActiveSeconds = 0.17,
+						RecoverySeconds = 0.45,
 					},
 					StaminaCost = 14,
 					Damage = 1.4,
 					Delivery = {
-						Kind = "THRUST",
-						Reach = 7.5,
-						Radius = 1,
-						TipLength = 3,
-						TipStartFraction = 0.35,
-						TipEndFraction = 1,
-						Height = 4,
+						Kind = "SWEEP",
+						Reach = 7,
+						Height = 6,
+						StartAngle = 69,
+						EndAngle = -48,
+						BladeWidthDegrees = 30,
 					},
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
-						StepSpeed = 20,
-						StepSeconds = 0.14,
-						StepStartAt = 0.16,
+						StepSpeed = 14,
+						StepSeconds = 0.16,
+						StepStartAt = 0.36,
 					},
-					Cancels = { ROLL = { From = 0.4, To = 0.74 } },
+					Next = { LIGHT = "SWEEP_L1" },
+					Combo = { OpenAt = 0.45, TransitionAt = 0.7 },
+					Cancels = { ROLL = { From = 0.72, To = 1.05 } },
 					Impact = { StaggerWeight = 2 },
 				},
-				-- Heavy: a lunging overhead chop.
+				-- Heavy: a committed overhead chop: long wind-up, a held beat, the body drops into the cut and holds the impact.
 				SWEEP_H1 = {
 					Id = "SWEEP_H1",
 					Presentation = {
@@ -188,18 +200,18 @@ return {
 						FadeOutSeconds = 0.2,
 					},
 					Timeline = {
-						StartupSeconds = 0.3,
-						ActiveSeconds = 0.18,
-						RecoverySeconds = 0.42,
+						StartupSeconds = 0.73,
+						ActiveSeconds = 0.1,
+						RecoverySeconds = 0.57,
 					},
-					StaminaCost = 22,
-					Damage = 1.8,
+					StaminaCost = 26,
+					Damage = 2.2,
 					Delivery = {
 						Kind = "SWEEP",
 						Reach = 7,
 						Height = 6,
-						StartAngle = 15,
-						EndAngle = 5,
+						StartAngle = 91,
+						EndAngle = 43,
 						BladeWidthDegrees = 34,
 					},
 					Movement = {
@@ -207,10 +219,10 @@ return {
 						Face = true,
 						StepSpeed = 14,
 						StepSeconds = 0.16,
-						StepStartAt = 0.26,
+						StepStartAt = 0.62,
 					},
-					Cancels = { ROLL = { From = 0.62, To = 0.9 } },
-					Impact = { StaggerWeight = 2 },
+					Cancels = { ROLL = { From = 1, To = 1.4 } },
+					Impact = { StaggerWeight = 3 },
 				},
 			},
 		},

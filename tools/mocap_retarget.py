@@ -104,6 +104,11 @@ def main(argv=None):
     ap.add_argument("--speed", type=float, default=1.0, help="playback rate multiplier (>1 faster)")
     ap.add_argument("--hip-scale", type=float, default=None)
     ap.add_argument("--rig", default="mixamo", choices=("mixamo", "r15"))
+    ap.add_argument("--grip", default=None, help="the right-hand weapon's Grip.Rotation x,y,z (its roll becomes free)")
+    ap.add_argument("--locked", default=None, help="frame indices where the authored roll is kept (edge leading)")
+    ap.add_argument("--fixed", default=None, help="'all' or frame indices where the roll may not change at all")
+    ap.add_argument("--anchors", default=None, help="JSON {frame: arms} poses the solved arms must meet")
+    ap.add_argument("--arms-out", default=None, help="write the solved arm rotations per frame (JSON)")
     a = ap.parse_args(argv)
     with open(a.src, encoding="utf-8") as fh:
         dump = json.load(fh)
@@ -114,7 +119,20 @@ def main(argv=None):
     if a.rig == "r15":  # keyframed rig: keep the authored hands, choose the arms anatomically (tools/arm_model.py)
         import arm_model
 
-        poses, report = arm_model.solve(poses, a.loop)
+        weapon = None
+        if a.grip:
+            import grip_fk
+
+            r_rel = grip_fk.RA_NP @ B.euler(*(float(x) for x in a.grip.split(",")))
+            locked = {int(x) for x in a.locked.split(",") if x} if a.locked else set()
+            weapon = dict(r_rel=r_rel, locked=locked, fixed=True if a.fixed == "all" else {int(x) for x in (a.fixed or "").split(",") if x})
+            if a.anchors:
+                with open(a.anchors, encoding="utf-8") as fh:
+                    weapon["anchors"] = {int(k): v for k, v in json.load(fh).items()}
+        poses, report, arms = arm_model.solve(poses, a.loop, weapon)
+        if a.arms_out:
+            with open(a.arms_out, "w", encoding="utf-8") as fh:
+                json.dump(arms, fh)
         print(f"arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {report}")
     if a.loop:
         poses[-1] = poses[0]

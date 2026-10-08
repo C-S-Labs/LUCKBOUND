@@ -67,14 +67,20 @@ def over(v, soft, hard, w_soft=1.0, w_hard=40.0):
     return w_soft * (a / max(soft, 1e-6)) ** 2 * 0.25 + w_hard * (max(0.0, a - hard) / 10.0) ** 2
 
 
-def arm_candidates(side, frames, prims):
+ROLL_STEP = 30.0  # degrees: the weapon's roll in the hand is chosen from these candidates
+ROLL_SMOOTH = 1.2
+ANCHOR_W = 20.0  # cost per (10 degrees of arm difference from an anchor pose)^2  # cost per (30 degrees of roll change per frame)^2
+LOCK_TOL = 0.0  # in a locked (edge-leading) frame only the authored roll or its half turn are allowed
+
+
+def arm_candidates(side, frames, prims, w=None, rh=None):
     off = B.BODY_EXACT["offset"]
     d_u = np.array(off[f"{side}LowerArm"], float)
     fore = -float(off[f"{side}Hand"][1])
     rt, _ = frames["UpperTorso"]
     s = frames[f"{side}UpperArm"][1]
-    w = frames[f"{side}Hand"][1]
-    rh = frames[f"{side}Hand"][0]
+    w = frames[f"{side}Hand"][1] if w is None else w
+    rh = frames[f"{side}Hand"][0] if rh is None else rh
     up_len = float(np.linalg.norm(d_u))
     sw = w - s
     L = float(np.linalg.norm(sw))
@@ -109,41 +115,87 @@ def arm_candidates(side, frames, prims):
                     gap = d - rad
                     if gap < CLEAR_MARGIN:
                         cost += 30.0 * ((CLEAR_MARGIN - gap) / 0.1) ** 2
-        out.append(dict(phi=phi, ru=ru, rf=rf, cost=cost, p=p, sh=sh, fl=fl, dv=dv, th=th, reach=L - up_len - fore))
+        out.append(dict(phi=phi, ru=ru, rf=rf, rh=rh, cost=cost, p=p, sh=sh, fl=fl, dv=dv, th=th, reach=L - up_len - fore))
     return out
 
 
-def solve(poses, loop=False):
-    """poses: [{part: (rx, ry, rz, tx, ty, tz)}] (the retarget output) -> the same with both arms re-chosen."""
+def _dp(cands, trans):
+    n = len(cands)
+    acc = np.array([c["cost"] for c in cands[0]])
+    back = []
+    for i in range(1, n):
+        tot = acc[:, None] + trans
+        j = np.argmin(tot, axis=0)
+        back.append(j)
+        acc = tot[j, np.arange(len(cands[i]))] + np.array([c["cost"] for c in cands[i]])
+    idx = [int(np.argmin(acc))]
+    for j in reversed(back):
+        idx.append(int(j[idx[-1]]))
+    idx.reverse()
+    return idx
+
+
+def solve(poses, loop=False, weapon=None):
+    """poses: [{part: (rx, ry, rz, tx, ty, tz)}] (the retarget output) -> the same with both arms re-chosen.
+
+    weapon = dict(r_rel=3x3, locked=set of frame indices) makes the right hand's ROLL about the blade axis a free
+    choice too: a symmetric blade looks the same rolled, so the hand may hold it whichever way is most natural,
+    except in `locked` frames (the strike), where only the authored roll or its half turn keep an edge leading."""
     mats = [B.pose_mats(p) for p in poses]
     frames = [B.fk(m) for m in mats]
     prims = [B.primitives_world(f) for f in frames]
     report = {}
+    gfw = np.array(B.BODY_EXACT["grip_from_wrist"], float)
     for side in ("Right", "Left"):
-        cands = [arm_candidates(side, f, pr) for f, pr in zip(frames, prims)]
-        n, k = len(cands), len(cands[0])
+        rolls = [0.0]
+        if side == "Right" and weapon is not None:
+            rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))]
+        cands = []
+        for i, (f, pr) in enumerate(zip(frames, prims)):
+            row = []
+            rh0, w0 = f[f"{side}Hand"]
+            for psi in rolls:
+                if psi:
+                    fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
+                    if fixed or (i in weapon["locked"] and psi not in (0.0, 180.0)):
+                        bad = arm_candidates(side, f, pr)
+                        for c in bad:
+                            c["cost"] = 1e9
+                            c["psi"] = psi
+                        row.extend(bad)
+                        continue
+                    r_rel = np.asarray(weapon["r_rel"], float)
+                    grip = w0 + rh0 @ gfw
+                    rh = rh0 @ r_rel @ B.ry(psi) @ r_rel.T
+                    w = grip - rh @ gfw
+                    cs = arm_candidates(side, f, pr, w, rh)
+                else:
+                    cs = arm_candidates(side, f, pr)
+                for c in cs:
+                    c["psi"] = psi
+                row.extend(cs)
+            cands.append(row)
+        anchors = (weapon or {}).get("anchors", {})
+        for i, ref in anchors.items():  # meet a given arm pose here (the idle, or a chained predecessor's frame)
+            if 0 <= i < len(cands) and ref.get(side):
+                rt = frames[i]["UpperTorso"][0]
+                ua, la, ha = (np.asarray(ref[side][k], float) for k in ("UpperArm", "LowerArm", "Hand"))
+                for c in cands[i]:
+                    d = B.angle_of(ua.T @ (rt.T @ c["ru"])) + B.angle_of(la.T @ (c["ru"].T @ c["rf"])) + B.angle_of(ha.T @ (c["rf"].T @ c["rh"]))
+                    c["cost"] += ANCHOR_W * (d / 10.0) ** 2
         phis = np.array([c["phi"] for c in cands[0]])
+        psis = np.array([c["psi"] for c in cands[0]])
         dphi = (phis[:, None] - phis[None, :] + 180.0) % 360.0 - 180.0
-        trans = SMOOTH * (dphi / 10.0) ** 2
-        acc = np.array([c["cost"] for c in cands[0]])
-        back = []
-        for i in range(1, n):
-            tot = acc[:, None] + trans
-            j = np.argmin(tot, axis=0)
-            back.append(j)
-            acc = tot[j, np.arange(k)] + np.array([c["cost"] for c in cands[i]])
-        idx = [int(np.argmin(acc))]
-        for j in reversed(back):
-            idx.append(int(j[idx[-1]]))
-        idx.reverse()
+        dpsi = (psis[:, None] - psis[None, :] + 180.0) % 360.0 - 180.0
+        trans = SMOOTH * (dphi / 10.0) ** 2 + ROLL_SMOOTH * (dpsi / 30.0) ** 2 + 400.0 * (np.maximum(0.0, np.abs(dpsi) - 30.0) / 30.0) ** 2
+        idx = _dp(cands, trans)
         worst = dict(p=0.0, sh=0.0, fl=0.0, dv=0.0)
         for i, ci in enumerate(idx):
             c = cands[i][ci]
             rt = frames[i]["UpperTorso"][0]
-            rh = frames[i][f"{side}Hand"][0]
             mats[i][f"{side}UpperArm"] = (rt.T @ c["ru"], mats[i][f"{side}UpperArm"][1])
             mats[i][f"{side}LowerArm"] = (c["ru"].T @ c["rf"], mats[i][f"{side}LowerArm"][1])
-            mats[i][f"{side}Hand"] = (c["rf"].T @ rh, mats[i][f"{side}Hand"][1])
+            mats[i][f"{side}Hand"] = (c["rf"].T @ c["rh"], mats[i][f"{side}Hand"][1])
             for key in worst:
                 worst[key] = max(worst[key], abs(c[key]))
         report[side] = {k: round(v) for k, v in worst.items()}
@@ -155,4 +207,5 @@ def solve(poses, loop=False):
             prev[part] = e
             q[part] = (e[0], e[1], e[2]) + tuple(p[part][3:6])
         out.append(q)
-    return out, report
+    arms = [{side: {k: m[f"{side}{k}"][0].tolist() for k in ("UpperArm", "LowerArm", "Hand")} for side in ("Right", "Left")} for m in mats]
+    return out, report, arms

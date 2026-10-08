@@ -829,14 +829,29 @@ def load_motion_clips():
     return {k: v[0] for k, v in motion_solver.solve_specs(specs).items()}
 
 
+def rig_owned():
+    """Clip names authored on the Blender control rig (tools/combat_rig.py --install writes the list). The
+    generator neither writes nor removes these: the rig's baked .rbxmx files are the source of truth."""
+    path = os.path.join(ROOT, "assets", "source", "animation", "rig_clips.json")
+    if not os.path.isfile(path):
+        return set()
+    import json
+
+    with open(path, encoding="utf-8") as f:
+        return set(json.load(f))
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     solved = load_motion_clips()
     CLIPS.update(solved)
+    rig = rig_owned()
+    for name in rig:
+        CLIPS.pop(name, None)
     import grip_table
 
-    # Every STANCE_* clip (old fit or solved) must match a PreviewKey in the game data and vice versa.
-    grip_table.check_clip_names({n for n in CLIPS if n.startswith("STANCE_")})
+    # Every STANCE_* clip (old fit, solved or rig-made) must match a PreviewKey in the game data and vice versa.
+    grip_table.check_clip_names({n for n in CLIPS if n.startswith("STANCE_")} | rig)
     if "--scratch" in argv:
         # python tools/gen_player_anims.py --scratch DIR [--only NAME,NAME]: bake clips into DIR and touch
         # nothing under assets/ (no GroundSpeeds, no stale cleanup).
@@ -858,7 +873,7 @@ def main(argv=None):
 
     # Stance clips this run no longer produces are stale: remove them.
     for stale in sorted(os.listdir(OUT_DIR)):
-        if stale.startswith("STANCE_") and stale.endswith(".rbxmx") and stale[:-6] not in CLIPS:
+        if stale.startswith("STANCE_") and stale.endswith(".rbxmx") and stale[:-6] not in CLIPS and stale[:-6] not in rig:
             os.remove(os.path.join(OUT_DIR, stale))
             print(f"removed stale {stale}")
 

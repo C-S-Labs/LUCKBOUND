@@ -9,6 +9,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 1. Where the project stands
 
+- **Latest shared animation source:** `67b00b3` adds final-geometry coupled support-hand selection; Python **44/44** passes. Current 21/55, 6/19 baked snapshot remains valid as historical evidence, with replacement bakes pending. A combined TEMP spear L2 prototype passes strict checks; reusable transition/contact implementation and control verification are still in flight.
+
 - **Combat round 3 resume (2026-10-07):** primary HEAD `6874dc8`; current mixed-bake strict snapshot **21/55 fixtures, 6/19 attacks pass**. Report, hashed manifest and twelve preview sheets refreshed with explicit generation lineage. Python 38/38; previous Luau 1,537/1,537 and formatting/grip/Rojo boundary retained. **Studio gate CLOSED**, round incomplete. Three Codex workers resumed after owner-confirmed usage reset: final-geometry joint solver selection, sword body/lead-hand choreography and reachable staff S1 choreography. Failed sword TWO and hybrid staff draft bakes remain scratch; approved draft design is development, not acceptance. Sword high guard remains for later owner Studio review. Primary-weapon defense contracts/animations precede server-authoritative shared stamina; future optional offhand slot/items are documentation only. No push/PR/main merge. Evidence: `docs/design/combat_motion/ROUND3_VALIDATION.md`.
 
 - **Combat + weapon foundation (2026-10-05, branch `claude/luckbound-combat-weapon-foundation-b80071`, build spec §7.9, local only):** authoritative equipment, stance, attack lifecycle, hit delivery (sweep / thrust / projectile), damage and network, with four FIXTURE weapons proving Sword/Greatsword/Spear/Staff-class behaviour as data (`docs/COMBAT_FOUNDATION.md`). 1,508 tests; Movement V2 touched only by additive hooks. Round 2 (2026-10-06) fixed owner feedback: correct grip geometry, camera-aimed attacks, RMB heavy, Z one/two-hand grip, all four fixtures' animations reworked (53 clips). **Owner Studio gate pending** (`TESTING.md` Test U). Stamina is client-owned (known limitation, `RESERVED.md`). Not pushed, no PR. Next: author the four real weapons, then Enemy AI V1.
@@ -78,6 +80,12 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 - **Integration:** fd60833 and frozen main 1001ec2 are reconciled by existing local two-parent merge 191ea0b. Final local completion commit is authorized after checks; push and merge into main are prohibited. Production assets, newer movement/animation/lock-on/UI/progression, ES assets, enemy work, HUB_SKY and the animation Rojo mount are retained. Socket-specific owner Studio validation is complete; remote CI and broader integrated movement/UI/asset-fidelity checks remain pending.
 
 ## 2. Next — pick up here
+
+> **2026-10-08: combat animation moved to a Blender control rig (`docs/design/combat_motion/RIG_PIPELINE.md`).**
+> One-hand sword set re-keyed with Elden Ring timing (10 clips, rig-owned; light string loops L3 -> L1; L3 is a
+> horizontal cut, not a thrust; heavy is a committed overhead chop). 1,537 tests pass. **Next:** owner Studio test of
+> the sword, then directional walk sway, greatsword (shoulder carry), spear, staff. Solver clips remain for the other
+> weapons until re-keyed. Not pushed.
 
 > **2026-09-30: expedition portals wired locally on `agent/expedition-portal`.** Owner verified the corrected
 > Blender meshes and Studio proportions, then delivered both `.rbxmx` prefabs. They now load through Rojo at

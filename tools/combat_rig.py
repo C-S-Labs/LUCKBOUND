@@ -34,7 +34,7 @@ PY = sys.executable
 
 # Sword fixture (Content/Weapons/Sword.luau, grip ONE) and its model parts (size, offset), weapon-local.
 SWORD_GRIP = dict(rot=(-15, 90, 0), g=(0, 0, 0))  # natural hammer grip: edges in line with the knuckles
-SWORD_PARTS = [((0.35, 1.6, 0.35), (0, 0, 0)), ((1.5, 0.25, 0.4), (0, 0.9, 0)), ((0.4, 4.0, 0.12), (0, 3.0, 0))]
+SWORD_PARTS = [((0.35, 1.1, 0.35), (0, 0, 0)), ((0.3, 0.26, 0.3), (0, 0.66, 0)), ((1.5, 0.25, 0.4), (0, 0.9, 0)), ((0.4, 4.0, 0.12), (0, 3.0, 0))]
 BLADE_TIP = 5.0
 
 
@@ -117,6 +117,21 @@ def nearest_sign(r, ref):
     return r if B.angle_of(ref.T @ r) <= B.angle_of(ref.T @ flip) else flip
 
 
+LOCKED = {}  # clip name -> frames inside a strike segment (the edge must lead there); filled by weapon_track
+
+
+def strike_frames(keys, length):
+    n = round(length * FPS) + 1
+    out = []
+    for f in range(n):
+        t = f / FPS
+        for k0, k1 in zip(keys, keys[1:]):
+            if k1.get("seg") == "strike" and k0["t"] <= t <= k1["t"]:
+                out.append(f)
+                break
+    return out
+
+
 def weapon_track(keys, length):
     """keys: [dict(t, grip, blade, edge=None, seg='inout'|'strike'|'in'|'out')] -> per-frame [(R, grip)].
     `seg` is the easing of the segment that ENDS at this key. Whole orientations are slerped between keys (the hand
@@ -141,7 +156,12 @@ def weapon_track(keys, length):
         g = grip_at(e)
         if i != cur:  # entering a new segment: it starts from where the weapon actually is
             cur = i
-            seg_start = prev if prev is not None else weapon_frame(k0["blade"], k0["edge"], None, grips[i])
+            if prev is not None:
+                seg_start = prev
+            elif k0.get("r") is not None:  # a chained attack starts exactly where its predecessor was
+                seg_start = np.array(k0["r"], float)
+            else:
+                seg_start = weapon_frame(k0["blade"], k0["edge"], None, grips[i])
         if kind == "strike":
             path = [k0] + list(k1.get("via", ())) + [k1]
             span = k1["t"] - k0["t"]
@@ -153,10 +173,10 @@ def weapon_track(keys, length):
             r = nearest_sign(r, prev if prev is not None else seg_start)
         else:
             if k1.get("edge") is not None:
-                end = weapon_frame(k1["blade"], k1["edge"], None, grips[i + 1])
+                end = nearest_sign(weapon_frame(k1["blade"], k1["edge"]), seg_start)  # never turned over in the hand
             else:  # hold the roll: turn the segment's start orientation onto the new blade direction
                 end = shortest_arc_m(seg_start[:, 1], unit(k1["blade"])) @ seg_start
-            end = nearest_sign(end, seg_start) if k1.get("edge") is None else end
+            end = nearest_sign(end, seg_start) if not k1.get("exact") else weapon_frame(k1["blade"], k1["edge"], None, grips[i + 1])
             r = quat_slerp(seg_start, end, e)
         prev = r
         out.append((r, g))
@@ -192,6 +212,65 @@ def shortest_arc_m(a, b):
     return np.eye(3) + vx + vx @ vx / (1.0 + c)
 
 
+REACH_MIN, REACH_MAX = 0.9, 1.72  # shoulder joint to grip point, studs (the R15 arm reaches ~1.85)
+
+
+def body_yaw(body, t):
+    """Total hips + torso yaw (degrees) and pelvis offset at time t, linearly between body keys."""
+    ks = sorted(body, key=lambda k: k["t"])
+    for a, b in zip(ks, ks[1:]):
+        if a["t"] <= t <= b["t"]:
+            u = (t - a["t"]) / max(1e-9, b["t"] - a["t"])
+            ya, yb = a["hips"][0] + a["torso"][0], b["hips"][0] + b["torso"][0]
+            ha, hb = np.array(a["hip_t"], float), np.array(b["hip_t"], float)
+            return ya + (yb - ya) * u, ha + (hb - ha) * u
+    k = ks[-1] if t > ks[-1]["t"] else ks[0]
+    return k["hips"][0] + k["torso"][0], np.array(k["hip_t"], float)
+
+
+HOLD_MIN, HOLD_MAX = 70.0, 125.0  # blade-to-forearm angle a hammer grip can hold (wrist deviation range)
+
+
+def hold_rule(key, t, body):
+    """A hammer grip holds the blade roughly at right angles to the forearm (70-125 degrees with wrist deviation).
+    The authored hand position is kept (it places the arc) and the blade is tilted, least first, into that range.
+    The forearm is approximated by the line from the (turned) shoulder to the grip. Keys with `free` are left alone."""
+    if key.get("free") or key.get("r") is not None:
+        return key
+    yaw, hip_t = body_yaw(body, t)
+    sh = B.ry(yaw) @ SHOULDER_R + hip_t
+    g = np.array(key["grip"], float)
+    v = g - sh
+    reach = float(np.linalg.norm(v))
+    out = dict(key)
+    if reach > REACH_MAX:
+        g = sh + v / reach * REACH_MAX
+        out["grip"] = tuple(g)
+    u = unit(v)
+    bl = unit(key["blade"])
+    ang = math.degrees(math.acos(max(-1.0, min(1.0, float(u @ bl)))))
+    target = min(max(ang, HOLD_MIN), HOLD_MAX)
+    if abs(target - ang) > 1e-3:
+        axis = np.cross(u, bl)
+        if np.linalg.norm(axis) < 1e-6:
+            axis = np.cross(u, [0.0, 0.0, 1.0])
+        out["blade"] = tuple(B.axis_angle(unit(axis), target - ang) @ bl)
+    return out
+
+
+def held(keys, body):
+    """Apply the hold rule to every weapon key and strike via point."""
+    out = []
+    for k in keys:
+        k2 = hold_rule(k, k["t"], body)
+        if k.get("via"):
+            n = len(k["via"]) + 1
+            t0 = out[-1]["t"] if out else 0.0
+            k2 = dict(k2, via=[hold_rule(v, t0 + (k["t"] - t0) * (i + 1) / n, body) for i, v in enumerate(k["via"])])
+        out.append(k2)
+    return out
+
+
 def body_track(keys, length):
     """keys: [dict(t, hips=(yaw,pitch,roll), hip_t=(x,y,z), torso=(yaw,pitch,roll), head=..., lhand=(x,y,z))]."""
     return [dict(k) for k in keys]
@@ -218,7 +297,7 @@ def sword_idle():
         dict(t=1.0, hips=(0, 0, 0), hip_t=(0, -0.03, 0), torso=(-4, -4.5, 0), head=(4, 3, 0), lhand=(-0.95, 0.32, -0.36)),
         dict(t=2.0, hips=(0, 0, 0), hip_t=(0, 0, 0), torso=(-4, -3, 0), head=(4, 2, 0), lhand=(-0.95, 0.35, -0.35)),
     ]
-    return dict(name="STANCE_ONEHAND_IDLE", length=length, loop=True, mask="carry", weapon=weapon_track(w, length), body=b)
+    return dict(name="STANCE_ONEHAND_IDLE", length=length, loop=True, mask="carry", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length))
 
 
 def sword_l1():
@@ -253,10 +332,188 @@ def sword_l1():
         dict(t=0.75, hips=(15, -4, 0), hip_t=(-0.1, -0.12, -0.22), torso=(17, -7, 2), head=(-31, 5, 0), lhand=(-1.0, 0.4, 0.0)),
         dict(t=1.0, hips=(0, 0, 0), hip_t=(0, 0, 0), torso=(-4, -3, 0), head=(4, 2, 0), lhand=(-0.95, 0.35, -0.35)),
     ]
-    return dict(name="STANCE_ATK_SWEEP_L1", length=length, loop=False, mask="full", weapon=weapon_track(w, length), body=b)
+    return dict(name="STANCE_ATK_SWEEP_L1", length=length, loop=False, mask="full", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length))
 
 
-CLIPS = [sword_idle, sword_l1]
+def chain_start(fn, t):
+    """(weapon key, body key) of clip `fn` at time t, as the t=0 keys of the attack it chains into."""
+    c = fn()
+    r, g = c["weapon"][round(t * FPS)]
+    body = [k for k in c["body"] if abs(k["t"] - t) < 1e-6]
+    if not body:
+        raise ValueError(f"{c['name']} needs a body key at {t} to chain from")
+    return dict(t=0.0, grip=tuple(g), blade=tuple(r[:, 1]), edge=tuple(r[:, 0]), r=r), dict(body[0], t=0.0)
+
+
+IDLE_BODY = dict(hips=(0, 0, 0), hip_t=(0, 0, 0), torso=(-4, -3, 0), head=(4, 2, 0), lhand=(-0.95, 0.35, -0.35))
+
+
+def idle_key(t, **w):
+    return dict(t=t, grip=IDLE_GRIP, blade=IDLE_BLADE, edge=IDLE_EDGE, exact=True, free=True, **w)
+
+
+def sword_l2():
+    """Backhand cut, left to right, rising to shoulder height, from L1's low-left finish (chained at L1's 0.62).
+    Elden Ring straight sword R1 2: hit ~0.43, next attack ~0.60, free ~0.93."""
+    length = 0.95
+    w0, b0 = chain_start(sword_l1, 0.62)
+    w = [
+        w0,
+        dict(t=0.2, grip=(-0.45, 1.05, -0.95), blade=(-0.9, 0.25, 0.35), edge=(0.0, 0.0, -1.0)),
+        dict(
+            t=0.5,
+            grip=(1.2, 1.5, -0.6),
+            blade=(0.95, 0.3, 0.1),
+            seg="strike",
+            via=[
+                dict(grip=(-0.15, 1.25, -1.35), blade=(-0.45, 0.15, -1.0)),
+                dict(grip=(0.5, 1.35, -1.45), blade=(0.3, 0.15, -1.0)),  # contact: in front, chest height
+            ],
+        ),
+        dict(t=0.6, grip=(1.32, 1.55, -0.35), blade=(0.85, 0.38, 0.35), edge=None, seg="out"),
+        dict(t=0.78, grip=(1.2, 0.9, -1.0), blade=(0.2, 0.3, -1.0), edge=None),
+        idle_key(0.95),
+    ]
+    b = [
+        b0,
+        dict(t=0.2, hips=(22, -3, 0), hip_t=(-0.08, -0.1, -0.1), torso=(24, -4, 0), head=(-46, 4, 0), lhand=(-1.0, 0.45, 0.2)),
+        dict(t=0.36, hips=(0, -4, 0), hip_t=(0.0, -0.14, -0.22), torso=(-2, -6, 0), head=(2, 5, 0), lhand=(-0.95, 0.45, -0.1)),
+        dict(t=0.6, hips=(-14, -3, 0), hip_t=(0.06, -0.1, -0.15), torso=(-18, -4, 0), head=(32, 3, 0), lhand=(-0.9, 0.5, -0.5)),
+        dict(t=0.95, **IDLE_BODY),
+    ]
+    return dict(name="STANCE_ATK_SWEEP_L2", length=length, loop=False, mask="full", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length), chain_from=("STANCE_ATK_SWEEP_L1", 0.62))
+
+
+def sword_l3():
+    """Finisher: a stepping forehand horizontal cut, right to left at waist-to-chest height (replaces the old
+    thrust, which read as a rapier). Chains from L2 at 0.60; chains back into L1 (the light string loops)."""
+    length = 1.05
+    w0, b0 = chain_start(sword_l2, 0.6)
+    w = [
+        w0,
+        dict(t=0.3, grip=(1.35, 1.35, 0.15), blade=(0.6, 0.25, 0.75), edge=(0.0, 0.0, -1.0)),
+        dict(
+            t=0.62,
+            grip=(-0.75, 1.1, -1.25),
+            blade=(-1.0, -0.1, -0.2),
+            seg="strike",
+            via=[
+                dict(grip=(1.0, 1.25, -1.0), blade=(0.45, 0.05, -1.0)),
+                dict(grip=(0.2, 1.2, -1.55), blade=(-0.4, 0.0, -1.0)),  # contact: centre line, a step forward
+            ],
+        ),
+        dict(t=0.76, grip=(-0.9, 1.1, -1.1), blade=(-0.9, -0.12, 0.42), edge=None, seg="out"),
+        dict(t=0.9, grip=(0.3, 0.8, -1.3), blade=(-0.3, 0.2, -1.0), edge=None),
+        idle_key(1.05),
+    ]
+    b = [
+        b0,
+        dict(t=0.3, hips=(-20, 0, 0), hip_t=(0.05, -0.06, 0.15), torso=(-22, 2, 0), head=(42, 0, 0), lhand=(-0.85, 0.6, -0.8)),
+        dict(t=0.48, hips=(2, -6, 0), hip_t=(0.0, -0.2, -0.4), torso=(2, -8, 0), head=(-4, 6, 0), lhand=(-1.0, 0.5, -0.2)),
+        dict(t=0.68, hips=(22, -6, 0), hip_t=(-0.05, -0.22, -0.5), torso=(24, -8, 0), head=(-46, 6, 0), lhand=(-1.0, 0.45, 0.25)),
+        dict(t=0.85, hips=(12, -3, 0), hip_t=(-0.03, -0.1, -0.25), torso=(12, -5, 0), head=(-24, 4, 0), lhand=(-1.0, 0.4, 0.0)),
+        dict(t=1.05, **IDLE_BODY),
+    ]
+    return dict(name="STANCE_ATK_SWEEP_L3", length=length, loop=False, mask="full", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length), chain_from=("STANCE_ATK_SWEEP_L2", 0.6))
+
+
+def sword_h1():
+    """Heavy: a committed overhead chop. Long wind-up (blade back over the head, weight back), a held beat, then the
+    whole body drops into the cut (knees bend, pelvis down and forward) and holds the impact before recovering."""
+    length = 1.4
+    w = [
+        idle_key(0.0),
+        dict(t=0.5, grip=(0.95, 2.5, 0.35), blade=(0.15, 0.2, 1.0), edge=(0.0, -1.0, 0.2)),
+        dict(t=0.62, grip=(0.95, 2.6, 0.45), blade=(0.15, 0.15, 1.0), edge=(0.0, -1.0, 0.15)),
+        dict(
+            t=0.86,
+            grip=(0.4, 0.75, -1.85),
+            blade=(-0.1, -0.5, -0.85),
+            seg="strike",
+            via=[
+                dict(grip=(0.95, 2.45, -0.6), blade=(0.1, 0.85, -0.5)),  # over the right shoulder line, clear of the head
+                dict(grip=(0.6, 1.6, -1.7), blade=(-0.1, 0.15, -1.0)),  # contact: head height, straight ahead
+            ],
+        ),
+        dict(t=1.02, grip=(0.4, 0.72, -1.82), blade=(-0.1, -0.52, -0.85), edge=None, seg="out"),  # impact hold
+        dict(t=1.2, grip=(1.0, 0.8, -1.55), blade=(-0.15, 0.25, -1.0), edge=None),  # recovery out in front, hilt off the belly
+        idle_key(1.4),
+    ]
+    b = [
+        dict(t=0.0, **IDLE_BODY),
+        dict(t=0.5, hips=(-8, 6, 0), hip_t=(0.05, 0.02, 0.22), torso=(-8, 8, 0), head=(14, -6, 0), lhand=(-0.8, 1.1, -0.85)),
+        dict(t=0.62, hips=(-9, 7, 0), hip_t=(0.05, 0.03, 0.25), torso=(-9, 9, 0), head=(16, -7, 0), lhand=(-0.8, 1.15, -0.85)),
+        dict(t=0.76, hips=(2, -12, 0), hip_t=(0.0, -0.32, -0.45), torso=(0, -14, 0), head=(-2, 12, 0), lhand=(-1.0, 0.6, 0.15)),
+        dict(t=1.02, hips=(3, -14, 0), hip_t=(0.0, -0.38, -0.5), torso=(0, -15, 0), head=(-3, 14, 0), lhand=(-1.0, 0.55, 0.2)),
+        dict(t=1.4, **IDLE_BODY),
+    ]
+    return dict(name="STANCE_ATK_SWEEP_H1", length=length, loop=False, mask="full", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length))
+
+
+def carry(name, length, grip_a, grip_b, blade, edge, torso_pitch, swing, lhand_y=0.35, lhand_z=-0.35, torso_yaw=-4):
+    """A looping upper-body carry: the weapon bobs between two grips, the off arm swings `swing` studs fore/aft."""
+    h = length / 2
+    w = [
+        dict(t=0.0, grip=grip_a, blade=blade, edge=edge),
+        dict(t=h, grip=grip_b, blade=blade, edge=edge),
+        dict(t=length, grip=grip_a, blade=blade, edge=edge),
+    ]
+
+    def bk(t, z, yaw):
+        return dict(
+            t=t, hips=(0, 0, 0), hip_t=(0, 0, 0), torso=(torso_yaw + yaw, torso_pitch, 0),
+            head=(-torso_yaw - yaw, -torso_pitch * 0.6, 0), lhand=(-0.95, lhand_y, lhand_z + z),
+        )
+
+    b = [bk(0.0, -swing, 2), bk(h, swing, -2), bk(length, -swing, 2)]
+    return dict(name=name, length=length, loop=True, mask="carry", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length))
+
+
+def sword_walk():
+    return carry("STANCE_ONEHAND_WALK", 1.0, IDLE_GRIP, (1.05, 0.5, -0.72), IDLE_BLADE, IDLE_EDGE, -4, 0.2)
+
+
+def sword_run():
+    return carry("STANCE_ONEHAND_RUN", 0.7, (0.95, 0.75, -0.65), (0.95, 0.68, -0.6), (-0.1, 0.8, -0.6), IDLE_EDGE, -9, 0.4, 0.55)
+
+
+def sword_sprint():
+    """Sprint tuck (owner design 2026-10-08): the right hand brings the sword across to the front-left of the waist,
+    the blade angled down and back past the left hip, the left hand cupping the hilt from underneath. The sword
+    never turns over in the hand, and nothing trails through the body."""
+    length = 0.55
+    h = length / 2
+    blade = (-0.75, -0.45, 0.5)  # tip down and back, out past the left hip (clear of the thigh)
+
+    def wkey(t, dy):
+        return dict(t=t, grip=(-0.15, 0.65 + dy, -0.95), blade=blade, edge=(0.0, 1.0, 0.0))
+
+    def lhand(g, dy):
+        hilt = np.array(g, float) + unit(blade) * -0.5  # under the right fist, nearer the pommel
+        return tuple(hilt + np.array([0.0, -0.18 + dy, 0.05]))
+
+    w = [wkey(0.0, 0.0), wkey(h, -0.05), wkey(length, 0.0)]
+    w = held(w, [dict(t=0.0, hips=(0, 0, 0), hip_t=(0, 0, 0), torso=(14, -15, 0))])
+    b = []
+    for t, dy in ((0.0, 0.0), (h, -0.05), (length, 0.0)):
+        g = [k for k in w if abs(k["t"] - t) < 1e-9][0]["grip"]
+        b.append(dict(t=t, hips=(0, 0, 0), hip_t=(0, 0, 0), torso=(14 + (2 if dy else -2), -15, 0), head=(-14, 9, 0), lhand=lhand(g, 0.0)))
+    return dict(name="STANCE_ONEHAND_SPRINT", length=length, loop=True, mask="carry", weapon=weapon_track(w, length), body=b)
+
+
+def sword_lockon():
+    return carry("STANCE_ONEHAND_LOCKON", 1.6, (0.8, 0.95, -1.0), (0.8, 0.92, -1.0), (-0.25, 0.55, -1.0), IDLE_EDGE, -6, 0.04, 0.6, -0.6, -8)
+
+
+def sword_equip():
+    length = 0.5
+    w = [dict(t=0.0, grip=(1.15, 0.05, 0.1), blade=(0.1, -0.55, -0.8), edge=IDLE_EDGE), idle_key(length)]
+    b = [dict(t=0.0, **IDLE_BODY), dict(t=length, **IDLE_BODY)]
+    return dict(name="STANCE_ONEHAND_EQUIP", length=length, loop=False, mask="carry", weapon=weapon_track(held(w, b), length), body=b, locked=strike_frames(w, length))
+
+
+CLIPS = [sword_idle, sword_walk, sword_run, sword_sprint, sword_lockon, sword_equip, sword_l1, sword_l2, sword_l3, sword_h1]
+RIG_OWNED = os.path.join(ROOT, "assets", "source", "animation", "rig_clips.json")
 
 
 def setup():
@@ -298,13 +555,44 @@ def main():
 
         out_dir = os.path.join(WORK, "clips")
         os.makedirs(out_dir, exist_ok=True)
+        clips = {c["name"]: c for c in (fn() for fn in CLIPS)}
         with open(os.path.join(WORK, "actions.json"), encoding="utf-8") as fh:
-            actions = json.load(fh)
-        for a in actions:
-            args = [a["dump"], os.path.join(out_dir, f"{a['name']}.rbxmx"), "--name", a["name"], "--rig", "r15", "--mask", a["mask"]]
-            if a["loop"]:
+            actions = {x["name"]: x for x in json.load(fh)}
+        arms = {}
+        for name, c in clips.items():  # CLIPS order: the idle, then each chain predecessor, before its successors
+            act = actions[name]
+            n = round(c["length"] * FPS) + 1
+            anchors = {}
+            if not c["loop"] and "STANCE_ONEHAND_IDLE" in arms:
+                idle0 = arms["STANCE_ONEHAND_IDLE"][0]
+                anchors[n - 1] = idle0
+                src = c.get("chain_from")
+                anchors[0] = arms[src[0]][round(src[1] * FPS)] if src else idle0
+            apath = os.path.join(WORK, f"{name}.anchors.json")
+            with open(apath, "w", encoding="utf-8") as fh:
+                json.dump({str(k): v for k, v in anchors.items()}, fh)
+            arms_out = os.path.join(WORK, f"{name}.arms.json")
+            args = [act["dump"], os.path.join(out_dir, f"{name}.rbxmx"), "--name", name, "--rig", "r15", "--mask", act["mask"]]
+            args += ["--grip=" + ",".join(str(x) for x in SWORD_GRIP["rot"]), "--locked=" + ",".join(str(f) for f in c.get("locked", ()))]
+            fixed = "all" if c["loop"] or c["mask"] == "carry" else (f"{n - 1}" if c.get("chain_from") else f"0,{n - 1}")
+            args += ["--fixed=" + fixed, "--anchors", apath, "--arms-out", arms_out]
+            if act["loop"]:
                 args.append("--loop")
             mocap_retarget.main(args)
+            with open(arms_out, encoding="utf-8") as fh:
+                arms[name] = json.load(fh)
+        actions = list(actions.values())
+        if "--install" in sys.argv:  # copy into the game's clip folder and record ownership for gen_player_anims
+            import shutil
+
+            dest = os.path.join(ROOT, "assets", "rbxm", "animations")
+            names = sorted(a["name"] for a in actions)
+            for n in names:
+                shutil.copyfile(os.path.join(out_dir, f"{n}.rbxmx"), os.path.join(dest, f"{n}.rbxmx"))
+            with open(RIG_OWNED, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(names, fh, indent=1)
+                fh.write("\n")
+            print(f"installed {len(names)} rig clips")
 
 
 if __name__ == "__main__":

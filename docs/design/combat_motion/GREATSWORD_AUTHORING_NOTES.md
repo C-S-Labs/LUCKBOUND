@@ -96,8 +96,26 @@ edge-first (<= 22 degrees), hand-on-grip for the right hand (0.16), first/last u
 | end of one = start of next | yes (chain pose within 0.1 degrees) | yes | n/a | n/a |
 | no limb through the body | NO (see checker) | NO | NO | NO |
 
+## Current continuation evidence (2026-10-07)
+
+Earlier author-labelled waivers in this file are not owner acceptance. Current attacks remain strict failures.
+Actual-state body/hilt probes found safe contact poses at L1 .43/.48 and, after fitting reachable hilt geometry,
+at .58 (weapon +.518, forearm +.055, gap effectively zero). They do not establish a safe interpolated path.
+One TEMP-only three-key correction bake preserves timing, grip and blade directions: edge-first 9.90/18.72
+and flex68.33 pass, but torso -.844 at frame30, forearm -.557 at26, gap1.54, deviation52, twists107/117
+and joint130 still fail. Load and recovery dominate remaining defects. No source or XML candidate promoted.
+Evidence: TEMP `luckbound-r3-greatsword-body-fit*` and `luckbound-r3-greatsword-candidate/`.
+
 ## Leftovers recommended for removal (after Studio confirmation)
 
 Old pipeline clips replaced: `STANCE_ATK_HEAVY_L1/L2/H1` and the six `STANCE_HEAVY_*` carries are now solver clips (same names); the old
 fitter entries for HEAVY remain in `tools/stance_specs.py` (skipped via the override). Once the owner accepts these clips the HEAVY rows
 of `stance_specs.py` / `stance_poses.py` can be deleted. Nothing else was left behind.
+
+## Owner design notes for the rig re-key (2026-10-08)
+
+- Idle and run carry: the greatsword RESTS ON THE SHOULDER of the equipping arm (right shoulder for a right-hand
+  hold), blade back over the shoulder. Not the backwards underhand trailing hold, which does not read as realistic.
+- Heavy: a slam, more accentuated than the sword heavy (bigger wind-up, deeper body drop, longer impact hold).
+- Jump attack (once airborne attacks exist): a slam. Heavies and jump attacks cost more stamina than lights.
+- Timing from the Elden Ring table (greatsword R1 hit ~0.50-0.60 s, next attack ~0.83-1.0 s, free ~1.4-1.6 s).

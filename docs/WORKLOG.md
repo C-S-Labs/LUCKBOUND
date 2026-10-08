@@ -36,6 +36,49 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 252 — 2026-10-08 — Combat: Blender control-rig pipeline, one-hand sword set re-keyed
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,537 passing
+
+### Done
+- Owner rejected the solver clips in Studio (too fast, "Wii Sports" snap, broken wrists, torso spins, jitter). Research:
+  real Elden Ring frame data (game TAE files via er-frame-data.nyasu.business): straight sword R1 hits at 0.43 s, chains
+  ~0.6 s, free ~0.95 s; our clips hit at 0.17 s. Owner chose option 2: keyframe on a Blender control rig (no solver, no
+  Mixamo style).
+- New pipeline (`docs/design/combat_motion/RIG_PIPELINE.md`): exact-R15 Blender rig, weapon-driven right hand, IK
+  limbs (`tools/combat_rig_blender.py`); keys authored in `tools/combat_rig.py` (strike paths parametrised by blade
+  angle with a trapezoid speed profile; edge derived from travel so it leads; hold rule keeps the blade 70-125 deg to the
+  forearm); export through `tools/mocap_retarget.py --rig r15` and `tools/arm_model.py` (elbow hinge, pronation,
+  shoulder twist, wrist limits, FREE hand roll about the blade chosen by DP with a 30 deg/frame cap, anchors so chains
+  and idle returns match). `tools/gen_player_anims.py` skips rig-owned clips (`assets/source/animation/rig_clips.json`).
+- Sword (FIXTURE_SWEEP, grip ONE) fully re-keyed: idle, walk, run, sprint (owner's cross-body tuck, off hand under the
+  hilt), lock-on, equip, L1 diagonal down-cut, L2 backhand rising cut, L3 stepping forehand horizontal finisher
+  (replaces the rapier-like thrust; the light string now LOOPS L3 -> L1), H1 overhead chop with body drop and impact
+  hold (stamina 26, damage 2.2, stagger 3). Natural hammer grip Rotation (-15, 90, 0); hilt shortened (pommel 0.55
+  past the fist). All timelines, sweep angles, combos and roll windows re-measured from the clips.
+
+### Decisions made
+- Owner: off-hand variation (side / behind back) allowed as cosmetic only; swing paths and timing never randomised.
+- Owner: walk carry sways opposite to strafe direction (needs a small directional-carry blend in CharacterAnimator).
+- Owner: greatsword idle/run rests on the equipping shoulder (recorded in GREATSWORD_AUTHORING_NOTES.md).
+- R15 has two torso sections (waist joint); a third would need a custom character. Use the waist split instead.
+
+### Stopped at
+Sword set installed; owner Studio test pending. Strict checker residuals: L1 wrist flex 85 / pronation 91; L2 dev 44;
+L3 shoulder twist 119, wrist dev 62, left-arm graze; H1 wrist dev ~98 at impact, pommel/forearm grazes; sprint
+shoulder 112, dev 69; carries graze the torso by 0.01-0.13. Not pushed, no PR.
+
+### Next
+1. Owner Studio test of the sword set; fix by eye in the .blend (`python tools/combat_rig.py export --install`).
+2. Directional walk sway + off-hand variants (small CharacterAnimator feature, variant clips).
+3. Greatsword set on the rig (shoulder carry, chop chain, slam heavy, ER greatsword timing), then spear and staff.
+4. Systems: airborne attacks (spec amendment), poise/stagger with Enemy AI, server-side stamina.
+
+### Leftovers
+`tools/motion_specs/sword.py` (one-hand specs) and the solver path for the sword are superseded but kept until the
+owner accepts the rig set; `combat_rig_sword.blend1` (Blender backup) can be deleted.
+
+---
+
 ## Session 251 — 2026-10-07 — Orchestration restart blocked by provider limits
 **Local:** HEAD `6874dc8`; refreshed strict snapshot 21/55 fixtures, 6/19 attacks; no new clips promoted in this restart.
 

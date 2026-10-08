@@ -4,6 +4,10 @@
 
 **Studio gate: CLOSED.** Author waivers remain unaccepted. Results measure current XML after endpoint blending; parked draft metrics are separate historical probes.
 
+Shared source subsequently advanced to `67b00b3` (safe final-geometry shaft/elbow selection, Python 44/44).
+The table and sheets remain the measured `6874dc8` XML snapshot until replacement clips are validated.
+A TEMP-only combined L2 contact/geometry prototype passes strict checks; its reusable implementation and control checks are pending.
+
 | Weapon | Fixtures passing | Attacks passing |
 |---|---|---|
 | FIXTURE_SWEEP | 7/19 | 2/7 |

@@ -33,13 +33,12 @@ python tools/clip_check.py <clip> --weapon FIXTURE_SWEEP --grip ONE --strict
 
 After editing the .blend in Blender, save it and run `export` only.
 
-## State (proof)
+## State (2026-10-08)
 
-- Sword grip ONE changed to a natural hammer grip, Rotation (-15, 90, 0): edges in line with the knuckles.
-- `STANCE_ONEHAND_IDLE` and `STANCE_ATK_SWEEP_L1` are rig-made and installed; SWEEP_L1 retimed to the Elden Ring
-  straight-sword table (hit 0.47 s, next attack 0.62 s, roll from 0.65 s, 1.0 s total).
-- Known open numbers on L1: wrist deviation ~52 (limit 35), pronation ~97 (limit 80), pommel near the torso and
-  the tip at the floor in the follow-through. Fix by eye in the viewport.
-- `tools/gen_player_anims.py` still solves `tools/motion_specs/sword.py` and would OVERWRITE the two installed
-  clips; do not run it until those specs yield to rig-owned clips.
-- The other one-hand sword clips were baked for the old grip and now hold the sword at the wrong angle.
+- Sword grip ONE: natural hammer grip Rotation (-15, 90, 0); hilt shortened (pommel 0.55 past the fist).
+- Rig-owned, installed (`assets/source/animation/rig_clips.json`): STANCE_ONEHAND_IDLE/WALK/RUN/SPRINT/LOCKON/EQUIP and
+  STANCE_ATK_SWEEP_L1/L2/L3/H1. `tools/gen_player_anims.py` leaves them alone.
+- `export --install` copies the clips and rewrites the list; plain `export` only bakes to %TEMP% for checking.
+- Arm model: the hand's roll about the blade is free (symmetric blade) except in strike frames (edge leads) and in
+  carries / idle returns (fixed); anchors make chained starts and idle returns match.
+- Residual strict-check numbers are in the WORKLOG (Session 252). Fix by eye in the viewport.
