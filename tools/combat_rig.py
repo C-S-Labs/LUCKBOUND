@@ -382,12 +382,12 @@ def chain_start(fn, t):
 # Character space: x right, y up, forward -z, origin the Root joint; yaw positive turns LEFT.
 
 STANCE_X = 0.65
-ATTACK_SPEED = 1.1  # baked attack clips play this much faster than their authored key times (game data is divided by it)
-IDLE_FEET = {"L": (-STANCE_X, REST_FEET["L"][1], 0.0), "R": (STANCE_X, REST_FEET["R"][1], 0.0)}
-IDLE_GRIP = (1.85, 0.3, -0.55)  # arm flared out from the thigh (R15 rest wrist is at x 1.5), nearly straight
+ATTACK_SPEED = 1.067  # baked attack clips play this much faster than their authored key times (game data is divided by it)
+IDLE_FEET = {"L": (-STANCE_X, REST_FEET["L"][1], -0.3), "R": (STANCE_X, REST_FEET["R"][1], 0.22)}  # staggered: off-hand foot leads
+IDLE_GRIP = (1.85, 0.3, -0.35)  # arm flared out from the thigh (R15 rest wrist is at x 1.5), nearly straight
 IDLE_BLADE = (0.12, -0.38, -0.92)  # hanging low, tip down and forward, angled a little outward
 IDLE_EDGE = (0.0, 0.92, -0.38)
-IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (0, 0, 0), (-5, -6, 0), (0, -0.12, 0), (-1.82, 0.33, -0.3)
+IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (-3, 0, 0), (-5, -6, 0), (0, -0.12, 0), (-1.82, 0.33, -0.45)
 
 # Locomotion step per attack (start, seconds, distance): the clip's footwork and Sword.luau's Movement agree on these.
 STEPS = {"SWEEP_L1": (0.36, 0.14, 1.0), "SWEEP_L2": (0.16, 0.14, 0.5), "SWEEP_L3": (0.34, 0.16, 1.2), "SWEEP_H1": (0.62, 0.16, 1.0)}
@@ -459,7 +459,7 @@ def sword_l1():
         idle_pose(1.0),
     ]
     step = STEPS["SWEEP_L1"]
-    feet = feet_track(length, step, [("L", 0.34, 0.48, (-0.6, -2.3), 0.35), ("L", 0.7, 0.84, (-STANCE_X, -1.0), 0.25), ("R", 0.84, 0.96, (STANCE_X, -1.0), 0.18)], start=IDLE_FEET)
+    feet = feet_track(length, step, [("L", 0.34, 0.48, (-0.6, -2.3), 0.35), ("L", 0.7, 0.84, (-STANCE_X, -1.0 + IDLE_FEET["L"][2]), 0.25), ("R", 0.84, 0.96, (STANCE_X, -1.0 + IDLE_FEET["R"][2]), 0.18)], start=IDLE_FEET)
     return dict(name="STANCE_ATK_SWEEP_L1", length=length, loop=False, mask="full", weapon=weapon_track(rolled("STANCE_ATK_SWEEP_L1", held(w, b)), length), body=b, locked=strike_frames(w, length), feet=feet)
 
 
@@ -500,7 +500,7 @@ def sword_l2():
         idle_pose(0.95),
     ]
     step = STEPS["SWEEP_L2"]
-    feet = feet_track(length, step, [("R", 0.12, 0.3, (0.75, -1.0), 0.3), ("L", 0.62, 0.76, (-STANCE_X, -0.5), 0.22), ("R", 0.78, 0.9, (STANCE_X, -0.5), 0.18)], start=f0)
+    feet = feet_track(length, step, [("R", 0.12, 0.3, (0.75, -1.0), 0.3), ("L", 0.62, 0.76, (-STANCE_X, -0.5 + IDLE_FEET["L"][2]), 0.22), ("R", 0.78, 0.9, (STANCE_X, -0.5 + IDLE_FEET["R"][2]), 0.18)], start=f0)
     return dict(name="STANCE_ATK_SWEEP_L2", length=length, loop=False, mask="full", weapon=weapon_track(rolled("STANCE_ATK_SWEEP_L2", held(w, b)), length), body=b, locked=strike_frames(w, length), chain_from=("STANCE_ATK_SWEEP_L1", 0.62), feet=feet)
 
 
@@ -543,13 +543,13 @@ def sword_l3():
         idle_pose(1.05),
     ]
     step = STEPS["SWEEP_L3"]
-    feet = feet_track(length, step, [("L", 0.32, 0.46, (-0.6, -2.5), 0.38), ("L", 0.72, 0.86, (-STANCE_X, -1.2), 0.25), ("R", 0.88, 1.0, (STANCE_X, -1.2), 0.18)], start=f0)
+    feet = feet_track(length, step, [("L", 0.32, 0.46, (-0.6, -2.5), 0.38), ("L", 0.72, 0.86, (-STANCE_X, -1.2 + IDLE_FEET["L"][2]), 0.25), ("R", 0.88, 1.0, (STANCE_X, -1.2 + IDLE_FEET["R"][2]), 0.18)], start=f0)
     return dict(name="STANCE_ATK_SWEEP_L3", length=length, loop=False, mask="full", weapon=weapon_track(rolled("STANCE_ATK_SWEEP_L3", held(w, b)), length), body=b, locked=strike_frames(w, length), chain_from=("STANCE_ATK_SWEEP_L2", 0.6), feet=feet)
 
 
 def heavy_feet(length):
     # a deep LEFT-foot lunge into the chop, then the stance draws back up in two steps
-    return feet_track(length, STEPS["SWEEP_H1"], [("L", 0.6, 0.76, (-0.6, -2.3), 0.4), ("L", 1.08, 1.22, (-STANCE_X, -1.0), 0.25), ("R", 1.24, 1.36, (STANCE_X, -1.0), 0.18)], start=IDLE_FEET)
+    return feet_track(length, STEPS["SWEEP_H1"], [("L", 0.6, 0.76, (-0.6, -2.3), 0.4), ("L", 1.08, 1.22, (-STANCE_X, -1.0 + IDLE_FEET["L"][2]), 0.25), ("R", 1.24, 1.36, (STANCE_X, -1.0 + IDLE_FEET["R"][2]), 0.18)], start=IDLE_FEET)
 
 
 def sword_h1():
@@ -626,28 +626,32 @@ def sword_h1_sweep():
     return dict(name="STANCE_ATK_SWEEP_H1", length=length, loop=False, mask="full", weapon=weapon_track(rolled("STANCE_ATK_SWEEP_H1", held(w, b)), length), body=b, locked=strike_frames(w, length), feet=heavy_feet(length))
 
 
-def carry(name, length, grip_a, grip_b, blade, edge, torso_pitch, swing, lhand_y=0.35, lhand_z=-0.3, torso_yaw=-5, lhand_x=-1.72):
-    """A looping upper-body carry: the weapon bobs between two grips, the off arm swings `swing` studs fore/aft."""
-    h = length / 2
-    w = [
-        dict(t=0.0, grip=grip_a, blade=blade, edge=edge),
-        dict(t=h, grip=grip_b, blade=blade, edge=edge),
-        dict(t=length, grip=grip_a, blade=blade, edge=edge),
-    ]
+def carry(name, length, grip, blade, edge, torso_pitch, swing, sword_swing, lhand=(-1.72, 0.35, -0.3), torso_yaw=-5, twist=4):
+    """A looping upper-body carry synced to the gait (CharacterAnimator locks its phase to the leg cycle): at phase 0
+    the sword arm is forward and the off arm back, at half phase the reverse; hands rise slightly at the ends of the
+    swing; the shoulders turn with the arms (`twist` degrees)."""
+    h, q = length / 2, length / 4
+    g = np.array(grip, float)
+    lh = np.array(lhand, float)
 
-    def bk(t, z, yaw):
-        return pose(t, (0, 0, 0), (torso_yaw + yaw, torso_pitch, 0), (0, 0, 0), (lhand_x, lhand_y, lhand_z + z))
+    def wk(t, z, lift):
+        return dict(t=t, grip=tuple(g + np.array([0.0, lift, z])), blade=blade, edge=edge)
 
-    b = [bk(0.0, -swing, 2), bk(h, swing, -2), bk(length, -swing, 2)]
+    w = [wk(0.0, -sword_swing, 0.06), wk(q, 0.0, 0.0), wk(h, sword_swing, 0.06), wk(3 * q, 0.0, 0.0), wk(length, -sword_swing, 0.06)]
+
+    def bk(t, z, lift, yaw):
+        return pose(t, (0, 0, 0), (torso_yaw + yaw, torso_pitch, 0), (0, 0, 0), tuple(lh + np.array([0.0, lift, z])))
+
+    b = [bk(0.0, swing, 0.08, twist), bk(q, 0.0, 0.0, 0.0), bk(h, -swing, 0.08, -twist), bk(3 * q, 0.0, 0.0, 0.0), bk(length, swing, 0.08, twist)]
     return dict(name=name, length=length, loop=True, mask="carry", weapon=weapon_track(rolled(name, held(w, b)), length), body=b)
 
 
 def sword_walk():
-    return carry("STANCE_ONEHAND_WALK", 1.0, IDLE_GRIP, (1.85, 0.26, -0.53), IDLE_BLADE, IDLE_EDGE, -6, 0.25)
+    return carry("STANCE_ONEHAND_WALK", 1.0, IDLE_GRIP, IDLE_BLADE, IDLE_EDGE, -6, 0.45, 0.35)
 
 
 def sword_run():
-    return carry("STANCE_ONEHAND_RUN", 0.7, (1.7, 0.5, -0.65), (1.7, 0.42, -0.6), (0.08, -0.4, -0.91), (0.0, 0.91, -0.4), -10, 0.45, 0.5, -0.3, -5, -1.62)
+    return carry("STANCE_ONEHAND_RUN", 0.7, (1.7, 0.46, -0.45), (0.08, -0.4, -0.91), (0.0, 0.91, -0.4), -10, 0.7, 0.5, lhand=(-1.62, 0.5, -0.3), twist=6)
 
 
 def sword_sprint():
@@ -673,7 +677,7 @@ def sword_sprint():
 
 
 def sword_lockon():
-    return carry("STANCE_ONEHAND_LOCKON", 1.6, (1.35, 0.7, -1.0), (1.35, 0.67, -1.0), (-0.25, 0.2, -0.95), (0.0, 0.98, 0.2), -8, 0.04, 0.55, -0.7, -10, -1.45)
+    return carry("STANCE_ONEHAND_LOCKON", 1.6, (1.35, 0.68, -1.0), (-0.25, 0.2, -0.95), (0.0, 0.98, 0.2), -8, 0.04, 0.02, lhand=(-1.45, 0.55, -0.7), torso_yaw=-10, twist=1)
 
 
 def sword_equip():

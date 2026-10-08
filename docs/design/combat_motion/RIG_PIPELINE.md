@@ -83,3 +83,18 @@ After editing the .blend in Blender, save it and run `export` only.
   near-stationary); the whole swing slightly faster, and the end of an attack must not hold movement too long.
   Speed: baked attacks now play 10% faster (`ATTACK_SPEED` in combat_rig.py; game timings are divided by it) and each
   attack's Timeline ends before its clip does, so movement returns while the clip blends out.
+
+## Pass 2026-10-09 (late): idle stagger, lead arm, walking arm swing, speed trim, early release, head look
+
+- Attacks play at `ATTACK_SPEED` 1.067 (3% slower than 1.1, owner). Each attack names `Presentation.ClipSeconds` (its
+  baked length) and its Timeline ends at ~85% of it, so control returns while the clip blends out (previously the
+  animator stretched the clip to the Timeline, which only sped it up).
+- Idle: feet staggered (off-hand foot 0.3 forward, sword-side foot 0.22 back), hips turned 3 deg and torso 5 deg so
+  the off arm leads and the sword shoulder sits level; the sword arm hangs further back. Recovery steps land on the
+  staggered stance.
+- Walk/run carries: both arms swing opposite each other (sword arm 0.35 / 0.5 studs fore-aft, off arm 0.45 / 0.7),
+  hands rising at the ends, shoulders turning with the arms; phase-locked to the gait by CharacterAnimator.
+- Head look (existing, camera-driven): 70 deg yaw / 40 deg pitch; looking back holds the head over the nearer shoulder
+  instead of snapping forward (`HeadLookBehindCentre`).
+- Strict residuals: L1 forearm roll 89 deg in one frame at the strike (fast, not a flip), twist ~85-92 on L1-L3,
+  wrist dev 44-49 on L2/L3/H1.

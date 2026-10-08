@@ -211,7 +211,9 @@ end
 --- for anything behind the head, so the head never snaps round.
 function AnimationCore.headLook(x: number, y: number, z: number, config: any): (number, number)
 	local tuning = config.CharacterAnimation
-	if -z <= 0.05 then
+	-- Looking behind: the head holds over the nearer shoulder (clamped below) and only centres when the look is
+	-- almost straight back, where left and right are ambiguous.
+	if z >= tuning.HeadLookBehindCentre then
 		return 0, 0
 	end
 	local yaw = math.atan2(-x, -z)
@@ -220,6 +222,29 @@ function AnimationCore.headLook(x: number, y: number, z: number, config: any): (
 	local maxYaw = math.rad(tuning.MaxHeadYawDegrees)
 	local maxPitch = math.rad(tuning.MaxHeadPitchDegrees)
 	return clamp(yaw, -maxYaw, maxYaw), clamp(pitch, -maxPitch, maxPitch)
+end
+
+--- CARRY SYNC: a weapon carry clip rides on a gait clip of a different length. Returns the carry's playback rate
+--- (so both cover their cycle in the same time) and, when the carry has drifted more than `tolerance` seconds
+--- from the gait's phase (+ `offset`, a fraction of the cycle), the TimePosition to snap it to (else nil).
+function AnimationCore.carrySync(
+	gaitTime: number,
+	gaitLength: number,
+	gaitSpeed: number,
+	carryTime: number,
+	carryLength: number,
+	offset: number,
+	tolerance: number
+): (number?, number?)
+	if gaitLength <= 0 or carryLength <= 0 then
+		return nil, nil
+	end
+	local rate = gaitSpeed * carryLength / gaitLength
+	local phase = (gaitTime / gaitLength + offset) % 1
+	local want = phase * carryLength
+	local drift = math.abs(carryTime - want)
+	drift = math.min(drift, carryLength - drift)
+	return rate, if drift > tolerance then want else nil
 end
 
 --- LANDING: "NONE", "SOFT" or "HARD", from the downward speed at impact.

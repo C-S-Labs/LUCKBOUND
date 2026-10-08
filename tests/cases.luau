@@ -6359,10 +6359,47 @@ do
 		end)()
 	)
 	check(
-		"the head never snaps round to something behind it",
+		"the head never snaps round to something straight behind it",
 		(function()
-			local yaw, pitch = AnimationCore.headLook(0.2, 0, 1, GameConfig)
+			local yaw, pitch = AnimationCore.headLook(0.02, 0, 1, GameConfig)
 			return yaw == 0 and pitch == 0
+		end)()
+	)
+	check(
+		"looking back over a shoulder holds the head at its limit on that side",
+		(function()
+			local yaw = AnimationCore.headLook(-0.8, 0, 0.6, GameConfig)
+			return near(yaw, math.rad(A.MaxHeadYawDegrees))
+		end)()
+	)
+
+	-- === weapon carry sync ===========================================
+	check(
+		"a carry covers its cycle in the gait's time",
+		(function()
+			local rate = AnimationCore.carrySync(0, 0.5, 1.2, 0, 1.0, 0, 0.06)
+			return near(rate :: number, 2.4)
+		end)()
+	)
+	check(
+		"a carry in phase with the gait is left alone",
+		(function()
+			local _, position = AnimationCore.carrySync(0.25, 0.5, 1, 0.5, 1.0, 0, 0.06)
+			return position == nil
+		end)()
+	)
+	check(
+		"a drifted carry snaps back to the gait's phase (with its offset)",
+		(function()
+			local _, position = AnimationCore.carrySync(0.25, 0.5, 1, 0.9, 1.0, 0.25, 0.06)
+			return near(position :: number, 0.75)
+		end)()
+	)
+	check(
+		"drift is measured round the loop (end and start are neighbours)",
+		(function()
+			local _, position = AnimationCore.carrySync(0, 0.5, 1, 0.98, 1.0, 0, 0.06)
+			return position == nil
 		end)()
 	)
 
@@ -13196,6 +13233,22 @@ do
 			copy.FIXTURE_SWEEP = w
 			return Schema.validateWeapons(copy, StancesRegistry, GameConfig)
 		end
+		check(
+			"a Presentation.ClipSeconds shorter than its Timeline is rejected",
+			not (
+					mutated(function(w)
+						local moveset = table.clone(w.Moveset)
+						local attacks = table.clone(moveset.Attacks)
+						local attack = table.clone(attacks.SWEEP_L1)
+						local presentation = table.clone(attack.Presentation)
+						presentation.ClipSeconds = 0.1
+						attack.Presentation = presentation
+						attacks.SWEEP_L1 = attack
+						moveset.Attacks = attacks
+						w.Moveset = moveset
+					end)
+				)
+		)
 		check("an unknown stance is rejected", not (mutated(function(w)
 			w.StanceId = "NOPE"
 		end)))

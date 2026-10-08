@@ -652,6 +652,13 @@ end
 
 -- === the frame =======================================================
 
+-- The gait layer each carry slot keeps step with (directional rigs name it ...Forward).
+local CARRY_GAIT = {
+	Walk = { "WalkForward", "Walk" },
+	Run = { "RunForward", "Run" },
+	Sprint = { "Sprint", "Sprint" },
+}
+
 local function setWeight(key: string, target: number, alpha: number, rate: number?)
 	local r = rig
 	local l = r and r.Layers[key]
@@ -800,6 +807,29 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 						GameConfig
 					)
 				)
+			end
+			-- The carry's arm swing follows the legs: lock its phase to the gait clip it rides on.
+			local gaitKeys = CARRY_GAIT[slotName]
+			if gaitKeys and r then
+				local gaitLayer = r.Layers[gaitKeys[1]] or r.Layers[gaitKeys[2]]
+				if gaitLayer then
+					local g, c = gaitLayer.Track, layer.Track
+					local rate, position = AnimationCore.carrySync(
+						g.TimePosition,
+						g.Length,
+						g.Speed,
+						c.TimePosition,
+						c.Length,
+						tune.CarryPhaseOffset[slotName] or 0,
+						tune.CarryPhaseToleranceSeconds
+					)
+					if rate then
+						c:AdjustSpeed(rate)
+					end
+					if position then
+						c.TimePosition = position
+					end
+				end
 			end
 		end
 	end
@@ -1040,8 +1070,12 @@ function CharacterAnimator.playCombatAction(request: any): boolean
 	end
 	track:Play(fadeIn, 1, 1)
 	combatInSeconds, combatOutSeconds = fadeIn, fadeOut
-	if request.DurationSeconds > 0 and track.Length > 0 then
-		track:AdjustSpeed(track.Length / request.DurationSeconds)
+	-- The clip plays at its own pace when the attack names one (Presentation.ClipSeconds), else it is fitted to the
+	-- Timeline. A Timeline shorter than the clip hands control back early; the clip then blends out into the carry.
+	local clipSeconds = request.Presentation and request.Presentation.ClipSeconds
+		or request.DurationSeconds
+	if clipSeconds > 0 and track.Length > 0 then
+		track:AdjustSpeed(track.Length / clipSeconds)
 	end
 	combatTrack = track
 	combatEndsAt = now + request.DurationSeconds

@@ -1924,6 +1924,11 @@ local GameConfig = {
 		-- After an attack the body stays combat-ready (the CombatReady carry,
 		-- where a stance has one) this long before settling to Idle.
 		CombatReadySeconds = 2.5,
+		-- A weapon carry's arm swing is locked to the gait clip's phase; it is re-snapped when it drifts further than
+		-- this (seconds). CarryPhaseOffset (fraction of a cycle per carry slot) aligns the swing with the legs:
+		-- 0 = the carry's phase 0 (sword arm forward) on the gait's phase 0.
+		CarryPhaseToleranceSeconds = 0.06,
+		CarryPhaseOffset = { Walk = 0, Run = 0, Sprint = 0 },
 
 		-- === PROCEDURAL FALLBACK (no directional clips yet) ===
 		-- Strafing: the legs turn toward the movement (up to this far) while
@@ -1947,8 +1952,11 @@ local GameConfig = {
 		-- === HEAD LOOK ===
 		-- The head turns toward the lock-on target, or where the camera looks.
 		HeadLook = true,
-		MaxHeadYawDegrees = 55,
-		MaxHeadPitchDegrees = 30,
+		MaxHeadYawDegrees = 70,
+		MaxHeadPitchDegrees = 40,
+		-- Look direction's backward component (head-local z, 1 = straight back) beyond which the head centres;
+		-- short of it the head holds over the nearer shoulder.
+		HeadLookBehindCentre = 0.95,
 		HeadSmoothSeconds = 0.14,
 
 		-- === LANDING ===

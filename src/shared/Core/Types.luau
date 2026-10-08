@@ -466,6 +466,9 @@ export type AttackDefinition = {
 		FadeInSeconds: number?, -- overrides CharacterAnimation.CombatFadeInSeconds
 		FadeOutSeconds: number?, -- overrides CombatFadeOutSeconds
 		ChainFadeInSeconds: number?, -- overrides CombatChainFadeInSeconds
+		-- The clip's own playback length. Without it the clip is stretched to the Timeline; with it the clip
+		-- plays at this pace and the Timeline may end first (control returns while the clip blends out).
+		ClipSeconds: number?,
 	},
 	Timeline: { StartupSeconds: number, ActiveSeconds: number, RecoverySeconds: number },
 	StaminaCost: number,

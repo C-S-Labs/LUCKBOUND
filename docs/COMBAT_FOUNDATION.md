@@ -41,7 +41,9 @@ Attack
                 -- Presentation also takes optional FadeInSeconds / FadeOutSeconds / ChainFadeInSeconds, each a
                 -- number in [0, 0.5] (Schema error otherwise; checked for the default grip and every AltGrips
                 -- moveset). They override CharacterAnimation.CombatFadeInSeconds / CombatFadeOutSeconds /
-                -- CombatChainFadeInSeconds for that attack only. There is no Speed override: Timeline is authority.
+                -- CombatChainFadeInSeconds for that attack only. There is no Speed override: Timeline is authority for
+                -- gameplay. Optional Presentation.ClipSeconds (>= the Timeline total) plays the clip at its own pace: the
+                -- Timeline may end first, handing control back while the clip blends out into the carry (2026-10-09).
   Timeline      { StartupSeconds, ActiveSeconds, RecoverySeconds }       -- the AUTHORITY on timing (see §7 note)
                 -- total must be <= GameConfig.Locomotion.MaxLockSeconds (Schema error otherwise)
   StaminaCost
@@ -324,3 +326,12 @@ down the forearm (the dagger hold). Tune live in Studio with `/griptune`, then p
 3. Use existing delivery kinds; a new *kind* is a `HitDeliveryCore` strategy plus a validator row (no System change).
 4. Numbers that a designer tunes live in the weapon file; shared thresholds in `GameConfig.Combat`.
 5. Boot validation (`Schema.validateWeapons`) and `/equipweapon <ID>` are the whole test loop.
+
+## Weapon carry phase sync (2026-10-09)
+
+Walk / Run / Sprint carry clips ride on gait clips of other lengths. `CharacterAnimator` sets each carry's rate to cover
+its cycle in the gait's time and re-snaps its TimePosition to the gait's phase (+ `CharacterAnimation.CarryPhaseOffset`,
+a cycle fraction per slot) when it drifts more than `CarryPhaseToleranceSeconds` (`AnimationCore.carrySync`). Carry
+phase 0 = the weapon arm forward, matching the generated gait clips (right arm forward at t = 0); if a gait clip uses
+the other phase, set that slot's offset to 0.5.
+

@@ -1921,6 +1921,18 @@ function Schema.validateWeapons(weapons: any, stances: any, config: any): (boole
 							bad(`{label}: Presentation.{field} must be a number in [0, 0.5]`)
 						end
 					end
+					local clip = attack.Presentation.ClipSeconds
+					local tl = attack.Timeline
+					if clip ~= nil and type(tl) == "table" then
+						local total = (tl.StartupSeconds or 0)
+							+ (tl.ActiveSeconds or 0)
+							+ (tl.RecoverySeconds or 0)
+						if type(clip) ~= "number" or not (clip >= total and clip <= total + 1) then
+							bad(
+								`{label}: Presentation.ClipSeconds must be a number from the Timeline total to 1 s more`
+							)
+						end
+					end
 				end
 				local delivery = attack.Delivery
 				if
