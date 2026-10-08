@@ -42,3 +42,15 @@ After editing the .blend in Blender, save it and run `export` only.
 - Arm model: the hand's roll about the blade is free (symmetric blade) except in strike frames (edge leads) and in
   carries / idle returns (fixed); anchors make chained starts and idle returns match.
 - Residual strict-check numbers are in the WORKLOG (Session 252). Fix by eye in the viewport.
+
+## Owner review of the sword set (2026-10-09)
+
+- Better, but not yet true blade combat: the wrist rotates in strange directions in the wind-up and the finish.
+  Cause: the arm model lets the hand's roll about the blade float freely outside strike frames. Fix: authored,
+  deliberate wrist (roll limited near the authored hold outside strikes; a loaded wrist in wind-ups).
+- The heavy reads as a horizontal sweep, not a vertical chop, and does not feel heavy. Build both forms (vertical
+  chop and horizontal heavy sweep) for the owner to compare.
+- Sprint tuck: the blade sits slightly inside the left leg. Move it out.
+- Attacks commence slowly relative to the clip length (lengths are right). Weight the swing so the swipe through the
+  damage window is clearly the fastest part: shorter acceleration, peak speed centred on the Active window,
+  decelerate in the follow-through.
