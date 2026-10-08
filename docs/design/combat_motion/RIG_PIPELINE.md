@@ -98,3 +98,11 @@ After editing the .blend in Blender, save it and run `export` only.
   instead of snapping forward (`HeadLookBehindCentre`).
 - Strict residuals: L1 forearm roll 89 deg in one frame at the strike (fast, not a flip), twist ~85-92 on L1-L3,
   wrist dev 44-49 on L2/L3/H1.
+
+## Motion previews are part of every pass (owner, 2026-10-09)
+
+Every animation pass, for every weapon class, ships real-time motion previews, not only still sheets:
+`python tools/preview_motion.py NAME SEGMENT... [--compare BASELINE_DIR] [--slow 2]` writes
+`previews/motion/NAME.gif` and `.mp4` (MP4 for phones; encoded by Blender's FFmpeg). Chain attacks as the game does
+(each until its Combo.TransitionAt). Keep the previous pass's clips in `assets/source/animation/baseline/<date>/`
+and render a side-by-side comparison with `--compare`.
