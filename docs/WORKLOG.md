@@ -79,6 +79,38 @@ owner accepts the rig set; `combat_rig_sword.blend1` (Blender backup) can be del
 
 ---
 
+## Session 253 — 2026-10-09 — Combat: sword moveset polished on the rig; two-hand set; archive; batch in flight
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,543 passing
+
+### Done
+- One-hand sword rebuilt from an Elden Ring frame study and polished over 10 owner-reviewed passes (deep lunges,
+  full extension, edge leads, fastest damage window, cut finishes then retracts, loaded wind-ups, flared staggered
+  idle, off-arm momentum, walking arm swing phase-locked to the gait, early movement release via
+  Presentation.ClipSeconds, head look widened). Owner: L1-L3 approved ("a little snappy, which is good").
+- Two-hand sword set (guard, carries, L1, L2, H1) authored with new two-hand rig support (both hands from the
+  weapon pose; arm solver picks each hand's roll). Data re-measured.
+- Iteration archive + verdict logs: docs/design/combat_motion/history/ (SWORD_ONEHAND.md rules 1-14, SWORD_TWOHAND.md),
+  clips + videos in assets/source/animation/history/. tools/preview_motion.py (GIF/MP4, --compare); combat_rig
+  export --only (fast partial bake).
+
+### Stopped at
+- A subagent is authoring the batch: 1H L4 (rising cut ending in L1's wind-up), 1H L1R (L1 from the wind-up, used
+  after L4), 1H H2, 2H L3, 2H H2. Not yet integrated: game data entries (Next/Combo links, timelines, ClipSeconds,
+  steps, arcs) for the five new attacks are still to add in Sword.luau.
+- Owner flagged the 2H clips as choppy. Frame analysis: (1) every key eases to a stop (stop-start blade);
+  (2) the arm solver pops elbow swivel / hand roll between near-equal candidates while the blade is slow (25-55 deg
+  per frame, a 95 deg flip at 2H L1 contact, 21 deg pops in the 2H walk); (3) a blade snap into the guard at clip
+  ends.
+
+### Next
+1. Integrate the batch (data, tests, archive, videos).
+2. Systemic fixes: smooth the arm solver's chosen swivel/roll over neighbouring frames and rebuild the arms
+   continuously (tools/arm_model.py); pass-through keys (seg "linear") in weapon_track; a choppiness metric in
+   clip_check (blade stop-starts, arm jumps while the blade is slow). Re-bake and re-tune 2H; re-check 1H.
+3. Owner Studio test; then the motion-warping plan (MOTION_WARPING_PLAN.md) and the other classes.
+
+---
+
 ## Session 251 — 2026-10-07 — Orchestration restart blocked by provider limits
 **Local:** HEAD `6874dc8`; refreshed strict snapshot 21/55 fixtures, 6/19 attacks; no new clips promoted in this restart.
 
