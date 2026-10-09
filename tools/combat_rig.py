@@ -1501,15 +1501,17 @@ def sheathe_clip(name, start_key, start_pose, grip=None):
     return c
 
 
-def draw_clip(name, end_key, end_pose, length=0.72, grip=None, edges=((0.914, 0.355, 0.195), (0.513, -0.234, 0.826))):
+def draw_clip(name, end_key, end_pose, length=0.72, grip=None, edges=((0.234, 0.513, 0.826), (0.554, -0.669, -0.494))):
     """The draw: reach across, take the hilt at the hip (the server puts the sword in the hand at DRAW_SWAP), pull it
-    out along the sheath, then carry it round a set arc that stays OUTSIDE the body (owner: a free turn spun it ~180
-    deg, then the first arc cut through the torso): the tip rises out past the left side of the head, the blade comes
-    upright above the forehead, then drops forward into the guard. The arc keys' edges are pinned (searched) so the
+    out along the sheath, then carry it round a set arc AWAY from the body (owner: a free turn spun it ~180 deg, then
+    arcs up past the head cut through the body): the tip swings out to the left, sweeps round in front, then settles
+    into the guard. The arc keys' edges are pinned (searched) so the
     roll spreads evenly instead of flipping on one frame."""
     hk = holster_key(DRAW_SWAP, grip)
     two = grip is not None
     settle_grip, settle_blade = ((0.6, 1.4, -1.45), (0.12, 0.88, -0.46)) if two else ((1.1, 1.05, -1.25), (0.25, 0.4, -0.88))
+    # two hands: the longer hilt behind the fist would sweep into the torso, so the blade points more to the left
+    sweep_grip, sweep_blade = ((-0.3, 1.1, -1.7), (-0.85, 0.15, -0.5)) if two else ((-0.3, 1.05, -1.65), (-0.55, 0.15, -0.82))
     b_dir, e_end = unit(settle_blade), np.array(end_key["edge"], float)
     settle_edge = tuple(float(x) for x in unit(e_end - (e_end @ b_dir) * b_dir))
     w = [
@@ -1517,8 +1519,8 @@ def draw_clip(name, end_key, end_pose, length=0.72, grip=None, edges=((0.914, 0.
         dict(hk, t=DRAW_SWAP - 0.06),
         hk,  # hand on the hilt: the server puts the sword in the hand here
         dict(hk, t=DRAW_SWAP + 0.08, grip=tuple(np.array(hk["grip"]) + np.array((0.1, 0.3, -0.45))), edge=None, exact=False),  # pulled out along the sheath
-        dict(t=0.42, grip=(-0.55, 1.75, -1.4), blade=(-0.35, 0.45, 0.82), edge=edges[0], free=True, exact=True),  # tip rising past the left of the head
-        dict(t=0.51, grip=(0.1, 1.9, -1.35), blade=(-0.05, 0.95, 0.3), edge=edges[1], free=True, exact=True),  # upright above the forehead
+        dict(t=0.42, grip=(-0.8, 1.0, -1.45), blade=(-0.95, -0.05, 0.3), edge=edges[0], free=True, exact=True),  # tip swung OUT to the left, away from the body
+        dict(t=0.51, grip=sweep_grip, blade=sweep_blade, edge=edges[1], free=True, exact=True),  # sweeping round in front, tip forward-left
         dict(t=0.61, grip=settle_grip, blade=settle_blade, edge=settle_edge, free=True, exact=True),  # edge pinned to the guard's
         end_key,
     ]
@@ -1545,7 +1547,7 @@ def sword2h_unequip():
 
 
 def sword2h_draw():
-    c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.72), sw2_pose(0.72), grip=GRIP_TWO, edges=((0.789, 0.614, -0.0), (-0.775, 0.153, -0.613)))
+    c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.72), sw2_pose(0.72), grip=GRIP_TWO, edges=((-0.234, -0.513, -0.826), (0.184, -0.81, -0.556)))
     c["idle"] = SW2_IDLE
     return c
 
