@@ -532,7 +532,7 @@ _561 text files, 1387 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_ABILITIES.md
 
-- `docs/PLAYER_ABILITIES.md` (503) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-05
+- `docs/PLAYER_ABILITIES.md` (503) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-09
   - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:172, Adding real animations: where and how:219, 2.55 Built: the shoulder camera (our shift lock):253, 2.6 Built: lock-on (optional):262, 3. Planned: the Fate Tree:296, FORTUNE — what the roll can reach:312, ENDURANCE — how long you last out there:325, DISCOVERY — what a world yields:336, CRAFT — what your gear becomes:348, Node shapes worth having:358, 4. Planned: movement abilities beyond the two:369, 5. Where these would live:390, 6. How fighting drives movement (the weapon contract):405, 6.1 Weapon stances: how holding a weapon changes the body (d:448, 7. Planned: player combat, the next major system (owner, 202:486
 
 ### docs/PLAYER_ANIMATION_BRIEF.md
@@ -652,8 +652,8 @@ _561 text files, 1387 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9521) - LUCKBOUND — Work Log · 2026-10-09
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 255 — 2026-10-09 — Locomotion V3: motion-capture gai:39, Done:42, Decisions made:60, Stopped at:69, Next:72, Session 254 — 2026-10-09 — Combat: sword batch integrated, s:78, Done:81, Decisions made:97, Stopped at:109, Next:116, Session 252 — 2026-10-08 — Combat: Blender control-rig pipel:124, Done:127, Decisions made:144, Stopped at:150, Next:155, Leftovers:161, Session 253 — 2026-10-09 — Combat: sword moveset polished on:167, Done:170, Stopped at:181, Next:190, Session 251 — 2026-10-07 — Orchestration restart blocked by :199, Done:202, Stopped at:210, Next:213, Leftovers:217, Session 250 — 2026-10-07 — Combat continuation: contact and :220, Done:223, Decisions made:234, Stopped at:238, Next:241, Leftovers:246, Session 249 — 2026-10-07 — Combat round 3 resume: shared rep:248, Done:251, Decisions made:259, ... +1293 more
+- `docs/WORKLOG.md` (9524) - LUCKBOUND — Work Log · 2026-10-09
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 255 — 2026-10-09 — Locomotion V3: motion-capture gai:39, Done:42, Decisions made:60, Stopped at:72, Next:75, Session 254 — 2026-10-09 — Combat: sword batch integrated, s:81, Done:84, Decisions made:100, Stopped at:112, Next:119, Session 252 — 2026-10-08 — Combat: Blender control-rig pipel:127, Done:130, Decisions made:147, Stopped at:153, Next:158, Leftovers:164, Session 253 — 2026-10-09 — Combat: sword moveset polished on:170, Done:173, Stopped at:184, Next:193, Session 251 — 2026-10-07 — Orchestration restart blocked by :202, Done:205, Stopped at:213, Next:216, Leftovers:220, Session 250 — 2026-10-07 — Combat continuation: contact and :223, Done:226, Decisions made:237, Stopped at:241, Next:244, Leftovers:249, Session 249 — 2026-10-07 — Combat round 3 resume: shared rep:251, Done:254, Decisions made:262, ... +1293 more
 
 ### docs/archive
 
@@ -734,8 +734,8 @@ _561 text files, 1387 binary assets. Regenerate with `python tools/gen_index.py`
 - `docs/design/combat_motion/staff_draft_review.json` (642) · 2026-10-07
 - `docs/design/locomotion/ELDEN_RING_LOCOMOTION_STUDY.md` (423) - Elden Ring unarmed locomotion: measured study · 2026-10-09
   - `ELDEN_RING_LOCOMOTION_STUDY.md`: 1. Summary: the numbers to tune to:35, 2. IDLE (0:00 to 0:13; front 4.0 to 7.0, side 7.5, 3/4 9.0):59, 3. WALK (0:32 to 0:54; side 36.0 to 38.3, front and back 44 :89, 4. RUN (1:41 to 2:02; side 104.5 to 106.0, front 118.0 to 11:142, 5. SPRINT (2:48 to 3:09; side 172.8 to 173.6, back 181.6 to :196, 6. KEY POSES (degrees; flex is positive):235, Walk (cycle 1.2 s):247, Run (cycle 0.67 s):256, Sprint (cycle ~0.58 s):265, 7. STOPS:277, 8. PIVOTS (180° while moving):287, 9. 90° TURNS WHILE MOVING:302, 10. ROTATING IN PLACE (6:17; 379.2 to 380.7):314, 11. JUMPS:321, 12. BACKSTEP (10:48; 649.4 to 650.5):347, 13. DODGE ROLL (11:17; 682.0 to 683.0):359, 14. WHAT MAKES IT READ AS ELDEN RING:375, 15. R15 NOTES:403
-- `docs/design/locomotion/LOCOMOTION_V3.md` (73) - Player locomotion V3: motion capture + Elden Ring-style transitions · 2026-10-09
-  - `LOCOMOTION_V3.md`: Pipeline:7, Runtime (CharacterAnimator / AnimationCore):26, The speed constraint (decision for the owner):36, Iteration 2 (owner Studio clip review, 2026-10-09):52, Not yet done:68
+- `docs/design/locomotion/LOCOMOTION_V3.md` (81) - Player locomotion V3: motion capture + Elden Ring-style transitions · 2026-10-09
+  - `LOCOMOTION_V3.md`: Pipeline:7, Runtime (CharacterAnimator / AnimationCore):26, The speed constraint (decision for the owner):36, Iteration 2 (owner Studio clip review, 2026-10-09):52, Iteration 3 (owner, 2026-10-09):68, Not yet done:76
 
 ### (root)
 
@@ -748,8 +748,8 @@ _561 text files, 1387 binary assets. Regenerate with `python tools/gen_index.py`
   - `AmbienceController.luau`: quality:72, make:79, setAsideScene:89, buildScene:98, buildCloudSea:148, buildMotes:232, step:269, AmbienceController.enter:338, AmbienceController.leave:360
 - `src/client/Controllers/AtmosphereEffects.luau` (1264) - The scenario atmospheres' effects (Content/Atmospheres), drawn round the · 2026-10-01
   - `AtmosphereEffects.luau`: LOCKDOWN:36, SIEGE:48, STORMHAWK:58, RIME:68, RECLAIMED:80, AETHER_SURGE:92, UNMOORING:102, num:123, col:126, vec:129, part:133, prop:149, readMap:179, randomIn:259, band:270, buildLights:278, lightLevel:311, newMover:337, buildGraph:359, route:399, hover:422, newRoute:427, stepMover:443, buildFlyers:474, bolt:516, buildWeather:572, buildDome:622, buildPlumes:672, beam:712, anchorAt:726, buildAurora:738, buildRibbons:832, buildDebris:939, buildCanopy:990, applyTint:1011, AtmosphereEffects.enter:1040, AtmosphereEffects.updateAnchors:1220, AtmosphereEffects.leave:1229, AtmosphereEffects.setTint:1256
-- `src/client/Controllers/CharacterAnimator.luau` (1266) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-09
-  - `CharacterAnimator.luau`: bend:149, findJoint:153, makeSound:162, loadTrack:172, stockId:194, stopStanceLayers:242, buildStanceLayers:257, stopCombat:278, CharacterAnimator.bind:288, CharacterAnimator.unbind:483, playOneShot:522, CharacterAnimator.onJump:544, CharacterAnimator.onLand:553, slotDirection:571, CharacterAnimator.onRoll:580, windPart:620, setWeight:692, CharacterAnimator.update:711, CharacterAnimator.setStance:1101, actionTrack:1120, CharacterAnimator.playCombatAction:1148, CharacterAnimator.stopCombatAction:1189, CharacterAnimator.playEquipmentAction:1195, CharacterAnimator.overrideSlot:1219, CharacterAnimator.describeSlots:1253
+- `src/client/Controllers/CharacterAnimator.luau` (1279) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-09
+  - `CharacterAnimator.luau`: bend:149, findJoint:153, makeSound:162, loadTrack:172, stockId:194, stopStanceLayers:242, buildStanceLayers:257, stopCombat:278, CharacterAnimator.bind:288, CharacterAnimator.unbind:483, playOneShot:522, CharacterAnimator.onJump:544, CharacterAnimator.onLand:553, slotDirection:571, CharacterAnimator.onRoll:580, windPart:620, setWeight:692, CharacterAnimator.update:711, CharacterAnimator.setStance:1114, actionTrack:1133, CharacterAnimator.playCombatAction:1161, CharacterAnimator.stopCombatAction:1202, CharacterAnimator.playEquipmentAction:1208, CharacterAnimator.overrideSlot:1232, CharacterAnimator.describeSlots:1266
 - `src/client/Controllers/CombatController.luau` (533) - COMBAT, CLIENT SIDE: input, prediction and presentation of the local · 2026-10-09
   - `CombatController.luau`: now:52, moveset:56, character:61, aimFor:78, lockFor:115, attackMode:144, ctx:161, handle:167, sendAttack:190, press:204, onHeavy:275, bindAction:300, frame:313, onAction:334, CombatController.onHit:357, damageNumber:361, spawnVisual:399, onStateChanged:422, stepVisuals:452, reset:467, CombatController.isBusy:476, CombatController.init:481
 - `src/client/Controllers/DebugCommands.luau` (949) - Developer commands, client half. Testing tooling, not a feature. · 2026-10-05
@@ -956,7 +956,7 @@ _561 text files, 1387 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-22
-- `src/shared/Core/GameConfig.luau` (2296) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-09
+- `src/shared/Core/GameConfig.luau` (2301) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-09
 - `src/shared/Core/HitDeliveryCore.luau` (339) - HIT DELIVERY GEOMETRY: how an attack reaches a target. Pure numbers, no · 2026-10-05
   - `HitDeliveryCore.luau`: lerp:22, HitDeliveryCore.progress:27, heightOverlaps:37, HitDeliveryCore.sweepHit:45, pointSegmentDistance:86, HitDeliveryCore.thrustHit:108, HitDeliveryCore.segmentTargetFraction:148, HitDeliveryCore.newProjectile:213, HitDeliveryCore.projectileSegment:243, HitDeliveryCore.advanceProjectile:255, positive:271, HitDeliveryCore.validate:276
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
@@ -1158,8 +1158,8 @@ _561 text files, 1387 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/mocap_locomotion.py
 
-- `tools/mocap_locomotion.py` (512) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-10-09
-  - `mocap_locomotion.py`: load:45, to_values:55, mirror:71, world:83, ankles:90, ground_speed:99, _two_bone:118, stride_warp:132, _gauss:184, _resample:196, stance_warp:216, carriage:248, pelvis_yaw:275, face:280, loop_face:302, in_place:315, center_torso:330, posture:351, export:369, strip_rise:386, unturn:397, left_contact:410, planted_at:421, loop_clip:440, one_shot:448, build_set:454, main:480
+- `tools/mocap_locomotion.py` (524) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-10-09
+  - `mocap_locomotion.py`: load:45, to_values:55, mirror:71, world:83, ankles:90, ground_speed:99, _two_bone:118, stride_warp:132, _gauss:184, _resample:196, stance_warp:216, carriage:248, pelvis_yaw:275, face:280, loop_face:302, in_place:315, level_head:330, center_torso:342, posture:363, export:381, strip_rise:398, unturn:409, left_contact:422, planted_at:433, loop_clip:452, one_shot:460, build_set:466, main:492
 
 ### tools/mocap_retarget.py
 

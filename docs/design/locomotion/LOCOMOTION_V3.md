@@ -65,6 +65,14 @@ Owner chose option 3 and: "the legs look like a roadrunner". Changes:
 - **Pivot**: the body snaps round with the controller's reversal turn (up to 1200 deg/s); `RunPivot` is now only
   the run stop's braking plant (0.4 s); the walk pivot clip is gone.
 
+## Iteration 3 (owner, 2026-10-09)
+
+- **Head straight ahead**: every clip's head is set level and forward in the character's frame (`level_head`); the
+  neck cancels the procedural lean / bank (`HeadCounterLean`); the camera no longer turns the head
+  (`HeadLookCamera = false`; a lock-on target still does).
+- **Sword walk "same arm"**: a weapon carry's swing is phase-locked to the gait from its LEFT-foot strike
+  (`GaitContacts`), so the sword arm is forward when the opposite foot lands, whichever capture the gait is.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the

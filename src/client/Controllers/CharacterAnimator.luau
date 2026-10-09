@@ -913,7 +913,8 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 			-- The carry's arm swing follows the legs: lock its phase to the gait clip it rides on.
 			local gaitKeys = CARRY_GAIT[slotName]
 			if gaitKeys and r then
-				local gaitLayer = r.Layers[gaitKeys[1]] or r.Layers[gaitKeys[2]]
+				local gaitName = if r.Layers[gaitKeys[1]] then gaitKeys[1] else gaitKeys[2]
+				local gaitLayer = r.Layers[gaitName]
 				if gaitLayer then
 					local g, c = gaitLayer.Track, layer.Track
 					local rate, position = AnimationCore.carrySync(
@@ -922,7 +923,10 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 						g.Speed,
 						c.TimePosition,
 						c.Length,
-						tune.CarryPhaseOffset[slotName] or 0,
+						-- 0 = the carry's phase 0 (sword arm forward) on the gait's LEFT foot strike: the arm swings
+						-- against the opposite leg whichever loop the gait is (owner: a "same arm" walk otherwise).
+						(tune.CarryPhaseOffset[slotName] or 0)
+							- (GaitContacts[gaitKeys[1]] or 0), -- by slot: both layer names play that clip
 						tune.CarryPhaseToleranceSeconds
 					)
 					if rate then
@@ -1062,7 +1066,7 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 		local from = if head then head.Position else root.Position
 		local dirWorld = if lookAt
 			then lookAt - from
-			elseif camera then camera.CFrame.LookVector
+			elseif camera and tune.HeadLookCamera then camera.CFrame.LookVector
 			else Vector3.zero
 		local wantYaw, wantPitch2 = 0, 0
 		if dirWorld.Magnitude > 1e-3 and not rolling then
@@ -1074,9 +1078,18 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 		local headAlpha = AnimationCore.smoothAlpha(dt, tune.HeadSmoothSeconds)
 		headYaw += (wantYaw - headYaw) * headAlpha
 		headPitch += (wantPitch2 - headPitch) * headAlpha
+		-- The procedural lean / bank tips the whole body at the root; the neck takes it back out so the head stays
+		-- level (owner 2026-10-09: the head always looks straight ahead).
+		local counter = if rolling then 0 else tune.HeadCounterLean
 		neck.C0 = bend(
 			r.NeckC0,
-			CFrame.Angles(0, headYaw * headScale, 0) * CFrame.Angles(headPitch * headScale, 0, 0)
+			CFrame.Angles(0, headYaw * headScale, 0)
+				* CFrame.Angles(headPitch * headScale, 0, 0)
+				* CFrame.Angles(
+					-leanPitch * leanScale * counter,
+					0,
+					-leanBank * leanScale * counter
+				)
 		)
 	end
 

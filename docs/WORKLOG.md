@@ -66,8 +66,11 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   13 / 24; stance warp (shorter ground contact) puts the legs at ER tempo; ER arm carriage; taller centred sprint;
   pivot = fast body turn + braking plant (LOCOMOTION_V3.md "Iteration 2").
 
+- Iteration 3: head level and forward in all clips + neck counter-lean, camera head-look off; sword carries
+  phase-locked from the gait's left-foot strike (fixes the "same arm" sword walk).
+
 ### Stopped at
-- Owner Studio test of iteration 2 (owner will say what to keep).
+- Owner Studio test of iteration 3.
 
 ### Next
 1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.

@@ -327,6 +327,18 @@ def in_place(frames, keep_y=True):
 # === posture ======================================================================================================
 
 
+def level_head(frames, pitch=0.0):
+    """The head faces straight ahead and level in the CHARACTER's frame on every frame, whatever the torso does (owner
+    2026-10-09: the capture's head turned to the side while running and looked down at idle). `pitch` tilts it."""
+    out = []
+    for pose in frames:
+        new = dict(pose)
+        chest = world(pose)["UpperTorso"][0]
+        new["Head"] = (chest.T @ B.rx(pitch), np.zeros(3))
+        out.append(new)
+    return out
+
+
 def center_torso(frames):
     """Remove a loop's constant sideways tilt and chest twist at the waist (the sprint capture leaned 10-16 deg to one
     side with the chest turned ~15 deg: lopsided; owner: 'hunched'). The per-step sway around the mean is kept."""
@@ -474,7 +486,7 @@ def build_set():
         other = "Right" if foot == "Left" else "Left"
         clips[f"{gait}Stop{foot}"] = (fr, False)
         clips[f"{gait}Stop{other}"] = (mirror(fr), False)
-    return clips
+    return {slot: (level_head(frames), loop) for slot, (frames, loop) in clips.items()}
 
 
 def main(argv=None):

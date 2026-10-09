@@ -1935,6 +1935,7 @@ local GameConfig = {
 		-- this (seconds). CarryPhaseOffset (fraction of a cycle per carry slot) aligns the swing with the legs:
 		-- 0 = the carry's phase 0 (sword arm forward) on the gait's phase 0.
 		CarryPhaseToleranceSeconds = 0.06,
+		-- (Measured from the gait's left-foot strike, Content/Animations/GaitContacts.luau.)
 		CarryPhaseOffset = { Walk = 0, Run = 0, Sprint = 0 },
 
 		-- === PROCEDURAL FALLBACK (no directional clips yet) ===
@@ -1959,6 +1960,10 @@ local GameConfig = {
 		-- === HEAD LOOK ===
 		-- The head turns toward the lock-on target, or where the camera looks.
 		HeadLook = true,
+		-- Owner 2026-10-09: the head looks straight ahead; it turns only toward a lock-on target, not the camera.
+		HeadLookCamera = false,
+		-- How much of the procedural lean / bank the neck cancels (1 = the head stays level).
+		HeadCounterLean = 1,
 		MaxHeadYawDegrees = 70,
 		MaxHeadPitchDegrees = 40,
 		-- Look direction's backward component (head-local z, 1 = straight back) beyond which the head centres;
