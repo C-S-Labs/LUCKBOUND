@@ -86,11 +86,19 @@ function CombatCore.phase(state: any, moveset: any, now: number): string
 	return if phase == "DONE" then "RECOVERY" else phase
 end
 
+--- The attack an input starts from rest in `mode`. AIR_RUN (a running jump, §7.10) falls back to AIR for an
+--- input it does not define; AIR falls back to GROUND only when the moveset has no AIR table at all.
 local function entryFor(moveset: any, mode: string, input: string): string?
 	local entries = moveset.Entry
-	local table_ = if mode == "AIR" and entries.AIR then entries.AIR else entries.GROUND
+	if mode == "AIR_RUN" and entries.AIR_RUN and entries.AIR_RUN[input] then
+		return entries.AIR_RUN[input]
+	end
+	local table_ = if (mode == "AIR" or mode == "AIR_RUN") and entries.AIR
+		then entries.AIR
+		else entries.GROUND
 	return if table_ then table_[input] else nil
 end
+CombatCore.entryFor = entryFor
 
 local function begin(
 	state: any,
@@ -450,7 +458,7 @@ function CombatCore.validateMoveset(moveset: any, label: string, maxLockSeconds:
 		bad("Moveset needs Entry and Attacks")
 		return errors
 	end
-	for _, mode in { "GROUND", "AIR" } do
+	for _, mode in { "GROUND", "AIR", "AIR_RUN" } do
 		local entries = moveset.Entry[mode]
 		if entries ~= nil then
 			for input, attackId in entries do
@@ -552,6 +560,9 @@ function CombatCore.validateMoveset(moveset: any, label: string, maxLockSeconds:
 			end
 			if (m.StepSpeed or 0) > 0 and m.Face ~= true then
 				abad("Movement.StepSpeed needs Face = true (a step goes where the attack faces)")
+			end
+			if m.KeepMomentum ~= nil and type(m.KeepMomentum) ~= "boolean" then
+				abad("Movement.KeepMomentum must be a boolean")
 			end
 		end
 	end

@@ -455,6 +455,8 @@ export type AttackMovement = {
 	StepSpeed: number?,
 	StepSeconds: number?,
 	StepStartAt: number?,
+	-- §7.10: while airborne the attack keeps the speed and direction it was started with (jump attacks).
+	KeepMomentum: boolean?,
 }
 
 export type AttackDefinition = {
@@ -483,7 +485,12 @@ export type AttackDefinition = {
 }
 
 export type MovesetDefinition = {
-	Entry: { GROUND: { [string]: string }?, AIR: { [string]: string }? },
+	-- AIR_RUN: a running jump (§7.10); an input it lacks falls back to AIR.
+	Entry: {
+		GROUND: { [string]: string }?,
+		AIR: { [string]: string }?,
+		AIR_RUN: { [string]: string }?,
+	},
 	Attacks: { [string]: AttackDefinition },
 }
 

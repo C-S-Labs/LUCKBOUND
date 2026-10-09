@@ -821,7 +821,22 @@ def sword_walk():
 
 
 def sword_run():
-    return carry("STANCE_ONEHAND_RUN", 0.7, (1.7, 0.46, -0.45), (0.08, -0.4, -0.91), (0.0, 0.91, -0.4), -10, 0.7, 0.5, lhand=(-1.62, 0.5, -0.3), twist=6)
+    """Running: the sword arm swings low at the side, the blade trailing down and back past the right leg (edge
+    forward), opposite the off arm; the tip rises a little as the arm swings back (owner: the forward-pointing
+    hanging blade read as unnatural)."""
+    length, h, q = 0.7, 0.35, 0.175
+    lh = np.array((-1.62, 0.5, -0.3))
+
+    def wk(t, z, lift, tilt):
+        return dict(t=t, grip=(1.62, 0.5 + lift, -0.15 + z), blade=tuple(unit((0.18, -0.62 + tilt, 0.76))), edge=(0.0, 0.77, 0.63))
+
+    w = [wk(0.0, -0.5, 0.08, -0.06), wk(q, 0.0, 0.0, 0.0), wk(h, 0.42, 0.06, 0.12), wk(3 * q, 0.0, 0.0, 0.0), wk(length, -0.5, 0.08, -0.06)]
+
+    def bk(t, z, lift, yaw):
+        return pose(t, (0, 0, 0), (-5 + yaw, -10, 0), (0, 0, 0), tuple(lh + np.array([0.0, lift, z])))
+
+    b = [bk(0.0, 0.7, 0.08, 6), bk(q, 0.0, 0.0, 0.0), bk(h, -0.7, 0.08, -6), bk(3 * q, 0.0, 0.0, 0.0), bk(length, 0.7, 0.08, 6)]
+    return dict(name="STANCE_ONEHAND_RUN", length=length, loop=True, mask="carry", weapon=weapon_track(rolled("STANCE_ONEHAND_RUN", held(w, b)), length), body=b)
 
 
 def sword_sprint():
@@ -862,9 +877,9 @@ def sword_lockon():
 
 SW2_IDLE = "STANCE_SWORD2H_IDLE"
 SW2_FEET = {"L": (-0.85, REST_FEET["L"][1], -0.55), "R": (0.85, REST_FEET["R"][1], 0.45)}  # wide, off-hand foot leads
-SW2_GRIP = (0.4, 0.95, -1.05)  # right fist in front of the right hip, low-chest height
-SW2_BLADE = (0.05, 0.95, -0.3)  # upright, tip slightly forward
-SW2_EDGE = (0.0, 0.3, 0.95)
+SW2_GRIP = (0.55, 1.1, -1.2)  # right fist in front of the right hip, chest height, far enough out that the hilt clears the body
+SW2_BLADE = (0.1, 0.9, -0.42)  # upright, tip forward
+SW2_EDGE = (0.0, 0.42, 0.9)
 SW2_HIPS, SW2_TORSO, SW2_HIP_T = (-15, 0, 0), (-20, -3.5, 0), (0.05, -0.22, 0.05)  # turned right so the left arm reaches the hilt
 SW2_LHAND = (0.3, 0.3, -0.9)  # required by pose() but unused: two_hands() puts the left hand on the hilt
 
@@ -887,7 +902,7 @@ def sw2_clip(name, length, w, b, **extra):
 def sword2h_idle():
     """Upright two-handed guard, wide staggered stance, knees soft; a slow breath."""
     length = 2.0
-    w = [sw2_key(0.0), dict(t=1.0, grip=(0.4, 0.9, -1.07), blade=SW2_BLADE, edge=SW2_EDGE, free=True), sw2_key(2.0)]
+    w = [sw2_key(0.0), dict(t=1.0, grip=(0.55, 1.05, -1.22), blade=SW2_BLADE, edge=SW2_EDGE, free=True), sw2_key(2.0)]
     b = [sw2_pose(0.0), pose(1.0, SW2_HIPS, (-20, -4.5, 0), (0.05, -0.25, 0.05), SW2_LHAND), sw2_pose(2.0)]
     feet = feet_track(length, (0.0, 1.0, 0.0), [], start=SW2_FEET)
     return sw2_clip(SW2_IDLE, length, w, b, loop=True, feet=feet)
@@ -1159,21 +1174,21 @@ def carry2h(name, length, grip, blade, edge, torso_pitch, sway, lift=0.05, torso
 
 
 def sword2h_walk():
-    return carry2h("STANCE_SWORD2H_WALK", 1.0, (0.4, 1.1, -1.1), SW2_BLADE, SW2_EDGE, -8, 0.1)
+    return carry2h("STANCE_SWORD2H_WALK", 1.0, (0.5, 1.2, -1.25), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -8, 0.1)
 
 
 def sword2h_run():
-    return carry2h("STANCE_SWORD2H_RUN", 0.7, (0.4, 1.0, -1.15), (0.1, 0.85, -0.5), (0.0, 0.5, 0.86), -12, 0.15, lift=0.08, twist=5)
+    return carry2h("STANCE_SWORD2H_RUN", 0.7, (0.6, 1.25, -1.3), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -12, 0.15, lift=0.08, twist=5)
 
 
 def sword2h_sprint():
     """Sprint: the sword carried low with both hands, hilt in front of the right hip, the blade trailing down and back
     outside the right leg."""
-    return carry2h("STANCE_SWORD2H_SPRINT", 0.55, (0.45, 0.6, -1.3), (0.85, -0.3, 0.43), (0.0, 0.82, 0.57), -16, 0.06, lift=0.06, torso_yaw=-20, twist=2)
+    return carry2h("STANCE_SWORD2H_SPRINT", 0.55, (0.75, 0.75, -1.5), (0.81, -0.2, 0.55), (0.0, 0.94, 0.34), -16, 0.06, lift=0.06, torso_yaw=-20, twist=2)
 
 
 def sword2h_lockon():
-    return carry2h("STANCE_SWORD2H_LOCKON", 1.6, (0.35, 1.1, -1.15), (0.03, 0.93, -0.36), (0.0, 0.36, 0.93), -10, 0.03, lift=0.02, torso_yaw=-30, twist=1)
+    return carry2h("STANCE_SWORD2H_LOCKON", 1.6, (0.5, 1.2, -1.35), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -10, 0.03, lift=0.02, torso_yaw=-30, twist=1)
 
 
 
@@ -1371,6 +1386,62 @@ def sword2h_jh():
     return sw2_clip(name, length, w, b, locked=strike_frames(w, length), feet=feet)
 
 
+# Running jump stab (owner 2026-10-09): taken off at running pace, the sword is drawn back point-first beside the
+# right hip in the air, then driven straight forward and down as the character lands, keeping its momentum (the
+# attack's Movement.KeepMomentum); a long lunge landing, then the stance draws back up.
+
+
+def sword_js():
+    name, length = "STANCE_ATK_SWEEP_JS", 0.9
+    w = [
+        idle_key(0.0),
+        dict(t=0.16, grip=(1.45, 0.95, 0.15), blade=(-0.2, 0.08, -0.98), edge=(0.0, 1.0, 0.08), free=True),  # cocked: point forward by the hip
+        dict(t=0.2, grip=(1.45, 0.95, 0.2), blade=(-0.2, 0.06, -0.98), edge=(0.0, 1.0, 0.06), free=True),
+        dict(t=0.34, grip=(0.35, 0.3, -2.65), blade=(-0.06, -0.24, -0.97), free=True, seg="strike", decel=0.4),  # driven through
+        dict(t=0.46, grip=(0.32, 0.25, -2.6), blade=(-0.06, -0.26, -0.96), edge=None, seg="out", free=True),  # held
+        dict(t=0.68, grip=(1.35, 0.55, -1.4), blade=(0.0, -0.1, -0.99), edge=None, free=True),
+        idle_key(length),
+    ]
+    b = [
+        pose(0.0, IDLE_HIPS, IDLE_TORSO, (0, 0.05, 0), IDLE_LHAND),
+        pose(0.16, (-28, 4, 0), (-24, 4, -3), (0.1, 0.05, 0.2), (-1.3, 0.9, -1.1)),
+        pose(0.2, (-29, 4, 0), (-25, 4, -3), (0.1, 0.05, 0.2), (-1.25, 0.95, -1.0)),
+        pose(0.3, (2, -14, 0), (6, -20, 2), (0, -0.35, -0.2), (-1.6, 0.6, 0.6)),
+        pose(0.38, (12, -20, 0), (14, -26, 3), (-0.02, -0.66, -0.3), (-1.5, 0.95, 1.1)),
+        pose(0.46, (12, -20, 0), (14, -26, 3), (-0.02, -0.66, -0.3), (-1.45, 0.95, 1.1)),
+        pose(0.68, (5, -7, 0), (3, -8, 1), (0, -0.28, -0.08), (-1.55, 0.3, 0.4)),
+        idle_pose(length),
+    ]
+    feet = air_feet(length, 0.32, IDLE_FEET, {"L": (-0.55, -1.9), "R": (0.65, 0.9)}, [("R", 0.62, 0.74, (IDLE_FEET["R"][0], IDLE_FEET["R"][2] - 0.6), 0.2), ("L", 0.72, 0.84, (IDLE_FEET["L"][0], IDLE_FEET["L"][2]), 0.18), ("R", 0.8, 0.88, (IDLE_FEET["R"][0], IDLE_FEET["R"][2]), 0.12)])
+    return dict(name=name, length=length, loop=False, mask="full", weapon=weapon_track(rolled(name, held(w, b)), length), body=b, locked=strike_frames(w, length), feet=feet)
+
+
+def sword2h_js():
+    name, length = "STANCE_ATK_SWEEP2H_JS", 1.0
+    w = [
+        sw2_key(0.0),
+        dict(t=0.09, grip=(0.65, 1.0, -1.25), blade=(-0.2, 0.6, -0.77), edge=(0.0, 0.79, 0.61), free=True),  # hands stay out front while the point comes down
+        dict(t=0.18, grip=(0.6, 0.85, -1.0), blade=(-0.15, 0.1, -0.98), edge=(0.0, 1.0, 0.1), free=True),  # both hands by the right hip, point forward
+        dict(t=0.22, grip=(0.6, 0.85, -0.97), blade=(-0.15, 0.08, -0.99), edge=(0.0, 1.0, 0.08), free=True),
+        dict(t=0.38, grip=(0.15, 0.45, -2.35), blade=(-0.04, -0.2, -0.98), edge=(0.0, 0.98, -0.2), free=True, seg="in"),  # driven through (a thrust: no edge leads, so no strike segment)
+        dict(t=0.52, grip=(0.13, 0.4, -2.3), blade=(-0.04, -0.22, -0.97), edge=(0.0, 0.97, -0.22), seg="out", free=True),
+        dict(t=0.76, grip=(0.35, 0.85, -1.5), blade=(0.05, 0.7, -0.71), edge=None, free=True),
+        sw2_key(length),
+    ]
+    b = [
+        pose(0.0, SW2_HIPS, SW2_TORSO, (0.05, 0.0, 0.05), SW2_LHAND),
+        pose(0.18, (-18, 3, 0), (-14, 3, -2), (0.08, 0.0, 0.12), SW2_LHAND),
+        pose(0.22, (-19, 3, 0), (-15, 3, -2), (0.08, 0.0, 0.13), SW2_LHAND),
+        pose(0.32, (-4, -14, 0), (-2, -18, 0), (0.0, -0.4, -0.15), SW2_LHAND),
+        pose(0.42, (6, -20, 0), (4, -26, 0), (-0.04, -0.72, -0.3), SW2_LHAND),
+        pose(0.52, (6, -20, 0), (4, -26, 0), (-0.04, -0.72, -0.3), SW2_LHAND),
+        pose(0.76, (-8, -9, 0), (-14, -12, 0), (0.02, -0.42, -0.04), SW2_LHAND),
+        sw2_pose(length),
+    ]
+    feet = air_feet(length, 0.36, SW2_FEET, {"L": (-0.9, -1.8), "R": (0.85, 0.9)}, [("R", 0.7, 0.82, (SW2_FEET["R"][0], SW2_FEET["R"][2] - 0.6), 0.2), ("L", 0.8, 0.92, (SW2_FEET["L"][0], SW2_FEET["L"][2]), 0.18), ("R", 0.9, 0.98, (SW2_FEET["R"][0], SW2_FEET["R"][2]), 0.12)])
+    return sw2_clip(name, length, w, b, feet=feet)
+
+
 # === sheathe and draw (build spec §7.10) =========================================================================
 # The sword rides the LEFT hip (Sword.luau Holster: LowerTorso, Position, Rotation). Upper-body clips over the gait:
 # the right hand carries the sword across to the hip and seats it (the server moves the weapon onto the holster at
@@ -1379,7 +1450,7 @@ def sword2h_jh():
 # holster's frame is the LowerTorso at rest, and the torso turns left to bring the right shoulder within reach.
 
 HOLSTER_POS = (-0.95, 0.55, -0.75)  # Sword.luau Holster.Position (LowerTorso frame)
-HOLSTER_ROT = (125.0, 0.0, 11.5)  # Sword.luau Holster.Rotation, degrees (CFrame.Angles: Rx Ry Rz)
+HOLSTER_ROT = (35.0, 78.5, 90.0)  # Sword.luau Holster.Rotation, degrees (CFrame.Angles: Rx Ry Rz): blade down and back, flat against the thigh (owner: edges run with the body)
 SHEATHE_SWAP, DRAW_SWAP = 0.35, 0.25  # Holster.SheatheSwapSeconds / DrawSwapSeconds
 
 
@@ -1464,9 +1535,9 @@ def sword2h_draw():
     return c
 
 
-CLIPS = [sword_idle, sword_walk, sword_run, sword_sprint, sword_lockon, sword_draw, sword_unequip, sword_l1, sword_l2, sword_l3, sword_l4, sword_l1r, sword_h1, sword_h2, sword_jl, sword_jh]
+CLIPS = [sword_idle, sword_walk, sword_run, sword_sprint, sword_lockon, sword_draw, sword_unequip, sword_l1, sword_l2, sword_l3, sword_l4, sword_l1r, sword_h1, sword_h2, sword_jl, sword_jh, sword_js]
 CLIPS += [sword2h_idle, sword2h_walk, sword2h_run, sword2h_sprint, sword2h_lockon, sword2h_draw, sword2h_unequip]
-CLIPS += [sword2h_l1, sword2h_l2, sword2h_l3, sword2h_h1, sword2h_h2, sword2h_jl, sword2h_jh]
+CLIPS += [sword2h_l1, sword2h_l2, sword2h_l3, sword2h_h1, sword2h_h2, sword2h_jl, sword2h_jh, sword2h_js]
 RIG_OWNED = os.path.join(ROOT, "assets", "source", "animation", "rig_clips.json")
 
 

@@ -6049,6 +6049,30 @@ do
 
 	-- === the weapon lock ============================================
 	check(
+		"a jump attack keeps its take-off speed while airborne and drops it on landing (§7.10)",
+		(function()
+			local air = table.clone(state())
+			air.Grounded = false
+			local spec = {
+				DurationSeconds = 1,
+				SpeedMultiplier = 0.5,
+				CarrySpeed = 30,
+				CarryX = 0,
+				CarryZ = -2,
+			}
+			local s = LocomotionCore.lock(air, 0, spec, EXP)
+			local cx, cz = LocomotionCore.lockCarryDirection(s, 0.1)
+			local landed = table.clone(s)
+			landed.Grounded = true
+			return LocomotionCore.targetSpeed(s, 0.1, EXP) == 30
+				and cx == 0
+				and cz == -1
+				and LocomotionCore.targetSpeed(landed, 0.1, EXP) == EXP.WalkSpeed * 0.5
+				and LocomotionCore.lockCarryDirection(landed, 0.1) == nil
+		end)()
+	)
+
+	check(
 		"a weapon lock roots the player by default",
 		(function()
 			local s = LocomotionCore.lock(state(), 0, { DurationSeconds = 0.5 }, EXP)
@@ -12294,6 +12318,22 @@ end
 -- === combat + weapon foundation (build spec §7.9) =================
 do
 	local CombatCore = __require("CombatCore")
+	do
+		local m = {
+			Entry = {
+				GROUND = { LIGHT = "G" },
+				AIR = { LIGHT = "A", HEAVY = "AH" },
+				AIR_RUN = { LIGHT = "R" },
+			},
+		}
+		check(
+			"a running jump uses Entry.AIR_RUN, falling back to Entry.AIR for an input it lacks (§7.10)",
+			CombatCore.entryFor(m, "AIR_RUN", "LIGHT") == "R"
+				and CombatCore.entryFor(m, "AIR_RUN", "HEAVY") == "AH"
+				and CombatCore.entryFor(m, "AIR", "LIGHT") == "A"
+				and CombatCore.entryFor(m, "GROUND", "LIGHT") == "G"
+		)
+	end
 	local HitDeliveryCore = __require("HitDeliveryCore")
 	local DamageCore = __require("DamageCore")
 	local EquipmentCore = __require("EquipmentCore")

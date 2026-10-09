@@ -2043,6 +2043,9 @@ local GameConfig = {
 		-- Attacks may START while airborne (§7.10 jump attacks: the moveset's Entry.AIR). A running
 		-- attack is unaffected by leaving or reaching the ground.
 		AllowAirborneAttacks = true,
+		-- An airborne press is a RUNNING jump attack (Entry.AIR_RUN) when the body moves at least this fraction
+		-- of the profile's walking (running) speed.
+		RunningJumpSpeedFraction = 0.8,
 		-- ONE pending attack intent is kept this long before it expires.
 		InputBufferSeconds = 0.35,
 		-- Input bindings: each action lists Enum.UserInputType / Enum.KeyCode

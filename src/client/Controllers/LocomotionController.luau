@@ -409,6 +409,11 @@ local function step(dt: number)
 		if stepX and stepZ then
 			direction = Vector3.new(stepX, 0, stepZ)
 		end
+		-- A jump attack's carried momentum keeps going when nothing is held (§7.10).
+		local carryX, carryZ = LocomotionCore.lockCarryDirection(state, now)
+		if carryX and carryZ and not moving then
+			direction = Vector3.new(carryX, 0, carryZ)
+		end
 	end
 	-- Shoulder camera (our shift lock): face where the camera looks.
 	local camera = Workspace.CurrentCamera
@@ -617,6 +622,11 @@ function LocomotionController.lock(spec: any): ()
 end
 
 --- Releases a weapon lock early. RESERVED alongside `lock`.
+--- The current profile's walking (running) speed, studs/s.
+function LocomotionController.walkSpeed(): number
+	return tuning.WalkSpeed
+end
+
 function LocomotionController.unlock(): ()
 	state = LocomotionCore.unlock(state)
 end

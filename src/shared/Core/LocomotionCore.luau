@@ -365,7 +365,12 @@ function LocomotionCore.targetSpeed(state: any, now: number, t: any): number
 		if lock.StepSpeed and now >= lock.StepFrom and now < lock.StepUntil then
 			return lock.StepSpeed
 		end
-		return t.WalkSpeed * lock.SpeedMultiplier
+		local base = t.WalkSpeed * lock.SpeedMultiplier
+		-- A jump attack keeps its take-off speed until it lands (§7.10).
+		if lock.CarrySpeed and not state.Grounded then
+			return math.max(base, lock.CarrySpeed)
+		end
+		return base
 	end
 	if state.RollKind then
 		if now < state.RollEndsAt then
@@ -483,6 +488,16 @@ function LocomotionCore.lock(state: any, now: number, spec: any, t: any): any
 			lockTable.FaceZ = spec.FaceZ / length
 		end
 	end
+	-- CARRIED MOMENTUM (optional): airborne, the lock keeps this speed (capped like a step) along CarryX/Z when
+	-- nothing is held.
+	if (spec.CarrySpeed or 0) > 0 then
+		lockTable.CarrySpeed = math.min(spec.CarrySpeed, t.MaxLockStepSpeed)
+		local cx, cz = spec.CarryX or 0, spec.CarryZ or 0
+		local length = math.sqrt(cx * cx + cz * cz)
+		if length > 1e-6 then
+			lockTable.CarryX, lockTable.CarryZ = cx / length, cz / length
+		end
+	end
 	-- AUTHORED STEP (optional, needs a facing): drives the body along it from
 	-- StepStartAt for StepSeconds, replacing the multiplier's speed while it runs.
 	-- There is no default step: absent means none.
@@ -500,6 +515,15 @@ function LocomotionCore.lockFacing(state: any, now: number): (number?, number?)
 	local lock = activeLock(state, now)
 	if lock and lock.FaceX ~= nil then
 		return lock.FaceX, lock.FaceZ
+	end
+	return nil, nil
+end
+
+--- The active lock's carried-momentum direction (x, z) while airborne, or nil.
+function LocomotionCore.lockCarryDirection(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if lock and lock.CarrySpeed and lock.CarryX ~= nil and not state.Grounded then
+		return lock.CarryX, lock.CarryZ
 	end
 	return nil, nil
 end

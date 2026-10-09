@@ -661,7 +661,7 @@ local function onRequestAttack(player: Player, payload: any)
 	if input ~= "LIGHT" and input ~= "HEAVY" then
 		return
 	end
-	if mode ~= "GROUND" and mode ~= "AIR" then
+	if mode ~= "GROUND" and mode ~= "AIR" and mode ~= "AIR_RUN" then
 		return
 	end
 	local s = sessionFor(player)

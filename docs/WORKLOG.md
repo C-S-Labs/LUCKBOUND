@@ -37,7 +37,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 ---
 
 ## Session 254 — 2026-10-09 — Combat: sword batch integrated, smoothing, jump attacks, sheathing (spec §7.10)
-**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,545 passing
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,547 passing
 
 ### Done
 - Batch integrated (d6617ac): 1H L4 rising cut + L1R (4-hit loop), 1H H2, 2H L3, 2H H2, chains in data. Arm-solver
@@ -60,8 +60,16 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Stamina differences (light vs heavy, 1H vs 2H) wait for server-side stamina (recommended after this pass).
 - Gamepad sheathe on D-pad up (L3 is sprint).
 
+- **Owner round 2 (same session):** holster rolled 90 deg about the blade (Rotation 35/78.5/90: flat against the
+  thigh, edges along the body); all jump attacks `Movement.KeepMomentum` (LocomotionCore lock `CarrySpeed` /
+  `CarryX/Z`, airborne only); **running jump** = request Mode `AIR_RUN` (airborne at >= `RunningJumpSpeedFraction`
+  of walk speed; `Entry.AIR_RUN`, falls back to AIR): SWEEP_JS / SWEEP2H_JS lunging stabs (THRUST), heavy reuses the
+  jump slam; 2H guard + carries re-seated (hilt was 0.2-0.35 inside the torso, now clear) and every 2H attack
+  re-baked from it; 1H run re-keyed (blade trailing down and back). Archived 1H pass 14, 2H pass 04.
+
 ### Stopped at
-- Owner Studio test of jump attacks and sheathing (holster seat is a first fit: tune `Sword.luau Holster` with Studio).
+- Owner Studio test of jump attacks, running jump stabs, momentum, sheathing, the 2H guard and the 1H run.
+- 2H running stab: the guard sits against the chest for ~2 frames as it cocks (checker clear -0.39); visual call.
 - Known: 2H jump heavy's left hand trails the hilt ~0.25 during the fastest slam frames; a jump attack whose
   landing comes earlier/later than the clip's landing shows tucked / extended legs briefly (no fast-fall yet).
 

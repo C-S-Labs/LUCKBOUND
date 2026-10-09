@@ -9,7 +9,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 1. Where the project stands
 
-- **Sword on the Blender control rig (2026-10-09, same combat branch, local only):** 1H set (4-hit looping light chain, 2-hit heavy) and 2H set (3 lights, 2 heavies) owner-reviewed "good for testing"; **jump attacks** (light/heavy, both grips; `AllowAirborneAttacks` now true) and **sheathing** (H / D-pad up, left-hip holster, spec §7.10, `Equipment_RequestSheath`) built, **owner Studio test pending**. 1,545 tests. Next: server-side stamina, then light/heavy and 1H/2H cost and timing differentiation. See WORKLOG session 254.
+- **Sword on the Blender control rig (2026-10-09, same combat branch, local only):** 1H set (4-hit looping light chain, 2-hit heavy) and 2H set (3 lights, 2 heavies) owner-reviewed "good for testing"; **jump attacks** (light/heavy + running-jump stab, both grips, keep momentum; `AllowAirborneAttacks` now true) and **sheathing** (H / D-pad up, left-hip holster, spec §7.10, `Equipment_RequestSheath`) built, **owner Studio test pending**. 1,547 tests. Next: server-side stamina, then light/heavy and 1H/2H cost and timing differentiation. See WORKLOG session 254.
 
 - **Latest shared animation source:** `67b00b3` adds final-geometry coupled support-hand selection; Python **44/44** passes. Current 21/55, 6/19 baked snapshot remains valid as historical evidence, with replacement bakes pending. A combined TEMP spear L2 prototype passes strict checks; reusable transition/contact implementation and control verification are still in flight.
 

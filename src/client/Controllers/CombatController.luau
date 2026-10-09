@@ -128,14 +128,38 @@ local function lockFor(attack: any, aim: Vector3, startedAt: number)
 	for key, value in CombatCore.movementFace(m, { X = aim.X, Z = aim.Z }) do
 		spec[key] = value
 	end
+	-- §7.10: a jump attack carries the speed and direction it took off with.
+	local _, _, root = character()
+	if m.KeepMomentum and root then
+		local v = root.AssemblyLinearVelocity
+		spec.CarrySpeed = Vector3.new(v.X, 0, v.Z).Magnitude
+		spec.CarryX, spec.CarryZ = v.X, v.Z
+	end
 	Locomotion.lock(spec)
 end
 
 -- === effects =================================================================
 
+--- GROUND, AIR, or AIR_RUN (airborne at running pace: a running jump, §7.10).
+local function attackMode(): string
+	if Locomotion.get().Grounded then
+		return "GROUND"
+	end
+	local _, _, root = character()
+	if root then
+		local v = root.AssemblyLinearVelocity
+		if
+			Vector3.new(v.X, 0, v.Z).Magnitude
+			>= Locomotion.walkSpeed() * GameConfig.Combat.RunningJumpSpeedFraction
+		then
+			return "AIR_RUN"
+		end
+	end
+	return "AIR"
+end
+
 local function ctx(): any
-	local mode = if Locomotion.get().Grounded then "GROUND" else "AIR"
-	return { Mode = mode, TrySpend = Locomotion.trySpendStamina }
+	return { Mode = attackMode(), TrySpend = Locomotion.trySpendStamina }
 end
 
 --- Executes what CombatCore reported, in order. A started attack uses the
@@ -204,8 +228,8 @@ local function press(input: string)
 	if Locomotion.mode() == "ROLL" then
 		return
 	end
-	-- No attack STARTS in the air until jump attacks exist; a running attack is
-	-- never re-checked here (this gates presses only).
+	-- Airborne starts are gated by AllowAirborneAttacks (on: jump attacks, §7.10);
+	-- a running attack is never re-checked here (this gates presses only).
 	if
 		not AnimationCore.canStartAttack(
 			Locomotion.get().Grounded,
@@ -225,9 +249,7 @@ local function press(input: string)
 			and running.Next
 			and running.Next[input]
 		then running.Next[input]
-		else (if c.Mode == "AIR" and set.Entry.AIR
-			then set.Entry.AIR[input]
-			else set.Entry.GROUND[input])
+		else CombatCore.entryFor(set, c.Mode, input)
 	local target = if attackId then set.Attacks[attackId] else nil
 	local aim = aimFor(target or { Aim = "FLAT" })
 	local req = {

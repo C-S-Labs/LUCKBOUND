@@ -79,7 +79,8 @@ return {
 		Holster = {
 			Part = "LowerTorso",
 			Position = { X = -0.95, Y = 0.55, Z = -0.75 },
-			Rotation = { X = 125, Y = 0, Z = 11.5 },
+			-- Blade down and back, its flat against the thigh (the edges run with the body).
+			Rotation = { X = 35, Y = 78.5, Z = 90 },
 			SheatheSwapSeconds = 0.35,
 			DrawSwapSeconds = 0.25,
 			DrawSeconds = 0.45,
@@ -88,6 +89,8 @@ return {
 			Entry = {
 				GROUND = { LIGHT = "SWEEP_L1", HEAVY = "SWEEP_H1" },
 				AIR = { LIGHT = "SWEEP_JL", HEAVY = "SWEEP_JH" },
+				-- A running jump's light is a lunging stab; its heavy falls back to the jump heavy.
+				AIR_RUN = { LIGHT = "SWEEP_JS" },
 			},
 			Attacks = {
 				-- L1: a diagonal down-cut, up over the right shoulder and across to low left.
@@ -377,10 +380,11 @@ return {
 						EndAngle = -12,
 						BladeWidthDegrees = 30,
 					},
-					-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+					-- Airborne (§7.10): no step; the jump's momentum carries on (KeepMomentum) and the attack runs through the landing.
 					Movement = {
 						SpeedMultiplier = 0.5,
 						Face = true,
+						KeepMomentum = true,
 					},
 					Cancels = { ROLL = { From = 0.45, To = 0.68 } },
 					Impact = { StaggerWeight = 1 },
@@ -410,13 +414,49 @@ return {
 						EndAngle = 6,
 						BladeWidthDegrees = 34,
 					},
-					-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+					-- Airborne (§7.10): no step; the jump's momentum carries on (KeepMomentum) and the attack runs through the landing.
 					Movement = {
 						SpeedMultiplier = 0.5,
 						Face = true,
+						KeepMomentum = true,
 					},
 					Cancels = { ROLL = { From = 0.75, To = 0.92 } },
 					Impact = { StaggerWeight = 3 },
+				},
+				-- Running jump light: point drawn back by the hip in the air, driven forward on a lunging landing.
+				SWEEP_JS = {
+					Id = "SWEEP_JS",
+					Presentation = {
+						Slot = "Attack",
+						PreviewKey = "STANCE_ATK_SWEEP_JS",
+						FadeInSeconds = 0.06,
+						FadeOutSeconds = 0.2,
+						ClipSeconds = 0.843,
+					},
+					Timeline = {
+						StartupSeconds = 0.24,
+						ActiveSeconds = 0.09,
+						RecoverySeconds = 0.38,
+					},
+					StaminaCost = 16,
+					Damage = 1.3,
+					Delivery = {
+						Kind = "THRUST",
+						Reach = 7.5,
+						Radius = 1,
+						TipLength = 2,
+						TipStartFraction = 0.9,
+						TipEndFraction = 1,
+						Height = 4,
+					},
+					-- Running jump (§7.10): keeps the take-off momentum until it lands.
+					Movement = {
+						SpeedMultiplier = 0.5,
+						Face = true,
+						KeepMomentum = true,
+					},
+					Cancels = { ROLL = { From = 0.5, To = 0.71 } },
+					Impact = { StaggerWeight = 1 },
 				},
 			},
 		},
@@ -429,6 +469,7 @@ return {
 					Entry = {
 						GROUND = { LIGHT = "SWEEP2H_L1", HEAVY = "SWEEP2H_H1" },
 						AIR = { LIGHT = "SWEEP2H_JL", HEAVY = "SWEEP2H_JH" },
+						AIR_RUN = { LIGHT = "SWEEP2H_JS" },
 					},
 					Attacks = {
 						-- 2H L1: a diagonal down-cut, body-driven.
@@ -637,10 +678,11 @@ return {
 								EndAngle = -39,
 								BladeWidthDegrees = 34,
 							},
-							-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+							-- Airborne (§7.10): no step; the jump's momentum carries on (KeepMomentum) and the attack runs through the landing.
 							Movement = {
 								SpeedMultiplier = 0.5,
 								Face = true,
+								KeepMomentum = true,
 							},
 							Cancels = { ROLL = { From = 0.5, To = 0.76 } },
 							Impact = { StaggerWeight = 2 },
@@ -670,13 +712,49 @@ return {
 								EndAngle = 0,
 								BladeWidthDegrees = 38,
 							},
-							-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+							-- Airborne (§7.10): no step; the jump's momentum carries on (KeepMomentum) and the attack runs through the landing.
 							Movement = {
 								SpeedMultiplier = 0.5,
 								Face = true,
+								KeepMomentum = true,
 							},
 							Cancels = { ROLL = { From = 0.8, To = 1 } },
 							Impact = { StaggerWeight = 3 },
+						},
+						-- Running jump light, two hands: both hands drive the point forward on the landing.
+						SWEEP2H_JS = {
+							Id = "SWEEP2H_JS",
+							Presentation = {
+								Slot = "Attack",
+								PreviewKey = "STANCE_ATK_SWEEP2H_JS",
+								FadeInSeconds = 0.06,
+								FadeOutSeconds = 0.2,
+								ClipSeconds = 0.937,
+							},
+							Timeline = {
+								StartupSeconds = 0.27,
+								ActiveSeconds = 0.1,
+								RecoverySeconds = 0.42,
+							},
+							StaminaCost = 20,
+							Damage = 1.8,
+							Delivery = {
+								Kind = "THRUST",
+								Reach = 7.5,
+								Radius = 1,
+								TipLength = 2,
+								TipStartFraction = 0.9,
+								TipEndFraction = 1,
+								Height = 4,
+							},
+							-- Running jump (§7.10): keeps the take-off momentum until it lands.
+							Movement = {
+								SpeedMultiplier = 0.5,
+								Face = true,
+								KeepMomentum = true,
+							},
+							Cancels = { ROLL = { From = 0.55, To = 0.79 } },
+							Impact = { StaggerWeight = 2 },
 						},
 					},
 				},
