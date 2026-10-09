@@ -33,6 +33,9 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
     ends left, L4 rising cut low-left to high-right ends in L1's wind-up, so the loop is continuous). A crossfade
     blends joint angles, not the blade's path, so a return across the torso must be a cut or go over the head. Design
     every class's chains this way.
+15. **No shoulder hikes**: R15's blocky shoulders deform when the upper arm goes far above horizontal; keep elevation
+    (relative to the torso) at or below ~95 deg except briefly at a wind-up peak, and never jerk an arm 30+ deg per
+    frame. The solver now penalises elevation above 95 (strongly above 110) (pass 12).
 
 ## Passes
 
@@ -56,3 +59,4 @@ Elden Ring's straight sword uses a 5-hit light chain (looping) and a 2-hit heavy
 LUCKBOUND: one-hand **4 lights** (L4 = a RISING diagonal, low-left to high-right, ending in L1's wind-up: rule 14), two-hand **3 lights** (add 2H L3), and **2-hit heavies** for both (H2 chains from H1 on a
 second heavy press). Authored as one batch after the two-handed pass.
 | 11 | (next commit) | batch: L4 rising cut + L1R loop, H2; arm smoothing; taller relaxed idle | pending | idle leaned forward (hunched); heavy's resting arms looked more natural; L4 should flow into L1 (rule 14) | rule 7 refined: near-upright idle, relaxed elbow bend |
+| 12 | (next commit) | fix: H2 finishes at chest height, off arm lower, even recovery; elevation guard in the solver | pending | owner: H1-H2 shoulders malformed from 0.84 s (both arms raised 107-115 deg) | rule 15: arms stay at or below ~95 deg elevation (R15 shoulders deform above it) |

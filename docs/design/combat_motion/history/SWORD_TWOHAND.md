@@ -17,3 +17,4 @@ pose (right fist at the grip, left 0.7 lower on the hilt) and the arm solver pic
 |---|---|---|---|---|---|
 | 00 | 96b35b3 | first rig set: guard idle, carries, L1 down-cut, L2 low sweep, H1 rising drive | REJECTED (choppy) | "quite choppy, the same issues we tried to prevent with one hand" | see 01 |
 | 01 | (next commit) | batch: L3, H2; arm smoothing (walk pops 21 -> 5 deg); taller guard | pending | 00 looked choppy: keys stop-start the blade and the arm solver popped between near-equal choices | smooth the solved arms; pass-through keys |
+| 02 | (next commit) | fixes: L2 wind-up (right arm lift 42->89 deg in 3 frames, now <=52), L3 blade clear of the right shoulder, H2 even recovery | pending | owner: L2 right arm deformation ~0.10 s; L3 blade through the right shoulder at 0.43 s; H2 shoulders malformed from 0.84 s | solver guard on upper-arm elevation (torso-relative) |

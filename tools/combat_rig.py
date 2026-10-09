@@ -729,7 +729,7 @@ def sword_h2():
         dict(t=0.52, grip=(1.82, 1.47, 0.1), blade=(0.7, 0.23, 0.68), edge=(0.0, 0.0, -1.0)),  # the held beat of a heavy
         dict(
             t=0.84,
-            grip=(-1.45, 1.05, -1.55),
+            grip=(-1.4, 0.55, -1.5),
             blade=(-0.97, 0.0, 0.2),
             free=True,
             seg="strike",
@@ -737,11 +737,12 @@ def sword_h2():
             via=[
                 dict(grip=(1.7, 1.35, -1.1), blade=(0.8, 0.1, -0.55), free=True),
                 dict(grip=(0.3, 1.2, -3.0), blade=(-0.3, 0.0, -1.0), free=True),  # contact: centre line, chest height, full stretch
-                dict(grip=(-1.25, 1.1, -2.35), blade=(-0.8, 0.0, -0.6), free=True),  # still cutting, round to the left
+                dict(grip=(-1.25, 0.95, -2.35), blade=(-0.8, 0.0, -0.6), free=True),  # still cutting, round to the left
             ],
         ),
-        dict(t=1.0, grip=(-1.5, 1.0, -1.4), blade=(-0.95, -0.02, 0.3), edge=None, seg="out", free=True),  # sweep complete, held out left
-        dict(t=1.2, grip=(0.9, 0.7, -2.1), blade=(-0.2, 0.13, -0.97), edge=None, seg="in", free=True),  # back to the right, blade pointing ahead (not across)
+        dict(t=1.0, grip=(-1.4, 0.4, -1.4), blade=(-0.95, -0.02, 0.3), edge=None, seg="out", free=True),  # sweep complete, held out left
+        dict(t=1.12, grip=(-0.6, 0.45, -1.9), blade=(-0.65, 0.05, -0.76), edge=None, seg="in", free=True),  # coming back round, the blade turning ahead
+        dict(t=1.24, grip=(1.05, 0.47, -1.55), blade=(-0.05, -0.12, -0.99), edge=(0.0, 0.99, -0.12), seg="lin", free=True),  # back to the right, blade pointing ahead (not across)
         idle_key(1.4, seg="out"),
     ]
     b = [
@@ -749,10 +750,10 @@ def sword_h2():
         pose(0.2, (-14, -5, 0), (-12, -6, -2), (0.06, -0.42, 0.05), (-1.4, 0.8, -1.2)),
         pose(0.4, (-34, 3, 0), (-28, 5, -3), (0.14, -0.3, 0.2), (-0.9, 1.05, -1.1)),
         pose(0.52, (-35, 3, 0), (-29, 5, -3), (0.15, -0.32, 0.22), (-0.85, 1.1, -1.15)),
-        pose(0.64, (6, -15, 0), (8, -17, 2), (0.0, -0.62, -0.25), (-1.35, 0.8, 0.4)),
-        pose(0.84, (32, -16, 0), (28, -18, 4), (-0.05, -0.68, -0.28), (-1.45, 0.9, 1.05)),
-        pose(1.0, (34, -16, 0), (30, -18, 4), (-0.05, -0.68, -0.28), (-1.35, 0.95, 1.15)),
-        pose(1.2, (12, -5, 0), (10, -6, 2), (0.0, -0.3, -0.1), (-1.44, 0.24, 0.86)),
+        pose(0.64, (6, -15, 0), (8, -17, 2), (0.0, -0.62, -0.25), (-1.4, 0.55, 0.4)),
+        pose(0.84, (32, -16, 0), (28, -13, 4), (-0.05, -0.68, -0.28), (-1.5, 0.35, 0.8)),
+        pose(1.0, (34, -14, 0), (30, -12, 4), (-0.05, -0.66, -0.28), (-1.45, 0.35, 0.85)),
+        pose(1.2, (12, -5, 0), (10, -6, 2), (0.0, -0.3, -0.1), (-1.55, 0.25, 0.55)),
         pose(1.3, (5, -2.5, 0), (2, -6, 1), (0, -0.21, -0.05), (-1.71, 0.18, -0.2)),
         idle_pose(1.4),
     ]
@@ -968,7 +969,7 @@ def sword2h_l2():
     w0, b0, f0 = chain_start(sword2h_l1, 0.62)
     w = [
         w0,
-        dict(t=0.2, grip=(-0.95, 0.15, -1.7), blade=(-0.92, -0.15, -0.36), edge=(-0.36, 0.0, 0.93), free=True),  # cocked back to the left, low
+        dict(t=0.2, grip=(-0.8, 0.0, -1.8), blade=(-0.92, -0.15, -0.36), edge=(-0.36, 0.0, 0.93), free=True),  # cocked back to the left, low
         dict(
             t=0.52,
             grip=(1.25, 0.25, -0.85),
@@ -988,7 +989,7 @@ def sword2h_l2():
     ]
     b = [
         b0,
-        pose(0.2, (12, -16, 0), (8, -20, 3), (-0.08, -0.7, -0.05), SW2_LHAND),
+        pose(0.2, (18, -16, 0), (14, -20, 3), (-0.08, -0.7, -0.05), SW2_LHAND),
         pose(0.3, (14, -16, 0), (10, -20, 2), (-0.05, -0.72, -0.05), SW2_LHAND),
         pose(0.4, (-10, -16, 0), (-14, -20, 0), (0.05, -0.72, -0.05), SW2_LHAND),
         pose(0.52, (-32, -14, 0), (-34, -16, -2), (0.15, -0.68, -0.02), SW2_LHAND),
@@ -1010,25 +1011,26 @@ def sword2h_l3():
     comes down into the upright guard."""
     name, length = "STANCE_ATK_SWEEP2H_L3", 1.05
     w0, b0, f0 = chain_start(sword2h_l2, 0.62)
-    wk, _, wb = sw2_wind()  # the blade arrives where L1's wind-up is; the hand holds it with the other edge up (see note)
+    wk, _, wb = sw2_wind()  # the blade arrives just outside L1's wind-up and settles into it (same roll, see note)
     w = [
         w0,
         dict(t=0.1, grip=(1.25, 0.15, -0.85), blade=(0.9, -0.3, 0.3), edge=None, free=True),  # tip lowered, gathering  # tip lowered, the wrists turning the blade over
         dict(
             t=SW2_L3_WIND_T,
-            grip=wk["grip"],
-            blade=wk["blade"],
+            grip=(1.0, 2.15, -0.15),
+            blade=(0.58, -0.12, 0.8),  # out wide of the right upper arm (the blade cleared it by -0.07 arriving at L1's own)
             free=True,
             seg="strike",
             decel=0.4,  # the cut carries on over the right shoulder and settles into L1's wind-up
             via=[
                 dict(grip=(1.0, 0.25, -1.75), blade=(0.6, -0.4, -0.7), free=True),  # scooping forward low on the right
                 dict(grip=(0.35, 0.85, -2.2), blade=(0.0, 0.15, -0.99), free=True),  # contact: centre line, rising, full stretch
-                dict(grip=(0.75, 1.6, -1.6), blade=(0.3, 0.85, -0.43), free=True),  # still cutting, up to the right
-                dict(grip=(0.95, 2.25, -0.6), blade=(0.35, 0.75, 0.56), free=True),  # over the right shoulder
+                dict(grip=(0.85, 1.6, -1.6), blade=(0.45, 0.8, -0.4), free=True),  # still cutting, up to the right
+                dict(grip=(1.15, 2.25, -0.7), blade=(0.7, 0.6, 0.38), free=True),  # over the right shoulder, carried out wide of it
+                dict(grip=(1.1, 2.2, -0.3), blade=(0.75, 0.15, 0.65), free=True),  # still wide, settling back
             ],
         ),
-        dict(t=0.6, grip=wk["grip"], blade=wk["blade"], edge=None, free=True),
+        dict(t=0.6, grip=wk["grip"], blade=wk["blade"], edge=None, free=True),  # settled into L1's wind-up
         dict(t=0.82, grip=(0.75, 1.75, -0.75), blade=(0.35, 0.93, 0.05), edge=None, seg="in", free=True),  # (stopping after L3) down the way L1 rises
         sw2_key(1.05, seg="out"),
     ]
@@ -1119,8 +1121,9 @@ def sword2h_h2():
             ],
         ),
         dict(t=1.0, grip=(0.15, -0.4, -2.25), blade=(0.0, -0.27, -0.96), edge=None, seg="out", free=True),  # impact held
-        dict(t=1.2, grip=(0.35, 0.6, -1.5), blade=(0.05, 0.6, -0.8), edge=None, seg="in", free=True),
-        sw2_key(1.4, seg="out"),
+        dict(t=1.12, grip=(0.3, 0.4, -1.75), blade=(0.04, 0.55, -0.83), edge=None, seg="in", free=True),
+        sw2_key(1.28, seg="out"),  # in the guard early: the arms settle into it
+        sw2_key(1.4),
     ]
     b = [
         b0,

@@ -22,6 +22,12 @@ PRONATION_SOFT, PRONATION_MAX = 60.0, 85.0
 SHOULDER_SOFT, SHOULDER_MAX = 60.0, 88.0
 WRIST_FLEX_SOFT, WRIST_FLEX_MAX = 45.0, 70.0
 WRIST_DEV_SOFT, WRIST_DEV_MAX = 20.0, 32.0
+# Upper-arm elevation (degrees from hanging, 90 = horizontal), measured against the TORSO's down axis (the shoulder
+# joint's frame: a world-down measure misses arms raised over a torso pitched into a lunge). R15 has no clavicle, so an
+# arm raised far above the shoulder deforms it (owner, 2026-10-09). Free below ELEV_SOFT, a gentle cost up to
+# ELEV_MAX, strong above it. The hand stays where it was keyed: only the elbow swivel can trade elevation away.
+ELEV_SOFT, ELEV_MAX = 95.0, 110.0
+ELEV_W_SOFT, ELEV_W_HARD = 1.0, 40.0  # cost per (10 degrees over the limit)^2
 CLEAR_MARGIN = 0.12  # studs between an arm capsule and the torso / pelvis / head
 SWIVEL_STEP = 5.0  # degrees
 SMOOTH = 0.6
@@ -112,6 +118,8 @@ def arm_candidates(side, frames, prims, w=None, rh=None, phis=None):
         sh = twist_y(rt.T @ ru)
         cost = over(fl, WRIST_FLEX_SOFT, WRIST_FLEX_MAX) + over(dv, WRIST_DEV_SOFT, WRIST_DEV_MAX)
         cost += over(p, PRONATION_SOFT, PRONATION_MAX) + over(sh, SHOULDER_SOFT, SHOULDER_MAX)
+        elev = math.degrees(math.acos(max(-1.0, min(1.0, -float((rt.T @ ru @ np.array([0.0, -1.0, 0.0]))[1])))))
+        cost += ELEV_W_SOFT * (max(0.0, elev - ELEV_SOFT) / 10.0) ** 2 + ELEV_W_HARD * (max(0.0, elev - ELEV_MAX) / 10.0) ** 2
         e = s + ru @ d_u
         mid_u = s + ru @ np.array([d_u[0], d_u[1] * 0.5, 0.0])
         for pt, rad in ((e, 0.36), (mid_u, 0.4), (e + rf @ np.array([0.0, -fore * 0.5, 0.0]), 0.32)):
