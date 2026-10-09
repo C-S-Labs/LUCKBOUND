@@ -78,14 +78,17 @@ return {
 		-- Left hip, hilt forward and up, blade down and back (§7.10). Seat values are a first fit: tune in Studio.
 		Holster = {
 			Part = "LowerTorso",
-			Position = { X = -1.1, Y = 0.4, Z = -0.35 },
-			Rotation = { X = 145, Y = 0, Z = 0 },
+			Position = { X = -0.95, Y = 0.55, Z = -0.75 },
+			Rotation = { X = 125, Y = 0, Z = 11.5 },
 			SheatheSwapSeconds = 0.35,
 			DrawSwapSeconds = 0.25,
 			DrawSeconds = 0.45,
 		},
 		Moveset = {
-			Entry = { GROUND = { LIGHT = "SWEEP_L1", HEAVY = "SWEEP_H1" } },
+			Entry = {
+				GROUND = { LIGHT = "SWEEP_L1", HEAVY = "SWEEP_H1" },
+				AIR = { LIGHT = "SWEEP_JL", HEAVY = "SWEEP_JH" },
+			},
 			Attacks = {
 				-- L1: a diagonal down-cut, up over the right shoulder and across to low left.
 				SWEEP_L1 = {
@@ -349,6 +352,72 @@ return {
 					Cancels = { ROLL = { From = 0.85, To = 1.12 } },
 					Impact = { StaggerWeight = 3 },
 				},
+				-- Jump light: whipped up over the right shoulder in the air, cut down diagonally on the landing.
+				SWEEP_JL = {
+					Id = "SWEEP_JL",
+					Presentation = {
+						Slot = "Attack",
+						PreviewKey = "STANCE_ATK_SWEEP_JL",
+						FadeInSeconds = 0.06,
+						FadeOutSeconds = 0.2,
+						ClipSeconds = 0.797,
+					},
+					Timeline = {
+						StartupSeconds = 0.31,
+						ActiveSeconds = 0.09,
+						RecoverySeconds = 0.3,
+					},
+					StaminaCost = 16,
+					Damage = 1.2,
+					Delivery = {
+						Kind = "SWEEP",
+						Reach = 7,
+						Height = 7,
+						StartAngle = -3,
+						EndAngle = -12,
+						BladeWidthDegrees = 30,
+					},
+					-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+					Movement = {
+						SpeedMultiplier = 0.5,
+						Face = true,
+					},
+					Cancels = { ROLL = { From = 0.45, To = 0.68 } },
+					Impact = { StaggerWeight = 1 },
+				},
+				-- Jump heavy: loaded overhead at the top of the jump, slammed straight down on the landing.
+				SWEEP_JH = {
+					Id = "SWEEP_JH",
+					Presentation = {
+						Slot = "Attack",
+						PreviewKey = "STANCE_ATK_SWEEP_JH",
+						FadeInSeconds = 0.06,
+						FadeOutSeconds = 0.2,
+						ClipSeconds = 1.078,
+					},
+					Timeline = {
+						StartupSeconds = 0.37,
+						ActiveSeconds = 0.11,
+						RecoverySeconds = 0.44,
+					},
+					StaminaCost = 30,
+					Damage = 2.4,
+					Delivery = {
+						Kind = "SWEEP",
+						Reach = 7,
+						Height = 7,
+						StartAngle = 14,
+						EndAngle = 6,
+						BladeWidthDegrees = 34,
+					},
+					-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+					Movement = {
+						SpeedMultiplier = 0.5,
+						Face = true,
+					},
+					Cancels = { ROLL = { From = 0.75, To = 0.92 } },
+					Impact = { StaggerWeight = 3 },
+				},
 			},
 		},
 		AltGrips = {
@@ -357,7 +426,10 @@ return {
 				Grip = { Offset = { X = 0, Y = 0.4, Z = 0 }, Rotation = { X = -25, Y = 75, Z = 0 } },
 				StanceId = "FIXTURE_TWOHAND_SWORD",
 				Moveset = {
-					Entry = { GROUND = { LIGHT = "SWEEP2H_L1", HEAVY = "SWEEP2H_H1" } },
+					Entry = {
+						GROUND = { LIGHT = "SWEEP2H_L1", HEAVY = "SWEEP2H_H1" },
+						AIR = { LIGHT = "SWEEP2H_JL", HEAVY = "SWEEP2H_JH" },
+					},
 					Attacks = {
 						-- 2H L1: a diagonal down-cut, body-driven.
 						SWEEP2H_L1 = {
@@ -538,6 +610,72 @@ return {
 								StepStartAt = 0.469,
 							},
 							Cancels = { ROLL = { From = 0.85, To = 1.12 } },
+							Impact = { StaggerWeight = 3 },
+						},
+						-- Jump light, two hands: raised over the right shoulder, driven down diagonally on the landing.
+						SWEEP2H_JL = {
+							Id = "SWEEP2H_JL",
+							Presentation = {
+								Slot = "Attack",
+								PreviewKey = "STANCE_ATK_SWEEP2H_JL",
+								FadeInSeconds = 0.06,
+								FadeOutSeconds = 0.2,
+								ClipSeconds = 0.89,
+							},
+							Timeline = {
+								StartupSeconds = 0.31,
+								ActiveSeconds = 0.1,
+								RecoverySeconds = 0.35,
+							},
+							StaminaCost = 20,
+							Damage = 1.7,
+							Delivery = {
+								Kind = "SWEEP",
+								Reach = 7,
+								Height = 7,
+								StartAngle = -6,
+								EndAngle = -39,
+								BladeWidthDegrees = 34,
+							},
+							-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+							Movement = {
+								SpeedMultiplier = 0.5,
+								Face = true,
+							},
+							Cancels = { ROLL = { From = 0.5, To = 0.76 } },
+							Impact = { StaggerWeight = 2 },
+						},
+						-- Jump heavy, two hands: high behind the head, slammed into the ground on a very low landing.
+						SWEEP2H_JH = {
+							Id = "SWEEP2H_JH",
+							Presentation = {
+								Slot = "Attack",
+								PreviewKey = "STANCE_ATK_SWEEP2H_JH",
+								FadeInSeconds = 0.06,
+								FadeOutSeconds = 0.2,
+								ClipSeconds = 1.172,
+							},
+							Timeline = {
+								StartupSeconds = 0.47,
+								ActiveSeconds = 0.1,
+								RecoverySeconds = 0.43,
+							},
+							StaminaCost = 36,
+							Damage = 3.0,
+							Delivery = {
+								Kind = "SWEEP",
+								Reach = 7,
+								Height = 7,
+								StartAngle = 2,
+								EndAngle = 0,
+								BladeWidthDegrees = 38,
+							},
+							-- Airborne (§7.10): no step; the jump's momentum carries on at reduced drift and the attack runs through the landing.
+							Movement = {
+								SpeedMultiplier = 0.5,
+								Face = true,
+							},
+							Cancels = { ROLL = { From = 0.8, To = 1 } },
 							Impact = { StaggerWeight = 3 },
 						},
 					},

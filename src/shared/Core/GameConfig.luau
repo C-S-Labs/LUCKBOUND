@@ -2040,9 +2040,9 @@ local GameConfig = {
 		-- profile: stamina is unlimited in the hub (owner, 2026-09-28), so
 		-- attacks are free there too.
 		StaminaMultiplier = { HUB = 0, EXPEDITION = 1 },
-		-- Attacks cannot START while airborne unless this is true (a gate for the
-		-- later jump-attack work). A running attack is unaffected by leaving the ground.
-		AllowAirborneAttacks = false,
+		-- Attacks may START while airborne (§7.10 jump attacks: the moveset's Entry.AIR). A running
+		-- attack is unaffected by leaving or reaching the ground.
+		AllowAirborneAttacks = true,
 		-- ONE pending attack intent is kept this long before it expires.
 		InputBufferSeconds = 0.35,
 		-- Input bindings: each action lists Enum.UserInputType / Enum.KeyCode

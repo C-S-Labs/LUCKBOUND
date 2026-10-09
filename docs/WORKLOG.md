@@ -36,6 +36,43 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 254 — 2026-10-09 — Combat: sword batch integrated, smoothing, jump attacks, sheathing (spec §7.10)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,545 passing
+
+### Done
+- Batch integrated (d6617ac): 1H L4 rising cut + L1R (4-hit loop), 1H H2, 2H L3, 2H H2, chains in data. Arm-solver
+  smoothing (98dd052: post-DP Gaussian on swivel/roll, rebuilt arms; 2H walk pops 21 -> 5 deg) and the owner's
+  frame-review fixes (33cd2ca: 2H L2 arm lift, 2H L3 blade clear of the shoulder, H2 recoveries, elevation guard).
+  Owner: "good for testing".
+- **Spec §7.10 amendment** (jump attacks + sheathing; X/C/V reserved for ability slots) and **sheathing** (448d055):
+  H (D-pad up) toggles; `Equipment_RequestSheath`; `EquipmentSystem.setSheathed/isSheathed` re-seat the grip Motor6D on
+  `Weapon.Holster` (Sword: left hip) at `SheatheSwapSeconds` / `DrawSwapSeconds`; CombatSystem rejects "sheathed";
+  client uses the unarmed set while sheathed; an attack press while sheathed draws, then attacks `DrawSeconds` later.
+- **Jump attacks**: `AllowAirborneAttacks = true`; `Entry.AIR` for both grips: SWEEP_JL / SWEEP_JH (1H diagonal cut /
+  overhead slam on landing), SWEEP2H_JL / SWEEP2H_JH (2H diagonal / two-handed slam). Legs tucked in the air
+  (`air_feet`), the strike lands with the feet (~0.3-0.5 s, a default jump lasts ~0.5 s), crouched impact, no step;
+  air drift `SpeedMultiplier 0.5`. Sheathe (Unequip slot) and draw (Equip slot, replacing the old equip clips) for
+  both grips. Previews: `docs/design/combat_motion/previews/motion/sword_air_sheathe_{onehand,twohand}.mp4`; archived
+  as 1H pass 13 / 2H pass 03.
+
+### Decisions made
+- Owner: sheathe key H, holster left hip, attack-while-sheathed = draw then attack, amendment before build.
+- Stamina differences (light vs heavy, 1H vs 2H) wait for server-side stamina (recommended after this pass).
+- Gamepad sheathe on D-pad up (L3 is sprint).
+
+### Stopped at
+- Owner Studio test of jump attacks and sheathing (holster seat is a first fit: tune `Sword.luau Holster` with Studio).
+- Known: 2H jump heavy's left hand trails the hilt ~0.25 during the fastest slam frames; a jump attack whose
+  landing comes earlier/later than the clip's landing shows tucked / extended legs briefly (no fast-fall yet).
+
+### Next
+1. Owner verdicts (Studio): jump attacks, sheathe/draw, 1H passes 11-13, 2H passes 01-03.
+2. Server-side stamina, then light/heavy and 1H/2H cost and timing differentiation (owner: heavies and lights feel
+   too similar in length, esp. 2H; 2H -> 1H swap is quick).
+3. Motion-warping plan (MOTION_WARPING_PLAN.md); greatsword / spear / staff classes.
+
+---
+
 ## Session 252 — 2026-10-08 — Combat: Blender control-rig pipeline, one-hand sword set re-keyed
 **Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,537 passing
 

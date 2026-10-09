@@ -14080,7 +14080,10 @@ do
 		not AnimationCore.canStartAttack(false, false)
 	)
 	check("airborne may start when the gate is open", AnimationCore.canStartAttack(false, true))
-	check("the shipped gate defaults closed", GameConfig.Combat.AllowAirborneAttacks == false)
+	check(
+		"the shipped gate is open: jump attacks (spec §7.10)",
+		GameConfig.Combat.AllowAirborneAttacks == true
+	)
 	check(
 		"cancel fade is shorter than the normal fade-out",
 		tune.CombatCancelFadeSeconds < tune.CombatFadeOutSeconds
