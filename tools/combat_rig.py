@@ -1468,7 +1468,10 @@ def holster_key(t, grip=None):
     r = B.rx(HOLSTER_ROT[0]) @ B.ry(HOLSTER_ROT[1]) @ B.rz(HOLSTER_ROT[2])
     root = np.array(HOLSTER_POS, float)
     g = root + r @ np.array((grip or SWORD_GRIP)["g"], float)
-    return dict(t=t, grip=tuple(float(x) for x in g), blade=tuple(float(x) for x in r[:, 1]), edge=tuple(float(x) for x in r[:, 0]), free=True, exact=True)
+    # The hand takes the hilt rolled half a turn about the blade from the seat's own axes. The blade, guard and
+    # handle are symmetric about it, so the seat looks identical, and the hand's roll then matches the solved guard:
+    # with the seat's own roll, the hand had to flip half a turn on the way to the guard (owner: the draw spun ~180).
+    return dict(t=t, grip=tuple(float(x) for x in g), blade=tuple(float(x) for x in r[:, 1]), edge=tuple(-float(x) for x in r[:, 0]), free=True, exact=True)
 
 
 def reach_pose(t, grip=None, lhand=(-1.5, 0.3, -0.2)):
@@ -1498,17 +1501,25 @@ def sheathe_clip(name, start_key, start_pose, grip=None):
     return c
 
 
-def draw_clip(name, end_key, end_pose, length=0.55, grip=None):
+def draw_clip(name, end_key, end_pose, length=0.72, grip=None):
     hk = holster_key(DRAW_SWAP, grip)
+    b_dir, e_end = unit((0.25, 0.4, -0.88)), np.array(end_key["edge"], float)
+    settle_edge = tuple(float(x) for x in unit(e_end - (e_end @ b_dir) * b_dir))
     w = [
         rest_key(0.0, grip),
         dict(hk, t=DRAW_SWAP - 0.06),
         hk,  # hand on the hilt: the server puts the sword in the hand here
         dict(hk, t=DRAW_SWAP + 0.08, grip=tuple(np.array(hk["grip"]) + np.array((0.1, 0.3, -0.45))), edge=None, exact=False),  # pulled out along the scabbard
-        dict(t=0.42, grip=(0.9, 1.0, -1.3), blade=(0.25, 0.55, -0.8), edge=None, free=True),  # swung out in front
+        # Out of the sheath the blade is nearly opposite the guard's direction, so it is carried round a set arc
+        # (owner: a free turn spun it ~180 deg at the right side): the tip rises out to the back-left, the blade
+        # comes upright in front of the chest, then drops forward into the guard. The arc keys' edges are pinned
+        # (searched) so the roll spreads evenly over the arc instead of flipping on one frame.
+        dict(t=0.42, grip=(-0.2, 1.15, -1.3), blade=(-0.75, 0.25, 0.6), edge=(-0.655, -0.309, -0.69), free=True, exact=True),
+        dict(t=0.51, grip=(0.3, 1.45, -1.2), blade=(-0.1, 0.97, 0.2), edge=(-0.515, 0.122, -0.848), free=True, exact=True),
+        dict(t=0.61, grip=(1.1, 1.0, -1.1), blade=(0.25, 0.4, -0.88), edge=settle_edge, free=True, exact=True),  # edge pinned to the guard's: no roll flip as it settles
         end_key,
     ]
-    b = [rest_pose(0.0), reach_pose(DRAW_SWAP - 0.06, grip), reach_pose(DRAW_SWAP + 0.08, grip), end_pose]
+    b = [rest_pose(0.0), reach_pose(DRAW_SWAP - 0.06, grip), reach_pose(DRAW_SWAP + 0.08, grip), pose(0.5, (0, 0, 0), (12, -6, 0), (0, 0, 0), (-1.5, 0.2, -0.1)), end_pose]
     c = dict(name=name, length=length, loop=False, mask="carry", weapon=weapon_track(held(w, b), length), body=b, anchor=("end",), fixed="all")
     if grip is not None:
         c["grip"] = grip
@@ -1520,7 +1531,7 @@ def sword_unequip():
 
 
 def sword_draw():
-    return draw_clip("STANCE_ONEHAND_EQUIP", idle_key(0.55), idle_pose(0.55))
+    return draw_clip("STANCE_ONEHAND_EQUIP", idle_key(0.72), idle_pose(0.72))
 
 
 def sword2h_unequip():
@@ -1530,7 +1541,7 @@ def sword2h_unequip():
 
 
 def sword2h_draw():
-    c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.55), sw2_pose(0.55), grip=GRIP_TWO)
+    c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.72), sw2_pose(0.72), grip=GRIP_TWO)
     c["idle"] = SW2_IDLE
     return c
 

@@ -83,7 +83,7 @@ return {
 			Rotation = { X = 35, Y = 78.5, Z = 90 },
 			SheatheSwapSeconds = 0.35,
 			DrawSwapSeconds = 0.25,
-			DrawSeconds = 0.45,
+			DrawSeconds = 0.6,
 		},
 		Moveset = {
 			Entry = {

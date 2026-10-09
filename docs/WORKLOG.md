@@ -69,6 +69,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ### Stopped at
 - Owner Studio test of jump attacks, running jump stabs, momentum, sheathing, the 2H guard and the 1H run.
+- Draw re-keyed as an arc (owner: it spun ~180 deg), DrawSeconds 0.6 (1H pass 15).
 - 2H running stab: the guard sits against the chest for ~2 frames as it cocks (checker clear -0.39); visual call.
 - Known: 2H jump heavy's left hand trails the hilt ~0.25 during the fastest slam frames; a jump attack whose
   landing comes earlier/later than the clip's landing shows tucked / extended legs briefly (no fast-fall yet).
