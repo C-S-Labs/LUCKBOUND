@@ -240,9 +240,9 @@ def render_frames(poses, weapon, grip, out, views=("side", "front", "top", "iso"
     floor = floor_faces()
     for c, (label, pose) in enumerate(poses):
         frames = B.fk(pose)
-        wf, w = weapon_faces(frames, weapon, grip)
+        wf = weapon_faces(frames, weapon, grip)[0] if weapon else []  # weapon None: unarmed
         faces = floor + body_faces(frames) + wf
-        gp = gfk.grip_point(frames, "Right")
+        gp = gfk.grip_point(frames, "Right") if weapon else None
         for r, view in enumerate(views):
             centre = np.array([0.0, 0.5, -1.6]) if view != "top" else np.array([0.0, 0.0, -1.5])
             h = half if view != "top" else half * 0.9
@@ -263,7 +263,7 @@ def render_clip(path, weapon, grip, out, frames=8, times=None, views=("side", "f
     """Renders a baked clip. `grip` is 'ONE'/'TWO' (looked up in grip_table.GRIPS) or a grip dict;
     `frames` evenly spaced frames, or `times` (seconds)."""
     name, loop, data = parse_clip(path)
-    g = GRIPS[(weapon, grip)] if isinstance(grip, str) else grip
+    g = None if not weapon else (GRIPS[(weapon, grip)] if isinstance(grip, str) else grip)
     length = data[-1][0]
     if times is None:
         times = [length * i / max(1, frames - 1) for i in range(frames)]
@@ -279,7 +279,7 @@ def main(argv=None):
 
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("clip")
-    ap.add_argument("--weapon", required=True)
+    ap.add_argument("--weapon", required=True, help="a weapon id, or NONE for an unarmed clip")
     ap.add_argument("--grip", default="ONE")
     ap.add_argument("--frames", type=int, default=8)
     ap.add_argument("--times", default="")
@@ -287,7 +287,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     times = [float(x) for x in a.times.split(",")] if a.times else None
-    render_clip(a.clip, a.weapon, a.grip, a.out, a.frames, times, tuple(a.views.split(",")))
+    render_clip(a.clip, None if a.weapon == "NONE" else a.weapon, a.grip, a.out, a.frames, times, tuple(a.views.split(",")))
     print("wrote", a.out)
 
 

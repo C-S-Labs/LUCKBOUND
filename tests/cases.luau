@@ -14130,6 +14130,70 @@ do
 	)
 end
 
+-- === locomotion transitions (AnimationCore.transition / plantedFoot) ===
+do
+	local function m(over)
+		local base = {
+			Speed = 0,
+			PeakSpeed = 0,
+			Held = false,
+			Reversal = 0,
+			Grounded = true,
+			Busy = false,
+			Sprinting = false,
+		}
+		for k, v in over do
+			base[k] = v
+		end
+		return base
+	end
+	local a = GameConfig.CharacterAnimation
+	local kind, tier =
+		AnimationCore.transition(m({ Speed = 4, PeakSpeed = 15, Held = false }), GameConfig)
+	check("releasing input after a run starts the run's stop", kind == "Stop" and tier == "Run")
+	kind, tier =
+		AnimationCore.transition(m({ Speed = 3, PeakSpeed = a.StopMinSpeed + 1 }), GameConfig)
+	check("releasing input after a walk starts the walk's stop", kind == "Stop" and tier == "Walk")
+	check(
+		"standing still never starts a stop",
+		AnimationCore.transition(m({ Speed = 0, PeakSpeed = 0.5 }), GameConfig) == nil
+	)
+	kind, tier = AnimationCore.transition(
+		m({ Speed = 15, PeakSpeed = 15, Held = true, Reversal = 170 }),
+		GameConfig
+	)
+	check(
+		"reversing the held direction while running starts the run's pivot",
+		kind == "Pivot" and tier == "Run"
+	)
+	check(
+		"a shallow turn is not a pivot",
+		AnimationCore.transition(
+			m({ Speed = 15, PeakSpeed = 15, Held = true, Reversal = 60 }),
+			GameConfig
+		) == nil
+	)
+	kind = AnimationCore.transition(m({ Speed = 2, PeakSpeed = 0.2, Held = true }), GameConfig)
+	check("pushing off from standing starts the walk's start", kind == "Start")
+	check(
+		"nothing transitions in the air or while the body is busy",
+		AnimationCore.transition(m({ Speed = 4, PeakSpeed = 15, Grounded = false }), GameConfig)
+				== nil
+			and AnimationCore.transition(
+					m({ Speed = 4, PeakSpeed = 15, Busy = true }),
+					GameConfig
+				)
+				== nil
+	)
+	check(
+		"the planted foot follows the gait phase",
+		AnimationCore.plantedFoot(0.1, 0) == "Left"
+			and AnimationCore.plantedFoot(0.6, 0) == "Right"
+			and AnimationCore.plantedFoot(0.05, 0.3) == "Right"
+			and AnimationCore.plantedFoot(0.95, 0.9) == "Left"
+	)
+end
+
 print(
 	string.format(
 		"\n%s\n%d passed, %d failed, %d total",

@@ -1,0 +1,12 @@
+{
+ "contacts": {
+  "RunForward": 0.292,
+  "Sprint": 0.353,
+  "WalkForward": 0.195
+ },
+ "speeds": {
+  "RunForward": 4.8,
+  "Sprint": 7.54,
+  "WalkForward": 2.34
+ }
+}

@@ -36,6 +36,41 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 255 — 2026-10-09 — Locomotion V3: motion-capture gait + Elden Ring transitions (first pass)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,555 passing
+
+### Done
+- Owner: the unarmed walk/run "doesn't feel great" next to the weapon animations; reference = Elden Ring's unarmed
+  set. Decision: stay on R15, Mixamo capture as the base (owner downloaded 21 clips to `C:/Dev/luckbound_mocap/mixamo`,
+  outside the repo), tuned on top.
+- Frame study (subagent): `docs/design/locomotion/ELDEN_RING_LOCOMOTION_STUDY.md` (cycles walk 1.20 / run 0.67 /
+  sprint 0.58 s, lean 5 / 16 / 30 deg, arms, stops, pivots, jumps, R15 notes).
+- `tools/mocap_retarget.py`: rest directions from joint positions (X Bot's bones are not oriented along their length:
+  arms were folded across the chest, +6 deg lean on everything).
+- `tools/mocap_locomotion.py` (new): facing fix, in-place, mirror, stride warp with exact two-bone leg IK, posture,
+  measured ground speed + left-foot contact -> `assets/source/animation/locomotion_speeds.json` (folded into
+  `GroundSpeeds.luau` and the new generated `GaitContacts.luau` by gen_player_anims). Installed 15 clips: Idle,
+  WalkForward, RunForward, Sprint, Fall, JumpStart, LandSoft, LandHard, WalkStart, Walk/RunStop Left/Right,
+  Walk/RunPivot.
+- Runtime transitions: new slots; `AnimationCore.transition` / `plantedFoot` (tested); CharacterAnimator plays them
+  at Movement priority under a transition weight (weapon carries stay on top); LocomotionController passes `Held`.
+- Gait thresholds retuned for the capture (RunFrom 4 / RunFull 7, MaxPlaybackRate 3.5, transition speeds).
+- preview_render / preview_motion: `--weapon NONE` for unarmed clips.
+
+### Decisions made
+- **The speed constraint** (LOCOMOTION_V3.md): R15 legs are short and the game is fast; Elden Ring moves ~4 / 5.5 leg
+  lengths per second (run / sprint), the expedition 8.6 / 13.6, the hub 13.7 / 22. At current speeds the capture
+  must play ~x3 (run cycle 0.26 s vs ER 0.67). Owner to choose: keep speeds, lower them, slide, or longer legs.
+
+### Stopped at
+- Owner Studio test: the new set at current speed and with `/speed` lowered (ER pace), plus the transitions.
+
+### Next
+1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.
+2. Re-fit the sword carries to the new gait.
+
+---
+
 ## Session 254 — 2026-10-09 — Combat: sword batch integrated, smoothing, jump attacks, sheathing (spec §7.10)
 **Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,547 passing
 

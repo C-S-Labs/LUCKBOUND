@@ -78,7 +78,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("segments", nargs="+")
-    ap.add_argument("--weapon", default="FIXTURE_SWEEP")
+    ap.add_argument("--weapon", default="FIXTURE_SWEEP", help="a weapon id, or NONE for unarmed clips")
     ap.add_argument("--grip", default="ONE")
     ap.add_argument("--views", default="iso,side")
     ap.add_argument("--compare", default=None)
@@ -89,7 +89,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     from PIL import Image
 
-    grip = grip_table.GRIPS[(a.weapon, a.grip)]
+    weapon = None if a.weapon == "NONE" else a.weapon  # NONE: unarmed clips
+    grip = grip_table.GRIPS[(weapon, a.grip)] if weapon else None
     views = tuple(a.views.split(","))
     cur = [f for s in a.segments for f in segment_frames(a.dir or ANIMS, s)]
     out_dir = a.out_dir or OUT_DIR
@@ -104,7 +105,7 @@ def main(argv=None):
         c = cur[min(i, len(cur) - 1)]
         poses.append((f"{c[0]} {c[1]:.2f}s", c[2]))
         path = os.path.join(tmp, f"{i:05d}.png")
-        PR.render_frames(poses, a.weapon, grip, path, views=views, title=a.title or a.out, panel=2.6, dpi=70)
+        PR.render_frames(poses, weapon, grip, path, views=views, title=a.title or a.out, panel=2.6, dpi=70)
         imgs.append(path)
     os.makedirs(out_dir, exist_ok=True)
     frames = [Image.open(p).convert("P", palette=Image.ADAPTIVE) for p in imgs]

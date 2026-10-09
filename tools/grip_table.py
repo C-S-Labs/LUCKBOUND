@@ -132,8 +132,10 @@ def expected_clip_names():
     with open(STANCES_LUAU, encoding="utf-8") as f:
         text = f.read()
     names = set()
-    for prefix in re.findall(r'carry\("(\w+)"\)', text):
+    for prefix, sheathes in re.findall(r'carry\("(\w+)"(, true)?\)', text):
         names.update(f"STANCE_{prefix}_{slot}" for slot in CARRY_SLOTS)
+        if sheathes:  # carry("X", true): a weapon with a holster also has the sheathe clip (spec 7.10)
+            names.add(f"STANCE_{prefix}_UNEQUIP")
     for a in parse_attacks().values():
         if a["PreviewKey"]:
             names.add(a["PreviewKey"])

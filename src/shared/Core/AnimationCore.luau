@@ -337,6 +337,37 @@ function AnimationCore.turnInPlace(speed: number, yawRate: number, config: any):
 	return tuning.TurnInPlaceWeight
 end
 
+--- LOCOMOTION TRANSITIONS (owner, 2026-10-09: Elden Ring-style starts, stops and pivots between the gait loops).
+--- Which one-shot, if any, begins this frame. `m` = {
+---   Speed (studs/s, horizontal, now), PeakSpeed (the highest speed over the last StopLookbackSeconds),
+---   Held (is movement input held), Reversal (degrees between the held direction and the current velocity),
+---   Grounded, Busy (a roll, an attack or a transition already owns the body), Sprinting }.
+--- Returns "Stop" / "Pivot" / "Start" with the gait tier ("Walk" / "Run"), or nil.
+function AnimationCore.transition(m: any, config: any): (string?, string?)
+	local tuning = config.CharacterAnimation
+	if not m.Grounded or m.Busy then
+		return nil, nil
+	end
+	local tier = if m.PeakSpeed >= tuning.TransitionRunSpeed or m.Sprinting then "Run" else "Walk"
+	if not m.Held and m.PeakSpeed >= tuning.StopMinSpeed and m.Speed < m.PeakSpeed then
+		return "Stop", tier
+	end
+	if m.Held and m.Speed >= tuning.PivotMinSpeed and m.Reversal >= tuning.PivotMinDegrees then
+		return "Pivot", if m.Speed >= tuning.TransitionRunSpeed then "Run" else "Walk"
+	end
+	if m.Held and m.PeakSpeed < tuning.IdleSpeed and m.Speed >= tuning.IdleSpeed then
+		return "Start", "Walk"
+	end
+	return nil, nil
+end
+
+--- Which foot is PLANTED at `phase` (0..1) of a gait loop whose left foot strikes the ground at `leftContact`:
+--- the left foot is down for the half cycle after its strike. A stop clip that begins on that foot is chosen.
+function AnimationCore.plantedFoot(phase: number, leftContact: number): string
+	local since = (phase - leftContact) % 1
+	return if since < 0.5 then "Left" else "Right"
+end
+
 --- The running sound's playback rate at this speed: normal at
 --- RunningSoundSpeed, faster with speed, capped.
 function AnimationCore.runningSoundRate(speed: number, config: any): number
@@ -400,6 +431,14 @@ AnimationCore.SLOTS = {
 	"AirDashRight",
 	"TurnLeft",
 	"TurnRight",
+	-- Locomotion transitions (AnimationCore.transition): starting off, stopping on the planted foot, the 180 pivot.
+	"WalkStart",
+	"WalkStopLeft",
+	"WalkStopRight",
+	"RunStopLeft",
+	"RunStopRight",
+	"WalkPivot",
+	"RunPivot",
 }
 
 function AnimationCore.validateSet(set: any): (boolean, { string })

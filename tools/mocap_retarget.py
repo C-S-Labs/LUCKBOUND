@@ -40,6 +40,19 @@ SOURCE = {
     "LeftUpperLeg": "LeftUpLeg", "LeftLowerLeg": "LeftLeg", "LeftFoot": "LeftFoot",
 }
 ARM_PARTS = {p for p in SOURCE if "Arm" in p or "Hand" in p}
+# The next joint down each arm bone (the hand has none extracted: it continues its forearm's direction).
+ARM_CHILD = {"RightArm": "RightForeArm", "RightForeArm": "RightHand", "RightHand": None, "LeftArm": "LeftForeArm", "LeftForeArm": "LeftHand", "LeftHand": None}
+ARM_PARENT = {"RightHand": "RightForeArm", "LeftHand": "LeftForeArm"}
+# Torso and leg parts: (from joint, to joint, the R15 rest axis that segment runs along).
+BODY_AXIS = {
+    "LowerTorso": ("Hips", "Spine", (0.0, 1.0, 0.0)),
+    "UpperTorso": ("Spine1", "Neck", (0.0, 1.0, 0.0)),
+    "Head": ("Neck", "Head", (0.0, 1.0, 0.0)),
+    "RightUpperLeg": ("RightUpLeg", "RightLeg", (0.0, -1.0, 0.0)),
+    "RightLowerLeg": ("RightLeg", "RightFoot", (0.0, -1.0, 0.0)),
+    "LeftUpperLeg": ("LeftUpLeg", "LeftLeg", (0.0, -1.0, 0.0)),
+    "LeftLowerLeg": ("LeftLeg", "LeftFoot", (0.0, -1.0, 0.0)),
+}
 
 
 def rot_pos(m):
@@ -65,9 +78,17 @@ def retarget(dump, hip_scale=None, rig="mixamo"):
     align = {}
     for part, bone in SOURCE.items():
         if part in ARM_PARTS and rig == "mixamo":
-            rr = rest[bone][0]
-            # Blender bones point along their local +Y; the R15 arm hangs along -Y.
-            align[part] = shortest_arc(np.array([0.0, -1.0, 0.0]), rr[:, 1])
+            # The R15 arm hangs along -Y; the source arm's rest direction is taken from its JOINT POSITIONS (this
+            # joint to the next), not the bone's local +Y: some Mixamo exports (X Bot, 2026-10-09) do not orient
+            # bones along their length, and the +Y assumption folded the arms across the chest.
+            child = ARM_CHILD[bone]
+            d = rest[child][1] - rest[bone][1] if child else rest[bone][1] - rest[ARM_PARENT[bone]][1]
+            align[part] = shortest_arc(np.array([0.0, -1.0, 0.0]), d)
+        elif part in BODY_AXIS and rig == "mixamo":
+            # Torso and legs: the same joint-position rest direction (X Bot's rest spine leans back ~6 deg, which an
+            # identity alignment turned into a 6 deg forward lean on every clip). Feet keep the identity.
+            a_bone, b_bone, axis = BODY_AXIS[part]
+            align[part] = shortest_arc(np.array(axis), rest[b_bone][1] - rest[a_bone][1])
         else:
             align[part] = np.eye(3)
     hips0 = rest["Hips"][1]

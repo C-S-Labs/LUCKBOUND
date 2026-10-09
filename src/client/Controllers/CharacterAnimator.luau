@@ -36,6 +36,8 @@ local GameConfig = require(Root.Core.GameConfig)
 local PlayerAnimations = require(Root.Content.Animations.Player)
 -- Measured foot speed of each generated gait clip (tools/gen_player_anims.py).
 local GroundSpeeds = require(Root.Content.Animations.GroundSpeeds)
+-- Where each gait loop's left foot strikes the ground (fraction of its cycle), for choosing a stop's foot.
+local GaitContacts = require(Root.Content.Animations.GaitContacts)
 
 local CharacterAnimator = {}
 
@@ -113,6 +115,22 @@ local landedAt = -math.huge
 -- The current roll: "ROLL" / "BACKSTEP" / "AIRDASH", its direction relative
 -- to facing ("FORWARD" / "BACKWARD" / "LEFT" / "RIGHT"), and whether a clip
 -- is playing it (then the procedural layer stays out of the way).
+-- LOCOMOTION TRANSITIONS (AnimationCore.transition): the one-shot playing over the gait (start, stop, pivot), its
+-- kind, and the smoothed weight that hands the gait loops over to it and back.
+local transitionTrack: AnimationTrack? = nil
+local transitionKind: string? = nil
+local transitionWeight = 0
+local speedHistory: { { number } } = {}
+local TRANSITION_SLOTS = {
+	"WalkStart",
+	"WalkStopLeft",
+	"WalkStopRight",
+	"RunStopLeft",
+	"RunStopRight",
+	"WalkPivot",
+	"RunPivot",
+}
+
 local rollKind: string? = nil
 local rollRelative = "FORWARD"
 local rollHasClip = false
@@ -399,6 +417,17 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 			end
 		end
 	end
+	-- Transitions play at the gait's own priority (the gait loops are weighted down under them), so a weapon
+	-- stance's upper-body carry still sits on top.
+	for _, name in TRANSITION_SLOTS do
+		local id = AnimationCore.slot(set, name)
+		if id then
+			local track = loadTrack(animator, id, Enum.AnimationPriority.Movement, false)
+			if track then
+				oneShots[name] = track
+			end
+		end
+	end
 
 	-- The joints the procedural layer bends. R15: LowerTorso.Root, Waist,
 	-- Neck. R6: RootJoint and Neck (no waist, so no counter-turn).
@@ -447,6 +476,7 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 	lastFacingYaw = nil
 	landKind, landedAt = "NONE", -math.huge
 	rollKind = nil
+	transitionTrack, transitionKind, transitionWeight, speedHistory = nil, nil, 0, {}
 end
 
 --- Puts every joint back and stops everything (death, respawn).
@@ -710,10 +740,82 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	local blend = AnimationCore.smoothAlpha(dt, tune.FadeSeconds)
 	local airBlend = AnimationCore.smoothAlpha(dt, tune.AirFadeSeconds)
 
+	-- === transitions: start / stop / pivot over the gait ===
+	table.insert(speedHistory, { now, speed })
+	while #speedHistory > 1 and now - speedHistory[1][1] > tune.StopLookbackSeconds do
+		table.remove(speedHistory, 1)
+	end
+	local peak = 0
+	for _, sample in speedHistory do
+		peak = math.max(peak, sample[2])
+	end
+	local held: Vector3 = ctx.Held or Vector3.zero
+	local flatVelocity = Vector3.new(velocity.X, 0, velocity.Z)
+	local reversal = if held.Magnitude > 1e-3 and flatVelocity.Magnitude > 1e-3
+		then math.deg(math.acos(math.clamp(held.Unit:Dot(flatVelocity.Unit), -1, 1)))
+		else 0
+	local current = transitionTrack
+	if current and not current.IsPlaying then
+		transitionTrack, transitionKind, current = nil, nil, nil
+	end
+	local kind, tier = AnimationCore.transition({
+		Speed = speed,
+		PeakSpeed = peak,
+		Held = held.Magnitude > 1e-3,
+		Reversal = reversal,
+		Grounded = ctx.Grounded and ctx.Mode ~= "AIR" and ctx.Mode ~= "ROLL",
+		Busy = current ~= nil or combatTrack ~= nil or ctx.Mode == "LOCKED",
+		Sprinting = ctx.Sprinting,
+	}, GameConfig)
+	if kind then
+		local name = tier .. kind
+		if kind == "Stop" then
+			-- The stop begins on the foot that is down right now.
+			local gaitName = if tier == "Run"
+				then (if ctx.Sprinting then "Sprint" else "RunForward")
+				else "WalkForward"
+			local gait = r.Layers[gaitName] or r.Layers[if tier == "Run" then "Run" else "Walk"]
+			local phase = if gait and gait.Track.Length > 0
+				then gait.Track.TimePosition / gait.Track.Length
+				else 0
+			name ..= AnimationCore.plantedFoot(phase, GaitContacts[gaitName] or 0)
+		end
+		local track = r.OneShots[name]
+		if track then
+			track:Play(tune.TransitionFadeInSeconds, 1, 1)
+			transitionTrack, transitionKind, current = track, kind, track
+		end
+	end
+	-- A stop gives way the moment input returns; a start once the gait is fully under way.
+	if
+		current
+		and (
+			(transitionKind == "Stop" and held.Magnitude > 1e-3)
+			or (transitionKind == "Start" and speed >= tune.RunFrom)
+			or ctx.Mode == "AIR"
+			or ctx.Mode == "ROLL"
+			or combatTrack ~= nil
+		)
+	then
+		current:Stop(tune.TransitionFadeOutSeconds)
+		transitionTrack, transitionKind, current = nil, nil, nil
+	end
+	local wantTransition = if current
+			and current.TimePosition < current.Length - tune.TransitionFadeOutSeconds
+		then 1
+		else 0
+	transitionWeight += (wantTransition - transitionWeight) * AnimationCore.smoothAlpha(
+		dt,
+		if wantTransition > transitionWeight
+			then tune.TransitionFadeInSeconds
+			else tune.TransitionFadeOutSeconds
+	)
+	local gaitShare = 1 - transitionWeight
+
 	-- === ground blend ===
 	local moving = math.clamp(speed / tune.IdleSpeed, 0, 1)
 	local run = AnimationCore.runBlend(speed, GameConfig)
-	local ground = if airborne or rolling then 0 else 1
+	local ground = (if airborne or rolling then 0 else 1) * gaitShare
 	local sprinting = ctx.Sprinting and r.Layers.Sprint ~= nil
 
 	-- Direction weights settle rather than snap.

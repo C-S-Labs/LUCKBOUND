@@ -527,6 +527,8 @@ local function step(dt: number)
 		Grounded = grounded,
 		RollMoving = LocomotionCore.rollMoving(state, now),
 		LookAt = lockTarget,
+		-- Held movement input (world, flat; zero when none): the animator's start / stop / pivot transitions.
+		Held = held,
 	}, dt)
 
 	-- The shoulder camera's half: re-applied every frame, because the default

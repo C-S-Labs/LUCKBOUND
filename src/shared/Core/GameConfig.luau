@@ -1877,17 +1877,19 @@ local GameConfig = {
 		-- Below this horizontal speed (studs/s) the body stands.
 		IdleSpeed = 0.9,
 		-- Walk -> run crossfade band, in studs/s. Above RunFrom the run clip
-		-- starts to take over; by RunFull it has.
-		RunFrom = 10,
-		RunFull = 15,
+		-- starts to take over; by RunFull it has. Set for the motion-capture gait (2026-10-09,
+		-- docs/design/locomotion/LOCOMOTION_V3.md): its walk covers ~2.3 studs/s and its run ~4.8 at natural pace.
+		RunFrom = 4,
+		RunFull = 7,
 		-- Speeds the clips were authored at, so playback follows the real
 		-- speed without the feet sliding. Stock R15 values.
 		WalkClipSpeed = 11,
 		RunClipSpeed = 24,
 		SprintClipSpeed = 30,
-		-- Playback-rate clamp: past these a clip reads as sped-up footage.
+		-- Playback-rate clamp: past these a clip reads as sped-up footage. The capture gait needs ~x3.1 at the
+		-- expedition run and sprint (LOCOMOTION_V3.md, "The speed constraint"); above the cap the feet slide.
 		MinPlaybackRate = 0.55,
-		MaxPlaybackRate = 2.5,
+		MaxPlaybackRate = 3.5,
 		-- Crossfades.
 		FadeSeconds = 0.18,
 		AirFadeSeconds = 0.1,
@@ -1971,6 +1973,18 @@ local GameConfig = {
 		-- Standing and turning faster than this (rad/s) steps the feet.
 		TurnInPlaceRate = 2.2,
 		TurnInPlaceWeight = 0.55,
+		-- === LOCOMOTION TRANSITIONS (AnimationCore.transition) ===
+		-- A stop clip plays when input is released after moving at least StopMinSpeed (the peak over the last
+		-- StopLookbackSeconds); at or above TransitionRunSpeed it is the run's stop. A pivot plays when the held
+		-- direction turns PivotMinDegrees or more against the current velocity at PivotMinSpeed or faster.
+		StopMinSpeed = 2.5,
+		StopLookbackSeconds = 0.25,
+		TransitionRunSpeed = 6,
+		PivotMinSpeed = 5,
+		PivotMinDegrees = 135,
+		-- A transition fades in over the gait and back out of it.
+		TransitionFadeInSeconds = 0.1,
+		TransitionFadeOutSeconds = 0.2,
 
 		-- === SOUNDS ===
 		-- The Roblox client's built-in character sounds, played by us (the

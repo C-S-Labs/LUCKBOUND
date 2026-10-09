@@ -1,4 +1,13 @@
 [
+ "Fall",
+ "Idle",
+ "JumpStart",
+ "LandHard",
+ "LandSoft",
+ "RunForward",
+ "RunPivot",
+ "RunStopLeft",
+ "RunStopRight",
  "STANCE_ATK_SWEEP2H_H1",
  "STANCE_ATK_SWEEP2H_H2",
  "STANCE_ATK_SWEEP2H_JH",
@@ -30,5 +39,11 @@
  "STANCE_SWORD2H_RUN",
  "STANCE_SWORD2H_SPRINT",
  "STANCE_SWORD2H_UNEQUIP",
- "STANCE_SWORD2H_WALK"
+ "STANCE_SWORD2H_WALK",
+ "Sprint",
+ "WalkForward",
+ "WalkPivot",
+ "WalkStart",
+ "WalkStopLeft",
+ "WalkStopRight"
 ]
