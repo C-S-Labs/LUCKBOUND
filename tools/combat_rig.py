@@ -821,21 +821,22 @@ def sword_walk():
 
 
 def sword_run():
-    """Running: the sword arm swings low at the side, the blade trailing down and back past the right leg (edge
-    forward), opposite the off arm; the tip rises a little as the arm swings back (owner: the forward-pointing
-    hanging blade read as unnatural)."""
+    """Running (owner 2026-10-09, replacing the trailing-blade run): the sword held low at the side like the walk and
+    idle, tip FORWARD and down, the arm bent and swinging with the stride opposite the legs, the tip rising a little as
+    the arm comes forward. Same blade direction as the walk, so the walk-to-run blend never turns the blade through
+    the body; the off arm pumps at ~90 deg like the unarmed run (Elden Ring study)."""
     length, h, q = 0.7, 0.35, 0.175
-    lh = np.array((-1.62, 0.5, -0.3))
+    lh = np.array((-1.55, 0.62, -0.5))
 
     def wk(t, z, lift, tilt):
-        return dict(t=t, grip=(1.62, 0.5 + lift, -0.15 + z), blade=tuple(unit((0.18, -0.62 + tilt, 0.76))), edge=(0.0, 0.77, 0.63))
+        return dict(t=t, grip=(1.6, 0.6 + lift, -0.62 + z), blade=tuple(unit((0.12, -0.38 + tilt, -0.92))), edge=IDLE_EDGE)
 
-    w = [wk(0.0, -0.5, 0.08, -0.06), wk(q, 0.0, 0.0, 0.0), wk(h, 0.42, 0.06, 0.12), wk(3 * q, 0.0, 0.0, 0.0), wk(length, -0.5, 0.08, -0.06)]
+    w = [wk(0.0, -0.38, 0.1, 0.1), wk(q, 0.0, 0.0, 0.0), wk(h, 0.36, 0.06, -0.06), wk(3 * q, 0.0, 0.0, 0.0), wk(length, -0.38, 0.1, 0.1)]
 
     def bk(t, z, lift, yaw):
-        return pose(t, (0, 0, 0), (-5 + yaw, -10, 0), (0, 0, 0), tuple(lh + np.array([0.0, lift, z])))
+        return pose(t, (0, 0, 0), (-5 + yaw, -12, 0), (0, 0, 0), tuple(lh + np.array([0.0, lift, z])))
 
-    b = [bk(0.0, 0.7, 0.08, 6), bk(q, 0.0, 0.0, 0.0), bk(h, -0.7, 0.08, -6), bk(3 * q, 0.0, 0.0, 0.0), bk(length, 0.7, 0.08, 6)]
+    b = [bk(0.0, 0.55, 0.08, 6), bk(q, 0.0, 0.0, 0.0), bk(h, -0.55, 0.12, -6), bk(3 * q, 0.0, 0.0, 0.0), bk(length, 0.55, 0.08, 6)]
     return dict(name="STANCE_ONEHAND_RUN", length=length, loop=True, mask="carry", weapon=weapon_track(rolled("STANCE_ONEHAND_RUN", held(w, b)), length), body=b)
 
 

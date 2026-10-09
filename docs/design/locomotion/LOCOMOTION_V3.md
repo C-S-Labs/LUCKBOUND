@@ -73,6 +73,15 @@ Owner chose option 3 and: "the legs look like a roadrunner". Changes:
 - **Sword walk "same arm"**: a weapon carry's swing is phase-locked to the gait from its LEFT-foot strike
   (`GaitContacts`), so the sword arm is forward when the opposite foot lands, whichever capture the gait is.
 
+## Iteration 4 (owner, 2026-10-09)
+
+- **Running at an angle** (armed and unarmed: the legs are shared): the capture runs ~30 deg toe-out and its sprint
+  feet point ~15 deg sideways with one foot sweeping diagonally. `square_legs`: each leg turned about the hip so the
+  planted foot sweeps straight back, each foot turned about the ankle to a natural 6 deg toe-out while flat. Chest
+  counter-rotation halved on the run / sprint (`TWIST`): +-9 / +-4 deg.
+- **Sword run**: re-keyed with the blade low and FORWARD like the walk (sword pass 18), so the walk-to-run blend no
+  longer turns it through the body.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the

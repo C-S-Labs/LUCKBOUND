@@ -327,6 +327,58 @@ def in_place(frames, keep_y=True):
 # === posture ======================================================================================================
 
 
+def _stance(frames, side, margin):
+    a = np.array([world(p)[f"{side}Foot"][1] for p in frames])
+    lo = a[:, 1].min()
+    return [i for i in range(len(a)) if a[i, 1] < lo + margin]
+
+
+def _flat_toe_yaw(frames, side):
+    """Mean heading (deg, + = toward the character's left) of a foot's toe on the frames it is flat on the ground."""
+    vals = []
+    rows = [(world(p)[f"{side}Foot"][1][1], world(p)[f"{side}Foot"][0] @ np.array([0.0, 0.0, -1.0])) for p in frames]
+    lo = min(r[0] for r in rows)
+    for y, t in rows:
+        if y < lo + 0.08 and abs(t[1]) < 0.45:
+            vals.append(math.degrees(math.atan2(-t[0], -t[2])))
+    return float(np.mean(vals)) if vals else 0.0
+
+
+def square_legs(frames, toe_out=6.0):
+    """Point each leg straight ahead (owner 2026-10-09: the run and sprint read as running at an angle; the capture
+    runs ~30 deg toe-out and its sprint feet point ~15 deg sideways with one foot sweeping diagonally). Per leg:
+    (1) turn the whole leg about the vertical through the hip so the planted foot sweeps straight back; (2) turn the
+    foot about the vertical through the ankle so, while flat on the ground, its toe points ahead with a natural
+    `toe_out`. Contact timing and ground speed are unchanged."""
+    fk = [world(p) for p in frames]
+    turn = {}
+    for side in ("Left", "Right"):
+        idx = _stance(frames, side, 0.06)
+        if len(idx) < 3:
+            idx = _stance(frames, side, 0.12)
+        sweeps = []
+        for i in idx:
+            if i - 1 in idx:
+                v = fk[i][f"{side}Foot"][1] - fk[i - 1][f"{side}Foot"][1]
+                if math.hypot(v[0], v[2]) > 1e-4:
+                    sweeps.append(math.degrees(math.atan2(v[0], v[2])))  # 0 = straight back
+        turn[side] = -float(np.mean(sweeps)) if sweeps else 0.0
+    out = []
+    for pose, f in zip(frames, fk):
+        new = dict(pose)
+        parent = f["LowerTorso"][0]
+        for side in ("Left", "Right"):
+            new[f"{side}UpperLeg"] = (parent.T @ B.ry(turn[side]) @ f[f"{side}UpperLeg"][0], np.zeros(3))
+        out.append(new)
+    fk = [world(p) for p in out]
+    for side, out_sign in (("Left", 1.0), ("Right", -1.0)):
+        yaw = out_sign * toe_out - _flat_toe_yaw(out, side)
+        for pose, f in zip(out, fk):
+            shin = f[f"{side}LowerLeg"][0]
+            pose[f"{side}Foot"] = (shin.T @ B.ry(yaw) @ f[f"{side}Foot"][0], np.zeros(3))
+    return out
+
+
 def level_head(frames, pitch=0.0):
     """The head faces straight ahead and level in the CHARACTER's frame on every frame, whatever the torso does (owner
     2026-10-09: the capture's head turned to the side while running and looked down at idle). `pitch` tilts it."""
@@ -339,7 +391,7 @@ def level_head(frames, pitch=0.0):
     return out
 
 
-def center_torso(frames):
+def center_torso(frames, twist=1.0):
     """Remove a loop's constant sideways tilt and chest twist at the waist (the sprint capture leaned 10-16 deg to one
     side with the chest turned ~15 deg: lopsided; owner: 'hunched'). The per-step sway around the mean is kept."""
     rolls, yaws = [], []
@@ -351,10 +403,12 @@ def center_torso(frames):
         yaws.append(math.degrees(math.atan2(r[0, 2], r[2, 2])))
     roll, yaw = float(np.mean(rolls)), float(np.mean(yaws))
     out = []
-    for pose in frames:
+    for pose, y in zip(frames, yaws):
         new = dict(pose)
         r, t = new["UpperTorso"]
-        new["UpperTorso"] = (B.ry(-yaw) @ B.rz(roll) @ r, t)
+        # `twist` scales the per-step chest counter-rotation about its mean (owner: a big chest swing on the blocky
+        # R15 torso read as running at an angle)
+        new["UpperTorso"] = (B.ry(-yaw - (y - yaw) * (1.0 - twist)) @ B.rz(roll) @ r, t)
         out.append(new)
     return out
 
@@ -447,13 +501,14 @@ STRIDE = {"WalkForward": 1.3, "RunForward": 1.2, "Sprint": 1.0}
 LIFT = {"WalkForward": 1.0, "RunForward": 1.1, "Sprint": 1.05}
 QUICKEN = {"RunForward": 1.6, "Sprint": 1.6}
 PITCH = {"WalkForward": -5.0, "RunForward": -3.5, "Sprint": -4.0}
+TWIST = {"RunForward": 0.5, "Sprint": 0.5}
 
 
 def loop_clip(src, slot, pitch=0.0):
     fr = loop_face(load(src))
-    fr = stance_warp(fr, QUICKEN.get(slot, 1.0))
+    fr = square_legs(stance_warp(fr, QUICKEN.get(slot, 1.0)))
     fr = stride_warp(fr, STRIDE.get(slot, 1.0), LIFT.get(slot, 1.0))
-    fr = center_torso(posture(fr, torso_pitch=PITCH.get(slot, 0.0) + pitch))
+    fr = center_torso(posture(fr, torso_pitch=PITCH.get(slot, 0.0) + pitch), TWIST.get(slot, 1.0))
     return carriage(fr, slot, left_contact(fr))
 
 

@@ -69,8 +69,12 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Iteration 3: head level and forward in all clips + neck counter-lean, camera head-look off; sword carries
   phase-locked from the gait's left-foot strike (fixes the "same arm" sword walk).
 
+- Iteration 4: legs squared (no more running at an angle), chest twist halved, sword run re-keyed blade-forward
+  (no blade through the body on walk -> run). Owner's clip RobloxStudioBeta_4.mp4 decoded as solid black (1.1 MB):
+  diagnosed from the clips instead.
+
 ### Stopped at
-- Owner Studio test of iteration 3.
+- Owner Studio test of iteration 4.
 
 ### Next
 1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.
