@@ -401,10 +401,10 @@ def chain_start(fn, t):
 STANCE_X = 0.65
 ATTACK_SPEED = 1.067  # baked attack clips play this much faster than their authored key times (game data is divided by it)
 IDLE_FEET = {"L": (-STANCE_X, REST_FEET["L"][1], -0.3), "R": (STANCE_X, REST_FEET["R"][1], 0.22)}  # staggered: off-hand foot leads
-IDLE_GRIP = (1.85, 0.3, -0.35)  # arm flared out from the thigh (R15 rest wrist is at x 1.5), nearly straight
+IDLE_GRIP = (1.72, 0.4, -0.45)  # arm flared out from the thigh (R15 rest wrist is at x 1.5), nearly straight
 IDLE_BLADE = (0.12, -0.38, -0.92)  # hanging low, tip down and forward, angled a little outward
 IDLE_EDGE = (0.0, 0.92, -0.38)
-IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (-3, 0, 0), (-5, -6, 0), (0, -0.12, 0), (-1.82, 0.33, -0.45)
+IDLE_HIPS, IDLE_TORSO, IDLE_HIP_T, IDLE_LHAND = (-3, 0, 0), (-5, -1.5, 0), (0, -0.08, 0), (-1.7, 0.42, -0.5)  # near upright (owner)
 
 # Locomotion step per attack (start, seconds, distance): the clip's footwork and Sword.luau's Movement agree on these.
 STEPS = {"SWEEP_L1": (0.36, 0.14, 1.0), "SWEEP_L2": (0.16, 0.14, 0.5), "SWEEP_L3": (0.34, 0.16, 1.2), "SWEEP_H1": (0.62, 0.16, 1.0)}
@@ -434,8 +434,8 @@ def idle_key(t, **w):
 def sword_idle():
     """Loose but ready: weight low, feet apart, sword hanging away from the thigh, off arm free; a slow breath."""
     length = 2.0
-    w = [idle_key(0.0), dict(t=1.0, grip=(1.85, 0.26, -0.55), blade=IDLE_BLADE, edge=IDLE_EDGE, free=True), idle_key(2.0)]
-    b = [idle_pose(0.0), pose(1.0, IDLE_HIPS, (-5, -7.5, 0), (0, -0.16, 0), (-1.82, 0.29, -0.3)), idle_pose(2.0)]
+    w = [idle_key(0.0), dict(t=1.0, grip=(1.72, 0.36, -0.45), blade=IDLE_BLADE, edge=IDLE_EDGE, free=True), idle_key(2.0)]
+    b = [idle_pose(0.0), pose(1.0, IDLE_HIPS, (-5, -2.5, 0), (0, -0.11, 0), (-1.7, 0.39, -0.5)), idle_pose(2.0)]
     feet = feet_track(length, (0.0, 1.0, 0.0), [], start=IDLE_FEET)
     return dict(name="STANCE_ONEHAND_IDLE", length=length, loop=True, mask="full", weapon=weapon_track(rolled("STANCE_ONEHAND_IDLE", held(w, b)), length), body=b, feet=feet)
 
@@ -869,7 +869,7 @@ SW2_FEET = {"L": (-0.85, REST_FEET["L"][1], -0.55), "R": (0.85, REST_FEET["R"][1
 SW2_GRIP = (0.4, 0.95, -1.05)  # right fist in front of the right hip, low-chest height
 SW2_BLADE = (0.05, 0.95, -0.3)  # upright, tip slightly forward
 SW2_EDGE = (0.0, 0.3, 0.95)
-SW2_HIPS, SW2_TORSO, SW2_HIP_T = (-15, 0, 0), (-20, -9, 0), (0.05, -0.28, 0.05)  # turned right so the left arm reaches the hilt
+SW2_HIPS, SW2_TORSO, SW2_HIP_T = (-15, 0, 0), (-20, -3.5, 0), (0.05, -0.22, 0.05)  # turned right so the left arm reaches the hilt
 SW2_LHAND = (0.3, 0.3, -0.9)  # required by pose() but unused: two_hands() puts the left hand on the hilt
 
 
@@ -892,7 +892,7 @@ def sword2h_idle():
     """Upright two-handed guard, wide staggered stance, knees soft; a slow breath."""
     length = 2.0
     w = [sw2_key(0.0), dict(t=1.0, grip=(0.4, 0.9, -1.07), blade=SW2_BLADE, edge=SW2_EDGE, free=True), sw2_key(2.0)]
-    b = [sw2_pose(0.0), pose(1.0, SW2_HIPS, (-20, -10.5, 0), (0.05, -0.32, 0.05), SW2_LHAND), sw2_pose(2.0)]
+    b = [sw2_pose(0.0), pose(1.0, SW2_HIPS, (-20, -4.5, 0), (0.05, -0.25, 0.05), SW2_LHAND), sw2_pose(2.0)]
     feet = feet_track(length, (0.0, 1.0, 0.0), [], start=SW2_FEET)
     return sw2_clip(SW2_IDLE, length, w, b, loop=True, feet=feet)
 

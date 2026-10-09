@@ -15,4 +15,5 @@ pose (right fist at the grip, left 0.7 lower on the hilt) and the arm solver pic
 
 | # | Commit | Pass | Verdict | Owner notes | Lesson |
 |---|---|---|---|---|---|
-| 00 | (this commit) | first rig set: guard idle, carries, L1 down-cut, L2 low sweep, H1 rising drive | pending | | |
+| 00 | 96b35b3 | first rig set: guard idle, carries, L1 down-cut, L2 low sweep, H1 rising drive | REJECTED (choppy) | "quite choppy, the same issues we tried to prevent with one hand" | see 01 |
+| 01 | (next commit) | batch: L3, H2; arm smoothing (walk pops 21 -> 5 deg); taller guard | pending | 00 looked choppy: keys stop-start the blade and the arm solver popped between near-equal choices | smooth the solved arms; pass-through keys |

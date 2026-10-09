@@ -24,7 +24,11 @@ WRIST_FLEX_SOFT, WRIST_FLEX_MAX = 45.0, 70.0
 WRIST_DEV_SOFT, WRIST_DEV_MAX = 20.0, 32.0
 CLEAR_MARGIN = 0.12  # studs between an arm capsule and the torso / pelvis / head
 SWIVEL_STEP = 5.0  # degrees
-SMOOTH = 0.6  # cost per (10 degrees of swivel change per frame)^2
+SMOOTH = 0.6
+# After the dynamic-programming pass picks a swivel and a hand roll per frame (on a 5 / 15 degree grid), both are
+# low-pass filtered over neighbouring frames and the arm is rebuilt at the exact filtered values, so near-equal
+# neighbouring choices no longer make the arms pop frame to frame (owner: the two-hand clips looked choppy).
+SMOOTH_SIGMA_FRAMES = 1.5  # cost per (10 degrees of swivel change per frame)^2
 BODY_PRIMS = ("torso", "pelvis", "head")
 
 
@@ -76,7 +80,7 @@ ANCHOR_W = 20.0  # cost per (10 degrees of arm difference from an anchor pose)^2
 LOCK_TOL = 0.0  # in a locked (edge-leading) frame only the authored roll or its half turn are allowed
 
 
-def arm_candidates(side, frames, prims, w=None, rh=None):
+def arm_candidates(side, frames, prims, w=None, rh=None, phis=None):
     off = B.BODY_EXACT["offset"]
     d_u = np.array(off[f"{side}LowerArm"], float)
     fore = -float(off[f"{side}Hand"][1])
@@ -95,8 +99,7 @@ def arm_candidates(side, frames, prims, w=None, rh=None):
     a0 = shortest_arc(v, sw)
     n = unit(sw)
     out = []
-    for k in range(int(360 / SWIVEL_STEP)):
-        phi = -180.0 + k * SWIVEL_STEP
+    for phi in phis if phis is not None else (-180.0 + k * SWIVEL_STEP for k in range(int(360 / SWIVEL_STEP))):
         ru = axis_angle(n, phi) @ a0
         rf0 = ru @ B.rx(th)
         p = twist_y(rf0.T @ rh)
@@ -120,6 +123,22 @@ def arm_candidates(side, frames, prims, w=None, rh=None):
                         cost += 30.0 * ((CLEAR_MARGIN - gap) / 0.1) ** 2
         out.append(dict(phi=phi, ru=ru, rf=rf, rh=rh, cost=cost, p=p, sh=sh, fl=fl, dv=dv, th=th, reach=L - up_len - fore))
     return out
+
+
+def _smooth_deg(values, sigma, loop):
+    """Gaussian low-pass of an angle sequence (degrees), unwrapped first so +179 / -179 neighbours average sensibly."""
+    v = np.degrees(np.unwrap(np.radians(np.asarray(values, float))))
+    n = len(v)
+    if n < 3 or sigma <= 0:
+        return v
+    r = int(math.ceil(3 * sigma))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    if loop:
+        ext = np.concatenate([v[-r - 1 : -1] - (v[-1] - v[0]), v, v[1 : r + 1] + (v[-1] - v[0])])
+    else:
+        ext = np.concatenate([np.full(r, v[0]), v, np.full(r, v[-1])])
+    return np.convolve(ext, k, mode="valid")
 
 
 def _dp(cands, trans):
@@ -215,11 +234,41 @@ def solve(poses, loop=False, weapon=None):
         dpsi = (psis[:, None] - psis[None, :] + 180.0) % 360.0 - 180.0
         trans = SMOOTH * (dphi / 10.0) ** 2 + ROLL_SMOOTH * (dpsi / 15.0) ** 2 + 400.0 * (np.maximum(0.0, np.abs(dpsi) - 15.0) / 15.0) ** 2
         idx = _dp(cands, trans)
+        # smooth the chosen swivel and roll, then rebuild each arm at the filtered values
+        phi_s = _smooth_deg([cands[i][ci]["phi"] for i, ci in enumerate(idx)], SMOOTH_SIGMA_FRAMES, loop)
+        psi_s = _smooth_deg([cands[i][ci]["psi"] for i, ci in enumerate(idx)], SMOOTH_SIGMA_FRAMES, loop)
+        chosen = []
+        for i, ci in enumerate(idx):
+            f, pr = frames[i], prims[i]
+            psi = float(psi_s[i])
+            fixed = weapon is not None and (weapon.get("fixed") is True or i in weapon.get("fixed", ()))
+            if fixed and not (two and side == "Left"):
+                psi = 0.0
+            if side == "Right" and weapon is not None and i in weapon.get("locked", ()):  # strike: keep an edge leading
+                near = min((0.0, 180.0, 360.0, -180.0), key=lambda c0: abs(((psi - c0 + 180.0) % 360.0) - 180.0))
+                d = ((psi - near + 180.0) % 360.0) - 180.0
+                psi = near + max(-15.0, min(15.0, d))
+            rh0, w0 = f[f"{side}Hand"]
+            if two:
+                h = hands[i]
+                r_w = np.asarray(h["R"], float)
+                rel = np.asarray(weapon["rel"][side], float)
+                rh = r_w @ B.ry(psi) @ rel.T
+                w = np.asarray(h[side], float) - rh @ gfw
+            elif side == "Right" and weapon is not None and len(rolls) > 1:
+                r_rel = np.asarray(weapon["r_rel"], float)
+                grip = w0 + rh0 @ gfw
+                rh = rh0 @ r_rel @ B.ry(psi) @ r_rel.T
+                w = grip - rh @ gfw
+            else:
+                rh, w, psi = rh0, w0, 0.0
+            c = arm_candidates(side, f, pr, w, rh, phis=[float(phi_s[i])])[0]
+            c["psi"] = psi
+            chosen.append(c)
         worst = dict(p=0.0, sh=0.0, fl=0.0, dv=0.0)
         if side == "Right":
-            psis_out = [cands[i][ci]["psi"] for i, ci in enumerate(idx)]
-        for i, ci in enumerate(idx):
-            c = cands[i][ci]
+            psis_out = [c["psi"] for c in chosen]
+        for i, c in enumerate(chosen):
             rt = frames[i]["UpperTorso"][0]
             mats[i][f"{side}UpperArm"] = (rt.T @ c["ru"], mats[i][f"{side}UpperArm"][1])
             mats[i][f"{side}LowerArm"] = (c["ru"].T @ c["rf"], mats[i][f"{side}LowerArm"][1])
