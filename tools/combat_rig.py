@@ -1501,25 +1501,29 @@ def sheathe_clip(name, start_key, start_pose, grip=None):
     return c
 
 
-def draw_clip(name, end_key, end_pose, length=0.72, grip=None):
+def draw_clip(name, end_key, end_pose, length=0.72, grip=None, edges=((0.914, 0.355, 0.195), (0.513, -0.234, 0.826))):
+    """The draw: reach across, take the hilt at the hip (the server puts the sword in the hand at DRAW_SWAP), pull it
+    out along the sheath, then carry it round a set arc that stays OUTSIDE the body (owner: a free turn spun it ~180
+    deg, then the first arc cut through the torso): the tip rises out past the left side of the head, the blade comes
+    upright above the forehead, then drops forward into the guard. The arc keys' edges are pinned (searched) so the
+    roll spreads evenly instead of flipping on one frame."""
     hk = holster_key(DRAW_SWAP, grip)
-    b_dir, e_end = unit((0.25, 0.4, -0.88)), np.array(end_key["edge"], float)
+    two = grip is not None
+    settle_grip, settle_blade = ((0.6, 1.4, -1.45), (0.12, 0.88, -0.46)) if two else ((1.1, 1.05, -1.25), (0.25, 0.4, -0.88))
+    b_dir, e_end = unit(settle_blade), np.array(end_key["edge"], float)
     settle_edge = tuple(float(x) for x in unit(e_end - (e_end @ b_dir) * b_dir))
     w = [
         rest_key(0.0, grip),
         dict(hk, t=DRAW_SWAP - 0.06),
         hk,  # hand on the hilt: the server puts the sword in the hand here
-        dict(hk, t=DRAW_SWAP + 0.08, grip=tuple(np.array(hk["grip"]) + np.array((0.1, 0.3, -0.45))), edge=None, exact=False),  # pulled out along the scabbard
-        # Out of the sheath the blade is nearly opposite the guard's direction, so it is carried round a set arc
-        # (owner: a free turn spun it ~180 deg at the right side): the tip rises out to the back-left, the blade
-        # comes upright in front of the chest, then drops forward into the guard. The arc keys' edges are pinned
-        # (searched) so the roll spreads evenly over the arc instead of flipping on one frame.
-        dict(t=0.42, grip=(-0.2, 1.15, -1.3), blade=(-0.75, 0.25, 0.6), edge=(-0.655, -0.309, -0.69), free=True, exact=True),
-        dict(t=0.51, grip=(0.3, 1.45, -1.2), blade=(-0.1, 0.97, 0.2), edge=(-0.515, 0.122, -0.848), free=True, exact=True),
-        dict(t=0.61, grip=(1.1, 1.0, -1.1), blade=(0.25, 0.4, -0.88), edge=settle_edge, free=True, exact=True),  # edge pinned to the guard's: no roll flip as it settles
+        dict(hk, t=DRAW_SWAP + 0.08, grip=tuple(np.array(hk["grip"]) + np.array((0.1, 0.3, -0.45))), edge=None, exact=False),  # pulled out along the sheath
+        dict(t=0.42, grip=(-0.55, 1.75, -1.4), blade=(-0.35, 0.45, 0.82), edge=edges[0], free=True, exact=True),  # tip rising past the left of the head
+        dict(t=0.51, grip=(0.1, 1.9, -1.35), blade=(-0.05, 0.95, 0.3), edge=edges[1], free=True, exact=True),  # upright above the forehead
+        dict(t=0.61, grip=settle_grip, blade=settle_blade, edge=settle_edge, free=True, exact=True),  # edge pinned to the guard's
         end_key,
     ]
-    b = [rest_pose(0.0), reach_pose(DRAW_SWAP - 0.06, grip), reach_pose(DRAW_SWAP + 0.08, grip), pose(0.5, (0, 0, 0), (12, -6, 0), (0, 0, 0), (-1.5, 0.2, -0.1)), end_pose]
+    back = (-1.55, 0.95, 0.85)  # the off arm drawn back and out, clear of the blade leaving the sheath
+    b = [rest_pose(0.0), reach_pose(DRAW_SWAP - 0.06, grip), reach_pose(DRAW_SWAP + 0.08, grip, lhand=back), pose(0.5, (0, 0, 0), (12, -2, 0), (0, 0, 0), back), end_pose]
     c = dict(name=name, length=length, loop=False, mask="carry", weapon=weapon_track(held(w, b), length), body=b, anchor=("end",), fixed="all")
     if grip is not None:
         c["grip"] = grip
@@ -1541,7 +1545,7 @@ def sword2h_unequip():
 
 
 def sword2h_draw():
-    c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.72), sw2_pose(0.72), grip=GRIP_TWO)
+    c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.72), sw2_pose(0.72), grip=GRIP_TWO, edges=((0.789, 0.614, -0.0), (-0.775, 0.153, -0.613)))
     c["idle"] = SW2_IDLE
     return c
 
