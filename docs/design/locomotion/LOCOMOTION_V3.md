@@ -49,9 +49,25 @@ At the current speeds the legs must cycle ~3x faster than the capture (and than 
 keep the speeds (fast cadence), lower the speeds toward natural cadence (a Movement V2 retune: owner's call), let the
 feet slide a little, or a longer-legged character. See the owner decision in WORKLOG.
 
+## Iteration 2 (owner Studio clip review, 2026-10-09)
+
+Owner chose option 3 and: "the legs look like a roadrunner". Changes:
+- **Speeds** (Movement V2 retune, owner-approved option 3): expedition run 15 -> 10, sprint 23.85 -> 17; hub run 24 ->
+  13, sprint 38.6 -> 24 (the sprint now carries the hub traversal budget; test updated).
+- **Stance warp** (`stance_warp`, QUICKEN 1.6 on run and sprint): ground contact 1.6x shorter, flight longer, same
+  cycle. The planted foot sweeps faster, so each cycle covers more ground. `ground_speed` now measures the PLANTED
+  foot only (the old average undercounted: the run was really 6.1 studs/s, not 4.8, so iteration 1 also slid).
+  Result at expedition speeds: run x1.18 (0.68 s cycle, ER 0.67), sprint x1.07 (0.53 s, ER 0.58).
+- **Arms**: the capture's arms (flung out wide and high on R15) replaced by the study's carriage (`CARRIAGE`:
+  swing, elbow, small abduction per gait; idle elbows 25 deg, fists by the thighs), swinging opposite the legs.
+- **Sprint**: natural stride (no stretch, no hip drop), constant sideways tilt and chest twist removed
+  (`center_torso`), procedural sprint lean 5 -> 2 deg (the clip carries the study's ~30).
+- **Pivot**: the body snaps round with the controller's reversal turn (up to 1200 deg/s); `RunPivot` is now only
+  the run stop's braking plant (0.4 s); the walk pivot clip is gone.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the
   controller's turn.
-- Arm carriage re-key toward the frame study; directional strafes (lock-on).
+- Directional strafes (lock-on); a tucked Elden Ring fall pose (the capture's falling idle is pitched ~60 deg).
 - Weapon carries re-fitted to the new gait.

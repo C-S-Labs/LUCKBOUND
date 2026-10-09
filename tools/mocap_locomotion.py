@@ -97,15 +97,19 @@ def ankles(frames):
 
 
 def ground_speed(frames, length):
-    """Studs/s the planted (lower) foot slides back relative to the body: the speed the clip covers ground at."""
+    """Studs/s a PLANTED foot sweeps back relative to the body (ankle within 0.06 studs of its lowest): the body
+    speed at which that foot does not slide. Flight and swing do not count (stance_warp changes only stance)."""
     a = ankles(frames)
-    travel = 0.0
+    lo = {f: min(x[f][1] for x in a) for f in ("L", "R")}
+    dt = length / max(1, len(a) - 1)
+    travel, time = 0.0, 0.0
     for i in range(1, len(a)):
-        foot = "L" if a[i]["L"][1] < a[i]["R"][1] else "R"
-        if (a[i - 1]["L"][1] < a[i - 1]["R"][1]) == (foot == "L"):
-            d = a[i][foot] - a[i - 1][foot]
-            travel += math.hypot(d[0], d[2])
-    return travel / length
+        for f in ("L", "R"):
+            if a[i][f][1] < lo[f] + 0.06 and a[i - 1][f][1] < lo[f] + 0.06:
+                d = a[i][f] - a[i - 1][f]
+                travel += math.hypot(d[0], d[2])
+                time += dt
+    return travel / time if time > 0 else 0.0
 
 
 # === stride warp + leg IK =========================================================================================
@@ -186,6 +190,85 @@ def _gauss(v, sigma):
     return np.convolve(np.concatenate([np.full(r, v[0]), v, np.full(r, v[-1])]), k, mode="valid")
 
 
+# === stance timing ================================================================================================
+
+
+def _resample(frames, src_times, n_out):
+    """Poses at n_out uniform times over [0, 1] from frames placed at src_times (0..1, increasing): rotations
+    slerped, translations lerped."""
+    out = []
+    for i in range(n_out):
+        u = i / (n_out - 1)
+        k = max(0, min(len(src_times) - 2, int(np.searchsorted(src_times, u, side="right")) - 1))
+        a, b = src_times[k], src_times[k + 1]
+        w = 0.0 if b <= a else (u - a) / (b - a)
+        pa, pb = frames[k], frames[k + 1]
+        pose = {}
+        for part in pa:
+            ra, ta = pa[part]
+            rb, tb = pb.get(part, pa[part])
+            q = B.slerp(B.quat_of(np.asarray(ra)), B.quat_of(np.asarray(rb)), w)
+            pose[part] = (B.mat_of(q), np.asarray(ta) * (1 - w) + np.asarray(tb) * w)
+        out.append(pose)
+    return out
+
+
+def stance_warp(frames, quicken):
+    """A loop's ground contacts made `quicken` times shorter and its flight correspondingly longer, the cycle
+    length unchanged: while a foot is down it sweeps back `quicken` times faster, so the clip covers that much more
+    ground at the same tempo (a sprinter's shorter contact). Contact = an ankle within 0.06 studs of its lowest."""
+    if abs(quicken - 1.0) < 1e-6:
+        return frames
+    a = ankles(frames)
+    lo = {f: min(x[f][1] for x in a) for f in ("L", "R")}
+    down = np.array([any(x[f][1] < lo[f] + 0.06 for f in ("L", "R")) for x in a])
+    n = len(frames)
+    seg = np.array([1.0 / quicken if (down[i] and down[i + 1]) else 1.0 for i in range(n - 1)])
+    grounded = seg < 1.0
+    air = ~grounded
+    if air.any():  # stretch the airborne steps so the total stays one cycle
+        seg[air] = (1.0 - seg[grounded].sum() / (n - 1)) / air.sum() * (n - 1)
+    seg = seg / seg.sum()
+    times = np.concatenate([[0.0], np.cumsum(seg)])
+    return _resample(frames, times, n)
+
+
+# === arm carriage (Elden Ring frame study) =========================================================================
+# Per gait: shoulder swing forward / back (deg from hanging), elbow bend at the forward / back extreme, abduction (the
+# upper arm out from the side; small on R15, whose arms already hang outside a 2-stud torso). Fists close to the body,
+# never crossing the midline. Study: walk +15 / -20, elbow 20-45; run +30 / -40, elbow ~90; sprint +-55, elbow ~90.
+CARRIAGE = {
+    "Idle": dict(fwd=4, back=4, elbow_f=26, elbow_b=24, abd=7),
+    "WalkForward": dict(fwd=15, back=-20, elbow_f=40, elbow_b=22, abd=6),
+    "RunForward": dict(fwd=32, back=-38, elbow_f=95, elbow_b=80, abd=8),
+    "Sprint": dict(fwd=52, back=-50, elbow_f=100, elbow_b=85, abd=10),
+}
+
+
+def carriage(frames, slot, left_contact):
+    """Replace the arms with the study's carriage, swinging opposite the legs: the RIGHT arm is fully forward when
+    the LEFT foot strikes (`left_contact`, a fraction of the cycle)."""
+    c = CARRIAGE[slot]
+    n = len(frames)
+    out = []
+    for i, pose in enumerate(frames):
+        u = i / max(1, n - 1)
+        s = math.cos(2 * math.pi * (u - left_contact))  # +1 right arm forward, -1 right arm back
+        new = dict(pose)
+        for side, sign in (("Right", 1.0), ("Left", -1.0)):
+            k = s * sign
+            mid, amp = (c["fwd"] + c["back"]) / 2, (c["fwd"] - c["back"]) / 2
+            flex = mid + amp * k
+            w = (k + 1) / 2  # 1 at this arm's forward extreme
+            elbow = c["elbow_b"] + (c["elbow_f"] - c["elbow_b"]) * w
+            abd = c["abd"] * (1 if side == "Right" else -1)
+            new[f"{side}UpperArm"] = (B.rz(abd) @ B.rx(flex), np.zeros(3))
+            new[f"{side}LowerArm"] = (B.rx(elbow), np.zeros(3))
+            new[f"{side}Hand"] = (B.rx(-8), np.zeros(3))
+        out.append(new)
+    return out
+
+
 # === facing =======================================================================================================
 
 
@@ -242,6 +325,27 @@ def in_place(frames, keep_y=True):
 
 
 # === posture ======================================================================================================
+
+
+def center_torso(frames):
+    """Remove a loop's constant sideways tilt and chest twist at the waist (the sprint capture leaned 10-16 deg to one
+    side with the chest turned ~15 deg: lopsided; owner: 'hunched'). The per-step sway around the mean is kept."""
+    rolls, yaws = [], []
+    for pose in frames:
+        w = world(pose)
+        v = w["Head"][1] - w["LowerTorso"][1]
+        rolls.append(math.degrees(math.atan2(v[0], v[1])))
+        r = w["LowerTorso"][0].T @ w["UpperTorso"][0]
+        yaws.append(math.degrees(math.atan2(r[0, 2], r[2, 2])))
+    roll, yaw = float(np.mean(rolls)), float(np.mean(yaws))
+    out = []
+    for pose in frames:
+        new = dict(pose)
+        r, t = new["UpperTorso"]
+        new["UpperTorso"] = (B.ry(-yaw) @ B.rz(roll) @ r, t)
+        out.append(new)
+    return out
+
 
 
 def posture(frames, torso_pitch=0.0, pelvis_y=0.0):
@@ -325,15 +429,20 @@ def planted_at(frames, i):
 # 2026-10-09: walk/run x1.3, sprint x1.15); the measured ground speed it yields is what CharacterAnimator divides the
 # body speed by. PITCH brings the capture's torso lean to the Elden Ring frame study (ELDEN_RING_LOCOMOTION_STUDY.md:
 # walk ~5, run ~16, sprint ~30 deg; capture: 10 / 19.5 / 34).
-STRIDE = {"WalkForward": 1.3, "RunForward": 1.3, "Sprint": 1.15}
-LIFT = {"WalkForward": 1.0, "RunForward": 1.1, "Sprint": 1.1}
+# QUICKEN shortens ground contact (stance_warp) so a loop covers more ground at the same tempo (owner 2026-10-09:
+# "the legs look like a roadrunner"). The sprint keeps its natural stride (owner: taller, not crouched).
+STRIDE = {"WalkForward": 1.3, "RunForward": 1.2, "Sprint": 1.0}
+LIFT = {"WalkForward": 1.0, "RunForward": 1.1, "Sprint": 1.05}
+QUICKEN = {"RunForward": 1.6, "Sprint": 1.6}
 PITCH = {"WalkForward": -5.0, "RunForward": -3.5, "Sprint": -4.0}
 
 
 def loop_clip(src, slot, pitch=0.0):
     fr = loop_face(load(src))
+    fr = stance_warp(fr, QUICKEN.get(slot, 1.0))
     fr = stride_warp(fr, STRIDE.get(slot, 1.0), LIFT.get(slot, 1.0))
-    return posture(fr, torso_pitch=PITCH.get(slot, 0.0) + pitch)
+    fr = center_torso(posture(fr, torso_pitch=PITCH.get(slot, 0.0) + pitch))
+    return carriage(fr, slot, left_contact(fr))
 
 
 def one_shot(src, trim=None, turn=False):
@@ -345,7 +454,7 @@ def one_shot(src, trim=None, turn=False):
 def build_set():
     """{slot: (frames, loop)} for every slot this file owns."""
     clips = {
-        "Idle": (loop_face(load("Unarmed_Idle")), True),
+        "Idle": (carriage(loop_face(load("Unarmed_Idle")), "Idle", 0.0), True),
         "WalkForward": (loop_clip("Unarmed_Walk_Forward", "WalkForward"), True),
         "RunForward": (loop_clip("Unarmed_Run_Forward", "RunForward"), True),
         "Sprint": (loop_clip("Standing_Sprint_Forward", "Sprint"), True),
@@ -354,8 +463,9 @@ def build_set():
         "LandSoft": (one_shot("Unarmed_Jump", (45, 66)), False),
         "LandHard": (one_shot("Falling_To_Landing", (8, 30)), False),
         "WalkStart": (one_shot("Start_Walking", (9, 54)), False),
-        "WalkPivot": (one_shot("Walking_Turn_180", turn=True), False),
-        "RunPivot": (one_shot("Running_Turn_180", turn=True), False),
+        # Pivot (owner: the body snaps round with the controller's fast reversal turn; the clip only plants and
+        # dips): the braking plant of the run stop. A walk reverses with the turn alone.
+        "RunPivot": (one_shot("Run_To_Stop", (0, 12)), False),
     }
     # Stops: one capture per gait, mirrored for the other foot; named by the foot planted as the stop begins.
     for gait, src, trim in (("Walk", "Stop_Walking", (30, 75)), ("Run", "Run_To_Stop", None)):

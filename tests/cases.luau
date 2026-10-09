@@ -5601,9 +5601,11 @@ do
 	end
 
 	-- === profiles ===================================================
+	-- Owner 2026-10-09 (Locomotion V3, option 3): the run slowed for a natural leg tempo; the SPRINT now carries
+	-- the hub's traversal budget.
 	check(
-		"the hub walks at the hub's traversal budget",
-		HUB.WalkSpeed == GameConfig.Scale.WalkSpeed
+		"the hub sprints at the hub's traversal budget",
+		HUB.SprintSpeed >= GameConfig.Scale.WalkSpeed - 1e-6
 	)
 	check("an expedition moves slower than the hub", EXP.WalkSpeed < HUB.WalkSpeed)
 	check(

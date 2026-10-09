@@ -62,8 +62,12 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   lengths per second (run / sprint), the expedition 8.6 / 13.6, the hub 13.7 / 22. At current speeds the capture
   must play ~x3 (run cycle 0.26 s vs ER 0.67). Owner to choose: keep speeds, lower them, slide, or longer legs.
 
+- Iteration 2 after two owner Studio clips (frame-by-frame review): owner option 3; speeds expedition 10 / 17, hub
+  13 / 24; stance warp (shorter ground contact) puts the legs at ER tempo; ER arm carriage; taller centred sprint;
+  pivot = fast body turn + braking plant (LOCOMOTION_V3.md "Iteration 2").
+
 ### Stopped at
-- Owner Studio test: the new set at current speed and with `/speed` lowered (ER pace), plus the transitions.
+- Owner Studio test of iteration 2 (owner will say what to keep).
 
 ### Next
 1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.

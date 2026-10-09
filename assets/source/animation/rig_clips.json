@@ -42,7 +42,6 @@
  "STANCE_SWORD2H_WALK",
  "Sprint",
  "WalkForward",
- "WalkPivot",
  "WalkStart",
  "WalkStopLeft",
  "WalkStopRight"

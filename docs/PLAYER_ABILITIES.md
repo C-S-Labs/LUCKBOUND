@@ -83,7 +83,7 @@ stands inside a loaded expedition stage, HUB otherwise.
 
 | | Hub | Expedition |
 |---|---|---|
-| Walk / sprint | 24 / 38.64 studs/s | 15 / 23.85 studs/s |
+| Walk / sprint | 13 / 24 studs/s (was 24 / 38.64; Locomotion V3, 2026-10-09) | 10 / 17 studs/s (was 15 / 23.85) |
 | Free ground speed-up / slow-down | 0s / 0s | 0s / 0s |
 | Target lock-on / action profile ramps | 0.08s / 0.05s | 0.12s / 0.08s |
 | Air control | 0.8 | 0.45 |

@@ -9,7 +9,7 @@ return {
 	RunBackward = 12.32,
 	RunRight = 10.00,
 	RunLeft = 10.00,
-	RunForward = 4.80,
-	Sprint = 7.54,
-	WalkForward = 2.34,
+	RunForward = 8.50,
+	Sprint = 15.94,
+	WalkForward = 2.46,
 }

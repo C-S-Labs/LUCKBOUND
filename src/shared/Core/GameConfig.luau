@@ -1700,8 +1700,11 @@ local GameConfig = {
 		-- loaded expedition stage, HUB otherwise.
 		Profiles = {
 			HUB = {
-				SpeedScale = 1, -- 24 studs/s
-				SprintMultiplier = 1.61, -- 24 -> ~38.6 (owner: +1.5 studs/s)
+				-- Locomotion V3 (owner 2026-10-09, option 3): the run slowed so the legs keep a natural tempo
+				-- (docs/design/locomotion/LOCOMOTION_V3.md); the sprint is the fast way across (13 -> 24, the
+				-- old run, so the traversal budget below still holds sprinting). Was 24 / 38.6.
+				SpeedScale = 0.542, -- 13 studs/s
+				SprintMultiplier = 1.846, -- 13 -> 24
 				-- Short on purpose: long ramps read as sliding on ice (owner's
 				-- first Studio walk, 2026-09-28).
 				AccelerationSeconds = 0.08,
@@ -1721,8 +1724,10 @@ local GameConfig = {
 				-- The middle ground the owner asked for: heavier than the hub,
 				-- lighter than a Souls game. Owner gait iteration: 15 walking,
 				-- 23.85 sprinting, with cadence still matched to stride coverage.
-				SpeedScale = 0.625,
-				SprintMultiplier = 1.59,
+				-- Locomotion V3 (owner 2026-10-09): run 10 / sprint 17 puts the capture gait at Elden Ring's tempo
+				-- (run cycle ~0.68 s, sprint ~0.53 s). Was 15 / 23.85.
+				SpeedScale = 0.417,
+				SprintMultiplier = 1.7,
 				-- Weight comes from costs and the ramps, not from sliding.
 				AccelerationSeconds = 0.12,
 				DecelerationSeconds = 0.08,
@@ -1946,7 +1951,7 @@ local GameConfig = {
 		-- Into acceleration (pitch) and into turns (bank), in degrees.
 		MaxLeanDegrees = 9,
 		LeanPerAcceleration = 0.09, -- degrees per studs/s^2
-		SprintLeanDegrees = 5, -- extra forward lean while sprinting
+		SprintLeanDegrees = 2, -- extra forward lean while sprinting (the clip carries the study's ~30 deg)
 		MaxBankDegrees = 11,
 		BankPerTurnRate = 2.4, -- degrees per rad/s, scaled by speed
 		LeanSmoothSeconds = 0.12,
