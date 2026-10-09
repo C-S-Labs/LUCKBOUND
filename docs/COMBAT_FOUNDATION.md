@@ -275,6 +275,16 @@ combat (clear state/buffer/ledgers/projectiles, bump `Revision`) → destroy old
 before commit keeps the old weapon; character teardown always cleans. Async callbacks check `Revision` + character identity.
 Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same functions (`/griptune` is the live tuning override); there is no `/giveweapon` (nothing persists).
 
+**Sheathing (build spec §7.10, 2026-10-09).** `setSheathed(player, sheathed)` (Result) holsters or draws the held weapon; refused
+when unarmed, holster-less (`Weapon.Holster` absent), dead or attacking. The same `LuckboundGrip` Motor6D is re-seated on the
+holster's body part `Holster.SheatheSwapSeconds` into the sheathe (back to the hand `DrawSwapSeconds` into the draw); a respawn
+keeps it sheathed; an equip or unequip clears it. `isSheathed(player)` stays true until `DrawSeconds` after a draw, and
+`CombatSystem` rejects attacks with `"sheathed"` meanwhile. Replication: Player attribute `EquipmentSheathed` (published before
+the revision; no revision bump, so combat state is untouched). Client: H (`Combat.Inputs.SHEATHE`; D-pad up on gamepad; X/C/V are
+reserved for ability slots) toggles; sheathed, the character uses the unarmed animation set, the stance's `Unequip` clip plays on
+sheathe and `Equip` on draw; an attack press while sheathed requests the draw and fires the attack `DrawSeconds` later.
+Remote `Equipment_RequestSheath { Sheathed }` (exact shape, `Combat.SheatheCooldownSeconds`).
+
 ## 9. Boundaries deliberately deferred
 
 * **Inventory:** `Inventory_RequestEquip` (reserved) will validate ownership and call `EquipmentSystem.equipWeapon` with an owned-instance resolver.

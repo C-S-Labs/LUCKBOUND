@@ -513,6 +513,20 @@ export type WeaponDefinition = {
 	StanceId: string,
 	Moveset: MovesetDefinition,
 	DamageProfile: { Base: number, Type: string },
+	-- §7.10 sheathing: where the weapon rides when put away. Absent = the weapon cannot be sheathed.
+	Holster: WeaponHolster?,
+}
+
+--- Where a sheathed weapon rides (§7.10). Position / Rotation (degrees) place the weapon's root part in the body
+--- part's frame. The weapon changes hands SheatheSwapSeconds into the Unequip clip and DrawSwapSeconds into the
+--- Equip clip; attacks wait DrawSeconds after a draw.
+export type WeaponHolster = {
+	Part: string,
+	Position: { X: number, Y: number, Z: number },
+	Rotation: { X: number, Y: number, Z: number },
+	SheatheSwapSeconds: number,
+	DrawSwapSeconds: number,
+	DrawSeconds: number,
 }
 
 --- What combat and stance see: the single effective-stat resolution result.

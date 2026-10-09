@@ -2053,6 +2053,8 @@ local GameConfig = {
 			LIGHT = { "MouseButton1", "ButtonR1" },
 			HEAVY = { "MouseButton2", "ButtonR2" },
 			GRIP = { "Z", "ButtonY" },
+			-- Sheathe / draw toggle (build spec §7.10). X, C and V stay free: reserved for ability slots (owner).
+			SHEATHE = { "H", "DPadUp" },
 		},
 		-- Heavy in the FREE camera, where the right mouse button also drags the
 		-- camera: "CLICK" fires on release only when the press was a click (held
@@ -2072,6 +2074,9 @@ local GameConfig = {
 		EquippedWeaponGripAttribute = "EquippedWeaponGrip",
 		-- Per-player pause between accepted grip requests.
 		GripSwitchCooldownSeconds = 0.4,
+		-- Sheathing (§7.10): the Player attribute that replicates it, and the per-player pause between requests.
+		EquipmentSheathedAttribute = "EquipmentSheathed",
+		SheatheCooldownSeconds = 0.5,
 		-- The server accepts a cancel notice this much after its window
 		-- closed on its own clock (the notice crosses the network).
 		CancelToleranceSeconds = 0.12,

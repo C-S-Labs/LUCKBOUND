@@ -647,6 +647,8 @@ local function validAim(aim: any): Vector3?
 	return aim.Unit
 end
 
+local equipment: any = nil -- the injected EquipmentSystem (init)
+
 local function onRequestAttack(player: Player, payload: any)
 	if type(payload) ~= "table" then
 		return
@@ -685,6 +687,9 @@ local function onRequestAttack(player: Player, payload: any)
 	local weapon = s.Weapon
 	if not root or not weapon then
 		return reject(if weapon then "dead" else "unarmed")
+	end
+	if equipment ~= nil and equipment.isSheathed ~= nil and equipment.isSheathed(player) then
+		return reject("sheathed") -- §7.10: the client draws first, then attacks
 	end
 	-- The aim may differ from the body's facing only so far (a lock-on target
 	-- behind you is the extreme case); not at all from nothing.
@@ -764,6 +769,7 @@ end
 
 --- `equipmentSystem` is injected: equipment changes retire combat state here.
 function CombatSystem.init(equipmentSystem: any): ()
+	equipment = equipmentSystem
 	equipmentSystem.setBusyProbe(CombatSystem.isAttacking)
 	equipmentSystem.onChanged(
 		function(player: Player, snapshot: any, _previous: any, reason: string)

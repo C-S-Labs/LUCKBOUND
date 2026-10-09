@@ -75,6 +75,15 @@ return {
 		Grip = { Offset = { X = 0, Y = 0, Z = 0 }, Rotation = { X = -15, Y = 90, Z = 0 } },
 		StanceId = "FIXTURE_ONEHAND",
 		DamageProfile = { Base = 20, Type = "PHYSICAL" },
+		-- Left hip, hilt forward and up, blade down and back (§7.10). Seat values are a first fit: tune in Studio.
+		Holster = {
+			Part = "LowerTorso",
+			Position = { X = -1.1, Y = 0.4, Z = -0.35 },
+			Rotation = { X = 145, Y = 0, Z = 0 },
+			SheatheSwapSeconds = 0.35,
+			DrawSwapSeconds = 0.25,
+			DrawSeconds = 0.45,
+		},
 		Moveset = {
 			Entry = { GROUND = { LIGHT = "SWEEP_L1", HEAVY = "SWEEP_H1" } },
 			Attacks = {

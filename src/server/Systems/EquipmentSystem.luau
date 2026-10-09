@@ -49,6 +49,10 @@ type Entry = {
 	-- /griptune overrides, by "<weapon>/<grip>": session-only, never content.
 	GripTune: { [string]: any },
 	LastGripRequestAt: number,
+	-- Sheathing (§7.10): the weapon rides its holster; attacks are refused until it is drawn and ready.
+	Sheathed: boolean,
+	DrawReadyAt: number,
+	LastSheatheRequestAt: number,
 }
 
 local entries: { [number]: Entry } = {}
@@ -64,6 +68,9 @@ local function entryFor(player: Player): Entry
 			Model = nil,
 			GripTune = {},
 			LastGripRequestAt = -math.huge,
+			Sheathed = false,
+			DrawReadyAt = 0,
+			LastSheatheRequestAt = -math.huge,
 		}
 		entries[player.UserId] = entry
 	end
@@ -75,6 +82,11 @@ local function publish(player: Player, state: any)
 	local weapon = state.Weapon
 	player:SetAttribute(cfg.EquippedWeaponAttribute, if weapon then weapon.DefinitionId else nil)
 	player:SetAttribute(cfg.EquippedWeaponGripAttribute, if weapon then weapon.GripId else nil)
+	local entry = entries[player.UserId]
+	player:SetAttribute(
+		cfg.EquipmentSheathedAttribute,
+		if weapon and entry and entry.Sheathed then true else nil
+	)
 	player:SetAttribute(cfg.EquipmentRevisionAttribute, state.Revision)
 end
 
@@ -187,6 +199,38 @@ local function buildModel(character: Model, definition: any, grip: any): (Model?
 	return model, nil
 end
 
+--- Seats the weapon in its holster (Weapon.Holster: a body part, position and rotation in that part's frame) or
+--- back in the hand at the grip. The same Motor6D moves; nothing is rebuilt.
+local function seatJoint(entry: Entry, sheathed: boolean)
+	local character = entry.Character
+	local weapon = entry.State.Weapon
+	local root = if entry.Model then entry.Model.PrimaryPart else nil
+	local joint = if root then root:FindFirstChild("LuckboundGrip") else nil
+	if not character or not weapon or not joint or not joint:IsA("Motor6D") then
+		return
+	end
+	local holster = weapon.Definition.Holster
+	if sheathed and holster then
+		local part = character:FindFirstChild(holster.Part)
+		if part and part:IsA("BasePart") then
+			joint.Part0 = part
+			joint.C0 = CFrame.new(holster.Position.X, holster.Position.Y, holster.Position.Z)
+				* degrees(holster.Rotation)
+			joint.C1 = CFrame.identity
+		end
+	else
+		local hand = character:FindFirstChild(GameConfig.Combat.GripHandPartName)
+		if hand and hand:IsA("BasePart") then
+			local attachment = hand:FindFirstChild("RightGripAttachment")
+			joint.Part0 = hand
+			joint.C0 = if attachment and attachment:IsA("Attachment")
+				then attachment.CFrame
+				else CFrame.identity
+			applyGrip(joint, effectiveGrip(entry, weapon))
+		end
+	end
+end
+
 local function destroyModel(entry: Entry)
 	if entry.Model then
 		entry.Model:Destroy()
@@ -256,6 +300,8 @@ function EquipmentSystem.equipWeapon(player: Player, definitionId: string): any
 	entry.Model = newModel
 	entry.Character = character
 	entry.GripTune = {}
+	entry.Sheathed = false
+	entry.DrawReadyAt = 0
 	entry.State = EquipmentCore.equip(entry.State, resolved.value)
 	publish(player, entry.State)
 	local snapshot = snapshotOf(entry)
@@ -275,6 +321,8 @@ function EquipmentSystem.unequipWeapon(player: Player): any
 	local previous = snapshotOf(entry)
 	destroyModel(entry)
 	entry.GripTune = {}
+	entry.Sheathed = false
+	entry.DrawReadyAt = 0
 	entry.State = EquipmentCore.unequip(entry.State)
 	publish(player, entry.State)
 	local snapshot = snapshotOf(entry)
@@ -387,6 +435,73 @@ local function onRequestGrip(player: Player, payload: any)
 	EquipmentSystem.setGrip(player, gripId)
 end
 
+--- Is the weapon sheathed, or still being drawn? Combat refuses attacks while this is true.
+function EquipmentSystem.isSheathed(player: Player): boolean
+	local entry = entries[player.UserId]
+	return entry ~= nil and (entry.Sheathed or os.clock() < entry.DrawReadyAt)
+end
+
+--- THE sheathe call (§7.10): put the held weapon in its holster (true) or draw it (false). The weapon changes
+--- hands part-way through the stance's Unequip / Equip clip (Holster.SheatheSwapSeconds / DrawSwapSeconds), and
+--- after a draw attacks wait Holster.DrawSeconds. Refused when unarmed, holster-less, dead or mid-attack.
+--- Returns Result<snapshot>.
+function EquipmentSystem.setSheathed(player: Player, sheathed: boolean): any
+	local entry = entryFor(player)
+	local weapon = entry.State.Weapon
+	if weapon == nil then
+		return Result.err("unarmed")
+	end
+	local holster = weapon.Definition.Holster
+	if holster == nil then
+		return Result.err("this weapon has no holster")
+	end
+	if aliveCharacter(player) == nil then
+		return Result.err("dead")
+	end
+	if busyProbe ~= nil and busyProbe(player) then
+		return Result.err("busy attacking")
+	end
+	if entry.Sheathed == sheathed then
+		return Result.ok(snapshotOf(entry))
+	end
+	local previous = snapshotOf(entry)
+	entry.Sheathed = sheathed
+	if not sheathed then
+		entry.DrawReadyAt = os.clock() + holster.DrawSeconds
+	end
+	publish(player, entry.State)
+	local model = entry.Model
+	task.delay(if sheathed then holster.SheatheSwapSeconds else holster.DrawSwapSeconds, function()
+		if entry.Sheathed == sheathed and entry.Model == model then
+			seatJoint(entry, sheathed)
+		end
+	end)
+	local snapshot = snapshotOf(entry)
+	fire(player, snapshot, previous, if sheathed then "SHEATHED" else "DRAWN")
+	return Result.ok(snapshot)
+end
+
+--- Equipment_RequestSheath { Sheathed = boolean }: exact shape and a per-player cooldown; the rules are setSheathed's.
+local function onRequestSheath(player: Player, payload: any)
+	if type(payload) ~= "table" then
+		return
+	end
+	local count = 0
+	for _ in payload do
+		count += 1
+	end
+	if count ~= 1 or type(payload.Sheathed) ~= "boolean" then
+		return
+	end
+	local entry = entryFor(player)
+	local now = os.clock()
+	if now - entry.LastSheatheRequestAt < GameConfig.Combat.SheatheCooldownSeconds then
+		return
+	end
+	entry.LastSheatheRequestAt = now
+	EquipmentSystem.setSheathed(player, payload.Sheathed)
+end
+
 --- The current equipped snapshot { Weapon: ResolvedWeapon?, Revision }. Never
 --- the live table. Always present (Weapon is nil when unarmed).
 function EquipmentSystem.getEquippedWeapon(player: Player): any
@@ -421,6 +536,9 @@ local function onCharacter(player: Player, character: Model)
 		local model, err = buildModel(character, weapon.Definition, effectiveGrip(entry, weapon))
 		if model then
 			entry.Model = model
+			if entry.Sheathed then -- a respawn keeps the weapon sheathed
+				seatJoint(entry, true)
+			end
 		else
 			warn(`[EquipmentSystem] could not mount {weapon.DefinitionId} on {player.Name}: {err}`)
 		end
@@ -458,6 +576,7 @@ end
 
 function EquipmentSystem.init(): ()
 	Net.get("Equipment_RequestGrip").OnServerEvent:Connect(onRequestGrip)
+	Net.get("Equipment_RequestSheath").OnServerEvent:Connect(onRequestSheath)
 	Players.PlayerAdded:Connect(track)
 	Players.PlayerRemoving:Connect(function(player)
 		local entry = entries[player.UserId]

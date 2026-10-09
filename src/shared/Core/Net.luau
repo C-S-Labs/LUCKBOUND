@@ -68,6 +68,7 @@ local REMOTES = {
 	-- Equipment (build spec §7.9): the ONE client request, a grip change. The
 	-- equipped weapon itself replicates as Player attributes, never a remote.
 	"Equipment_RequestGrip", -- C->S, { Grip = "ONE"|"TWO" }; exact shape, weapon's SupportedGrips, cooldown, not mid-attack
+	"Equipment_RequestSheath", -- C->S, { Sheathed = boolean }; exact shape, a holstered weapon, cooldown, not mid-attack (§7.10)
 }
 
 local Net = {}

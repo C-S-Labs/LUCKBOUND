@@ -42,6 +42,8 @@ type Current = {
 	Stance: any?,
 	Moveset: any?,
 	Grip: any?,
+	-- §7.10: the weapon rides its holster; the character uses the unarmed animation set.
+	Sheathed: boolean,
 }
 
 local EMPTY_GRIPS: { string } = {}
@@ -55,6 +57,7 @@ local state: Current = {
 	Stance = nil,
 	Moveset = nil,
 	Grip = nil,
+	Sheathed = false,
 }
 local listeners: { (Current, Current) -> () } = {}
 local busyProbe: (() -> boolean)? = nil
@@ -83,25 +86,34 @@ local function read(): Current
 		Stance = if data then Stances[data.StanceId] else nil,
 		Moveset = if data then data.Moveset else nil,
 		Grip = if data then data.Grip else nil,
+		Sheathed = definition ~= nil
+			and player:GetAttribute(cfg.EquipmentSheathedAttribute) == true,
 	}
 end
 
 local function apply()
 	local previous = state
 	local nextState = read()
-	if nextState.WeaponId == previous.WeaponId and nextState.Revision == previous.Revision then
+	if
+		nextState.WeaponId == previous.WeaponId
+		and nextState.Revision == previous.Revision
+		and nextState.Sheathed == previous.Sheathed
+	then
 		return
 	end
 	state = nextState
-	if nextState.Stance == nil then
-		-- Unarmed: an Unequip clip (if the old stance has one), then the baseline.
-		CharacterAnimator.playEquipmentAction("Unequip")
+	local wasShown = previous.Stance ~= nil and not previous.Sheathed
+	if nextState.Stance == nil or nextState.Sheathed then
+		-- Unarmed or sheathed: the stance's Unequip clip (sheathing it), then the unarmed baseline.
+		if wasShown then
+			CharacterAnimator.playEquipmentAction("Unequip")
+		end
 		CharacterAnimator.setStance(nil)
 	else
 		CharacterAnimator.setStance(nextState.Stance)
-		-- A grip change on the same weapon crossfades the carry; only a
-		-- newly drawn weapon plays its Equip clip.
-		if nextState.WeaponId ~= previous.WeaponId or previous.Stance == nil then
+		-- A grip change on the same weapon crossfades the carry; a newly
+		-- equipped or drawn weapon plays its Equip clip.
+		if nextState.WeaponId ~= previous.WeaponId or not wasShown then
 			CharacterAnimator.playEquipmentAction("Equip")
 		end
 	end
@@ -152,9 +164,30 @@ function EquipmentController.requestOtherGrip(): ()
 	end
 end
 
+--- Ask the server to sheathe (true) or draw (false) the held weapon (§7.10). Does nothing when unarmed, when the
+--- weapon has no holster, or while combat reports busy. The answer is the replicated attribute.
+function EquipmentController.requestSheathed(sheathed: boolean): ()
+	if state.WeaponId == nil or state.Definition == nil or state.Definition.Holster == nil then
+		return
+	end
+	if sheathed and busyProbe ~= nil and busyProbe() then
+		return
+	end
+	Net.get("Equipment_RequestSheath"):FireServer({ Sheathed = sheathed })
+end
+
+--- Seconds after a draw request before an attack may start (the holster's DrawSeconds), or nil when not sheathed.
+function EquipmentController.drawSeconds(): number?
+	if not state.Sheathed or state.Definition == nil or state.Definition.Holster == nil then
+		return nil
+	end
+	return state.Definition.Holster.DrawSeconds
+end
+
 function EquipmentController.init(): ()
 	local cfg = GameConfig.Combat
 	player:GetAttributeChangedSignal(cfg.EquippedWeaponAttribute):Connect(apply)
+	player:GetAttributeChangedSignal(cfg.EquipmentSheathedAttribute):Connect(apply)
 	player:GetAttributeChangedSignal(cfg.EquipmentRevisionAttribute):Connect(apply)
 	apply()
 
@@ -169,6 +202,18 @@ function EquipmentController.init(): ()
 		false,
 		Enum.ContextActionPriority.Default.Value,
 		table.unpack(InputNames.resolve(cfg.Inputs.GRIP))
+	)
+	ContextActionService:BindActionAtPriority(
+		"LuckboundSheathe",
+		function(_, inputState)
+			if inputState == Enum.UserInputState.Begin then
+				EquipmentController.requestSheathed(not state.Sheathed)
+			end
+			return Enum.ContextActionResult.Pass
+		end,
+		false,
+		Enum.ContextActionPriority.Default.Value,
+		table.unpack(InputNames.resolve(cfg.Inputs.SHEATHE))
 	)
 end
 

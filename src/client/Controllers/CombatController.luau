@@ -175,10 +175,25 @@ end
 
 -- === input ===================================================================
 
+local drawPending = false
+
 local function press(input: string)
 	local set = moveset()
 	local current = Equipment.current()
 	if not set or not current.WeaponId then
+		return
+	end
+	-- §7.10: sheathed, the press draws the weapon and the attack follows once it is in hand.
+	local drawSeconds = Equipment.drawSeconds()
+	if drawSeconds ~= nil then
+		if not drawPending then
+			drawPending = true
+			Equipment.requestSheathed(false)
+			task.delay(drawSeconds, function()
+				drawPending = false
+				press(input)
+			end)
+		end
 		return
 	end
 	local _, humanoid = character()

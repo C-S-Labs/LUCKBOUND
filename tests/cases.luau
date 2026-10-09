@@ -13234,6 +13234,24 @@ do
 			return Schema.validateWeapons(copy, StancesRegistry, GameConfig)
 		end
 		check(
+			"a Holster whose draw swap comes after the draw is ready is rejected (§7.10)",
+			not (
+					mutated(function(w)
+						w.Holster = {
+							Part = "LowerTorso",
+							Position = { X = 0, Y = 0, Z = 0 },
+							Rotation = { X = 0, Y = 0, Z = 0 },
+							SheatheSwapSeconds = 0.3,
+							DrawSwapSeconds = 0.6,
+							DrawSeconds = 0.4,
+						}
+					end)
+				)
+		)
+		check("a Holster missing its body part is rejected (§7.10)", not (mutated(function(w)
+			w.Holster = { Position = { X = 0, Y = 0, Z = 0 }, Rotation = { X = 0, Y = 0, Z = 0 } }
+		end)))
+		check(
 			"a Presentation.ClipSeconds shorter than its Timeline is rejected",
 			not (
 					mutated(function(w)

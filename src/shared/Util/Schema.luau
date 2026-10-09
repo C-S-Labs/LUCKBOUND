@@ -2030,6 +2030,36 @@ function Schema.validateWeapons(weapons: any, stances: any, config: any): (boole
 				bad(`{where}: Model.LengthStuds must be > 0`)
 			end
 		end
+		-- Holster (§7.10, optional): a body part, a seat, and swap timings inside the draw.
+		local holster = weapon.Holster
+		if holster ~= nil then
+			if
+				type(holster) ~= "table"
+				or type(holster.Part) ~= "string"
+				or not vec3ok(holster.Position)
+				or not vec3ok(holster.Rotation)
+			then
+				bad(`{where}: Holster needs Part, Position and Rotation`)
+			else
+				local draw = holster.DrawSeconds
+				local timingsOk = type(draw) == "number" and draw >= 0
+				for _, key in { "SheatheSwapSeconds", "DrawSwapSeconds" } do
+					local v = holster[key]
+					if
+						type(v) ~= "number"
+						or v < 0
+						or (key == "DrawSwapSeconds" and timingsOk and v > draw)
+					then
+						timingsOk = false
+					end
+				end
+				if not timingsOk then
+					bad(
+						`{where}: Holster swap timings must be >= 0, and DrawSwapSeconds <= DrawSeconds`
+					)
+				end
+			end
+		end
 		-- Grips. The top-level Grip/StanceId/Moveset are the DEFAULT grip's data;
 		-- GripId names it (absent = "ONE"), AltGrips adds the others.
 		local defaultGrip = weapon.GripId or "ONE"

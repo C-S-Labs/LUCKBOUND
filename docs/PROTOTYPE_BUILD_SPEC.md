@@ -463,6 +463,7 @@ Created by `Core/Net.luau` and nowhere else.
 | `Combat_StateChanged` | RemoteEvent | S→C | tagged by `Kind`: `Accepted {RequestId, AttackInstanceId, SourceId, WeaponId, AttackId, ServerNow}` / `Rejected {RequestId, Reason}` (owner only) / `Ended {AttackInstanceId, SourceId, Reason}` / `ProjectileLaunched {ProjectileId, SourceId, WeaponId, AttackId, Origin, Direction, Speed, Radius, LifetimeSeconds, ServerNow}` / `ProjectileEnded {ProjectileId, Reason, Position}` (§7.9) | server only; presentation facts, never state a client needs to be correct |
 | `Combat_HitConfirmed` | RemoteEvent | S→C | `{AttackInstanceId, TargetId, AppliedAmount, HitPosition, Direction, Impact, Killed}` (§7.9) | to the attacker only; committed damage only |
 | `Equipment_RequestGrip` | RemoteEvent | C→S | `{Grip = "ONE"\|"TWO"}` (§7.9) | the explicit TARGET grip, never a toggle; exact shape (one field); a member of `Combat.GripIds` and of the equipped weapon's `SupportedGrips`; per-player `Combat.GripSwitchCooldownSeconds`; refused while attacking, unarmed or dead; silent on refusal (the replicated `EquippedWeaponGrip` / revision attributes are the answer) |
+| `Equipment_RequestSheath` | RemoteEvent | C→S | `{ Sheathed: boolean }` | exact shape; a weapon equipped; not mid-attack; `Combat.SheatheCooldownSeconds` (§7.10) |
 
 The two `Debug_*` remotes always **exist** but are **inert**: `DebugSystem`
 connects no handler unless `GameConfig.Debug.AllowCommands` is true, and every
@@ -653,6 +654,7 @@ Four lessons worth keeping:
 | **§7.7** | Universal map generation: blueprints, filled junctions, miniboss arenas, backdrop | 2026-09-27 |
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
 | **§7.9** | Player combat, weapons, stances and equipment foundation (no enemies, inventory or loot) | 2026-10-05 |
+| **§7.10** | Jump attacks (airborne light / heavy) and sheathing the weapon | 2026-10-09 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
 the collision was caught by hand during a merge. An amendment number is
@@ -1398,3 +1400,18 @@ bosses and stays closed.
 
 Foundation (this amendment): spec and doc, pure cores and tests, content and schema, remotes and systems, client, fixtures,
 docs. **Next (separate task):** author Sword, Greatsword, Spear and Staff as data on this foundation; then Enemy AI V1.
+
+## 7.10 Amendment: jump attacks and sheathing the weapon — opened 2026-10-09
+
+**Owner-directed**, on the §7.9 foundation (`docs/COMBAT_FOUNDATION.md`). Nothing about enemies (§7.6) is opened.
+
+### What was opened
+
+| | |
+|---|---|
+| ✅ **Jump attacks** | `GameConfig.Combat.AllowAirborneAttacks = true`. A moveset's `Entry.AIR = { LIGHT, HEAVY }` names the attack a press starts while airborne (one per grip). The attack runs on the same `CombatCore` timeline; the movement lock keeps gravity, and the attack's own `Movement.SpeedMultiplier` decides how much air drift it keeps. An attack still running at landing simply continues (its clip includes the landing). |
+| ✅ **Sheathing** | `H` toggles the equipped weapon between drawn and sheathed (`GameConfig.Combat.Inputs.Sheathe`). Sheathed: the weapon model rides a holster on the body (`Weapon.Holster`: part, position, rotation, and when in the sheathe / draw clips the weapon changes hands), the character uses the unarmed animation set, and attacks are refused. An attack press while sheathed draws first, then attacks (client-side sequencing; the server refuses an attack while sheathed). |
+| ✅ **Remote** | `Equipment_RequestSheath` (`{ Sheathed: boolean }`, §4 row in the same change). Server-validated: shape, a weapon equipped, not mid-attack, a cooldown. |
+| ✅ **Content** | `Weapon.Holster` (optional; a weapon without one cannot be sheathed), stance slot `Unequip` (the sheathe clip; `Equip` is the draw), and AIR attack entries. |
+| ❌ **Not opened** | Plunging attacks off ledges, air-to-air combat rules, enemies (§7.6), keybinding UI. **Keys X, C and V are reserved for ability slots** (owner) and must not be bound to anything else. |
+
