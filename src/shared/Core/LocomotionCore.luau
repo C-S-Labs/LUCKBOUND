@@ -519,13 +519,13 @@ function LocomotionCore.lockFacing(state: any, now: number): (number?, number?)
 	return nil, nil
 end
 
---- The active lock's carried-momentum direction (x, z) while airborne, or nil.
-function LocomotionCore.lockCarryDirection(state: any, now: number): (number?, number?)
+--- The active lock's carried momentum while airborne: direction (x, z) and speed, or nil.
+function LocomotionCore.lockCarryDirection(state: any, now: number): (number?, number?, number?)
 	local lock = activeLock(state, now)
 	if lock and lock.CarrySpeed and lock.CarryX ~= nil and not state.Grounded then
-		return lock.CarryX, lock.CarryZ
+		return lock.CarryX, lock.CarryZ, lock.CarrySpeed
 	end
-	return nil, nil
+	return nil, nil, nil
 end
 
 --- Is an authored step driving the body right now? Returns its flat

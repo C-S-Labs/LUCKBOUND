@@ -73,8 +73,11 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   (no blade through the body on walk -> run). Owner's clip RobloxStudioBeta_4.mp4 decoded as solid black (1.1 MB):
   diagnosed from the clips instead.
 
+- Iteration 5: normal-pace stops gentle (walk stop), sprint stops abrupt; jump attacks hold their take-off speed in
+  the air (the running stab no longer slows mid-air).
+
 ### Stopped at
-- Owner Studio test of iteration 4.
+- Owner Studio test of iteration 5; owner: close to finishing the sword fixture + base movement first pass.
 
 ### Next
 1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.

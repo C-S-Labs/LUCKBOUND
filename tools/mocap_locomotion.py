@@ -535,7 +535,8 @@ def build_set():
         "RunPivot": (one_shot("Run_To_Stop", (0, 12)), False),
     }
     # Stops: one capture per gait, mirrored for the other foot; named by the foot planted as the stop begins.
-    for gait, src, trim in (("Walk", "Stop_Walking", (30, 75)), ("Run", "Run_To_Stop", None)):
+    # The walk's stop (the normal pace, owner 2026-10-09: "not as exaggerated"): a closing step and settle, ~1 s.
+    for gait, src, trim in (("Walk", "Stop_Walking", (36, 66)), ("Run", "Run_To_Stop", None)):
         fr = one_shot(src, trim)
         foot = planted_at(fr, 0)
         other = "Right" if foot == "Left" else "Left"

@@ -1987,9 +1987,11 @@ local GameConfig = {
 		-- A stop clip plays when input is released after moving at least StopMinSpeed (the peak over the last
 		-- StopLookbackSeconds); at or above TransitionRunSpeed it is the run's stop. A pivot plays when the held
 		-- direction turns PivotMinDegrees or more against the current velocity at PivotMinSpeed or faster.
+		-- Owner 2026-10-09: the normal pace stops gently (the walk's stop); only a SPRINT stops abruptly (the run's
+		-- stop). 14 sits between the normal pace (expedition 10, hub 13) and the sprint (17, 24).
 		StopMinSpeed = 2.5,
 		StopLookbackSeconds = 0.25,
-		TransitionRunSpeed = 6,
+		TransitionRunSpeed = 14,
 		PivotMinSpeed = 5,
 		PivotMinDegrees = 135,
 		-- A transition fades in over the gait and back out of it.

@@ -507,6 +507,16 @@ local function step(dt: number)
 	end
 	airDashWasMoving = airDashMoving
 
+	-- A jump attack's carried momentum (§7.10) holds its take-off velocity in the air, like the dash: the air
+	-- controller would otherwise ease it toward AirControl x speed (owner 2026-10-09: the running stab "slows the
+	-- character down midair tremendously"). Gravity keeps the vertical; landing hands back to the ground rules.
+	local momentumX, momentumZ, momentumSpeed = LocomotionCore.lockCarryDirection(state, now)
+	if momentumX and momentumZ and momentumSpeed and not grounded and not airDashMoving then
+		local velocity = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(momentumX, 0, momentumZ) * momentumSpeed
+			+ Vector3.new(0, velocity.Y, 0)
+	end
+
 	-- === landings ===
 	-- The downward speed is sampled every airborne frame, because on the
 	-- landing frame itself the floor has already stopped the fall.

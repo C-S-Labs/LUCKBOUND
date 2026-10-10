@@ -82,6 +82,14 @@ Owner chose option 3 and: "the legs look like a roadrunner". Changes:
 - **Sword run**: re-keyed with the blade low and FORWARD like the walk (sword pass 18), so the walk-to-run blend no
   longer turns it through the body.
 
+## Iteration 5 (owner, 2026-10-10)
+
+- **Stops**: the owner's "walking" is the normal pace and "running" the sprint. Only a sprint (peak >= 14 studs/s,
+  `TransitionRunSpeed`) gets the abrupt run stop; the normal pace gets the gentle walk stop (closing step, 1.0 s).
+  One pivot plant at any pace.
+- **Jump attacks keep their speed**: a KeepMomentum lock now HOLDS the take-off velocity in the air (as the air dash
+  does); before, the air controller eased it to AirControl x speed and the running stab slowed hard mid-air.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the

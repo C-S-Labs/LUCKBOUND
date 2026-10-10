@@ -353,7 +353,8 @@ function AnimationCore.transition(m: any, config: any): (string?, string?)
 		return "Stop", tier
 	end
 	if m.Held and m.Speed >= tuning.PivotMinSpeed and m.Reversal >= tuning.PivotMinDegrees then
-		return "Pivot", if m.Speed >= tuning.TransitionRunSpeed then "Run" else "Walk"
+		-- One pivot (the braking plant) at any pace: the body's turn is the controller's.
+		return "Pivot", "Run"
 	end
 	if m.Held and m.PeakSpeed < tuning.IdleSpeed and m.Speed >= tuning.IdleSpeed then
 		return "Start", "Walk"
