@@ -313,13 +313,15 @@ def loop_face(frames):
 
 
 def in_place(frames, keep_y=True):
-    """Remove the pelvis's horizontal travel (the controller moves the character); keep its height."""
+    """The pelvis held over the character's root (horizontal offset zero; the controller moves the character); its
+    height kept. Owner 2026-10-10: a clip trimmed mid-capture kept the actor's travelled offset, so the body slid away
+    from the root (and the camera) and snapped back when the clip ended."""
     t0 = frames[0]["LowerTorso"][1]
     out = []
     for pose in frames:
         r, t = pose["LowerTorso"]
         new = dict(pose)
-        new["LowerTorso"] = (r, np.array([t0[0], t[1] if keep_y else t0[1], t0[2]]))
+        new["LowerTorso"] = (r, np.array([0.0, t[1] if keep_y else t0[1], 0.0]))
         out.append(new)
     return out
 
@@ -490,6 +492,53 @@ def planted_at(frames, i):
     return "Left" if f["LeftFoot"][1][1] < f["RightFoot"][1][1] else "Right"
 
 
+# === air dash (keyed) =============================================================================================
+# Owner 2026-10-10: the jump dash gets its own animation, "arms flaring backward". Keyed poses (no capture fits):
+# launch at 0, full flare by 0.08 s, held through the dash, easing toward the fall pose so the Fall loop takes over.
+# Authored at the dash's played length (AirDashDurationSeconds 0.32 + RollExitBlendSeconds 0.22).
+DASH_SECONDS = 0.54
+
+
+def _dash_pose(lean, arms, legs, lift=0.1):
+    """lean: (pitch +forward, bank +left) deg; arms: per side (flex +forward, abduction +out, elbow); legs: per side
+    (thigh flex +forward, knee bend)."""
+    pose = {"LowerTorso": (B.rz(lean[1]) @ B.rx(-lean[0]), np.array([0.0, lift, 0.0])), "UpperTorso": (B.rx(-lean[0] * 0.3), np.zeros(3))}
+    for side, sign in (("Right", 1.0), ("Left", -1.0)):
+        flex, abd, elbow = arms[side]
+        pose[f"{side}UpperArm"] = (B.rz(sign * abd) @ B.rx(flex), np.zeros(3))
+        pose[f"{side}LowerArm"] = (B.rx(elbow), np.zeros(3))
+        pose[f"{side}Hand"] = (B.rx(-10), np.zeros(3))
+        thigh, knee = legs[side]
+        pose[f"{side}UpperLeg"] = (B.rx(thigh), np.zeros(3))
+        pose[f"{side}LowerLeg"] = (B.rx(-knee), np.zeros(3))
+        pose[f"{side}Foot"] = (B.rx(knee * 0.25), np.zeros(3))
+    pose["Head"] = (np.eye(3), np.zeros(3))
+    return pose
+
+
+def air_dash(direction):
+    """One air dash per direction relative to facing: Forward (arms swept back, body pitched into it, front knee driven
+    up, back leg trailing), Backward (leaning back, arms thrown forward), Left / Right (banked into it, arms trailing
+    to the outside, legs tucked)."""
+    if direction == "Forward":
+        full = _dash_pose((28, 0), {"Right": (-70, 22, 18), "Left": (-70, 22, 18)}, {"Right": (55, 95), "Left": (-22, 50)})
+        start = _dash_pose((10, 0), {"Right": (-30, 12, 25), "Left": (-30, 12, 25)}, {"Right": (25, 50), "Left": (-8, 30)})
+        settle = _dash_pose((12, 0), {"Right": (-35, 18, 30), "Left": (-35, 18, 30)}, {"Right": (35, 70), "Left": (5, 45)})
+    elif direction == "Backward":
+        full = _dash_pose((-18, 0), {"Right": (45, 30, 25), "Left": (45, 30, 25)}, {"Right": (45, 80), "Left": (40, 75)})
+        start = _dash_pose((-6, 0), {"Right": (20, 15, 25), "Left": (20, 15, 25)}, {"Right": (20, 40), "Left": (18, 38)})
+        settle = _dash_pose((-6, 0), {"Right": (20, 20, 30), "Left": (20, 20, 30)}, {"Right": (30, 60), "Left": (28, 58)})
+    else:  # Left; Right is its mirror
+        full = _dash_pose((8, 24), {"Right": (-45, 50, 20), "Left": (-40, 8, 30)}, {"Right": (35, 85), "Left": (25, 70)})
+        start = _dash_pose((4, 10), {"Right": (-20, 25, 25), "Left": (-15, 8, 25)}, {"Right": (15, 40), "Left": (12, 35)})
+        settle = _dash_pose((4, 8), {"Right": (-25, 25, 30), "Left": (-20, 10, 30)}, {"Right": (25, 60), "Left": (20, 50)})
+    n = int(round(DASH_SECONDS * FPS)) + 1
+    keys = [start, full, full, settle]
+    times = np.array([0.0, 0.08, 0.36, DASH_SECONDS]) / DASH_SECONDS
+    frames = _resample(keys, times, n)
+    return mirror(frames) if direction == "Right" else frames
+
+
 # === the player's set =============================================================================================
 # GAIT tuning. STRIDE stretches each loop's foot path (stride_warp) as far as the pelvis drop stays invisible (measured
 # 2026-10-09: walk/run x1.3, sprint x1.15); the measured ground speed it yields is what CharacterAnimator divides the
@@ -530,13 +579,15 @@ def build_set():
         "LandSoft": (one_shot("Unarmed_Jump", (45, 66)), False),
         "LandHard": (one_shot("Falling_To_Landing", (8, 30)), False),
         "WalkStart": (one_shot("Start_Walking", (9, 54)), False),
+        **{f"AirDash{d}": (air_dash(d), False) for d in ("Forward", "Backward", "Left", "Right")},
         # Pivot (owner: the body snaps round with the controller's fast reversal turn; the clip only plants and
         # dips): the braking plant of the run stop. A walk reverses with the turn alone.
         "RunPivot": (one_shot("Run_To_Stop", (0, 12)), False),
     }
     # Stops: one capture per gait, mirrored for the other foot; named by the foot planted as the stop begins.
     # The walk's stop (the normal pace, owner 2026-10-09: "not as exaggerated"): a closing step and settle, ~1 s.
-    for gait, src, trim in (("Walk", "Stop_Walking", (36, 66)), ("Run", "Run_To_Stop", None)):
+    # Trimmed where the actor is nearly stopped (frames 45-78), so the planted feet barely skate under a held pelvis.
+    for gait, src, trim in (("Walk", "Stop_Walking", (45, 78)), ("Run", "Run_To_Stop", None)):
         fr = one_shot(src, trim)
         foot = planted_at(fr, 0)
         other = "Right" if foot == "Left" else "Left"

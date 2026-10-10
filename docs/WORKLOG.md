@@ -76,8 +76,11 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Iteration 5: normal-pace stops gentle (walk stop), sprint stops abrupt; jump attacks hold their take-off speed in
   the air (the running stab no longer slows mid-air).
 
+- Iteration 6: stop clips hold the pelvis over the root (no slide-away + snap back); new air dash clips (arms flared
+  back) and the AirDash slots finally loaded.
+
 ### Stopped at
-- Owner Studio test of iteration 5; owner: close to finishing the sword fixture + base movement first pass.
+- Owner Studio test of iteration 6; owner: close to finishing the sword fixture + base movement first pass.
 
 ### Next
 1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.

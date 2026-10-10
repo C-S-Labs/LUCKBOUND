@@ -1,4 +1,8 @@
 [
+ "AirDashBackward",
+ "AirDashForward",
+ "AirDashLeft",
+ "AirDashRight",
  "Fall",
  "Idle",
  "JumpStart",

@@ -394,6 +394,12 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 			"RollLeft",
 			"RollRight",
 			"Backstep",
+			-- The air dash, per direction relative to facing (owner 2026-10-10: these were never loaded, so only
+			-- the procedural lean played).
+			"AirDashForward",
+			"AirDashBackward",
+			"AirDashLeft",
+			"AirDashRight",
 			"TurnLeft",
 			"TurnRight",
 		}

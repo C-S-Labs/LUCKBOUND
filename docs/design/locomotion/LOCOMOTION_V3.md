@@ -90,6 +90,15 @@ Owner chose option 3 and: "the legs look like a roadrunner". Changes:
 - **Jump attacks keep their speed**: a KeepMomentum lock now HOLDS the take-off velocity in the air (as the air dash
   does); before, the air controller eased it to AirControl x speed and the running stab slowed hard mid-air.
 
+## Iteration 6 (owner, 2026-10-10)
+
+- **Stop sliding away**: the walk stop was trimmed mid-capture and `in_place` kept the actor's travelled offset, so
+  the body sat 2 studs ahead of the root (away from the camera) and snapped back. `in_place` now holds the pelvis over
+  the root; the walk stop is trimmed where the actor has nearly stopped (frames 45-78) so the feet barely skate.
+- **Air dash clips** (`air_dash`, keyed): forward (arms swept back, body pitched in, knee driven up), backward
+  (leaning back, arms forward), left / right (banked, arms trailing). The AirDash slots were never loaded by
+  CharacterAnimator (only the procedural lean played); now they are.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the
