@@ -9,6 +9,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 1. Where the project stands
 
+- **Sword fixture + base movement first pass DONE (owner, 2026-10-10).** Other fixtures handed off: `docs/design/combat_motion/FIXTURE_HANDOFF.md` and `CODEX_FIXTURES_PROMPT.md`.
+
 - **Locomotion V3 (2026-10-09, same branch, local only):** unarmed idle/walk/run/sprint, jump/fall/landings and new start/stop (per foot)/pivot transitions from Mixamo motion capture on R15 (`docs/design/locomotion/LOCOMOTION_V3.md`). Owner chose slower runs (expedition run 10 / sprint 17, hub 13 / 24); iteration 2 (Elden Ring tempo, arm carriage, taller sprint) awaits the owner's Studio test.
 
 - **Sword on the Blender control rig (2026-10-09, same combat branch, local only):** 1H set (4-hit looping light chain, 2-hit heavy) and 2H set (3 lights, 2 heavies) owner-reviewed "good for testing"; **jump attacks** (light/heavy + running-jump stab, both grips, keep momentum; `AllowAirborneAttacks` now true) and **sheathing** (H / D-pad up, left-hip holster, spec §7.10, `Equipment_RequestSheath`) built, **owner Studio test pending**. 1,547 tests. Next: server-side stamina, then light/heavy and 1H/2H cost and timing differentiation. See WORKLOG session 254.
