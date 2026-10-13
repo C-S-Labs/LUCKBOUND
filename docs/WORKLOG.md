@@ -36,6 +36,24 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 272 — 2026-10-13 — Progressive charge approved; greatsword lights dispatched
+**Merged:** none; local only   **Tests:** documentation checks; attack checks pending   **Base:** 1e2fdf8
+
+### Done
+- Owner clarified progressive click-and-hold: stronger poise/stance break, modest damage, optional two-hit full charge, heavier knockback and substantially larger release stamina cost. Updated §7.11 to that approved direction; runtime remains unimplemented.
+- Dispatched one worker in original checkout for greatsword TWO L1-L3 only. All reviewed stances protected; export/build are scratch until lead review and owner gate.
+
+### Decisions made
+Sequential class/step order; spear/staff idle until their dependencies and owner verdicts. No further approval needed for amendment correction; per-step visual gates remain.
+
+### Stopped at
+Greatsword worker running, first light-set draft pending. No claim of completed attacks. No push/PR/merge/publish.
+
+### Next
+Lead reviews exact chains, data and measured misses, installs only first set for owner, sends labelled actual inline media and waits. Existing clips/archives remain until accepted replacement; no cleanup yet.
+
+---
+
 ## Session 271 — 2026-10-13 — Charged-heavy amendment proposal
 **Merged:** none; local only   **Tests:** documentation checks only   **Base:** cc1b78c
 

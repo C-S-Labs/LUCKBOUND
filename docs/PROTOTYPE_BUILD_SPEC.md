@@ -655,7 +655,7 @@ Four lessons worth keeping:
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
 | **§7.9** | Player combat, weapons, stances and equipment foundation (no enemies, inventory or loot) | 2026-10-05 |
 | **§7.10** | Jump attacks (airborne light / heavy) and sheathing the weapon | 2026-10-09 |
-| **§7.11** | Charged heavy attacks — PROPOSED, awaiting owner approval | 2026-10-13 (proposal) |
+| **§7.11** | Charged heavy attacks — progressive hold/release | 2026-10-13 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
 the collision was caught by hand during a merge. An amendment number is
@@ -1419,15 +1419,15 @@ docs. **Next (separate task):** author Sword, Greatsword, Spear and Staff as dat
 
 
 
-## 7.11 Amendment: Charged heavy attacks — proposed 2026-10-13
+## 7.11 Amendment: Charged heavy attacks — opened 2026-10-13
 
-**PROPOSED — awaiting owner approval. Not implemented and does not authorize attack keying until approved.**
+**Owner approved continuation, with progressive click-and-hold charging (2026-10-13). Runtime not yet implemented.**
 Opens hold/release heavy attacks on the existing §7.9 combat foundation for every fixture weapon and supported grip,
 including the sword. Adds generic lifecycle support; weapons remain content data. Enemies, defense and server-side
 stamina migration remain outside this amendment. Reviewed stance/equip/unequip clips stay unchanged.
 
 ### Content and validation
-A heavy may declare `Charge = { HoldAt, MinSeconds, MaxSeconds, Into = "HC" }`.
+A heavy may declare `Charge = { HoldAt, MinSeconds, MaxSeconds, Into = "HC", FullInto = "HC2"?, Curve = {...} }`.
 All seconds use baked game time. `HoldAt` is a point in the normal heavy's Startup, strictly before Active.
 `MinSeconds` and `MaxSeconds` measure extra time held AT THE CHAMBER, not total time since input press.
 Thus normal startup cannot count as earned charge. Require finite values, `0 <= HoldAt < StartupSeconds`,
@@ -1437,7 +1437,22 @@ uses ground H1, while H2/jump heavies remain ordinary attacks unless explicitly 
 
 HC is a normal attack with its own Presentation/ClipSeconds, Timeline, StaminaCost, Damage, Delivery,
 Movement and Impact. Its frame zero matches H1 at HoldAt, and its end matches the reviewed stance idle.
-Use larger damage/stagger and approximately 1.5 times H1's TOTAL stamina cost, all weapon-specific data.
+Charge is progressive, not a binary normal/strong switch: after MinSeconds, normalized charge q is
+clamp((heldSeconds-MinSeconds)/(MaxSeconds-MinSeconds),0,1). Require MinSeconds < MaxSeconds.
+Curve is validated content data with ordered endpoints q=0 and q=1; linearly interpolate damage, poise/stance-break,
+stamina and knockback multipliers at server-measured release q. All values finite/nonnegative, monotonically
+increasing; no client multipliers. Damage rises modestly while poise/stance-break and stamina grow more strongly.
+Use the existing Impact stagger seam until a separately approved poise system exists; this amendment does not
+silently implement defense/poise. Knockback is a generic data-driven effect, with heavier-weapon values authored
+in content. Suggested first-preview endpoints relative to H1: partial damage1.05/poise1.25/stamina1.5;
+full damage1.2/poise2.0/stamina2.5. These are draft content balance values, adjusted at each owner's HC gate.
+No stamina drain per held frame: substantially higher cost is incurred on the attack, scaled by release charge.
+Optional FullInto selects a separately authored two-hit attack ONLY at full charge (q=1); partial uses one hit.
+A weapon can instead keep one stronger full-charge hit when that reads better. Two-hit data carries separate
+active windows and per-hit damage/impact weights whose total equals the resolved charged budget; independent
+hit-window ledgers permit one target once PER HIT, never every sample. Both HC/HC2 start at the same chamber and
+end on reviewed idle. Schema validates ordered/non-overlapping windows inside Timeline, target existence and
+absence of recursive Charge. No default second hit is added to an ordinary single-hit entry.
 Caster HC retains PROJECTILE delivery; no generic module branches on weapon Class.
 
 ### Input and network
@@ -1451,7 +1466,7 @@ An early release is remembered even if it arrives before the chamber; the normal
 Server time starts from the admitted attack and chamber entry, never a client timestamp. Client prediction may
 animate a hold, but replicated server facts reconcile it. Extend Combat_StateChanged with server-only
 `Charging` and `ChargeReleased` facts identifying the existing attack instance, source/request id, current attack,
-server time, and normal/charged outcome. No per-frame remote traffic. Keep one attack instance across the switch;
+server time, resolved q, hit variant and normal/charged outcome. No per-frame remote traffic. Keep one attack instance across the switch;
 no second acceptance or duplicate hit ledger for the same swing. Runtime payload types/table are updated with
 implementation after approval.
 
@@ -1465,21 +1480,22 @@ Cancel windows use the frozen attack-local HoldAt; the heavy's existing Cancels 
 Cancellation/equipment invalidation/death/reset clears held state, queued release and animation cue.
 
 Release before MinSeconds resumes the NORMAL heavy exactly from HoldAt. Release at or after MinSeconds selects
-Into; MaxSeconds automatically releases charged even without a client release. Boundary comparisons are inclusive.
+Into with resolved charge q; at MaxSeconds release automatically, selecting FullInto when declared. Boundary comparisons are inclusive.
 The charged attack starts at its own frame zero/chamber pose and its Timeline then advances normally.
 Oversized frame steps resolve chamber/hold/release boundaries once, without skipping or opening Active twice.
 Holding does not advance combo windows; HC has no implicit successor unless its data declares one.
 
 The normal heavy cost is paid on admission as today. At the charged switch spend only the positive difference
-`HC.StaminaCost - H1.StaminaCost`, so TOTAL spend equals HC cost, not H1 plus HC. Validate HC cost >= H1 cost.
+`resolvedChargedCost(q) - H1.StaminaCost`, so TOTAL spend equals the release-charge cost, not H1 plus HC. Validate the whole curve stays >= H1 cost.
 If extra spend is refused, resume the normal heavy; no partial extra charge or free HC. Cancelled normal spend
 is not refunded, matching the existing attack contract. Hub stamina multiplier applies once consistently.
 Server owns timing/selection/hits. §7.9's client-owned stamina limitation remains: this does not claim cheat-proof
 stamina. Existing server TrySpend admits every cost; therefore client refusal must not silently disagree with server HC.
-At minimum charge, the client tries the extra spend once. If refused, it sends RELEASE with ChargeAllowed=false,
-which always resumes normal; ordinary releases carry true only after the extra cost was paid. Server still checks
-its own minimum. A held affordable charge auto-releases at MaxSeconds; client also runs that boundary. Lost refusal
-notice can still permit a server HC under the existing client-stamina limitation; this is explicit, not cheat-proof.
+At release/automatic maximum, the client tries the extra spend for that release q once. If refused,
+it sends RELEASE with ChargeAllowed=false and resumes normal; ordinary releases carry true only after payment.
+Server independently measures q, so prediction may differ slightly under latency; the client adjusts the difference
+once using the authoritative release fact, without paying twice. Lost refusal notice can still permit server HC
+under the existing client-stamina limitation; this is explicit, not cheat-proof. Authority migration is a later task.
 Server normal/charged facts win selection and reconcile cosmetics. Charging is an explicit exception to the old
 COMBAT_FOUNDATION no-timing-reconciliation statement; ordinary attacks retain that contract. Implementation must
 prevent repeat extra spending during prediction reconciliation.
@@ -1505,7 +1521,7 @@ refused extra stamina, exact total spend, cancel/reset and a large frame step. V
 missing/recursive targets; input tests cover short click, stationary hold and camera drag. Measure exact chamber
 join and return pose, required joint/weapon/contact bars, and authored/baked seconds.
 
-First approve this amendment. Then author greatsword -> spear -> staff, each as 2H lights -> 2H heavies -> 1H lights
+Owner approved this amended direction. Author greatsword -> spear -> staff, each as 2H lights -> 2H heavies -> 1H lights
 -> 1H heavies -> jumps -> charged-heavy runtime/clips, with labelled actual inline images/GIFs and owner verdict
 at every step. Add sword HC for both grips in the charged-heavy delivery, preserving its existing accepted attacks.
 No push, PR, merge or publish without explicit owner permission.
