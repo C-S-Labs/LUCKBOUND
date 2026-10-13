@@ -210,7 +210,10 @@ local function seatJoint(entry: Entry, sheathed: boolean)
 		return
 	end
 	local holster = weapon.Definition.Holster
-	if sheathed and holster then
+	if holster and holster.Style == "DISSOLVE" then
+		return -- a dissolving weapon never leaves the hand (each client draws it evaporating)
+	end
+	if sheathed and holster and holster.Part and holster.Position and holster.Rotation then
 		local part = character:FindFirstChild(holster.Part)
 		if part and part:IsA("BasePart") then
 			joint.Part0 = part
@@ -471,6 +474,12 @@ function EquipmentSystem.setSheathed(player: Player, sheathed: boolean): any
 	end
 	publish(player, entry.State)
 	local model = entry.Model
+	if holster.Style == "DISSOLVE" then
+		-- The weapon stays in the hand; every client draws it evaporating (WeaponDissolveController).
+		local snapshot = snapshotOf(entry)
+		fire(player, snapshot, previous, if sheathed then "SHEATHED" else "DRAWN")
+		return Result.ok(snapshot)
+	end
 	task.delay(if sheathed then holster.SheatheSwapSeconds else holster.DrawSwapSeconds, function()
 		if entry.Sheathed == sheathed and entry.Model == model then
 			seatJoint(entry, sheathed)

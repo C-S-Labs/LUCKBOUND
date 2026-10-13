@@ -21,6 +21,7 @@ local RiftController = require(Controllers.RiftController)
 local LocomotionController = require(Controllers.LocomotionController)
 local LockOnController = require(Controllers.LockOnController)
 local EquipmentController = require(Controllers.EquipmentController)
+local WeaponDissolveController = require(Controllers.WeaponDissolveController)
 local CombatController = require(Controllers.CombatController)
 local EventController = require(Controllers.EventController)
 local ThemeController = require(Controllers.ThemeController)
@@ -107,6 +108,7 @@ LoadingScreen.onFinished(function()
 	-- to the animator and tells combat what is held), then combat, which talks
 	-- to movement only through lock / unlock / mode (PLAYER_ABILITIES.md §6).
 	EquipmentController.init()
+	WeaponDissolveController.init() -- draws every player's DISSOLVE holster (§7.10)
 	CombatController.init({ Locomotion = LocomotionController, Equipment = EquipmentController })
 end)
 

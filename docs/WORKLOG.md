@@ -36,6 +36,45 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 270 — 2026-10-13 — Long-weapon stances, dissolve holster, strafes, standard body, leg untwist
+**Merged:** none; local only   **Tests:** 1,556 passing   **Head:** 19c93d7 + uncommitted
+
+### Done
+- Greatsword / spear / staff stance sets re-authored (Claude took over from Codex). Greatsword: shoulder rest, blade
+  straight back with the edge on the shoulder, guard narrowed 2.2 -> 1.0 (owner choice; it hit the head box), chest turn
+  -20 idle / -5 moving; head-box clearance now checked against the TRUE 1x1x1 box. Spear: low guard, rear hand at elbow
+  height (the fist's own tilt raises the shaft), front hand 1.0 up the shaft. One-handed grips (AltGrips.ONE) for
+  greatsword and spear: own stance sets (STANCE_HEAVY1H_*, STANCE_POLEARM1H_*), the 2H moveset reused until attacks.
+- §7.10 DISSOLVE holster (owner: sheathing scrapped for every weapon): Holster.Style = "DISSOLVE"; the weapon stays in the
+  hand and every client draws it evaporating tip -> pommel with embers (client/Controllers/WeaponDissolveController);
+  re-forms pommel -> tip. Sword's hip holster retired. Rig: core.dissolve_clip; arm_model LeftWeight eases the off hand
+  onto / off a hilt (fixes the wrung left wrist).
+- CharacterAnimator: a stop / pivot transition keeps the weapon carry (as the idle carry) — the off hand no longer leaves
+  the hilt on stops; walk directions play at their own measured speeds.
+- Strafes / backpedals from Mixamo captures (owner downloaded Left/Right Strafe [Walk]): mocap_locomotion.direction_clip
+  (sideways / fore-aft stride warp, lowered swing, damped bob, minimum foot half-width). Walk swing lift 0.7 (knee was 92°).
+- LEG TWIST (owner: legs "rotate 90° whenever the body moves"): the rig's leg IK left thighs twisted ~90-150° about
+  their own axis in every stance idle and every sword attack (hidden by square legs, unwound by every blend).
+  mocap_retarget.untwist_legs turns each leg about its hip-ankle line; re-exported all weapons.
+- Standard body (owner: stay on R15): Util/AvatarStandard + GameConfig.Avatar — classic R15 torso/arms/legs and standard
+  scales; the player's own head (headless included), accessories, clothing, face and colours are kept.
+
+### Decisions made
+- R15 stays (custom rig rejected: cost, loses avatar items). Every weapon dissolves on H. Greatsword guard 1.0.
+- Next: attacks for greatsword, spear, staff from the owner's three videos + frame studies, plus a CHARGED HEAVY
+  (hold to charge, release fires) — needs a build-spec amendment first.
+
+### Stopped at
+Full re-export of locomotion + all four weapons after the leg untwist; owner tests next morning (no clip recorder).
+
+### Next
+1. Owner Studio pass: leg twist gone, strafe spacing, greatsword 2H rest, spear 1H arm (was "spazzing"), run lean.
+2. Attack pass (subagents per class allowed by owner) + charged heavy amendment.
+3. Cleanup once accepted: Codex archives under assets/source/animation/history/*, combined_review/00_before_install,
+   the sword's draw/sheathe route helpers (core.sheathe_clip / draw_clip) now unused.
+
+---
+
 ## Session 269 — 2026-10-12 — Combined fixture iteration and Claude handoff
 **Merged:** none; local only   **Tests:** 1,556 passing   **Head:** original baseline de424c7; local iteration commit follows
 

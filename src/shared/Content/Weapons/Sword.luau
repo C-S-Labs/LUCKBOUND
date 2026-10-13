@@ -76,14 +76,12 @@ return {
 		StanceId = "FIXTURE_ONEHAND",
 		DamageProfile = { Base = 20, Type = "PHYSICAL" },
 		-- Left hip, hilt forward and up, blade down and back (§7.10). Seat values are a first fit: tune in Studio.
+		-- Put away by evaporating tip to pommel (owner 2026-10-13: the dissolve suits every weapon; §7.10 DISSOLVE).
 		Holster = {
-			Part = "LowerTorso",
-			Position = { X = -0.95, Y = 0.55, Z = -0.75 },
-			-- Blade down and back, its flat against the thigh (the edges run with the body).
-			Rotation = { X = 35, Y = 78.5, Z = 90 },
-			SheatheSwapSeconds = 0.35,
-			DrawSwapSeconds = 0.25,
-			DrawSeconds = 0.6,
+			Style = "DISSOLVE",
+			SheatheSwapSeconds = 0.6,
+			DrawSwapSeconds = 0.35,
+			DrawSeconds = 0.9,
 		},
 		Moveset = {
 			Entry = {

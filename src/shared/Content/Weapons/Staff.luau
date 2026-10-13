@@ -55,13 +55,12 @@ return {
 		Grip = { Offset = { X = 0, Y = -0.9, Z = 0 }, Rotation = { X = 30, Y = 0, Z = 0 } },
 		StanceId = "FIXTURE_CASTER",
 		-- Both grip modes share this diagonal back seat and authored swap holds.
+		-- No sheathe (owner 2026-10-13): it evaporates tip to pommel (§7.10 DISSOLVE).
 		Holster = {
-			Part = "LowerTorso",
-			Position = { X = 0, Y = 1.25, Z = 0.95 },
-			Rotation = { X = 0, Y = 180, Z = -20 },
-			DrawSwapSeconds = 0.5,
-			SheatheSwapSeconds = 1.5,
-			DrawSeconds = 2,
+			Style = "DISSOLVE",
+			SheatheSwapSeconds = 0.6,
+			DrawSwapSeconds = 0.35,
+			DrawSeconds = 0.9,
 		},
 		DamageProfile = { Base = 18, Type = "ARCANE" },
 		Moveset = {

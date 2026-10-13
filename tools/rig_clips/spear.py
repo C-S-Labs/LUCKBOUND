@@ -1,58 +1,93 @@
-"""Spear stance keys: long-shaft carry family and diagonal back holster."""
+"""Spear stance keys: low guard, tip forward and up (frame study), and a DISSOLVE holster (no sheathe)."""
 from functools import partial
 
 
 def register(core):
+    np = core.np
     grip = core.GRIP_TWO
     length = 2.0
-    point = (1.15, 0.48, -0.65)
-    axis = (-0.65, 0.64, -0.41)
-    edge = (0.7340937672745251, 0.3890046940128256, -0.5565803525859346)
+    # Frame study guard: the rear (right) hand at the right hip, the front (left) hand by the sternum, the shaft rising
+    # ~40 deg with the tip forward. The front hand sits 1.3 up the shaft from the rear (the grip's own spacing is for
+    # thrusts); the chest is turned 30 deg right so it reaches. Owner 2026-10-13: no sheathe, the spear evaporates.
+    point = (1.2, 0.95, -0.85)  # elbow bent, forearm level: the fist's own tilt raises the shaft (no flipped wrist)
+    axis = core.unit(np.array((-0.45, 0.0, -0.9)))
+    axis[1] = np.tan(np.radians(40)) * np.hypot(axis[0], axis[2])
+    axis = core.unit(axis)
+    side = core.unit(np.cross(axis, (0.0, 1.0, 0.0)))
+    edge = tuple(float(x) for x in core.unit(np.cross(axis, side)))  # the head's flat faces sideways
+    axis = tuple(float(x) for x in axis)
+    front = grip["g"][1] + 1.0  # weapon-local y of the front hand
+    yaw = -30
     feet = {"L": (-0.62, core.REST_FEET["L"][1], -0.28), "R": (0.62, core.REST_FEET["R"][1], 0.22)}
+    holster = dict(sheathe_swap=0.6, draw_swap=0.35, length=1.0)
 
-    def idle():
-        c = core.carry2h("STANCE_POLEARM_IDLE", length, point, axis, edge, -1.5, 0.015, lift=0.025, torso_yaw=-12, twist=0.4)
-        c["mask"] = "full"
-        c["feet"] = core.feet_track(length, (0, 1, 0), [], start=feet)
+    def spaced(c):
+        c["hands"] = core.two_hands(c["weapon"], grip, left_offsets=[front] * len(c["weapon"]))
         return c
 
+    def idle():
+        c = core.carry2h("STANCE_POLEARM_IDLE", length, point, axis, edge, -1.5, 0.015, lift=0.025, torso_yaw=yaw, twist=0.4)
+        c["mask"] = "full"
+        c["feet"] = core.feet_track(length, (0, 1, 0), [], start=feet)
+        return spaced(c)
+
     def moving(name, seconds, pitch, sway, lift, twist):
-        return core.carry2h(name, seconds, point, axis, edge, pitch, sway, lift=lift, torso_yaw=-12, twist=twist)
+        # Owner 2026-10-13: the chest turn read as a lean while running, and the head looked aside: moving carries turn
+        # 10 deg, and the head undoes the chest exactly (eyes forward).
+        c = core.carry2h(name, seconds, point, axis, edge, pitch, sway, lift=lift, torso_yaw=-8, twist=twist, idle="STANCE_POLEARM_IDLE")
+        for b in c["body"]:
+            b["head"] = (-b["torso"][0], -b["torso"][1], 0)
+        return spaced(c)
 
-    # Owner: all draw/sheathe motion must go OVER THE SHOULDER, without bending behind the middle back.
-    # Seat is derived from the reachable high palm and actual LowerTorso part centre (+0.2 above its rig joint).
-    holster = dict(part="LowerTorso", position=(1.2600577071893198, 3.9097691712427203, 2.493297614327964), rotation=(57.5922600125266, -29.626547199380845, 9.935175219374619), draw_swap=0.60, sheathe_swap=1.40)
-    shoulder_keys = [{'grip': [1.65, 2.55, 0.45], 'blade': [-0.14997780492718465, 0.5999112197087386, 0.7858836978184476], 'edge': [0.8562301054751097, -0.3186264950374547, 0.40662902397422307], 'r': [[0.8562301054751097, -0.14997780492718465, -0.4943446818843162], [-0.3186264950374547, 0.5999112197087386, -0.7338826099095962], [0.40662902397422307, 0.7858836978184476, 0.46587514460955504]]}, {'grip': [1.9, 2.55, -0.2], 'blade': [-0.3001651362499015, 0.9205064178330312, -0.2501376135415846], 'edge': [0.24688418789508923, 0.3282642687388345, 0.9117514834848038], 'r': [[0.24688418789508923, -0.3001651362499015, -0.9213843328098542], [0.3282642687388345, 0.9205064178330312, -0.2119209866850362], [0.9117514834848038, -0.2501376135415846, 0.32579196837089214]]}, {'grip': [1.6, 1.65, -0.85], 'blade': [-0.5490400192158567, 0.7287258436865006, -0.40928437796091127], 'edge': [0.5909970631481395, 0.6847614646934026, 0.4264084987675785], 'r': [[0.5909970631481395, -0.5490400192158565, -0.5909970631481395], [0.6847614646934026, 0.7287258436865005, 0.007770535010155726], [0.4264084987675785, -0.40928437796091116, 0.8066362811924157]]}, {'grip': [1.15, 0.54, -0.65], 'blade': [-0.6499350097483754, 0.6399360095984004, -0.4099590061489752], 'edge': [0.7340937672745251, 0.3890046940128256, -0.5565803525859346], 'r': [[0.7340937672745251, -0.6499350097483754, 0.19669983210992953], [0.3890046940128256, 0.6399360095984004, 0.6626894081357151], [-0.5565803525859346, -0.4099590061489752, 0.7226008056961059]]}]
+    def lifecycle(draw):
+        key = dict(t=0, grip=point, blade=axis, edge=edge, free=True, exact=True)
+        body = core.pose(0, (0, 0, 0), (yaw, -1.5, 0), (0, 0, 0), (0, 0, 0))
+        return core.dissolve_clip("STANCE_POLEARM_" + ("EQUIP" if draw else "UNEQUIP"), draw, key, body, grip, "STANCE_POLEARM_IDLE",
+                                  length=holster["length"], held_until=holster["draw_swap"] if draw else holster["sheathe_swap"], left_offset=front)
 
-    def route(draw):
-        c = idle()
-        r, g = c["weapon"][0]
-        guard = dict(t=2.0, grip=tuple(g), blade=tuple(r[:, 1]), edge=tuple(r[:, 0]), r=r, free=True, exact=True)
-        seat, over, front = shoulder_keys[:3]
-        def wk(row, t, delta=(0, 0, 0)):
-            return dict(t=t, grip=tuple(core.np.array(row["grip"])+core.np.array(delta)), blade=tuple(row["blade"]), edge=tuple(row["edge"]), r=core.np.array(row["r"]), free=True, exact=True)
-        rest = core.rest_key(0, grip)
-        keys = [rest, wk(seat,.55), wk(seat,.60), wk(seat,.82,tuple(core.np.array(seat["blade"])*.12)), wk(over,1.12), wk(front,1.42), dict(guard,t=1.78), guard]
-        left_rest=(-1.5,.18,-.1)
-        left_guard=core.np.array(c["hands"][0]["Left"])
-        times=(0,.55,.60,.82,1.12,1.42,1.78,2.0)
-        body=[]
-        for t in times:
-            u=max(0,min(1,(t-1.42)/.36))
-            body.append(core.pose(t,(0,0,0),(-12*u,-1.5*u,0),(0,0,0),tuple(core.np.array(left_rest)+(left_guard-left_rest)*u),head=(12*u,1.5*u,0)))
-        if not draw:
-            keys=[dict(k,t=2.0-k["t"]) for k in reversed(keys)]
-            body=[dict(k,t=2.0-k["t"]) for k in reversed(body)]
-        clip=core.holster_clip("STANCE_POLEARM_"+("EQUIP" if draw else "UNEQUIP"),2.0,keys,body,grip=grip,anchor="end" if draw else "start")
-        clip["arm_continuity"]=True
-        clip["idle"]=c["name"]
-        times=[k["t"] for k in body]
-        clip["hands"]=[dict(R=r.tolist(),Right=list(p),Left=[float(core.np.interp(i/core.FPS,times,[k["lhand"][j] for k in body])) for j in range(3)]) for i,(r,p) in enumerate(clip["weapon"])]
-        return clip
+    # One-handed (owner 2026-10-13): the right hand alone on the rear third, by the hip, the shaft forward and a little
+    # up (tip low ahead), the left arm free. Same grip on the shaft as two hands (Content AltGrips.ONE).
+    one = core.WEAPON_GRIP
+    point1 = (1.15, 0.35, -0.55)
+    axis1 = core.unit(np.array((0.05, 0.0, -1.0)))
+    axis1[1] = np.tan(np.radians(-20))  # tip ahead and low: the fist's own tilt (owner 2026-10-13: the hand twitched)
+    axis1 = core.unit(axis1)
+    side1 = core.unit(np.cross(axis1, (0.0, 1.0, 0.0)))
+    edge1 = tuple(float(x) for x in core.unit(np.cross(side1, axis1)))  # the same roll as two hands (no 180 flip on Z)
+    axis1 = tuple(float(x) for x in axis1)
+    lhand1 = (-1.6, 0.25, -0.15)
 
+    OFF_HAND = {"WALK": (-1.55, 0.35, -0.2), "RUN": (-1.45, 0.75, -0.45), "SPRINT": (-1.4, 0.85, -0.5)}  # elbow bends with pace
+
+    def carry1(slot, seconds, pitch, swing, sway):
+        c = core.carry("STANCE_POLEARM1H_" + slot, seconds, point1, axis1, edge1, pitch, swing, sway, lhand=OFF_HAND.get(slot, lhand1), torso_yaw=-5, twist=2 if swing else 0, bind_grip=True, weapon_grip=one)
+        c["idle"] = "STANCE_POLEARM1H_IDLE"
+        if slot in OFF_HAND:
+            c["mask"] = "carry_main"
+        for b in c["body"]:
+            b["head"] = (-b["torso"][0], -b["torso"][1], 0)
+        return c
+
+    def idle1():
+        c = carry1("IDLE", length, -1, 0, 0)
+        c["mask"] = "full"
+        c["feet"] = core.feet_track(length, (0, 1, 0), [], start=feet)
+        c.pop("idle", None)
+        return c
+
+    def life1(draw):
+        k = dict(t=0, grip=point1, blade=axis1, edge=edge1, free=True, exact=True)
+        b = core.pose(0, (0, 0, 0), (-5, -1, 0), (0, 0, 0), lhand1, head=(5, 1, 0))
+        c = core.dissolve_clip("STANCE_POLEARM1H_" + ("EQUIP" if draw else "UNEQUIP"), draw, k, b, one, "STANCE_POLEARM1H_IDLE",
+                               length=holster["length"], held_until=holster["draw_swap"] if draw else holster["sheathe_swap"], two=False)
+        c["binding"] = core.rig_binding(one)
+        return c
+
+    one_handed = [idle1, partial(carry1, "WALK", 1.2, -2, 0.6, 0.04), partial(carry1, "RUN", 0.68, -4, 0.7, 0.05),
+                  partial(carry1, "SPRINT", 0.53, -6, 0.55, 0.06), partial(carry1, "LOCKON", 2.0, -1, 0, 0), partial(life1, True), partial(life1, False)]
 
     return [idle,
             partial(moving, "STANCE_POLEARM_WALK", 1.2, -2, 0.07, 0.035, 2),
             partial(moving, "STANCE_POLEARM_RUN", 0.68, -6, 0.09, 0.04, 2),
             partial(moving, "STANCE_POLEARM_SPRINT", 0.53, -9, 0.10, 0.04, 2.5),
-            partial(moving, "STANCE_POLEARM_LOCKON", 1.2, -2, 0.035, 0.025, 1), partial(route, True), partial(route, False)]
+            partial(moving, "STANCE_POLEARM_LOCKON", 1.2, -2, 0.035, 0.025, 1), partial(lifecycle, True), partial(lifecycle, False)] + one_handed

@@ -129,13 +129,22 @@ def _two_bone(h, a, k0, l1, l2):
     return h + u * x + pole * y
 
 
-def stride_warp(frames, stride, lift=1.0, drop_smooth=1.5):
-    """Stretch each ankle's path fore-aft about its hip by `stride` (and its height above the lowest point by
-    `lift`), re-solve both legs with two-bone IK, and lower the pelvis where a stretched foot would be out of
-    reach (smoothed over neighbouring frames)."""
-    if abs(stride - 1.0) < 1e-6 and abs(lift - 1.0) < 1e-6:
+def stride_warp(frames, stride, lift=1.0, drop_smooth=1.5, axis=2, bob=1.0, min_half_width=0.0, level=False):
+    """Stretch each ankle's path about its hip by `stride` along `axis` (2 fore-aft; 0 sideways, for strafes), scale
+    its height above the lowest point by `lift` (less lift = a lower swing and less knee bend), scale the pelvis's
+    vertical bob about its mean by `bob`, re-solve both legs with two-bone IK, and lower the pelvis where a stretched
+    foot would be out of reach (smoothed over neighbouring frames)."""
+    if abs(stride - 1.0) < 1e-6 and abs(lift - 1.0) < 1e-6 and abs(bob - 1.0) < 1e-6 and not level:
         return frames
+    # level (owner 2026-10-13: running with a weapon leaned to the side): the capture's pelvis holds a constant
+    # sideways tilt (the sprint ~11 deg) that the unarmed chest cancels; a weapon carry replaces the chest and showed
+    # it. The mean tilt is taken off the pelvis (its sway kept), the chest keeps its world angle, the legs re-solve.
+    tilt = 0.0
+    if level:
+        tilt = float(np.mean([math.degrees(math.atan2(world(p)["LowerTorso"][0][0, 1], world(p)["LowerTorso"][0][1, 1])) for p in frames]))
     base = [world(p) for p in frames]
+    pel_y = np.array([p["LowerTorso"][1][1] for p in frames])
+    settle = (pel_y.mean() - pel_y) * (1.0 - bob)  # added to each frame's pelvis height
     floor = {s: min(f[f"{s}Foot"][1][1] for f in base) for s in ("Left", "Right")}
     targets, drops = [], []
     for f in base:
@@ -143,7 +152,10 @@ def stride_warp(frames, stride, lift=1.0, drop_smooth=1.5):
         for s in ("Left", "Right"):
             h = f[f"{s}UpperLeg"][1]
             a = f[f"{s}Foot"][1].copy()
-            a[2] = h[2] + (a[2] - h[2]) * stride
+            a[axis] = h[axis] + (a[axis] - h[axis]) * stride
+            if min_half_width:  # strafes: the feet never squeeze together or cross under the body
+                side = -1.0 if s == "Left" else 1.0
+                a[0] = side * max(side * a[0], min_half_width)
             a[1] = floor[s] + (a[1] - floor[s]) * lift
             t[s] = a
             horiz = math.hypot(a[0] - h[0], a[2] - h[2])
@@ -156,10 +168,15 @@ def stride_warp(frames, stride, lift=1.0, drop_smooth=1.5):
         drops.append(max(0.0, need))
     drops = np.maximum(np.array(drops), _gauss(np.array(drops), drop_smooth))
     out = []
-    for pose, f, t, drop in zip(frames, base, targets, drops):
+    for pose, f, t, drop, rise in zip(frames, base, targets, drops, settle):
         new = {k: (np.array(v[0]), np.array(v[1])) for k, v in pose.items()}
         r_pel, t_pel = new["LowerTorso"]
-        new["LowerTorso"] = (r_pel, t_pel + np.array([0.0, -drop, 0.0]))
+        if tilt:
+            leveled = B.rz(tilt) @ r_pel
+            ru_t, tu_t = new["UpperTorso"]
+            new["UpperTorso"] = (leveled.T @ r_pel @ ru_t, tu_t)  # the chest keeps its world orientation
+            r_pel = leveled
+        new["LowerTorso"] = (r_pel, t_pel + np.array([0.0, min(rise, 0.0) - drop if rise < 0 else rise - drop, 0.0]))
         fw = world(new)
         for s in ("Left", "Right"):
             h = fw[f"{s}UpperLeg"][1]
@@ -242,6 +259,10 @@ CARRIAGE = {
     "WalkForward": dict(fwd=15, back=-20, elbow_f=40, elbow_b=22, abd=6),
     "RunForward": dict(fwd=32, back=-38, elbow_f=95, elbow_b=80, abd=8),
     "Sprint": dict(fwd=52, back=-50, elbow_f=100, elbow_b=85, abd=10),
+    # Strafes and backpedals (owner 2026-10-13, Elden Ring lock-on movement): the arms stay relaxed and close, a
+    # small swing; the run keeps its bent elbows.
+    "WalkSide": dict(fwd=8, back=-8, elbow_f=30, elbow_b=24, abd=8),
+    "RunSide": dict(fwd=14, back=-14, elbow_f=85, elbow_b=75, abd=10),
 }
 
 
@@ -547,7 +568,15 @@ def air_dash(direction):
 # QUICKEN shortens ground contact (stance_warp) so a loop covers more ground at the same tempo (owner 2026-10-09:
 # "the legs look like a roadrunner"). The sprint keeps its natural stride (owner: taller, not crouched).
 STRIDE = {"WalkForward": 1.3, "RunForward": 1.2, "Sprint": 1.0}
-LIFT = {"WalkForward": 1.0, "RunForward": 1.1, "Sprint": 1.05}
+LIFT = {"WalkForward": 0.7, "RunForward": 1.1, "Sprint": 1.05}
+DIRECTION_WARP = {
+    # cycle: seconds per stride cycle, resampled to the forward gait's cadence; the longer stride keeps the foot
+    # speed, and the lead leg reaches out (owner: it stayed stiff under the body).
+    "WalkSide": dict(stride=1.85, lift=0.75, bob=0.6, cycle=1.25),
+    "RunSide": dict(stride=1.6, lift=0.8, bob=0.7, cycle=0.8),
+    "WalkBack": dict(stride=1.2, lift=0.7, bob=0.4),
+    "RunBack": dict(stride=1.15, lift=0.8, bob=0.4),
+}
 QUICKEN = {"RunForward": 1.6, "Sprint": 1.6}
 PITCH = {"WalkForward": -5.0, "RunForward": -3.5, "Sprint": -4.0}
 TWIST = {"RunForward": 0.5, "Sprint": 0.5}
@@ -556,9 +585,28 @@ TWIST = {"RunForward": 0.5, "Sprint": 0.5}
 def loop_clip(src, slot, pitch=0.0):
     fr = loop_face(load(src))
     fr = square_legs(stance_warp(fr, QUICKEN.get(slot, 1.0)))
-    fr = stride_warp(fr, STRIDE.get(slot, 1.0), LIFT.get(slot, 1.0))
+    fr = stride_warp(fr, STRIDE.get(slot, 1.0), LIFT.get(slot, 1.0), level=True)
     fr = center_torso(posture(fr, torso_pitch=PITCH.get(slot, 0.0) + pitch), TWIST.get(slot, 1.0))
     return carriage(fr, slot, left_contact(fr))
+
+
+def direction_clip(src, gait):
+    """A strafe or backpedal loop (owner 2026-10-13: sideways running splayed the forward run's legs). The capture's
+    legs are kept as stepped (square_legs / stride_warp assume forward travel), the pelvis is held over the root, the
+    run's ground contact is quickened like the forward run's, and the arms take the relaxed side carriage."""
+    fr = in_place(loop_face(load(src)))
+    if gait == "Run":
+        fr = stance_warp(fr, QUICKEN["RunForward"])
+    # Owner 2026-10-13: the strafes stepped too short, the backpedal bobbed, the walk swing knee folded ~90 deg
+    # (the Elden Ring walk swings ~60-65). Strafes stretch sideways, backpedals forward-aft; lift lowers the swing.
+    side = "Back" not in src
+    w = DIRECTION_WARP[gait + ("Side" if side else "Back")]
+    if w.get("cycle"):  # owner 2026-10-13: strafes stepped much faster than the forward gaits; slow to their cadence
+        n_out = round(w["cycle"] * FPS) + 1
+        fr = _resample(fr, np.linspace(0.0, 1.0, len(fr)), n_out)
+    fr = stride_warp(fr, w["stride"], w["lift"], axis=0 if side else 2, bob=w["bob"], min_half_width=0.32 if side else 0.0, level=True)
+    fr = center_torso(posture(fr, torso_pitch=PITCH.get(gait + "Forward", 0.0) * 0.5), TWIST.get("RunForward", 1.0))
+    return carriage(fr, gait + "Side", left_contact(fr))
 
 
 def one_shot(src, trim=None, turn=False):
@@ -655,6 +703,13 @@ def build_set():
         "WalkForward": (loop_clip("Unarmed_Walk_Forward", "WalkForward"), True),
         "RunForward": (loop_clip("Unarmed_Run_Forward", "RunForward"), True),
         "Sprint": (loop_clip("Standing_Sprint_Forward", "Sprint"), True),
+        # The directional set (CharacterAnimator plays it once all four directions of a gait exist).
+        "WalkBackward": (direction_clip("Unarmed_Walk_Back", "Walk"), True),
+        "WalkLeft": (direction_clip("Left_Strafe_Walk", "Walk"), True),
+        "WalkRight": (direction_clip("Right_Strafe_Walk", "Walk"), True),
+        "RunBackward": (direction_clip("Unarmed_Run_Back", "Run"), True),
+        "RunLeft": (direction_clip("Left_Strafe", "Run"), True),
+        "RunRight": (direction_clip("Right_Strafe", "Run"), True),
         "Fall": (loop_face(load("Falling_Idle")), True),
         "JumpStart": (strip_rise(one_shot("Unarmed_Jump", (22, 30))), False),
         "LandSoft": (one_shot("Unarmed_Jump", (45, 66)), False),

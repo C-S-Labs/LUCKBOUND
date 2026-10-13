@@ -36,7 +36,9 @@ def open_weapons():
 GRIPS = {
     ("FIXTURE_SWEEP", "ONE"): dict(rot=(-15, 90, 0), g=(0, 0, 0), lo=-0.55, hi=5.0, left=None),
     ("FIXTURE_SWEEP", "TWO"): dict(rot=(-25, 75, 0), g=(0, 0.4, 0), lo=-0.55, hi=5.0, left=-0.3),
+    ("FIXTURE_HEAVY", "ONE"): dict(rot=(-20, 75, 0), g=(0, 0.35, 0), lo=-0.9, hi=7.3, left=None),
     ("FIXTURE_HEAVY", "TWO"): dict(rot=(-20, 75, 0), g=(0, 0.35, 0), lo=-0.9, hi=7.3, left=-0.75),
+    ("FIXTURE_THRUST", "ONE"): dict(rot=(-40, 0, 0), g=(0, -2.6, 0), lo=-4.5, hi=6.5, left=None),
     ("FIXTURE_THRUST", "TWO"): dict(rot=(-40, 0, 0), g=(0, -2.6, 0), lo=-4.5, hi=6.5, left=-0.3, left_slide=True),
     ("FIXTURE_CAST", "ONE"): dict(rot=(30, 0, 0), g=(0, -0.9, 0), lo=-3.25, hi=4.25, left=0.4),
     ("FIXTURE_CAST", "TWO"): dict(rot=(-25, 0, 0), g=(0, -0.5, 0), lo=-3.25, hi=4.25, left=0.5),
@@ -46,7 +48,9 @@ STANCE_GRIP = {
     "ONEHAND": ("FIXTURE_SWEEP", "ONE"),
     "SWORD2H": ("FIXTURE_SWEEP", "TWO"),
     "HEAVY": ("FIXTURE_HEAVY", "TWO"),
+    "HEAVY1H": ("FIXTURE_HEAVY", "ONE"),
     "POLEARM": ("FIXTURE_THRUST", "TWO"),
+    "POLEARM1H": ("FIXTURE_THRUST", "ONE"),
     "CASTER": ("FIXTURE_CAST", "ONE"),
     "CASTMELEE": ("FIXTURE_CAST", "TWO"),
 }

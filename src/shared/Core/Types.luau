@@ -524,13 +524,16 @@ export type WeaponDefinition = {
 	Holster: WeaponHolster?,
 }
 
---- Where a sheathed weapon rides (§7.10). Position / Rotation (degrees) place the weapon's root part in the body
---- part's frame. The weapon changes hands SheatheSwapSeconds into the Unequip clip and DrawSwapSeconds into the
---- Equip clip; attacks wait DrawSeconds after a draw.
+--- Where a sheathed weapon rides (§7.10). Style "SEAT" (default): Position / Rotation (degrees) place the weapon's
+--- root part in the body part's frame, and the weapon changes hands SheatheSwapSeconds into the Unequip clip and
+--- DrawSwapSeconds into the Equip clip. Style "DISSOLVE" (weapons too long to sheathe, owner 2026-10-13): the weapon
+--- stays in the hand and evaporates tip to pommel, finishing SheatheSwapSeconds into the Unequip clip; a draw
+--- re-forms it pommel to tip from DrawSwapSeconds. Attacks wait DrawSeconds after a draw.
 export type WeaponHolster = {
-	Part: string,
-	Position: { X: number, Y: number, Z: number },
-	Rotation: { X: number, Y: number, Z: number },
+	Style: ("SEAT" | "DISSOLVE")?,
+	Part: string?,
+	Position: { X: number, Y: number, Z: number }?,
+	Rotation: { X: number, Y: number, Z: number }?,
 	SheatheSwapSeconds: number,
 	DrawSwapSeconds: number,
 	DrawSeconds: number,

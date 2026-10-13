@@ -25,7 +25,9 @@ return {
 	{ Id = "FIXTURE_ONEHAND", Slots = carry("ONEHAND", true) },
 	{ Id = "FIXTURE_TWOHAND_SWORD", Slots = carry("SWORD2H", true) },
 	{ Id = "FIXTURE_TWOHAND_HEAVY", Slots = carry("HEAVY", true) },
+	{ Id = "FIXTURE_ONEHAND_HEAVY", Slots = carry("HEAVY1H", true) },
 	{ Id = "FIXTURE_POLEARM", Slots = carry("POLEARM", true) },
+	{ Id = "FIXTURE_ONEHAND_POLEARM", Slots = carry("POLEARM1H", true) },
 	{ Id = "FIXTURE_CASTER", Slots = carry("CASTER", true) },
 	{ Id = "FIXTURE_CASTER_MELEE", Slots = carry("CASTMELEE", true) },
 }

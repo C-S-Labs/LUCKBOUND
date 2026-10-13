@@ -35,6 +35,7 @@ local BossPreviews = require(Root.Content.BossPreviews)
 local WeaponFX = require(Root.Util.WeaponFX)
 local ChunkCore = require(Root.Util.ChunkCore)
 local DevCommands = require(Root.Content.DevCommands)
+local AvatarStandard = require(Root.Util.AvatarStandard)
 
 local DebugSystem = {}
 
@@ -761,7 +762,7 @@ COMMANDS.respawn = function(player: Player, _args: { string }): (boolean, string
 		held:Disconnect()
 		godMode[player.UserId] = nil
 	end
-	player:LoadCharacter()
+	AvatarStandard.load(player)
 	return true, "respawned"
 end
 

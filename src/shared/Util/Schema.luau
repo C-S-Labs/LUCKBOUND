@@ -2033,13 +2033,21 @@ function Schema.validateWeapons(weapons: any, stances: any, config: any): (boole
 		-- Holster (§7.10, optional): a body part, a seat, and swap timings inside the draw.
 		local holster = weapon.Holster
 		if holster ~= nil then
+			local dissolve = type(holster) == "table" and holster.Style == "DISSOLVE"
 			if
 				type(holster) ~= "table"
-				or type(holster.Part) ~= "string"
-				or not vec3ok(holster.Position)
-				or not vec3ok(holster.Rotation)
+				or (holster.Style ~= nil and holster.Style ~= "SEAT" and not dissolve)
 			then
-				bad(`{where}: Holster needs Part, Position and Rotation`)
+				bad(`{where}: Holster.Style must be SEAT or DISSOLVE`)
+			elseif
+				not dissolve
+				and (
+					type(holster.Part) ~= "string"
+					or not vec3ok(holster.Position)
+					or not vec3ok(holster.Rotation)
+				)
+			then
+				bad(`{where}: a SEAT Holster needs Part, Position and Rotation`)
 			else
 				local draw = holster.DrawSeconds
 				local timingsOk = type(draw) == "number" and draw >= 0

@@ -230,6 +230,8 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                     locked_here = side == "Right" and (i in weapon["locked"]) and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0
                     fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
                     rh = r_w @ B.ry(psi) @ rel.T
+                    if side == "Left" and h.get("LeftWeight", 1.0) < 1.0:  # easing off / onto the hilt: the hold eases in from the body's own hand (else the free wrist stays wrung round the grip)
+                        rh = B.mat_of(B.slerp(B.quat_of(f["LeftHand"][0]), B.quat_of(rh), h["LeftWeight"]))
                     cs = arm_candidates(side, f, pr, np.asarray(h[side], float) - rh @ gfw, rh)
                     if locked_here or (fixed and psi and side == "Right"):  # the left hold has no keyed roll: free, held steady by ROLL_SMOOTH and the anchors
                         for c in cs:
@@ -312,6 +314,8 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                     r_w = np.asarray(h["R"], float)
                     rel = np.asarray(weapon["rel"][side], float)
                     rh = r_w @ B.ry(psi) @ rel.T
+                    if side == "Left" and h.get("LeftWeight", 1.0) < 1.0:  # easing off / onto the hilt: the hold eases in from the body's own hand (else the free wrist stays wrung round the grip)
+                        rh = B.mat_of(B.slerp(B.quat_of(f["LeftHand"][0]), B.quat_of(rh), h["LeftWeight"]))
                     w = np.asarray(h[side], float) - rh @ gfw
                 elif side == "Right" and weapon is not None and len(rolls) > 1:
                     r_rel = np.asarray(weapon["r_rel"], float)

@@ -12,6 +12,7 @@ local ExpeditionCore = require(Root.Core.ExpeditionCore)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
 local Schema = require(Root.Util.Schema)
+local AvatarStandard = require(Root.Util.AvatarStandard)
 local Worlds = require(Root.Content.Worlds)
 local AssetManifest = require(Root.Content.AssetManifest)
 local Chunks = require(Root.Content.Chunks)
@@ -286,7 +287,7 @@ Net.get("Player_Ready").OnServerEvent:Connect(function(player)
 		return
 	end
 	spawned[player.UserId] = true
-	player:LoadCharacter()
+	AvatarStandard.load(player)
 end)
 
 Players.PlayerAdded:Connect(onPlayerAdded)

@@ -89,6 +89,12 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 2. Next — pick up here
 
+> **2026-10-13: long-weapon stances re-authored by Claude (WORKLOG session 270).** Greatsword / spear / staff stance
+> sets, one-handed greatsword + spear grips, §7.10 DISSOLVE holster on every weapon (sheathing retired), strafe and
+> backpedal captures, the standard R15 body (`Util/AvatarStandard`), and the leg-twist fix (`mocap_retarget.untwist_legs`,
+> all weapons re-exported). 1,556 tests pass. **Next:** owner Studio pass, then greatsword / spear / staff attacks plus a
+> charged heavy (spec amendment first). Not committed or pushed.
+
 > **2026-10-08: combat animation moved to a Blender control rig (`docs/design/combat_motion/RIG_PIPELINE.md`).**
 > One-hand sword set re-keyed with Elden Ring timing (10 clips, rig-owned; light string loops L3 -> L1; L3 is a
 > horizontal cut, not a thrust; heavy is a committed overhead chop). 1,537 tests pass. **Next:** owner Studio test of
@@ -423,6 +429,7 @@ These are settled. Do not relitigate without a deliberate reversal.
 
 | # | Decision | Where |
 |---|---|---|
+| **D-15** | **R15 stays; every player on the standard R15 body** (classic torso/arms/legs, standard scales) keeping their own head, accessories and clothing. Weapons put away by DISSOLVE, not sheathing. (owner 2026-10-13) | `GameConfig.Avatar`, spec §7.10 |
 | **D-8** | **Fate is TRUE RNG.** No player state ever changes the odds of any world. | spec §3.3 |
 | **D-9** | **15-roll scripted onboarding**, peaking on Epic at roll 8, never Mythic. Slot 5 extended to Uncommon 2026-09-16 — arc unchanged in shape. | spec §3.3.1 |
 | D-3 | Roll cooldown 3.0 s, enforced server-side, silent on rejection | spec §3.4 |

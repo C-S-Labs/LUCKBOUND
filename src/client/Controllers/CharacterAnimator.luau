@@ -847,7 +847,14 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	setWeight("Idle", ground * (1 - moving) * (1 - turning), blend)
 	if r.DirectionalWalk then
 		for _, d in AnimationCore.DIRECTIONS do
-			setWeight("Walk" .. d, walkWeight * direction[d], blend, walkRate)
+			-- Each direction at its own measured foot speed (the captured strafes step wider than the walk).
+			local clipSpeed = GroundSpeeds["Walk" .. d] or tune.WalkClipSpeed
+			setWeight(
+				"Walk" .. d,
+				walkWeight * direction[d],
+				blend,
+				AnimationCore.playbackRate(speed, clipSpeed, GameConfig)
+			)
 		end
 	else
 		setWeight(
@@ -885,8 +892,11 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 
 	-- === weapon stance: the SAME gait weights, an upper-body carry on top ===
 	if next(stanceLayers) ~= nil then
+		-- A stop / pivot transition takes its share from the gait loops, NOT from the carry: the hold stays on (as
+		-- the idle carry) while the legs play the transition (owner 2026-10-13: the off hand left the hilt on stops).
+		local held = (if airborne or rolling then 0 else 1) * transitionWeight
 		local gait = {
-			Idle = ground * (1 - moving) * (1 - turning),
+			Idle = ground * (1 - moving) * (1 - turning) + held,
 			Walk = walkWeight + ground * turning,
 			Run = runWeight * (1 - sprintFraction),
 			Sprint = ground * moving * run * sprintFraction,

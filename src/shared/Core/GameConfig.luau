@@ -2061,6 +2061,21 @@ local GameConfig = {
 	-- Player combat, weapons and equipment (build spec §7.9,
 	-- docs/COMBAT_FOUNDATION.md). Shared thresholds only: every attack's own
 	-- timing, reach and damage live in its weapon file under Content/Weapons.
+	-- The standard body (owner 2026-10-13): every player spawns on the default blocky R15 body at these scales,
+	-- keeping their accessories, clothing, face and colours (Util/AvatarStandard). The animation tooling is authored
+	-- against exactly this body; change the scales and grips / reach / clipping must be re-checked.
+	Avatar = {
+		Standardize = true,
+		ResetBodyParts = true,
+		Scales = {
+			HeightScale = 1,
+			WidthScale = 1,
+			DepthScale = 1,
+			HeadScale = 1,
+			BodyTypeScale = 0,
+			ProportionScale = 0,
+		},
+	},
 	Combat = {
 		-- An attack costs its authored StaminaCost times this, by movement
 		-- profile: stamina is unlimited in the hub (owner, 2026-09-28), so
@@ -2106,6 +2121,16 @@ local GameConfig = {
 		-- Sheathing (§7.10): the Player attribute that replicates it, and the per-player pause between requests.
 		EquipmentSheathedAttribute = "EquipmentSheathed",
 		SheatheCooldownSeconds = 0.5,
+		-- A DISSOLVE holster (§7.10, drawn by each client's WeaponDissolveController): the front that eats the weapon
+		-- runs tip to pommel (pommel to tip when it re-forms) in DissolveSeconds, shedding embers that drift up and
+		-- fade. A wider DissolveFrontStuds softens the front (the last stretch of each part thins out before it goes).
+		DissolveSeconds = 0.6,
+		DissolveFrontStuds = 0.6,
+		DissolveEmbersPerSecond = 90,
+		DissolveEmberSize = 0.14,
+		DissolveEmberSeconds = 0.55,
+		DissolveEmberRiseStuds = 1.6,
+		DissolveEmberSpreadStuds = 0.5,
 		-- The server accepts a cancel notice this much after its window
 		-- closed on its own clock (the notice crosses the network).
 		CancelToleranceSeconds = 0.12,

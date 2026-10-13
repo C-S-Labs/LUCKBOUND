@@ -770,17 +770,17 @@ def register(core):
 
 
     def sword2h_walk():
-        return carry2h("STANCE_SWORD2H_WALK", 1.0, (0.5, 1.2, -1.25), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -8, 0.1)
+        return carry2h("STANCE_SWORD2H_WALK", 1.0, (0.5, 1.2, -1.25), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -8, 0.1, torso_yaw=-12)
 
 
     def sword2h_run():
-        return carry2h("STANCE_SWORD2H_RUN", 0.7, (0.6, 1.25, -1.3), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -12, 0.15, lift=0.08, twist=5)
+        return carry2h("STANCE_SWORD2H_RUN", 0.7, (0.6, 1.25, -1.3), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -12, 0.15, lift=0.08, twist=5, torso_yaw=-12)
 
 
     def sword2h_sprint():
         """Sprint: the sword carried low with both hands, hilt in front of the right hip, the blade trailing down and back
         outside the right leg."""
-        return carry2h("STANCE_SWORD2H_SPRINT", 0.55, (0.75, 0.75, -1.5), (0.81, -0.2, 0.55), (0.0, 0.94, 0.34), -16, 0.06, lift=0.06, torso_yaw=-20, twist=2)
+        return carry2h("STANCE_SWORD2H_SPRINT", 0.55, (0.75, 0.75, -1.5), (0.81, -0.2, 0.55), (0.0, 0.94, 0.34), -16, 0.06, lift=0.06, torso_yaw=-10, twist=2)
 
 
     def sword2h_lockon():
@@ -1015,56 +1015,31 @@ def register(core):
         return sw2_clip(name, length, w, b, feet=feet)
 
 
-    # === sheathe and draw (build spec §7.10) =========================================================================
-    # The sword rides the LEFT hip (Sword.luau Holster: LowerTorso, Position, Rotation). Upper-body clips over the gait:
-    # the right hand carries the sword across to the hip and seats it (the server moves the weapon onto the holster at
-    # Holster.SheatheSwapSeconds), then the arm returns to the unarmed rest; the draw is the reverse (the hand reaches the
-    # hilt at DrawSwapSeconds and pulls the blade out forward and up into the guard). The hips are not driven, so the
-    # holster's frame is the LowerTorso at rest, and the torso turns left to bring the right shoulder within reach.
+    # === put away / take out (build spec §7.10 DISSOLVE) ============================================================
+    # Owner 2026-10-13: every weapon evaporates instead of sheathing (the hip sheathe is retired). The carry holds
+    # while the client dissolves the sword tip to pommel, then the hands drop; the draw is the reverse. Timings match
+    # Content/Weapons/Sword.luau's Holster.
+    holster = dict(sheathe_swap=0.6, draw_swap=0.35, length=1.0)
 
-    HOLSTER_POS = (-0.95, 0.55, -0.75)  # Sword.luau Holster.Position (LowerTorso frame)
-    HOLSTER_ROT = (35.0, 78.5, 90.0)  # Sword.luau Holster.Rotation, degrees (CFrame.Angles: Rx Ry Rz): blade down and back, flat against the thigh (owner: edges run with the body)
-    SHEATHE_SWAP, DRAW_SWAP = 0.35, 0.25  # Holster.SheatheSwapSeconds / DrawSwapSeconds
-
-
-
-    REACH_TORSO = {"ONE": (50, -24, 0), "TWO": (57, -29, -5)}  # turned left and leaning so the right hand reaches the hip
-
-
-
-
-
-
-
-
-
-
-
+    def lifecycle(name, draw, key_fn, pose_fn, *, grip=None, idle=None):
+        g = grip or core.WEAPON_GRIP
+        c = core.dissolve_clip(name, draw, key_fn(0.0), pose_fn(0.0), g, idle or core.DEFAULT_IDLE or "STANCE_ONEHAND_IDLE",
+                               length=holster["length"], held_until=holster["draw_swap"] if draw else holster["sheathe_swap"], two=grip is not None)
+        return c
 
     def sword_unequip():
-        return sheathe_clip("STANCE_ONEHAND_UNEQUIP", idle_key(0.0), idle_pose(0.0))
-
+        return lifecycle("STANCE_ONEHAND_UNEQUIP", False, idle_key, idle_pose, idle="STANCE_ONEHAND_IDLE")
 
     def sword_draw():
-        return draw_clip("STANCE_ONEHAND_EQUIP", idle_key(0.72), idle_pose(0.72))
-
+        return lifecycle("STANCE_ONEHAND_EQUIP", True, idle_key, idle_pose, idle="STANCE_ONEHAND_IDLE")
 
     def sword2h_unequip():
-        c = sheathe_clip("STANCE_SWORD2H_UNEQUIP", sw2_key(0.0), sw2_pose(0.0), grip=GRIP_TWO)
-        c["idle"] = SW2_IDLE
-        return c
-
+        return lifecycle("STANCE_SWORD2H_UNEQUIP", False, sw2_key, sw2_pose, grip=GRIP_TWO, idle=SW2_IDLE)
 
     def sword2h_draw():
-        c = draw_clip("STANCE_SWORD2H_EQUIP", sw2_key(0.72), sw2_pose(0.72), grip=GRIP_TWO, edges=((-0.234, -0.513, -0.826), (0.184, -0.81, -0.556)))
-        c["idle"] = SW2_IDLE
-        return c
+        return lifecycle("STANCE_SWORD2H_EQUIP", True, sw2_key, sw2_pose, grip=GRIP_TWO, idle=SW2_IDLE)
 
-
-    holster = dict(position=HOLSTER_POS, rotation=HOLSTER_ROT, sheathe_swap=SHEATHE_SWAP, draw_swap=DRAW_SWAP)
     carry2h = partial(core.carry2h, weapon_grip=GRIP_TWO, idle=SW2_IDLE, lhand=SW2_LHAND)
-    sheathe_clip = partial(core.sheathe_clip, holster=holster, reach_torso=REACH_TORSO)
-    draw_clip = partial(core.draw_clip, holster=holster, reach_torso=REACH_TORSO)
 
     CLIPS = [sword_idle, sword_walk, sword_run, sword_sprint, sword_lockon, sword_draw, sword_unequip, sword_l1, sword_l2, sword_l3, sword_l4, sword_l1r, sword_h1, sword_h2, sword_jl, sword_jh, sword_js]
     CLIPS += [sword2h_idle, sword2h_walk, sword2h_run, sword2h_sprint, sword2h_lockon, sword2h_draw, sword2h_unequip]

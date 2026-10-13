@@ -1,12 +1,11 @@
-"""Staff stance pass02: centered diagonal back seat and over-shoulder lifecycle."""
+"""Staff stances (caster one-handed, melee two-handed) and a DISSOLVE holster (no back seat, owner 2026-10-13)."""
 from functools import partial
 
 
 def register(core):
     gp1, gp2 = core.WEAPON_GRIP, core.GRIP_TWO
     feet = {"L": (-0.60, core.REST_FEET["L"][1], -0.18), "R": (0.60, core.REST_FEET["R"][1], 0.16)}
-    holster = dict(part="LowerTorso", position=(0, 1.25, 0.95), rotation=(0, 180, -20), draw_swap=0.50, sheathe_swap=1.50)
-    duration = 2.0
+    holster = dict(sheathe_swap=0.6, draw_swap=0.35, length=1.0)
 
     def stance(prefix, two, slot):
         name = "STANCE_" + prefix + "_" + slot
@@ -28,35 +27,15 @@ def register(core):
             c["feet"] = core.feet_track(length,(0,1,0),[],start=feet)
         return c
 
-    def transition(prefix,two,draw):
+    def transition(prefix, two, draw):
+        # Owner 2026-10-13: no back seat; the staff evaporates (Holster.Style DISSOLVE, Content/Weapons/Staff.luau).
         grip = gp2 if two else gp1
-        idle = stance(prefix,two,"IDLE")
-        r,g = idle["weapon"][0]
-        guard = dict(t=duration,grip=tuple(g),blade=tuple(r[:,1]),edge=tuple(r[:,0]),free=True,exact=True)
-        seat = core.holster_key(.50,grip,holster=holster)
-        rest = core.rest_key(0,grip)
-        rest["grip"] = tuple(core.np.array(rest["grip"])+(0,.15,0))
-        # Reach the centered seat, lift behind the right shoulder, then bring the shaft forward above it.
-        # The shaft moves with the fixed palm seat throughout; no regrip or side-arm sweep.
-        route = [rest, dict(seat,t=.35), seat,
-            dict(seat,t=.75,grip=(1.10,1.25,.95)),
-            dict(seat,t=1.0,grip=(1.45,2.15,.95)),
-            dict(t=1.20,grip=(1.75,2.25,.30),blade=(.04,.999,-.02),edge=(1,0,0),free=True,exact=True),
-            dict(t=1.45,grip=(1.85,1.65,-.90),blade=(.20,.975,-.10),edge=(1,0,0),free=True,exact=True),
-            dict(guard,t=1.80),guard]
-        left_end = idle["hands"][0]["Left"] if two else (-1.60,.40,-.15)
-        left_rest = (-1.60,.40,-.15)
-        body = [core.pose(t,(0,0,0),(0,0,0),(0,0,0),tuple(core.np.array(left_rest)+(core.np.array(left_end)-left_rest)*min(1,max(0,(t-1.45)/.35)))) for t in (0,.35,.50,.75,1.0,1.20,1.45,1.80,duration)]
-        if not draw:
-            route = [dict(k,t=duration-k["t"]) for k in reversed(route)]
-            body = [dict(k,t=duration-k["t"]) for k in reversed(body)]
-        c = core.holster_clip("STANCE_"+prefix+("_EQUIP" if draw else "_UNEQUIP"),duration,route,body,grip=grip,anchor="end" if draw else "start")
-        c["idle"] = idle["name"]
-        c["arm_continuity"] = True
-        # Pin both grip modes to authored wrist orientation; offhand joins only after the shaft is forward.
-        times = [k["t"] for k in body]
-        c["hands"] = [dict(R=r.tolist(),Right=list(p),Left=[float(core.np.interp(i/core.FPS,times,[k["lhand"][j] for k in body])) for j in range(3)]) for i,(r,p) in enumerate(c["weapon"])]
-        return c
+        idle = stance(prefix, two, "IDLE")
+        r, g = idle["weapon"][0]
+        key = dict(t=0, grip=tuple(g), blade=tuple(r[:, 1]), edge=tuple(r[:, 0]), free=True, exact=True)
+        b0 = idle["body"][0]
+        return core.dissolve_clip("STANCE_" + prefix + ("_EQUIP" if draw else "_UNEQUIP"), draw, key, b0, grip, idle["name"],
+                                  length=holster["length"], held_until=holster["draw_swap"] if draw else holster["sheathe_swap"], two=two)
 
     clips=[]
     for prefix,two in (("CASTER",False),("CASTMELEE",True)):

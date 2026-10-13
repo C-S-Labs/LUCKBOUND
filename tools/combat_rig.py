@@ -598,6 +598,35 @@ def draw_clip(name, end_key, end_pose, length=0.72, grip=None, edges=((0.234, 0.
     return holster_clip(name, length, w, b, grip=grip, anchor="end", legacy_bind=True)
 
 
+def dissolve_clip(name, draw, carry_key, carry_pose, grip, idle, *, length, held_until, left_offset=None, two=True):
+    """A DISSOLVE holster's clip (Weapon.Holster.Style, owner 2026-10-13: the weapon evaporates instead of sheathing).
+    Sheathe (draw=False): the carry holds still while the server fades the weapon tip to pommel, then from held_until
+    the empty hands ease down to the rest. Draw: the hands come up from the rest into the carry by held_until, where
+    the weapon re-forms pommel to tip. The off hand joins / leaves the hilt with the main hand (LeftWeight eases its
+    hold, so its wrist never wrings round a grip it is not holding)."""
+    if draw:
+        w = [rest_key(0.0, grip), dict(carry_key, t=held_until), dict(carry_key, t=length)]
+        b = [rest_pose(0.0), dict(carry_pose, t=held_until), dict(carry_pose, t=length)]
+    else:
+        w = [dict(carry_key, t=0.0), dict(carry_key, t=held_until), rest_key(length, grip)]
+        b = [dict(carry_pose, t=0.0), dict(carry_pose, t=held_until), rest_pose(length)]
+    c = holster_clip(name, length, w, b, grip=grip, anchor="end" if draw else "start")
+    c["idle"] = idle
+    if not two:  # one-handed: the off hand keeps the body keys' hang
+        return c
+    n = len(c["weapon"])
+    hands = two_hands(c["weapon"], grip, left_offsets=None if left_offset is None else [left_offset] * n)
+    rest_left = grip_fk.grip_point(B.fk({}), "Left")
+    for i, h in enumerate(hands):
+        t = i / FPS
+        u = min(1.0, t / held_until) if draw else max(0.0, min(1.0, 1.0 - (t - held_until) / (length - held_until)))
+        u = u * u * (3 - 2 * u)
+        h["Left"] = [float(v) for v in rest_left * (1 - u) + np.array(h["Left"]) * u]
+        h["LeftWeight"] = float(u)
+    c["hands"] = hands
+    return c
+
+
 RIG_OWNED = os.path.join(ROOT, "assets", "source", "animation", "rig_clips.json")
 
 

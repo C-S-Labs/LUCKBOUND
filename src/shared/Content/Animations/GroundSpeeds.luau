@@ -6,10 +6,13 @@
 -- at body speed / this, so the feet never slide (owner, 2026-09-28).
 
 return {
-	RunBackward = 12.32,
-	RunRight = 10.00,
-	RunLeft = 10.00,
+	RunBackward = 5.97,
+	RunRight = 6.17,
+	RunLeft = 6.48,
 	RunForward = 8.51,
 	Sprint = 15.89,
-	WalkForward = 2.46,
+	WalkForward = 2.40,
+	WalkBackward = 2.31,
+	WalkLeft = 2.74,
+	WalkRight = 2.73,
 }

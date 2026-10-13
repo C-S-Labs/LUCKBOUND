@@ -703,7 +703,10 @@ MASK_UPPER = (
     "LeftLowerArm",
     "LeftHand",
 )
-MASK_PRESETS = {"upper": MASK_UPPER, "carry": MASK_UPPER, "full": tuple(PARTS)}
+# carry_main: a one-handed carry drives only the chest and the weapon arm; the free arm stays with the gait's own
+# swing (owner 2026-10-13: the keyed off arm read stiff next to the unarmed run).
+MASK_CARRY_MAIN = ("UpperTorso", "RightUpperArm", "RightLowerArm", "RightHand")
+MASK_PRESETS = {"upper": MASK_UPPER, "carry": MASK_UPPER, "carry_main": MASK_CARRY_MAIN, "full": tuple(PARTS)}
 
 
 def resolve_mask(mask):

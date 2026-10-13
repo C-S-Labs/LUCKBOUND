@@ -5,9 +5,15 @@
 -- reads the gait's phase from it to start a stop clip on the foot that is down (AnimationCore.plantedFoot).
 
 local contacts: { [string]: number } = {
+	RunBackward = 0.522,
 	RunForward = 0.375,
+	RunLeft = 0.417,
+	RunRight = 0.375,
 	Sprint = 0.412,
+	WalkBackward = 0.282,
 	WalkForward = 0.195,
+	WalkLeft = 0.184,
+	WalkRight = 0.105,
 }
 
 return contacts

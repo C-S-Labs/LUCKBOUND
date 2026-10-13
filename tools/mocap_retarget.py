@@ -73,6 +73,44 @@ def shortest_arc(a, b):
     return np.eye(3) + vx + vx @ vx / (1.0 + c)
 
 
+def untwist_legs(poses):
+    """Turn each leg about its hip-to-ankle line until the knee hinge faces the pelvis's forward (owner 2026-10-13:
+    the legs 'rotate 90 degrees' whenever the body moves). The rig's leg IK could settle a thigh twisted ~90 degrees
+    about its own axis; a square R15 leg hides that standing still, and every blend to another clip unwound it on
+    screen. The turn keeps the hip, knee plane shape and ankle exactly; the foot keeps its world orientation."""
+    out = []
+    prev = {}
+    for values in poses:
+        mats = B.pose_mats(values)
+        fr = B.fk(mats)
+        pel = fr["LowerTorso"][0]
+        new = dict(values)
+        for s in ("Left", "Right"):
+            ru, hip = fr[f"{s}UpperLeg"]
+            rl = fr[f"{s}LowerLeg"][0]
+            rf, ankle = fr[f"{s}Foot"]
+            axis = ankle - hip
+            if np.linalg.norm(axis) < 1e-6:
+                continue
+            axis = axis / np.linalg.norm(axis)
+            a = ru[:, 0] - (ru[:, 0] @ axis) * axis
+            b = pel[:, 0] - (pel[:, 0] @ axis) * axis
+            if np.linalg.norm(a) < 1e-6 or np.linalg.norm(b) < 1e-6:
+                continue
+            phi = math.degrees(math.atan2(float(np.cross(a, b) @ axis), float(a @ b)))
+            if abs(phi) < 0.5:
+                continue
+            turn = B.axis_angle(axis, phi)
+            nu, nl = turn @ ru, turn @ rl
+            for part, local in ((f"{s}UpperLeg", pel.T @ nu), (f"{s}LowerLeg", nu.T @ nl), (f"{s}Foot", nl.T @ rf)):
+                v = list(values.get(part, (0, 0, 0)))
+                ang = B.euler_of(local, prev.get(part))
+                prev[part] = ang
+                new[part] = (float(ang[0]), float(ang[1]), float(ang[2]), *[float(x) for x in v[3:6]])
+        out.append(new)
+    return out
+
+
 def retarget(dump, hip_scale=None, rig="mixamo"):
     rest = {k: rot_pos(v) for k, v in dump["rest"].items()}
     align = {}
@@ -157,6 +195,7 @@ def main(argv=None):
                 with open(a.hands, encoding="utf-8") as fh:
                     weapon["hands"] = json.load(fh)
                 weapon["rel"] = {"Right": r_rel, "Left": r_rel @ B.ry(180.0)}
+        poses = untwist_legs(poses)
         poses, report, arms = arm_model.solve(poses, a.loop, weapon, joint_continuity=a.arm_continuity)
         if a.arms_out:
             with open(a.arms_out, "w", encoding="utf-8") as fh:

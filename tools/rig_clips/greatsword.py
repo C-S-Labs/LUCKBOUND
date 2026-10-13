@@ -5,15 +5,20 @@ def register(core):
     pose, twohand_clip, carry2h = core.pose, core.twohand_clip, core.carry2h
     grip = core.GRIP_TWO
     prefix = "STANCE_HEAVY_"
-    # Fixed seats; long blade rises behind/right of the shoulder instead of trailing downward.
-    gp = (0.46, 2.22, -1.0)
-    blade = core.unit(core.np.array((0.55, 0.55, 0.63)))
-    # Local X is the sharpened edge axis. Put an edge down toward the shoulder,
-    # rather than the broad flat face; retain the same up/back direction family.
-    down = core.np.array((0.0, -1.0, 0.0))
-    edge = core.unit(down - core.np.dot(down, blade) * blade)
+    # Shoulder rest (frame study 9:08): both hands at the sternum, blade up-back over the right shoulder at ~38 deg, close by the head (owner 2026-10-13),
+    # chest turned 25 deg right so the left hand reaches the hilt. Seat searched against the exact part blocks
+    # (crossguard included): the blade rests on the torso top (blade +0.17 from the head box).
+    gp = (0.95, 1.6, -1.35)  # owner 2026-10-13: like the one-handed rest, the blade straight back over the shoulder
+    _d = core.np.array((0.12, 0.0, 1.3))
+    _d[1] = core.np.tan(core.np.radians(40)) * core.np.hypot(_d[0], _d[2])
+    blade = core.unit(_d)
+    _side = core.unit(core.np.cross(blade, (0.0, 1.0, 0.0)))
+    _up = core.unit(core.np.cross(_side, blade))
+    edge = -_up  # an edge straight down onto the shoulder  # searched roll; an edge onto, the flat against the shoulder
     feet = {"L": (-0.62, core.REST_FEET["L"][1], -0.25), "R": (0.62, core.REST_FEET["R"][1], 0.2)}
-    holster = {'part': 'UpperTorso', 'position': (1.5186133678007416, 1.2969831363872106, 0.5425546528797034), 'rotation': (-137.85632070901406, -38.26096036552597, 77.80044320390473), 'draw_swap': 0.4, 'sheathe_swap': 1.2}
+    # No sheathe (owner 2026-10-13: a greatsword cannot realistically be sheathed): Holster.Style DISSOLVE, the
+    # weapon evaporates from the carry. Timings match Content/Weapons/Greatsword.luau's Holster.
+    holster = dict(sheathe_swap=0.6, draw_swap=0.35, length=1.0)
 
     def body(t, pitch=-1.5, yaw=-20, lhand=(-1.5, 0, 0)):
         return pose(t, (0, 0, 0), (yaw, pitch, 0), (0, -0.04, 0), lhand, head=(-yaw, -pitch, 0))
@@ -22,20 +27,27 @@ def register(core):
         return dict(t=t, grip=gp, blade=blade, edge=edge, free=True, exact=True, **extra)
 
     def idle():
-        w = [key(0), dict(key(1), grip=(0.46, 2.215, -1.0)), key(2)]
+        w = [key(0), dict(key(1), grip=(gp[0], gp[1] - 0.015, gp[2])), key(2)]  # a breath; was a stale seat by the head
         b = [body(0), body(1, -2), body(2)]
-        c = twohand_clip(prefix+"IDLE", 2, w, b, loop=True, feet=core.feet_track(2,(0,1,0),[],start=feet))
+        c = twohand_clip(prefix+"IDLE", 2, w, b, loop=True, feet=core.feet_track(2,(0,1,0),[],start=feet), left_offsets=[LEFT] * (2 * core.FPS + 1))
         return c
+
+    # Owner 2026-10-13: the idle's 25 deg chest turn read as a lean over running legs; moving carries turn 10.
+    MOVE_YAW = -5  # owner 2026-10-13: any chest turn still read as leaning while running
+
+    LEFT = -0.2  # the off hand just under the main hand (the grip's -0.75 was out of reach at this seat)
 
     def carry(slot, length, pitch, sway, twist):
-        c = carry2h(prefix+slot, length, gp, blade, edge, pitch, sway, lift=0.01, torso_yaw=-20, twist=twist, idle=prefix+"IDLE")
+        c = carry2h(prefix+slot, length, gp, blade, edge, pitch, sway, lift=0.01, torso_yaw=MOVE_YAW, twist=twist, idle=prefix+"IDLE")
         for b in c["body"]:
             b["head"] = (-b["torso"][0], -b["torso"][1], 0)
+        c["hands"] = core.two_hands(c["weapon"], grip, left_offsets=[LEFT] * len(c["weapon"]))
         return c
 
-    def walk(): return carry("WALK", 1.2, -1.5, 0.02, 0.6)
-    def run(): return carry("RUN", 0.68, -2, 0.025, 0.8)
-    def sprint(): return carry("SPRINT", 0.53, -2.5, 0.03, 0.9)
+    # sway: the blade's small fore-aft lag with the steps (owner 2026-10-13: a hint of inertia, minimal).
+    def walk(): return carry("WALK", 1.2, -1.5, 0.05, 0.6)
+    def run(): return carry("RUN", 0.68, -2, 0.07, 0.8)
+    def sprint(): return carry("SPRINT", 0.53, -2.5, 0.08, 0.9)
     def lockon():
         c=idle()
         c["name"]=prefix+"LOCKON"
@@ -44,34 +56,59 @@ def register(core):
         return c
 
     def lifecycle(draw):
-        length=1.6
-        hk=core.holster_key(holster["draw_swap"] if draw else holster["sheathe_swap"],grip,holster=holster)
-        # High seat, outward extraction above the right shoulder, then settle forward.
-        # The sharpened edge turns continuously; fixed right-palm binding never regrips.
-        lifted=dict(hk,t=.6,grip=(1.55,2.4,.85))
-        turned=dict(t=.86,grip=(1.55,2.45,.25),blade=(.1,.1,.99),edge=hk["edge"],free=True,exact=True)
-        front=dict(t=1.15,grip=(.95,2.42,-.68),blade=blade,edge=edge,free=True,exact=True)
-        reach=dict(hk,t=.4)
-        if draw:
-            w=[core.rest_key(0,grip),dict(hk,t=.32),reach,dict(hk,t=.46),lifted,turned,front,key(length)]
-            b=[core.rest_pose(0),body(.32,0,0),body(.46,0,0),body(.6,0,0),body(.86,-1,-5),body(1.15,-1,-15),body(length)]
-            c=core.draw_clip(prefix+"EQUIP",key(length),body(length),length,grip,holster=holster,reach_torso={},weapon_keys=w,body_keys=b)
-        else:
-            w=[key(0),dict(front,t=.36),dict(turned,t=.65),dict(lifted,t=.9),dict(hk,t=1.14),dict(hk,t=1.2),dict(hk,t=1.28),core.rest_key(length,grip)]
-            b=[body(0),body(.36,-1,-15),body(.65,-1,-5),body(.9,0,0),body(1.14,0,0),body(1.28,0,0),core.rest_pose(length)]
-            c=core.sheathe_clip(prefix+"UNEQUIP",key(0),body(0),grip,holster=holster,reach_torso={},length=length,weapon_keys=w,body_keys=b)
-        c["idle"]=prefix+"IDLE"
-        c["arm_continuity"]=True
-        target=core.two_hands(c["weapon"],grip)
-        for i,h in enumerate(target):
-            t=i/core.FPS
-            weight=max(0,min(1,(t-1.15)/.45)) if draw else max(0,min(1,1-t/.45))
-            u=weight*weight*(3-2*weight)
-            h["Left"]=[float(v) for v in core.np.array((-1.5,0,0))*(1-u)+core.np.array(h["Left"])*u]
-        c["hands"]=target
-        return c
+        return core.dissolve_clip(prefix + ("EQUIP" if draw else "UNEQUIP"), draw, key(0), body(0), grip, prefix + "IDLE",
+                                  length=holster["length"], held_until=holster["draw_swap"] if draw else holster["sheathe_swap"])
 
     def equip():return lifecycle(True)
     def unequip():return lifecycle(False)
 
-    return [idle,walk,run,sprint,lockon,equip,unequip]
+    # One-handed (owner 2026-10-13): the same shoulder rest (frame study, one-handed set 0:21), the right hand alone
+    # a little out from the chest, the left arm free. Same grip on the hilt as two hands (Content AltGrips.ONE).
+    one = core.WEAPON_GRIP
+    # Owner 2026-10-13: the blade straight back over the shoulder (not out to the side), its edge resting on it, the
+    # wrist further right.
+    gp1 = (1.05, 1.75, -1.25)
+    _d1 = core.np.array((0.08, 0.0, 1.3))
+    _d1[1] = core.np.tan(core.np.radians(38)) * core.np.hypot(_d1[0], _d1[2])
+    blade1 = core.unit(_d1)
+    _s1 = core.unit(core.np.cross(blade1, (0.0, 1.0, 0.0)))
+    edge1 = -core.unit(core.np.cross(_s1, blade1))  # an edge straight down onto the shoulder
+    p1 = "STANCE_HEAVY1H_"
+    lhand1 = (-1.6, 0.2, -0.1)
+
+    # The free arm's hand by gait: hanging at rest, the elbow bending up with the pace (owner 2026-10-13: it ran with
+    # the arm straight); Elden Ring pumps it near 90 deg in the run.
+    OFF_HAND = {"WALK": (-1.55, 0.35, -0.2), "RUN": (-1.45, 0.75, -0.45), "SPRINT": (-1.4, 0.85, -0.5)}
+
+    def carry1(slot, length, pitch, swing, sway):
+        c = core.carry(p1 + slot, length, gp1, tuple(blade1), tuple(edge1), pitch, swing, sway, lhand=OFF_HAND.get(slot, lhand1), torso_yaw=-5, twist=2 if swing else 0, bind_grip=True, weapon_grip=one)
+        c["idle"] = p1 + "IDLE"
+        if slot in OFF_HAND:
+            c["mask"] = "carry_main"
+        for b in c["body"]:
+            b["head"] = (-b["torso"][0], -b["torso"][1], 0)
+        return c
+
+    def idle1():
+        c = carry1("IDLE", 2.0, -1, 0, 0)
+        c["mask"] = "full"
+        c["feet"] = core.feet_track(2, (0, 1, 0), [], start=feet)
+        c.pop("idle", None)
+        return c
+
+    def lockon1():
+        c = carry1("LOCKON", 2.0, -1, 0, 0)
+        return c
+
+    def life1(draw):
+        k = dict(t=0, grip=gp1, blade=tuple(blade1), edge=tuple(edge1), free=True, exact=True)
+        b = pose(0, (0, 0, 0), (-5, -1, 0), (0, 0, 0), lhand1, head=(5, 1, 0))
+        c = core.dissolve_clip(p1 + ("EQUIP" if draw else "UNEQUIP"), draw, k, b, one, p1 + "IDLE",
+                               length=holster["length"], held_until=holster["draw_swap"] if draw else holster["sheathe_swap"], two=False)
+        c["binding"] = core.rig_binding(one)
+        return c
+
+    return [idle, walk, run, sprint, lockon, equip, unequip,
+            # The free arm swings properly (owner 2026-10-13: too little off-hand motion one-handed).
+            idle1, lambda: carry1("WALK", 1.2, -1.5, 0.6, 0.06), lambda: carry1("RUN", 0.68, -2, 0.7, 0.08),
+            lambda: carry1("SPRINT", 0.53, -3, 0.55, 0.09), lockon1, lambda: life1(True), lambda: life1(False)]
