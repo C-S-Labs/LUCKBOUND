@@ -179,8 +179,12 @@ def check_clip(path, weapon=None, grip=None, two=None, timeline=None, azimuth=No
         weapon, grip, aid = identify(name)
     elif name.startswith("STANCE_ATK_"):
         aid = name[len("STANCE_ATK_") :]
-    g = GRIPS[(weapon, grip)]
-    cls = parse_models()[weapon]["cls"]
+    model = parse_models()[weapon]
+    parts = model["parts"]
+    # Grip rotations/hand seats come from GRIPS; geometric extents follow the current content model.
+    g = dict(GRIPS[(weapon, grip)], lo=min(p["offset"][1] - p["size"][1] / 2 for p in parts),
+             hi=max(p["offset"][1] + p["size"][1] / 2 for p in parts))
+    cls = model["cls"]
     attacks = parse_attacks()
     att = attacks.get(aid) if aid else None
     if att:

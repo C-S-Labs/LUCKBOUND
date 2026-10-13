@@ -1,0 +1,142 @@
+[
+ {
+  "clip": "STANCE_HEAVY_EQUIP",
+  "frames": 49,
+  "seconds": 1.6,
+  "clearance": -1.0467073090167356,
+  "hilt": -1.0467073090167356,
+  "arm_step": 43.72487564045967,
+  "turn": 18.866666088359437,
+  "elevation": 151.44036536400833,
+  "reach_R": 1.8402290448458738,
+  "reach_L": 1.8036423335438185,
+  "clearance_at": [
+   0.2,
+   "torso"
+  ],
+  "hilt_at": [
+   0.2,
+   "torso"
+  ]
+ },
+ {
+  "clip": "STANCE_HEAVY_IDLE",
+  "frames": 61,
+  "seconds": 2.0,
+  "clearance": -0.7816900874919126,
+  "hilt": -0.7816900874919126,
+  "arm_step": 0.11468532885300294,
+  "turn": 0.08816292102229527,
+  "elevation": 65.58731754969584,
+  "reach_R": 1.4837755031397093,
+  "reach_L": 1.5357667371810617,
+  "clearance_at": [
+   1.0,
+   "head"
+  ],
+  "hilt_at": [
+   1.0,
+   "head"
+  ]
+ },
+ {
+  "clip": "STANCE_HEAVY_LOCKON",
+  "frames": 61,
+  "seconds": 2.0,
+  "clearance": -0.793504324536937,
+  "hilt": -0.793504324536937,
+  "arm_step": 0.11468532885300294,
+  "turn": 0.08816292102229527,
+  "elevation": 65.58731754969584,
+  "reach_R": 1.4837755031397093,
+  "reach_L": 1.5357667371810617,
+  "clearance_at": [
+   1.0,
+   "head"
+  ],
+  "hilt_at": [
+   1.0,
+   "head"
+  ]
+ },
+ {
+  "clip": "STANCE_HEAVY_RUN",
+  "frames": 21,
+  "seconds": 0.666667,
+  "clearance": -0.8107421443103406,
+  "hilt": -0.8107421443103406,
+  "arm_step": 1.876585174292911,
+  "turn": 0.07979233169882577,
+  "elevation": 64.68547771162021,
+  "reach_R": 1.4772336743566836,
+  "reach_L": 1.561707214000072,
+  "clearance_at": [
+   0.333333,
+   "head"
+  ],
+  "hilt_at": [
+   0.333333,
+   "head"
+  ]
+ },
+ {
+  "clip": "STANCE_HEAVY_SPRINT",
+  "frames": 17,
+  "seconds": 0.533333,
+  "clearance": -0.8301936896404706,
+  "hilt": -0.8301936896404706,
+  "arm_step": 2.6168973209449535,
+  "turn": 0.09225385928755023,
+  "elevation": 64.58072513643296,
+  "reach_R": 1.4718780829585965,
+  "reach_L": 1.556074735001719,
+  "clearance_at": [
+   0.266667,
+   "head"
+  ],
+  "hilt_at": [
+   0.266667,
+   "head"
+  ]
+ },
+ {
+  "clip": "STANCE_HEAVY_UNEQUIP",
+  "frames": 49,
+  "seconds": 1.6,
+  "clearance": -1.04670344886159,
+  "hilt": -1.04670344886159,
+  "arm_step": 43.72494266834968,
+  "turn": 18.866901523257866,
+  "elevation": 151.44024551694244,
+  "reach_R": 1.8402290448458738,
+  "reach_L": 1.8032750318175552,
+  "clearance_at": [
+   1.4,
+   "torso"
+  ],
+  "hilt_at": [
+   1.4,
+   "torso"
+  ]
+ },
+ {
+  "clip": "STANCE_HEAVY_WALK",
+  "frames": 37,
+  "seconds": 1.2,
+  "clearance": -0.7911114519999147,
+  "hilt": -0.7911114519999147,
+  "arm_step": 1.4184458923518877,
+  "turn": 0.1276767572418841,
+  "elevation": 65.57278185819047,
+  "reach_R": 1.4839421339123124,
+  "reach_L": 1.5656231908742853,
+  "clearance_at": [
+   0.6,
+   "head"
+  ],
+  "hilt_at": [
+   0.6,
+   "head"
+  ]
+ }
+]

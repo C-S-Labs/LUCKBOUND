@@ -1,0 +1,12 @@
+clip                           frm bad  clear   fore  floor  edge  lgap  pelv  idle  az / reach / notes
+-------------------------------------------------------------------------------------------------------
+STANCE_HEAVY_EQUIP              49  12  -0.49   0.03  -3.21    87  0.00  0.00   0.0   wrist 33/46 grip 0.16 twist 73/119/134  FAIL clear -0.49@6 (LeftShin); floor -3.21@5; edge 87deg; wrist dev 46; shoulder twist 119; twist step 134
+STANCE_HEAVY_IDLE               61  61  -0.32   0.02   3.30    33  0.00  0.04     -   wrist 8/46 grip 0.16 twist 12/69/0  FAIL clear -0.32@3 (LeftForearm); edge 33deg; wrist dev 46; stance drives LeftFoot, LeftLowerLeg, LeftUpperLeg, LowerTorso, RightFoot, RightLowerLeg, RightUpperLeg
+STANCE_HEAVY_LOCKON             61   0  -0.01   0.02   3.34    33  0.00  0.00     -   wrist 24/46 grip 0.16 twist 28/69/0  FAIL edge 33deg; wrist dev 46
+STANCE_HEAVY_RUN                21  21  -0.32   0.02   3.31    33  0.00  0.00     -   wrist 8/47 grip 0.16 twist 11/69/0  FAIL clear -0.32@17 (LeftForearm); edge 33deg; wrist dev 47
+STANCE_HEAVY_SPRINT             17  17  -0.32   0.02   3.31    33  0.00  0.00     -   wrist 8/46 grip 0.16 twist 10/70/0  FAIL clear -0.32@7 (LeftForearm); edge 33deg; wrist dev 46
+STANCE_HEAVY_UNEQUIP            49   9  -0.49   0.03  -3.21    87  4.91  0.00     -   wrist 61/47 grip 0.16 twist 163/119/134  FAIL clear -0.49@42 (LeftShin); floor -3.21@43; lgap 4.91; edge 87deg; wrist dev 47; twist 163; shoulder twist 119; twist step 134
+STANCE_HEAVY_WALK               37  37  -0.32   0.02   3.31    33  0.00  0.00     -   wrist 10/47 grip 0.16 twist 11/69/1  FAIL clear -0.32@25 (LeftForearm); edge 33deg; wrist dev 47
+
+0/7 clips pass
+Failed to find real location of C:\Users\shawn\AppData\Local\Programs\Python\Python313\python.exe

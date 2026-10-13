@@ -1,0 +1,181 @@
+"""Mocap pipeline, retarget side: a Mixamo bone dump (tools/mocap_extract_blender.py) -> an R15 clip -> .rbxmx.
+
+    python tools/mocap_retarget.py IN.json OUT.rbxmx --name STANCE_ATK_SWEEP_L1 [--loop] [--mask full|upper]
+        [--trim a,b] [--speed s] [--hip-scale k]
+
+Method (world-space deltas): R15 joints rest axis-aligned (r15_body.py), so a part's world rotation W and its
+Motor6D Transform relate by Transform = W_parent^T W. Each R15 part follows one Mixamo bone: W(t) = D(t) A where
+D(t) = M(t) M_rest^-1 is the bone's world rotation since its rest, and A is a constant rest alignment: identity for
+the torso, head, legs and feet (both rigs rest upright there), and for the arms the shortest-arc rotation taking
+the R15 rest arm (straight down) onto the Mixamo rest arm (a T-pose arm out to the side). The LowerTorso also takes
+the hips' translation since rest, scaled from Mixamo hip height to the R15 hip height (2 studs)."""
+
+import argparse
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import r15_body as B  # noqa: E402
+
+# Blender (x, y, z), Z up, facing -Y  ->  Roblox (x right, y up, z back): character right is Blender -X.
+C = np.array([[-1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0]])
+R15_HIP_HEIGHT = 2.0
+
+PARENT = {
+    "LowerTorso": None, "UpperTorso": "LowerTorso", "Head": "UpperTorso",
+    "RightUpperArm": "UpperTorso", "RightLowerArm": "RightUpperArm", "RightHand": "RightLowerArm",
+    "LeftUpperArm": "UpperTorso", "LeftLowerArm": "LeftUpperArm", "LeftHand": "LeftLowerArm",
+    "RightUpperLeg": "LowerTorso", "RightLowerLeg": "RightUpperLeg", "RightFoot": "RightLowerLeg",
+    "LeftUpperLeg": "LowerTorso", "LeftLowerLeg": "LeftUpperLeg", "LeftFoot": "LeftLowerLeg",
+}
+SOURCE = {
+    "LowerTorso": "Hips", "UpperTorso": "Spine2", "Head": "Head",
+    "RightUpperArm": "RightArm", "RightLowerArm": "RightForeArm", "RightHand": "RightHand",
+    "LeftUpperArm": "LeftArm", "LeftLowerArm": "LeftForeArm", "LeftHand": "LeftHand",
+    "RightUpperLeg": "RightUpLeg", "RightLowerLeg": "RightLeg", "RightFoot": "RightFoot",
+    "LeftUpperLeg": "LeftUpLeg", "LeftLowerLeg": "LeftLeg", "LeftFoot": "LeftFoot",
+}
+ARM_PARTS = {p for p in SOURCE if "Arm" in p or "Hand" in p}
+# The next joint down each arm bone (the hand has none extracted: it continues its forearm's direction).
+ARM_CHILD = {"RightArm": "RightForeArm", "RightForeArm": "RightHand", "RightHand": None, "LeftArm": "LeftForeArm", "LeftForeArm": "LeftHand", "LeftHand": None}
+ARM_PARENT = {"RightHand": "RightForeArm", "LeftHand": "LeftForeArm"}
+# Torso and leg parts: (from joint, to joint, the R15 rest axis that segment runs along).
+BODY_AXIS = {
+    "LowerTorso": ("Hips", "Spine", (0.0, 1.0, 0.0)),
+    "UpperTorso": ("Spine1", "Neck", (0.0, 1.0, 0.0)),
+    "Head": ("Neck", "Head", (0.0, 1.0, 0.0)),
+    "RightUpperLeg": ("RightUpLeg", "RightLeg", (0.0, -1.0, 0.0)),
+    "RightLowerLeg": ("RightLeg", "RightFoot", (0.0, -1.0, 0.0)),
+    "LeftUpperLeg": ("LeftUpLeg", "LeftLeg", (0.0, -1.0, 0.0)),
+    "LeftLowerLeg": ("LeftLeg", "LeftFoot", (0.0, -1.0, 0.0)),
+}
+
+
+def rot_pos(m):
+    m = np.array(m, float)
+    r = m[:3, :3]
+    r = r / np.linalg.norm(r, axis=0)  # drop the FBX armature scale
+    u, _, vt = np.linalg.svd(r)
+    r = u @ vt
+    return C @ r @ C.T, C @ m[:3, 3]
+
+
+def shortest_arc(a, b):
+    a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+    v, c = np.cross(a, b), float(np.dot(a, b))
+    if c < -0.999999:
+        return B.axis_angle(np.array([0.0, 0.0, 1.0]), 180.0)
+    vx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + vx + vx @ vx / (1.0 + c)
+
+
+def retarget(dump, hip_scale=None, rig="mixamo"):
+    rest = {k: rot_pos(v) for k, v in dump["rest"].items()}
+    align = {}
+    for part, bone in SOURCE.items():
+        if part in ARM_PARTS and rig == "mixamo":
+            # The R15 arm hangs along -Y; the source arm's rest direction is taken from its JOINT POSITIONS (this
+            # joint to the next), not the bone's local +Y: some Mixamo exports (X Bot, 2026-10-09) do not orient
+            # bones along their length, and the +Y assumption folded the arms across the chest.
+            child = ARM_CHILD[bone]
+            d = rest[child][1] - rest[bone][1] if child else rest[bone][1] - rest[ARM_PARENT[bone]][1]
+            align[part] = shortest_arc(np.array([0.0, -1.0, 0.0]), d)
+        elif part in BODY_AXIS and rig == "mixamo":
+            # Torso and legs: the same joint-position rest direction (X Bot's rest spine leans back ~6 deg, which an
+            # identity alignment turned into a 6 deg forward lean on every clip). Feet keep the identity.
+            a_bone, b_bone, axis = BODY_AXIS[part]
+            align[part] = shortest_arc(np.array(axis), rest[b_bone][1] - rest[a_bone][1])
+        else:
+            align[part] = np.eye(3)
+    hips0 = rest["Hips"][1]
+    foot_y = min(rest["LeftFoot"][1][1], rest["RightFoot"][1][1])
+    if rig == "r15":  # the LUCKBOUND control rig is built in studs on the exact R15 rest skeleton
+        hip_scale = 1.0
+    scale = hip_scale or R15_HIP_HEIGHT / max(1e-6, hips0[1] - foot_y)
+    out, prev = [], {}
+    for fr in dump["frames"]:
+        world = {}
+        for part, bone in SOURCE.items():
+            m, _ = rot_pos(fr[bone])
+            world[part] = m @ rest[bone][0].T @ align[part]
+        pose = {}
+        for part in SOURCE:
+            par = PARENT[part]
+            local = world[part] if par is None else world[par].T @ world[part]
+            e = B.euler_of(local, prev.get(part))
+            prev[part] = e
+            t = (rot_pos(fr["Hips"])[1] - hips0) * scale if part == "LowerTorso" else np.zeros(3)
+            pose[part] = (e[0], e[1], e[2], float(t[0]), float(t[1]), float(t[2]))
+        out.append(pose)
+    return out, scale
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src")
+    ap.add_argument("out")
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--loop", action="store_true")
+    ap.add_argument("--mask", default="full")
+    ap.add_argument("--trim", default=None, help="first,last source frame to keep")
+    ap.add_argument("--speed", type=float, default=1.0, help="playback rate multiplier (>1 faster)")
+    ap.add_argument("--hip-scale", type=float, default=None)
+    ap.add_argument("--rig", default="mixamo", choices=("mixamo", "r15"))
+    ap.add_argument("--grip", default=None, help="the right-hand weapon's Grip.Rotation x,y,z (its roll becomes free)")
+    ap.add_argument("--locked", default=None, help="frame indices where the authored roll is kept (edge leading)")
+    ap.add_argument("--fixed", default=None, help="'all' or frame indices where the roll may not change at all")
+    ap.add_argument("--anchors", default=None, help="JSON {frame: arms} poses the solved arms must meet")
+    ap.add_argument("--arms-out", default=None, help="write the solved arm rotations per frame (JSON)")
+    ap.add_argument("--hands", default=None, help="two-handed: JSON per frame {R, Right, Left} (weapon rotation, grip points)")
+    ap.add_argument("--roll-mode", default="near", choices=("near", "free"), help="free: any roll (the tuning pass)")
+    ap.add_argument("--arm-continuity", action="store_true", help="opt in to actual local-joint continuity; retain selected anatomical candidates")
+    a = ap.parse_args(argv)
+    with open(a.src, encoding="utf-8") as fh:
+        dump = json.load(fh)
+    if a.trim:
+        f0, f1 = (int(x) for x in a.trim.split(","))
+        dump["frames"] = dump["frames"][f0 : f1 + 1]
+    poses, scale = retarget(dump, a.hip_scale, a.rig)
+    if a.rig == "r15":  # keyframed rig: keep the authored hands, choose the arms anatomically (tools/arm_model.py)
+        import arm_model
+
+        weapon = None
+        if a.grip:
+            import grip_fk
+
+            r_rel = grip_fk.RA_NP @ B.euler(*(float(x) for x in a.grip.split(",")))
+            locked = {int(x) for x in a.locked.split(",") if x} if a.locked else set()
+            weapon = dict(r_rel=r_rel, locked=locked, roll_mode=a.roll_mode, fixed=True if a.fixed == "all" else {int(x) for x in (a.fixed or "").split(",") if x})
+            if a.anchors:
+                with open(a.anchors, encoding="utf-8") as fh:
+                    weapon["anchors"] = {int(k): v for k, v in json.load(fh).items()}
+            if a.hands:  # two-handed: per-frame weapon rotation + each hand's grip point; the left hold is the right's half turn
+                with open(a.hands, encoding="utf-8") as fh:
+                    weapon["hands"] = json.load(fh)
+                weapon["rel"] = {"Right": r_rel, "Left": r_rel @ B.ry(180.0)}
+        poses, report, arms = arm_model.solve(poses, a.loop, weapon, joint_continuity=a.arm_continuity)
+        if a.arms_out:
+            with open(a.arms_out, "w", encoding="utf-8") as fh:
+                json.dump(arms, fh)
+        print(f"arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {report}")
+    if a.loop:
+        poses[-1] = poses[0]
+    n = len(poses)
+    length = (n - 1) / dump["fps"] / a.speed
+    clip = dict(
+        keys=[dict(t=i / (n - 1), pose=p) for i, p in enumerate(poses)],
+        length=length, loop=a.loop, mask=a.mask, free_root=True,
+    )
+    import gen_player_anims as G
+
+    with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(G.build(a.name, clip))
+    print(f"mocap_retarget: {n} frames, {length:.2f}s, hip scale {scale:.2f} -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

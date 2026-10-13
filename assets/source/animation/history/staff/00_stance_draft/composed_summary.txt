@@ -1,0 +1,8 @@
+BLENDED_CASTER_GAITS clear -0.072 hilt 0.005 elev 42.4 reach 1.782 turn 6.7 step 6.8
+BLENDED_CASTMELEE_GAITS clear -0.239 hilt -0.247 elev 87.9 reach 1.723 turn 6.7 step 24.8
+COMPOSED_CASTER_RUN clear -0.067 hilt 0.011 elev 41.6 reach 1.779 turn 7.7 step 4.1
+COMPOSED_CASTER_SPRINT clear -0.077 hilt -0.003 elev 42.4 reach 1.779 turn 7.5 step 5.4
+COMPOSED_CASTER_WALK clear -0.062 hilt 0.019 elev 40.0 reach 1.782 turn 2.4 step 2.7
+COMPOSED_CASTMELEE_RUN clear -0.164 hilt -0.164 elev 70.9 reach 1.723 turn 7.7 step 7.5
+COMPOSED_CASTMELEE_SPRINT clear -0.316 hilt -0.317 elev 72.4 reach 1.720 turn 7.5 step 11.1
+COMPOSED_CASTMELEE_WALK clear -0.054 hilt -0.057 elev 87.9 reach 1.698 turn 2.4 step 19.7

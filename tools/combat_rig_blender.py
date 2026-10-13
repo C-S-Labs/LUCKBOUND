@@ -208,6 +208,7 @@ def build(setup_path):
             pb[n].keyframe_insert("location", frame=frame)
             pb[n].keyframe_insert("rotation_quaternion", frame=frame)
 
+    mixed_bindings = any(c.get("binding") for c in S["clips"])
     for clip in S["clips"]:
         act = bpy.data.actions.new(clip["name"])
         act["mask"] = clip["mask"]
@@ -229,9 +230,23 @@ def build(setup_path):
             set_world("Head", C @ rhd @ C)
             set_world("IK_Hand.L", C @ rt @ C, vb(k["lhand"]))
             key(["Hips", "Spine2", "Head", "IK_Hand.L"], f)
+        binding = clip.get("binding")
+        if mixed_bindings and binding is None:
+            # Other actions may animate this control; pin legacy rest channels so action switching cannot leak them.
+            key(["IK_Hand.R"], 0)
         for f, w in enumerate(clip["weapon"]):
-            set_world("Weapon", mb(w["r"]) @ rest_m["Weapon"].to_3x3().inverted(), vb(w["p"]))
-            key(["Weapon"], f)
+            if binding:
+                weapon_r = Matrix(w["r"])
+                palm = Vector(w["p"])
+                hand_r = weapon_r @ Matrix(binding["r_rel"]).inverted()
+                root = palm - weapon_r @ Vector(binding["g"])
+                wrist = palm - hand_r @ Vector(S["grip_from_wrist"])
+                set_world("Weapon", mb(w["r"]) @ rest_m["Weapon"].to_3x3().inverted(), vb(root))
+                set_world("IK_Hand.R", mb(hand_r), vb(wrist))
+                key(["Weapon", "IK_Hand.R"], f)
+            else:
+                set_world("Weapon", mb(w["r"]) @ rest_m["Weapon"].to_3x3().inverted(), vb(w["p"]))
+                key(["Weapon"], f)
         for f, ft in enumerate(clip.get("feet") or ()):
             set_world("IK_Foot.L", Matrix.Identity(3), vb(ft["l"]))
             set_world("IK_Foot.R", Matrix.Identity(3), vb(ft["r"]))

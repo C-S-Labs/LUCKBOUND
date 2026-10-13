@@ -9,6 +9,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 1. Where the project stands
 
+- **2026-10-12 combined fixture handoff to Claude:** all four fixtures in original combat foundation checkout; 28 class stance drafts plus five upright/wider base idle-stop clips installed, 32 sword XMLs unchanged. 1,556 tests pass; current Studio Edit exports verified. Long-weapon shoulder/clearance failures remain unaccepted; no new class attacks authored. Owner requested Claude continue. Read `docs/design/combat_motion/REFINEMENT_HANDOFF.md` before further work. Local only; no push/PR/merge/publish.
+
 - **Sword fixture + base movement first pass DONE (owner, 2026-10-10).** Other fixtures handed off: `docs/design/combat_motion/FIXTURE_HANDOFF.md` and `CODEX_FIXTURES_PROMPT.md`.
 
 - **Locomotion V3 (2026-10-09, same branch, local only):** unarmed idle/walk/run/sprint, jump/fall/landings and new start/stop (per foot)/pivot transitions from Mixamo motion capture on R15 (`docs/design/locomotion/LOCOMOTION_V3.md`). Owner chose slower runs (expedition run 10 / sprint 17, hub 13 / 24); iteration 2 (Elden Ring tempo, arm carriage, taller sprint) awaits the owner's Studio test.

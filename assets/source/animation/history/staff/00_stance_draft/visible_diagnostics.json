@@ -1,0 +1,54 @@
+[
+  {
+    "name": "STANCE_CASTER_EQUIP",
+    "visible_shaft": [
+      -0.5666083812749182,
+      0.433333,
+      "RightUpperArm"
+    ],
+    "visible_hilt": [
+      -0.5404422455021685,
+      0.433333,
+      "RightUpperArm"
+    ]
+  },
+  {
+    "name": "STANCE_CASTER_UNEQUIP",
+    "visible_shaft": [
+      -0.5669913500717565,
+      0.566667,
+      "RightUpperArm"
+    ],
+    "visible_hilt": [
+      -0.5407444476593307,
+      0.566667,
+      "RightUpperArm"
+    ]
+  },
+  {
+    "name": "STANCE_CASTMELEE_EQUIP",
+    "visible_shaft": [
+      -0.5905643153276942,
+      0.733333,
+      "RightThigh"
+    ],
+    "visible_hilt": [
+      -0.5861849398097266,
+      0.733333,
+      "RightThigh"
+    ]
+  },
+  {
+    "name": "STANCE_CASTMELEE_UNEQUIP",
+    "visible_shaft": [
+      -0.5890217049565061,
+      0.266667,
+      "RightThigh"
+    ],
+    "visible_hilt": [
+      -0.5842978090893388,
+      0.266667,
+      "RightThigh"
+    ]
+  }
+]

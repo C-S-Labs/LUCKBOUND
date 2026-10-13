@@ -1,0 +1,884 @@
+[
+  {
+    "mode": "Walk",
+    "frame": 0,
+    "clearance": -0.061177780466687065,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 1,
+    "clearance": -0.061177565079941015,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 2,
+    "clearance": -0.06118420744042544,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 3,
+    "clearance": -0.061204155266487675,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 4,
+    "clearance": -0.06123086335409986,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 5,
+    "clearance": -0.06124186477105245,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 6,
+    "clearance": -0.061224698234091685,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 7,
+    "clearance": -0.061196445306328257,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 8,
+    "clearance": -0.06117922492870034,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 9,
+    "clearance": -0.061183137253812886,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 10,
+    "clearance": -0.061180581515725224,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 11,
+    "clearance": -0.061183940922308194,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 12,
+    "clearance": -0.061201011459393634,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 13,
+    "clearance": -0.061213817617085414,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 14,
+    "clearance": -0.06121851731932257,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 15,
+    "clearance": -0.061209967997074816,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 16,
+    "clearance": -0.06118473358234691,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 17,
+    "clearance": -0.061189498109706225,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 18,
+    "clearance": -0.06118776746422103,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 19,
+    "clearance": -0.06117927155388872,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 20,
+    "clearance": -0.061177609438752195,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 21,
+    "clearance": -0.06117761635458205,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 22,
+    "clearance": -0.061179402855821435,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 23,
+    "clearance": -0.06118807016766528,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 24,
+    "clearance": -0.06118948336091837,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 25,
+    "clearance": -0.06118473095028079,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 26,
+    "clearance": -0.06120997816591309,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 27,
+    "clearance": -0.061218524729693774,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 28,
+    "clearance": -0.06121372239960168,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 29,
+    "clearance": -0.06120092271095848,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 30,
+    "clearance": -0.06118394024932952,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 31,
+    "clearance": -0.06118058041416194,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 32,
+    "clearance": -0.06118315236602631,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 33,
+    "clearance": -0.061179431519941346,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 34,
+    "clearance": -0.061196598651602346,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 35,
+    "clearance": -0.06122473551519417,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 36,
+    "clearance": -0.061241871229610695,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 37,
+    "clearance": -0.06123085039674567,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 38,
+    "clearance": -0.06120413766148794,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 39,
+    "clearance": -0.06118420672150973,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 40,
+    "clearance": -0.061177564438458815,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 41,
+    "clearance": -0.06117778074580463,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 42,
+    "clearance": -0.06117756540217237,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 43,
+    "clearance": -0.06118420914187914,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 44,
+    "clearance": -0.06120415796024689,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 45,
+    "clearance": -0.06123086379360096,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 46,
+    "clearance": -0.0612418594932507,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 47,
+    "clearance": -0.06122468838714598,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 48,
+    "clearance": -0.06119643606040556,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 49,
+    "clearance": -0.06117921907615101,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 50,
+    "clearance": -0.06118314233533559,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 51,
+    "clearance": -0.061180582616946616,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 52,
+    "clearance": -0.06118394159485116,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 53,
+    "clearance": -0.06120101208575021,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 54,
+    "clearance": -0.061213815424156576,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 55,
+    "clearance": -0.06121850990586317,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 56,
+    "clearance": -0.06120995458703152,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 57,
+    "clearance": -0.06118471922282695,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 58,
+    "clearance": -0.061189511622834064,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 59,
+    "clearance": -0.06118777121514071,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 60,
+    "clearance": -0.061179271665716045,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 61,
+    "clearance": -0.06117760949632975,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 62,
+    "clearance": -0.06117761629562421,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 63,
+    "clearance": -0.06117940271177072,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 64,
+    "clearance": -0.06118806644793359,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 65,
+    "clearance": -0.06118946984363463,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 66,
+    "clearance": -0.061184745305948,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 67,
+    "clearance": -0.061209991567195504,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 68,
+    "clearance": -0.06121853213697778,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 69,
+    "clearance": -0.061213724602366376,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 70,
+    "clearance": -0.061200922067202984,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Walk",
+    "frame": 71,
+    "clearance": -0.061183939575917695,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 0,
+    "clearance": -0.0611777804666874,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 1,
+    "clearance": -0.061216017087940916,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 2,
+    "clearance": -0.06116053962891774,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 3,
+    "clearance": -0.06114934976918571,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 4,
+    "clearance": -0.06121481037910412,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 5,
+    "clearance": -0.061579266556736095,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 6,
+    "clearance": -0.061752958227640514,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 7,
+    "clearance": -0.061693480393152006,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 8,
+    "clearance": -0.06167845159683047,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 9,
+    "clearance": -0.061611012452437025,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 10,
+    "clearance": -0.06141386085097919,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 11,
+    "clearance": -0.06125291546830988,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 12,
+    "clearance": -0.06117768870069615,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 13,
+    "clearance": -0.0611775639567618,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 14,
+    "clearance": -0.0611854488359134,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 15,
+    "clearance": -0.06120743180659996,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 16,
+    "clearance": -0.061237315550202925,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 17,
+    "clearance": -0.06120471598915053,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 18,
+    "clearance": -0.061177204750250264,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 19,
+    "clearance": -0.06118570080756161,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 20,
+    "clearance": -0.061281417692747614,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 21,
+    "clearance": -0.061410204066759316,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 22,
+    "clearance": -0.06132092155024452,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 23,
+    "clearance": -0.06119541393392644,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 24,
+    "clearance": -0.061176669954099955,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 25,
+    "clearance": -0.061182546978072044,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 26,
+    "clearance": -0.061274851450610596,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 27,
+    "clearance": -0.06141520883421267,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 28,
+    "clearance": -0.061333021801930704,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 29,
+    "clearance": -0.06119959780302933,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 30,
+    "clearance": -0.06117709437428229,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 31,
+    "clearance": -0.06119426355368926,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 32,
+    "clearance": -0.06123735777126035,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 33,
+    "clearance": -0.061216129622624654,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 34,
+    "clearance": -0.06118712414649555,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 35,
+    "clearance": -0.061177414951430115,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 36,
+    "clearance": -0.06117768870069565,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 37,
+    "clearance": -0.0611775639567618,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 38,
+    "clearance": -0.0611854488359134,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 39,
+    "clearance": -0.06120743180659996,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 40,
+    "clearance": -0.06123731555020287,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Run",
+    "frame": 41,
+    "clearance": -0.06120471598915053,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 0,
+    "clearance": -0.06117666995409968,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 1,
+    "clearance": -0.06141960537355243,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 2,
+    "clearance": -0.06170652804041318,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 3,
+    "clearance": -0.06178518013974835,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 4,
+    "clearance": -0.061626440737783034,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 5,
+    "clearance": -0.061496819801932195,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 6,
+    "clearance": -0.061663313676440096,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 7,
+    "clearance": -0.061769785815056294,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 8,
+    "clearance": -0.06175212740867944,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 9,
+    "clearance": -0.061645648886938936,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 10,
+    "clearance": -0.0615419370928926,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 11,
+    "clearance": -0.06155702590132986,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 12,
+    "clearance": -0.061242010518286955,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 13,
+    "clearance": -0.061264247106016384,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 14,
+    "clearance": -0.06142881803232311,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 15,
+    "clearance": -0.06129541196344648,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 16,
+    "clearance": -0.061182086681510844,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 17,
+    "clearance": -0.061176283526553216,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 18,
+    "clearance": -0.06118398189226501,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 19,
+    "clearance": -0.061308178380490214,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 20,
+    "clearance": -0.061415529574007394,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 21,
+    "clearance": -0.06123961601155789,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 22,
+    "clearance": -0.061271725269899074,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 23,
+    "clearance": -0.06153293894469877,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 24,
+    "clearance": -0.061344084849970976,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 25,
+    "clearance": -0.06118140468038638,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 26,
+    "clearance": -0.06118519787948498,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 27,
+    "clearance": -0.061364812388394946,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 28,
+    "clearance": -0.06152624008659022,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 29,
+    "clearance": -0.06124200933087562,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 30,
+    "clearance": -0.06126424472302064,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 31,
+    "clearance": -0.06142880759533162,
+    "part": "LeftForearm"
+  },
+  {
+    "mode": "Sprint",
+    "frame": 32,
+    "clearance": -0.06129540377901174,
+    "part": "LeftForearm"
+  }
+]

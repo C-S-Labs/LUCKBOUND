@@ -48,7 +48,7 @@ system. Read it top to bottom once; then work the per-class checklist (section 7
 
 | Tool | Role |
 |---|---|
-| `tools/combat_rig.py` | **the weapon animation source**: keys in character space for every sword clip; `build` / `export --only=... --install` |
+| `tools/combat_rig.py` | **shared weapon animation core**: class keys in `tools/rig_clips/`; content geometry and grip selection; `build` / `export --weapon ... --only=... --install` |
 | `tools/combat_rig_blender.py` | builds the Blender control rig + actions; dumps bone matrices on export |
 | `tools/mocap_retarget.py` + `tools/arm_model.py` | rig dump -> R15 clip; the arm model re-chooses the arms anatomically (elbow swivel, pronation, hand roll), smooths them (`SMOOTH_SIGMA_FRAMES`) and penalises shoulder elevation above 95 deg (`ELEV_SOFT/ELEV_MAX`) |
 | `tools/clip_check.py` | per-clip report: clearance, forearm, floor, edge-lead, idle match, measured sweep azimuths, wrist / twist limits |
@@ -97,6 +97,30 @@ first: shorten the fixture (content data) or keep the length and flatten / choke
 | Greatsword | 8.2 studs | ~4.5-5.5 studs (ER ~0.9-1.0 H) |
 | Spear | 11 studs | ~7.5 studs (ER ~1.5 H) |
 | Staff | 7.5 studs | ~4-4.5 studs (ER ~0.8 H) |
+
+### Owner decisions and first-pass choices (2026-10-11)
+
+The owner keeps the current fixture sizes (greatsword 8.2, spear 11, staff 7.5 studs) and wants longer blade
+variants supported. Read model bounds and grips from content; compensate with pose angle and choke rather than
+shrinking these fixtures. Longer variants must be rebuilt and checked against the same reach/clearance bars;
+content-derived dimensions do not waive physical reach limits. No runtime System change is authorized.
+
+The owner delegates the remaining design choices to the lead for an iterative first pass, including finding the
+casting reference. The owner still reviews stance previews and tests in Studio before attacks, then reviews attack
+previews before that class continues. First-pass choices (subject to those verdicts):
+
+- Greatsword: diagonal back holster; shoulder-rest direction family for idle/walk/run/sprint; four lights
+  (slam, sweep, slam, spin-slam); two heavier slams per the existing owner direction, with study timing/holds.
+- Spear: diagonal back holster; three lights retaining the existing THRUST/SWEEP/SWEEP delivery coverage, two
+  thrust heavies; lunging running jump. Use the cross-headed-spear study for the sweep shapes.
+- Staff: diagonal back holster; head-up caster carry to accommodate the retained long shaft; upright two-hand
+  melee carry; three flowing melee lights and two heavier melee attacks. Fixed shaft seats in the melee grip,
+  slow walking casts, and melee-only jump/running-jump attacks for this first pass.
+
+Casting reference located: [Elden Ring Sorcery Animation References](https://www.youtube.com/watch?v=q_yaRKzQxaU)
+(Video Game Animation References): Glintstone Pebble at 15:19, Comet at 05:46. The browser runtime failed before
+opening the video in this session; these chapter labels are verified from its description, but casting motions
+and timings are **not yet measured**. Do not promote placeholder cast timings as frame-study evidence.
 
 Older design specs still worth reading for intent (they predate the rig; their poses were solver-made and rejected):
 `SWORD_GREATSWORD.md`, `SPEAR_STAFF.md`, `TIMING_TRANSITIONS_FEEL.md`, `GREATSWORD_AUTHORING_NOTES.md` (owner notes
@@ -166,7 +190,7 @@ forward lean), `hip_t` = pelvis offset (x, y drop, z), `lhand` = off-hand target
 data `Movement.Step*` (authored seconds; data = authored / 1.067). `steps` = `(foot, t_lift, t_land, (x, z) world,
 lift)`. Airborne: `air_feet(length, land_t, start, land, recover)`.
 
-**Two hands**: `sw2_clip(...)` / `two_hands(track, grip)` put the off hand on the hilt from the weapon pose
+**Two hands**: `twohand_clip(...)` / `two_hands(track, grip)` put the off hand on the hilt from the weapon pose
 (`GRIP_TWO`: `left` = off-hand offset along the hilt). Carries: `carry(...)` (one hand) / `carry2h(...)`.
 
 **Chains**: `chain_start(fn, t)` returns the exact weapon / body / feet state of clip `fn` at time `t` to start the
@@ -195,7 +219,14 @@ Pinned lifecycle tests in `tests/cases.luau` reference some timings: update them
 
 ## 5. One engineering step first: make the rig tool weapon-generic
 
-`combat_rig.py` is sword-specific in three constants: `BLEND` (`combat_rig_sword.blend`), `SWORD_GRIP`, `SWORD_PARTS`
+**Completed 2026-10-11:** shared core plus `tools/rig_clips/<class>.py` registries, per-weapon blends, content-derived
+geometry, GRIPS-driven hands, and reusable custom holster routes. All 32 sword exports verified; inherited matrix
+rounding drift is <= 0.000001 (19 exact), with original-pipeline probes exact to the refactor. Committed clips and
+the original sword blend are unchanged. See `RIG_PIPELINE.md` and `fixture_foundation_validation.json`.
+
+The original engineering requirement (retained for context) was:
+
+`combat_rig.py` was sword-specific in three constants: `BLEND` (`combat_rig_sword.blend`), `SWORD_GRIP`, `SWORD_PARTS`
 (and `R_REL`, `GRIP_TWO` derived from them). Before authoring another class:
 
 1. Make the weapon a parameter (e.g. `--weapon FIXTURE_HEAVY` / an env var), giving per-weapon `BLEND`
@@ -224,6 +255,43 @@ Pinned lifecycle tests in `tests/cases.luau` reference some timings: update them
 6. Commit locally (no push). WORKLOG + STATUS + `gen_index.py`.
 7. Owner tests in Studio; iterate on their verdicts. Owner Studio clips are analysed frame by frame (extract with
    Blender's FFmpeg; brighten dark footage) — ask for daytime map, side camera, lighter outfit when footage is dark.
+
+---
+
+### Staff resumed tool dependency (2026-10-11)
+
+Owner confirms fresh usage and resumes staff. Shared custom-route binding and part-centered seats are repaired;
+ONE carries must use carry(...,bind_grip=True,weapon_grip=...). Sword32/32 exports remain exact to pre-repair.
+StaffTWO custom holster axis error is now <=0.000104degree; caster carry palm error0.00000131stud. Frozen pose
+residuals and clearance still need correction. See fixture_mixed_grip_validation.json. Greatsword/spear remain
+at their prior gates; staff must deliver corrected stance previews before attacks. The previous stop below is
+retained as historical draft evidence, not current tool status.
+
+### Current stance draft stop (2026-10-11)
+
+All current lengths are retained; drafts are archived locally, not installed or accepted. No attacks keyed.
+Spear/staff reached two failed corrections; greatsword froze after one. Owner direction is required before
+further corrections. Each draft branch passes1,555 Luau tests; animation quality bars still fail.
+
+| Class / isolated worktree | History / archived pass | Main unresolved misses |
+|---|---|---|
+| Greatsword: C:/Dev/branch/fixture-rig-greatsword | history/GREATSWORD.md; assets/source/animation/history/greatsword/00_stance_draft | guard clearance-1.153; visible draw/sheathe-1.481/-1.271; drawstep56.51/elevation149.07, sheathestep146.47; reach1.840 |
+| Spear: C:/Dev/branch/fixture-rig-spear | history/SPEAR.md; assets/source/animation/history/spear/00_stance_draft | forearm-0.06118; visible draw/sheathe-0.41835/-0.34313; steps62.68/50.91; reach1.84022; composed head tilt15.82/facing28degrees |
+| Staff: C:/Dev/branch/fixture-rig-staff | history/STAFF.md; assets/source/animation/history/staff/00_stance_draft | caster visible clearance-0.567, melee-0.591; steps30.6/69.3; reach1.844/1.848; composed melee sprint hilt-0.317 |
+
+Each history contains exact absolute MP4 paths; GIFs and slow2x videos are adjacent and archived. Guard
+capsule results are conservative but are not waived. Raw empty-hand geometry and actual visible seat/held
+geometry are reported separately. LockOn full-body masks in greatsword/staff also need preserving gait legs.
+
+Staff mixed-grip mechanism: combat_rig_blender builds Weapon/IK_Hand.R from global default grip; export
+retarget uses per-clip grip. The archived authored/baked probe finds55.0001degree departure for customTWO
+holster clips only; all10 carries/idle/lock axes agree within0.085degree due hands overrides. Repair this tool
+mechanism serially before another staff pose correction, preserving all32 sword baselines. No System change.
+Staff worker final handoff failed on usage limit after files were written; resume lead reviewed/preserved the
+existing output without restarting it. Availability confirmation is required before a worker retry.
+
+Keep production clips/ownership/stance data and all frozen archives until corrected previews and Studio
+checks accept replacements. Disposable build outputs/backup blends can be removed after accepted evidence.
 
 ---
 
@@ -350,3 +418,15 @@ For every class:
 Server-side stamina and light/heavy cost differentiation; motion warping (`MOTION_WARPING_PLAN.md`); lock-on strafe
 clips; turn-on-the-spot clips; a tucked fall pose; the sword's sprint "tuck" carry (may sweep on run -> sprint; fix in
 the forward family if the owner reports it).
+
+### Staff resumed pass 01 stop — 2026-10-11
+
+Owner-authorized correction locally archived at 5154d37 on agent/fixture-rig-staff after tool fix 94137f1. Both grip stance/gait MP4, GIF and slow2x previews are ready in that worktree. Reach <=1.758 studs and longitudinal-axis turn <=18.78 degrees, but visible draw shaft/hilt minima remain negative (caster -0.481/-0.496, melee -0.464/-0.429); arm steps reach 63.1 degrees, elevation 96.5 degrees, caster swap palm gap 0.130 studs. Melee gait composition still overlaps. Tests 1,555 pass; class draft remains isolated and uninstalled. Full per-frame diagnostics, hash evidence and verdict row are in the staff tree history/STAFF.md and archive 01. Await owner MP4/Studio review before further corrections or attacks; greatsword/spear remain paused.
+
+### Owner shoulder/back-seat review corrections — 2026-10-11
+
+Owner rejected greatsword shoulder penetration and blade roll, plus staff right-side back seat/side lifecycle. New local isolated corrections: greatsword e09d55d (archive01_shoulder_review) and staff d79711f (archive02_over_shoulder). Greatsword edge alignment improves but real shoulder gap remains -0.151 to -0.179 studs. Staff seat is centered diagonally and path goes above the shoulder; swap contact passes, but arm branches jump up to151.3degrees, elevation167.9degrees and visible collision-.531stud remain. Tests1,555 pass in each branch. Exact MP4/GIF/slow2x paths, failed-frame metrics, hashes and owner verdicts are recorded in each class history/archive. Neither is accepted or installed. Pause under correction gates; no attacks. Spear remains unreviewed and untouched.
+
+
+## 2026-10-12 combined review state
+All fixture drafts now installed together in the original combat foundation checkout. Owner requested Claude take over; read REFINEMENT_HANDOFF.md for actual failures, checks and rollback. Stances remain unaccepted; new class attacks have not been authored. This note does not waive any specification bar or review gate.

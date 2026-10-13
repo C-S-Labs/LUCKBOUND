@@ -1,0 +1,146 @@
+{
+  "authored_keys.py": {
+    "bytes": 4245,
+    "sha256": "3c20fc7ae1efb44774d83520f81cec2e24e3c1cf9993916cc4fe9b18707d1b97"
+  },
+  "authored_setup_before_build.json": {
+    "bytes": 278948,
+    "sha256": "69a345174d42dcf1516aa22b6da7d1be5fa8e1435933090b4fbf2c391bb5f0c8"
+  },
+  "body_relative_geometry.py": {
+    "bytes": 1260,
+    "sha256": "cbfbca9b5b45d58453b057f6a9c44cb289b143abde5a80a14d0353aa64940e6a"
+  },
+  "clip_check.log": {
+    "bytes": 1768,
+    "sha256": "9e35bcc875f67937f3f09c36bf2d4571a6c3df94dace38acc7ce5ba8530c7a43"
+  },
+  "composed_geometry.json": {
+    "bytes": 267399,
+    "sha256": "f893e2facc2492291fec7911a4ab8135a4f2e21eb44a08f657a6e98fdec07b28"
+  },
+  "composed_geometry.py": {
+    "bytes": 1253,
+    "sha256": "9aff5e3f0083da56a27181eb6bf8e269ec1ab16c41bdcc4ff333b08568ceb8b2"
+  },
+  "current_preview_review.png": {
+    "bytes": 100121,
+    "sha256": "87c691aab37a0e04540b59abc98ad364bed51fbf9eb5e4a974b41e342faa6b45"
+  },
+  "diagnostics.json": {
+    "bytes": 15066,
+    "sha256": "209902c28ac4ab73e34d034b62fdcb0dae5797d2a306cc68c367acc830c4cf14"
+  },
+  "diagnostics.log": {
+    "bytes": 2920,
+    "sha256": "3cf69f847eaa6ca9e87e467e6491302434b5d2ce9be69a93ac8cddb79835bc00"
+  },
+  "geometry.log": {
+    "bytes": 1614,
+    "sha256": "c916512a0f7a4a9adafb6fc1ab518ea15304ca4271b2a11d438a8f11ddef72d6"
+  },
+  "geometry.py": {
+    "bytes": 3036,
+    "sha256": "aef857f88f8b3c5c4098a9808171f272fc7d05c30bb8a971b2b7ad2e74f900c1"
+  },
+  "greatsword_shoulder_endpoints_pass01.gif": {
+    "bytes": 244342,
+    "sha256": "40828e2bf75899608d95bd18fb527cdd38475070783444ab4bae52a300e3393d"
+  },
+  "greatsword_shoulder_endpoints_pass01.mp4": {
+    "bytes": 68987,
+    "sha256": "a961f142aa668ba2ef544a3726787864f892d86c235e46edce8876eac9e629e1"
+  },
+  "greatsword_shoulder_endpoints_pass01_slow2x.mp4": {
+    "bytes": 88363,
+    "sha256": "7f81b90978b7d6ebede1e7b73169eece1af2cce53937d514a2e1f5855c19d79b"
+  },
+  "greatsword_shoulder_gait_pass01.gif": {
+    "bytes": 633070,
+    "sha256": "2c3bc14a476afb66471f32ed6f81ba0dd1f108dbe2269ad030ba6ba794919b9e"
+  },
+  "greatsword_shoulder_gait_pass01.mp4": {
+    "bytes": 173688,
+    "sha256": "44e044611f0f0cfa96dc047e7841a7abca1781abfce4a39ae418b27d9e861b3e"
+  },
+  "greatsword_shoulder_gait_pass01_slow2x.mp4": {
+    "bytes": 225075,
+    "sha256": "995e99119af9910b95ffffe0b74aefdc22c257e691cc9edc21234438a289d783"
+  },
+  "greatsword_shoulder_pass01.gif": {
+    "bytes": 853901,
+    "sha256": "f280a9b581130808356fe9739545253183fd88160bc67cbc7c6d101105687463"
+  },
+  "greatsword_shoulder_pass01.mp4": {
+    "bytes": 236437,
+    "sha256": "62f5ae56f5382ee1052a4fadbac95162578e0bf599da0b820cf756ebc3cc6992"
+  },
+  "measurement_notes.md": {
+    "bytes": 868,
+    "sha256": "efe84f46a84d5994c0b389c1bae8fb1c97614588a2faf0d2d59a0cb848848b54"
+  },
+  "next_correction_recommendation.json": {
+    "bytes": 543,
+    "sha256": "cfdbdf9211f7220635cb7370e25f7027cf751950f57b791c173290b855af1721"
+  },
+  "previews.py": {
+    "bytes": 6026,
+    "sha256": "c027864f5f287e4c14a688c163cb98a0425fc0166cc8c288e731606dfd082420"
+  },
+  "rig_diag.log": {
+    "bytes": 48386,
+    "sha256": "128307eb93af0722b5366fbce3212c25a60c6c9664c9a875ccf519ca7474b2ac"
+  },
+  "rig_setup.json": {
+    "bytes": 160231,
+    "sha256": "9931757a947fda8d86086737433e06e0d2f56e2d3029e8a5edbf2b964a70cf87"
+  },
+  "shoulder_before_after.png": {
+    "bytes": 208347,
+    "sha256": "0c7e9dcff20465373e754e7a7258fbc06e93813aa0e92274ee47ebbf40b6fd9c"
+  },
+  "shoulder_geometry.json": {
+    "bytes": 190105,
+    "sha256": "a2d258ce900a93bf44259ba274dfaa12104d708601b653b63523bdce75d5e4a6"
+  },
+  "source_consistency.json": {
+    "bytes": 434,
+    "sha256": "141154f01fa919f980fbf0a3aa869486162b665e02147c908b33eecf6862a746"
+  },
+  "source_hash_before_build.json": {
+    "bytes": 174,
+    "sha256": "79ae2ee89182a8abe74233a12f5692a107836f6942013488c3e2a137fc89c2ad"
+  },
+  "STANCE_HEAVY_EQUIP.rbxmx": {
+    "bytes": 236754,
+    "sha256": "819911797690884a9c64a054ee6de8484605690920d8c8405cff541f4743d58d"
+  },
+  "STANCE_HEAVY_IDLE.rbxmx": {
+    "bytes": 462967,
+    "sha256": "a84ce884d6bc35640d91ad101de64e413ee16574e544e1a3aa1409c4feae3c05"
+  },
+  "STANCE_HEAVY_LOCKON.rbxmx": {
+    "bytes": 438268,
+    "sha256": "f65e448bbade47d1a22915ab4ee8d31eade9cddb000402773d8f7ac4e1026a23"
+  },
+  "STANCE_HEAVY_RUN.rbxmx": {
+    "bytes": 151195,
+    "sha256": "5cc086c24c6099cfa54ec0c61becc6e3877b288faa8685c77e9359557aba5de1"
+  },
+  "STANCE_HEAVY_SPRINT.rbxmx": {
+    "bytes": 122483,
+    "sha256": "0e00bf4fc2a2ea36ee9ba6fd87b6b1e14e78a8fbdad3f81ffd7dab4acd77570d"
+  },
+  "STANCE_HEAVY_UNEQUIP.rbxmx": {
+    "bytes": 243858,
+    "sha256": "6433957482d4c15cee9a7735341147a56bd05ad508d9770136f2e0252900aa32"
+  },
+  "STANCE_HEAVY_WALK.rbxmx": {
+    "bytes": 266012,
+    "sha256": "fccecf58f240205660199b1530edab7bb55c0a2de87d4084a7e0e50d6624a943"
+  },
+  "visible_diagnostics.json": {
+    "bytes": 822,
+    "sha256": "a71ae5da3db1dc40c197b85a73a53f2147adeba1a6d152a101e14ab8bae9214c"
+  }
+}

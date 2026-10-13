@@ -1,0 +1,58 @@
+{
+  "verdict": "PENDING_OWNER_CORRECTION",
+  "stop": "two failed correction rounds; no promotion",
+  "weapon": "FIXTURE_THRUST",
+  "grip": "TWO",
+  "shaft_seats": {
+    "right": -2.6,
+    "left": -0.3
+  },
+  "holster": {
+    "part": "LowerTorso",
+    "position": [
+      -0.47787326,
+      2.21992688,
+      2.08092932
+    ],
+    "rotation": [
+      75.66558263,
+      -22.8256312,
+      57.80276782
+    ],
+    "DrawSwapSeconds": 0.2,
+    "SheatheSwapSeconds": 0.7,
+    "DrawSeconds": 0.82
+  },
+  "prior_correction": {
+    "clip_hashes_retained": false,
+    "why": "scratch bake overwritten by next correction; prior numerical report retained here, no reconstructed hash claimed",
+    "carry": {
+      "clearance": -0.06117975,
+      "hilt_min": 0.08896269,
+      "elevation_max": 60.02686,
+      "reach_max": 1.59062,
+      "armstep_max": 6.73978,
+      "turn_max": 0.11189,
+      "wrist_deviation_max": 43
+    }
+  },
+  "current_manifest": {
+    "tools/rig_clips/spear.py": "6e4cd5ca553182feb32e33087a79537874572b5a31fbc52b12a4990626323d22",
+    "src/shared/Content/Weapons/Spear.luau": "d0f8fa226df07698876f2b6cccbc3ba4e47afd813c240f51e693c69a257f0c0a",
+    "assets/source/animation/combat_rig_spear.blend": "3872968732d9e6ae4eb515dfa69274ebd27e0cf67f4b1ae7dec52774185b02ed",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_EQUIP.rbxmx": "804cf51feda07834b83bf0ed2fafd110e1bdddc1842bf58cedce678d7201a13b",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_IDLE.rbxmx": "9b2ef58c5798c6fa9652f41d17d5cededa3609ea68c89c58ad406f32534a4ce4",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_LOCKON.rbxmx": "51246ad7972de53525668573f12c9370fa868ef620268e817084b4c2c581faf7",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_RUN.rbxmx": "e283375ac8a7ed959f375e6bd5cb852fa1d185e44de3e279c69acc5128d745b0",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_SPRINT.rbxmx": "4d74c9bd39b52c0aec9d2afad3e5decf2aaf075a9d4c4cf22dd514cd20d1bf60",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_UNEQUIP.rbxmx": "ad240029c58b787e6f36f199b0f54a24792251d1335a7f0fe9c78f416e4dc96d",
+    "assets/source/animation/history/spear/00_stance_draft/STANCE_POLEARM_WALK.rbxmx": "12154853b732ce5b3ff22a8383b05167bbea3879ddcae3f43d61dc2f96abc25c",
+    "assets/source/animation/history/spear/00_stance_draft/spear_draw_sheathe_draft.mp4": "ebe0a4fb97a34debea302c155d2d42e2c6ec6ca16ad8ea8fa4f86202cffba29b",
+    "assets/source/animation/history/spear/00_stance_draft/spear_draw_sheathe_draft_slow2x.mp4": "40d2a9f0083bccd0610fd8c7f682c7e188659d3fab6258209d3d5427dcc3280c",
+    "assets/source/animation/history/spear/00_stance_draft/spear_stances_draft.mp4": "977a5543caf71f69e94531a5068da98dcd90d4595b23e46496335e130fa25781",
+    "assets/source/animation/history/spear/00_stance_draft/spear_stances_draft_slow2x.mp4": "fb447f91ad2dd7b6e4c17942909e2a02402ef0e0573af15a4f6b7659bf234cff",
+    "assets/source/animation/history/spear/00_stance_draft/spear_draw_sheathe_draft.gif": "cce85b1bd0b6998e74f712d674d6a3196fe3e5edc937f586b50950821c0b9bcc",
+    "assets/source/animation/history/spear/00_stance_draft/spear_stances_draft.gif": "0f12516e67e62da5885c9d17b62f3a5489835c294624bb78153dffd80e84f823"
+  },
+  "cleanup": "Retain production solver-era spear clips, current draft archive and source blend; remove disposable build/spear only after review evidence preserved. No existing asset removed."
+}

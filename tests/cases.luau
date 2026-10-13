@@ -13033,6 +13033,26 @@ do
 				previews[clip.PreviewKey] = `id:{clip.PreviewKey}`
 			end
 		end
+		local allFixtureSheathes = true
+		for _, stanceId in
+			{
+				"FIXTURE_ONEHAND",
+				"FIXTURE_TWOHAND_SWORD",
+				"FIXTURE_TWOHAND_HEAVY",
+				"FIXTURE_POLEARM",
+				"FIXTURE_CASTER",
+				"FIXTURE_CASTER_MELEE",
+			}
+		do
+			local stance = StancesRegistry[stanceId]
+			if AnimationCore.stanceSlot(stance, "Unequip", previews) ~= "Unequip" then
+				allFixtureSheathes = false
+			end
+		end
+		check(
+			"all four fixtures resolve authored sheathes in every grip stance",
+			allFixtureSheathes
+		)
 		local sparse = {
 			Id = "S",
 			Slots = {

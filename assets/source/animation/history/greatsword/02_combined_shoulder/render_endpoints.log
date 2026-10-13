@@ -1,0 +1,44 @@
+{
+  "STANCE_HEAVY_EQUIP": {
+    "clearance": -0.8947825597077333,
+    "hilt": -0.8947825597077333,
+    "turn": 179.7212786730637,
+    "clearance_at": [
+      0.366667,
+      "RightUpperArm"
+    ],
+    "hilt_at": [
+      0.366667,
+      "RightUpperArm"
+    ]
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "clearance": -0.8954687688420928,
+    "hilt": -0.8954687688420928,
+    "turn": 179.94084631477122,
+    "clearance_at": [
+      1.23333,
+      "RightUpperArm"
+    ],
+    "hilt_at": [
+      1.23333,
+      "RightUpperArm"
+    ]
+  },
+  "HEAVY_CARRY_TRANSITIONS": {
+    "clearance": -0.772959702916948,
+    "hilt": -0.772959702916948,
+    "turn": 13.446313033614413,
+    "clearance_at": [
+      0.5666666666666667,
+      "head"
+    ],
+    "hilt_at": [
+      0.5666666666666667,
+      "head"
+    ]
+  }
+}
+wrote docs\design\combat_motion\previews\motion\greatsword_shoulder_endpoints_pass02.gif
+wrote docs\design\combat_motion\previews\motion\greatsword_shoulder_endpoints_pass02.mp4
+wrote docs\design\combat_motion\previews\motion\greatsword_shoulder_endpoints_pass02_slow2x.mp4

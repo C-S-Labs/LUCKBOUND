@@ -1,0 +1,207 @@
+{
+  "base": "de424c789996e2a76f72edcd197ce38a937fc31d",
+  "lead_verified_clips": 32,
+  "numeric_exact": 19,
+  "max_abs_delta": 1.0000000000287557e-06,
+  "rows": [
+    {
+      "name": "STANCE_ONEHAND_IDLE",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 156
+    },
+    {
+      "name": "STANCE_ONEHAND_WALK",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 64
+    },
+    {
+      "name": "STANCE_ONEHAND_RUN",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ONEHAND_SPRINT",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 26
+    },
+    {
+      "name": "STANCE_ONEHAND_LOCKON",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 110
+    },
+    {
+      "name": "STANCE_ONEHAND_EQUIP",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ONEHAND_UNEQUIP",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L1",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 55
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L2",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 48
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L3",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 71
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L4",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 93
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L1R",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 51
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_H1",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 81
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_H2",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 104
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_JL",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 66
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_JH",
+      "max_abs_delta": 1.0000000000287557e-06,
+      "different_numeric_components": 77
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_JS",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_IDLE",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_WALK",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_RUN",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_SPRINT",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_LOCKON",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_EQUIP",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_SWORD2H_UNEQUIP",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_L1",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_L2",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_L3",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_H1",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_H2",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_JL",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_JH",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_JS",
+      "max_abs_delta": 0.0,
+      "different_numeric_components": 0
+    }
+  ],
+  "original_pipeline_probe": [
+    {
+      "name": "STANCE_ONEHAND_IDLE",
+      "original_vs_refactor_max_delta": 0.0,
+      "non_numeric_differences": []
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_H1",
+      "original_vs_refactor_max_delta": 0.0,
+      "non_numeric_differences": []
+    }
+  ],
+  "mechanism_probes": {
+    "passed": 11,
+    "checks": [
+      "spear content butt and tip",
+      "spear hilt includes entire butt-to-front-hand shaft",
+      "weapon root is not offset twice",
+      "diagnostic grip point is actual right palm",
+      "sliding hand follows shaft axis",
+      "diagnostics follow extended content",
+      "authoring tip follows extended content",
+      "custom back-seat route bypasses sword poses and timings",
+      "holster seat supports rest part frame",
+      "all sword tracks/body/feet preserve baseline",
+      "all sword model parts preserve baseline"
+    ]
+  },
+  "luau_tests": 1555,
+  "selene": {
+    "errors": 0,
+    "parse_errors": 0,
+    "inherited_warnings": 25
+  },
+  "formatting": {
+    "inherited_crlf_only_files": 154,
+    "substantive_differences": 0
+  },
+  "committed_animation_assets_changed": false
+}

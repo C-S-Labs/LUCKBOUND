@@ -1,0 +1,41 @@
+{
+  "STANCE_HEAVY_EQUIP": {
+    "clearance": -1.481263223011494,
+    "hilt": -1.481263223011494,
+    "turn": 28.755963711354173,
+    "clearance_at": [
+      0.933333,
+      "RightUpperArm"
+    ],
+    "hilt_at": [
+      0.933333,
+      "RightUpperArm"
+    ]
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "clearance": -1.2705418442040701,
+    "hilt": -1.2705418442040701,
+    "turn": 29.876537612539174,
+    "clearance_at": [
+      0.233333,
+      "RightUpperArm"
+    ],
+    "hilt_at": [
+      0.233333,
+      "RightUpperArm"
+    ]
+  },
+  "HEAVY_CARRY_TRANSITIONS": {
+    "clearance": -1.1528264222366849,
+    "hilt": -1.1528264222366849,
+    "turn": 13.446329291366448,
+    "clearance_at": [
+      3.8333333333333335,
+      "torso"
+    ],
+    "hilt_at": [
+      3.8333333333333335,
+      "torso"
+    ]
+  }
+}

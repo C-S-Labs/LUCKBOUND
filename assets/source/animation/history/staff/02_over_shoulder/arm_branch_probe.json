@@ -1,0 +1,102 @@
+[
+  {
+    "name": "STANCE_CASTER_EQUIP",
+    "previous_time": 0.8,
+    "time": 0.833333,
+    "joint_steps": {
+      "RightUpperArm": 78.10124848255934,
+      "RightLowerArm": 143.17425299817688,
+      "RightHand": 138.0121224963295,
+      "LeftUpperArm": 0.0,
+      "LeftLowerArm": 0.011087436598331266,
+      "LeftHand": 0.0
+    },
+    "world_joint_steps": {
+      "RightUpperArm": 78.10124848255934,
+      "RightLowerArm": 138.01204888173905,
+      "RightHand": 0.06099132343498386,
+      "LeftUpperArm": 0.0,
+      "LeftLowerArm": 0.0,
+      "LeftHand": 0.0
+    },
+    "authored_rotation_step": 0.0002795949011693341,
+    "authored_axis_step": 0.00014449724859558248,
+    "baked_weapon_rotation_step": 0.060991323446935225,
+    "authored_palm_step": 0.16380741841760968
+  },
+  {
+    "name": "STANCE_CASTER_UNEQUIP",
+    "previous_time": 1.13333,
+    "time": 1.16667,
+    "joint_steps": {
+      "RightUpperArm": 63.89443532456525,
+      "RightLowerArm": 151.25678531994527,
+      "RightHand": 146.07617756256212,
+      "LeftUpperArm": 0.08076176225621823,
+      "LeftLowerArm": 0.16265800971630556,
+      "LeftHand": 0.3832572211223253
+    },
+    "world_joint_steps": {
+      "RightUpperArm": 63.89443532456525,
+      "RightLowerArm": 146.02101302041518,
+      "RightHand": 0.33854635339669376,
+      "LeftUpperArm": 0.08076176225621823,
+      "LeftLowerArm": 0.13865171412835142,
+      "LeftHand": 0.34507494400788846
+    },
+    "authored_rotation_step": 0.34351353265951057,
+    "authored_axis_step": 0.3212204556500511,
+    "baked_weapon_rotation_step": 0.33854635339669376,
+    "authored_palm_step": 0.20918065241788836
+  },
+  {
+    "name": "STANCE_CASTMELEE_EQUIP",
+    "previous_time": 0.3,
+    "time": 0.333333,
+    "joint_steps": {
+      "RightUpperArm": 4.328769323862658,
+      "RightLowerArm": 50.99198586075143,
+      "RightHand": 48.7610653591387,
+      "LeftUpperArm": 6.447680211724683,
+      "LeftLowerArm": 9.815537961969051,
+      "LeftHand": 6.553146776723968
+    },
+    "world_joint_steps": {
+      "RightUpperArm": 4.328769323862658,
+      "RightLowerArm": 49.887373599026205,
+      "RightHand": 7.962975752836213,
+      "LeftUpperArm": 6.447680211724683,
+      "LeftLowerArm": 4.707238302730944,
+      "LeftHand": 7.027449101704554
+    },
+    "authored_rotation_step": 7.963179846039453,
+    "authored_axis_step": 6.726639515807057,
+    "baked_weapon_rotation_step": 7.962975752836304,
+    "authored_palm_step": 0.05282665210540246
+  },
+  {
+    "name": "STANCE_CASTMELEE_UNEQUIP",
+    "previous_time": 0.633333,
+    "time": 0.666667,
+    "joint_steps": {
+      "RightUpperArm": 20.009241367461094,
+      "RightLowerArm": 47.77824022094304,
+      "RightHand": 24.22131813215456,
+      "LeftUpperArm": 2.5256338671345495,
+      "LeftLowerArm": 10.867368855586589,
+      "LeftHand": 7.319898920624838
+    },
+    "world_joint_steps": {
+      "RightUpperArm": 20.009241367461094,
+      "RightLowerArm": 46.0070029652806,
+      "RightHand": 34.23823965600634,
+      "LeftUpperArm": 2.5256338671345495,
+      "LeftLowerArm": 9.438614383985838,
+      "LeftHand": 10.7083405258521
+    },
+    "authored_rotation_step": 34.23813345754621,
+    "authored_axis_step": 2.9798729956651755,
+    "baked_weapon_rotation_step": 34.23823965600634,
+    "authored_palm_step": 0.2838283026555425
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "source_matches_built_setup": true,
+  "actions": 7,
+  "blend": "assets/source/animation/combat_rig_greatsword.blend",
+  "empty_hand_core_fix": "local override removed; mathematically identical to built setup"
+}

@@ -1,0 +1,28 @@
+LUCKBOUND Blender profile check passed
+00:00.531  blend            | Read blend: "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\assets\source\animation\combat_rig_staff.blend"
+combat_rig: STANCE_CASTER_EQUIP 61 frames
+combat_rig: STANCE_CASTER_IDLE 61 frames
+combat_rig: STANCE_CASTER_LOCKON 61 frames
+combat_rig: STANCE_CASTER_RUN 21 frames
+combat_rig: STANCE_CASTER_SPRINT 17 frames
+combat_rig: STANCE_CASTER_UNEQUIP 61 frames
+combat_rig: STANCE_CASTER_WALK 37 frames
+combat_rig: STANCE_CASTMELEE_EQUIP 61 frames
+combat_rig: STANCE_CASTMELEE_IDLE 61 frames
+combat_rig: STANCE_CASTMELEE_LOCKON 61 frames
+combat_rig: STANCE_CASTMELEE_RUN 21 frames
+combat_rig: STANCE_CASTMELEE_SPRINT 17 frames
+combat_rig: STANCE_CASTMELEE_UNEQUIP 61 frames
+combat_rig: STANCE_CASTMELEE_WALK 37 frames
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 177, 'sh': 166, 'fl': 84, 'dv': 73, 'continuity_limit_feasible': True}, 'Left': {'p': 52, 'sh': 32, 'fl': 44, 'dv': 35, 'continuity_limit_feasible': True}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\staff_shoulder_combined\tool_rebake\clips\STANCE_CASTER_EQUIP.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 182, 'sh': 166, 'fl': 84, 'dv': 76, 'continuity_limit_feasible': True}, 'Left': {'p': 52, 'sh': 32, 'fl': 44, 'dv': 35, 'continuity_limit_feasible': True}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\staff_shoulder_combined\tool_rebake\clips\STANCE_CASTER_UNEQUIP.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 189, 'sh': 165, 'fl': 86, 'dv': 87, 'continuity_limit_feasible': True}, 'Left': {'p': 68, 'sh': 78, 'fl': 32, 'dv': 100, 'continuity_limit_feasible': False, 'minimum_peak_joint_step': 27.42887723243822}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\staff_shoulder_combined\tool_rebake\clips\STANCE_CASTMELEE_EQUIP.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 187, 'sh': 161, 'fl': 86, 'dv': 87, 'continuity_limit_feasible': True}, 'Left': {'p': 68, 'sh': 78, 'fl': 32, 'dv': 99, 'continuity_limit_feasible': False, 'minimum_peak_joint_step': 26.773784237542046}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\staff_shoulder_combined\tool_rebake\clips\STANCE_CASTMELEE_UNEQUIP.rbxmx

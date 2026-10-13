@@ -1,0 +1,4358 @@
+{
+  "purpose": "Generic opt-in arm continuity dependency; no class keys changed",
+  "status": "SHARED CODE FROZEN; ready for lead review; class pose acceptance still fails",
+  "interfaces": {
+    "clip": "arm_continuity=True",
+    "cli": "--arm-continuity",
+    "solver": "arm_model.solve(..., joint_continuity=True)",
+    "loop_scope": "Use lifecycle only. Closing-loop seam has not been validated."
+  },
+  "cause": "Scalar post-DP swivel smoothing crosses anatomical decomposition branch. Selected frame25 armsteps16.61/5.47/20.28 become78.10/143.17/138.01 after filtering. Moving-basis phi/psi grid cost fails to detect actual local-joint changes.",
+  "mode": "Scores actual UpperArm/LowerArm/Hand quaternion transitions. Hard25deg edges if graph connected; direct chosen candidate matrices without scalar filtering. Anatomical costs remain separate. Illegal fixed/locked hold candidates excluded. Disconnected graph reports continuity_limit_feasible=False and minimum_peak_joint_step, then uses diagnostic soft fallback.",
+  "default_preservation": {
+    "clips": 32,
+    "exact": 19,
+    "numeric_max": 1.0000000000287557e-06,
+    "rows": [
+      {
+        "name": "STANCE_ATK_SWEEP2H_H1",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "66d32037d659dd76aa440a90f5e892951578b5ca92261829349cdcf663d4de26",
+        "reference_sha256": "66d32037d659dd76aa440a90f5e892951578b5ca92261829349cdcf663d4de26"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_H2",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "2d12a66a7e960d502d43690c3d9a1a6113a7ef2f92f4991a2ba3daed598be9e4",
+        "reference_sha256": "2d12a66a7e960d502d43690c3d9a1a6113a7ef2f92f4991a2ba3daed598be9e4"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_JH",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "de16476f3a7c748d5fd9a0b9adbdd3ff85d2ede7342a0069b75bbc4d377cad04",
+        "reference_sha256": "de16476f3a7c748d5fd9a0b9adbdd3ff85d2ede7342a0069b75bbc4d377cad04"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_JL",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "129b06325fab415d2e8d0bb025b01bc32c5e550e43d3f18b7403c90549872966",
+        "reference_sha256": "129b06325fab415d2e8d0bb025b01bc32c5e550e43d3f18b7403c90549872966"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_JS",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "29623e8e29b4b706965904a026411a2f25b75dc2ec234585eaa95892c1a16713",
+        "reference_sha256": "29623e8e29b4b706965904a026411a2f25b75dc2ec234585eaa95892c1a16713"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_L1",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "50a158e00c2e74dc9d92f9a1e0fafa9aa77bfe1c1f3ccdfff92924cd25c19eef",
+        "reference_sha256": "50a158e00c2e74dc9d92f9a1e0fafa9aa77bfe1c1f3ccdfff92924cd25c19eef"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_L2",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "2ab6bd8e7d89a34fe039a18b0ea3a9394912cff78f32c8e93ce541086b07c9b4",
+        "reference_sha256": "2ab6bd8e7d89a34fe039a18b0ea3a9394912cff78f32c8e93ce541086b07c9b4"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_L3",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "0c45ffea98de51523db67731e52bf6754ecbd22cc409bbe04039c509acf6ba30",
+        "reference_sha256": "0c45ffea98de51523db67731e52bf6754ecbd22cc409bbe04039c509acf6ba30"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_H1",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "6d61f5491a6daccc2484064e7634b65300ac63f34f2077aa85719f2e28956093",
+        "reference_sha256": "fedb39c8155acc3d53ac8dbe7e7850d17021d19e714b755be6062b9b56f63278"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_H2",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "fbd357557d4b088d9a86d27cae5bc350158b4975cfc4aca0105ce2bd829cf781",
+        "reference_sha256": "f7afa25fab0c5baeed1fa6003c4dfd9a4ca57cc7e7b67f4c97440fb46614054d"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_JH",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "92a46125ea92dcc657227b6887752325c1886a4bb3cf56ffb75c05ee6dc23efc",
+        "reference_sha256": "cbabc4fac1fb96e6fda04ce01b3bfbe491e8b7cf30bb442727a8fc632b7d5349"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_JL",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "f66cbe5306e309a9dc398cc2393f3827875aec1c81fa118e2114c4af7e0cee86",
+        "reference_sha256": "c7a0b49b6eca12338aa90a7fd3e90b1da04927bfa1b6bf8bc36517cd8170759b"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_JS",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "81121f0441d1c4ed7781dcc13ba8a95993b67e0281617d06578ef916524874a9",
+        "reference_sha256": "81121f0441d1c4ed7781dcc13ba8a95993b67e0281617d06578ef916524874a9"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L1",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "e0b99332e575ac0eb28e4f125296d4a952cb84c17d022bf9c9329d29e7042127",
+        "reference_sha256": "634a317fb74fa11cb3a5b2e4935e66a5867320cb032b0a237cad47533f86fded"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L1R",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "45e2329a7f77fe16b239c5baf7aa1e35494e4227e2aa00c7d06641e3f3bd9356",
+        "reference_sha256": "b2871ac9547fcf692ff4cff21f4aab91bb5073333806a3fd9248e9a71cf19f4d"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L2",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "282c56a6302592ff691759e6e249c3c24737cde7af2783a360295f15a716b52a",
+        "reference_sha256": "3c583062d901829e8b64610f0eb779b2726c1aea4947b805492796ae234f91d3"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L3",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "64732065e34feb8442e022fa5fa917047ad2deb028e114241fb2f9dcca6859b0",
+        "reference_sha256": "f8aa1e058b87195d694d1a09467f8f5841d8fed1d8c5f4bfeb7ed64bc9e72898"
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L4",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "95a4f8d5b239fc83098745c2b1b354491909eed8084f728594378eba6978156d",
+        "reference_sha256": "1a41fd63648c959e39b906e1feb7cbab099d84d089e8608acbb3666b41bd7569"
+      },
+      {
+        "name": "STANCE_ONEHAND_EQUIP",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "740238d5643366dc383e2f2eb77f7773ce7d814d9964f47a56e2ab23cff6f0a3",
+        "reference_sha256": "740238d5643366dc383e2f2eb77f7773ce7d814d9964f47a56e2ab23cff6f0a3"
+      },
+      {
+        "name": "STANCE_ONEHAND_IDLE",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "aff113d572033283df03ce78515cae26c788dc2e8acef4cdf0a047acf9d371cf",
+        "reference_sha256": "b34a3218f59aec39f27056944cc0931a0d5b726284d64dea3e0342f33d624eff"
+      },
+      {
+        "name": "STANCE_ONEHAND_LOCKON",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "0062e2822d427f5aa029d1f38d9e3ed68959bfeafe7f0f9da8fea3242d075eb4",
+        "reference_sha256": "085b334bc05952eb7d18a5febc217b5c0576c7db4bb4ac45862bc3f6f66425e1"
+      },
+      {
+        "name": "STANCE_ONEHAND_RUN",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "1c8995970fd4443ca89d7cb5d24a559eb2559461b8c6320313c0dae65eca43ba",
+        "reference_sha256": "1c8995970fd4443ca89d7cb5d24a559eb2559461b8c6320313c0dae65eca43ba"
+      },
+      {
+        "name": "STANCE_ONEHAND_SPRINT",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "244f8b944e225e879ec32c4f9f9a4358eb340697c8b94a4eb2ee855377057276",
+        "reference_sha256": "597512ec22ee1582249b48d6dbf66929d175acefa630cf47f54c11c078671abe"
+      },
+      {
+        "name": "STANCE_ONEHAND_UNEQUIP",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "f3fd27fa8fbf86a8d9ea6be7a05d6fdfff918551291df51d05608ee0e391e943",
+        "reference_sha256": "f3fd27fa8fbf86a8d9ea6be7a05d6fdfff918551291df51d05608ee0e391e943"
+      },
+      {
+        "name": "STANCE_ONEHAND_WALK",
+        "byte_exact": false,
+        "numeric_error": 1.0000000000287557e-06,
+        "scratch_sha256": "545251c849c1a9fdae1135168471af9be7472c15a1215903e7a2f8d24b6a5d69",
+        "reference_sha256": "12609037896b4934d02e07e3c13a6d927890709428674b386e0a5a73b7fb2ce4"
+      },
+      {
+        "name": "STANCE_SWORD2H_EQUIP",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "228074daeb95edb1ccf355db8d02435cc8894ab902024dfb7df026e2cb99d101",
+        "reference_sha256": "228074daeb95edb1ccf355db8d02435cc8894ab902024dfb7df026e2cb99d101"
+      },
+      {
+        "name": "STANCE_SWORD2H_IDLE",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "b093b59240b7a225a230ce07b4f5d33184a3e1c7bc9d085fa293de75b3d646ba",
+        "reference_sha256": "b093b59240b7a225a230ce07b4f5d33184a3e1c7bc9d085fa293de75b3d646ba"
+      },
+      {
+        "name": "STANCE_SWORD2H_LOCKON",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "a42514525bcc68d5c10fc55de1b8f705051642b2d4a1b6a3a06205a2c333e9c3",
+        "reference_sha256": "a42514525bcc68d5c10fc55de1b8f705051642b2d4a1b6a3a06205a2c333e9c3"
+      },
+      {
+        "name": "STANCE_SWORD2H_RUN",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "d2ddcaa9d7e5cee4fd0af7b17fc45c7ad94c07dcd530962e2dea8d7faef230fa",
+        "reference_sha256": "d2ddcaa9d7e5cee4fd0af7b17fc45c7ad94c07dcd530962e2dea8d7faef230fa"
+      },
+      {
+        "name": "STANCE_SWORD2H_SPRINT",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "301c6c75879d92163b49973cac8177a7f1e689c5ad365cfa598a68ffb3eed038",
+        "reference_sha256": "301c6c75879d92163b49973cac8177a7f1e689c5ad365cfa598a68ffb3eed038"
+      },
+      {
+        "name": "STANCE_SWORD2H_UNEQUIP",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "94f19fb15085317b07d9dbd43c3750d229c9915ffcff6b94d4f5acd5195f1dc8",
+        "reference_sha256": "94f19fb15085317b07d9dbd43c3750d229c9915ffcff6b94d4f5acd5195f1dc8"
+      },
+      {
+        "name": "STANCE_SWORD2H_WALK",
+        "byte_exact": true,
+        "numeric_error": 0,
+        "scratch_sha256": "7b83a5ccac20e872961d5693e2c68d869ad43f1abb366c07faea6ab741707115",
+        "reference_sha256": "7b83a5ccac20e872961d5693e2c68d869ad43f1abb366c07faea6ab741707115"
+      }
+    ]
+  },
+  "unchanged_key_before_after": [
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "mode": "before",
+      "arm_step": [
+        143.17425299817688,
+        0.833333
+      ],
+      "reach": 1.7450723907469952,
+      "elevation": 167.92839479303657,
+      "palm_residual": 1.5316597446951277e-06,
+      "axis_departure": 0.07575372267650443,
+      "shaft": [
+        -0.41829584870641157,
+        1.3,
+        "RightUpperArm"
+      ],
+      "hilt": [
+        -0.4357784777782564,
+        1.3,
+        "RightUpperArm"
+      ],
+      "authored_axis_turn": 0,
+      "clip_check": {
+        "name": "STANCE_CASTER_EQUIP",
+        "weapon": "FIXTURE_CAST",
+        "grip": 0.15800013358444323,
+        "frames": 61,
+        "fails": [
+          "clear -0.65@6 (torso)",
+          "fore -0.29@25",
+          "wrist flex 82",
+          "wrist dev 149",
+          "twist 177",
+          "shoulder twist 126",
+          "joint step 143",
+          "twist step 143"
+        ],
+        "warns": [],
+        "clear": -0.6544210856355032,
+        "clear_frame": 6,
+        "clear_prim": "torso",
+        "fore": -0.2900225,
+        "fore_frame": 25,
+        "floor": 0.21908854563787483,
+        "floor_frame": 14,
+        "lgap": null,
+        "pelv": 0.0,
+        "bad_frames": 18,
+        "bad_list": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          24,
+          25
+        ],
+        "edge_lead": null,
+        "edge": null,
+        "idle": null,
+        "start": null,
+        "chain": null,
+        "az": null,
+        "reach": null,
+        "wrist_flex": 82.44190289075618,
+        "wrist_dev": 148.72739366209908,
+        "forearm_twist": 177.48636398235806,
+        "shoulder_twist": 126.05674262550258,
+        "joint_step": 143.17425299817688,
+        "grip_r": 4.443059973708341e-16,
+        "edge_first": null,
+        "wrist": [
+          82.44190289075618,
+          148.72739366209908
+        ],
+        "twist": [
+          177.48636398235806,
+          126.05674262550258,
+          143.16868097382508
+        ],
+        "behind": null,
+        "ok": false
+      }
+    },
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "mode": "after",
+      "arm_step": [
+        24.978381608142183,
+        1.3
+      ],
+      "reach": 1.7450718994923549,
+      "elevation": 165.63848843708342,
+      "palm_residual": 1.3062045880975896e-06,
+      "axis_departure": 0.0892583023256907,
+      "shaft": [
+        -0.05309474614471296,
+        1.13333,
+        "RightUpperArm"
+      ],
+      "hilt": [
+        -0.055984472101476807,
+        1.13333,
+        "RightUpperArm"
+      ],
+      "authored_axis_turn": 0,
+      "clip_check": {
+        "name": "STANCE_CASTER_EQUIP",
+        "weapon": "FIXTURE_CAST",
+        "grip": 0.1580001285829013,
+        "frames": 61,
+        "fails": [
+          "clear -0.65@6 (torso)",
+          "fore -0.36@13",
+          "wrist flex 84",
+          "wrist dev 73",
+          "twist 177",
+          "shoulder twist 166",
+          "twist step 100"
+        ],
+        "warns": [],
+        "clear": -0.6544194550231324,
+        "clear_frame": 6,
+        "clear_prim": "torso",
+        "fore": -0.358841812,
+        "fore_frame": 13,
+        "floor": 0.21908632958089713,
+        "floor_frame": 14,
+        "lgap": null,
+        "pelv": 0.0,
+        "bad_frames": 16,
+        "bad_list": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "edge_lead": null,
+        "edge": null,
+        "idle": null,
+        "start": null,
+        "chain": null,
+        "az": null,
+        "reach": null,
+        "wrist_flex": 84.25256360255912,
+        "wrist_dev": 72.8349966217696,
+        "forearm_twist": 176.9492963936484,
+        "shoulder_twist": 165.52246301925797,
+        "joint_step": 24.978381608142183,
+        "grip_r": 4.440892098500626e-16,
+        "edge_first": null,
+        "wrist": [
+          84.25256360255912,
+          72.8349966217696
+        ],
+        "twist": [
+          176.9492963936484,
+          165.52246301925797,
+          100.09159794782153
+        ],
+        "behind": null,
+        "ok": false
+      }
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "mode": "before",
+      "arm_step": [
+        151.25678531994527,
+        1.16667
+      ],
+      "reach": 1.745072168568952,
+      "elevation": 133.53471917634315,
+      "palm_residual": 1.3821298840902063e-06,
+      "axis_departure": 0.07855452345347438,
+      "shaft": [
+        -0.5307711461339947,
+        0.7,
+        "RightUpperArm"
+      ],
+      "hilt": [
+        -0.5153985760077289,
+        0.7,
+        "RightUpperArm"
+      ],
+      "authored_axis_turn": 0,
+      "clip_check": {
+        "name": "STANCE_CASTER_UNEQUIP",
+        "weapon": "FIXTURE_CAST",
+        "grip": 0.15800012723159876,
+        "frames": 61,
+        "fails": [
+          "clear -0.65@54 (torso)",
+          "fore -0.23@52",
+          "wrist flex 82",
+          "wrist dev 150",
+          "twist 167",
+          "shoulder twist 121",
+          "joint step 151",
+          "twist step 151"
+        ],
+        "warns": [],
+        "clear": -0.6544197554216775,
+        "clear_frame": 54,
+        "clear_prim": "torso",
+        "fore": -0.22744714813406391,
+        "fore_frame": 52,
+        "floor": 0.2180947853215518,
+        "floor_frame": 46,
+        "lgap": null,
+        "pelv": 0.0,
+        "bad_frames": 19,
+        "bad_list": [
+          34,
+          35,
+          36,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "edge_lead": null,
+        "edge": null,
+        "idle": null,
+        "start": null,
+        "chain": null,
+        "az": null,
+        "reach": null,
+        "wrist_flex": 82.47376885865695,
+        "wrist_dev": 150.38644871614952,
+        "forearm_twist": 166.92627253907068,
+        "shoulder_twist": 121.20957573128067,
+        "joint_step": 151.25678531994527,
+        "grip_r": 4.440892098500626e-16,
+        "edge_first": null,
+        "wrist": [
+          82.47376885865695,
+          150.38644871614952
+        ],
+        "twist": [
+          166.92627253907068,
+          121.20957573128067,
+          151.24795983089524
+        ],
+        "behind": null,
+        "ok": false
+      }
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "mode": "after",
+      "arm_step": [
+        24.9475213122578,
+        0.533333
+      ],
+      "reach": 1.745072276047151,
+      "elevation": 164.0673421219827,
+      "palm_residual": 1.3866834440225532e-06,
+      "axis_departure": 0.08506523963362249,
+      "shaft": [
+        -0.20432423722808205,
+        0.833333,
+        "RightUpperArm"
+      ],
+      "hilt": [
+        -0.21021690037393934,
+        0.833333,
+        "RightUpperArm"
+      ],
+      "authored_axis_turn": 0,
+      "clip_check": {
+        "name": "STANCE_CASTER_UNEQUIP",
+        "weapon": "FIXTURE_CAST",
+        "grip": 0.15800020767583262,
+        "frames": 61,
+        "fails": [
+          "clear -0.65@54 (torso)",
+          "fore -0.36@47",
+          "wrist flex 84",
+          "wrist dev 76",
+          "twist 178",
+          "shoulder twist 166"
+        ],
+        "warns": [],
+        "clear": -0.6544199848152792,
+        "clear_frame": 54,
+        "clear_prim": "torso",
+        "fore": -0.36071521400000006,
+        "fore_frame": 47,
+        "floor": 0.21809153989911811,
+        "floor_frame": 46,
+        "lgap": null,
+        "pelv": 0.0,
+        "bad_frames": 16,
+        "bad_list": [
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "edge_lead": null,
+        "edge": null,
+        "idle": null,
+        "start": null,
+        "chain": null,
+        "az": null,
+        "reach": null,
+        "wrist_flex": 84.31064185970874,
+        "wrist_dev": 76.07312860657215,
+        "forearm_twist": 177.89464164722492,
+        "shoulder_twist": 165.51291007336866,
+        "joint_step": 24.9475213122578,
+        "grip_r": 4.440892098500626e-16,
+        "edge_first": null,
+        "wrist": [
+          84.31064185970874,
+          76.07312860657215
+        ],
+        "twist": [
+          177.89464164722492,
+          165.51291007336866,
+          43.593826548577624
+        ],
+        "behind": null,
+        "ok": false
+      }
+    }
+  ],
+  "actual_visibility_after": [
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "visible_shaft": [
+        -0.33210418932630226,
+        0.4,
+        "RightForearm"
+      ],
+      "visible_hilt": [
+        -0.3295546183043285,
+        0.4,
+        "RightForearm"
+      ],
+      "visible_floor": [
+        0.18386694808983317,
+        0.0
+      ],
+      "frames": [
+        {
+          "t": 0.0,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.0333333,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.0666667,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.1,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.133333,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.166667,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.2,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.20839679878855885,
+            14,
+            "RightForearm",
+            [
+              -0.6141253168685072,
+              -0.307314935389952,
+              0.7269165190497636
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.233333,
+          "held": false,
+          "shaft": [
+            -0.0016052586332478136,
+            15,
+            "RightForearm",
+            [
+              -0.5295005289473613,
+              -0.2679144966036351,
+              0.8048919258845161
+            ]
+          ],
+          "hilt": [
+            -0.0024018104787116024,
+            15,
+            "RightForearm",
+            [
+              -0.5392119561123723,
+              -0.2438229902749847,
+              0.8061022365673189
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.266667,
+          "held": false,
+          "shaft": [
+            -0.15995822580883343,
+            16,
+            "RightForearm",
+            [
+              -0.4134580228435299,
+              -0.09293237651867631,
+              0.905768202544619
+            ]
+          ],
+          "hilt": [
+            -0.15887179679099747,
+            16,
+            "RightForearm",
+            [
+              -0.4257505542506404,
+              -0.05558203223594348,
+              0.9031318304919802
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.3,
+          "held": false,
+          "shaft": [
+            -0.2465429384521958,
+            16,
+            "RightForearm",
+            [
+              -0.12995503987669396,
+              -0.1988510663270826,
+              0.9713752833129065
+            ]
+          ],
+          "hilt": [
+            -0.24826587029942718,
+            16,
+            "RightForearm",
+            [
+              -0.14848986484030266,
+              -0.1513010979841116,
+              0.9772710666895398
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.333333,
+          "held": false,
+          "shaft": [
+            -0.2739021181449528,
+            16,
+            "RightForearm",
+            [
+              0.07013016281381751,
+              -0.26029696251214374,
+              0.962978323520659
+            ]
+          ],
+          "hilt": [
+            -0.27746252661818627,
+            16,
+            "RightForearm",
+            [
+              0.05133005594752782,
+              -0.2095893982128823,
+              0.9764412473432211
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.366667,
+          "held": false,
+          "shaft": [
+            -0.2923055610733697,
+            17,
+            "RightForearm",
+            [
+              -0.04160224716999163,
+              0.2762906095923747,
+              0.9601732927349526
+            ]
+          ],
+          "hilt": [
+            -0.2908655473675315,
+            16,
+            "RightForearm",
+            [
+              0.1520554868248585,
+              -0.2567464851004437,
+              0.9544424400219339
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.4,
+          "held": false,
+          "shaft": [
+            -0.33210418932630226,
+            17,
+            "RightForearm",
+            [
+              0.28184326378156394,
+              0.23582174146652732,
+              0.9300282151164287
+            ]
+          ],
+          "hilt": [
+            -0.3295546183043285,
+            17,
+            "RightForearm",
+            [
+              0.24562348054917357,
+              0.30240689958854283,
+              0.9209881502409001
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.433333,
+          "held": false,
+          "shaft": [
+            -0.29889010732700805,
+            17,
+            "RightForearm",
+            [
+              0.24632603931943098,
+              0.33838919399117345,
+              0.9081939417014441
+            ]
+          ],
+          "hilt": [
+            -0.294753556264566,
+            17,
+            "RightForearm",
+            [
+              0.21228040284163607,
+              0.39054957703517007,
+              0.8957723251178519
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.466667,
+          "held": false,
+          "shaft": [
+            -0.27995542655472994,
+            16,
+            "RightForearm",
+            [
+              0.28169967234387144,
+              -0.16114769139143362,
+              0.9458735201709405
+            ]
+          ],
+          "hilt": [
+            -0.28319553639740513,
+            16,
+            "RightForearm",
+            [
+              0.2651301128788946,
+              -0.10764690770653113,
+              0.9581848289897134
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 0.5,
+          "held": true,
+          "shaft": [
+            -0.00822560982416512,
+            10,
+            "RightForearm",
+            [
+              -0.3042887618932019,
+              0.829986635154552,
+              0.4674724963570872
+            ]
+          ],
+          "hilt": [
+            0.1131818016934257,
+            11,
+            "RightForearm",
+            [
+              -0.3182547371612617,
+              0.8687545918743742,
+              0.37944615081933014
+            ]
+          ],
+          "visible_floor": 0.18484901375099394
+        },
+        {
+          "t": 0.533333,
+          "held": true,
+          "shaft": [
+            -0.008225473492806917,
+            10,
+            "RightForearm",
+            [
+              -0.30419092797602054,
+              0.8300135349824,
+              0.4674884074317861
+            ]
+          ],
+          "hilt": [
+            0.11318194421285252,
+            11,
+            "RightForearm",
+            [
+              -0.3181636909566397,
+              0.8687806404643759,
+              0.37946286315152994
+            ]
+          ],
+          "visible_floor": 0.20169157138406169
+        },
+        {
+          "t": 0.566667,
+          "held": true,
+          "shaft": [
+            -0.008225737234020342,
+            10,
+            "RightForearm",
+            [
+              -0.3039383846573884,
+              0.8300825229128754,
+              0.4675301738780642
+            ]
+          ],
+          "hilt": [
+            0.11318173476838708,
+            11,
+            "RightForearm",
+            [
+              -0.3179287150124757,
+              0.8688476293925197,
+              0.3795064282321381
+            ]
+          ],
+          "visible_floor": 0.2562068532502577
+        },
+        {
+          "t": 0.6,
+          "held": true,
+          "shaft": [
+            -0.008225680782455808,
+            10,
+            "RightForearm",
+            [
+              -0.30358431864774,
+              0.8301787344842998,
+              0.4675893821305547
+            ]
+          ],
+          "hilt": [
+            0.11318175386124404,
+            11,
+            "RightForearm",
+            [
+              -0.3175991876800557,
+              0.8689410981186153,
+              0.3795683390186592
+            ]
+          ],
+          "visible_floor": 0.3538674099635464
+        },
+        {
+          "t": 0.633333,
+          "held": true,
+          "shaft": [
+            -0.00822635910365424,
+            10,
+            "RightForearm",
+            [
+              -0.303188661937381,
+              0.83028636702384,
+              0.4676549839432632
+            ]
+          ],
+          "hilt": [
+            0.11318087083075076,
+            11,
+            "RightForearm",
+            [
+              -0.31723098345791745,
+              0.8690456751923442,
+              0.37963682324532905
+            ]
+          ],
+          "visible_floor": 0.48614124504282374
+        },
+        {
+          "t": 0.666667,
+          "held": true,
+          "shaft": [
+            -0.008225919758975825,
+            10,
+            "RightForearm",
+            [
+              -0.3028077161935598,
+              0.8303898567493571,
+              0.46771804842385867
+            ]
+          ],
+          "hilt": [
+            0.11318144283734263,
+            11,
+            "RightForearm",
+            [
+              -0.3168764217424345,
+              0.8691461889405252,
+              0.37970282536988276
+            ]
+          ],
+          "visible_floor": 0.6282741446038087
+        },
+        {
+          "t": 0.7,
+          "held": true,
+          "shaft": [
+            -0.008225488486600346,
+            10,
+            "RightForearm",
+            [
+              -0.30249646180383993,
+              0.8304747878932185,
+              0.46776865785329375
+            ]
+          ],
+          "hilt": [
+            0.11318194936456336,
+            11,
+            "RightForearm",
+            [
+              -0.3165865956625094,
+              0.86922857642035,
+              0.3797559866296704
+            ]
+          ],
+          "visible_floor": 0.7487927849303739
+        },
+        {
+          "t": 0.733333,
+          "held": true,
+          "shaft": [
+            -0.008225768950556073,
+            10,
+            "RightForearm",
+            [
+              -0.30231356265438386,
+              0.8305233462095118,
+              0.4678006853737703
+            ]
+          ],
+          "hilt": [
+            0.11318155535800287,
+            11,
+            "RightForearm",
+            [
+              -0.31641659394749583,
+              0.8692758951646334,
+              0.37978935893517446
+            ]
+          ],
+          "visible_floor": 0.8197465344171313
+        },
+        {
+          "t": 0.766667,
+          "held": true,
+          "shaft": [
+            -0.008225750563899875,
+            10,
+            "RightForearm",
+            [
+              -0.30231329108821803,
+              0.8305242617312667,
+              0.4677992354708853
+            ]
+          ],
+          "hilt": [
+            0.11318163086888275,
+            11,
+            "RightForearm",
+            [
+              -0.31641625358031933,
+              0.8692767005722185,
+              0.37978779905688487
+            ]
+          ],
+          "visible_floor": 0.8395548905744921
+        },
+        {
+          "t": 0.8,
+          "held": true,
+          "shaft": [
+            -0.008226137773079817,
+            10,
+            "RightForearm",
+            [
+              -0.30231061483636695,
+              0.8305250418318129,
+              0.46779957999930183
+            ]
+          ],
+          "hilt": [
+            0.11318128301749095,
+            11,
+            "RightForearm",
+            [
+              -0.31641370765153337,
+              0.869277441290948,
+              0.3797882247685836
+            ]
+          ],
+          "visible_floor": 0.9164617074114552
+        },
+        {
+          "t": 0.833333,
+          "held": true,
+          "shaft": [
+            -0.008225356790247523,
+            10,
+            "RightForearm",
+            [
+              -0.3023070583066064,
+              0.8305257443354938,
+              0.46780063113892867
+            ]
+          ],
+          "hilt": [
+            0.11243031982873244,
+            8,
+            "RightUpperArm",
+            [
+              -0.1163989268662391,
+              -0.06326135644641892,
+              0.9911858002438025
+            ]
+          ],
+          "visible_floor": 1.0647620013467778
+        },
+        {
+          "t": 0.866667,
+          "held": true,
+          "shaft": [
+            -0.00822534425911961,
+            10,
+            "RightForearm",
+            [
+              -0.30230207862493563,
+              0.8305273425652516,
+              0.46780101166045435
+            ]
+          ],
+          "hilt": [
+            0.08199733863203221,
+            8,
+            "RightUpperArm",
+            [
+              -0.02499146127824785,
+              0.14551234242074146,
+              0.9890407398415935
+            ]
+          ],
+          "visible_floor": 1.2619170139038327
+        },
+        {
+          "t": 0.9,
+          "held": true,
+          "shaft": [
+            -0.008225375117718842,
+            10,
+            "RightForearm",
+            [
+              -0.3022967324649741,
+              0.830528433922374,
+              0.467802528838236
+            ]
+          ],
+          "hilt": [
+            0.0719802990578409,
+            7,
+            "RightUpperArm",
+            [
+              0.16643242954948162,
+              -0.051938122097695105,
+              0.9846840497678541
+            ]
+          ],
+          "visible_floor": 1.4617084922210046
+        },
+        {
+          "t": 0.933333,
+          "held": true,
+          "shaft": [
+            -0.008226181380595082,
+            10,
+            "RightForearm",
+            [
+              -0.3022933008015995,
+              0.8305296166703283,
+              0.4678026465550522
+            ]
+          ],
+          "hilt": [
+            0.07661746636518488,
+            7,
+            "RightUpperArm",
+            [
+              0.1774348886798935,
+              0.0760684052926354,
+              0.9811882887577639
+            ]
+          ],
+          "visible_floor": 1.6162109819385373
+        },
+        {
+          "t": 0.966667,
+          "held": true,
+          "shaft": [
+            -0.008225770631900026,
+            10,
+            "RightForearm",
+            [
+              -0.3022892456589875,
+              0.8305305582132554,
+              0.4678035953612357
+            ]
+          ],
+          "hilt": [
+            0.07214982049447097,
+            7,
+            "RightUpperArm",
+            [
+              0.18843014436072042,
+              0.14470411982913556,
+              0.9713674888530464
+            ]
+          ],
+          "visible_floor": 1.7031657368641784
+        },
+        {
+          "t": 1.0,
+          "held": true,
+          "shaft": [
+            -0.008225265276810695,
+            10,
+            "RightForearm",
+            [
+              -0.30228953184562335,
+              0.830530887468802,
+              0.4678028258752166
+            ]
+          ],
+          "hilt": [
+            0.05824792407399784,
+            7,
+            "RightUpperArm",
+            [
+              0.19054220032085997,
+              0.1644648255599669,
+              0.9678042111142185
+            ]
+          ],
+          "visible_floor": 1.7295872922923086
+        },
+        {
+          "t": 1.03333,
+          "held": true,
+          "shaft": [
+            -0.008225446415981025,
+            10,
+            "RightForearm",
+            [
+              -0.2783568195716894,
+              0.839582045964776,
+              0.46649701938119015
+            ]
+          ],
+          "hilt": [
+            0.041756306674040095,
+            7,
+            "RightUpperArm",
+            [
+              0.20214460823643043,
+              0.20149361125258783,
+              0.958403819892915
+            ]
+          ],
+          "visible_floor": 1.7419378866868378
+        },
+        {
+          "t": 1.06667,
+          "held": true,
+          "shaft": [
+            -0.008225598253229355,
+            10,
+            "RightForearm",
+            [
+              -0.21746871286856098,
+              0.8591540825213004,
+              0.4632079677750308
+            ]
+          ],
+          "hilt": [
+            0.010657590042135318,
+            6,
+            "RightUpperArm",
+            [
+              0.4937357017278864,
+              -0.056120290526171825,
+              0.8677992681666248
+            ]
+          ],
+          "visible_floor": 1.7601650528069341
+        },
+        {
+          "t": 1.1,
+          "held": true,
+          "shaft": [
+            -0.03307944586649622,
+            6,
+            "RightUpperArm",
+            [
+              0.47477021261274915,
+              0.18889078376617277,
+              0.8596007893341221
+            ]
+          ],
+          "hilt": [
+            -0.03562654129158624,
+            6,
+            "RightUpperArm",
+            [
+              0.5003915208406914,
+              0.038716472931706596,
+              0.8649331538300913
+            ]
+          ],
+          "visible_floor": 1.759740422927607
+        },
+        {
+          "t": 1.13333,
+          "held": true,
+          "shaft": [
+            -0.05309474614471296,
+            6,
+            "RightUpperArm",
+            [
+              0.4315831960628706,
+              0.15128761768300186,
+              0.8892963519614594
+            ]
+          ],
+          "hilt": [
+            -0.055984472101476807,
+            6,
+            "RightUpperArm",
+            [
+              0.4434619630479292,
+              -0.006047952107650894,
+              0.896272787495515
+            ]
+          ],
+          "visible_floor": 1.73625949275963
+        },
+        {
+          "t": 1.16667,
+          "held": true,
+          "shaft": [
+            -0.017711625157623784,
+            6,
+            "RightUpperArm",
+            [
+              0.44609247449495376,
+              0.0662778103293357,
+              0.8925294146732182
+            ]
+          ],
+          "hilt": [
+            -0.016003637360077788,
+            6,
+            "RightUpperArm",
+            [
+              0.44316024800159737,
+              -0.08168428360969912,
+              0.8927130963542166
+            ]
+          ],
+          "visible_floor": 1.7052712169687214
+        },
+        {
+          "t": 1.2,
+          "held": true,
+          "shaft": [
+            -0.008225743392231616,
+            10,
+            "RightForearm",
+            [
+              0.00976520609508822,
+              0.8923022946419704,
+              0.4513327549897023
+            ]
+          ],
+          "hilt": [
+            0.10591381658352819,
+            6,
+            "RightUpperArm",
+            [
+              0.4841696623828075,
+              -0.17904869428493506,
+              0.8564585822460874
+            ]
+          ],
+          "visible_floor": 1.688418330742854
+        },
+        {
+          "t": 1.23333,
+          "held": true,
+          "shaft": [
+            -0.008225787768612297,
+            10,
+            "RightForearm",
+            [
+              0.08676002257823956,
+              0.884509197898377,
+              0.45838431181203515
+            ]
+          ],
+          "hilt": [
+            0.1131816286745164,
+            11,
+            "RightForearm",
+            [
+              0.07429379563619443,
+              0.925583077388612,
+              0.3711824332882605
+            ]
+          ],
+          "visible_floor": 1.6746840990619782
+        },
+        {
+          "t": 1.26667,
+          "held": true,
+          "shaft": [
+            -0.008225843595385723,
+            10,
+            "RightForearm",
+            [
+              0.283675016628081,
+              0.8612653203213515,
+              0.42160471172985914
+            ]
+          ],
+          "hilt": [
+            0.11279110473154882,
+            11,
+            "RightForearm",
+            [
+              0.2719836212369368,
+              0.8946566759873095,
+              0.3544211363479619
+            ]
+          ],
+          "visible_floor": 1.6293201436841653
+        },
+        {
+          "t": 1.3,
+          "held": true,
+          "shaft": [
+            -0.00991833302086556,
+            10,
+            "RightForearm",
+            [
+              0.5692360325893092,
+              0.7897674664730857,
+              0.22855565646613638
+            ]
+          ],
+          "hilt": [
+            0.10540694999625475,
+            11,
+            "RightForearm",
+            [
+              0.5610869307506678,
+              0.8100751181499589,
+              0.17017567127860994
+            ]
+          ],
+          "visible_floor": 1.5476343936070922
+        },
+        {
+          "t": 1.33333,
+          "held": true,
+          "shaft": [
+            -0.015546465621088995,
+            10,
+            "RightForearm",
+            [
+              0.6931923001964123,
+              0.7058958203559788,
+              -0.1455868323453973
+            ]
+          ],
+          "hilt": [
+            0.09287014093826781,
+            11,
+            "RightForearm",
+            [
+              0.6668481493738894,
+              0.7219719267157461,
+              -0.18458082974938725
+            ]
+          ],
+          "visible_floor": 1.4372325582724477
+        },
+        {
+          "t": 1.36667,
+          "held": true,
+          "shaft": [
+            -0.014696379987079206,
+            10,
+            "RightForearm",
+            [
+              0.5661043896735506,
+              0.6943494019494442,
+              -0.4443025185667823
+            ]
+          ],
+          "hilt": [
+            0.09280902254051956,
+            11,
+            "RightForearm",
+            [
+              0.5483002091229476,
+              0.7000197824493358,
+              -0.4575359929615554
+            ]
+          ],
+          "visible_floor": 1.3179832414494577
+        },
+        {
+          "t": 1.4,
+          "held": true,
+          "shaft": [
+            -0.01001841375056825,
+            10,
+            "RightForearm",
+            [
+              0.3512796895938357,
+              0.7494705956176896,
+              -0.5611563115419125
+            ]
+          ],
+          "hilt": [
+            0.10278009513499761,
+            11,
+            "RightForearm",
+            [
+              0.3568858764734061,
+              0.74860846370855,
+              -0.558764565123571
+            ]
+          ],
+          "visible_floor": 1.215949224785291
+        },
+        {
+          "t": 1.43333,
+          "held": true,
+          "shaft": [
+            -0.008226344649715306,
+            10,
+            "RightForearm",
+            [
+              0.19662720541032364,
+              0.8118512973091858,
+              -0.5497592319824364
+            ]
+          ],
+          "hilt": [
+            0.11318096967268185,
+            11,
+            "RightForearm",
+            [
+              0.2014473918356217,
+              0.861395441934264,
+              -0.4662797882575432
+            ]
+          ],
+          "visible_floor": 1.1556867912578515
+        },
+        {
+          "t": 1.46667,
+          "held": true,
+          "shaft": [
+            -0.008225637085751442,
+            10,
+            "RightForearm",
+            [
+              0.19649644170805855,
+              0.8118632353602716,
+              -0.5497883551571676
+            ]
+          ],
+          "hilt": [
+            0.11318173557751907,
+            11,
+            "RightForearm",
+            [
+              0.201339215491618,
+              0.8614049312545954,
+              -0.46630897987866954
+            ]
+          ],
+          "visible_floor": 1.1427793680959235
+        },
+        {
+          "t": 1.5,
+          "held": true,
+          "shaft": [
+            -0.008225745122271172,
+            10,
+            "RightForearm",
+            [
+              0.1955285238155484,
+              0.8119543552682648,
+              -0.5499988375764163
+            ]
+          ],
+          "hilt": [
+            0.11318172724143824,
+            11,
+            "RightForearm",
+            [
+              0.20053847130040167,
+              0.8614781375448264,
+              -0.46651874566923357
+            ]
+          ],
+          "visible_floor": 1.1089051432318304
+        },
+        {
+          "t": 1.53333,
+          "held": true,
+          "shaft": [
+            -0.008225596951421249,
+            10,
+            "RightForearm",
+            [
+              0.19378746952658066,
+              0.8121168474876714,
+              -0.5503750018679724
+            ]
+          ],
+          "hilt": [
+            0.11318180586242052,
+            11,
+            "RightForearm",
+            [
+              0.19909786647511582,
+              0.8616087392121589,
+              -0.46689444211544345
+            ]
+          ],
+          "visible_floor": 1.0431865928624777
+        },
+        {
+          "t": 1.56667,
+          "held": true,
+          "shaft": [
+            -0.008226020829250086,
+            10,
+            "RightForearm",
+            [
+              0.19147855782772152,
+              0.8123339514419523,
+              -0.5508625175367441
+            ]
+          ],
+          "hilt": [
+            0.11318127910042838,
+            11,
+            "RightForearm",
+            [
+              0.197186974866706,
+              0.861783290650705,
+              -0.4673829873863187
+            ]
+          ],
+          "visible_floor": 0.9490395187616407
+        },
+        {
+          "t": 1.6,
+          "held": true,
+          "shaft": [
+            -0.00822533041188081,
+            10,
+            "RightForearm",
+            [
+              0.18880746452034008,
+              0.8125859268615768,
+              -0.5514125976144475
+            ]
+          ],
+          "hilt": [
+            0.1131822011358112,
+            11,
+            "RightForearm",
+            [
+              0.19497606509645085,
+              0.8619858142140235,
+              -0.46793673731957786
+            ]
+          ],
+          "visible_floor": 0.8350460610448738
+        },
+        {
+          "t": 1.63333,
+          "held": true,
+          "shaft": [
+            -0.008225693103742687,
+            10,
+            "RightForearm",
+            [
+              0.18597776314968165,
+              0.8128540643470975,
+              -0.5519787511202271
+            ]
+          ],
+          "hilt": [
+            0.11318171878043456,
+            11,
+            "RightForearm",
+            [
+              0.19263304792712968,
+              0.8622016385364865,
+              -0.46850917104289674
+            ]
+          ],
+          "visible_floor": 0.7150897304202872
+        },
+        {
+          "t": 1.66667,
+          "held": true,
+          "shaft": [
+            -0.008225972466392034,
+            10,
+            "RightForearm",
+            [
+              0.1831961938181759,
+              0.8131186375256237,
+              -0.5525189914193057
+            ]
+          ],
+          "hilt": [
+            0.11318140738991464,
+            11,
+            "RightForearm",
+            [
+              0.1903293095179524,
+              0.8624146471799232,
+              -0.46905834420458603
+            ]
+          ],
+          "visible_floor": 0.6049774362115516
+        },
+        {
+          "t": 1.7,
+          "held": true,
+          "shaft": [
+            -0.008225988941485768,
+            10,
+            "RightForearm",
+            [
+              0.1806710918670776,
+              0.8133589509121756,
+              -0.5529965402555453
+            ]
+          ],
+          "hilt": [
+            0.11270492454694012,
+            11,
+            "RightForearm",
+            [
+              0.19772698278625567,
+              0.8425897372521246,
+              -0.5009456806437594
+            ]
+          ],
+          "visible_floor": 0.5175644638166945
+        },
+        {
+          "t": 1.73333,
+          "held": true,
+          "shaft": [
+            -0.008226125239893217,
+            10,
+            "RightForearm",
+            [
+              0.17861081325732303,
+              0.8135559865959039,
+              -0.5533758524380361
+            ]
+          ],
+          "hilt": [
+            0.11190106100213845,
+            11,
+            "RightForearm",
+            [
+              0.20456416337869954,
+              0.8292367516658327,
+              -0.5201152879390021
+            ]
+          ],
+          "visible_floor": 0.4588155470854496
+        },
+        {
+          "t": 1.76667,
+          "held": true,
+          "shaft": [
+            -0.008225796200687446,
+            10,
+            "RightForearm",
+            [
+              0.17722133303759274,
+              0.8136891922726577,
+              -0.5536266770081156
+            ]
+          ],
+          "hilt": [
+            0.1120135612550934,
+            11,
+            "RightForearm",
+            [
+              0.20407746247930736,
+              0.830916144701384,
+              -0.5176202756679801
+            ]
+          ],
+          "visible_floor": 0.427140372401809
+        },
+        {
+          "t": 1.8,
+          "held": true,
+          "shaft": [
+            -0.00822574483050667,
+            10,
+            "RightForearm",
+            [
+              0.17722102416528207,
+              0.8136893217971534,
+              -0.5536265855132833
+            ]
+          ],
+          "hilt": [
+            0.11139764030121299,
+            11,
+            "RightForearm",
+            [
+              0.20897105423118528,
+              0.8229335865842182,
+              -0.5283099569051695
+            ]
+          ],
+          "visible_floor": 0.4173300868446135
+        },
+        {
+          "t": 1.83333,
+          "held": true,
+          "shaft": [
+            -0.00833717222752553,
+            10,
+            "RightForearm",
+            [
+              0.18385684971035895,
+              0.8015872433852065,
+              -0.5689064510591247
+            ]
+          ],
+          "hilt": [
+            0.10936102291602043,
+            11,
+            "RightForearm",
+            [
+              0.22165779573896593,
+              0.8028797014506468,
+              -0.5534004034934048
+            ]
+          ],
+          "visible_floor": 0.3941520344411704
+        },
+        {
+          "t": 1.86667,
+          "held": true,
+          "shaft": [
+            -0.0083899546575337,
+            10,
+            "RightForearm",
+            [
+              0.18580025872953965,
+              0.7989768823701686,
+              -0.5719389873877122
+            ]
+          ],
+          "hilt": [
+            0.1091244340549,
+            11,
+            "RightForearm",
+            [
+              0.2253760504841577,
+              0.800965185776238,
+              -0.5546714406228243
+            ]
+          ],
+          "visible_floor": 0.3654089786071495
+        },
+        {
+          "t": 1.9,
+          "held": true,
+          "shaft": [
+            -0.0082803472754919,
+            10,
+            "RightForearm",
+            [
+              0.1819207226366071,
+              0.8052889527618812,
+              -0.5642823346827786
+            ]
+          ],
+          "hilt": [
+            0.10983884019859255,
+            11,
+            "RightForearm",
+            [
+              0.2210950930680083,
+              0.8071164801962007,
+              -0.5474303126580997
+            ]
+          ],
+          "visible_floor": 0.37170684272484866
+        },
+        {
+          "t": 1.93333,
+          "held": true,
+          "shaft": [
+            -0.008225882996566597,
+            10,
+            "RightForearm",
+            [
+              0.1768437639785665,
+              0.8137249406679499,
+              -0.5536948654961815
+            ]
+          ],
+          "hilt": [
+            0.11210900510656194,
+            11,
+            "RightForearm",
+            [
+              0.20431483487115296,
+              0.8323546890467328,
+              -0.515209782393046
+            ]
+          ],
+          "visible_floor": 0.3991622032767683
+        },
+        {
+          "t": 1.96667,
+          "held": true,
+          "shaft": [
+            -0.008226217569872324,
+            10,
+            "RightForearm",
+            [
+              0.17674932292308615,
+              0.8137344581848864,
+              -0.5537110333095951
+            ]
+          ],
+          "hilt": [
+            0.11284391105659583,
+            11,
+            "RightForearm",
+            [
+              0.1954467103229127,
+              0.8461265761697063,
+              -0.495853204611286
+            ]
+          ],
+          "visible_floor": 0.4154809761247491
+        },
+        {
+          "t": 2.0,
+          "held": true,
+          "shaft": [
+            -0.008225371523007646,
+            10,
+            "RightForearm",
+            [
+              0.17671068528738118,
+              0.8137383051720981,
+              -0.553717711836009
+            ]
+          ],
+          "hilt": [
+            0.11290123153318729,
+            11,
+            "RightForearm",
+            [
+              0.19446883540375587,
+              0.8476298825393012,
+              -0.4936653261908492
+            ]
+          ],
+          "visible_floor": 0.41733268286418834
+        }
+      ]
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "visible_shaft": [
+        -0.3316598181362902,
+        1.6,
+        "RightForearm"
+      ],
+      "visible_hilt": [
+        -0.32916546817251047,
+        1.6,
+        "RightForearm"
+      ],
+      "visible_floor": [
+        0.18386694808983317,
+        1.5
+      ],
+      "frames": [
+        {
+          "t": 0.0,
+          "held": true,
+          "shaft": [
+            -0.008225371523007646,
+            10,
+            "RightForearm",
+            [
+              0.17671068528738118,
+              0.8137383051720981,
+              -0.553717711836009
+            ]
+          ],
+          "hilt": [
+            0.11290123153318729,
+            11,
+            "RightForearm",
+            [
+              0.19446883540375587,
+              0.8476298825393012,
+              -0.4936653261908492
+            ]
+          ],
+          "visible_floor": 0.41733268286418834
+        },
+        {
+          "t": 0.0333333,
+          "held": true,
+          "shaft": [
+            -0.008225286539390392,
+            10,
+            "RightForearm",
+            [
+              0.17671041850860641,
+              0.8137380922968525,
+              -0.5537181098136419
+            ]
+          ],
+          "hilt": [
+            0.11284443987130519,
+            11,
+            "RightForearm",
+            [
+              0.19542400678860458,
+              0.8461147633898575,
+              -0.49588230936827415
+            ]
+          ],
+          "visible_floor": 0.4154776052529532
+        },
+        {
+          "t": 0.0666667,
+          "held": true,
+          "shaft": [
+            -0.00822614818889214,
+            10,
+            "RightForearm",
+            [
+              0.17671120639297483,
+              0.8137376316415263,
+              -0.5537185353458733
+            ]
+          ],
+          "hilt": [
+            0.1121048931752657,
+            11,
+            "RightForearm",
+            [
+              0.2042433777023728,
+              0.8323100419398436,
+              -0.5153102335009678
+            ]
+          ],
+          "visible_floor": 0.39916350837385517
+        },
+        {
+          "t": 0.1,
+          "held": true,
+          "shaft": [
+            -0.008282243785949134,
+            10,
+            "RightForearm",
+            [
+              0.18174985010602798,
+              0.8051750250859742,
+              -0.5644999299948914
+            ]
+          ],
+          "hilt": [
+            0.10982497499860008,
+            11,
+            "RightForearm",
+            [
+              0.2209746463718377,
+              0.8070174867404258,
+              -0.5476248549472603
+            ]
+          ],
+          "visible_floor": 0.37170953788628736
+        },
+        {
+          "t": 0.133333,
+          "held": true,
+          "shaft": [
+            -0.008394731918548032,
+            10,
+            "RightForearm",
+            [
+              0.18555324797018735,
+              0.7988024413517489,
+              -0.5722627472221127
+            ]
+          ],
+          "hilt": [
+            0.10910150314592057,
+            11,
+            "RightForearm",
+            [
+              0.2252035937186698,
+              0.8008134543949385,
+              -0.5549604964646061
+            ]
+          ],
+          "visible_floor": 0.36541114691162946
+        },
+        {
+          "t": 0.166667,
+          "held": true,
+          "shaft": [
+            -0.00834100122689721,
+            10,
+            "RightForearm",
+            [
+              0.1835195816037494,
+              0.8014001342130506,
+              -0.5692788315503129
+            ]
+          ],
+          "hilt": [
+            0.10933729688518953,
+            11,
+            "RightForearm",
+            [
+              0.22141562897411707,
+              0.8027182014228552,
+              -0.5537315309339469
+            ]
+          ],
+          "visible_floor": 0.394152559418377
+        },
+        {
+          "t": 0.2,
+          "held": true,
+          "shaft": [
+            -0.008475910150266525,
+            10,
+            "RightForearm",
+            [
+              0.1861592994577529,
+              0.7954325438554317,
+              -0.5767423891141309
+            ]
+          ],
+          "hilt": [
+            0.1085512453199162,
+            11,
+            "RightForearm",
+            [
+              0.22278283963063225,
+              0.7962972613447264,
+              -0.5623864133680689
+            ]
+          ],
+          "visible_floor": 0.41733272015823797
+        },
+        {
+          "t": 0.233333,
+          "held": true,
+          "shaft": [
+            -0.008301462678964172,
+            10,
+            "RightForearm",
+            [
+              0.18180997714897357,
+              0.803727602681994,
+              -0.566539559868633
+            ]
+          ],
+          "hilt": [
+            0.10953566751538721,
+            11,
+            "RightForearm",
+            [
+              0.2177732068513448,
+              0.8043903405476526,
+              -0.5527485960283507
+            ]
+          ],
+          "visible_floor": 0.4271435411061244
+        },
+        {
+          "t": 0.266667,
+          "held": true,
+          "shaft": [
+            -0.008347586452092132,
+            10,
+            "RightForearm",
+            [
+              0.18268852654603043,
+              0.8010149093986164,
+              -0.5700877276258159
+            ]
+          ],
+          "hilt": [
+            0.10915669045616636,
+            11,
+            "RightForearm",
+            [
+              0.2169831409827926,
+              0.8011867295819413,
+              -0.5576900042774972
+            ]
+          ],
+          "visible_floor": 0.45882629330358693
+        },
+        {
+          "t": 0.3,
+          "held": true,
+          "shaft": [
+            -0.008225590814572442,
+            10,
+            "RightForearm",
+            [
+              0.17671142240088622,
+              0.81373815388536,
+              -0.5537176989263589
+            ]
+          ],
+          "hilt": [
+            0.11052242540936705,
+            11,
+            "RightForearm",
+            [
+              0.20766521226975618,
+              0.8136095600354237,
+              -0.5430604417851858
+            ]
+          ],
+          "visible_floor": 0.5175893695483436
+        },
+        {
+          "t": 0.333333,
+          "held": true,
+          "shaft": [
+            -0.008225621993530746,
+            10,
+            "RightForearm",
+            [
+              0.17671119255754061,
+              0.8137377508364605,
+              -0.5537183645938701
+            ]
+          ],
+          "hilt": [
+            0.11243909420070927,
+            11,
+            "RightForearm",
+            [
+              0.1946419512132158,
+              0.8378431676754424,
+              -0.5100326824895564
+            ]
+          ],
+          "visible_floor": 0.6050217196436165
+        },
+        {
+          "t": 0.366667,
+          "held": true,
+          "shaft": [
+            -0.008225430523815885,
+            10,
+            "RightForearm",
+            [
+              0.17671150089936602,
+              0.8137378997005063,
+              -0.553718047422063
+            ]
+          ],
+          "hilt": [
+            0.11318203352952957,
+            11,
+            "RightForearm",
+            [
+              0.1849567716000797,
+              0.8629132990669148,
+              -0.4702888802988322
+            ]
+          ],
+          "visible_floor": 0.7151552461161153
+        },
+        {
+          "t": 0.4,
+          "held": true,
+          "shaft": [
+            -0.008225531208016196,
+            10,
+            "RightForearm",
+            [
+              0.17671123419354196,
+              0.8137379851534348,
+              -0.5537180069568116
+            ]
+          ],
+          "hilt": [
+            0.11318191990444501,
+            11,
+            "RightForearm",
+            [
+              0.18495656983202738,
+              0.8629133575015193,
+              -0.470288852431594
+            ]
+          ],
+          "visible_floor": 0.8351357493126201
+        },
+        {
+          "t": 0.433333,
+          "held": true,
+          "shaft": [
+            -0.008225542848459583,
+            10,
+            "RightForearm",
+            [
+              0.17671095972618192,
+              0.8137382077381647,
+              -0.5537177674408971
+            ]
+          ],
+          "hilt": [
+            0.1131818952834259,
+            11,
+            "RightForearm",
+            [
+              0.1849562600691903,
+              0.8629135811515543,
+              -0.47028856388968054
+            ]
+          ],
+          "visible_floor": 0.9491482641813422
+        },
+        {
+          "t": 0.466667,
+          "held": true,
+          "shaft": [
+            -0.008225496178040831,
+            10,
+            "RightForearm",
+            [
+              0.17671180180594143,
+              0.813737954681022,
+              -0.5537178705929986
+            ]
+          ],
+          "hilt": [
+            0.11318197257237203,
+            11,
+            "RightForearm",
+            [
+              0.18495708956840323,
+              0.8629133486875865,
+              -0.4702886642001497
+            ]
+          ],
+          "visible_floor": 1.0433156702729467
+        },
+        {
+          "t": 0.5,
+          "held": true,
+          "shaft": [
+            -0.008225719403649495,
+            10,
+            "RightForearm",
+            [
+              0.17671105459338285,
+              0.8137382635529072,
+              -0.5537176551405905
+            ]
+          ],
+          "hilt": [
+            0.11318171509725314,
+            11,
+            "RightForearm",
+            [
+              0.18495627597924397,
+              0.8629136448378276,
+              -0.4702884407771312
+            ]
+          ],
+          "visible_floor": 1.1090503153761602
+        },
+        {
+          "t": 0.533333,
+          "held": true,
+          "shaft": [
+            -0.008841788529834888,
+            10,
+            "RightForearm",
+            [
+              0.18780772825255526,
+              0.7845982065522371,
+              -0.5908755465270392
+            ]
+          ],
+          "hilt": [
+            0.10683930631248559,
+            11,
+            "RightForearm",
+            [
+              0.21847029795700323,
+              0.7839123080823748,
+              -0.5811645396508138
+            ]
+          ],
+          "visible_floor": 1.1429307442276233
+        },
+        {
+          "t": 0.566667,
+          "held": true,
+          "shaft": [
+            -0.024390338098106118,
+            10,
+            "RightForearm",
+            [
+              0.3072450096558888,
+              0.6460132601318602,
+              -0.6987613124489351
+            ]
+          ],
+          "hilt": [
+            0.0781935602153073,
+            11,
+            "RightForearm",
+            [
+              0.3539345139923291,
+              0.6521021174431197,
+              -0.6704425316395235
+            ]
+          ],
+          "visible_floor": 1.1558094932421508
+        },
+        {
+          "t": 0.6,
+          "held": true,
+          "shaft": [
+            -0.027253019041828558,
+            10,
+            "RightForearm",
+            [
+              0.491406827673432,
+              0.613396773973778,
+              -0.618274799255554
+            ]
+          ],
+          "hilt": [
+            0.07343768077271548,
+            11,
+            "RightForearm",
+            [
+              0.5281856937127182,
+              0.6208756440243497,
+              -0.5792523695372888
+            ]
+          ],
+          "visible_floor": 1.2169783134947298
+        },
+        {
+          "t": 0.633333,
+          "held": true,
+          "shaft": [
+            -0.015151604727124762,
+            10,
+            "RightForearm",
+            [
+              0.6266926203233696,
+              0.6757777686731798,
+              -0.3880473772612402
+            ]
+          ],
+          "hilt": [
+            0.09234438344264803,
+            11,
+            "RightForearm",
+            [
+              0.641056765235385,
+              0.6781103368857909,
+              -0.3594615344575601
+            ]
+          ],
+          "visible_floor": 1.3204858520543161
+        },
+        {
+          "t": 0.666667,
+          "held": true,
+          "shaft": [
+            -0.008225693835487685,
+            10,
+            "RightForearm",
+            [
+              0.6081634974334923,
+              0.7917974895013388,
+              -0.05651456457268257
+            ]
+          ],
+          "hilt": [
+            0.11135938180278235,
+            11,
+            "RightForearm",
+            [
+              0.5909786358347636,
+              0.8050050294750293,
+              -0.05206874788958204
+            ]
+          ],
+          "visible_floor": 1.441011368868149
+        },
+        {
+          "t": 0.7,
+          "held": true,
+          "shaft": [
+            -0.008226031701946718,
+            10,
+            "RightForearm",
+            [
+              0.5189345339111077,
+              0.8207113754994945,
+              0.23903930145519903
+            ]
+          ],
+          "hilt": [
+            0.07473841365328596,
+            7,
+            "RightUpperArm",
+            [
+              0.8588227658509395,
+              -0.1991418448406442,
+              0.47198091326833036
+            ]
+          ],
+          "visible_floor": 1.5516759197937153
+        },
+        {
+          "t": 0.733333,
+          "held": true,
+          "shaft": [
+            -0.008225860522412615,
+            10,
+            "RightForearm",
+            [
+              0.3064614583012505,
+              0.8571965141341485,
+              0.4138786183558354
+            ]
+          ],
+          "hilt": [
+            0.05872800116007029,
+            7,
+            "RightUpperArm",
+            [
+              0.6676741342181339,
+              0.03574434326465393,
+              0.7435950459898477
+            ]
+          ],
+          "visible_floor": 1.6325935334560011
+        },
+        {
+          "t": 0.766667,
+          "held": true,
+          "shaft": [
+            -0.008225716722990356,
+            10,
+            "RightForearm",
+            [
+              0.11194218675571911,
+              0.8833315869459964,
+              0.4551859557673272
+            ]
+          ],
+          "hilt": [
+            0.018213076793962918,
+            6,
+            "RightUpperArm",
+            [
+              0.50296646074373,
+              -0.18211229792257336,
+              0.8449022726400288
+            ]
+          ],
+          "visible_floor": 1.6769421961434006
+        },
+        {
+          "t": 0.8,
+          "held": true,
+          "shaft": [
+            -0.11071355076680464,
+            6,
+            "RightUpperArm",
+            [
+              0.5095202245285474,
+              0.07315714445815323,
+              0.8573430894403404
+            ]
+          ],
+          "hilt": [
+            -0.11090074923714119,
+            6,
+            "RightUpperArm",
+            [
+              0.5014309010093085,
+              -0.10240532968388626,
+              0.8591159409330779
+            ]
+          ],
+          "visible_floor": 1.690555809476229
+        },
+        {
+          "t": 0.833333,
+          "held": true,
+          "shaft": [
+            -0.20432423722808205,
+            6,
+            "RightUpperArm",
+            [
+              0.6069033903439511,
+              0.16797476706335895,
+              0.7768222141642372
+            ]
+          ],
+          "hilt": [
+            -0.21021690037393934,
+            6,
+            "RightUpperArm",
+            [
+              0.6118869123227525,
+              -0.048754187042117515,
+              0.7894412174278655
+            ]
+          ],
+          "visible_floor": 1.705131903999321
+        },
+        {
+          "t": 0.866667,
+          "held": true,
+          "shaft": [
+            -0.1882321767126964,
+            6,
+            "RightUpperArm",
+            [
+              0.7100646100300451,
+              0.20664689681347373,
+              0.6731309750860093
+            ]
+          ],
+          "hilt": [
+            -0.19394340754611253,
+            6,
+            "RightUpperArm",
+            [
+              0.7336313366830979,
+              0.0008394929866971082,
+              0.6795471706129723
+            ]
+          ],
+          "visible_floor": 1.7352526141166797
+        },
+        {
+          "t": 0.9,
+          "held": true,
+          "shaft": [
+            -0.09789200660364936,
+            6,
+            "RightUpperArm",
+            [
+              0.5496233260042503,
+              0.1178011595157448,
+              0.8270653458637787
+            ]
+          ],
+          "hilt": [
+            -0.0945219287563703,
+            6,
+            "RightUpperArm",
+            [
+              0.6139198563742531,
+              -0.02334453123458966,
+              0.7890230939654769
+            ]
+          ],
+          "visible_floor": 1.7583056298783464
+        },
+        {
+          "t": 0.933333,
+          "held": true,
+          "shaft": [
+            -0.0082259708096111,
+            10,
+            "RightForearm",
+            [
+              -0.19730532352070285,
+              0.8599827934954664,
+              0.470638081971832
+            ]
+          ],
+          "hilt": [
+            0.004717771579169222,
+            6,
+            "RightUpperArm",
+            [
+              0.49852613155011777,
+              -0.059920308962657036,
+              0.8648012793327114
+            ]
+          ],
+          "visible_floor": 1.759059202339964
+        },
+        {
+          "t": 0.966667,
+          "held": true,
+          "shaft": [
+            -0.008225647555907517,
+            10,
+            "RightForearm",
+            [
+              -0.2726225480965407,
+              0.8400410510580694,
+              0.46905008134164444
+            ]
+          ],
+          "hilt": [
+            0.04009967316178256,
+            7,
+            "RightUpperArm",
+            [
+              0.20219130737776989,
+              0.20011494305222016,
+              0.9586827863209367
+            ]
+          ],
+          "visible_floor": 1.7415490774310145
+        },
+        {
+          "t": 1.0,
+          "held": true,
+          "shaft": [
+            -0.008225276763683925,
+            10,
+            "RightForearm",
+            [
+              -0.2726220890694888,
+              0.8400408102799989,
+              0.4690507793571084
+            ]
+          ],
+          "hilt": [
+            0.055056807685996884,
+            7,
+            "RightUpperArm",
+            [
+              0.1871374508052112,
+              0.1686096410186765,
+              0.9677553221045494
+            ]
+          ],
+          "visible_floor": 1.7069589024983256
+        },
+        {
+          "t": 1.03333,
+          "held": true,
+          "shaft": [
+            -0.008225649443108135,
+            10,
+            "RightForearm",
+            [
+              -0.2740717288817981,
+              0.8395984717104963,
+              0.4689979677238923
+            ]
+          ],
+          "hilt": [
+            0.05284513583106468,
+            7,
+            "RightUpperArm",
+            [
+              0.17114629860424163,
+              0.14338975681730148,
+              0.9747555191502857
+            ]
+          ],
+          "visible_floor": 1.6815909654414214
+        },
+        {
+          "t": 1.06667,
+          "held": true,
+          "shaft": [
+            -0.008226068281401516,
+            10,
+            "RightForearm",
+            [
+              -0.27784747987715064,
+              0.838435618602529,
+              0.4688565786938594
+            ]
+          ],
+          "hilt": [
+            0.07448439317711045,
+            7,
+            "RightUpperArm",
+            [
+              0.17506891854274453,
+              0.07941792562268425,
+              0.9813478826848631
+            ]
+          ],
+          "visible_floor": 1.5974094239632342
+        },
+        {
+          "t": 1.1,
+          "held": true,
+          "shaft": [
+            -0.008225285565421264,
+            10,
+            "RightForearm",
+            [
+              -0.28309851026616567,
+              0.8367922490254178,
+              0.4686512194116868
+            ]
+          ],
+          "hilt": [
+            0.0707446304944506,
+            7,
+            "RightUpperArm",
+            [
+              0.16592822218627332,
+              -0.05027676180880706,
+              0.9848553560315967
+            ]
+          ],
+          "visible_floor": 1.4468235017353908
+        },
+        {
+          "t": 1.13333,
+          "held": true,
+          "shaft": [
+            -0.00822502853884069,
+            10,
+            "RightForearm",
+            [
+              -0.2889735736419582,
+              0.834918092856401,
+              0.46840799732458244
+            ]
+          ],
+          "hilt": [
+            0.08204398244064928,
+            8,
+            "RightUpperArm",
+            [
+              -0.024723413386252554,
+              0.14573850860717605,
+              0.9890141758031017
+            ]
+          ],
+          "visible_floor": 1.2514888439903844
+        },
+        {
+          "t": 1.16667,
+          "held": true,
+          "shaft": [
+            -0.00822557242419733,
+            10,
+            "RightForearm",
+            [
+              -0.29462557772906994,
+              0.8330793029535187,
+              0.46816091671378474
+            ]
+          ],
+          "hilt": [
+            0.11259691589647006,
+            8,
+            "RightUpperArm",
+            [
+              -0.11618939711629195,
+              -0.06316274557892738,
+              0.9912166723621452
+            ]
+          ],
+          "visible_floor": 1.0587042923280405
+        },
+        {
+          "t": 1.2,
+          "held": true,
+          "shaft": [
+            -0.008226165199911734,
+            10,
+            "RightForearm",
+            [
+              -0.29921664680934407,
+              0.8315605562921463,
+              0.46794918473191965
+            ]
+          ],
+          "hilt": [
+            0.1131811623901918,
+            11,
+            "RightForearm",
+            [
+              -0.3133038409473631,
+              0.8703347874440487,
+              0.37994481311415756
+            ]
+          ],
+          "visible_floor": 0.9140106388304599
+        },
+        {
+          "t": 1.23333,
+          "held": true,
+          "shaft": [
+            -0.008225688265559944,
+            10,
+            "RightForearm",
+            [
+              -0.30191247944136207,
+              0.8306573927205253,
+              0.467821708214046
+            ]
+          ],
+          "hilt": [
+            0.11318173219330649,
+            11,
+            "RightForearm",
+            [
+              -0.31601501017009065,
+              0.8694123309958822,
+              0.37981141644177063
+            ]
+          ],
+          "visible_floor": 0.8392417399698058
+        },
+        {
+          "t": 1.26667,
+          "held": true,
+          "shaft": [
+            -0.008225569026620777,
+            10,
+            "RightForearm",
+            [
+              -0.3019175159904849,
+              0.8306556744344661,
+              0.46782150877012657
+            ]
+          ],
+          "hilt": [
+            0.11318189068218562,
+            11,
+            "RightForearm",
+            [
+              -0.3160201118838951,
+              0.8694105346966102,
+              0.37981128345988435
+            ]
+          ],
+          "visible_floor": 0.8194365194479953
+        },
+        {
+          "t": 1.3,
+          "held": true,
+          "shaft": [
+            -0.008225769032123381,
+            10,
+            "RightForearm",
+            [
+              -0.3019514628589209,
+              0.830644691527625,
+              0.46781910020256184
+            ]
+          ],
+          "hilt": [
+            0.11318166609037036,
+            11,
+            "RightForearm",
+            [
+              -0.3160542417136161,
+              0.8693992532266849,
+              0.3798087081462377
+            ]
+          ],
+          "visible_floor": 0.7484221562184508
+        },
+        {
+          "t": 1.33333,
+          "held": true,
+          "shaft": [
+            -0.008225303282664048,
+            10,
+            "RightForearm",
+            [
+              -0.30200990958951596,
+              0.8306252906842421,
+              0.46781581951175066
+            ]
+          ],
+          "hilt": [
+            0.113182284471914,
+            11,
+            "RightForearm",
+            [
+              -0.3161129157030238,
+              0.869379391911848,
+              0.37980534151683315
+            ]
+          ],
+          "visible_floor": 0.6277942440509294
+        },
+        {
+          "t": 1.36667,
+          "held": true,
+          "shaft": [
+            -0.008225797351180147,
+            10,
+            "RightForearm",
+            [
+              -0.30208166862513175,
+              0.8306007949540181,
+              0.46781298069037097
+            ]
+          ],
+          "hilt": [
+            0.11318158546796994,
+            11,
+            "RightForearm",
+            [
+              -0.3161851466737242,
+              0.8693545126394162,
+              0.379802164786351
+            ]
+          ],
+          "visible_floor": 0.4855311531981932
+        },
+        {
+          "t": 1.4,
+          "held": true,
+          "shaft": [
+            -0.008225917360741103,
+            10,
+            "RightForearm",
+            [
+              -0.3021564897106733,
+              0.8305756878610725,
+              0.46780923725363727
+            ]
+          ],
+          "hilt": [
+            0.11318144333851285,
+            11,
+            "RightForearm",
+            [
+              -0.3162603297819791,
+              0.8693288367254832,
+              0.3797983378632826
+            ]
+          ],
+          "visible_floor": 0.3531280343051
+        },
+        {
+          "t": 1.43333,
+          "held": true,
+          "shaft": [
+            -0.008225875772302521,
+            10,
+            "RightForearm",
+            [
+              -0.3022221260337247,
+              0.8305530321529072,
+              0.4678070620643379
+            ]
+          ],
+          "hilt": [
+            0.11318144225178392,
+            11,
+            "RightForearm",
+            [
+              -0.3163263597843976,
+              0.8693058289653834,
+              0.37979601081680603
+            ]
+          ],
+          "visible_floor": 0.25534619734365505
+        },
+        {
+          "t": 1.46667,
+          "held": true,
+          "shaft": [
+            -0.008225401722206233,
+            10,
+            "RightForearm",
+            [
+              -0.3022705688915645,
+              0.8305370681580394,
+              0.4678041060074376
+            ]
+          ],
+          "hilt": [
+            0.11318209563510859,
+            11,
+            "RightForearm",
+            [
+              -0.31637514679015305,
+              0.869289372696896,
+              0.37979303970682016
+            ]
+          ],
+          "visible_floor": 0.20074265149773418
+        },
+        {
+          "t": 1.5,
+          "held": false,
+          "shaft": [
+            -0.2764364842922291,
+            16,
+            "RightForearm",
+            [
+              0.09750342985750958,
+              -0.2678955795329936,
+              0.9585014552063567
+            ]
+          ],
+          "hilt": [
+            -0.28023952756936854,
+            16,
+            "RightForearm",
+            [
+              0.07897689136264605,
+              -0.2169944406686128,
+              0.9729727968189084
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.53333,
+          "held": false,
+          "shaft": [
+            -0.27991064975883073,
+            16,
+            "RightForearm",
+            [
+              0.28305699652593297,
+              -0.16099501744830833,
+              0.9454942311164765
+            ]
+          ],
+          "hilt": [
+            -0.2831556191954852,
+            16,
+            "RightForearm",
+            [
+              0.26651328220763343,
+              -0.10750396678030749,
+              0.9578170845904833
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.56667,
+          "held": false,
+          "shaft": [
+            -0.2986062268706654,
+            17,
+            "RightForearm",
+            [
+              0.24984145105898828,
+              0.33780286540752247,
+              0.9074516369786361
+            ]
+          ],
+          "hilt": [
+            -0.2944971751544406,
+            17,
+            "RightForearm",
+            [
+              0.21582198208491873,
+              0.3899688742332648,
+              0.895178836422185
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.6,
+          "held": false,
+          "shaft": [
+            -0.3316598181362902,
+            17,
+            "RightForearm",
+            [
+              0.28651680938294666,
+              0.23380758526889203,
+              0.9291082450456168
+            ]
+          ],
+          "hilt": [
+            -0.32916546817251047,
+            17,
+            "RightForearm",
+            [
+              0.2504080266220827,
+              0.3003656200323199,
+              0.9203674888357554
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.63333,
+          "held": false,
+          "shaft": [
+            -0.292697904117075,
+            17,
+            "RightForearm",
+            [
+              -0.030302485247073137,
+              0.27782866380138527,
+              0.9601525883723835
+            ]
+          ],
+          "hilt": [
+            -0.29086688170667396,
+            16,
+            "RightForearm",
+            [
+              0.16333798611618772,
+              -0.2556708246358239,
+              0.9528657469557534
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.66667,
+          "held": false,
+          "shaft": [
+            -0.2739021181449528,
+            16,
+            "RightForearm",
+            [
+              0.07013016281381751,
+              -0.26029696251214374,
+              0.962978323520659
+            ]
+          ],
+          "hilt": [
+            -0.27746252661818627,
+            16,
+            "RightForearm",
+            [
+              0.05133005594752782,
+              -0.2095893982128823,
+              0.9764412473432211
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.7,
+          "held": false,
+          "shaft": [
+            -0.2465429384521958,
+            16,
+            "RightForearm",
+            [
+              -0.12995503987669435,
+              -0.19885106632708222,
+              0.9713752833129065
+            ]
+          ],
+          "hilt": [
+            -0.24826587029942718,
+            16,
+            "RightForearm",
+            [
+              -0.14848986484030308,
+              -0.1513010979841112,
+              0.9772710666895398
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.73333,
+          "held": false,
+          "shaft": [
+            -0.15995822580883343,
+            16,
+            "RightForearm",
+            [
+              -0.4134580228435299,
+              -0.09293237651867631,
+              0.905768202544619
+            ]
+          ],
+          "hilt": [
+            -0.15887179679099747,
+            16,
+            "RightForearm",
+            [
+              -0.4257505542506404,
+              -0.05558203223594348,
+              0.9031318304919802
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.76667,
+          "held": false,
+          "shaft": [
+            -0.0016052586332478136,
+            15,
+            "RightForearm",
+            [
+              -0.5295005289473613,
+              -0.2679144966036351,
+              0.8048919258845161
+            ]
+          ],
+          "hilt": [
+            -0.0024018104787116024,
+            15,
+            "RightForearm",
+            [
+              -0.5392119561123723,
+              -0.2438229902749847,
+              0.8061022365673189
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.8,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.20839679878855885,
+            14,
+            "RightForearm",
+            [
+              -0.6141253168685072,
+              -0.307314935389952,
+              0.7269165190497636
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.83333,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.86667,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.9,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.93333,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 1.96667,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        },
+        {
+          "t": 2.0,
+          "held": false,
+          "shaft": [
+            0.20348844978992178,
+            28,
+            "head",
+            [
+              -0.33088607502056994,
+              -0.12474873120788726,
+              0.9353887744780262
+            ]
+          ],
+          "hilt": [
+            0.2378679656440357,
+            13,
+            "pelvis",
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_floor": 0.18386694808983317
+        }
+      ]
+    }
+  ],
+  "candidate_feasibility": [
+    {
+      "minimum_possible_peak_joint_step": 21.996950377598775,
+      "anatomical_availability": [
+        {
+          "frame": 0,
+          "feasible_count": 26,
+          "time": 0.0,
+          "authored_palm": [
+            1.5,
+            0.14199999999999993,
+            0.0
+          ]
+        },
+        {
+          "frame": 1,
+          "feasible_count": 26,
+          "time": 0.03333333333333333,
+          "authored_palm": [
+            1.483668125465368,
+            0.14833279559896892,
+            0.01301418951690341
+          ]
+        },
+        {
+          "frame": 2,
+          "feasible_count": 25,
+          "time": 0.06666666666666667,
+          "authored_palm": [
+            1.428234343671023,
+            0.1698276220891573,
+            0.05718705775566509
+          ]
+        },
+        {
+          "frame": 3,
+          "feasible_count": 27,
+          "time": 0.1,
+          "authored_palm": [
+            1.3208288063611797,
+            0.21147485079755535,
+            0.14277404991330764
+          ]
+        },
+        {
+          "frame": 4,
+          "feasible_count": 24,
+          "time": 0.13333333333333333,
+          "authored_palm": [
+            1.1585815587061175,
+            0.2743873262587178,
+            0.27206211327072916
+          ]
+        },
+        {
+          "frame": 5,
+          "feasible_count": 19,
+          "time": 0.16666666666666666,
+          "authored_palm": [
+            0.9570370553561963,
+            0.3525375802974863,
+            0.4326645203688296
+          ]
+        },
+        {
+          "frame": 6,
+          "feasible_count": 5,
+          "time": 0.2,
+          "authored_palm": [
+            0.7467646307011109,
+            0.434072145274493,
+            0.6002218438614423
+          ]
+        },
+        {
+          "frame": 7,
+          "feasible_count": 3,
+          "time": 0.23333333333333334,
+          "authored_palm": [
+            0.5617844240259692,
+            0.5057994804462557,
+            0.7476248539348676
+          ]
+        },
+        {
+          "frame": 8,
+          "feasible_count": 2,
+          "time": 0.26666666666666666,
+          "authored_palm": [
+            0.426216960628116,
+            0.5583666878264504,
+            0.8556529101904014
+          ]
+        },
+        {
+          "frame": 9,
+          "feasible_count": 2,
+          "time": 0.3,
+          "authored_palm": [
+            0.346122330033102,
+            0.5894239264219089,
+            0.9194769800875546
+          ]
+        },
+        {
+          "frame": 10,
+          "feasible_count": 3,
+          "time": 0.3333333333333333,
+          "authored_palm": [
+            0.31182168222477313,
+            0.6027242362560161,
+            0.9468097354417282
+          ]
+        },
+        {
+          "frame": 11,
+          "feasible_count": 4,
+          "time": 0.36666666666666664,
+          "authored_palm": [
+            0.2883042278094103,
+            0.6113021786261525,
+            0.9651913493661405
+          ]
+        },
+        {
+          "frame": 12,
+          "feasible_count": 7,
+          "time": 0.4,
+          "authored_palm": [
+            0.20330033515054538,
+            0.6210821512273045,
+            1.0175710003556369
+          ]
+        },
+        {
+          "frame": 13,
+          "feasible_count": 7,
+          "time": 0.43333333333333335,
+          "authored_palm": [
+            0.19124737704178663,
+            0.5819495794398767,
+            0.9981556358781012
+          ]
+        },
+        {
+          "frame": 14,
+          "feasible_count": 6,
+          "time": 0.4666666666666667,
+          "authored_palm": [
+            0.2613563743301627,
+            0.5763832532957514,
+            0.9566103752194683
+          ]
+        },
+        {
+          "frame": 15,
+          "feasible_count": 4,
+          "time": 0.5,
+          "authored_palm": [
+            0.30781812899310185,
+            0.6042766412926823,
+            0.95
+          ]
+        },
+        {
+          "frame": 16,
+          "feasible_count": 1,
+          "time": 0.5333333333333333,
+          "authored_palm": [
+            0.3293869800964338,
+            0.6211673740463881,
+            0.95
+          ]
+        },
+        {
+          "frame": 17,
+          "feasible_count": 0,
+          "time": 0.5666666666666667,
+          "authored_palm": [
+            0.4051406817938757,
+            0.6758083726919645,
+            0.95
+          ]
+        },
+        {
+          "frame": 18,
+          "feasible_count": 0,
+          "time": 0.6,
+          "authored_palm": [
+            0.5458727936122499,
+            0.7736423937039578,
+            0.95
+          ]
+        },
+        {
+          "frame": 19,
+          "feasible_count": 0,
+          "time": 0.6333333333333333,
+          "authored_palm": [
+            0.7294291189711667,
+            0.9061060524212539,
+            0.95
+          ]
+        },
+        {
+          "frame": 20,
+          "feasible_count": 0,
+          "time": 0.6666666666666666,
+          "authored_palm": [
+            0.9063497137056382,
+            1.048429200677753,
+            0.9499999999999998
+          ]
+        },
+        {
+          "frame": 21,
+          "feasible_count": 0,
+          "time": 0.7,
+          "authored_palm": [
+            1.0322340297005739,
+            1.1691007317357207,
+            0.9499999999999998
+          ]
+        },
+        {
+          "frame": 22,
+          "feasible_count": 0,
+          "time": 0.7333333333333333,
+          "authored_palm": [
+            1.092589081012478,
+            1.24014244133459,
+            0.9499999999999998
+          ]
+        },
+        {
+          "frame": 23,
+          "feasible_count": 0,
+          "time": 0.7666666666666667,
+          "authored_palm": [
+            1.1072088074335764,
+            1.2599519464995668,
+            0.9500520839524056
+          ]
+        },
+        {
+          "frame": 24,
+          "feasible_count": 0,
+          "time": 0.8,
+          "authored_palm": [
+            1.1551017938096224,
+            1.3368613118850867,
+            0.9531496192
+          ]
+        },
+        {
+          "frame": 25,
+          "feasible_count": 0,
+          "time": 0.8333333333333334,
+          "authored_palm": [
+            1.2234367027084114,
+            1.4851629681547656,
+            0.9661814764009552
+          ]
+        },
+        {
+          "frame": 26,
+          "feasible_count": 0,
+          "time": 0.8666666666666667,
+          "authored_palm": [
+            1.290403692758572,
+            1.6823204420186788,
+            0.9862039160423919
+          ]
+        },
+        {
+          "frame": 27,
+          "feasible_count": 0,
+          "time": 0.9,
+          "authored_palm": [
+            1.3482465004246573,
+            1.882114573880076,
+            0.9980370176
+          ]
+        },
+        {
+          "frame": 28,
+          "feasible_count": 0,
+          "time": 0.9333333333333333,
+          "authored_palm": [
+            1.397198395439531,
+            2.0366152372703596,
+            0.9887623544827107
+          ]
+        },
+        {
+          "frame": 29,
+          "feasible_count": 0,
+          "time": 0.9666666666666667,
+          "authored_palm": [
+            1.4345888949434191,
+            2.1235749907702828,
+            0.9642950766591271
+          ]
+        },
+        {
+          "frame": 30,
+          "feasible_count": 0,
+          "time": 1.0,
+          "authored_palm": [
+            1.45,
+            2.15,
+            0.95
+          ]
+        },
+        {
+          "frame": 31,
+          "feasible_count": 0,
+          "time": 1.0333333333333334,
+          "authored_palm": [
+            1.4743179393385155,
+            2.184588223339938,
+            0.9238886348625714
+          ]
+        },
+        {
+          "frame": 32,
+          "feasible_count": 0,
+          "time": 1.0666666666666667,
+          "authored_palm": [
+            1.5363130620332266,
+            2.2502540263171262,
+            0.841406289691612
+          ]
+        },
+        {
+          "frame": 33,
+          "feasible_count": 0,
+          "time": 1.1,
+          "authored_palm": [
+            1.615625,
+            2.29375,
+            0.6999999999999994
+          ]
+        },
+        {
+          "frame": 34,
+          "feasible_count": 0,
+          "time": 1.1333333333333333,
+          "authored_palm": [
+            1.6876924249352232,
+            2.293778895493573,
+            0.5238200477569476
+          ]
+        },
+        {
+          "frame": 35,
+          "feasible_count": 0,
+          "time": 1.1666666666666667,
+          "authored_palm": [
+            1.7342554488645023,
+            2.266852105878168,
+            0.3672636285119133
+          ]
+        },
+        {
+          "frame": 36,
+          "feasible_count": 0,
+          "time": 1.2,
+          "authored_palm": [
+            1.75,
+            2.25,
+            0.3
+          ]
+        },
+        {
+          "frame": 37,
+          "feasible_count": 0,
+          "time": 1.2333333333333334,
+          "authored_palm": [
+            1.7591454193212013,
+            2.236385164968169,
+            0.2524368222177511
+          ]
+        },
+        {
+          "frame": 38,
+          "feasible_count": 0,
+          "time": 1.2666666666666666,
+          "authored_palm": [
+            1.7781990757525987,
+            2.188148735891529,
+            0.10708750695645994
+          ]
+        },
+        {
+          "frame": 39,
+          "feasible_count": 0,
+          "time": 1.3,
+          "authored_palm": [
+            1.7959661312,
+            2.09575100928,
+            -0.1299271680000007
+          ]
+        },
+        {
+          "frame": 40,
+          "feasible_count": 0,
+          "time": 1.3333333333333333,
+          "authored_palm": [
+            1.809326722208444,
+            1.967880475021832,
+            -0.4109434706107808
+          ]
+        },
+        {
+          "frame": 41,
+          "feasible_count": 1,
+          "time": 1.3666666666666667,
+          "authored_palm": [
+            1.821940253010212,
+            1.832228318853833,
+            -0.660549712950262
+          ]
+        },
+        {
+          "frame": 42,
+          "feasible_count": 2,
+          "time": 1.4,
+          "authored_palm": [
+            1.8363944704,
+            1.7212189337600001,
+            -0.822630656
+          ]
+        },
+        {
+          "frame": 43,
+          "feasible_count": 4,
+          "time": 1.4333333333333333,
+          "authored_palm": [
+            1.8481210439598843,
+            1.658507714991544,
+            -0.8921179336450742
+          ]
+        },
+        {
+          "frame": 44,
+          "feasible_count": 4,
+          "time": 1.4666666666666666,
+          "authored_palm": [
+            1.8509966484738067,
+            1.6455984505702,
+            -0.9039001659595185
+          ]
+        },
+        {
+          "frame": 45,
+          "feasible_count": 5,
+          "time": 1.5,
+          "authored_palm": [
+            1.8588972319128747,
+            1.6117174710057516,
+            -0.9296559958072645
+          ]
+        },
+        {
+          "frame": 46,
+          "feasible_count": 5,
+          "time": 1.5333333333333334,
+          "authored_palm": [
+            1.875115643771829,
+            1.5459831186432493,
+            -0.9630371825850645
+          ]
+        },
+        {
+          "frame": 47,
+          "feasible_count": 8,
+          "time": 1.5666666666666667,
+          "authored_palm": [
+            1.8997180307879897,
+            1.4518142559569172,
+            -0.9853528425544887
+          ]
+        },
+        {
+          "frame": 48,
+          "feasible_count": 11,
+          "time": 1.6,
+          "authored_palm": [
+            1.9308743317542842,
+            1.3378021498796868,
+            -0.9868419023855788
+          ]
+        },
+        {
+          "frame": 49,
+          "feasible_count": 13,
+          "time": 1.6333333333333333,
+          "authored_palm": [
+            1.9646870743868174,
+            1.2178224751808322,
+            -0.9692921019946424
+          ]
+        },
+        {
+          "frame": 50,
+          "feasible_count": 16,
+          "time": 1.6666666666666667,
+          "authored_palm": [
+            1.9962853270963428,
+            1.1076888866458976,
+            -0.9427387376295348
+          ]
+        },
+        {
+          "frame": 51,
+          "feasible_count": 19,
+          "time": 1.7,
+          "authored_palm": [
+            2.0215178769521147,
+            1.0202571556986217,
+            -0.918906860048471
+          ]
+        },
+        {
+          "frame": 52,
+          "feasible_count": 21,
+          "time": 1.7333333333333334,
+          "authored_palm": [
+            2.0383691810114515,
+            0.9614923695679656,
+            -0.9049027390990905
+          ]
+        },
+        {
+          "frame": 53,
+          "feasible_count": 23,
+          "time": 1.7666666666666666,
+          "authored_palm": [
+            2.0472918128933757,
+            0.9298105236155961,
+            -0.9003797071842585
+          ]
+        },
+        {
+          "frame": 54,
+          "feasible_count": 23,
+          "time": 1.8,
+          "authored_palm": [
+            2.05,
+            0.92,
+            -0.9
+          ]
+        },
+        {
+          "frame": 55,
+          "feasible_count": 24,
+          "time": 1.8333333333333333,
+          "authored_palm": [
+            2.0563506579281614,
+            0.8968200985622112,
+            -0.9
+          ]
+        },
+        {
+          "frame": 56,
+          "feasible_count": 25,
+          "time": 1.8666666666666667,
+          "authored_palm": [
+            2.0642254737590813,
+            0.8680770207793528,
+            -0.9
+          ]
+        },
+        {
+          "frame": 57,
+          "feasible_count": 26,
+          "time": 1.9,
+          "authored_palm": [
+            2.0624999999999996,
+            0.8743749999999999,
+            -0.9
+          ]
+        },
+        {
+          "frame": 58,
+          "feasible_count": 24,
+          "time": 1.9333333333333333,
+          "authored_palm": [
+            2.054978915815678,
+            0.9018269572727735,
+            -0.9
+          ]
+        },
+        {
+          "frame": 59,
+          "feasible_count": 23,
+          "time": 1.9666666666666666,
+          "authored_palm": [
+            2.0505080526342523,
+            0.9181456078849768,
+            -0.9
+          ]
+        },
+        {
+          "frame": 60,
+          "feasible_count": 23,
+          "time": 2.0,
+          "authored_palm": [
+            2.049999999999999,
+            0.9199999999999999,
+            -0.8999999999999999
+          ]
+        }
+      ]
+    }
+  ],
+  "mechanism_probe": {
+    "stable_candidate_cost": 0.0,
+    "flipped_candidate_cost": 187905.0,
+    "assertion": "actual-local-quaternion score favors steady joint rotations regardless of swivel-basis coordinates"
+  },
+  "disconnected_probe": {
+    "hard_path": "disconnected",
+    "fallback_path": [
+      0,
+      0
+    ],
+    "minimum_peak": 90.0
+  },
+  "source_sha256": {
+    "tools/arm_model.py": "4a009c83f4ef5ee2d5be11bdc8e328e5c91f1b50b799a4f21095b1d7da1bb4ad",
+    "tools/mocap_retarget.py": "576e398a38b2495ea7ce1b6bba70ed5e9c359037736ca507b824c08c4d2cd65c",
+    "tools/combat_rig.py": "14bb4ccc5026f1376a219aa266a07482e12e9a36f75e92dd06e38e115b7a4a3d",
+    "C:/Dev/branch/fixture-rig-staff/build/staff_shoulder/final/STANCE_CASTER_EQUIP.dump.json": "55e740c00b251dbe6681f2111f4cde4c03f70544422d92a693d1a7646d9bc58c",
+    "C:/Dev/branch/fixture-rig-staff/build/staff_shoulder/final/STANCE_CASTER_EQUIP.hands.json": "93531ee12f56333c685c1f7bdeb803dcd6b66ede5c1d825e455bf565ceb143ba",
+    "C:/Dev/branch/fixture-rig-staff/build/staff_shoulder/final/STANCE_CASTER_EQUIP.anchors.json": "23c41e63576fbf6d05a42e47203615f8b3991a4f8c4811bc712be974f9e9d90b",
+    "C:/Dev/branch/fixture-rig-staff/build/staff_shoulder/final/STANCE_CASTER_UNEQUIP.dump.json": "523efc02fd68b9dca92a921f315f9094628042c99571ed13a7271df4fb9414a2",
+    "C:/Dev/branch/fixture-rig-staff/build/staff_shoulder/final/STANCE_CASTER_UNEQUIP.hands.json": "b4f190fd21faa3b423ba43fa687866e042ad81e993cc5a6136e24bd9ac00503b",
+    "C:/Dev/branch/fixture-rig-staff/build/staff_shoulder/final/STANCE_CASTER_UNEQUIP.anchors.json": "afbc0182746c21d0d33e3ecce8cc024bf7a2940087665a4f8c593a4de88ea726"
+  },
+  "media": [
+    "C:/Dev/luckbound/.claude/worktrees/luckbound-combat-weapon-foundation-b80071/build/holster_arm_continuity/staff_continuity_tool_samekeys.gif",
+    "C:/Dev/luckbound/.claude/worktrees/luckbound-combat-weapon-foundation-b80071/build/holster_arm_continuity/staff_continuity_tool_samekeys.mp4",
+    "C:/Dev/luckbound/.claude/worktrees/luckbound-combat-weapon-foundation-b80071/build/holster_arm_continuity/staff_continuity_tool_samekeys_slow2x.mp4"
+  ],
+  "tests": "Python compile for three scoped tools; moving-basis score probe; disconnected graph probe; unchanged staff paired rebakes;32Sword default retarget/export numerical preservation. Lead owns Luau/style/index checks.",
+  "limitations": "Candidate feasibility is sampled5deg swivel grid, not universal anatomical impossibility proof. Anchor constraints remain weighted existing semantics. Shaft/palm constraints pass while high shoulder/wrist/forearm/twist and actual visible clearance fail; change authored class seats/routes next, not Systems.",
+  "cleanup": "Keep old archives and production assets. Scratch sword blend/dumps and comparison media removable after lead/owner review; retain source hashes, trace, paired metrics, feasibility and preservation evidence. No deletions."
+}

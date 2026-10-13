@@ -61,6 +61,14 @@ return {
 		GripId = "TWO",
 		Grip = { Offset = { X = 0, Y = 0.35, Z = 0 }, Rotation = { X = -20, Y = 75, Z = 0 } },
 		StanceId = "FIXTURE_TWOHAND_HEAVY",
+		Holster = {
+			Part = "UpperTorso",
+			Position = { X = 1.518613368, Y = 1.296983136, Z = 0.542554653 },
+			Rotation = { X = -137.856320709, Y = -38.260960366, Z = 77.800443204 },
+			SheatheSwapSeconds = 1.2,
+			DrawSwapSeconds = 0.4,
+			DrawSeconds = 1.6,
+		},
 		DamageProfile = { Base = 28, Type = "PHYSICAL" },
 		Moveset = {
 			-- LIGHT is a three-link CHOP chain (diagonal chop, rising reverse cut, overhead smash); HEAVY is a separate wide cleave.

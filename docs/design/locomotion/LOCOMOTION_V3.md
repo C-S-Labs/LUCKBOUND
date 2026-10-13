@@ -99,6 +99,29 @@ Owner chose option 3 and: "the legs look like a roadrunner". Changes:
   (leaning back, arms forward), left / right (banked, arms trailing). The AirDash slots were never loaded by
   CharacterAnimator (only the procedural lean played); now they are.
 
+## Iteration 7 (owner idle/stop screenshots, 2026-10-12)
+
+The unarmed idle counter-bent the pelvis/chest, and the gentle stop closed the feet together. Only Idle and
+WalkStopLeft/Right / RunStopLeft/Right are changed: a balanced upright rest, 1.40-stud ankle separation,
+0.16-stud fore-aft stagger, 6-degree toe-out and roughly 18-degree knee softness. A 0.003-stud breathing
+pulse and less than half a degree of chest motion keep it relaxed. The head remains level and forward.
+
+Both stop variants retain their first captured pose and their existing durations (walk 1.10 s, run 0.90 s).
+The initial planted foot stays fixed during early braking; the trailing foot steps outward first, then the
+other foot makes a small settling adjustment. All four finish at the exact same neutral idle frame, with
+pelvis translation centered over the root. No movement speeds, controls, gait loops, starts, pivots, jumps,
+air dashes, falls or weapon clips are changed. All 13 other build_set frame arrays match the prechange hashes.
+
+Cheap baked checks: final foot soles are on the floor within 0.000002 stud serialization error; final chest
+and pelvis lean are zero; stop joint steps peak at 23.17 degrees/frame (walk 7.06). Retained entry brushes
+remain: walk about -0.008 stud, run -0.046 stud, compared with the previous run minimum -0.232. They are
+reported rather than changing the approved braking entry. Studio review with all equipped fixtures is pending.
+
+Previews: `previews/idle_stop_upright.mp4`, `.gif`, `_slow2x.mp4`, and `.png` (front/side comparison sheet).
+Five candidate XMLs and before/after measurements live in `build/idle_stop_owner_review/`; the lead installs
+only those five after review. Keep existing production clips and before snapshots until owner Studio accepts
+this replacement; disposable scratch outputs can then be removed once the evidence is retained.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the

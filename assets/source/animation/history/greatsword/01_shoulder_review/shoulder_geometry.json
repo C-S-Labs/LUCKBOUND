@@ -1,0 +1,6922 @@
+{
+  "STANCE_HEAVY_EQUIP": {
+    "min_shoulder_blade_sat": -0.5010139743313674,
+    "min_lower_edge_gap": -0.14674070913675086,
+    "max_edge_down_error": 85.64352077988195,
+    "max_left_seat_gap": 3.1839283922460444,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": 0.6164971544329786,
+        "lower_edge_gap": 1.4587059714470478,
+        "lower_edge_point": [
+          1.6164688565357934,
+          -0.6729682736828673,
+          -0.5561052083297326
+        ],
+        "edge_down_error_deg": 14.999961581271055,
+        "all_part_sat": {
+          "Handle": [
+            -0.20427396295983052,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.09343879217629947,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.36843901507033316,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 3.1839283922460444
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": 0.6533427308659718,
+        "lower_edge_gap": 1.3412896739535467,
+        "lower_edge_point": [
+          1.700827355378723,
+          -0.5991553156151039,
+          -0.5595206917498429
+        ],
+        "edge_down_error_deg": 16.555613194652075,
+        "all_part_sat": {
+          "Handle": [
+            -0.2478671428546253,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.10594145117943732,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.3832575748374816,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 3.0926157324860606
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": 0.6940048497760494,
+        "lower_edge_gap": 1.2060574971637386,
+        "lower_edge_point": [
+          1.9301710453344882,
+          -0.36479735868066926,
+          -0.48085051064702433
+        ],
+        "edge_down_error_deg": 18.186189791891394,
+        "all_part_sat": {
+          "Handle": [
+            -0.20094966558807842,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.08373144848105929,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.3635902231417283,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.8656656463348256
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": 0.4406741046714361,
+        "lower_edge_gap": 1.1062937520329574,
+        "lower_edge_point": [
+          2.231887706527957,
+          0.017272881772580517,
+          -0.18631856843115685
+        ],
+        "edge_down_error_deg": 15.138238997854623,
+        "all_part_sat": {
+          "Handle": [
+            -0.05063041555969705,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.2409034162924456,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.3463141933407048,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.5943570111233014
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": 0.10689162262530383,
+        "lower_edge_gap": 0.9486903140228535,
+        "lower_edge_point": [
+          2.478019618779738,
+          0.43489471721595774,
+          0.32172585108726887
+        ],
+        "edge_down_error_deg": 4.032740963843002,
+        "all_part_sat": {
+          "Handle": [
+            -0.1252732633071929,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.5068226259564413,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.10689162262530383,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3925646821004687
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": 0.17397452150006176,
+        "lower_edge_gap": 0.819531600487504,
+        "lower_edge_point": [
+          2.5748565226158564,
+          0.7408593474717258,
+          0.8712038808801446
+        ],
+        "edge_down_error_deg": 14.306288309972107,
+        "all_part_sat": {
+          "Handle": [
+            -0.2339857815186005,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.2883852673908941,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.17397452150006176,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.365117055980312
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": 0.27075211997118687,
+        "lower_edge_gap": 0.7900040376384828,
+        "lower_edge_point": [
+          2.546712163364436,
+          0.8782835555228881,
+          1.266190245645191
+        ],
+        "edge_down_error_deg": 30.808765863048432,
+        "all_part_sat": {
+          "Handle": [
+            -0.2618703375911786,
+            "LowerTorso"
+          ],
+          "Guard": [
+            -0.2076380350800574,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.24459880523494093,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.4959132820094676
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": 0.2907289672348078,
+        "lower_edge_gap": 0.8088068838717466,
+        "lower_edge_point": [
+          2.501674178367545,
+          0.906789725390573,
+          1.42980000194912
+        ],
+        "edge_down_error_deg": 38.11921024064388,
+        "all_part_sat": {
+          "Handle": [
+            -0.23103168974884758,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.14722316120001921,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.2761997285026422,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.6101552887723116
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": 0.32392026374731775,
+        "lower_edge_gap": 0.8316465311224108,
+        "lower_edge_point": [
+          2.5213686143441265,
+          0.9434425637235234,
+          1.5261403337572148
+        ],
+        "edge_down_error_deg": 38.20995687192553,
+        "all_part_sat": {
+          "Handle": [
+            -0.23083450931858296,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.10207254521480424,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.3093448847868119,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.647943105201297
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": 0.28606954974500265,
+        "lower_edge_gap": 0.8032085608719206,
+        "lower_edge_point": [
+          2.5011155692718097,
+          0.9074676662454123,
+          1.432465384067075
+        ],
+        "edge_down_error_deg": 38.21002722364598,
+        "all_part_sat": {
+          "Handle": [
+            -0.23699805778907912,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.1637946113984562,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.27110855288216085,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.6151980495235048
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": 0.2743172544830106,
+        "lower_edge_gap": 0.8081975713287138,
+        "lower_edge_point": [
+          2.4916412892920934,
+          0.9111712917530179,
+          1.432270707954925
+        ],
+        "edge_down_error_deg": 35.378528802260796,
+        "all_part_sat": {
+          "Handle": [
+            -0.2237432210091444,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.18743927449992315,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.26440410088073474,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.6131553361878397
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": 0.2574478589574245,
+        "lower_edge_gap": 0.8444629019409718,
+        "lower_edge_point": [
+          2.4704309966901232,
+          0.9385907940667697,
+          1.4227006206628756
+        ],
+        "edge_down_error_deg": 28.300996719869445,
+        "all_part_sat": {
+          "Handle": [
+            -0.1980185701183641,
+            "LowerTorso"
+          ],
+          "Guard": [
+            -0.19183161604397053,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.2574478589574245,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6156403065145355
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": 0.27640695704684526,
+        "lower_edge_gap": 0.8897743776880405,
+        "lower_edge_point": [
+          2.437156026296289,
+          1.0032665079303968,
+          1.3873736744702359
+        ],
+        "edge_down_error_deg": 19.10194304890607,
+        "all_part_sat": {
+          "Handle": [
+            -0.1707429510300762,
+            "LowerTorso"
+          ],
+          "Guard": [
+            -0.14779687222587046,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.27640695704684526,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.623483616379215
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": 0.28844867892526344,
+        "lower_edge_gap": 0.8424238008070624,
+        "lower_edge_point": [
+          2.3810018383702998,
+          1.0858728516474232,
+          1.320977323124054
+        ],
+        "edge_down_error_deg": 9.904580900928764,
+        "all_part_sat": {
+          "Handle": [
+            -0.20250415287308798,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.11847889957923075,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.28844867892526344,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6215992516349753
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": 0.21224469644756516,
+        "lower_edge_gap": 0.714310498844585,
+        "lower_edge_point": [
+          2.311159333980052,
+          1.1513585214425341,
+          1.2452483090245503
+        ],
+        "edge_down_error_deg": 2.8303251364154116,
+        "all_part_sat": {
+          "Handle": [
+            -0.25214785444725096,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.21210781413651825,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.21224469644756516,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6025675668773425
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": 0.19681631835385005,
+        "lower_edge_gap": 0.6575365398385826,
+        "lower_edge_point": [
+          2.291452806849793,
+          1.1765863058923738,
+          1.1933092908259753
+        ],
+        "edge_down_error_deg": 2.8290608045309362,
+        "all_part_sat": {
+          "Handle": [
+            -0.33570769845329224,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.11321528066156361,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.1826406414967855,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.5847222980565885
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": 0.3324821342823632,
+        "lower_edge_gap": 0.6019496989446159,
+        "lower_edge_point": [
+          2.273553368828847,
+          1.1930395778415823,
+          1.1539716238289073
+        ],
+        "edge_down_error_deg": 2.680491452674107,
+        "all_part_sat": {
+          "Handle": [
+            -0.5217352306809466,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.05748166215942563,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.3324821342823632,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.5686125961093316
+      },
+      {
+        "t": 0.566667,
+        "shoulder_blade_sat_gap": 0.522120207022676,
+        "lower_edge_gap": 0.6949954445153881,
+        "lower_edge_point": [
+          2.2357948231556164,
+          1.2134709644652883,
+          1.0381825856613645
+        ],
+        "edge_down_error_deg": 2.295887818747768,
+        "all_part_sat": {
+          "Handle": [
+            -0.5065850151304303,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.2124190932447474,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.522120207022676,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.5438533101080787
+      },
+      {
+        "t": 0.6,
+        "shoulder_blade_sat_gap": 0.38337922893156884,
+        "lower_edge_gap": 0.8528057703607828,
+        "lower_edge_point": [
+          2.187217274854735,
+          1.2069762102733976,
+          0.8127497614486132
+        ],
+        "edge_down_error_deg": 1.7643963907629727,
+        "all_part_sat": {
+          "Handle": [
+            -0.5104006898213875,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            0.06012336571994448,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.37850007210578007,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.531456339815019
+      },
+      {
+        "t": 0.633333,
+        "shoulder_blade_sat_gap": 0.3062729316276114,
+        "lower_edge_gap": 0.6702780255742368,
+        "lower_edge_point": [
+          2.019764220809748,
+          1.2916029809009395,
+          0.563976191759964
+        ],
+        "edge_down_error_deg": 1.181747460604171,
+        "all_part_sat": {
+          "Handle": [
+            -0.2992586868597076,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.023667768768115605,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.3062729316276114,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.45310587790429
+      },
+      {
+        "t": 0.666667,
+        "shoulder_blade_sat_gap": 0.16396742807360698,
+        "lower_edge_gap": 0.6270608217888269,
+        "lower_edge_point": [
+          1.8641892832963562,
+          1.3879916760885704,
+          0.40838250105760654
+        ],
+        "edge_down_error_deg": 0.6380540084653852,
+        "all_part_sat": {
+          "Handle": [
+            -0.21508093530382283,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.3262376931964769,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.16396742807360698,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3819964075291904
+      },
+      {
+        "t": 0.7,
+        "shoulder_blade_sat_gap": -0.019063195877367933,
+        "lower_edge_gap": 0.6045693204408891,
+        "lower_edge_point": [
+          1.7695770345495236,
+          1.4435581698986928,
+          0.26840577874098454
+        ],
+        "edge_down_error_deg": 0.20217546526303523,
+        "all_part_sat": {
+          "Handle": [
+            -0.3530830917406856,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.5871292620690145,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.029936697719088523,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.3214272588207776
+      },
+      {
+        "t": 0.733333,
+        "shoulder_blade_sat_gap": -0.16091332843221817,
+        "lower_edge_gap": 0.5720837707528141,
+        "lower_edge_point": [
+          1.7260703166986415,
+          1.4750756756148813,
+          0.21005217269022952
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.4143827576425926,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6481276977059498,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17578310248311702,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.1968245019109967
+      },
+      {
+        "t": 0.766667,
+        "shoulder_blade_sat_gap": -0.2496392144171029,
+        "lower_edge_gap": 0.5329326566018886,
+        "lower_edge_point": [
+          1.7344958055014026,
+          1.486954226037905,
+          0.17230215388930595
+        ],
+        "edge_down_error_deg": 3.773430173636806,
+        "all_part_sat": {
+          "Handle": [
+            -0.44345628494916367,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6824201644546226,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.2955605812233101,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 1.9661944401206581
+      },
+      {
+        "t": 0.8,
+        "shoulder_blade_sat_gap": -0.4620463583424983,
+        "lower_edge_gap": 0.37451371171233905,
+        "lower_edge_point": [
+          1.7604021126848979,
+          1.5450226330929662,
+          0.035836760363921374
+        ],
+        "edge_down_error_deg": 17.624405460482627,
+        "all_part_sat": {
+          "Handle": [
+            -0.5045944131164992,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7728483863825295,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.4620463583424983,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6941659579506168
+      },
+      {
+        "t": 0.833333,
+        "shoulder_blade_sat_gap": -0.3496510252404198,
+        "lower_edge_gap": -0.10996348637453018,
+        "lower_edge_point": [
+          1.8464257858354451,
+          1.7694878766915842,
+          -0.08547727113176201
+        ],
+        "edge_down_error_deg": 39.12920364958134,
+        "all_part_sat": {
+          "Handle": [
+            -0.7693104726742953,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6597551715408648,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.3496510252404198,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3984273903992541
+      },
+      {
+        "t": 0.866667,
+        "shoulder_blade_sat_gap": -0.5010139743313674,
+        "lower_edge_gap": -0.1364778423412552,
+        "lower_edge_point": [
+          1.6976998939608745,
+          1.928690359104368,
+          -0.4272926809191574
+        ],
+        "edge_down_error_deg": 65.60158701317634,
+        "all_part_sat": {
+          "Handle": [
+            -0.7086100031902993,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7564149713822543,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.5010139743313674,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0960548343270335
+      },
+      {
+        "t": 0.9,
+        "shoulder_blade_sat_gap": -0.1353106533612699,
+        "lower_edge_gap": 0.045921200867566014,
+        "lower_edge_point": [
+          0.885680917052192,
+          2.1753884864085546,
+          -0.019665674753973073
+        ],
+        "edge_down_error_deg": 85.64352077988195,
+        "all_part_sat": {
+          "Handle": [
+            -0.4737396030576999,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4599437522674361,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1353106533612699,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.8016336291355836
+      },
+      {
+        "t": 0.933333,
+        "shoulder_blade_sat_gap": -0.11006376149059882,
+        "lower_edge_gap": -0.06742770127926956,
+        "lower_edge_point": [
+          0.9130719985794991,
+          2.113613905436272,
+          -0.05942998917339554
+        ],
+        "edge_down_error_deg": 57.291560315403615,
+        "all_part_sat": {
+          "Handle": [
+            -0.3314562969694383,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.5257802432735311,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.11006376149059882,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.5283391287894522
+      },
+      {
+        "t": 0.966667,
+        "shoulder_blade_sat_gap": -0.225801578937734,
+        "lower_edge_gap": -0.13627105501708292,
+        "lower_edge_point": [
+          1.0245041536566726,
+          2.1178092794429904,
+          -0.11637794673521745
+        ],
+        "edge_down_error_deg": 32.02750592711253,
+        "all_part_sat": {
+          "Handle": [
+            -0.2988908883831963,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6462525978295264,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.225801578937734,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.2920308872158426
+      },
+      {
+        "t": 1.0,
+        "shoulder_blade_sat_gap": -0.2197812069080895,
+        "lower_edge_gap": -0.14674070913675086,
+        "lower_edge_point": [
+          1.169986648783341,
+          2.188366264329076,
+          -0.1478736300933739
+        ],
+        "edge_down_error_deg": 12.536965116268597,
+        "all_part_sat": {
+          "Handle": [
+            -0.2768084689407585,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7386460343131409,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.2197812069080895,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.11297790747046842
+      },
+      {
+        "t": 1.03333,
+        "shoulder_blade_sat_gap": -0.17331016621922307,
+        "lower_edge_gap": -0.1321271770539787,
+        "lower_edge_point": [
+          1.2666773119938841,
+          2.251929883569396,
+          -0.16171003188006752
+        ],
+        "edge_down_error_deg": 1.5043024425421785,
+        "all_part_sat": {
+          "Handle": [
+            -0.26396541930586775,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7883829068500003,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17331016621922307,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.01337814533418579
+      },
+      {
+        "t": 1.06667,
+        "shoulder_blade_sat_gap": -0.15174064874801224,
+        "lower_edge_gap": -0.1191567214500115,
+        "lower_edge_point": [
+          1.2840740922998615,
+          2.265478613877265,
+          -0.15915278102556285
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2578563419013984,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7734373176202142,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15174064874801224,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4514380770298329e-06
+      }
+    ]
+  },
+  "STANCE_HEAVY_IDLE": {
+    "min_shoulder_blade_sat": -0.15091791543575422,
+    "min_lower_edge_gap": -0.12000215957741289,
+    "max_edge_down_error": 0.0779712313503483,
+    "max_left_seat_gap": 2.8007424067840057e-06,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": -0.14039827979713398,
+        "lower_edge_gap": -0.11160732397899853,
+        "lower_edge_point": [
+          1.289569266452878,
+          2.2309729988807248,
+          -0.1528588786526783
+        ],
+        "edge_down_error_deg": 0.06791338896457058,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534728862694553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654162386630168,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14039827979713398,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6071236735909836e-06
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": -0.14042164950165087,
+        "lower_edge_gap": -0.11163064802579276,
+        "lower_edge_point": [
+          1.289568506517543,
+          2.2309592727844314,
+          -0.15285801348292027
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534600401503564,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654261117172829,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14042164950165087,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6953491317969465e-06
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": -0.140495283742056,
+        "lower_edge_gap": -0.11170812433693961,
+        "lower_edge_point": [
+          1.289567626756644,
+          2.230905558865639,
+          -0.15285805463204138
+        ],
+        "edge_down_error_deg": 0.05017587858465589,
+        "all_part_sat": {
+          "Handle": [
+            -0.25342295745116494,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654579504929846,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.140495283742056,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6859043844454655e-06
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": -0.14061805741873212,
+        "lower_edge_gap": -0.11183464624863282,
+        "lower_edge_point": [
+          1.2895684511511747,
+          2.230817706939701,
+          -0.1528589168022526
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25336528400972835,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7655127663315003,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14061805741873212,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0495679435642143e-06
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": -0.1407903302650204,
+        "lower_edge_gap": -0.11201257667078712,
+        "lower_edge_point": [
+          1.2895690709012155,
+          2.2306848557315817,
+          -0.15285942996161211
+        ],
+        "edge_down_error_deg": 0.03350056867231225,
+        "all_part_sat": {
+          "Handle": [
+            -0.2532896265513316,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7655901787455178,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1407903302650204,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3188839454099424e-06
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": -0.14101728387145607,
+        "lower_edge_gap": -0.11224722167658802,
+        "lower_edge_point": [
+          1.2895689573584637,
+          2.2304996271535122,
+          -0.15285809382394525
+        ],
+        "edge_down_error_deg": 0.01150021177793315,
+        "all_part_sat": {
+          "Handle": [
+            -0.25320047045608995,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7656944782708597,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14101728387145607,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3466866899762536e-06
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": -0.14130153142745444,
+        "lower_edge_gap": -0.11253836065338563,
+        "lower_edge_point": [
+          1.2895679859405287,
+          2.2302535706016737,
+          -0.15285821431216798
+        ],
+        "edge_down_error_deg": 0.04976082397553255,
+        "all_part_sat": {
+          "Handle": [
+            -0.2531011062893735,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.765827485723143,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14130153142745444,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4460574948748275e-06
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": -0.14164289898478094,
+        "lower_edge_gap": -0.11288939991524627,
+        "lower_edge_point": [
+          1.2895677776892358,
+          2.2299429227714107,
+          -0.15285830283386304
+        ],
+        "edge_down_error_deg": 0.03703813491647121,
+        "all_part_sat": {
+          "Handle": [
+            -0.2529948529591659,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7659908455405449,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14164289898478094,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8242732177806006e-06
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": -0.14204549062040628,
+        "lower_edge_gap": -0.11277291035365189,
+        "lower_edge_point": [
+          1.2895683959153084,
+          2.229561570306068,
+          -0.15285896989280456
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2528854084724735,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7661866084380193,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14204549062040628,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8943524464551041e-06
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": -0.14250257628161567,
+        "lower_edge_gap": -0.11264529844875248,
+        "lower_edge_point": [
+          1.2840728243327109,
+          2.2236173129128933,
+          -0.15915237653897166
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2527743916813444,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7664122830624528,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14250257628161567,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.653779636877179e-06
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": -0.1430149982483771,
+        "lower_edge_gap": -0.11316069297356246,
+        "lower_edge_point": [
+          1.284074307993606,
+          2.2231007681648607,
+          -0.15915213507510298
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2526637988788333,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.766667937354409,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1430149982483771,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0182252198270838e-06
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": -0.1435726120627327,
+        "lower_edge_gap": -0.11372360100463463,
+        "lower_edge_point": [
+          1.2840737593595586,
+          2.222521648543026,
+          -0.15915234217768787
+        ],
+        "edge_down_error_deg": 0.06702225551577985,
+        "all_part_sat": {
+          "Handle": [
+            -0.25255379474817874,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7669483521594839,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1435726120627327,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8626791450022036e-06
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": -0.14416878667648908,
+        "lower_edge_gap": -0.11432518894070604,
+        "lower_edge_point": [
+          1.2840742401349687,
+          2.221893883260551,
+          -0.15915349156800934
+        ],
+        "edge_down_error_deg": 0.019801964040656355,
+        "all_part_sat": {
+          "Handle": [
+            -0.2524458505414201,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7672510575088632,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14416878667648908,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6492557839886624e-06
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": -0.14479269451227078,
+        "lower_edge_gap": -0.11495590047834192,
+        "lower_edge_point": [
+          1.28407394168832,
+          2.221231314068146,
+          -0.15915198934395747
+        ],
+        "edge_down_error_deg": 0.0779712313503483,
+        "all_part_sat": {
+          "Handle": [
+            -0.25233847579338553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7675691649049415,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14479269451227078,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1012897457144358e-06
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": -0.1454335179968576,
+        "lower_edge_gap": -0.11560423820068366,
+        "lower_edge_point": [
+          1.2840736259786607,
+          2.220545364958569,
+          -0.1591532676808169
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2522317529172878,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7678985407109674,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1454335179968576,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6198360997784137e-06
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": -0.14607987001949557,
+        "lower_edge_gap": -0.11625920724012273,
+        "lower_edge_point": [
+          1.2840731647225416,
+          2.219853996538311,
+          -0.15915191939307136
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25212451418413734,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7682317924219325,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14607987001949557,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 8.918176629070096e-07
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": -0.14671654405651935,
+        "lower_edge_gap": -0.11688997524282302,
+        "lower_edge_point": [
+          1.284073696570789,
+          2.219175263507524,
+          -0.15915222085854264
+        ],
+        "edge_down_error_deg": 0.0452555417614606,
+        "all_part_sat": {
+          "Handle": [
+            -0.2520142142062317,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7685585299607026,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14671654405651935,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.363874661608106e-06
+      },
+      {
+        "t": 0.566667,
+        "shoulder_blade_sat_gap": -0.14733216308745456,
+        "lower_edge_gap": -0.11634166323639444,
+        "lower_edge_point": [
+          1.2785789040427047,
+          2.2130328029453454,
+          -0.165445939625044
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25190118387309246,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7688760722954372,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14733216308745456,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.537705610224303e-06
+      },
+      {
+        "t": 0.6,
+        "shoulder_blade_sat_gap": -0.147916247828226,
+        "lower_edge_gap": -0.11693266936925933,
+        "lower_edge_point": [
+          1.278579137120313,
+          2.2124263976915426,
+          -0.16544648143291893
+        ],
+        "edge_down_error_deg": 0.023069381986799295,
+        "all_part_sat": {
+          "Handle": [
+            -0.2517838188899652,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7691761201120084,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.147916247828226,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.2440897567039123e-06
+      },
+      {
+        "t": 0.633333,
+        "shoulder_blade_sat_gap": -0.1484562937501101,
+        "lower_edge_gap": -0.11748134753790246,
+        "lower_edge_point": [
+          1.2785780119035441,
+          2.211881071877784,
+          -0.16544687769164412
+        ],
+        "edge_down_error_deg": 0.07432479100102257,
+        "all_part_sat": {
+          "Handle": [
+            -0.25166135992623845,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7694506166965429,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1484562937501101,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4565836734573522e-06
+      },
+      {
+        "t": 0.666667,
+        "shoulder_blade_sat_gap": -0.14894660314792052,
+        "lower_edge_gap": -0.1179821145249702,
+        "lower_edge_point": [
+          1.2785788857351825,
+          2.211403041225557,
+          -0.16544733292708685
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2515343834606189,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7697004264154355,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14894660314792052,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3804433790175542e-06
+      },
+      {
+        "t": 0.7,
+        "shoulder_blade_sat_gap": -0.14938082029479166,
+        "lower_edge_gap": -0.11842864770022898,
+        "lower_edge_point": [
+          1.2785791824453185,
+          2.2109997063917834,
+          -0.1654471768015718
+        ],
+        "edge_down_error_deg": 0.027116241448044313,
+        "all_part_sat": {
+          "Handle": [
+            -0.251403737898236,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.769918823562119,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14938082029479166,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6626437924840563e-06
+      },
+      {
+        "t": 0.733333,
+        "shoulder_blade_sat_gap": -0.14975580597909455,
+        "lower_edge_gap": -0.11881688641266519,
+        "lower_edge_point": [
+          1.2785789308277085,
+          2.21067167419871,
+          -0.165447279554466
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2512712720141239,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7701065748711247,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14975580597909455,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.795845435754692e-06
+      },
+      {
+        "t": 0.766667,
+        "shoulder_blade_sat_gap": -0.1500703366404188,
+        "lower_edge_gap": -0.11914710910462872,
+        "lower_edge_point": [
+          1.2785800535260217,
+          2.210419931749488,
+          -0.16544650977043443
+        ],
+        "edge_down_error_deg": 0.026804255183032415,
+        "all_part_sat": {
+          "Handle": [
+            -0.25113850923837344,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7702604234417826,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1500703366404188,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5686652497930464e-06
+      },
+      {
+        "t": 0.8,
+        "shoulder_blade_sat_gap": -0.1503267014979217,
+        "lower_edge_gap": -0.11941817075267941,
+        "lower_edge_point": [
+          1.2785782756305204,
+          2.210236716679354,
+          -0.16544571834930893
+        ],
+        "edge_down_error_deg": 0.018201494775215085,
+        "all_part_sat": {
+          "Handle": [
+            -0.2510092318420522,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7703839436887375,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1503267014979217,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.2409756917342215e-06
+      },
+      {
+        "t": 0.833333,
+        "shoulder_blade_sat_gap": -0.1505276667113271,
+        "lower_edge_gap": -0.11963420884907172,
+        "lower_edge_point": [
+          1.2785785648770263,
+          2.210114182577356,
+          -0.16544726395042644
+        ],
+        "edge_down_error_deg": 0.0371658067655029,
+        "all_part_sat": {
+          "Handle": [
+            -0.2508877735048125,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7704778300246452,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1505276667113271,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.178329789704295e-06
+      },
+      {
+        "t": 0.866667,
+        "shoulder_blade_sat_gap": -0.15068010643877705,
+        "lower_edge_gap": -0.11979941443136216,
+        "lower_edge_point": [
+          1.2785787929668833,
+          2.2100417589307355,
+          -0.16544740781855374
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2507782582900645,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705474766406989,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15068010643877705,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0039603900954038e-06
+      },
+      {
+        "t": 0.9,
+        "shoulder_blade_sat_gap": -0.15078936927036352,
+        "lower_edge_gap": -0.11992102305813668,
+        "lower_edge_point": [
+          1.278579782160135,
+          2.2100032871325888,
+          -0.1654474764182135
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25068522832332507,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705957224193344,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15078936927036352,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.1167623320073886e-06
+      },
+      {
+        "t": 0.933333,
+        "shoulder_blade_sat_gap": -0.1508623858925554,
+        "lower_edge_gap": -0.12000215957741289,
+        "lower_edge_point": [
+          1.2785786953491172,
+          2.209989239295725,
+          -0.16544739989126966
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25061404912193586,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706269706690754,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1508623858925554,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.659787148675654e-07
+      },
+      {
+        "t": 0.966667,
+        "shoulder_blade_sat_gap": -0.1509044518062746,
+        "lower_edge_gap": -0.11989548188885585,
+        "lower_edge_point": [
+          1.2785781750064427,
+          2.2099847317508803,
+          -0.16544639986544443
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25056856091371194,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706445940341815,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1509044518062746,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.828949873465689e-07
+      },
+      {
+        "t": 1.0,
+        "shoulder_blade_sat_gap": -0.15091791543575422,
+        "lower_edge_gap": -0.11984430319665973,
+        "lower_edge_point": [
+          1.2785788053219962,
+          2.209984564482739,
+          -0.16544567659709797
+        ],
+        "edge_down_error_deg": 0.059145416233332644,
+        "all_part_sat": {
+          "Handle": [
+            -0.25055214241678586,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706494113621336,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15091791543575422,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.8007424067840057e-06
+      },
+      {
+        "t": 1.03333,
+        "shoulder_blade_sat_gap": -0.1509044518062746,
+        "lower_edge_gap": -0.11989548188885579,
+        "lower_edge_point": [
+          1.2785781750064427,
+          2.2099847317508803,
+          -0.1654463998654444
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25056856091371194,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706445940341813,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1509044518062746,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.828949873465689e-07
+      },
+      {
+        "t": 1.06667,
+        "shoulder_blade_sat_gap": -0.15086238593847273,
+        "lower_edge_gap": -0.12000215937053743,
+        "lower_edge_point": [
+          1.2785786953491172,
+          2.209989238532578,
+          -0.16544739989126964
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25061404919500335,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706269708621394,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15086238593847273,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.659787148811518e-07
+      },
+      {
+        "t": 1.1,
+        "shoulder_blade_sat_gap": -0.15078936927036352,
+        "lower_edge_gap": -0.11992102305813668,
+        "lower_edge_point": [
+          1.278579782160135,
+          2.2100032871325888,
+          -0.1654474764182135
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25068522832332507,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705957224193344,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15078936927036352,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.1167623320073886e-06
+      },
+      {
+        "t": 1.13333,
+        "shoulder_blade_sat_gap": -0.15067949079589693,
+        "lower_edge_gap": -0.11979898487917806,
+        "lower_edge_point": [
+          1.2785790228042735,
+          2.2100427890581003,
+          -0.16544692586361268
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25077805709894474,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705470438293848,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15067949079589693,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6491070180709814e-06
+      },
+      {
+        "t": 1.16667,
+        "shoulder_blade_sat_gap": -0.15052766664030487,
+        "lower_edge_gap": -0.11963420916933054,
+        "lower_edge_point": [
+          1.2785785648770263,
+          2.210114183760417,
+          -0.16544726395042642
+        ],
+        "edge_down_error_deg": 0.03720248093760777,
+        "all_part_sat": {
+          "Handle": [
+            -0.25088777339144247,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.770477829684032,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15052766664030487,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.752777548176478e-06
+      },
+      {
+        "t": 1.2,
+        "shoulder_blade_sat_gap": -0.1503267014521701,
+        "lower_edge_gap": -0.1194181709591361,
+        "lower_edge_point": [
+          1.2785782756305204,
+          2.210236717442511,
+          -0.16544571834930893
+        ],
+        "edge_down_error_deg": 0.018249761180527645,
+        "all_part_sat": {
+          "Handle": [
+            -0.25100923176889384,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7703839433016395,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1503267014521701,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.240975692739945e-06
+      },
+      {
+        "t": 1.23333,
+        "shoulder_blade_sat_gap": -0.1500703365947439,
+        "lower_edge_gap": -0.11914710931094213,
+        "lower_edge_point": [
+          1.2785800535260217,
+          2.2104199325126577,
+          -0.16544650977043443
+        ],
+        "edge_down_error_deg": 0.026837054550228185,
+        "all_part_sat": {
+          "Handle": [
+            -0.25113850916518404,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7702604230541835,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1500703365947439,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5686652497930464e-06
+      },
+      {
+        "t": 1.26667,
+        "shoulder_blade_sat_gap": -0.1497557887632754,
+        "lower_edge_gap": -0.11881677915454597,
+        "lower_edge_point": [
+          1.278578859456187,
+          2.210671727867597,
+          -0.16544735452843562
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2512714104797814,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7701065571617225,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1497557887632754,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.806523565209685e-06
+      },
+      {
+        "t": 1.3,
+        "shoulder_blade_sat_gap": -0.14938082029479172,
+        "lower_edge_gap": -0.1184286477002291,
+        "lower_edge_point": [
+          1.2785791824453188,
+          2.2109997063917834,
+          -0.16544717680157178
+        ],
+        "edge_down_error_deg": 0.027116241448044313,
+        "all_part_sat": {
+          "Handle": [
+            -0.251403737898236,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7699188235621193,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14938082029479172,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6626437924840563e-06
+      },
+      {
+        "t": 1.33333,
+        "shoulder_blade_sat_gap": -0.14894658233585661,
+        "lower_edge_gap": -0.11798202271189451,
+        "lower_edge_point": [
+          1.2785788143901895,
+          2.211403093242751,
+          -0.16544722100229267
+        ],
+        "edge_down_error_deg": 0.028039493833128478,
+        "all_part_sat": {
+          "Handle": [
+            -0.25153451468001553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.769700350007461,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14894658233585661,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5006029090865025e-06
+      },
+      {
+        "t": 1.36667,
+        "shoulder_blade_sat_gap": -0.14845629373021307,
+        "lower_edge_gap": -0.11748134762846202,
+        "lower_edge_point": [
+          1.278578011903544,
+          2.2118810722138287,
+          -0.16544687769164412
+        ],
+        "edge_down_error_deg": 0.074330002456805,
+        "all_part_sat": {
+          "Handle": [
+            -0.25166135989396105,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7694506165988477,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14845629373021307,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.456583673078795e-06
+      },
+      {
+        "t": 1.4,
+        "shoulder_blade_sat_gap": -0.1479162488587838,
+        "lower_edge_gap": -0.11693243291846928,
+        "lower_edge_point": [
+          1.278579074649664,
+          2.2124263995219104,
+          -0.16544703808140157
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25178384664920384,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7691756400774926,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1479162488587838,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0162357905910858e-06
+      },
+      {
+        "t": 1.43333,
+        "shoulder_blade_sat_gap": -0.14733214591051574,
+        "lower_edge_gap": -0.11634155617373709,
+        "lower_edge_point": [
+          1.2785788327411898,
+          2.213032856147646,
+          -0.1654460147922872
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2519013222213762,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.768876054766404,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14733214591051574,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5377056100933489e-06
+      },
+      {
+        "t": 1.46667,
+        "shoulder_blade_sat_gap": -0.1467165440886874,
+        "lower_edge_gap": -0.1168899754348714,
+        "lower_edge_point": [
+          1.284073696570789,
+          2.2191752629543724,
+          -0.15915222085854264
+        ],
+        "edge_down_error_deg": 0.04524153990295357,
+        "all_part_sat": {
+          "Handle": [
+            -0.2520142142590755,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7685585301216102,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1467165440886874,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3638746615013563e-06
+      },
+      {
+        "t": 1.5,
+        "shoulder_blade_sat_gap": -0.1460798700544091,
+        "lower_edge_gap": -0.11625920708029508,
+        "lower_edge_point": [
+          1.2840731647225416,
+          2.219853995935379,
+          -0.15915191939307136
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25212451424175386,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7682317927030061,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1460798700544091,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 8.918176630722728e-07
+      },
+      {
+        "t": 1.53333,
+        "shoulder_blade_sat_gap": -0.14543351802875032,
+        "lower_edge_gap": -0.11560423805417308,
+        "lower_edge_point": [
+          1.2840736259786607,
+          2.2205453644054085,
+          -0.15915326768081692
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2522317529701631,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7678985409948713,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14543351802875032,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6198361000934447e-06
+      },
+      {
+        "t": 1.56667,
+        "shoulder_blade_sat_gap": -0.14479270780283893,
+        "lower_edge_gap": -0.11495593209567112,
+        "lower_edge_point": [
+          1.2840740733234333,
+          2.2212313026818316,
+          -0.15915235100803315
+        ],
+        "edge_down_error_deg": 0.06728173653850889,
+        "all_part_sat": {
+          "Handle": [
+            -0.25233851487370906,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7675687644627812,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14479270780283893,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.914889151549431e-06
+      },
+      {
+        "t": 1.6,
+        "shoulder_blade_sat_gap": -0.14416866827450137,
+        "lower_edge_gap": -0.1143260900267698,
+        "lower_edge_point": [
+          1.2840742362769466,
+          2.2218934976392903,
+          -0.1591534809681962
+        ],
+        "edge_down_error_deg": 0.07638858713097256,
+        "all_part_sat": {
+          "Handle": [
+            -0.2524456409525233,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7672511050815762,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14416866827450137,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6090688014353942e-06
+      },
+      {
+        "t": 1.63333,
+        "shoulder_blade_sat_gap": -0.14357162074568347,
+        "lower_edge_gap": -0.11372270266100881,
+        "lower_edge_point": [
+          1.2840732895384828,
+          2.2225223292188083,
+          -0.15915268986140302
+        ],
+        "edge_down_error_deg": 0.036804959354285724,
+        "all_part_sat": {
+          "Handle": [
+            -0.25255391905928615,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7669479918567557,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14357162074568347,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3322231777990395e-06
+      },
+      {
+        "t": 1.66667,
+        "shoulder_blade_sat_gap": -0.14301499833438652,
+        "lower_edge_gap": -0.11316069257318068,
+        "lower_edge_point": [
+          1.284074307993606,
+          2.2231007666482445,
+          -0.15915213507510298
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2526637990239693,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.76666793772199,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14301499833438652,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0455238265527312e-06
+      },
+      {
+        "t": 1.7,
+        "shoulder_blade_sat_gap": -0.14250257625035395,
+        "lower_edge_gap": -0.11264529859467715,
+        "lower_edge_point": [
+          1.2840728243327109,
+          2.2236173134660766,
+          -0.15915237653897163
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2527743916283899,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7664122828989155,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14250257625035395,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6537796368126177e-06
+      },
+      {
+        "t": 1.73333,
+        "shoulder_blade_sat_gap": -0.14204549063039384,
+        "lower_edge_gap": -0.1127729104164199,
+        "lower_edge_point": [
+          1.2895683959153084,
+          2.229561570127644,
+          -0.15285896989280456
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.252885408489451,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7661866084807992,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14204549063039384,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.638010845369844e-06
+      },
+      {
+        "t": 1.76667,
+        "shoulder_blade_sat_gap": -0.14164289898478094,
+        "lower_edge_gap": -0.11288939991524627,
+        "lower_edge_point": [
+          1.2895677776892358,
+          2.2299429227714107,
+          -0.15285830283386304
+        ],
+        "edge_down_error_deg": 0.03703813491647121,
+        "all_part_sat": {
+          "Handle": [
+            -0.2529948529591659,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7659908455405449,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14164289898478094,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8242732177806006e-06
+      },
+      {
+        "t": 1.8,
+        "shoulder_blade_sat_gap": -0.14130153144640895,
+        "lower_edge_gap": -0.11253836056498556,
+        "lower_edge_point": [
+          1.2895679859405287,
+          2.2302535702612944,
+          -0.15285821431216792
+        ],
+        "edge_down_error_deg": 0.049753038114852,
+        "all_part_sat": {
+          "Handle": [
+            -0.2531011063217815,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7658274858800441,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14130153144640895,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4460574946251272e-06
+      },
+      {
+        "t": 1.83333,
+        "shoulder_blade_sat_gap": -0.14101739668896512,
+        "lower_edge_gap": -0.11224722178816371,
+        "lower_edge_point": [
+          1.289568659043326,
+          2.2304990886463227,
+          -0.15285875712529368
+        ],
+        "edge_down_error_deg": 0.019318252750936866,
+        "all_part_sat": {
+          "Handle": [
+            -0.2532004582518901,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7656944780475019,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14101739668896512,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.111371385674816e-06
+      },
+      {
+        "t": 1.86667,
+        "shoulder_blade_sat_gap": -0.14079033028643556,
+        "lower_edge_gap": -0.11201257657066443,
+        "lower_edge_point": [
+          1.2895690709012155,
+          2.2306848553456136,
+          -0.1528594299616121
+        ],
+        "edge_down_error_deg": 0.033487453288775296,
+        "all_part_sat": {
+          "Handle": [
+            -0.25328962658810084,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.765590178945587,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14079033028643556,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3188839453494476e-06
+      },
+      {
+        "t": 1.9,
+        "shoulder_blade_sat_gap": -0.14061805741873218,
+        "lower_edge_gap": -0.11183464624863282,
+        "lower_edge_point": [
+          1.2895684511511747,
+          2.230817706939701,
+          -0.15285891680225258
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25336528400972835,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7655127663315003,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14061805741873218,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0495679435642143e-06
+      },
+      {
+        "t": 1.93333,
+        "shoulder_blade_sat_gap": -0.140495283725951,
+        "lower_edge_gap": -0.11170812441233402,
+        "lower_edge_point": [
+          1.289567626756644,
+          2.2309055591565103,
+          -0.15285805463204136
+        ],
+        "edge_down_error_deg": 0.050182476020770424,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534229574234439,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654579503590013,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.140495283725951,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6859043843967414e-06
+      },
+      {
+        "t": 1.96667,
+        "shoulder_blade_sat_gap": -0.14042164950165092,
+        "lower_edge_gap": -0.11163064802579276,
+        "lower_edge_point": [
+          1.289568506517543,
+          2.2309592727844314,
+          -0.15285801348292027
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534600401503564,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654261117172829,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14042164950165092,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6953491317969465e-06
+      },
+      {
+        "t": 2.0,
+        "shoulder_blade_sat_gap": -0.14039827979713398,
+        "lower_edge_gap": -0.11160732397899853,
+        "lower_edge_point": [
+          1.289569266452878,
+          2.2309729988807248,
+          -0.1528588786526783
+        ],
+        "edge_down_error_deg": 0.06791338896457058,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534728862694553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654162386630168,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14039827979713398,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6071236735909836e-06
+      }
+    ]
+  },
+  "STANCE_HEAVY_LOCKON": {
+    "min_shoulder_blade_sat": -0.1509179154357551,
+    "min_lower_edge_gap": -0.12000215957741273,
+    "max_edge_down_error": 0.0779712313503483,
+    "max_left_seat_gap": 2.800742407012901e-06,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": -0.14039827979713398,
+        "lower_edge_gap": -0.11160732397899853,
+        "lower_edge_point": [
+          1.289569266452878,
+          2.270972998880725,
+          -0.1528588786526783
+        ],
+        "edge_down_error_deg": 0.06791338896457058,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534728862694553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654162386630168,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14039827979713398,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6071236735909836e-06
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": -0.1404216495016513,
+        "lower_edge_gap": -0.11163064802579292,
+        "lower_edge_point": [
+          1.289568506517543,
+          2.270959272784431,
+          -0.15285801348292027
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534600401503564,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654261117172831,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1404216495016513,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.695349131911402e-06
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": -0.1404952837420569,
+        "lower_edge_gap": -0.11170812433693961,
+        "lower_edge_point": [
+          1.289567626756644,
+          2.270905558865639,
+          -0.15285805463204138
+        ],
+        "edge_down_error_deg": 0.05017587858465589,
+        "all_part_sat": {
+          "Handle": [
+            -0.25342295745116494,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654579504929846,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1404952837420569,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6859043844454655e-06
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": -0.14061805741873168,
+        "lower_edge_gap": -0.11183464624863265,
+        "lower_edge_point": [
+          1.2895684511511747,
+          2.270817706939701,
+          -0.1528589168022526
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25336528400972824,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7655127663315001,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14061805741873168,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0495679433781775e-06
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": -0.1407903302650204,
+        "lower_edge_gap": -0.11201257667078712,
+        "lower_edge_point": [
+          1.2895690709012155,
+          2.2706848557315817,
+          -0.15285942996161211
+        ],
+        "edge_down_error_deg": 0.03350056867231225,
+        "all_part_sat": {
+          "Handle": [
+            -0.2532896265513316,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7655901787455178,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1407903302650204,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3188839454099424e-06
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": -0.14101728387145696,
+        "lower_edge_gap": -0.11224722167658802,
+        "lower_edge_point": [
+          1.2895689573584637,
+          2.2704996271535123,
+          -0.15285809382394525
+        ],
+        "edge_down_error_deg": 0.01150021177793315,
+        "all_part_sat": {
+          "Handle": [
+            -0.25320047045608995,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7656944782708597,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14101728387145696,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3466866899762536e-06
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": -0.14130153142745533,
+        "lower_edge_gap": -0.11253836065338618,
+        "lower_edge_point": [
+          1.2895679859405287,
+          2.270253570601673,
+          -0.15285821431216798
+        ],
+        "edge_down_error_deg": 0.04976082397553255,
+        "all_part_sat": {
+          "Handle": [
+            -0.2531011062893737,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7658274857231432,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14130153142745533,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4460574948263562e-06
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": -0.14164289898478094,
+        "lower_edge_gap": -0.11288939991524627,
+        "lower_edge_point": [
+          1.2895677776892358,
+          2.2699429227714107,
+          -0.15285830283386304
+        ],
+        "edge_down_error_deg": 0.03703813491647121,
+        "all_part_sat": {
+          "Handle": [
+            -0.2529948529591659,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7659908455405449,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14164289898478094,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8242732177806006e-06
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": -0.14204549062040628,
+        "lower_edge_gap": -0.11277291035365206,
+        "lower_edge_point": [
+          1.2895683959153084,
+          2.2695615703060676,
+          -0.15285896989280456
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2528854084724735,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7661866084380196,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14204549062040628,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8943524465567108e-06
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": -0.14250257628161567,
+        "lower_edge_gap": -0.11264529844875248,
+        "lower_edge_point": [
+          1.2840728243327109,
+          2.2636173129128934,
+          -0.15915237653897166
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2527743916813444,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7664122830624528,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14250257628161567,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.653779636877179e-06
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": -0.1430149982483771,
+        "lower_edge_gap": -0.11316069297356246,
+        "lower_edge_point": [
+          1.284074307993606,
+          2.2631007681648607,
+          -0.15915213507510298
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2526637988788333,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.766667937354409,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1430149982483771,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0182252198270838e-06
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": -0.14357261206273314,
+        "lower_edge_gap": -0.11372360100463463,
+        "lower_edge_point": [
+          1.2840737593595586,
+          2.262521648543026,
+          -0.15915234217768787
+        ],
+        "edge_down_error_deg": 0.06702225551577985,
+        "all_part_sat": {
+          "Handle": [
+            -0.25255379474817874,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7669483521594839,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14357261206273314,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8626791450022036e-06
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": -0.1441687866764882,
+        "lower_edge_gap": -0.11432518894070604,
+        "lower_edge_point": [
+          1.2840742401349687,
+          2.261893883260551,
+          -0.15915349156800934
+        ],
+        "edge_down_error_deg": 0.019801964040656355,
+        "all_part_sat": {
+          "Handle": [
+            -0.2524458505414201,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7672510575088632,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1441687866764882,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6492557839886624e-06
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": -0.14479269451227034,
+        "lower_edge_gap": -0.1149559004783417,
+        "lower_edge_point": [
+          1.28407394168832,
+          2.261231314068146,
+          -0.15915198934395747
+        ],
+        "edge_down_error_deg": 0.0779712313503483,
+        "all_part_sat": {
+          "Handle": [
+            -0.25233847579338553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7675691649049415,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14479269451227034,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1012897454917733e-06
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": -0.1454335179968576,
+        "lower_edge_gap": -0.11560423820068366,
+        "lower_edge_point": [
+          1.2840736259786607,
+          2.260545364958569,
+          -0.1591532676808169
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2522317529172878,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7678985407109674,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1454335179968576,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6198360997784137e-06
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": -0.14607987001949557,
+        "lower_edge_gap": -0.11625920724012273,
+        "lower_edge_point": [
+          1.2840731647225416,
+          2.259853996538311,
+          -0.15915191939307136
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25212451418413734,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7682317924219325,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14607987001949557,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 8.918176629070096e-07
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": -0.1467165440565189,
+        "lower_edge_gap": -0.1168899752428228,
+        "lower_edge_point": [
+          1.284073696570789,
+          2.259175263507524,
+          -0.15915222085854264
+        ],
+        "edge_down_error_deg": 0.0452555417614606,
+        "all_part_sat": {
+          "Handle": [
+            -0.2520142142062315,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7685585299607024,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1467165440565189,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.363874661608106e-06
+      },
+      {
+        "t": 0.566667,
+        "shoulder_blade_sat_gap": -0.14733216308745456,
+        "lower_edge_gap": -0.11634166323639444,
+        "lower_edge_point": [
+          1.2785789040427047,
+          2.2530328029453455,
+          -0.165445939625044
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25190118387309246,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7688760722954372,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14733216308745456,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.537705610224303e-06
+      },
+      {
+        "t": 0.6,
+        "shoulder_blade_sat_gap": -0.147916247828226,
+        "lower_edge_gap": -0.11693266936925917,
+        "lower_edge_point": [
+          1.278579137120313,
+          2.2524263976915426,
+          -0.16544648143291893
+        ],
+        "edge_down_error_deg": 0.023069381986799295,
+        "all_part_sat": {
+          "Handle": [
+            -0.2517838188899652,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7691761201120082,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.147916247828226,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.244089756804545e-06
+      },
+      {
+        "t": 0.633333,
+        "shoulder_blade_sat_gap": -0.1484562937501101,
+        "lower_edge_gap": -0.11748134753790246,
+        "lower_edge_point": [
+          1.2785780119035441,
+          2.251881071877784,
+          -0.16544687769164412
+        ],
+        "edge_down_error_deg": 0.07432479100102257,
+        "all_part_sat": {
+          "Handle": [
+            -0.25166135992623845,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7694506166965429,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1484562937501101,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4565836734573522e-06
+      },
+      {
+        "t": 0.666667,
+        "shoulder_blade_sat_gap": -0.14894660314792052,
+        "lower_edge_gap": -0.1179821145249702,
+        "lower_edge_point": [
+          1.2785788857351825,
+          2.251403041225557,
+          -0.16544733292708685
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2515343834606189,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7697004264154355,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14894660314792052,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3804433790175542e-06
+      },
+      {
+        "t": 0.7,
+        "shoulder_blade_sat_gap": -0.14938082029479122,
+        "lower_edge_gap": -0.11842864770022882,
+        "lower_edge_point": [
+          1.2785791824453185,
+          2.2509997063917835,
+          -0.1654471768015718
+        ],
+        "edge_down_error_deg": 0.027116241448044313,
+        "all_part_sat": {
+          "Handle": [
+            -0.251403737898236,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7699188235621193,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14938082029479122,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6626437924840563e-06
+      },
+      {
+        "t": 0.733333,
+        "shoulder_blade_sat_gap": -0.14975580597909455,
+        "lower_edge_gap": -0.11881688641266519,
+        "lower_edge_point": [
+          1.2785789308277085,
+          2.25067167419871,
+          -0.165447279554466
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2512712720141239,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7701065748711247,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14975580597909455,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.795845435754692e-06
+      },
+      {
+        "t": 0.766667,
+        "shoulder_blade_sat_gap": -0.15007033664041924,
+        "lower_edge_gap": -0.11914710910462872,
+        "lower_edge_point": [
+          1.2785800535260217,
+          2.250419931749488,
+          -0.16544650977043443
+        ],
+        "edge_down_error_deg": 0.026804255183032415,
+        "all_part_sat": {
+          "Handle": [
+            -0.25113850923837344,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7702604234417826,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15007033664041924,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5686652497930464e-06
+      },
+      {
+        "t": 0.8,
+        "shoulder_blade_sat_gap": -0.1503267014979217,
+        "lower_edge_gap": -0.11941817075267924,
+        "lower_edge_point": [
+          1.2785782756305204,
+          2.250236716679354,
+          -0.16544571834930893
+        ],
+        "edge_down_error_deg": 0.018201494775215085,
+        "all_part_sat": {
+          "Handle": [
+            -0.2510092318420522,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7703839436887373,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1503267014979217,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.240975691566601e-06
+      },
+      {
+        "t": 0.833333,
+        "shoulder_blade_sat_gap": -0.15052766671132667,
+        "lower_edge_gap": -0.11963420884907161,
+        "lower_edge_point": [
+          1.2785785648770263,
+          2.250114182577356,
+          -0.16544726395042644
+        ],
+        "edge_down_error_deg": 0.0371658067655029,
+        "all_part_sat": {
+          "Handle": [
+            -0.2508877735048123,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7704778300246451,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15052766671132667,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1783297898347156e-06
+      },
+      {
+        "t": 0.866667,
+        "shoulder_blade_sat_gap": -0.15068010643877705,
+        "lower_edge_gap": -0.11979941443136216,
+        "lower_edge_point": [
+          1.2785787929668833,
+          2.2500417589307355,
+          -0.16544740781855374
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2507782582900645,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705474766406989,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15068010643877705,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0039603900954038e-06
+      },
+      {
+        "t": 0.9,
+        "shoulder_blade_sat_gap": -0.15078936927036352,
+        "lower_edge_gap": -0.11992102305813684,
+        "lower_edge_point": [
+          1.278579782160135,
+          2.2500032871325883,
+          -0.1654474764182135
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25068522832332507,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705957224193348,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15078936927036352,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.11676233180104e-06
+      },
+      {
+        "t": 0.933333,
+        "shoulder_blade_sat_gap": -0.1508623858925554,
+        "lower_edge_gap": -0.12000215957741273,
+        "lower_edge_point": [
+          1.2785786953491172,
+          2.2499892392957253,
+          -0.16544739989126966
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25061404912193586,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706269706690752,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1508623858925554,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.659787148811518e-07
+      },
+      {
+        "t": 0.966667,
+        "shoulder_blade_sat_gap": -0.1509044518062746,
+        "lower_edge_gap": -0.11989548188885585,
+        "lower_edge_point": [
+          1.2785781750064427,
+          2.2499847317508803,
+          -0.16544639986544443
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25056856091371194,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706445940341815,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1509044518062746,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.828949873465689e-07
+      },
+      {
+        "t": 1.0,
+        "shoulder_blade_sat_gap": -0.1509179154357551,
+        "lower_edge_gap": -0.11984430319666017,
+        "lower_edge_point": [
+          1.2785788053219962,
+          2.2499845644827383,
+          -0.16544567659709797
+        ],
+        "edge_down_error_deg": 0.059145416233332644,
+        "all_part_sat": {
+          "Handle": [
+            -0.250552142416786,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706494113621337,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1509179154357551,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.800742407012901e-06
+      },
+      {
+        "t": 1.03333,
+        "shoulder_blade_sat_gap": -0.1509044518062746,
+        "lower_edge_gap": -0.11989548188885579,
+        "lower_edge_point": [
+          1.2785781750064427,
+          2.2499847317508803,
+          -0.1654463998654444
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25056856091371194,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706445940341813,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1509044518062746,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.828949873465689e-07
+      },
+      {
+        "t": 1.06667,
+        "shoulder_blade_sat_gap": -0.15086238593847273,
+        "lower_edge_gap": -0.12000215937053743,
+        "lower_edge_point": [
+          1.2785786953491172,
+          2.249989238532578,
+          -0.16544739989126964
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25061404919500335,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7706269708621394,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15086238593847273,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.659787148811518e-07
+      },
+      {
+        "t": 1.1,
+        "shoulder_blade_sat_gap": -0.15078936927036352,
+        "lower_edge_gap": -0.11992102305813684,
+        "lower_edge_point": [
+          1.278579782160135,
+          2.2500032871325883,
+          -0.1654474764182135
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25068522832332507,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7705957224193348,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15078936927036352,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.11676233180104e-06
+      },
+      {
+        "t": 1.13333,
+        "shoulder_blade_sat_gap": -0.15067949079589782,
+        "lower_edge_gap": -0.11979898487917862,
+        "lower_edge_point": [
+          1.2785790228042735,
+          2.2500427890580994,
+          -0.16544692586361268
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25077805709894474,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.770547043829385,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15067949079589782,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6491070181534742e-06
+      },
+      {
+        "t": 1.16667,
+        "shoulder_blade_sat_gap": -0.15052766664030487,
+        "lower_edge_gap": -0.11963420916933043,
+        "lower_edge_point": [
+          1.2785785648770263,
+          2.250114183760417,
+          -0.16544726395042642
+        ],
+        "edge_down_error_deg": 0.03720248093760777,
+        "all_part_sat": {
+          "Handle": [
+            -0.25088777339144247,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7704778296840318,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15052766664030487,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.75277754826847e-06
+      },
+      {
+        "t": 1.2,
+        "shoulder_blade_sat_gap": -0.1503267014521692,
+        "lower_edge_gap": -0.1194181709591361,
+        "lower_edge_point": [
+          1.2785782756305204,
+          2.250236717442511,
+          -0.16544571834930893
+        ],
+        "edge_down_error_deg": 0.018249761180527645,
+        "all_part_sat": {
+          "Handle": [
+            -0.25100923176889384,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7703839433016395,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1503267014521692,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.240975692739945e-06
+      },
+      {
+        "t": 1.23333,
+        "shoulder_blade_sat_gap": -0.1500703365947439,
+        "lower_edge_gap": -0.11914710931094213,
+        "lower_edge_point": [
+          1.2785800535260217,
+          2.2504199325126577,
+          -0.16544650977043443
+        ],
+        "edge_down_error_deg": 0.026837054550228185,
+        "all_part_sat": {
+          "Handle": [
+            -0.25113850916518404,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7702604230541835,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1500703365947439,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5686652497930464e-06
+      },
+      {
+        "t": 1.26667,
+        "shoulder_blade_sat_gap": -0.14975578876327406,
+        "lower_edge_gap": -0.1188167791545458,
+        "lower_edge_point": [
+          1.278578859456187,
+          2.250671727867597,
+          -0.16544735452843562
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2512714104797812,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7701065571617224,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14975578876327406,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.806523565209685e-06
+      },
+      {
+        "t": 1.3,
+        "shoulder_blade_sat_gap": -0.14938082029479127,
+        "lower_edge_gap": -0.11842864770022893,
+        "lower_edge_point": [
+          1.2785791824453188,
+          2.2509997063917835,
+          -0.16544717680157178
+        ],
+        "edge_down_error_deg": 0.027116241448044313,
+        "all_part_sat": {
+          "Handle": [
+            -0.251403737898236,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7699188235621195,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14938082029479127,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6626437924840563e-06
+      },
+      {
+        "t": 1.33333,
+        "shoulder_blade_sat_gap": -0.14894658233585661,
+        "lower_edge_gap": -0.1179820227118944,
+        "lower_edge_point": [
+          1.2785788143901895,
+          2.251403093242751,
+          -0.16544722100229267
+        ],
+        "edge_down_error_deg": 0.028039493833128478,
+        "all_part_sat": {
+          "Handle": [
+            -0.25153451468001575,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7697003500074612,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14894658233585661,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5006029090865025e-06
+      },
+      {
+        "t": 1.36667,
+        "shoulder_blade_sat_gap": -0.14845629373021263,
+        "lower_edge_gap": -0.11748134762846202,
+        "lower_edge_point": [
+          1.278578011903544,
+          2.2518810722138283,
+          -0.16544687769164412
+        ],
+        "edge_down_error_deg": 0.074330002456805,
+        "all_part_sat": {
+          "Handle": [
+            -0.25166135989396105,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7694506165988477,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14845629373021263,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4565836731545063e-06
+      },
+      {
+        "t": 1.4,
+        "shoulder_blade_sat_gap": -0.14791624885878468,
+        "lower_edge_gap": -0.11693243291846911,
+        "lower_edge_point": [
+          1.278579074649664,
+          2.2524263995219105,
+          -0.16544703808140157
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25178384664920384,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7691756400774926,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14791624885878468,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.016235790811018e-06
+      },
+      {
+        "t": 1.43333,
+        "shoulder_blade_sat_gap": -0.14733214591051574,
+        "lower_edge_gap": -0.11634155617373709,
+        "lower_edge_point": [
+          1.2785788327411898,
+          2.2530328561476463,
+          -0.1654460147922872
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2519013222213762,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.768876054766404,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14733214591051574,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5377056100933489e-06
+      },
+      {
+        "t": 1.46667,
+        "shoulder_blade_sat_gap": -0.1467165440886874,
+        "lower_edge_gap": -0.1168899754348714,
+        "lower_edge_point": [
+          1.284073696570789,
+          2.2591752629543724,
+          -0.15915222085854264
+        ],
+        "edge_down_error_deg": 0.04524153990295357,
+        "all_part_sat": {
+          "Handle": [
+            -0.2520142142590755,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7685585301216102,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1467165440886874,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3638746615013563e-06
+      },
+      {
+        "t": 1.5,
+        "shoulder_blade_sat_gap": -0.14607987005440998,
+        "lower_edge_gap": -0.11625920708029558,
+        "lower_edge_point": [
+          1.2840731647225416,
+          2.2598539959353783,
+          -0.15915191939307136
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25212451424175386,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7682317927030062,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14607987005440998,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 8.918176630722728e-07
+      },
+      {
+        "t": 1.53333,
+        "shoulder_blade_sat_gap": -0.1454335180287512,
+        "lower_edge_gap": -0.11560423805417308,
+        "lower_edge_point": [
+          1.2840736259786607,
+          2.2605453644054085,
+          -0.15915326768081692
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2522317529701631,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7678985409948713,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1454335180287512,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6198361000934447e-06
+      },
+      {
+        "t": 1.56667,
+        "shoulder_blade_sat_gap": -0.14479270780283893,
+        "lower_edge_gap": -0.11495593209567129,
+        "lower_edge_point": [
+          1.2840740733234333,
+          2.261231302681831,
+          -0.15915235100803315
+        ],
+        "edge_down_error_deg": 0.06728173653850889,
+        "all_part_sat": {
+          "Handle": [
+            -0.25233851487370906,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7675687644627814,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14479270780283893,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.914889151704319e-06
+      },
+      {
+        "t": 1.6,
+        "shoulder_blade_sat_gap": -0.14416866827450225,
+        "lower_edge_gap": -0.11432609002676997,
+        "lower_edge_point": [
+          1.2840742362769466,
+          2.26189349763929,
+          -0.1591534809681962
+        ],
+        "edge_down_error_deg": 0.07638858713097256,
+        "all_part_sat": {
+          "Handle": [
+            -0.25244564095252353,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7672511050815767,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14416866827450225,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6090688010145321e-06
+      },
+      {
+        "t": 1.63333,
+        "shoulder_blade_sat_gap": -0.14357162074568347,
+        "lower_edge_gap": -0.11372270266100881,
+        "lower_edge_point": [
+          1.2840732895384828,
+          2.2625223292188084,
+          -0.15915268986140302
+        ],
+        "edge_down_error_deg": 0.036804959354285724,
+        "all_part_sat": {
+          "Handle": [
+            -0.25255391905928615,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7669479918567557,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14357162074568347,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3322231777990395e-06
+      },
+      {
+        "t": 1.66667,
+        "shoulder_blade_sat_gap": -0.14301499833438652,
+        "lower_edge_gap": -0.11316069257318068,
+        "lower_edge_point": [
+          1.284074307993606,
+          2.2631007666482446,
+          -0.15915213507510298
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2526637990239693,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.76666793772199,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14301499833438652,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0455238265527312e-06
+      },
+      {
+        "t": 1.7,
+        "shoulder_blade_sat_gap": -0.14250257625035395,
+        "lower_edge_gap": -0.11264529859467715,
+        "lower_edge_point": [
+          1.2840728243327109,
+          2.2636173134660766,
+          -0.15915237653897163
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2527743916283899,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7664122828989155,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14250257625035395,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6537796368126177e-06
+      },
+      {
+        "t": 1.73333,
+        "shoulder_blade_sat_gap": -0.14204549063039384,
+        "lower_edge_gap": -0.1127729104164199,
+        "lower_edge_point": [
+          1.2895683959153084,
+          2.269561570127644,
+          -0.15285896989280456
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.252885408489451,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7661866084807992,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14204549063039384,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.638010845369844e-06
+      },
+      {
+        "t": 1.76667,
+        "shoulder_blade_sat_gap": -0.14164289898478094,
+        "lower_edge_gap": -0.11288939991524627,
+        "lower_edge_point": [
+          1.2895677776892358,
+          2.2699429227714107,
+          -0.15285830283386304
+        ],
+        "edge_down_error_deg": 0.03703813491647121,
+        "all_part_sat": {
+          "Handle": [
+            -0.2529948529591659,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7659908455405449,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14164289898478094,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8242732177806006e-06
+      },
+      {
+        "t": 1.8,
+        "shoulder_blade_sat_gap": -0.14130153144640895,
+        "lower_edge_gap": -0.11253836056498556,
+        "lower_edge_point": [
+          1.2895679859405287,
+          2.2702535702612945,
+          -0.15285821431216792
+        ],
+        "edge_down_error_deg": 0.049753038114852,
+        "all_part_sat": {
+          "Handle": [
+            -0.2531011063217815,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7658274858800441,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14130153144640895,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4460574946251272e-06
+      },
+      {
+        "t": 1.83333,
+        "shoulder_blade_sat_gap": -0.14101739668896512,
+        "lower_edge_gap": -0.11224722178816371,
+        "lower_edge_point": [
+          1.289568659043326,
+          2.2704990886463228,
+          -0.15285875712529368
+        ],
+        "edge_down_error_deg": 0.019318252750936866,
+        "all_part_sat": {
+          "Handle": [
+            -0.2532004582518901,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7656944780475019,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14101739668896512,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.111371385674816e-06
+      },
+      {
+        "t": 1.86667,
+        "shoulder_blade_sat_gap": -0.14079033028643512,
+        "lower_edge_gap": -0.1120125765706646,
+        "lower_edge_point": [
+          1.2895690709012155,
+          2.270684855345613,
+          -0.1528594299616121
+        ],
+        "edge_down_error_deg": 0.033487453288775296,
+        "all_part_sat": {
+          "Handle": [
+            -0.25328962658810106,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.765590178945587,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14079033028643512,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3188839452889525e-06
+      },
+      {
+        "t": 1.9,
+        "shoulder_blade_sat_gap": -0.14061805741873173,
+        "lower_edge_gap": -0.11183464624863265,
+        "lower_edge_point": [
+          1.2895684511511747,
+          2.270817706939701,
+          -0.15285891680225258
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25336528400972824,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7655127663315001,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14061805741873173,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0495679433781775e-06
+      },
+      {
+        "t": 1.93333,
+        "shoulder_blade_sat_gap": -0.140495283725951,
+        "lower_edge_gap": -0.11170812441233385,
+        "lower_edge_point": [
+          1.289567626756644,
+          2.2709055591565104,
+          -0.15285805463204136
+        ],
+        "edge_down_error_deg": 0.050182476020770424,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534229574234439,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654579503590013,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.140495283725951,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6859043843967414e-06
+      },
+      {
+        "t": 1.96667,
+        "shoulder_blade_sat_gap": -0.14042164950165137,
+        "lower_edge_gap": -0.11163064802579292,
+        "lower_edge_point": [
+          1.289568506517543,
+          2.270959272784431,
+          -0.15285801348292027
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534600401503564,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654261117172831,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14042164950165137,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.695349131911402e-06
+      },
+      {
+        "t": 2.0,
+        "shoulder_blade_sat_gap": -0.14039827979713398,
+        "lower_edge_gap": -0.11160732397899853,
+        "lower_edge_point": [
+          1.289569266452878,
+          2.270972998880725,
+          -0.1528588786526783
+        ],
+        "edge_down_error_deg": 0.06791338896457058,
+        "all_part_sat": {
+          "Handle": [
+            -0.2534728862694553,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7654162386630168,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14039827979713398,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6071236735909836e-06
+      }
+    ]
+  },
+  "STANCE_HEAVY_RUN": {
+    "min_shoulder_blade_sat": -0.172700524016619,
+    "min_lower_edge_gap": -0.13652879882220315,
+    "max_edge_down_error": 0.048204203988573766,
+    "max_left_seat_gap": 3.0692427783018272e-06,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": -0.15417313899232898,
+        "lower_edge_gap": -0.12387982839637274,
+        "lower_edge_point": [
+          1.2840717139370734,
+          2.235479764198039,
+          -0.18415208349704063
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.260307159487411,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7739284905595847,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15417313899232898,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 5.712805756887568e-07
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": -0.15517241539578447,
+        "lower_edge_gap": -0.12485892389671821,
+        "lower_edge_point": [
+          1.2840725821109769,
+          2.234791370981352,
+          -0.1826607766407097
+        ],
+        "edge_down_error_deg": 0.03454506661912896,
+        "all_part_sat": {
+          "Handle": [
+            -0.2600890588057011,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7744132161938343,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15517241539578447,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8136922789711432e-06
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": -0.15909406162609402,
+        "lower_edge_gap": -0.12749576554662395,
+        "lower_edge_point": [
+          1.278576732680205,
+          2.2265513026926134,
+          -0.18377918990755868
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2591649826139071,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.77632207277732,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15909406162609402,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4851788810434229e-06
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": -0.16499405500805958,
+        "lower_edge_gap": -0.13205036949939042,
+        "lower_edge_point": [
+          1.2730841175797811,
+          2.2171405213447004,
+          -0.1820402986130185
+        ],
+        "edge_down_error_deg": 0.015585454085770088,
+        "all_part_sat": {
+          "Handle": [
+            -0.2576101581487894,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7792313298800685,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16499405500805958,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1938057209151987e-06
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": -0.16908356709013184,
+        "lower_edge_gap": -0.1347439067680456,
+        "lower_edge_point": [
+          1.2675892693428843,
+          2.2093267059229853,
+          -0.18117883273148588
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25641722625663765,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.781278694103651,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16908356709013184,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 9.182046354312782e-07
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": -0.1694574879024629,
+        "lower_edge_gap": -0.13501246313272264,
+        "lower_edge_point": [
+          1.2675895245348006,
+          2.2089952900148355,
+          -0.17806271296573103
+        ],
+        "edge_down_error_deg": 0.02619351995135328,
+        "all_part_sat": {
+          "Handle": [
+            -0.25677961205596367,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7815116808583422,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1694574879024629,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.0692427783018272e-06
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": -0.16901349031069357,
+        "lower_edge_gap": -0.13525839979259996,
+        "lower_edge_point": [
+          1.273083788274604,
+          2.214682035189208,
+          -0.16952267329277726
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25742493258110716,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7813405217213807,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16901349031069357,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3188091665831303e-06
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": -0.17046129953558792,
+        "lower_edge_gap": -0.13605839393211605,
+        "lower_edge_point": [
+          1.2675894818750086,
+          2.2113196611913235,
+          -0.1685275251752508
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25522158963806124,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.781861996932186,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17046129953558792,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5128994504503361e-06
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": -0.17198590170488953,
+        "lower_edge_gap": -0.13652879882220315,
+        "lower_edge_point": [
+          1.2620930719563193,
+          2.2100136332886695,
+          -0.16566381998332755
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25148335291586454,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7823543668852321,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17198590170488953,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8265937045774548e-06
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": -0.17249156841842195,
+        "lower_edge_gap": -0.13578666623020358,
+        "lower_edge_point": [
+          1.256599647347331,
+          2.207471902503334,
+          -0.16653451822143148
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.24929572908876807,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7824837908958872,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17249156841842195,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.0396293275929615e-06
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": -0.17239157236213487,
+        "lower_edge_gap": -0.13570464962228906,
+        "lower_edge_point": [
+          1.2565999239756456,
+          2.2080049830617665,
+          -0.16562316929495127
+        ],
+        "edge_down_error_deg": 0.028095819347401473,
+        "all_part_sat": {
+          "Handle": [
+            -0.2490931345974431,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.782197951762734,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17239157236213487,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.677458974341045e-07
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": -0.17264491620577632,
+        "lower_edge_gap": -0.13599532510702084,
+        "lower_edge_point": [
+          1.2565990871475778,
+          2.2078792610219464,
+          -0.16583427911965826
+        ],
+        "edge_down_error_deg": 0.037066373559739525,
+        "all_part_sat": {
+          "Handle": [
+            -0.24889779719602922,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7818111389362896,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17264491620577632,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6690714500694815e-06
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": -0.172700524016619,
+        "lower_edge_gap": -0.1359429065966502,
+        "lower_edge_point": [
+          1.2565991512440087,
+          2.206021353029256,
+          -0.16912204065224415
+        ],
+        "edge_down_error_deg": 0.048204203988573766,
+        "all_part_sat": {
+          "Handle": [
+            -0.24989791412479972,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7826476063715685,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.172700524016619,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.7404714502988337e-06
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": -0.17167647694962002,
+        "lower_edge_gap": -0.13604870480016767,
+        "lower_edge_point": [
+          1.262094143426887,
+          2.2074087302923737,
+          -0.17105078646802374
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2531820465110802,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7823324686982406,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17167647694962002,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.6010252051339314e-06
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": -0.17008854985882116,
+        "lower_edge_gap": -0.1356304356033644,
+        "lower_edge_point": [
+          1.2675892280510854,
+          2.2096945953803457,
+          -0.17344120790797815
+        ],
+        "edge_down_error_deg": 0.031081825351729025,
+        "all_part_sat": {
+          "Handle": [
+            -0.25623458627841667,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7817796482603051,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17008854985882116,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4707509479803845e-06
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": -0.1696197412311189,
+        "lower_edge_gap": -0.13518462431741873,
+        "lower_edge_point": [
+          1.2675896760373166,
+          2.2089974577841502,
+          -0.17778269176519249
+        ],
+        "edge_down_error_deg": 0.04496539790477299,
+        "all_part_sat": {
+          "Handle": [
+            -0.25665168492046564,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7815842858798473,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1696197412311189,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.525208766875147e-06
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": -0.17031381899975906,
+        "lower_edge_gap": -0.13603857746091663,
+        "lower_edge_point": [
+          1.267588682923293,
+          2.20905861140696,
+          -0.17935040941758534
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2556434602759716,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7818626152949066,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17031381899975906,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0127668589041926e-06
+      },
+      {
+        "t": 0.566667,
+        "shoulder_blade_sat_gap": -0.1676282986028771,
+        "lower_edge_gap": -0.13337525168434256,
+        "lower_edge_point": [
+          1.2675893312692834,
+          2.2104144256505354,
+          -0.18513801241049907
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.25641305511351,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7805008391061722,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1676282986028771,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 9.904490489144054e-07
+      },
+      {
+        "t": 0.6,
+        "shoulder_blade_sat_gap": -0.16188540085008912,
+        "lower_edge_gap": -0.12972726896829162,
+        "lower_edge_point": [
+          1.2785784801361173,
+          2.2249684845737714,
+          -0.18073576523475537
+        ],
+        "edge_down_error_deg": 0.03145402111047126,
+        "all_part_sat": {
+          "Handle": [
+            -0.2580965797148472,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7776402197411653,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16188540085008912,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4017694966717015e-06
+      },
+      {
+        "t": 0.633333,
+        "shoulder_blade_sat_gap": -0.15664138879686385,
+        "lower_edge_gap": -0.12625777992493642,
+        "lower_edge_point": [
+          1.2840739943551125,
+          2.2339671398068597,
+          -0.18107033617496504
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2595239977139996,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.775086452535749,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15664138879686385,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3915198515903743e-06
+      },
+      {
+        "t": 0.666667,
+        "shoulder_blade_sat_gap": -0.15417313899232898,
+        "lower_edge_gap": -0.12387982839637274,
+        "lower_edge_point": [
+          1.2840717139370734,
+          2.235479764198039,
+          -0.18415208349704063
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.260307159487411,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7739284905595847,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15417313899232898,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 5.712805756887568e-07
+      }
+    ]
+  },
+  "STANCE_HEAVY_SPRINT": {
+    "min_shoulder_blade_sat": -0.17856625184140212,
+    "min_lower_edge_gap": -0.13983743327084103,
+    "max_edge_down_error": 0.06858936733965161,
+    "max_left_seat_gap": 2.0075235604274685e-06,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": -0.15620391742572293,
+        "lower_edge_gap": -0.12508736393330105,
+        "lower_edge_point": [
+          1.278577825010924,
+          2.2299843690030787,
+          -0.19544665203188555
+        ],
+        "edge_down_error_deg": 0.009668542733565664,
+        "all_part_sat": {
+          "Handle": [
+            -0.25688539049563697,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.774431022686461,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15620391742572293,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.7045369623621917e-06
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": -0.1582211243731021,
+        "lower_edge_gap": -0.12596885764264426,
+        "lower_edge_point": [
+          1.2785788289680293,
+          2.228752917550531,
+          -0.19238619710460006
+        ],
+        "edge_down_error_deg": 0.036593917860666215,
+        "all_part_sat": {
+          "Handle": [
+            -0.2563075211516249,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7754343262119963,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1582211243731021,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.0075235604274685e-06
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": -0.16552240732979256,
+        "lower_edge_gap": -0.13179198819872134,
+        "lower_edge_point": [
+          1.267588799433001,
+          2.213305227903564,
+          -0.19475035878035077
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2540755357741751,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7791401656555371,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16552240732979256,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0898368064905374e-06
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": -0.172700921034472,
+        "lower_edge_gap": -0.1364116102230779,
+        "lower_edge_point": [
+          1.2620936325933094,
+          2.2040173488568096,
+          -0.18914806141213797
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2516008356011378,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7829063378779516,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.172700921034472,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 8.645891150752977e-07
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": -0.17347802237573623,
+        "lower_edge_gap": -0.13725700736988244,
+        "lower_edge_point": [
+          1.2620941741995422,
+          2.2034983634264838,
+          -0.18432504841866654
+        ],
+        "edge_down_error_deg": 0.060499433614683275,
+        "all_part_sat": {
+          "Handle": [
+            -0.2519159962555453,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7833334254403557,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17347802237573623,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 9.443924073933352e-07
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": -0.17398244069413593,
+        "lower_edge_gap": -0.1372567675603596,
+        "lower_edge_point": [
+          1.2565996852756247,
+          2.198732769311917,
+          -0.18498404749575872
+        ],
+        "edge_down_error_deg": 0.03793535246207991,
+        "all_part_sat": {
+          "Handle": [
+            -0.25159555101963516,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7835673831651755,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17398244069413593,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1837603053549272e-06
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": -0.17707883426981852,
+        "lower_edge_gap": -0.13942007038726884,
+        "lower_edge_point": [
+          1.2511046467921785,
+          2.197721281813541,
+          -0.17763919291578112
+        ],
+        "edge_down_error_deg": 0.050763856548295065,
+        "all_part_sat": {
+          "Handle": [
+            -0.24662188379142186,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7768270996058539,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17707883426981852,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.620562691930569e-07
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": -0.17856625184140212,
+        "lower_edge_gap": -0.13983743327084103,
+        "lower_edge_point": [
+          1.2456098137411387,
+          2.1964515395228417,
+          -0.17436694493721538
+        ],
+        "edge_down_error_deg": 0.021844453599606337,
+        "all_part_sat": {
+          "Handle": [
+            -0.24295391847371017,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7709042495160494,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17856625184140212,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8105357562965862e-06
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": -0.17836387371680984,
+        "lower_edge_gap": -0.13962941445000632,
+        "lower_edge_point": [
+          1.2456104017366019,
+          2.19701391529373,
+          -0.1732106905368072
+        ],
+        "edge_down_error_deg": 0.03454085835142993,
+        "all_part_sat": {
+          "Handle": [
+            -0.2428683908039257,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7708536326148157,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17836387371680984,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 7.122515511986926e-07
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": -0.17843517107670465,
+        "lower_edge_gap": -0.13965949494921592,
+        "lower_edge_point": [
+          1.2456090494383238,
+          2.1962252559208246,
+          -0.17484151216669605
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.24320978388091036,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7713397885161415,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17843517107670465,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0213026649192774e-06
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": -0.1766149696593019,
+        "lower_edge_gap": -0.1388376268883894,
+        "lower_edge_point": [
+          1.2511041924415578,
+          2.197156235004707,
+          -0.179059312084757
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.24736866366209576,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7780720214646126,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1766149696593019,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.9452675384943196e-06
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": -0.17351891901153793,
+        "lower_edge_gap": -0.1382436892293314,
+        "lower_edge_point": [
+          1.262093463047476,
+          2.2040128942502033,
+          -0.17972360678121618
+        ],
+        "edge_down_error_deg": 0.02548422878086756,
+        "all_part_sat": {
+          "Handle": [
+            -0.25210457351478727,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7833411754641376,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17351891901153793,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 9.985960233862264e-07
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": -0.17345773145466675,
+        "lower_edge_gap": -0.13730539081786935,
+        "lower_edge_point": [
+          1.262094972153557,
+          2.203498897204627,
+          -0.18436034820568717
+        ],
+        "edge_down_error_deg": 0.020334627239966978,
+        "all_part_sat": {
+          "Handle": [
+            -0.2519320175875781,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7833238780501298,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17345773145466675,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5263178374995143e-06
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": -0.17201447398614356,
+        "lower_edge_gap": -0.1369406025047658,
+        "lower_edge_point": [
+          1.2620941707611535,
+          2.2042208222908455,
+          -0.19012143548317123
+        ],
+        "edge_down_error_deg": 0.06858936733965161,
+        "all_part_sat": {
+          "Handle": [
+            -0.2519936935987875,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7825470232800399,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17201447398614356,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3327741727060978e-06
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": -0.16446052806480171,
+        "lower_edge_gap": -0.1306992968915731,
+        "lower_edge_point": [
+          1.26758908286728,
+          2.2138251557553237,
+          -0.1960151685122666
+        ],
+        "edge_down_error_deg": 0.038352020652387804,
+        "all_part_sat": {
+          "Handle": [
+            -0.2545390485824615,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7786052851696413,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16446052806480171,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.9205811596112095e-06
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": -0.15768158742376004,
+        "lower_edge_gap": -0.12655313635174031,
+        "lower_edge_point": [
+          1.2785782757103274,
+          2.2290229809533764,
+          -0.1930098512376408
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2565367441495069,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7751755048329388,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15768158742376004,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.0012574216619953e-06
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": -0.15620391742572293,
+        "lower_edge_gap": -0.12508736393330105,
+        "lower_edge_point": [
+          1.278577825010924,
+          2.2299843690030787,
+          -0.19544665203188555
+        ],
+        "edge_down_error_deg": 0.009668542733565664,
+        "all_part_sat": {
+          "Handle": [
+            -0.25688539049563697,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.774431022686461,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15620391742572293,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.7045369623621917e-06
+      }
+    ]
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "min_shoulder_blade_sat": -0.5788518965472624,
+    "min_lower_edge_gap": -0.29225211118969485,
+    "max_edge_down_error": 75.061724575357,
+    "max_left_seat_gap": 3.194376856673723,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": -0.11608996931997906,
+        "lower_edge_gap": -0.09369976653691897,
+        "lower_edge_point": [
+          1.2950632432548557,
+          2.2764671965615695,
+          -0.14656608735204885
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2439009967906931,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7475588054851722,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.11608996931997906,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3244703380844667e-06
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": -0.12240669761181083,
+        "lower_edge_gap": -0.1095740816704503,
+        "lower_edge_point": [
+          1.341581723112078,
+          2.2669296861942634,
+          -0.16965619823494033
+        ],
+        "edge_down_error_deg": 6.172828623568406,
+        "all_part_sat": {
+          "Handle": [
+            -0.2428997656976783,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7240340699272088,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.12240669761181083,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.051878130969532074
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": -0.23899295165743023,
+        "lower_edge_gap": -0.18203881867194543,
+        "lower_edge_point": [
+          1.427548155469884,
+          2.2212150302703217,
+          -0.2732812175980445
+        ],
+        "edge_down_error_deg": 22.716027948499345,
+        "all_part_sat": {
+          "Handle": [
+            -0.3355781231900406,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.626905508592847,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.23899295165743023,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.1938337456724069
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": -0.3232024518182497,
+        "lower_edge_gap": -0.12312415297696916,
+        "lower_edge_point": [
+          1.434400934642786,
+          2.0973582102645034,
+          -0.523116052511203
+        ],
+        "edge_down_error_deg": 46.66662565843913,
+        "all_part_sat": {
+          "Handle": [
+            -0.4338262029763267,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.5667524335813363,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.3232024518182497,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.4038340431679974
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": -0.4674780452551286,
+        "lower_edge_gap": -0.08674055823106552,
+        "lower_edge_point": [
+          1.5417833142019233,
+          2.1503911250432646,
+          -0.598307797638699
+        ],
+        "edge_down_error_deg": 75.06172313580001,
+        "all_part_sat": {
+          "Handle": [
+            -0.5385572047554148,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6395440045842694,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.4674780452551286,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.6601984256767963
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": -0.5788518965472624,
+        "lower_edge_gap": -0.29225211118969485,
+        "lower_edge_point": [
+          0.9994144311370599,
+          2.0264540666231987,
+          0.06688758622718088
+        ],
+        "edge_down_error_deg": 75.061724575357,
+        "all_part_sat": {
+          "Handle": [
+            -0.6258908874485257,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7647052933137349,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.5788518965472624,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 0.9452584175920812
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": -0.41602090129862535,
+        "lower_edge_gap": 0.06238486619130257,
+        "lower_edge_point": [
+          1.2601918291225647,
+          1.7496417028237137,
+          0.17684865466589245
+        ],
+        "edge_down_error_deg": 46.66670329795157,
+        "all_part_sat": {
+          "Handle": [
+            -0.5103796316848692,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6657074259674884,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.41602090129862535,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.2454419937215384
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": -0.3883409045711338,
+        "lower_edge_gap": 0.37604905869238314,
+        "lower_edge_point": [
+          1.503717604462039,
+          1.5732863792409821,
+          0.2132375071268513
+        ],
+        "edge_down_error_deg": 22.715997292880214,
+        "all_part_sat": {
+          "Handle": [
+            -0.49740998926798835,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6471600380919154,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.3883409045711338,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.5470685449355364
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": -0.2887928998604604,
+        "lower_edge_gap": 0.5166598084378866,
+        "lower_edge_point": [
+          1.6672129476271136,
+          1.494995620870378,
+          0.21269459060208204
+        ],
+        "edge_down_error_deg": 6.172509603676914,
+        "all_part_sat": {
+          "Handle": [
+            -0.45703571156579714,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6563188794289658,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.29795607252112943,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 1.8337057749415562
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": -0.19970566511550503,
+        "lower_edge_gap": 0.5561581755627261,
+        "lower_edge_point": [
+          1.6873310589083668,
+          1.4783101605585183,
+          0.23906306857967807
+        ],
+        "edge_down_error_deg": 6.172552375130523,
+        "all_part_sat": {
+          "Handle": [
+            -0.43217649529135443,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6339556863657692,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.20447444303254292,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.0826810033321292
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": -0.07774398936647742,
+        "lower_edge_gap": 0.5925553360393319,
+        "lower_edge_point": [
+          1.7175710743856536,
+          1.456324660022459,
+          0.27693800037185134
+        ],
+        "edge_down_error_deg": 5.872742717464441,
+        "all_part_sat": {
+          "Handle": [
+            -0.38925780290172807,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.5817139368238347,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.07949137584738875,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.2259911300678255
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": 0.13052557762027295,
+        "lower_edge_gap": 0.6186749255524521,
+        "lower_edge_point": [
+          1.79980457261645,
+          1.4059448434249537,
+          0.38939228534665976
+        ],
+        "edge_down_error_deg": 5.090287679742697,
+        "all_part_sat": {
+          "Handle": [
+            -0.26771477026996415,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4048250577367612,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.13052557762027295,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3261289110921552
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": 0.26797186497895287,
+        "lower_edge_gap": 0.6007169696028718,
+        "lower_edge_point": [
+          1.9258540199884235,
+          1.3385554372654231,
+          0.5509933237735518
+        ],
+        "edge_down_error_deg": 4.000749906997896,
+        "all_part_sat": {
+          "Handle": [
+            -0.28140993348194376,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.12209468120533634,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.26797186497895287,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.4031258583483104
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": 0.35429222105743086,
+        "lower_edge_gap": 0.8104129013453834,
+        "lower_edge_point": [
+          2.108849405673813,
+          1.232752442828884,
+          0.7370980664499894
+        ],
+        "edge_down_error_deg": 2.7782072599283834,
+        "all_part_sat": {
+          "Handle": [
+            -0.4833899774519435,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            0.0349451426128875,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.35429222105743086,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.5053063091825942
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": 0.49755811926385307,
+        "lower_edge_gap": 0.7000847326033439,
+        "lower_edge_point": [
+          2.204835061065995,
+          1.2077762879974734,
+          0.9834166551351168
+        ],
+        "edge_down_error_deg": 1.6010043640477098,
+        "all_part_sat": {
+          "Handle": [
+            -0.5191059667896183,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            0.18290574655344705,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.49755811926385307,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.5457230143110907
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": 0.3798007305540776,
+        "lower_edge_gap": 0.5407400795589001,
+        "lower_edge_point": [
+          2.2348311092794204,
+          1.2078422810898068,
+          1.1284049465952815
+        ],
+        "edge_down_error_deg": 0.64185536823564,
+        "all_part_sat": {
+          "Handle": [
+            -0.5249052399145263,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.10480023456933296,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.3798007305540776,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.557414296167852
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": 0.20095128202563362,
+        "lower_edge_gap": 0.640210388322311,
+        "lower_edge_point": [
+          2.2703607514521305,
+          1.1802379020198492,
+          1.1993654040877344
+        ],
+        "edge_down_error_deg": 0.07307825784818282,
+        "all_part_sat": {
+          "Handle": [
+            -0.36061627623198683,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.10984874125657473,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.17764059104863872,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.583799733813106
+      },
+      {
+        "t": 0.566667,
+        "shoulder_blade_sat_gap": 0.19221693968260511,
+        "lower_edge_gap": 0.6673973606062226,
+        "lower_edge_point": [
+          2.284439367954423,
+          1.1696755225062518,
+          1.2189511265269162
+        ],
+        "edge_down_error_deg": 0.6798435506205214,
+        "all_part_sat": {
+          "Handle": [
+            -0.27048325533960427,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.2064122667645929,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.19221693968260511,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.5942380294222898
+      },
+      {
+        "t": 0.6,
+        "shoulder_blade_sat_gap": 0.2737726727773747,
+        "lower_edge_gap": 0.782522486938104,
+        "lower_edge_point": [
+          2.3449774143461286,
+          1.122627073063641,
+          1.2823185419082217
+        ],
+        "edge_down_error_deg": 5.924172451967883,
+        "all_part_sat": {
+          "Handle": [
+            -0.22098528519657856,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.15336917744064055,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.2737726727773747,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.615773090538202
+      },
+      {
+        "t": 0.633333,
+        "shoulder_blade_sat_gap": 0.28501121911824256,
+        "lower_edge_gap": 0.8789058593872766,
+        "lower_edge_point": [
+          2.411388148326182,
+          1.0444540704068217,
+          1.3584246858107363
+        ],
+        "edge_down_error_deg": 14.371491064303635,
+        "all_part_sat": {
+          "Handle": [
+            -0.1795565927736874,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.14195802454196732,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.27978511942052164,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.6272231113134508
+      },
+      {
+        "t": 0.666667,
+        "shoulder_blade_sat_gap": 0.2514051131018883,
+        "lower_edge_gap": 0.8611614931245515,
+        "lower_edge_point": [
+          2.4549828968792102,
+          0.9665756105220409,
+          1.4104731501384555
+        ],
+        "edge_down_error_deg": 23.886407735272893,
+        "all_part_sat": {
+          "Handle": [
+            -0.1949596700514764,
+            "LowerTorso"
+          ],
+          "Guard": [
+            -0.2014490438281834,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.2514051131018883,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6222779953658497
+      },
+      {
+        "t": 0.7,
+        "shoulder_blade_sat_gap": 0.2603759162888989,
+        "lower_edge_gap": 0.8124370814575012,
+        "lower_edge_point": [
+          2.480940281529757,
+          0.9201638834809076,
+          1.4315321304823
+        ],
+        "edge_down_error_deg": 32.33412786608605,
+        "all_part_sat": {
+          "Handle": [
+            -0.2085709717023848,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.21193034847650216,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.2579517520582386,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.6160411754199435
+      },
+      {
+        "t": 0.733333,
+        "shoulder_blade_sat_gap": 0.27162165186589615,
+        "lower_edge_gap": 0.7930353217266384,
+        "lower_edge_point": [
+          2.49730944603331,
+          0.9077328681628138,
+          1.4346827436435414
+        ],
+        "edge_down_error_deg": 37.58057701697863,
+        "all_part_sat": {
+          "Handle": [
+            -0.24670108806929214,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.17736987035288243,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.2572065755935754,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.617126365551342
+      },
+      {
+        "t": 0.766667,
+        "shoulder_blade_sat_gap": 0.28969832179582544,
+        "lower_edge_gap": 0.8073870488423338,
+        "lower_edge_point": [
+          2.5048584822509423,
+          0.8939285541627057,
+          1.480683583267496
+        ],
+        "edge_down_error_deg": 37.72330801329235,
+        "all_part_sat": {
+          "Handle": [
+            -0.25001457889503176,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.13572702236177236,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.27361051222127797,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.6300865926372663
+      },
+      {
+        "t": 0.8,
+        "shoulder_blade_sat_gap": 0.2981475885769779,
+        "lower_edge_gap": 0.8112102568727028,
+        "lower_edge_point": [
+          2.5078371102107204,
+          0.9301507866123504,
+          1.4678241435440074
+        ],
+        "edge_down_error_deg": 38.28058497210768,
+        "all_part_sat": {
+          "Handle": [
+            -0.23371975069711048,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.14304393871630622,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.2842017880369162,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.629601704126834
+      },
+      {
+        "t": 0.833333,
+        "shoulder_blade_sat_gap": 0.2787338637292619,
+        "lower_edge_gap": 0.7950424432601771,
+        "lower_edge_point": [
+          2.513338621596429,
+          0.9015361059735172,
+          1.395463335542263
+        ],
+        "edge_down_error_deg": 36.4956116180079,
+        "all_part_sat": {
+          "Handle": [
+            -0.24351609013181585,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.1698838655463133,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.26100639308534834,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.582828585198647
+      },
+      {
+        "t": 0.866667,
+        "shoulder_blade_sat_gap": 0.25798634155383715,
+        "lower_edge_gap": 0.7807863668801864,
+        "lower_edge_point": [
+          2.557820448333519,
+          0.859747015557272,
+          1.203287303117742
+        ],
+        "edge_down_error_deg": 27.987893613224625,
+        "all_part_sat": {
+          "Handle": [
+            -0.28491955649958634,
+            "LowerTorso"
+          ],
+          "Guard": [
+            -0.2416464943108882,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.22852063485818375,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.463304647487392
+      },
+      {
+        "t": 0.9,
+        "shoulder_blade_sat_gap": 0.16833808242427273,
+        "lower_edge_gap": 0.8157064519857768,
+        "lower_edge_point": [
+          2.574090264977588,
+          0.7307084778575094,
+          0.8543531213583594
+        ],
+        "edge_down_error_deg": 13.593033316973097,
+        "all_part_sat": {
+          "Handle": [
+            -0.235370964754828,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.29742867003224116,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.16833808242427273,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3620599085285856
+      },
+      {
+        "t": 0.933333,
+        "shoulder_blade_sat_gap": 0.08091881590712846,
+        "lower_edge_gap": 0.9172571303850533,
+        "lower_edge_point": [
+          2.5011657380667707,
+          0.4840688823117987,
+          0.400499824199183
+        ],
+        "edge_down_error_deg": 1.8422097276683074,
+        "all_part_sat": {
+          "Handle": [
+            -0.14070177295811304,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.46862711203055774,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.08091881590712846,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.3790743234962064
+      },
+      {
+        "t": 0.966667,
+        "shoulder_blade_sat_gap": 0.31552991598007607,
+        "lower_edge_gap": 1.0586238656699336,
+        "lower_edge_point": [
+          2.320559775796077,
+          0.1486070275746495,
+          -0.045741541397403204
+        ],
+        "edge_down_error_deg": 12.673886888965155,
+        "all_part_sat": {
+          "Handle": [
+            -0.07266265929946414,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.3854359920970333,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.31552991598007607,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.5257359597382933
+      },
+      {
+        "t": 1.0,
+        "shoulder_blade_sat_gap": 0.5987729468883104,
+        "lower_edge_gap": 1.1501060995844754,
+        "lower_edge_point": [
+          2.0741542451835935,
+          -0.19545884107647649,
+          -0.36984936808190394
+        ],
+        "edge_down_error_deg": 17.560723386368394,
+        "all_part_sat": {
+          "Handle": [
+            -0.13711196578660662,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.007618128615704434,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.3501469026308952,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.744813688078647
+      },
+      {
+        "t": 1.03333,
+        "shoulder_blade_sat_gap": 0.7040746928546419,
+        "lower_edge_gap": 1.2472230174513494,
+        "lower_edge_point": [
+          1.8378314443754724,
+          -0.4654637186218511,
+          -0.5269471299589539
+        ],
+        "edge_down_error_deg": 17.937086324781163,
+        "all_part_sat": {
+          "Handle": [
+            -0.2268207283045781,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.09275954654271945,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.37262781618442775,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 2.9676775282828083
+      },
+      {
+        "t": 1.06667,
+        "shoulder_blade_sat_gap": 0.6391919325006693,
+        "lower_edge_gap": 1.3652380377693267,
+        "lower_edge_point": [
+          1.6748890528905391,
+          -0.6228486596509375,
+          -0.560491579389632
+        ],
+        "edge_down_error_deg": 16.143447630142354,
+        "all_part_sat": {
+          "Handle": [
+            -0.24585118565874087,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.10626250021431449,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.382883079188747,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 3.1315384312375585
+      },
+      {
+        "t": 1.1,
+        "shoulder_blade_sat_gap": 0.6162657044610491,
+        "lower_edge_gap": 1.4585628160124096,
+        "lower_edge_point": [
+          1.6164685729481694,
+          -0.6729681259123725,
+          -0.5561047298007981
+        ],
+        "edge_down_error_deg": 14.99999964424222,
+        "all_part_sat": {
+          "Handle": [
+            -0.20415015770275557,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            0.09339910427969289,
+            "RightLowerArm"
+          ],
+          "Blade": [
+            0.36839910634480044,
+            "RightLowerArm"
+          ]
+        },
+        "left_seat_gap": 3.194376856673723
+      }
+    ]
+  },
+  "STANCE_HEAVY_WALK": {
+    "min_shoulder_blade_sat": -0.16712224746768406,
+    "min_lower_edge_gap": -0.13391562798086443,
+    "max_edge_down_error": 0.07715954845734353,
+    "max_left_seat_gap": 2.7076726972144585e-06,
+    "samples": [
+      {
+        "t": 0.0,
+        "shoulder_blade_sat_gap": -0.15136172119820673,
+        "lower_edge_gap": -0.1229773272226139,
+        "lower_edge_point": [
+          1.2950622571793333,
+          2.246468086807077,
+          -0.16656448334385052
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26448619090539216,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7733842067954837,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15136172119820673,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1428715504078426e-06
+      },
+      {
+        "t": 0.0333333,
+        "shoulder_blade_sat_gap": -0.1516293591872095,
+        "lower_edge_gap": -0.12313075424449371,
+        "lower_edge_point": [
+          1.2950635335004315,
+          2.246273759459752,
+          -0.16619875181573088
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26443385113122486,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7735089375004914,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1516293591872095,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.1221748815547757e-06
+      },
+      {
+        "t": 0.0666667,
+        "shoulder_blade_sat_gap": -0.1525897791174492,
+        "lower_edge_gap": -0.12306661852670092,
+        "lower_edge_point": [
+          1.2895684710141109,
+          2.2400529677427836,
+          -0.17129733259951116
+        ],
+        "edge_down_error_deg": 0.07542230115208594,
+        "all_part_sat": {
+          "Handle": [
+            -0.2642492425142343,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.773954921460372,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1525897791174492,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.140865147294496e-06
+      },
+      {
+        "t": 0.1,
+        "shoulder_blade_sat_gap": -0.15449246848743936,
+        "lower_edge_gap": -0.12491502874722288,
+        "lower_edge_point": [
+          1.2895677386530682,
+          2.238594110753035,
+          -0.1690964414493367
+        ],
+        "edge_down_error_deg": 0.03010112095677581,
+        "all_part_sat": {
+          "Handle": [
+            -0.2638736942070085,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.774843080952687,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15449246848743936,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.7076726972144585e-06
+      },
+      {
+        "t": 0.133333,
+        "shoulder_blade_sat_gap": -0.15725946300511767,
+        "lower_edge_gap": -0.1270521820891486,
+        "lower_edge_point": [
+          1.289567520236614,
+          2.236497963866397,
+          -0.16593485690125467
+        ],
+        "edge_down_error_deg": 0.03682398846764204,
+        "all_part_sat": {
+          "Handle": [
+            -0.26329571776383476,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7761384634756486,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15725946300511767,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.467319654891638e-06
+      },
+      {
+        "t": 0.166667,
+        "shoulder_blade_sat_gap": -0.16036982758320684,
+        "lower_edge_gap": -0.12948972435954875,
+        "lower_edge_point": [
+          1.2840737480505904,
+          2.2287374829737048,
+          -0.16850523269857495
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26258813014096166,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7776011631358989,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16036982758320684,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.2603641595143304e-06
+      },
+      {
+        "t": 0.2,
+        "shoulder_blade_sat_gap": -0.16310231454762775,
+        "lower_edge_gap": -0.130926446874861,
+        "lower_edge_point": [
+          1.2785780557224657,
+          2.221402579808712,
+          -0.17112975796230753
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26189424576221987,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7788890373027284,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16310231454762775,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.7122173810925764e-06
+      },
+      {
+        "t": 0.233333,
+        "shoulder_blade_sat_gap": -0.16490006853418304,
+        "lower_edge_gap": -0.13268884321808022,
+        "lower_edge_point": [
+          1.278578219437055,
+          2.2203513301885303,
+          -0.1681105574681393
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2613924759060973,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7797364903763869,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16490006853418304,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4741629908129287e-06
+      },
+      {
+        "t": 0.266667,
+        "shoulder_blade_sat_gap": -0.16559943431623647,
+        "lower_edge_gap": -0.13335625708486948,
+        "lower_edge_point": [
+          1.2785787548248813,
+          2.220012676280882,
+          -0.1661445222584112
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26126400431798935,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800809345480247,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16559943431623647,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.014913088087883e-06
+      },
+      {
+        "t": 0.3,
+        "shoulder_blade_sat_gap": -0.16534351548840776,
+        "lower_edge_gap": -0.1330480962537623,
+        "lower_edge_point": [
+          1.278578503568216,
+          2.219983224152539,
+          -0.16544712291647756
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26167360266515155,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800155265543616,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16534351548840776,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.7746255348411852e-06
+      },
+      {
+        "t": 0.333333,
+        "shoulder_blade_sat_gap": -0.16505639171335307,
+        "lower_edge_gap": -0.13271303685372504,
+        "lower_edge_point": [
+          1.2785788995047984,
+          2.2200176634045476,
+          -0.16473837037679268
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26206476002979473,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7799343475539043,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16505639171335307,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.9977266413954885e-06
+      },
+      {
+        "t": 0.366667,
+        "shoulder_blade_sat_gap": -0.1653797097392517,
+        "lower_edge_gap": -0.13303119796395735,
+        "lower_edge_point": [
+          1.2785778126180154,
+          2.2204206481075763,
+          -0.16264470623232125
+        ],
+        "edge_down_error_deg": 0.06496608758702836,
+        "all_part_sat": {
+          "Handle": [
+            -0.2617162890149784,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800413481263462,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1653797097392517,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.8171388568569471e-06
+      },
+      {
+        "t": 0.4,
+        "shoulder_blade_sat_gap": -0.16598695461266316,
+        "lower_edge_gap": -0.1336984466232552,
+        "lower_edge_point": [
+          1.2785778054380412,
+          2.2216509410327823,
+          -0.1592654449397652
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26056312423825556,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7801672717880459,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16598695461266316,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3004100517383656e-06
+      },
+      {
+        "t": 0.433333,
+        "shoulder_blade_sat_gap": -0.16658306448807203,
+        "lower_edge_gap": -0.1330924695441975,
+        "lower_edge_point": [
+          1.2730831918192695,
+          2.2182549218951157,
+          -0.1613722398354765
+        ],
+        "edge_down_error_deg": 0.0479355179462904,
+        "all_part_sat": {
+          "Handle": [
+            -0.25880412076421266,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7802073700775448,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16658306448807203,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.066074389017202e-06
+      },
+      {
+        "t": 0.466667,
+        "shoulder_blade_sat_gap": -0.1669805238953178,
+        "lower_edge_gap": -0.13364492731343197,
+        "lower_edge_point": [
+          1.2730839338841196,
+          2.220722179485065,
+          -0.15724645672461882
+        ],
+        "edge_down_error_deg": 0.034937422588215035,
+        "all_part_sat": {
+          "Handle": [
+            -0.2569318401267679,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7801545552621402,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1669805238953178,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 6.126504404178296e-07
+      },
+      {
+        "t": 0.5,
+        "shoulder_blade_sat_gap": -0.16712223386372843,
+        "lower_edge_gap": -0.13391562798086443,
+        "lower_edge_point": [
+          1.2730825523562126,
+          2.2228207323108493,
+          -0.15408011354343962
+        ],
+        "edge_down_error_deg": 0.07677269307425534,
+        "all_part_sat": {
+          "Handle": [
+            -0.2554947593314728,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800447899234824,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16712223386372843,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4424921806486087e-06
+      },
+      {
+        "t": 0.533333,
+        "shoulder_blade_sat_gap": -0.16706621983346565,
+        "lower_edge_gap": -0.1325471190012904,
+        "lower_edge_point": [
+          1.2675895087390985,
+          2.2185556267940867,
+          -0.15863200196827892
+        ],
+        "edge_down_error_deg": 0.06242735322148702,
+        "all_part_sat": {
+          "Handle": [
+            -0.254785384955004,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7799278136542354,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16706621983346565,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4690699831788426e-06
+      },
+      {
+        "t": 0.566667,
+        "shoulder_blade_sat_gap": -0.16693662882537447,
+        "lower_edge_gap": -0.13242478269862762,
+        "lower_edge_point": [
+          1.2675892125376853,
+          2.2189595509649704,
+          -0.15808035012059213
+        ],
+        "edge_down_error_deg": 0.04726537057783597,
+        "all_part_sat": {
+          "Handle": [
+            -0.2546681541117754,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7798427086251565,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16693662882537447,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.9039066376055264e-06
+      },
+      {
+        "t": 0.6,
+        "shoulder_blade_sat_gap": -0.16687225649664938,
+        "lower_edge_gap": -0.13241958398817238,
+        "lower_edge_point": [
+          1.2730840433162427,
+          2.2244874245063393,
+          -0.1517399205990722
+        ],
+        "edge_down_error_deg": 0.07551649331577093,
+        "all_part_sat": {
+          "Handle": [
+            -0.25471628149601067,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7798139787530451,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16687225649664938,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 9.206227217648572e-07
+      },
+      {
+        "t": 0.633333,
+        "shoulder_blade_sat_gap": -0.16693662877480475,
+        "lower_edge_gap": -0.13242478290448578,
+        "lower_edge_point": [
+          1.2675892125376853,
+          2.218959551716915,
+          -0.15808035012059216
+        ],
+        "edge_down_error_deg": 0.047284034020269435,
+        "all_part_sat": {
+          "Handle": [
+            -0.2546681540377188,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7798427082483502,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16693662877480475,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.9039066376297185e-06
+      },
+      {
+        "t": 0.666667,
+        "shoulder_blade_sat_gap": -0.1670662198102213,
+        "lower_edge_gap": -0.1325471190958194,
+        "lower_edge_point": [
+          1.2675895087390985,
+          2.218555627139547,
+          -0.15863200196827895
+        ],
+        "edge_down_error_deg": 0.062433843493180305,
+        "all_part_sat": {
+          "Handle": [
+            -0.25478538492097513,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7799278134810894,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1670662198102213,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4690699831230842e-06
+      },
+      {
+        "t": 0.7,
+        "shoulder_blade_sat_gap": -0.16712224746768406,
+        "lower_edge_gap": -0.13391562795787282,
+        "lower_edge_point": [
+          1.2730825536606631,
+          2.2228207305322067,
+          -0.15408011252359236
+        ],
+        "edge_down_error_deg": 0.07715954845734353,
+        "all_part_sat": {
+          "Handle": [
+            -0.2554947593246938,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800448117135372,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16712224746768406,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.4320358505757078e-06
+      },
+      {
+        "t": 0.733333,
+        "shoulder_blade_sat_gap": -0.166980531947224,
+        "lower_edge_gap": -0.13364498009866277,
+        "lower_edge_point": [
+          1.2730833896379559,
+          2.2207221780456,
+          -0.15724645672461882
+        ],
+        "edge_down_error_deg": 0.025469710687206826,
+        "all_part_sat": {
+          "Handle": [
+            -0.2569318576802956,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7801547508840462,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.166980531947224,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 8.461035877110268e-07
+      },
+      {
+        "t": 0.766667,
+        "shoulder_blade_sat_gap": -0.16658199367924875,
+        "lower_edge_gap": -0.13309145012699564,
+        "lower_edge_point": [
+          1.273082498569438,
+          2.2182554092492546,
+          -0.16137296900592288
+        ],
+        "edge_down_error_deg": 0.06437354563940952,
+        "all_part_sat": {
+          "Handle": [
+            -0.25880376655400306,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7802063088774581,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16658199367924875,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.2566427323354875e-06
+      },
+      {
+        "t": 0.8,
+        "shoulder_blade_sat_gap": -0.1659858684854305,
+        "lower_edge_gap": -0.13369741860287881,
+        "lower_edge_point": [
+          1.2785771052150758,
+          2.2216514298995627,
+          -0.1592661849247569
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2605627718192462,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7801661869504574,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1659858684854305,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 3.913644187890241e-07
+      },
+      {
+        "t": 0.833333,
+        "shoulder_blade_sat_gap": -0.16537970978111577,
+        "lower_edge_gap": -0.13303119779817796,
+        "lower_edge_point": [
+          1.2785778126180154,
+          2.2204206474692,
+          -0.16264470623232125
+        ],
+        "edge_down_error_deg": 0.06495472788082403,
+        "all_part_sat": {
+          "Handle": [
+            -0.26171628907854627,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.780041348434289,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16537970978111577,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.817138856975261e-06
+      },
+      {
+        "t": 0.866667,
+        "shoulder_blade_sat_gap": -0.16505633222140598,
+        "lower_edge_gap": -0.13271305368465186,
+        "lower_edge_point": [
+          1.278578908155026,
+          2.220017651517364,
+          -0.16473836359406763
+        ],
+        "edge_down_error_deg": 0.040565604576109277,
+        "all_part_sat": {
+          "Handle": [
+            -0.26206453763021526,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7799339058470206,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16505633222140598,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.6709448501365756e-06
+      },
+      {
+        "t": 0.9,
+        "shoulder_blade_sat_gap": -0.1653435154884076,
+        "lower_edge_gap": -0.1330480962537619,
+        "lower_edge_point": [
+          1.278578503568216,
+          2.219983224152538,
+          -0.16544712291647756
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2616736026651516,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800155265543625,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1653435154884076,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.7746255347620143e-06
+      },
+      {
+        "t": 0.933333,
+        "shoulder_blade_sat_gap": -0.1655994342803891,
+        "lower_edge_gap": -0.1333562572271071,
+        "lower_edge_point": [
+          1.2785787548248813,
+          2.220012676828308,
+          -0.16614452225841117
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2612640042637233,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7800809342833108,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1655994342803891,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.014913088087883e-06
+      },
+      {
+        "t": 0.966667,
+        "shoulder_blade_sat_gap": -0.1649000686106677,
+        "lower_edge_gap": -0.13268884291340632,
+        "lower_edge_point": [
+          1.278578219437055,
+          2.2203513290148034,
+          -0.1681105574681393
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26139247602240906,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7797364906742893,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1649000686106677,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.2101979553759062e-06
+      },
+      {
+        "t": 1.0,
+        "shoulder_blade_sat_gap": -0.16310231456456636,
+        "lower_edge_gap": -0.13092644680679832,
+        "lower_edge_point": [
+          1.2785780557224657,
+          2.221402579545856,
+          -0.1711297579623075
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.2618942457883,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.778889037377718,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16310231456456636,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.712217381019825e-06
+      },
+      {
+        "t": 1.03333,
+        "shoulder_blade_sat_gap": -0.1603687793537381,
+        "lower_edge_gap": -0.1294889840271079,
+        "lower_edge_point": [
+          1.2840736441832972,
+          2.22873814445541,
+          -0.16850546004387482
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26258812919635655,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7775995603155915,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1603687793537381,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.3940027848043843e-06
+      },
+      {
+        "t": 1.06667,
+        "shoulder_blade_sat_gap": -0.1572594630214486,
+        "lower_edge_gap": -0.12705218217930414,
+        "lower_edge_point": [
+          1.289567520236614,
+          2.2364979636003315,
+          -0.16593485690125462
+        ],
+        "edge_down_error_deg": 0.03681580097438043,
+        "all_part_sat": {
+          "Handle": [
+            -0.26329571779001715,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7761384636143679,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1572594630214486,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.4673196543499203e-06
+      },
+      {
+        "t": 1.1,
+        "shoulder_blade_sat_gap": -0.15449246850348386,
+        "lower_edge_gap": -0.12491502868084342,
+        "lower_edge_point": [
+          1.2895677386530682,
+          2.2385941104870386,
+          -0.1690964414493367
+        ],
+        "edge_down_error_deg": 0.030091109549894784,
+        "all_part_sat": {
+          "Handle": [
+            -0.26387369423323254,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7748430810926557,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15449246850348386,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.707672696953268e-06
+      },
+      {
+        "t": 1.13333,
+        "shoulder_blade_sat_gap": -0.15258962652870506,
+        "lower_edge_gap": -0.12306650303878636,
+        "lower_edge_point": [
+          1.2895683871902535,
+          2.240053187305591,
+          -0.17129688093793713
+        ],
+        "edge_down_error_deg": 0.0651709958345101,
+        "all_part_sat": {
+          "Handle": [
+            -0.26424912529441086,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7739551865515657,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15258962652870506,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.357277097435344e-06
+      },
+      {
+        "t": 1.16667,
+        "shoulder_blade_sat_gap": -0.1516293550192988,
+        "lower_edge_gap": -0.12313087905364317,
+        "lower_edge_point": [
+          1.2950640721191482,
+          2.2462737597877087,
+          -0.1661989379168818
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26443383971795353,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7735088182328691,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1516293550192988,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 2.1221754957871553e-06
+      },
+      {
+        "t": 1.2,
+        "shoulder_blade_sat_gap": -0.15136172119820673,
+        "lower_edge_gap": -0.1229773272226139,
+        "lower_edge_point": [
+          1.2950622571793333,
+          2.246468086807077,
+          -0.16656448334385052
+        ],
+        "edge_down_error_deg": 0.0,
+        "all_part_sat": {
+          "Handle": [
+            -0.26448619090539216,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.7733842067954837,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15136172119820673,
+            "RightUpperArm"
+          ]
+        },
+        "left_seat_gap": 1.1428715504078426e-06
+      }
+    ]
+  }
+}

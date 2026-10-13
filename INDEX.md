@@ -104,6 +104,18 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/*_BLENDER_PROMPT.md` | build briefs: Crossroads, Fate Engine, Sky Citadel weapons |
 | `docs/design/LUCKBOUND_MGD_Original_v0.1.pdf` | original vision, authoritative on intent (a binary; don't read it unless asked) |
 
+### Current fixture refinement references
+
+| Path | Purpose |
+|---|---|
+| `tools/rig_clips/` | Per-weapon control-rig clip modules; one shared content-driven core, approved sword preserved |
+| `docs/design/combat_motion/fixture_foundation_validation.json` | Generic rig tool and sword-preservation evidence |
+| `docs/design/combat_motion/fixture_mixed_grip_validation.json` | Per-clip grip-binding and part-center seat proofs |
+| `docs/design/combat_motion/arm_continuity_validation.json` | Opt-in actual-joint continuity proof and default sword preservation |
+| `docs/design/combat_motion/combined_review_install.json` | Combined original-checkout installed clip hashes and rollback provenance |
+| `docs/design/combat_motion/REFINEMENT_HANDOFF.md` | Owner-requested Claude handoff: current checkout, failures, next steps and review rules |
+| `docs/design/combat_motion/history/GREATSWORD.md` / `SPEAR.md` / `STAFF.md` | Fixture draft passes, owner verdicts and exact failed measurements |
+
 ## 4. "I need toâ€¦" â†’ where
 
 | Task | Go to |

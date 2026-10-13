@@ -1,0 +1,27 @@
+LUCKBOUND Blender profile check passed
+00:00.500  blend            | Read blend: "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\assets\source\animation\combat_rig_spear.blend"
+combat_rig: STANCE_POLEARM_EQUIP 61 frames
+combat_rig: STANCE_POLEARM_IDLE 61 frames
+combat_rig: STANCE_POLEARM_LOCKON 37 frames
+combat_rig: STANCE_POLEARM_RUN 21 frames
+combat_rig: STANCE_POLEARM_SPRINT 17 frames
+combat_rig: STANCE_POLEARM_UNEQUIP 61 frames
+combat_rig: STANCE_POLEARM_WALK 37 frames
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 37, 'sh': 24, 'fl': 2, 'dv': 41}, 'Left': {'p': 61, 'sh': 44, 'fl': 13, 'dv': 42}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_IDLE.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 37, 'sh': 28, 'fl': 3, 'dv': 40}, 'Left': {'p': 61, 'sh': 45, 'fl': 18, 'dv': 41}}
+mocap_retarget: 37 frames, 1.20s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_WALK.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 38, 'sh': 27, 'fl': 1, 'dv': 39}, 'Left': {'p': 60, 'sh': 47, 'fl': 14, 'dv': 41}}
+mocap_retarget: 21 frames, 0.67s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_RUN.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 38, 'sh': 30, 'fl': 2, 'dv': 39}, 'Left': {'p': 60, 'sh': 49, 'fl': 27, 'dv': 40}}
+mocap_retarget: 17 frames, 0.53s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_SPRINT.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 37, 'sh': 24, 'fl': 3, 'dv': 40}, 'Left': {'p': 61, 'sh': 45, 'fl': 14, 'dv': 41}}
+mocap_retarget: 37 frames, 1.20s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_LOCKON.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 76, 'sh': 166, 'fl': 30, 'dv': 71, 'continuity_limit_feasible': True}, 'Left': {'p': 116, 'sh': 127, 'fl': 86, 'dv': 150, 'continuity_limit_feasible': True}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_EQUIP.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 76, 'sh': 166, 'fl': 30, 'dv': 71, 'continuity_limit_feasible': True}, 'Left': {'p': 116, 'sh': 127, 'fl': 86, 'dv': 150, 'continuity_limit_feasible': True}}
+mocap_retarget: 61 frames, 2.00s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\spear_shoulder_combined\rig\clips\STANCE_POLEARM_UNEQUIP.rbxmx

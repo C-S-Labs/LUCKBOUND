@@ -1,0 +1,58 @@
+{
+  "verdict": "PENDING OWNER - STOP AFTER TWO FAILED CORRECTIONS",
+  "installed": false,
+  "weapon": "FIXTURE_CAST",
+  "clips": 14,
+  "stance_prefixes": [
+    "CASTER",
+    "CASTMELEE"
+  ],
+  "holster": {
+    "part": "LowerTorso",
+    "position": [
+      0.9,
+      1,
+      0.9
+    ],
+    "rotation": [
+      0,
+      180,
+      -28
+    ],
+    "draw_swap": 0.25,
+    "sheathe_swap": 0.75,
+    "draw_seconds": 1
+  },
+  "timings": {
+    "IDLE": 2,
+    "WALK": 1.2,
+    "RUN": 0.68,
+    "SPRINT": 0.53,
+    "LOCKON": 2,
+    "EQUIP": 1,
+    "UNEQUIP": 1
+  },
+  "previews": [
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_gaits_caster_draft.gif",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_gaits_caster_draft.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_gaits_caster_draft_slow2x.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_gaits_melee_draft.gif",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_gaits_melee_draft.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_gaits_melee_draft_slow2x.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_stance_caster_draft.gif",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_stance_caster_draft.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_stance_caster_draft_slow2x.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_stance_melee_draft.gif",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_stance_melee_draft.mp4",
+    "C:\\Dev\\branch\\fixture-rig-staff\\docs\\design\\combat_motion\\previews\\motion\\staff_stance_melee_draft_slow2x.mp4"
+  ],
+  "notes": [
+    "No attack keys or production animation installs.",
+    "Existing model length and fixed hand seats unchanged.",
+    "Both held and actual visible seat diagnostics fail clearance.",
+    "Default ONE bind is compensated by hands override in all carries (<=0.085deg rotation delta); TWO custom holster clips lack hands override and depart55.0001deg from authored axis.",
+    "clip_check inherited idle lgap1.30 is metadata conflict: independently measured real fixed left seat gap<=0.0000024 except walk0.09895.",
+    "Fullbody idle/lockon intentionally drives legs; checker carry-mask complaint not waived for other failures.",
+    "No third correction performed; retain all old production assets until Studio and eventual CI acceptance."
+  ]
+}

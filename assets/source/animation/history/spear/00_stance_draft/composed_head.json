@@ -1,0 +1,890 @@
+{
+  "summary": {
+    "head_tilt": 15.817153214600427,
+    "head_facing_error": 28.003079406747446
+  },
+  "rows": [
+    {
+      "name": "Walk gait",
+      "t": 0.0,
+      "head_tilt": 1.000061873828484,
+      "head_facing_error": 13.816052387886723
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.03333333333333333,
+      "head_tilt": 1.6642388149035878,
+      "head_facing_error": 15.910796067436511
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.06666666666666667,
+      "head_tilt": 2.416249990889322,
+      "head_facing_error": 18.05514189168938
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.1,
+      "head_tilt": 3.126048801724484,
+      "head_facing_error": 20.041209763302245
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.13333333333333333,
+      "head_tilt": 3.8804074151519705,
+      "head_facing_error": 21.892983062009435
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.16666666666666666,
+      "head_tilt": 4.327138524088534,
+      "head_facing_error": 23.559650573503717
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.2,
+      "head_tilt": 4.547325778003063,
+      "head_facing_error": 25.074382033505188
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.23333333333333334,
+      "head_tilt": 4.421716870213924,
+      "head_facing_error": 26.406875383489986
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.26666666666666666,
+      "head_tilt": 3.9648009857995716,
+      "head_facing_error": 27.46061896231507
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.3,
+      "head_tilt": 2.757614089245874,
+      "head_facing_error": 27.984812050985912
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.3333333333333333,
+      "head_tilt": 0.5695590591106823,
+      "head_facing_error": 28.003079406747446
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.36666666666666664,
+      "head_tilt": 2.335938546965258,
+      "head_facing_error": 27.639250302959045
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.4,
+      "head_tilt": 3.060455145436461,
+      "head_facing_error": 26.594285332665624
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.43333333333333335,
+      "head_tilt": 3.535196767420591,
+      "head_facing_error": 25.08812045353613
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.4666666666666667,
+      "head_tilt": 3.4230412810089152,
+      "head_facing_error": 23.310838692259622
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.5,
+      "head_tilt": 2.8594051241162,
+      "head_facing_error": 21.43839362923874
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.5333333333333333,
+      "head_tilt": 2.1699537334992316,
+      "head_facing_error": 19.603405896627702
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.5666666666666667,
+      "head_tilt": 1.6353553024471712,
+      "head_facing_error": 17.735178843278238
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.6,
+      "head_tilt": 1.497754472761291,
+      "head_facing_error": 15.729430923925626
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.6333333333333333,
+      "head_tilt": 2.062110277319909,
+      "head_facing_error": 13.619875061630834
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.6666666666666666,
+      "head_tilt": 2.933046242054163,
+      "head_facing_error": 11.583114929650039
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.7,
+      "head_tilt": 3.8623151975197403,
+      "head_facing_error": 9.763954907099896
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.7333333333333333,
+      "head_tilt": 4.729278821856807,
+      "head_facing_error": 8.22539231650521
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.7666666666666667,
+      "head_tilt": 5.496992662780145,
+      "head_facing_error": 7.106724558173619
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.8,
+      "head_tilt": 6.044955605916725,
+      "head_facing_error": 6.490060697943722
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.8333333333333334,
+      "head_tilt": 6.354075457276332,
+      "head_facing_error": 6.294664936560498
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.8666666666666667,
+      "head_tilt": 6.568728113491554,
+      "head_facing_error": 6.370107066132987
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.9,
+      "head_tilt": 6.654570001209697,
+      "head_facing_error": 6.481657072922872
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.9333333333333333,
+      "head_tilt": 6.474294323040258,
+      "head_facing_error": 6.441987754351541
+    },
+    {
+      "name": "Walk gait",
+      "t": 0.9666666666666667,
+      "head_tilt": 5.9513778046159755,
+      "head_facing_error": 6.17343359070104
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.0,
+      "head_tilt": 4.6213344136078796,
+      "head_facing_error": 5.230064044970439
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.0333333333333334,
+      "head_tilt": 3.313366545503484,
+      "head_facing_error": 4.245925332934633
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.0666666666666667,
+      "head_tilt": 2.9801283783117785,
+      "head_facing_error": 3.485398847239925
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.1,
+      "head_tilt": 3.28920949952093,
+      "head_facing_error": 3.149310007682268
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.1333333333333333,
+      "head_tilt": 3.08749331368113,
+      "head_facing_error": 2.584605676463116
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.1666666666666667,
+      "head_tilt": 3.3581352519142893,
+      "head_facing_error": 2.9744293050991413
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.2,
+      "head_tilt": 3.134579740355735,
+      "head_facing_error": 3.856120282242114
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.2333333333333334,
+      "head_tilt": 2.376712280609422,
+      "head_facing_error": 5.0882975734245175
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.2666666666666666,
+      "head_tilt": 1.433267896481226,
+      "head_facing_error": 6.841323904005234
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.3,
+      "head_tilt": 0.8189973065945351,
+      "head_facing_error": 8.991873043702721
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.3333333333333333,
+      "head_tilt": 0.7630667459967259,
+      "head_facing_error": 11.339976992100302
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.3666666666666667,
+      "head_tilt": 1.0000376028854083,
+      "head_facing_error": 13.815804729581957
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.4,
+      "head_tilt": 1.6641687396393365,
+      "head_facing_error": 15.910585533216453
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.4333333333333333,
+      "head_tilt": 2.4161746374781945,
+      "head_facing_error": 18.054925855136535
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.4666666666666666,
+      "head_tilt": 3.12597791294848,
+      "head_facing_error": 20.041009322539637
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.5,
+      "head_tilt": 3.880335757897048,
+      "head_facing_error": 21.89279776599222
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.5333333333333334,
+      "head_tilt": 4.327094192554697,
+      "head_facing_error": 23.55948174653763
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.5666666666666667,
+      "head_tilt": 4.547304023008811,
+      "head_facing_error": 25.074228523660405
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.6,
+      "head_tilt": 4.421733280906754,
+      "head_facing_error": 26.406743280370637
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.6333333333333333,
+      "head_tilt": 3.964847137663984,
+      "head_facing_error": 27.460511745547752
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.6666666666666667,
+      "head_tilt": 2.7577343081507433,
+      "head_facing_error": 27.984756923030954
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.7,
+      "head_tilt": 0.5694826652313549,
+      "head_facing_error": 28.003069509386247
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.7333333333333334,
+      "head_tilt": 2.3357242707286887,
+      "head_facing_error": 27.63927819784685
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.7666666666666666,
+      "head_tilt": 3.060377912224748,
+      "head_facing_error": 26.594389107854237
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.8,
+      "head_tilt": 3.5351555940087973,
+      "head_facing_error": 25.08827371967174
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.8333333333333333,
+      "head_tilt": 3.423049850061303,
+      "head_facing_error": 23.311018058848088
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.8666666666666667,
+      "head_tilt": 2.859448376216086,
+      "head_facing_error": 21.438582663809306
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.9,
+      "head_tilt": 2.170013121450567,
+      "head_facing_error": 19.603591493647162
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.9333333333333333,
+      "head_tilt": 1.635398891265396,
+      "head_facing_error": 17.73536425686882
+    },
+    {
+      "name": "Walk gait",
+      "t": 1.9666666666666666,
+      "head_tilt": 1.4977300627455916,
+      "head_facing_error": 15.729628250084092
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.0,
+      "head_tilt": 2.0620318997716467,
+      "head_facing_error": 13.620081571893342
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.033333333333333,
+      "head_tilt": 2.9329469183045194,
+      "head_facing_error": 11.583310173836814
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.066666666666667,
+      "head_tilt": 3.8622173995693703,
+      "head_facing_error": 9.764124766720013
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.1,
+      "head_tilt": 4.729191429582113,
+      "head_facing_error": 8.225527846162892
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.1333333333333333,
+      "head_tilt": 5.49691397434523,
+      "head_facing_error": 7.106808217702912
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.1666666666666665,
+      "head_tilt": 6.044898855026376,
+      "head_facing_error": 6.490091364115162
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.2,
+      "head_tilt": 6.354043350992059,
+      "head_facing_error": 6.294662700458611
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.2333333333333334,
+      "head_tilt": 6.568704552242798,
+      "head_facing_error": 6.37008645548318
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.2666666666666666,
+      "head_tilt": 6.65455972230576,
+      "head_facing_error": 6.481638076195566
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.3,
+      "head_tilt": 6.474314766290777,
+      "head_facing_error": 6.441988917771833
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.3333333333333335,
+      "head_tilt": 5.9514301732693395,
+      "head_facing_error": 6.173457500598069
+    },
+    {
+      "name": "Walk gait",
+      "t": 2.3666666666666667,
+      "head_tilt": 4.621467103954861,
+      "head_facing_error": 5.230154152859467
+    },
+    {
+      "name": "Run blend",
+      "t": 0.0,
+      "head_tilt": 4.953338888421473,
+      "head_facing_error": 13.578979385943882
+    },
+    {
+      "name": "Run blend",
+      "t": 0.03333333333333333,
+      "head_tilt": 2.9760995796215686,
+      "head_facing_error": 14.419649735029202
+    },
+    {
+      "name": "Run blend",
+      "t": 0.06666666666666667,
+      "head_tilt": 1.8591384269007178,
+      "head_facing_error": 15.713741042525626
+    },
+    {
+      "name": "Run blend",
+      "t": 0.1,
+      "head_tilt": 2.0228656995969962,
+      "head_facing_error": 17.23660902990023
+    },
+    {
+      "name": "Run blend",
+      "t": 0.13333333333333333,
+      "head_tilt": 2.4948811735286522,
+      "head_facing_error": 18.742664651909244
+    },
+    {
+      "name": "Run blend",
+      "t": 0.16666666666666666,
+      "head_tilt": 2.5381642130273114,
+      "head_facing_error": 19.906596253416236
+    },
+    {
+      "name": "Run blend",
+      "t": 0.2,
+      "head_tilt": 2.4903029377841173,
+      "head_facing_error": 20.82129170505988
+    },
+    {
+      "name": "Run blend",
+      "t": 0.23333333333333334,
+      "head_tilt": 3.036885825518093,
+      "head_facing_error": 21.55908935000798
+    },
+    {
+      "name": "Run blend",
+      "t": 0.26666666666666666,
+      "head_tilt": 4.5506723089896735,
+      "head_facing_error": 22.13166963520963
+    },
+    {
+      "name": "Run blend",
+      "t": 0.3,
+      "head_tilt": 8.60417526117459,
+      "head_facing_error": 22.225122865681584
+    },
+    {
+      "name": "Run blend",
+      "t": 0.3333333333333333,
+      "head_tilt": 10.674420638593066,
+      "head_facing_error": 20.662661543501063
+    },
+    {
+      "name": "Run blend",
+      "t": 0.36666666666666664,
+      "head_tilt": 6.83909827897443,
+      "head_facing_error": 15.757346990674254
+    },
+    {
+      "name": "Run gait",
+      "t": 0.4,
+      "head_tilt": 1.1345455292626638,
+      "head_facing_error": 11.294910217476884
+    },
+    {
+      "name": "Run gait",
+      "t": 0.43333333333333335,
+      "head_tilt": 3.5172971477880552,
+      "head_facing_error": 9.995436421791988
+    },
+    {
+      "name": "Run gait",
+      "t": 0.4666666666666667,
+      "head_tilt": 5.139259100552576,
+      "head_facing_error": 9.01178944672804
+    },
+    {
+      "name": "Run gait",
+      "t": 0.5,
+      "head_tilt": 5.693911985218271,
+      "head_facing_error": 8.039829272976776
+    },
+    {
+      "name": "Run gait",
+      "t": 0.5333333333333333,
+      "head_tilt": 5.422859313261377,
+      "head_facing_error": 6.920694557618845
+    },
+    {
+      "name": "Run gait",
+      "t": 0.5666666666666667,
+      "head_tilt": 4.581534547297165,
+      "head_facing_error": 5.694541247943479
+    },
+    {
+      "name": "Run gait",
+      "t": 0.6,
+      "head_tilt": 3.629132873724448,
+      "head_facing_error": 4.708989337928338
+    },
+    {
+      "name": "Run gait",
+      "t": 0.6333333333333333,
+      "head_tilt": 2.759624656272288,
+      "head_facing_error": 3.9812954715096707
+    },
+    {
+      "name": "Run gait",
+      "t": 0.6666666666666666,
+      "head_tilt": 0.9625379829321163,
+      "head_facing_error": 3.3567396266421996
+    },
+    {
+      "name": "Run gait",
+      "t": 0.7,
+      "head_tilt": 3.4625189967134795,
+      "head_facing_error": 5.61661668730993
+    },
+    {
+      "name": "Run gait",
+      "t": 0.7333333333333333,
+      "head_tilt": 6.499471598745275,
+      "head_facing_error": 9.12899367950583
+    },
+    {
+      "name": "Run gait",
+      "t": 0.7666666666666667,
+      "head_tilt": 4.257143956983637,
+      "head_facing_error": 10.800458159733774
+    },
+    {
+      "name": "Run gait",
+      "t": 0.8,
+      "head_tilt": 1.96367519370139,
+      "head_facing_error": 12.683988652330102
+    },
+    {
+      "name": "Run gait",
+      "t": 0.8333333333333334,
+      "head_tilt": 2.101089838373767,
+      "head_facing_error": 14.103404219885716
+    },
+    {
+      "name": "Run gait",
+      "t": 0.8666666666666667,
+      "head_tilt": 3.2107217764378206,
+      "head_facing_error": 15.754064657973268
+    },
+    {
+      "name": "Run gait",
+      "t": 0.9,
+      "head_tilt": 4.1280531973652925,
+      "head_facing_error": 17.418335237177722
+    },
+    {
+      "name": "Run gait",
+      "t": 0.9333333333333333,
+      "head_tilt": 4.505118976246245,
+      "head_facing_error": 18.926569559929998
+    },
+    {
+      "name": "Run gait",
+      "t": 0.9666666666666667,
+      "head_tilt": 4.01377428305787,
+      "head_facing_error": 19.97096103212078
+    },
+    {
+      "name": "Run gait",
+      "t": 1.0,
+      "head_tilt": 3.0849305018125586,
+      "head_facing_error": 20.748705345990317
+    },
+    {
+      "name": "Run gait",
+      "t": 1.0333333333333334,
+      "head_tilt": 2.499002438488057,
+      "head_facing_error": 21.370547540647944
+    },
+    {
+      "name": "Run gait",
+      "t": 1.0666666666666667,
+      "head_tilt": 3.485063909006859,
+      "head_facing_error": 21.854084920523256
+    },
+    {
+      "name": "Run gait",
+      "t": 1.1,
+      "head_tilt": 7.6160442812680165,
+      "head_facing_error": 21.833548407169584
+    },
+    {
+      "name": "Run gait",
+      "t": 1.1333333333333333,
+      "head_tilt": 10.012951030712289,
+      "head_facing_error": 20.32993443982857
+    },
+    {
+      "name": "Run gait",
+      "t": 1.1666666666666667,
+      "head_tilt": 6.531767923449709,
+      "head_facing_error": 15.636829915396527
+    },
+    {
+      "name": "Run gait",
+      "t": 1.2,
+      "head_tilt": 1.1345455292626638,
+      "head_facing_error": 11.294910217476916
+    },
+    {
+      "name": "Run gait",
+      "t": 1.2333333333333334,
+      "head_tilt": 3.5172971477880552,
+      "head_facing_error": 9.995436421791988
+    },
+    {
+      "name": "Run gait",
+      "t": 1.2666666666666666,
+      "head_tilt": 5.139259100552576,
+      "head_facing_error": 9.01178944672804
+    },
+    {
+      "name": "Run gait",
+      "t": 1.3,
+      "head_tilt": 5.693911985218271,
+      "head_facing_error": 8.039829272976776
+    },
+    {
+      "name": "Run gait",
+      "t": 1.3333333333333333,
+      "head_tilt": 5.422859313261377,
+      "head_facing_error": 6.920694557618845
+    },
+    {
+      "name": "Run gait",
+      "t": 1.3666666666666667,
+      "head_tilt": 4.581534547297165,
+      "head_facing_error": 5.694541247943479
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.0,
+      "head_tilt": 15.817153214600427,
+      "head_facing_error": 6.398057590718622
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.03333333333333333,
+      "head_tilt": 13.013562972617178,
+      "head_facing_error": 8.585345103287167
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.06666666666666667,
+      "head_tilt": 12.696105481449516,
+      "head_facing_error": 12.5532468737504
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.1,
+      "head_tilt": 13.42187396850273,
+      "head_facing_error": 14.296465182001153
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.13333333333333333,
+      "head_tilt": 13.47679763883733,
+      "head_facing_error": 13.132599396619945
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.16666666666666666,
+      "head_tilt": 13.24139370023926,
+      "head_facing_error": 10.918943175763577
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.2,
+      "head_tilt": 12.235231387614173,
+      "head_facing_error": 10.099195041039847
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.23333333333333334,
+      "head_tilt": 11.550097845336255,
+      "head_facing_error": 10.467944337552
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.26666666666666666,
+      "head_tilt": 12.75197239219403,
+      "head_facing_error": 10.634826307933608
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.3,
+      "head_tilt": 13.491302208309751,
+      "head_facing_error": 6.342986847833913
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.3333333333333333,
+      "head_tilt": 14.839153738919048,
+      "head_facing_error": 6.980844336268586
+    },
+    {
+      "name": "Sprint blend",
+      "t": 0.36666666666666664,
+      "head_tilt": 14.464355996748521,
+      "head_facing_error": 5.493772276384208
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.4,
+      "head_tilt": 13.814512511729095,
+      "head_facing_error": 4.04979726465114
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.43333333333333335,
+      "head_tilt": 13.73085202338389,
+      "head_facing_error": 4.550655221699382
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.4666666666666667,
+      "head_tilt": 13.994958842542514,
+      "head_facing_error": 4.961873541315577
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.5,
+      "head_tilt": 14.697395615803476,
+      "head_facing_error": 5.217574330335576
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.5333333333333333,
+      "head_tilt": 15.383197302544191,
+      "head_facing_error": 5.851440540463303
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.5666666666666667,
+      "head_tilt": 14.797996293136052,
+      "head_facing_error": 5.3020788471339735
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.6,
+      "head_tilt": 13.16988533298952,
+      "head_facing_error": 9.604436466961946
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.6333333333333333,
+      "head_tilt": 13.814854766340178,
+      "head_facing_error": 14.048359123667993
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.6666666666666666,
+      "head_tilt": 14.682213882936257,
+      "head_facing_error": 15.717693172887254
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.7,
+      "head_tilt": 14.4104064135386,
+      "head_facing_error": 14.223205600852852
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.7333333333333333,
+      "head_tilt": 13.716183476243234,
+      "head_facing_error": 11.468262681105477
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.7666666666666667,
+      "head_tilt": 12.589282365518375,
+      "head_facing_error": 10.421834195345836
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.8,
+      "head_tilt": 12.228129794484849,
+      "head_facing_error": 11.230355034077103
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.8333333333333334,
+      "head_tilt": 13.260840896352507,
+      "head_facing_error": 11.396641024133915
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.8666666666666667,
+      "head_tilt": 13.388180044484374,
+      "head_facing_error": 6.317627549851717
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.9,
+      "head_tilt": 14.64851249328127,
+      "head_facing_error": 6.659226416891326
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.9333333333333333,
+      "head_tilt": 14.377724965103214,
+      "head_facing_error": 5.340871599297278
+    },
+    {
+      "name": "Sprint gait",
+      "t": 0.9666666666666667,
+      "head_tilt": 13.81451614207484,
+      "head_facing_error": 4.0498014838288885
+    },
+    {
+      "name": "Sprint gait",
+      "t": 1.0,
+      "head_tilt": 13.730849865074994,
+      "head_facing_error": 4.55065217095048
+    },
+    {
+      "name": "Sprint gait",
+      "t": 1.0333333333333334,
+      "head_tilt": 13.994955454237402,
+      "head_facing_error": 4.961867814879073
+    },
+    {
+      "name": "Sprint gait",
+      "t": 1.0666666666666667,
+      "head_tilt": 14.697386638005684,
+      "head_facing_error": 5.217565801773639
+    }
+  ]
+}

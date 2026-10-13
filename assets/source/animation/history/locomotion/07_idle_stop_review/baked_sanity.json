@@ -1,0 +1,92 @@
+{
+  "Idle": {
+    "seconds": 1.9,
+    "floor_min": -1.8251593743023875e-06,
+    "floor_final": [
+      -5.283078552409393e-07,
+      -9.637955553642996e-07
+    ],
+    "knee_final": [
+      18.027500883761217,
+      18.027536353923193
+    ],
+    "head_matrix_identity_error": 1.4072687761535345e-06,
+    "chest_pitch_final": -0.0,
+    "chest_pitch_max_abs": 0.4498279344013996,
+    "before_floor_min": -0.014186335221400004,
+    "before_floor_first": -0.01159014107923717,
+    "worst_floor_time": 0.166667
+  },
+  "WalkStopRight": {
+    "seconds": 1.1,
+    "floor_min": -0.00800648552776595,
+    "floor_final": [
+      -5.283078552409393e-07,
+      -9.637955553642996e-07
+    ],
+    "knee_final": [
+      18.027500883761217,
+      18.027536353923193
+    ],
+    "head_matrix_identity_error": 1.511027173291547e-06,
+    "chest_pitch_final": -0.0,
+    "chest_pitch_max_abs": 2.7972173083829097,
+    "before_floor_min": -0.008005052284731917,
+    "before_floor_first": 0.0022440043681943855,
+    "worst_floor_time": 0.1
+  },
+  "WalkStopLeft": {
+    "seconds": 1.1,
+    "floor_min": -0.008005799528982838,
+    "floor_final": [
+      -5.283078552409393e-07,
+      -9.637955553642996e-07
+    ],
+    "knee_final": [
+      18.027500883761217,
+      18.027536353923193
+    ],
+    "head_matrix_identity_error": 1.511027173291547e-06,
+    "chest_pitch_final": -0.0,
+    "chest_pitch_max_abs": 2.7972173083829097,
+    "before_floor_min": -0.008005052284731917,
+    "before_floor_first": 0.0022440043681943855,
+    "worst_floor_time": 0.1
+  },
+  "RunStopRight": {
+    "seconds": 0.9,
+    "floor_min": -0.04555201266115372,
+    "floor_final": [
+      -5.283078552409393e-07,
+      -9.637955553642996e-07
+    ],
+    "knee_final": [
+      18.027500883761217,
+      18.027536353923193
+    ],
+    "head_matrix_identity_error": 1.8150421709636633e-06,
+    "chest_pitch_final": -0.0,
+    "chest_pitch_max_abs": 38.109144980027146,
+    "before_floor_min": -0.23236989143959796,
+    "before_floor_first": -0.045550580823551456,
+    "worst_floor_time": 0.2
+  },
+  "RunStopLeft": {
+    "seconds": 0.9,
+    "floor_min": -0.04555195660618416,
+    "floor_final": [
+      -5.283078552409393e-07,
+      -9.637955553642996e-07
+    ],
+    "knee_final": [
+      18.027500883761217,
+      18.027536353923193
+    ],
+    "head_matrix_identity_error": 1.8150421709636633e-06,
+    "chest_pitch_final": -0.0,
+    "chest_pitch_max_abs": 38.109144980027146,
+    "before_floor_min": -0.23236989143959796,
+    "before_floor_first": -0.045550580823551456,
+    "worst_floor_time": 0.366667
+  }
+}

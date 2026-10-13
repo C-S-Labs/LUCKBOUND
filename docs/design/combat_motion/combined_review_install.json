@@ -1,0 +1,243 @@
+{
+  "original_head": "de424c789996e2a76f72edcd197ce38a937fc31d",
+  "purpose": "Owner-authorized combined Studio review; failed draft quality remains unaccepted",
+  "source_commits": {
+    "greatsword": "e09d55d",
+    "spear": "5f4b880",
+    "staff": "d79711f"
+  },
+  "installed_clips": {
+    "STANCE_HEAVY_EQUIP": {
+      "sha256": "846fd736142e6b9f0b5420fcb940a90256bbad06c52a57e22fb03bd7c15e156a",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_EQUIP.rbxmx"
+    },
+    "STANCE_HEAVY_IDLE": {
+      "sha256": "35552cdb3957514bbc572be064f2fab714f916fda962f02191a86b980e0fd6ec",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_IDLE.rbxmx"
+    },
+    "STANCE_HEAVY_LOCKON": {
+      "sha256": "a546a02f52b90f75c8751c7da98b25f50a62861814b52bb62d63427192548ca9",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_LOCKON.rbxmx"
+    },
+    "STANCE_HEAVY_RUN": {
+      "sha256": "b6cea1e0291ab6f1b8413e13c988c355f3c122028aa259685689931257756d67",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_RUN.rbxmx"
+    },
+    "STANCE_HEAVY_SPRINT": {
+      "sha256": "09338e0beac0462e2e99341fd3943fe0a3e4550b1b628ab9c6b6bf3f4885a501",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_SPRINT.rbxmx"
+    },
+    "STANCE_HEAVY_UNEQUIP": {
+      "sha256": "0cdad8ef11b9da06205f535336b5ad20d92656a5464ed528bca6d6989873751d",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_UNEQUIP.rbxmx"
+    },
+    "STANCE_HEAVY_WALK": {
+      "sha256": "88e1cc4ad3d8057c5cb456f793c67cddd2af5e64e254f4c39f1e4eb6bd0d5763",
+      "class": "greatsword",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\greatsword_shoulder_combined\\clips\\STANCE_HEAVY_WALK.rbxmx"
+    },
+    "STANCE_POLEARM_EQUIP": {
+      "sha256": "977f2dcd43c97bcbb1a185efae6ce3d631e196bd655a7cb6c593d1dbb74243cf",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_EQUIP.rbxmx"
+    },
+    "STANCE_POLEARM_IDLE": {
+      "sha256": "f31a542c681ca1610e10d0899ae7df12fa9d12cd28a1c64362af062a853048c6",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_IDLE.rbxmx"
+    },
+    "STANCE_POLEARM_LOCKON": {
+      "sha256": "a21c21674864800ab152d3e35fabcedd54c52b3a88702ed4ce5528950348d89e",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_LOCKON.rbxmx"
+    },
+    "STANCE_POLEARM_RUN": {
+      "sha256": "6ec1adf4a3dcad681aefd824f2f0bcf98ae70136758dfdaddbd930d2dec61807",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_RUN.rbxmx"
+    },
+    "STANCE_POLEARM_SPRINT": {
+      "sha256": "d0a252194566e8dca25b026e252dbf5f535432a4731c5f7527948423b47f219c",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_SPRINT.rbxmx"
+    },
+    "STANCE_POLEARM_UNEQUIP": {
+      "sha256": "59ac2af1060ee09a7b397d9451f6ac31024f10f2f8946d4a6c38a726073d089d",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_UNEQUIP.rbxmx"
+    },
+    "STANCE_POLEARM_WALK": {
+      "sha256": "8d3d8992d8c2156dd77925ab559184298391361d431df84a828727fc4db10d68",
+      "class": "spear",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\spear_shoulder_combined\\rig\\clips\\STANCE_POLEARM_WALK.rbxmx"
+    },
+    "STANCE_CASTER_EQUIP": {
+      "sha256": "89ade6b1098c38e5044c1397fa763594ef10e70bc80c4d7aeb8988c5956c4aa1",
+      "class": "staff",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\staff_shoulder_combined\\tool_rebake\\clips\\STANCE_CASTER_EQUIP.rbxmx"
+    },
+    "STANCE_CASTER_IDLE": {
+      "sha256": "4212965a41f8166d0f91cb83b4869c4a000f45b4e4c4516592ccf396b61e38e2",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTER_IDLE.rbxmx"
+    },
+    "STANCE_CASTER_LOCKON": {
+      "sha256": "414cf9bea9b37bc39654cc91fab26f75ff435ff1a8b115b3040d712a2d42500b",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTER_LOCKON.rbxmx"
+    },
+    "STANCE_CASTER_RUN": {
+      "sha256": "a1157a659f26df7a508c7ce35e4580b05db1bd142b999f1ea79424741b168aad",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTER_RUN.rbxmx"
+    },
+    "STANCE_CASTER_SPRINT": {
+      "sha256": "cf0060cc43ad448c73b5bdc5335b0151d07272518378c44c57cf9f7098b89609",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTER_SPRINT.rbxmx"
+    },
+    "STANCE_CASTER_UNEQUIP": {
+      "sha256": "1944bee250cea84d656522247c9381455b2d4884cfa3daa97e8b196d9697cdb1",
+      "class": "staff",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\staff_shoulder_combined\\tool_rebake\\clips\\STANCE_CASTER_UNEQUIP.rbxmx"
+    },
+    "STANCE_CASTER_WALK": {
+      "sha256": "aaf0a751036b793f1f4fc7298f0191a9118d3cb6043f9f0b632bf3c0ba87b111",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTER_WALK.rbxmx"
+    },
+    "STANCE_CASTMELEE_EQUIP": {
+      "sha256": "de76a8c0c684ac87a79df704d78efec8da11c32fbdbb42f0fc481c08585b841e",
+      "class": "staff",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\staff_shoulder_combined\\tool_rebake\\clips\\STANCE_CASTMELEE_EQUIP.rbxmx"
+    },
+    "STANCE_CASTMELEE_IDLE": {
+      "sha256": "3672fc0de942071f0dd15631d6dd7ff39e9070503ccc09bc5c3239eb27a7e1ee",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTMELEE_IDLE.rbxmx"
+    },
+    "STANCE_CASTMELEE_LOCKON": {
+      "sha256": "8bd7ee295ddd103f09063a319279ae774c5d869d2186b3bbbb7010735008418d",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTMELEE_LOCKON.rbxmx"
+    },
+    "STANCE_CASTMELEE_RUN": {
+      "sha256": "070ff86ef4b9c93974bab046152c58b0d154d79f4ace05b9e14eb7a0609f0607",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTMELEE_RUN.rbxmx"
+    },
+    "STANCE_CASTMELEE_SPRINT": {
+      "sha256": "50684736af143cfc3ca105f2547a12c5cb903dc702ae2b4423efe971a870fe68",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTMELEE_SPRINT.rbxmx"
+    },
+    "STANCE_CASTMELEE_UNEQUIP": {
+      "sha256": "43f8354aa38a46cd89e879bf074e900779e8cc5dd324f29502ca2a5ee9a6c599",
+      "class": "staff",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\staff_shoulder_combined\\tool_rebake\\clips\\STANCE_CASTMELEE_UNEQUIP.rbxmx"
+    },
+    "STANCE_CASTMELEE_WALK": {
+      "sha256": "44935d105b8b7c7cd0184805dc0a2e3de36baca8a53a4c78c25564bb51180683",
+      "class": "staff",
+      "source": "C:\\Dev\\branch\\fixture-rig-staff\\assets\\source\\animation\\history\\staff\\02_over_shoulder\\STANCE_CASTMELEE_WALK.rbxmx"
+    },
+    "Idle": {
+      "sha256": "440edbb07005ace89f6c38a37fae2066a9ef9da8488de0658bc7a31a383b8a9e",
+      "class": "base locomotion",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\idle_stop_owner_review\\clips\\Idle.rbxmx"
+    },
+    "WalkStopLeft": {
+      "sha256": "33ecd5de2996b3eff0f8b5105af2a7904c82640983bbb324313b4d02e382f19b",
+      "class": "base locomotion",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\idle_stop_owner_review\\clips\\WalkStopLeft.rbxmx"
+    },
+    "WalkStopRight": {
+      "sha256": "cc7917beae719a782f03dc16bbfc250cf7f9cc75ac30e8f844fc7359b4bca1eb",
+      "class": "base locomotion",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\idle_stop_owner_review\\clips\\WalkStopRight.rbxmx"
+    },
+    "RunStopLeft": {
+      "sha256": "ab4a61c0e567caee25dcc78a25131eaa43a8655225fcc628c508cc99a490075b",
+      "class": "base locomotion",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\idle_stop_owner_review\\clips\\RunStopLeft.rbxmx"
+    },
+    "RunStopRight": {
+      "sha256": "3f5c7b74c49382a8bfc01cd90a1ca2077b3072fbeff4c790ec28fd4210804ca4",
+      "class": "base locomotion",
+      "source": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\idle_stop_owner_review\\clips\\RunStopRight.rbxmx"
+    }
+  },
+  "replaced_clip_hashes": {
+    "STANCE_HEAVY_EQUIP": "1b2d7dded74ceca85d2eb74bb3d1ed2d8cfa1320623435dc783bbd54939513f5",
+    "STANCE_HEAVY_IDLE": "a72a5c4db993ce9b6d35cc19fe4653fe67aba04d0b9b8a4eff1a097d4bf1cfd4",
+    "STANCE_HEAVY_LOCKON": "6c4d5e9a702a3f90b271b53c29ff62af32c117a222960862a6f74e11b2416ab2",
+    "STANCE_HEAVY_RUN": "e9108ccf6c27f54803df4ae3c7bfb5f6472f788d1d0e41285f3b44543ab64556",
+    "STANCE_HEAVY_SPRINT": "b6ba8f2e1eeacc91e0cc9f0a3b6733aa4d2a91696dfb00313b22a3510bbaa409",
+    "STANCE_HEAVY_WALK": "f8869e2f7b90aee98c540c52987098e3dc644a42777e568176baa4d45bbbb41a",
+    "STANCE_POLEARM_EQUIP": "0021f8a288d438bd845214e0d87141889b1984aafec9997bcc165168fc8ea139",
+    "STANCE_POLEARM_IDLE": "18746247fca9cec9f0c474d51952d568f20b786da2e18c8f531c869a9b36b6ed",
+    "STANCE_POLEARM_LOCKON": "990cfcf62e88457bc4a162dfa1570673863b249f66b94226faca1ff7e4761f40",
+    "STANCE_POLEARM_RUN": "6990b7647d3b148eba22448bdef0270ab83580434776d354579a71dac365e1e3",
+    "STANCE_POLEARM_SPRINT": "8a8dc189d8647b0529ff1bf51bcb2313178823b8b26c69610172435ef3b275dd",
+    "STANCE_POLEARM_WALK": "2cdf07814b8d2d60919e7480eacc42ea70715957399fefe44fe8a98160e527ce",
+    "STANCE_CASTER_EQUIP": "e48a133c80b70b17edf39b2bc3326f8a54518451828e68b205901b4d2157bfe6",
+    "STANCE_CASTER_IDLE": "4f00ff3662281e76152201afdb6333943e206fff60d3765f10ca5bb9a9e24613",
+    "STANCE_CASTER_LOCKON": "f5380c5bb69008d4143435a75e9499ab5a08223751f8db2909b224520365828f",
+    "STANCE_CASTER_RUN": "b40187a1ba536f8fc9bc98398927c1b7ba85d76ada509dceff2db3d213cd2dad",
+    "STANCE_CASTER_SPRINT": "1fad35ad2824c07a243ff175483ee758b1f7b3ea2693c10c37c5a338eff0700b",
+    "STANCE_CASTER_WALK": "2edbcc5bded9f5ac169d420efb5b65e28dd4365f57cee697ceb2bdb5f1a073ce",
+    "STANCE_CASTMELEE_EQUIP": "c537726ae65fc27860414c020c9f039b1fd184789c4f2670abb9f07a7ace7d34",
+    "STANCE_CASTMELEE_IDLE": "9750077bfcd56621963f53b95bac12c3eced78976a00a3bf504a9f38b341f72a",
+    "STANCE_CASTMELEE_LOCKON": "9b639627a1acf0f34547810a81ccbc3f3f68cbe7d2ca991811222262d115645e",
+    "STANCE_CASTMELEE_RUN": "b01b02b2145e058733410912159e0acdbaad37bc1104d31a50bf45493f9c01e5",
+    "STANCE_CASTMELEE_SPRINT": "3422a84d3452c39ef7cc083667ae4c11633bfc735dc6dbf27f408dcae02a0adc",
+    "STANCE_CASTMELEE_WALK": "ffe3c3ed2796eb5edb201b80d81e3c9262ab6b31bcb97d9ac9ae11c42824bb85",
+    "Idle": "75b57944d2997d1b3e1a416d44b4b0e20b15176fbf03f7cf36b9da7440f8c6ec",
+    "WalkStopLeft": "f24bf1cb53cbdac8bafbd82139c214b2c7667f7ee6947b6a2a8bdd674c62c163",
+    "WalkStopRight": "5d9996ed8a8f21b2a9e107c4e6e26405994270cdef12aed4558168fd8221cda4",
+    "RunStopLeft": "8e19c8a66ed4b4cfbd629e540e0f36f2a664960f83a0d9bd9da03a1d78f40569",
+    "RunStopRight": "7986012d5cb08d590e213fc96e69d5abebf6214273dcad01c62c7f5a069d2f76"
+  },
+  "sword_before": {
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_H1.rbxmx": "66d32037d659dd76aa440a90f5e892951578b5ca92261829349cdcf663d4de26",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_H2.rbxmx": "2d12a66a7e960d502d43690c3d9a1a6113a7ef2f92f4991a2ba3daed598be9e4",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_JH.rbxmx": "de16476f3a7c748d5fd9a0b9adbdd3ff85d2ede7342a0069b75bbc4d377cad04",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_JL.rbxmx": "129b06325fab415d2e8d0bb025b01bc32c5e550e43d3f18b7403c90549872966",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_JS.rbxmx": "29623e8e29b4b706965904a026411a2f25b75dc2ec234585eaa95892c1a16713",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_L1.rbxmx": "50a158e00c2e74dc9d92f9a1e0fafa9aa77bfe1c1f3ccdfff92924cd25c19eef",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_L2.rbxmx": "2ab6bd8e7d89a34fe039a18b0ea3a9394912cff78f32c8e93ce541086b07c9b4",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP2H_L3.rbxmx": "0c45ffea98de51523db67731e52bf6754ecbd22cc409bbe04039c509acf6ba30",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_H1.rbxmx": "fedb39c8155acc3d53ac8dbe7e7850d17021d19e714b755be6062b9b56f63278",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_H2.rbxmx": "f7afa25fab0c5baeed1fa6003c4dfd9a4ca57cc7e7b67f4c97440fb46614054d",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_JH.rbxmx": "cbabc4fac1fb96e6fda04ce01b3bfbe491e8b7cf30bb442727a8fc632b7d5349",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_JL.rbxmx": "c7a0b49b6eca12338aa90a7fd3e90b1da04927bfa1b6bf8bc36517cd8170759b",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_JS.rbxmx": "81121f0441d1c4ed7781dcc13ba8a95993b67e0281617d06578ef916524874a9",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_L1.rbxmx": "634a317fb74fa11cb3a5b2e4935e66a5867320cb032b0a237cad47533f86fded",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_L1R.rbxmx": "b2871ac9547fcf692ff4cff21f4aab91bb5073333806a3fd9248e9a71cf19f4d",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_L2.rbxmx": "3c583062d901829e8b64610f0eb779b2726c1aea4947b805492796ae234f91d3",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_L3.rbxmx": "f8aa1e058b87195d694d1a09467f8f5841d8fed1d8c5f4bfeb7ed64bc9e72898",
+    "assets\\rbxm\\animations\\STANCE_ATK_SWEEP_L4.rbxmx": "1a41fd63648c959e39b906e1feb7cbab099d84d089e8608acbb3666b41bd7569",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_EQUIP.rbxmx": "740238d5643366dc383e2f2eb77f7773ce7d814d9964f47a56e2ab23cff6f0a3",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_IDLE.rbxmx": "b34a3218f59aec39f27056944cc0931a0d5b726284d64dea3e0342f33d624eff",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_LOCKON.rbxmx": "085b334bc05952eb7d18a5febc217b5c0576c7db4bb4ac45862bc3f6f66425e1",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_RUN.rbxmx": "1c8995970fd4443ca89d7cb5d24a559eb2559461b8c6320313c0dae65eca43ba",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_SPRINT.rbxmx": "597512ec22ee1582249b48d6dbf66929d175acefa630cf47f54c11c078671abe",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_UNEQUIP.rbxmx": "f3fd27fa8fbf86a8d9ea6be7a05d6fdfff918551291df51d05608ee0e391e943",
+    "assets\\rbxm\\animations\\STANCE_ONEHAND_WALK.rbxmx": "12609037896b4934d02e07e3c13a6d927890709428674b386e0a5a73b7fb2ce4",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_EQUIP.rbxmx": "228074daeb95edb1ccf355db8d02435cc8894ab902024dfb7df026e2cb99d101",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_IDLE.rbxmx": "b093b59240b7a225a230ce07b4f5d33184a3e1c7bc9d085fa293de75b3d646ba",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_LOCKON.rbxmx": "a42514525bcc68d5c10fc55de1b8f705051642b2d4a1b6a3a06205a2c333e9c3",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_RUN.rbxmx": "d2ddcaa9d7e5cee4fd0af7b17fc45c7ad94c07dcd530962e2dea8d7faef230fa",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_SPRINT.rbxmx": "301c6c75879d92163b49973cac8177a7f1e689c5ad365cfa598a68ffb3eed038",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_UNEQUIP.rbxmx": "94f19fb15085317b07d9dbd43c3750d229c9915ffcff6b94d4f5acd5195f1dc8",
+    "assets\\rbxm\\animations\\STANCE_SWORD2H_WALK.rbxmx": "7b83a5ccac20e872961d5693e2c68d869ad43f1abb366c07faea6ab741707115"
+  },
+  "sword_unchanged": true,
+  "review_status": "Combined owner test; failed holster anatomy/clearance explicitly retained; no new attacks"
+}

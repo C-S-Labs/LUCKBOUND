@@ -1,0 +1,11 @@
+{
+  "consumed_setup_matches_current_source": true,
+  "source_hash": "86d957f37045f8355b1a36157703d7a29e63d010bee46cf24a3409ca7ef5b24b",
+  "blend_hash": "5de5178601b284abf119f83243aae6c17c5c14a4af04a59983bd8676df0e7781",
+  "setup_hash": "cd1e34b129a37f07a8721dff5e3cb7d3dc1df4087c91a85329ca5c8740565308",
+  "content_hash": "b004c23732896d6d3eb1e4c3d3bbe750457acdbe49ec4b0720442a1a7eac7aad",
+  "continuity_clips": [
+    "STANCE_POLEARM_EQUIP",
+    "STANCE_POLEARM_UNEQUIP"
+  ]
+}

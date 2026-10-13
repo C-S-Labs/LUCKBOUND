@@ -1,0 +1,58 @@
+[
+  {
+    "name": "STANCE_CASTER_IDLE",
+    "axis_departure": 0.08004288164364404
+  },
+  {
+    "name": "STANCE_CASTER_WALK",
+    "axis_departure": 0.07134765240637364
+  },
+  {
+    "name": "STANCE_CASTER_RUN",
+    "axis_departure": 0.0633465234574639
+  },
+  {
+    "name": "STANCE_CASTER_SPRINT",
+    "axis_departure": 0.06843670398348153
+  },
+  {
+    "name": "STANCE_CASTER_LOCKON",
+    "axis_departure": 0.08004288164364404
+  },
+  {
+    "name": "STANCE_CASTER_EQUIP",
+    "axis_departure": 0.0536329735645814
+  },
+  {
+    "name": "STANCE_CASTER_UNEQUIP",
+    "axis_departure": 0.08068420212730971
+  },
+  {
+    "name": "STANCE_CASTMELEE_IDLE",
+    "axis_departure": 0.08477178500691017
+  },
+  {
+    "name": "STANCE_CASTMELEE_WALK",
+    "axis_departure": 0.0708039126126447
+  },
+  {
+    "name": "STANCE_CASTMELEE_RUN",
+    "axis_departure": 0.06639290617878418
+  },
+  {
+    "name": "STANCE_CASTMELEE_SPRINT",
+    "axis_departure": 0.056643357409103784
+  },
+  {
+    "name": "STANCE_CASTMELEE_LOCKON",
+    "axis_departure": 0.08477178500691017
+  },
+  {
+    "name": "STANCE_CASTMELEE_EQUIP",
+    "axis_departure": 55.0000652028458
+  },
+  {
+    "name": "STANCE_CASTMELEE_UNEQUIP",
+    "axis_departure": 55.00005186236188
+  }
+]

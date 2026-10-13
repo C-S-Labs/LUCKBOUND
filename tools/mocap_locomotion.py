@@ -567,10 +567,91 @@ def one_shot(src, trim=None, turn=False):
     return in_place(fr)
 
 
+# Owner idle/stop correction: feet visibly apart, centered hips/chest and a little knee softness.
+IDLE_HALF_WIDTH = 0.70
+IDLE_STAGGER = 0.08
+IDLE_PELVIS_Y = -0.035
+
+
+def settled_legs(pose, targets, foot_rotations, knee_blend=1.0):
+    """Keep authored ankle targets planted while resolving the exact R15 legs with the existing two-bone helper."""
+    new = dict(pose)
+    source = world(pose)
+    need = 0.0
+    for side, ankle in targets.items():
+        h = source[f"{side}UpperLeg"][1]
+        horizontal = float(np.linalg.norm((ankle - h)[[0, 2]]))
+        vertical = math.sqrt(max(0.0, LEG_REACH * LEG_REACH - horizontal * horizontal))
+        need = max(need, h[1] - ankle[1] - vertical)
+    r, t = new["LowerTorso"]
+    new["LowerTorso"] = (r, t - np.array([0.0, max(0.0, need), 0.0]))
+    fk = world(new)
+    for side, ankle in targets.items():
+        h = fk[f"{side}UpperLeg"][1]
+        original_knee = source[f"{side}LowerLeg"][1] - source[f"{side}UpperLeg"][1] + h
+        pole = original_knee * (1.0 - knee_blend) + (h + np.array([0.0, -0.5, -0.25])) * knee_blend
+        knee = _two_bone(h, ankle, pole, B.THIGH, B.SHIN)
+        ru0, rl0 = source[f"{side}UpperLeg"][0], source[f"{side}LowerLeg"][0]
+        ru = B.rot_between(ru0 @ np.array(OFF[f"{side}LowerLeg"]), knee - h) @ ru0
+        rl = B.rot_between(rl0 @ np.array(OFF[f"{side}Foot"]), ankle - knee) @ rl0
+        new[f"{side}UpperLeg"] = (fk["LowerTorso"][0].T @ ru, np.zeros(3))
+        new[f"{side}LowerLeg"] = (ru.T @ rl, np.zeros(3))
+        new[f"{side}Foot"] = (rl.T @ foot_rotations[side], np.zeros(3))
+    return new
+
+
+def balanced_idle(frames):
+    """Subtle captured arm breathing over a centered, upright and softly planted resting stance."""
+    out = []
+    size, centre = B.PART_BOX["LeftFoot"]
+    ankle_y = B.FLOOR_Y - centre[1] + size[1] / 2
+    targets = {"Left": np.array([-IDLE_HALF_WIDTH, ankle_y, -IDLE_STAGGER]),
+               "Right": np.array([IDLE_HALF_WIDTH, ankle_y, IDLE_STAGGER])}
+    rotations = {"Left": B.ry(6.0), "Right": B.ry(-6.0)}
+    for i, pose in enumerate(frames):
+        breath = math.sin(2.0 * math.pi * i / max(1, len(frames) - 1))
+        new = dict(pose)
+        new["LowerTorso"] = (B.ry(0.15 * breath), np.array([0.0, IDLE_PELVIS_Y + 0.003 * breath, 0.0]))
+        new["UpperTorso"] = (B.rx(0.45 * breath), np.zeros(3))
+        out.append(settled_legs(new, targets, rotations))
+    return out
+
+
+def settle_stop(frames, planted, idle):
+    """Preserve the braking entry, then step the trailing foot outward and settle into the shared idle pose."""
+    start = [world(p) for p in frames]
+    end = world(idle)
+    n = len(frames)
+    out = []
+    for i, pose in enumerate(frames):
+        phase = i / max(1, n - 1)
+        u = min(1.0, max(0.0, (phase - 0.08) / 0.92))
+        u = u * u * (3.0 - 2.0 * u)
+        new = {part: (B.mat_of(B.slerp(B.quat_of(r), B.quat_of(idle[part][0]), u)), t + (idle[part][1] - t) * u)
+               for part, (r, t) in pose.items()}
+        targets, rotations = {}, {}
+        for side in ("Left", "Right"):
+            a, b, lift = (0.57, 0.96, 0.045) if side == planted else (0.12, 0.67, 0.09)
+            j = 0 if side == planted else round(a * (n - 1))
+            point, rot = start[j][f"{side}Foot"][1], start[j][f"{side}Foot"][0]
+            v = min(1.0, max(0.0, (phase - a) / (b - a)))
+            e = v * v * (3.0 - 2.0 * v)
+            if phase < a and side != planted:
+                point, rot = start[i][f"{side}Foot"][1], start[i][f"{side}Foot"][0]
+            target = point + (end[f"{side}Foot"][1] - point) * e
+            target = target + np.array([0.0, lift * math.sin(math.pi * v), 0.0])
+            targets[side] = target
+            rotations[side] = B.mat_of(B.slerp(B.quat_of(rot), B.quat_of(end[f"{side}Foot"][0]), e))
+        out.append(settled_legs(new, targets, rotations, knee_blend=u))
+    out[0] = dict(frames[0])
+    out[-1] = dict(idle)
+    return out
+
+
 def build_set():
     """{slot: (frames, loop)} for every slot this file owns."""
     clips = {
-        "Idle": (carriage(loop_face(load("Unarmed_Idle")), "Idle", 0.0), True),
+        "Idle": (balanced_idle(carriage(loop_face(load("Unarmed_Idle")), "Idle", 0.0)), True),
         "WalkForward": (loop_clip("Unarmed_Walk_Forward", "WalkForward"), True),
         "RunForward": (loop_clip("Unarmed_Run_Forward", "RunForward"), True),
         "Sprint": (loop_clip("Standing_Sprint_Forward", "Sprint"), True),
@@ -591,8 +672,8 @@ def build_set():
         fr = one_shot(src, trim)
         foot = planted_at(fr, 0)
         other = "Right" if foot == "Left" else "Left"
-        clips[f"{gait}Stop{foot}"] = (fr, False)
-        clips[f"{gait}Stop{other}"] = (mirror(fr), False)
+        clips[f"{gait}Stop{foot}"] = (settle_stop(fr, foot, clips["Idle"][0][0]), False)
+        clips[f"{gait}Stop{other}"] = (settle_stop(mirror(fr), other, clips["Idle"][0][0]), False)
     return {slot: (level_head(frames), loop) for slot, (frames, loop) in clips.items()}
 
 

@@ -49,6 +49,15 @@ return {
 		GripId = "TWO",
 		Grip = { Offset = { X = 0, Y = -2.6, Z = 0 }, Rotation = { X = -40, Y = 0, Z = 0 } },
 		StanceId = "FIXTURE_POLEARM",
+		-- Diagonal back seat: the long shaft crosses behind the shoulders, with its butt outside the right arm.
+		Holster = {
+			Part = "LowerTorso",
+			Position = { X = 1.2600577071893198, Y = 3.9097691712427203, Z = 2.493297614327964 },
+			Rotation = { X = 57.5922600125266, Y = -29.626547199380845, Z = 9.935175219374619 },
+			DrawSwapSeconds = 0.60,
+			SheatheSwapSeconds = 1.40,
+			DrawSeconds = 2.0,
+		},
 		DamageProfile = { Base = 20, Type = "PHYSICAL" },
 		Moveset = {
 			-- LIGHT chain of three (a long thrust, a sweeping beat, a butt strike) and a heavy passing lunge.

@@ -1,0 +1,14 @@
+STANCE_CASTER_EQUIP clear -0.527 hilt -0.505 elev 35.5 reach 1.844 turn 13.0 step 36.2
+STANCE_CASTER_IDLE clear -0.054 hilt 0.030 elev 34.3 reach 1.779 turn 0.1 step 1.6
+STANCE_CASTER_LOCKON clear -0.054 hilt 0.030 elev 34.3 reach 1.779 turn 0.1 step 1.6
+STANCE_CASTER_RUN clear -0.067 hilt 0.011 elev 41.6 reach 1.779 turn 0.1 step 4.1
+STANCE_CASTER_SPRINT clear -0.077 hilt -0.003 elev 42.4 reach 1.779 turn 0.1 step 5.4
+STANCE_CASTER_UNEQUIP clear -0.527 hilt -0.505 elev 35.5 reach 1.844 turn 13.0 step 36.2
+STANCE_CASTER_WALK clear -0.062 hilt 0.019 elev 40.0 reach 1.782 turn 0.1 step 2.7
+STANCE_CASTMELEE_EQUIP clear -0.517 hilt -0.538 elev 82.8 reach 1.847 turn 67.3 step 70.2
+STANCE_CASTMELEE_IDLE clear 0.086 hilt -0.008 elev 58.8 reach 1.669 turn 0.1 step 1.6
+STANCE_CASTMELEE_LOCKON clear 0.086 hilt -0.008 elev 58.8 reach 1.669 turn 0.1 step 1.6
+STANCE_CASTMELEE_RUN clear 0.016 hilt -0.008 elev 70.9 reach 1.723 turn 0.1 step 7.5
+STANCE_CASTMELEE_SPRINT clear -0.024 hilt -0.030 elev 72.4 reach 1.720 turn 0.1 step 11.1
+STANCE_CASTMELEE_UNEQUIP clear -0.529 hilt -0.554 elev 82.8 reach 1.847 turn 67.7 step 70.1
+STANCE_CASTMELEE_WALK clear 0.056 hilt -0.008 elev 87.9 reach 1.698 turn 0.1 step 19.7

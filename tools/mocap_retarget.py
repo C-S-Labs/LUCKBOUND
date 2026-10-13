@@ -132,6 +132,7 @@ def main(argv=None):
     ap.add_argument("--arms-out", default=None, help="write the solved arm rotations per frame (JSON)")
     ap.add_argument("--hands", default=None, help="two-handed: JSON per frame {R, Right, Left} (weapon rotation, grip points)")
     ap.add_argument("--roll-mode", default="near", choices=("near", "free"), help="free: any roll (the tuning pass)")
+    ap.add_argument("--arm-continuity", action="store_true", help="opt in to actual local-joint continuity; retain selected anatomical candidates")
     a = ap.parse_args(argv)
     with open(a.src, encoding="utf-8") as fh:
         dump = json.load(fh)
@@ -156,7 +157,7 @@ def main(argv=None):
                 with open(a.hands, encoding="utf-8") as fh:
                     weapon["hands"] = json.load(fh)
                 weapon["rel"] = {"Right": r_rel, "Left": r_rel @ B.ry(180.0)}
-        poses, report, arms = arm_model.solve(poses, a.loop, weapon)
+        poses, report, arms = arm_model.solve(poses, a.loop, weapon, joint_continuity=a.arm_continuity)
         if a.arms_out:
             with open(a.arms_out, "w", encoding="utf-8") as fh:
                 json.dump(arms, fh)

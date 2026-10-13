@@ -8,7 +8,8 @@ dropped as a style source; Elden Ring frame data is the timing reference).
 
 | File | Role |
 |---|---|
-| `tools/combat_rig.py` | host side: authored keys (character space) + `build` / `export` commands |
+| `tools/combat_rig.py` | shared authoring helpers, content geometry / grip selection, `build` / `export` commands |
+| `tools/rig_clips/<class>.py` | class-owned keys and `register(core)` clip list; sword extracted unchanged, other classes start empty |
 | `tools/combat_rig_blender.py` | Blender side: builds the rig and actions, dumps bone matrices on export |
 | `tools/mocap_retarget.py` | bone dump -> R15 clip (`--rig r15` for this rig, default `mixamo`) |
 | `tools/arm_model.py` | keeps each authored hand, re-chooses the arms anatomically (elbow hinge, pronation, shoulder twist) |
@@ -107,3 +108,81 @@ Every animation pass, for every weapon class, ships real-time motion previews, n
 (each until its Combo.TransitionAt). Archive every pass in `assets/source/animation/history/<class>/<NN>_<slug>/` (clips + motion video) and log the
 owner's verdict in `docs/design/combat_motion/history/<CLASS>.md`; compare against the previous pass with `--compare`.
 Iterate fast with `python tools/combat_rig.py export --only=CLIP,CLIP` (re-bakes just those; seconds, not minutes).
+
+
+## Weapon-generic foundation (2026-10-11)
+
+Base: `de424c7` on the unmerged combat branch. The shared core selects `--weapon FIXTURE_SWEEP|FIXTURE_HEAVY|FIXTURE_THRUST|FIXTURE_CAST`.
+Default remains sword. Each registry exposes `register(core) -> ordered list of clip functions`: idle and chain
+predecessors must precede clips that use their arm anchors. Model parts / tip extent come from weapon content through
+`grip_table.parse_models`; hand seats / rotations come from `grip_table.GRIPS`. Each class uses
+`assets/source/animation/combat_rig_<class>.blend` and its own scratch folder. The unauthored class registries are
+empty; selecting one fails clearly until its worker supplies keys. No runtime System was changed.
+
+Shared helpers include `twohand_clip`; `two_hands(..., left_offsets=[...])` accepts one weapon-local shaft coordinate
+per frame for a sliding spear support hand. `draw_clip` / `sheathe_clip` accept **both** `weapon_keys` and `body_keys`
+plus `length` for class-authored routes; supplying only one list is an error. `holster_clip` bakes a direct declarative
+route. `holster_key` accepts `part`, `position`, `rotation`, `sheathe_swap`, `draw_swap`; non-LowerTorso seats use the
+rest FK part frame, so moving-body seating must still be authored and measured against that frame.
+
+```
+python tools/combat_rig.py build --weapon FIXTURE_HEAVY
+python tools/combat_rig.py export --weapon FIXTURE_HEAVY --only=STANCE_HEAVY_IDLE --install
+```
+
+Disposable validation overrides: `--blend`, `--work`, `--rolls`, `--install-dir`, `--owned`. `--tune --only=...`
+updates only selected key rolls. Workers use disposable rolls / ownership outputs; the orchestrator integrates
+shared ownership and installs accepted clips. Build before export after every key edit.
+
+`rig_diag` now uses content butt/tip bounds for blade, hilt and tip-speed reports; hilt includes sword furniture or
+the butt-to-front-hand shaft segment. Its weapon root no longer subtracts Grip.Offset twice. `clip_check` also
+uses current content extents. Part cross-section radii in `rig_diag` are **conservative capsule approximations**:
+wide thin blades / guards and orb endpoints may report proxy overlap before actual mesh contact. Report those
+numbers and the geometric limitation; they do not certify exact mesh clearance. Longer variants must be rebuilt
+and checked, not assumed clear because their dimensions are parsed.
+
+Validation: 1,555 Luau tests; 11 mechanism probes; Python syntax; Selene 0 errors / 25 inherited warnings.
+StyLua 2.0.2 passed after line-ending-only normalization in the isolated worktree; no tracked Luau change resulted.
+All 32 sword XML structures match: 19 numeric-exact, 13 differ by <= 0.000001 at six-decimal serialization boundaries.
+Unmodified original-pipeline idle / H1 rebuilds match refactored outputs exactly, and all pre-refactor authored
+tracks / body / feet / parts match. This is inherited regeneration rounding, not a changed sword pose. The
+committed sword XML and original blend remain unchanged. Compact lead-verified evidence:
+`fixture_foundation_validation.json`; disposable raw outputs: `build/fixture_foundation/` in the foundation worktree.
+
+### Stance draft stop and rest-hand correction (2026-10-11)
+
+`rest_key` now returns the actual palm for nonzero grip offsets (weapon root + rotated grip offset).
+The original sword draw/sheathe routes explicitly request `legacy_root=True` to preserve their approved
+authored motion. All 32 sword weapon/body/feet tracks still match the original baseline; a targeted probe
+checks the actual rest palm for every fixture/grip. New class routes use the corrected default.
+
+First stance drafts are not install-ready. The spear hit the two-failed-correction gate: persistent
+forearm clearance -0.06118 stud, worsened wrist deviation about 60–61 degrees; first holster bakes
+also have large arm steps. All class key edits are frozen pending the owner's direction; only in-flight
+bakes, measurements and draft previews finish. No class clips or holster content are promoted to the task
+integration branch. Draft work stays in isolated class worktrees. Keep previous production fixtures.
+
+### Mixed-grip holster limitation discovered at the stop gate
+
+The Blender builder uses global default-grip rest binding; custom staffTWO holster clips lack the hand overrides
+that compensate in two-hand carries. Archived authored/baked axes depart55.0001degrees only in EQUIP/UNEQUIP.
+This mechanism is not yet corrected; owner direction is required before further work. See FIXTURE_HANDOFF
+section6 and the isolated staff history. All32 sword authored motion tracks remain preserved.
+
+### Per-clip binding correction for resumed staff pass
+
+Custom holster_clip routes now carry grip-specific binding metadata: the builder keys the actual weapon root
+and right-wrist target for that grip. carry(...,bind_grip=True,weapon_grip=...) opts into the same shared factor.
+Use it for nonzero-offset ONE carries; frozen staff carries without it displaced palms0.664–0.677stud.
+Holster keys use Roblox part centers; original sword fallback routes explicitly retain legacy_joint/legacy_bind
+coordinates. Mixed actions pin legacy right-control channels against action-switch leakage.
+All32 sword exports remain numerically identical to pre-repair. Corrected staff custom holster axes agree within
+0.000104degree; caster carry palm error0.00000131stud. Remaining frozen holster palm errors up to0.178ONE/0.351TWO
+require pose correction; exact control binding alone does not certify reach/clearance. Full evidence in
+fixture_mixed_grip_validation.json. No runtime System change or production asset install.
+
+## Opt-in lifecycle arm continuity (2026-10-12)
+
+Class lifecycle clips may set `arm_continuity=True`; combat_rig export passes `--arm-continuity` to mocap_retarget, which uses actual local UpperArm/LowerArm/Hand quaternion transitions. The selected candidates are retained rather than re-filtering swivel angles across decomposition branches. A feasible candidate graph enforces a 25-degree edge bound; disconnected graphs report the minimum peak and export a diagnostic fallback, not an accepted pose.
+
+The default solver path remains unchanged: all 32 sword re-exports match the inherited 19 exact / 13 within 0.000001 baseline. This mode is used for lifecycle clips only; loop seam behavior has not been validated. It fixes continuity, not unreachable targets, wrist conflicts or collisions. See arm_continuity_validation.json and REFINEMENT_HANDOFF.md.

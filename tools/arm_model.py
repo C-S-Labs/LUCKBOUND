@@ -154,10 +154,12 @@ def _dp(cands, trans):
     acc = np.array([c["cost"] for c in cands[0]])
     back = []
     for i in range(1, n):
-        tot = acc[:, None] + trans
+        tot = acc[:, None] + (trans(i) if callable(trans) else trans)
         j = np.argmin(tot, axis=0)
         back.append(j)
         acc = tot[j, np.arange(len(cands[i]))] + np.array([c["cost"] for c in cands[i]])
+        if not np.isfinite(acc).any():
+            return None
     idx = [int(np.argmin(acc))]
     for j in reversed(back):
         idx.append(int(j[idx[-1]]))
@@ -165,8 +167,33 @@ def _dp(cands, trans):
     return idx
 
 
-def solve(poses, loop=False, weapon=None):
+def _joint_transition(previous, current, *, limit=25.0, peak_only=False):
+    """Score the rotations actually exported, rather than coordinates in a moving swivel basis."""
+    qa = np.asarray([c["local_quats"] for c in previous])
+    qb = np.asarray([c["local_quats"] for c in current])
+    cost = np.zeros((len(previous), len(current)))
+    peak = np.zeros_like(cost)
+    for joint in range(3):
+        dots = np.clip(np.abs(qa[:, joint] @ qb[:, joint].T), 0.0, 1.0)
+        degrees = np.degrees(2.0 * np.arccos(dots))
+        peak = np.maximum(peak, degrees)
+        cost += SMOOTH * (degrees / 10.0) ** 2
+        cost += 400.0 * (np.maximum(0.0, degrees - 25.0) / 10.0) ** 2
+    if peak_only:
+        return peak
+    if limit is not None:
+        cost[peak > limit + 1e-8] = np.inf
+    psia = np.asarray([c["psi"] for c in previous])
+    psib = np.asarray([c["psi"] for c in current])
+    dpsi = (psia[:, None] - psib[None, :] + 180.0) % 360.0 - 180.0
+    return cost + ROLL_SMOOTH * (dpsi / 15.0) ** 2
+
+
+def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
     """poses: [{part: (rx, ry, rz, tx, ty, tz)}] (the retarget output) -> the same with both arms re-chosen.
+
+    joint_continuity opts into actual local-joint transitions with a 25-degree edge limit and no scalar filtering.
+    A disconnected graph uses a reported diagnostic fallback; it is not a successful continuity pass.
 
     weapon = dict(r_rel=3x3, locked=set of frame indices) makes the right hand's ROLL about the blade axis a free
     choice too: a symmetric blade looks the same rolled, so the hand may hold it whichever way is most natural,
@@ -196,6 +223,9 @@ def solve(poses, loop=False, weapon=None):
                 rh0 = r_w @ rel.T
                 w0 = np.asarray(h[side], float) - rh0 @ gfw
             for psi in rolls:
+                # A fixed right hold has only one legal roll; omit duplicate illegal candidates in opt-in mode.
+                if joint_continuity and side == "Right" and weapon is not None and psi and (weapon.get("fixed") is True or i in weapon.get("fixed", ())):
+                    continue
                 if two:
                     locked_here = side == "Right" and (i in weapon["locked"]) and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0
                     fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
@@ -203,7 +233,7 @@ def solve(poses, loop=False, weapon=None):
                     cs = arm_candidates(side, f, pr, np.asarray(h[side], float) - rh @ gfw, rh)
                     if locked_here or (fixed and psi and side == "Right"):  # the left hold has no keyed roll: free, held steady by ROLL_SMOOTH and the anchors
                         for c in cs:
-                            c["cost"] = 1e9
+                            c["cost"] = np.inf if joint_continuity else 1e9
                     for c in cs:
                         c["psi"] = psi
                     row.extend(cs)
@@ -213,7 +243,7 @@ def solve(poses, loop=False, weapon=None):
                     if fixed or (i in weapon["locked"] and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0):  # strike: an edge leads, within 15 degrees
                         bad = arm_candidates(side, f, pr)
                         for c in bad:
-                            c["cost"] = 1e9
+                            c["cost"] = np.inf if joint_continuity else 1e9
                             c["psi"] = psi
                         row.extend(bad)
                         continue
@@ -241,38 +271,58 @@ def solve(poses, loop=False, weapon=None):
         dphi = (phis[:, None] - phis[None, :] + 180.0) % 360.0 - 180.0
         dpsi = (psis[:, None] - psis[None, :] + 180.0) % 360.0 - 180.0
         trans = SMOOTH * (dphi / 10.0) ** 2 + ROLL_SMOOTH * (dpsi / 15.0) ** 2 + 400.0 * (np.maximum(0.0, np.abs(dpsi) - 15.0) / 15.0) ** 2
+        if joint_continuity:
+            for i, row in enumerate(cands):
+                rt = frames[i]["UpperTorso"][0]
+                for c in row:
+                    c["local_quats"] = [B.quat_of(r) for r in (rt.T @ c["ru"], c["ru"].T @ c["rf"], c["rf"].T @ c["rh"])]
+            trans = lambda i: _joint_transition(cands[i - 1], cands[i])
         idx = _dp(cands, trans)
-        # smooth the chosen swivel and roll, then rebuild each arm at the filtered values
-        phi_s = _smooth_deg([cands[i][ci]["phi"] for i, ci in enumerate(idx)], SMOOTH_SIGMA_FRAMES, loop)
-        psi_s = _smooth_deg([cands[i][ci]["psi"] for i, ci in enumerate(idx)], SMOOTH_SIGMA_FRAMES, loop)
-        chosen = []
-        for i, ci in enumerate(idx):
-            f, pr = frames[i], prims[i]
-            psi = float(psi_s[i])
-            fixed = weapon is not None and (weapon.get("fixed") is True or i in weapon.get("fixed", ()))
-            if fixed and not (two and side == "Left"):
-                psi = 0.0
-            if side == "Right" and weapon is not None and i in weapon.get("locked", ()):  # strike: keep an edge leading
-                near = min((0.0, 180.0, 360.0, -180.0), key=lambda c0: abs(((psi - c0 + 180.0) % 360.0) - 180.0))
-                d = ((psi - near + 180.0) % 360.0) - 180.0
-                psi = near + max(-15.0, min(15.0, d))
-            rh0, w0 = f[f"{side}Hand"]
-            if two:
-                h = hands[i]
-                r_w = np.asarray(h["R"], float)
-                rel = np.asarray(weapon["rel"][side], float)
-                rh = r_w @ B.ry(psi) @ rel.T
-                w = np.asarray(h[side], float) - rh @ gfw
-            elif side == "Right" and weapon is not None and len(rolls) > 1:
-                r_rel = np.asarray(weapon["r_rel"], float)
-                grip = w0 + rh0 @ gfw
-                rh = rh0 @ r_rel @ B.ry(psi) @ r_rel.T
-                w = grip - rh @ gfw
-            else:
-                rh, w, psi = rh0, w0, 0.0
-            c = arm_candidates(side, f, pr, w, rh, phis=[float(phi_s[i])])[0]
-            c["psi"] = psi
-            chosen.append(c)
+        continuity_peak = None
+        if joint_continuity and idx is None:
+            # The key targets can require more rotation than the limit. Report that graph conflict explicitly.
+            best_peak = np.asarray([0.0 if np.isfinite(c["cost"]) else np.inf for c in cands[0]])
+            for i in range(1, len(cands)):
+                edges = _joint_transition(cands[i - 1], cands[i], peak_only=True)
+                best_peak = np.min(np.maximum(best_peak[:, None], edges), axis=0)
+                best_peak[[not np.isfinite(c["cost"]) for c in cands[i]]] = np.inf
+            continuity_peak = float(np.min(best_peak))
+            idx = _dp(cands, lambda i: _joint_transition(cands[i - 1], cands[i], limit=None))
+        if joint_continuity:
+            # Scalar swivel filtering can cross a pronation/decomposition branch. Keep the validated DP candidates.
+            chosen = [cands[i][ci] for i, ci in enumerate(idx)]
+        else:
+            # smooth the chosen swivel and roll, then rebuild each arm at the filtered values
+            phi_s = _smooth_deg([cands[i][ci]["phi"] for i, ci in enumerate(idx)], SMOOTH_SIGMA_FRAMES, loop)
+            psi_s = _smooth_deg([cands[i][ci]["psi"] for i, ci in enumerate(idx)], SMOOTH_SIGMA_FRAMES, loop)
+            chosen = []
+            for i, ci in enumerate(idx):
+                f, pr = frames[i], prims[i]
+                psi = float(psi_s[i])
+                fixed = weapon is not None and (weapon.get("fixed") is True or i in weapon.get("fixed", ()))
+                if fixed and not (two and side == "Left"):
+                    psi = 0.0
+                if side == "Right" and weapon is not None and i in weapon.get("locked", ()):  # strike: keep an edge leading
+                    near = min((0.0, 180.0, 360.0, -180.0), key=lambda c0: abs(((psi - c0 + 180.0) % 360.0) - 180.0))
+                    d = ((psi - near + 180.0) % 360.0) - 180.0
+                    psi = near + max(-15.0, min(15.0, d))
+                rh0, w0 = f[f"{side}Hand"]
+                if two:
+                    h = hands[i]
+                    r_w = np.asarray(h["R"], float)
+                    rel = np.asarray(weapon["rel"][side], float)
+                    rh = r_w @ B.ry(psi) @ rel.T
+                    w = np.asarray(h[side], float) - rh @ gfw
+                elif side == "Right" and weapon is not None and len(rolls) > 1:
+                    r_rel = np.asarray(weapon["r_rel"], float)
+                    grip = w0 + rh0 @ gfw
+                    rh = rh0 @ r_rel @ B.ry(psi) @ r_rel.T
+                    w = grip - rh @ gfw
+                else:
+                    rh, w, psi = rh0, w0, 0.0
+                c = arm_candidates(side, f, pr, w, rh, phis=[float(phi_s[i])])[0]
+                c["psi"] = psi
+                chosen.append(c)
         worst = dict(p=0.0, sh=0.0, fl=0.0, dv=0.0)
         if side == "Right":
             psis_out = [c["psi"] for c in chosen]
@@ -284,6 +334,10 @@ def solve(poses, loop=False, weapon=None):
             for key in worst:
                 worst[key] = max(worst[key], abs(c[key]))
         report[side] = {k: round(v) for k, v in worst.items()}
+        if joint_continuity:
+            report[side]["continuity_limit_feasible"] = continuity_peak is None
+            if continuity_peak is not None:
+                report[side]["minimum_peak_joint_step"] = continuity_peak
     out, prev = [], {}
     for p, m in zip(poses, mats):
         q = dict(p)

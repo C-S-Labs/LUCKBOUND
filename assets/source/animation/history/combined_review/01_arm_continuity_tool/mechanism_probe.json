@@ -1,0 +1,5 @@
+{
+  "stable_candidate_cost": 0.0,
+  "flipped_candidate_cost": 187905.0,
+  "assertion": "actual-local-quaternion score favors steady joint rotations regardless of swivel-basis coordinates"
+}
