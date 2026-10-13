@@ -36,6 +36,24 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 271 — 2026-10-13 — Charged-heavy amendment proposal
+**Merged:** none; local only   **Tests:** documentation checks only   **Base:** cc1b78c
+
+### Done
+- Read Claude's current attack handoff and seated-stance/dissolve baseline. Drafted build-spec §7.11 and claimed its amendment-index row as PROPOSED; marked the existing remote's release extension not live.
+- Defined chamber-relative charge timing, request matching, normal/charged release, automatic maximum, differential stamina cost, free-camera click/hold/drag and exact animation joins.
+
+### Decisions made
+Proposal only: owner approval required before runtime work or attack keying. Server owns charge timing; existing client stamina limitation remains explicit. All reviewed stances unchanged.
+
+### Stopped at
+Awaiting owner review of §7.11. No attack keys, runtime modules or assets changed. No push/PR/merge/publish.
+
+### Next
+After approval, greatsword 2H lights first, then the per-step gates in ATTACK_HANDOFF §6. No older assets superseded by this documentation proposal; retain existing helpers/archives and THRUST clips until accepted replacements.
+
+---
+
 ## Session 270 — 2026-10-13 — Long-weapon stances, dissolve holster, strafes, standard body, leg untwist
 **Merged:** none; local only   **Tests:** 1,556 passing   **Head:** 19c93d7 + uncommitted
 

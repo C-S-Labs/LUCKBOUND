@@ -29,7 +29,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `AGENTS.md`: STEP 0 — read `INDEX.md` before anything else (mandatory):9, Keeping INDEX.md current:26, STEP 1 — then read these three, in this order:32, Blender launch policy:34, Token discipline (owner priority):80, BEFORE YOU FINISH — update the handoff:88, Rapid iteration and testing (owner priority):119, Scope discipline:158, The prime directive:168, Hard rules:176, Boot order:187, Style:191, Git workflow — implementation vs integration:198, Verify before you merge:213, When you are unsure:233
 - `CLAUDE.md` (6) - CLAUDE.md · 2026-09-25
 - `GEMINI.md` (3) - GEMINI.md · 2026-09-25
-- `INDEX.md` (406) - LUCKBOUND â€” Repository Index · 2026-10-12
+- `INDEX.md` (406) - LUCKBOUND â€” Repository Index · 2026-10-13
   - `INDEX.md`: 1. Read order for a new session:22, 2. Top-level layout and where it lands in Roblox (`default.p:32, 3. Docs: what each one owns:60, Current fixture refinement references:107, 4. "I need toâ€¦" â†’ where:119, 5. Asset pipelines (Blender 5.2, headless):163, 6. Conventions and workflow (quick reference; full rules in :365, 7. Exact locations: `INDEX_MAP.md`:389
 - `README.md` (74) - LUCKBOUND · 2026-09-27
   - `README.md`: Read these first:15, Quick start:36, Two rules that shape everything:49, What's built:61
@@ -474,8 +474,8 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 - `assets/source/animation/history/staff/03_combined_shoulder/seat_preflight.json` (10590) · 2026-10-12
 - `assets/source/animation/history/staff/03_combined_shoulder/unchanged_source_keys.txt` (64) · 2026-10-12
 - `assets/source/animation/history/staff/03_combined_shoulder/unchanged_weapon_content.txt` (171) · 2026-10-12
-- `assets/source/animation/locomotion_speeds.json` (24) · 2026-10-09
-- `assets/source/animation/rig_clips.json` (100) · 2026-10-12
+- `assets/source/animation/locomotion_speeds.json` (24) · 2026-10-13
+- `assets/source/animation/rig_clips.json` (100) · 2026-10-13
 - `assets/source/enemies/README.md` (16) - Enemies (source) · 2026-09-24
 - `assets/source/enemies/_framework/EnemyDef.template.luau` (56) - EnemyDef template (STAGED: not wired into src/ until the owner approves the Studio integration). · 2026-09-24
 - `assets/source/enemies/_framework/anim_core.py` (155) - Animation core shared by every enemy action. An action file (<world>/anims/<enemy_id>/<Action>.py) only describes · 2026-09-29
@@ -904,8 +904,8 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PROTOTYPE_BUILD_SPEC.md
 
-- `docs/PROTOTYPE_BUILD_SPEC.md` (1418) - LUCKBOUND — Prototype Build Specification · 2026-10-09
-  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:2, 0. What Phase 1 Is:10, Phase 1 Definition of Done:20, 1. Canonical Architecture:43, 1.1 Repository → Roblox Explorer mapping:53, 1.2 Bootstrap order — fixed, not negotiable:124, 2. Type & Data Schemas:178, 2.1 Rarity (Constants):182, 2.2 WorldDefinition:198, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:262, 2.4 PlayerProfile — save schema v1:273, 3. The Fate Roll — full specification:295, 3.1 Weights:299, 3.2 First-roll rule:336, 3.3 TRUE RNG — the roll is never weighted by the player:340, 3.3.1 Scripted onboarding — the first 15 rolls:355, 3.4 Server authority and anti-exploit:390, 3.5 Roll sequence (canonical):401, 4. Network Contract:425, Live remotes — this is the complete list:431, Reserved — declared now, implemented in Phase 2/3:499, 4.1 Late joiners — the rule that is easy to get wrong:505, 4.2 Event scope and precedence — added 2026-09-20:515, Universal remote rules:551, 5. Phase 1 Task List — AI-executable:560, 6. Tunables Requiring Your Sign-Off:593, 6.1 Bugs Found Building Phase 1:613, 7. What Phase 1 Deliberately Excludes:642, Amendment index — claim a number here, in the same change:644, 7.1 Amendment: expedition entry, opened 2026-09-16:671, What was opened, and what was not:676, Why it was opened now:690, The switch:699, What it added:705, Anti-exploit, same standard as §3.4:716, The gap this exposes:731, 7.2 Amendment: parties, and expeditions as their own server :741, What was opened:749, The rules:759, How the instance works:773, ... +46 more
+- `docs/PROTOTYPE_BUILD_SPEC.md` (1511) - LUCKBOUND — Prototype Build Specification · 2026-10-13
+  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:2, 0. What Phase 1 Is:10, Phase 1 Definition of Done:20, 1. Canonical Architecture:43, 1.1 Repository → Roblox Explorer mapping:53, 1.2 Bootstrap order — fixed, not negotiable:124, 2. Type & Data Schemas:178, 2.1 Rarity (Constants):182, 2.2 WorldDefinition:198, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:262, 2.4 PlayerProfile — save schema v1:273, 3. The Fate Roll — full specification:295, 3.1 Weights:299, 3.2 First-roll rule:336, 3.3 TRUE RNG — the roll is never weighted by the player:340, 3.3.1 Scripted onboarding — the first 15 rolls:355, 3.4 Server authority and anti-exploit:390, 3.5 Roll sequence (canonical):401, 4. Network Contract:425, Live remotes — this is the complete list:431, Reserved — declared now, implemented in Phase 2/3:499, 4.1 Late joiners — the rule that is easy to get wrong:505, 4.2 Event scope and precedence — added 2026-09-20:515, Universal remote rules:551, 5. Phase 1 Task List — AI-executable:560, 6. Tunables Requiring Your Sign-Off:593, 6.1 Bugs Found Building Phase 1:613, 7. What Phase 1 Deliberately Excludes:642, Amendment index — claim a number here, in the same change:644, 7.1 Amendment: expedition entry, opened 2026-09-16:672, What was opened, and what was not:677, Why it was opened now:691, The switch:700, What it added:706, Anti-exploit, same standard as §3.4:717, The gap this exposes:732, 7.2 Amendment: parties, and expeditions as their own server :742, What was opened:750, The rules:760, How the instance works:774, ... +52 more
 
 ### docs/RESERVED.md
 
@@ -919,8 +919,8 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (529) - LUCKBOUND — Project Status · 2026-10-12
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:90, 3. Decisions locked in:426, Why true RNG matters downstream:453, 4. Open items (one line each; details are in the archive und:466, 5. Environment:511, Startup:519
+- `docs/STATUS.md` (531) - LUCKBOUND — Project Status · 2026-10-13
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:92, 3. Decisions locked in:428, Why true RNG matters downstream:455, 4. Open items (one line each; details are in the archive und:468, 5. Environment:513, Startup:521
 
 ### docs/TESTING.md
 
@@ -1009,8 +1009,8 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9902) - LUCKBOUND — Work Log · 2026-10-12
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 270 — 2026-10-13 — Long-weapon stances, dissolve hol:39, Done:42, Decisions made:62, Stopped at:67, Next:70, Session 269 — 2026-10-12 — Combined fixture iteration and Cl:78, Done:81, Decisions made:87, Stopped at:90, Next:93, Session 268 — 2026-10-11 — Owner shoulder and back-holster r:98, Done:101, Decisions made:108, Stopped at:111, Next:114, Leftovers:117, Session 267 — 2026-10-11 — Staff centered back seat and shou:121, Done:124, Decisions made:132, Stopped at:135, Next:138, Leftovers:141, Session 266 — 2026-10-11 — Greatsword shoulder edge review c:145, Done:148, Decisions made:156, Stopped at:159, Next:162, Leftovers:165, Session 265 — 2026-10-11 — Staff resume stop report and loca:169, Done:172, Decisions made:176, Stopped at:179, Next:182, Leftovers:185, ... +1381 more
+- `docs/WORKLOG.md` (9920) - LUCKBOUND — Work Log · 2026-10-13
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 271 — 2026-10-13 — Charged-heavy amendment proposal:39, Done:42, Decisions made:46, Stopped at:49, Next:52, Session 270 — 2026-10-13 — Long-weapon stances, dissolve hol:57, Done:60, Decisions made:80, Stopped at:85, Next:88, Session 269 — 2026-10-12 — Combined fixture iteration and Cl:96, Done:99, Decisions made:105, Stopped at:108, Next:111, Session 268 — 2026-10-11 — Owner shoulder and back-holster r:116, Done:119, Decisions made:126, Stopped at:129, Next:132, Leftovers:135, Session 267 — 2026-10-11 — Staff centered back seat and shou:139, Done:142, Decisions made:150, Stopped at:153, Next:156, Leftovers:159, Session 266 — 2026-10-11 — Greatsword shoulder edge review c:163, Done:166, Decisions made:174, Stopped at:177, Next:180, Leftovers:183, Session 265 — 2026-10-11 — Staff resume stop report and loca:187, ... +1386 more
 
 ### docs/archive
 
@@ -1051,11 +1051,11 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `ASCENDANT_SENTINEL_ANIMATION_VFX_PLAN.md`: Blender construction, animation, and Roblox VFX production p:2, 1. Purpose and authority:6, Sources inspected:12, 2. Spectacle across the four bosses:33, 3. Shared Blender and runtime contract:46, Extend the current pipeline:48, Timing and event data:60, Warning and recovery rules:70, 4. Ascendant — preserve the edited guardian:79, Critical mesh provenance:81, Art identity:89, Parts and bones:95, Existing-action production recipes:112, OrbCast prototype cue sheet:126, Additional attacks — compatibility plan:141, Transfiguration cue sheet:159, Defeat:174, 5. Winged Sentinel — precision and plasma:178, Art and parts:180, Charge ownership:196, Existing Dash Lunge prototype:204, Phase 1 recipes:222, Phase change — existing 60-frame choreography:237, Phase 2 recipes:251, Defeat:264, 6. Moveset conflicts to resolve before full encounter wiring:268, 7. Shared accompanying FX assets and recipes:286, Runtime recipe schema:302, 8. Deliverables and verification:315, Agent delivery checklist:317, Acceptance gates:327, 9. Copyable agent handoff:339, 10. References:343
 - `docs/design/boss_plans/ASTRAL_BOSS_ANIMATION_VFX_PLAN.md` (323) - LUCKBOUND — Astral Seraph & Celestial Dancer · 2026-09-30
   - `ASTRAL_BOSS_ANIMATION_VFX_PLAN.md`: Blender construction, animation, and Roblox VFX production p:2, 1. Scope and source status:6, 2. Art direction: spectacle with restraint:25, Visual hierarchy:36, 3. Shared construction and export contract:45, Authoring rules:62, Proposed geometry allocation:75, 4. Combat, marker, and VFX contract:87, Required fairness rules:95, Shared effects and performance:104, 5. Astral Seraph: build specification:112, Parts and rig:114, Animation set:133, Phase 1 attacks — attached, ceremonial:139, Phase 2 transition — release of anatomy:154, Phase 2 attacks — controlled independence:168, Defeat:181, 6. Celestial Dancer: build specification:185, Parts and rig:187, Animation set:206, Phase 1 attacks — learn the rhythm:212, Opening Waltz — exact prototype cue sheet:224, Phase 2 transition — the second blade:239, Phase 2 attacks — fuller dance, preserved openings:253, Defeat:273, 7. Accompanying effect assets:277, 8. Production sequence and acceptance gates:291, 9. Agent handoff text:312, 10. Technical references:316
-- `docs/design/combat_motion/ATTACK_HANDOFF.md` (150) - Attack handoff: greatsword, spear and staff attacks + the charged heavy (2026-10-13) · new
+- `docs/design/combat_motion/ATTACK_HANDOFF.md` (150) - Attack handoff: greatsword, spear and staff attacks + the charged heavy (2026-10-13) · 2026-10-13
   - `ATTACK_HANDOFF.md`: 0. Ground rules (owner, non-negotiable):7, 1. What is seated (build on it; numbers are in the class mod:30, 2. The attack sets to author (names follow the sword: `STANC:53, 2.1 Greatsword (`GREATSWORD_FRAME_STUDY.md` §2 lights, §3 he:60, 2.2 Spear (`SPEAR_FRAME_STUDY.md` §2 thrust chain, §4 heavy :69, 2.3 Staff (`STAFF_FRAME_STUDY.md`: melee chains §"R1 chain" :77, 3. The charged heavy (owner 2026-10-13) — spec amendment FIR:84, 4. How each clip is built and checked (tools):113, 5. Pitfalls paid for this session (do not repeat):134, 6. Order and delivery:145
 - `docs/design/combat_motion/BASELINE_CLIP_AUDIT.md` (108) - Baseline clip audit (the before-picture) · 2026-10-06
   - `BASELINE_CLIP_AUDIT.md`: Result:8, Why (root causes, now measured):36, Per clip:47
-- `docs/design/combat_motion/CODEX_ATTACKS_PROMPT.md` (17) - Prompt to paste after `$orchestrate` · new
+- `docs/design/combat_motion/CODEX_ATTACKS_PROMPT.md` (17) - Prompt to paste after `$orchestrate` · 2026-10-13
 - `docs/design/combat_motion/CODEX_FIXTURES_PROMPT.md` (47) - Prompt for Codex (paste after `$orchestrate`) · 2026-10-10
 - `docs/design/combat_motion/EXTERNAL_FEEDBACK.md` (15) - External visual feedback log · 2026-10-08
   - `EXTERNAL_FEEDBACK.md`: 2026-10-09 — sword light combo (L1 > L2 > L3), two viewers, :6
@@ -1129,7 +1129,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `AmbienceController.luau`: quality:72, make:79, setAsideScene:89, buildScene:98, buildCloudSea:148, buildMotes:232, step:269, AmbienceController.enter:338, AmbienceController.leave:360
 - `src/client/Controllers/AtmosphereEffects.luau` (1264) - The scenario atmospheres' effects (Content/Atmospheres), drawn round the · 2026-10-01
   - `AtmosphereEffects.luau`: LOCKDOWN:36, SIEGE:48, STORMHAWK:58, RIME:68, RECLAIMED:80, AETHER_SURGE:92, UNMOORING:102, num:123, col:126, vec:129, part:133, prop:149, readMap:179, randomIn:259, band:270, buildLights:278, lightLevel:311, newMover:337, buildGraph:359, route:399, hover:422, newRoute:427, stepMover:443, buildFlyers:474, bolt:516, buildWeather:572, buildDome:622, buildPlumes:672, beam:712, anchorAt:726, buildAurora:738, buildRibbons:832, buildDebris:939, buildCanopy:990, applyTint:1011, AtmosphereEffects.enter:1040, AtmosphereEffects.updateAnchors:1220, AtmosphereEffects.leave:1229, AtmosphereEffects.setTint:1256
-- `src/client/Controllers/CharacterAnimator.luau` (1295) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-10
+- `src/client/Controllers/CharacterAnimator.luau` (1295) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-13
   - `CharacterAnimator.luau`: bend:149, findJoint:153, makeSound:162, loadTrack:172, stockId:194, stopStanceLayers:242, buildStanceLayers:257, stopCombat:278, CharacterAnimator.bind:288, CharacterAnimator.unbind:489, playOneShot:528, CharacterAnimator.onJump:550, CharacterAnimator.onLand:559, slotDirection:577, CharacterAnimator.onRoll:586, windPart:626, setWeight:698, CharacterAnimator.update:717, CharacterAnimator.setStance:1130, actionTrack:1149, CharacterAnimator.playCombatAction:1177, CharacterAnimator.stopCombatAction:1218, CharacterAnimator.playEquipmentAction:1224, CharacterAnimator.overrideSlot:1248, CharacterAnimator.describeSlots:1282
 - `src/client/Controllers/CombatController.luau` (533) - COMBAT, CLIENT SIDE: input, prediction and presentation of the local · 2026-10-09
   - `CombatController.luau`: now:52, moveset:56, character:61, aimFor:78, lockFor:115, attackMode:144, ctx:161, handle:167, sendAttack:190, press:204, onHeavy:275, bindAction:300, frame:313, onAction:334, CombatController.onHit:357, damageNumber:361, spawnVisual:399, onStateChanged:422, stepVisuals:452, reset:467, CombatController.isBusy:476, CombatController.init:481
@@ -1169,7 +1169,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `StateController.luau`: notify:31, StateController.get:37, StateController.onChanged:41, StateController.setting:55, StateController.applySetting:68, StateController.init:79
 - `src/client/Controllers/ThemeController.luau` (178) - THE LIVE PALETTE, APPLIED. · 2026-09-25
   - `ThemeController.luau`: ThemeController.register:50, ThemeController.palette:59, ThemeController.onChanged:63, differs:74, repaint:83, evaluate:111, ThemeController.district:151, ThemeController.init:155
-- `src/client/Controllers/WeaponDissolveController.luau` (273) - WEAPON DISSOLVE, CLIENT SIDE (build spec §7.10, Holster.Style = "DISSOLVE"): weapons too long to sheathe · new
+- `src/client/Controllers/WeaponDissolveController.luau` (273) - WEAPON DISSOLVE, CLIENT SIDE (build spec §7.10, Holster.Style = "DISSOLVE"): weapons too long to sheathe · 2026-10-13
   - `WeaponDissolveController.luau`: holsterOf:47, weaponOf:57, parts:68, showReal:78, endRun:87, begin:101, ember:143, step:171, watch:246, WeaponDissolveController.init:260
 - `src/client/UI/CSIntro.luau` (401) - THE C&S LABS IDENT (prototype, isolated). Plays ONCE per fresh server join, · 2026-09-29
   - `CSIntro.luau`: tw:30, half:55, CSIntro.play:73
@@ -1205,7 +1205,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `UniversalMenu.luau`: UniversalMenu.init:14
 - `src/client/UI/Vitals.luau` (158) - THE VITALS BARS, in the SIGIL style (docs/PLAYER_UI.md; owner 2026-09-28: · 2026-09-29
   - `Vitals.luau`: bar:40, setValue:103, Vitals.init:128, Vitals.setStamina:143, Vitals.setHealth:151
-- `src/client/init.client.luau` (119) - The only LocalScript. Build spec T-117. · 2026-10-05
+- `src/client/init.client.luau` (119) - The only LocalScript. Build spec T-117. · 2026-10-13
 
 ### src/server
 
@@ -1213,9 +1213,9 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `ChunkAutoKit.luau`: median:49, probe:65, pieceName:172, ChunkAutoKit.load:181
 - `src/server/Systems/CombatSystem.luau` (797) - COMBAT, SERVER SIDE: the authority for what an attack hits and what it · 2026-10-09
   - `CombatSystem.luau`: CombatSystem.on:69, emit:74, CombatSystem.registerTarget:89, CombatSystem.unregisterTarget:99, targetShape:103, sessionFor:116, takeToken:134, rootOf:147, ensureRunning:162, xyz:179, blocked:185, ignoreList:193, sendTo:206, broadcast:210, commitHit:217, aimFrom:264, originFor:279, endAttack:289, endProjectile:308, launchProjectile:324, deliverMelee:365, handleEffects:433, stepSession:517, stepProjectiles:538, retire:617, isFinite:633, validAim:637, onRequestAttack:652, onRequestDodge:724, CombatSystem.isAttacking:765, CombatSystem.init:771
-- `src/server/Systems/DebugSystem.luau` (873) - Server-authoritative developer commands. Testing tooling, not a feature. · 2026-10-05
+- `src/server/Systems/DebugSystem.luau` (873) - Server-authoritative developer commands. Testing tooling, not a feature. · 2026-10-13
   - `DebugSystem.luau`: mayCommand:53, reply:68, nearestArena:111, groundBelow:127, parseChance:615, humanoidOf:723, DebugSystem.handle:769, DebugSystem.init:803, DebugSystem.registryProblems:850
-- `src/server/Systems/EquipmentSystem.luau` (603) - EQUIPMENT: which weapon each character holds, and its model. · 2026-10-09
+- `src/server/Systems/EquipmentSystem.luau` (603) - EQUIPMENT: which weapon each character holds, and its model. · 2026-10-13
   - `EquipmentSystem.luau`: entryFor:62, publish:80, fire:93, color:102, degrees:106, tuneKey:110, effectiveGrip:115, applyGrip:125, buildModel:132, seatJoint:204, destroyModel:237, aliveCharacter:244, snapshotOf:256, EquipmentSystem.canEquipWeapon:261, EquipmentSystem.equipWeapon:274, EquipmentSystem.unequipWeapon:316, EquipmentSystem.canSetGrip:337, gripJoint:347, EquipmentSystem.setGrip:357, EquipmentSystem.tuneGrip:392, onRequestGrip:417, EquipmentSystem.isSheathed:442, EquipmentSystem.setSheathed:451, onRequestSheath:494, EquipmentSystem.getEquippedWeapon:516, EquipmentSystem.onChanged:523, EquipmentSystem.setBusyProbe:530, onCharacter:534, track:567, EquipmentSystem.init:586
 - `src/server/Systems/EventSystem.luau` (271) - Global announcements and live events. Build spec §4.1. · 2026-09-25
   - `EventSystem.luau`: EventSystem.syncTo:33, EventSystem.announce:39, EventSystem.startLocal:60, EventSystem.publish:102, EventSystem.trigger:146, EventSystem.endAll:202, EventSystem.triggerFatebreak:218, EventSystem.init:222, EventSystem._state:267
@@ -1239,15 +1239,15 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `ProgressionSystem.luau`: ProgressionSystem.init:17, ProgressionSystem.award:22, ProgressionSystem.grant:50, ProgressionSystem.recordRoll:76, ProgressionSystem.snapshot:99
 - `src/server/Systems/SaveSystem.luau` (239) - Profile persistence with session locking. Build spec T-109. · 2026-09-25
   - `SaveSystem.luau`: keyFor:29, SaveSystem.load:48, SaveSystem.get:119, SaveSystem.markDirty:123, SaveSystem.save:128, SaveSystem.handOff:172, SaveSystem.release:180, SaveSystem.isVolatile:190, SaveSystem.init:194
-- `src/server/init.server.luau` (308) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-10-05
+- `src/server/init.server.luau` (308) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-10-13
   - `init.server.luau`: step:54, applyMovement:202, loadingFocus:239, onPlayerAdded:258
 
 ### src/shared
 
-- `src/shared/Content/Animations/GaitContacts.luau` (19) - GENERATED by tools/gen_player_anims.py from tools/mocap_locomotion.py's measurements -- do not edit. · 2026-10-09
-- `src/shared/Content/Animations/GroundSpeeds.luau` (18) - GENERATED by tools/gen_player_anims.py -- do not edit; re-run the generator. · 2026-10-09
+- `src/shared/Content/Animations/GaitContacts.luau` (19) - GENERATED by tools/gen_player_anims.py from tools/mocap_locomotion.py's measurements -- do not edit. · 2026-10-13
+- `src/shared/Content/Animations/GroundSpeeds.luau` (18) - GENERATED by tools/gen_player_anims.py -- do not edit; re-run the generator. · 2026-10-13
 - `src/shared/Content/Animations/Player.luau` (79) - THE PLAYER'S ANIMATION SET: one slot per thing a character's body does. · 2026-10-09
-- `src/shared/Content/Animations/Stances/Fixtures.luau` (33) - FOUNDATION FIXTURE STANCES (not final weapons; docs/COMBAT_FOUNDATION.md). · 2026-10-12
+- `src/shared/Content/Animations/Stances/Fixtures.luau` (33) - FOUNDATION FIXTURE STANCES (not final weapons; docs/COMBAT_FOUNDATION.md). · 2026-10-13
   - `Fixtures.luau`: carry:11
 - `src/shared/Content/Animations/Stances/init.luau` (16) - Stance registry, keyed by StanceSet Id (docs/COMBAT_FOUNDATION.md section 7). · 2026-10-05
 - `src/shared/Content/AssetManifest.luau` (3308) - Logical asset name → Roblox asset id. Addendum §A1. · 2026-10-01
@@ -1292,13 +1292,13 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Content/Props/VerdantValley.meta.json` (7) · 2026-09-30
 - `src/shared/Content/Props/init.luau` (16) - Ambient-scenery registry: one module per world, keyed by the world's Id. · 2026-09-23
 - `src/shared/Content/Scenarios/init.luau` (139) - SCENARIO LIBRARY -- what can HAPPEN in a chunk, as opposed to what a chunk · 2026-09-22
-- `src/shared/Content/Weapons/Greatsword.luau` (227) - FIXTURE_HEAVY (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-12
+- `src/shared/Content/Weapons/Greatsword.luau` (227) - FIXTURE_HEAVY (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Greatsword.luau`: part:6
-- `src/shared/Content/Weapons/Spear.luau` (203) - FIXTURE_THRUST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-12
+- `src/shared/Content/Weapons/Spear.luau` (203) - FIXTURE_THRUST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Spear.luau`: part:6
-- `src/shared/Content/Weapons/Staff.luau` (170) - FIXTURE_CAST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-12
+- `src/shared/Content/Weapons/Staff.luau` (170) - FIXTURE_CAST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Staff.luau`: part:6
-- `src/shared/Content/Weapons/Sword.luau` (762) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-09
+- `src/shared/Content/Weapons/Sword.luau` (762) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Sword.luau`: part:11
 - `src/shared/Content/Weapons/init.luau` (17) - Weapon definition registry, keyed by WeaponDefinition Id (build spec §7.9, · 2026-10-05
 - `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-15
@@ -1339,7 +1339,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-22
-- `src/shared/Core/GameConfig.luau` (2328) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-10
+- `src/shared/Core/GameConfig.luau` (2328) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-13
 - `src/shared/Core/HitDeliveryCore.luau` (339) - HIT DELIVERY GEOMETRY: how an attack reaches a target. Pure numbers, no · 2026-10-05
   - `HitDeliveryCore.luau`: lerp:22, HitDeliveryCore.progress:27, heightOverlaps:37, HitDeliveryCore.sweepHit:45, pointSegmentDistance:86, HitDeliveryCore.thrustHit:108, HitDeliveryCore.segmentTargetFraction:148, HitDeliveryCore.newProjectile:213, HitDeliveryCore.projectileSegment:243, HitDeliveryCore.advanceProjectile:255, positive:271, HitDeliveryCore.validate:276
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
@@ -1374,12 +1374,12 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `SkyLayout.luau`: clamp:33, SkyLayout.scaleAt:38, SkyLayout.cylinder:44, laneDistance:52, SkyLayout.lanes:64, SkyLayout.backdrop:78
 - `src/shared/Core/ThemeCore.luau` (267) - WHAT COLOUR IS THE MENU RIGHT NOW? Pure, so the answer is testable for · 2026-09-20
   - `ThemeCore.luau`: channelLuminance:42, ThemeCore.luminance:52, ThemeCore.contrast:59, toLinear:67, toGamma:71, mix:80, tintPreservingLuminance:101, lerp:133, findDistrict:140, findEvent:152, ThemeCore.base:166, ThemeCore.resolve:184, ThemeCore.enforceContrast:217, ThemeCore.districtAt:243
-- `src/shared/Core/Types.luau` (673) - LUCKBOUND canonical type definitions. · 2026-10-09
+- `src/shared/Core/Types.luau` (673) - LUCKBOUND canonical type definitions. · 2026-10-13
 - `src/shared/Core/UITheme.luau` (166) - Shared GUI design system. Biome Blueprint §1.4. · 2026-09-29
   - `UITheme.luau`: UITheme.corner:111, UITheme.stroke:122, UITheme.rarityColor:131, UITheme.pad:137, UITheme.gradient:151
 - `src/shared/Util/AssetPreparation.luau` (279) - Explicit server-owned canonical mesh templates; never parent into Workspace. · 2026-10-01
   - `AssetPreparation.luau`: meshId:8, AssetPreparation.new:12
-- `src/shared/Util/AvatarStandard.luau` (54) - THE STANDARD BODY (owner 2026-10-13: keep R15, every player on the same proportions). · new
+- `src/shared/Util/AvatarStandard.luau` (54) - THE STANDARD BODY (owner 2026-10-13: keep R15, every player on the same proportions). · 2026-10-13
   - `AvatarStandard.luau`: AvatarStandard.standardize:24, AvatarStandard.load:39
 - `src/shared/Util/ChunkAssetCore.luau` (55) - Seed-only mesh dependencies. Layout/content selection remain unchanged. · 2026-10-01
   - `ChunkAssetCore.luau`: ChunkAssetCore.role:9, ChunkAssetCore.key:15, ChunkAssetCore.requests:22
@@ -1405,7 +1405,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
   - `RiftRig.luau`: isTinted:53, neon:62, RiftRig.colorFor:69, restTransparency:77, styles:93, blockPart:120, buildBlockout:136, paint:188, RiftRig.setColor:208, RiftRig.attachEffects:214, RiftRig.build:329, RiftRig.seal:390, RiftRig.open:404, RiftRig.isOpen:418
 - `src/shared/Util/ScenarioCore.luau` (246) - Assigns a SCENARIO to each placed chunk in a layout. Brief §3/§5/§8, · 2026-09-27
   - `ScenarioCore.luau`: ScenarioCore.compatible:39, bandMultiplier:68, ScenarioCore.assign:85, ScenarioCore.bandCounts:236
-- `src/shared/Util/Schema.luau` (2267) - Boot-time content validation. Build spec T-107. · 2026-10-09
+- `src/shared/Util/Schema.luau` (2267) - Boot-time content validation. Build spec T-107. · 2026-10-13
   - `Schema.luau`: field:20, validateOne:50, Schema.validateWorlds:91, Schema.validateConfig:150, Schema.validateHub:260, Schema.validateChunks:347, Schema.validateScenarios:625, Schema.validateMaps:679, Schema.validateHubMenu:744, Schema.validateCodes:847, Schema.validateCinematics:892, Schema.validatePalettes:944, Schema.validateEvents:1012, Schema.validateProps:1170, Schema.validateFixtures:1242, Schema.validateLoot:1326, Schema.validatePortals:1393, finite:1525, Schema.validateSkyCreatures:1532, Schema.validateWeapons:1866, Schema.validateAll:2242
 - `src/shared/Util/WeaponFX.luau` (160) - WeaponFX: live lightning + charge state for rigged weapons (first user: the Aether Lance - the Winged Sentinel's · 2026-09-25
   - `WeaponFX.luau`: bones:27, studsPerMetre:38, makeBeam:47, WeaponFX.apply:84, WeaponFX.applySlide:113, WeaponFX.setCharged:142
@@ -1473,7 +1473,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/arm_model.py
 
-- `tools/arm_model.py` (354) - Anatomical arm model for keyframed clips: keeps each hand exactly where (and how) it was authored and chooses · 2026-10-12
+- `tools/arm_model.py` (354) - Anatomical arm model for keyframed clips: keeps each hand exactly where (and how) it was authored and chooses · 2026-10-13
   - `arm_model.py`: unit:41, axis_angle:45, shortest_arc:49, twist_y:61, swing_angles:67, over:75, arm_candidates:89, _smooth_deg:136, _dp:152, _joint_transition:170, solve:192
 
 ### tools/audit_vv_sockets.luau
@@ -1493,7 +1493,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/combat_rig.py
 
-- `tools/combat_rig.py` (810) - Blender-rig animation pipeline, host side (option 2: keyframed on an R15 control rig, no solver). · 2026-10-12
+- `tools/combat_rig.py` (810) - Blender-rig animation pipeline, host side (option 2: keyframed on an R15 control rig, no solver). · 2026-10-13
   - `combat_rig.py`: unit:40, slerp_dir:45, catmull:54, ease:58, weapon_frame:80, quat_slerp:97, nearest_sign:113, strike_frames:122, weapon_track:134, strike_point:201, strike_tip:216, shortest_arc_m:221, shoulder_at:233, hold_rule:257, held:283, body_track:296, rolled:314, disp_at:330, feet_track:337, two_hands:369, chain_start:387, twohand_clip:399, pose:413, carry:420, carry2h:445, air_feet:463, rest_key:488, holster_key:497, reach_pose:516, rest_pose:521, rig_binding:525, holster_clip:531, sheathe_clip:546, draw_clip:568, dissolve_clip:601, configure:633, setup:664, blender:682, main:687
 
 ### tools/combat_rig_blender.py
@@ -1513,7 +1513,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/gen_player_anims.py
 
-- `tools/gen_player_anims.py` (934) - Generates the player's hand-authored animation clips as Roblox KeyframeSequences. · 2026-10-09
+- `tools/gen_player_anims.py` (934) - Generates the player's hand-authored animation clips as Roblox KeyframeSequences. · 2026-10-13
   - `gen_player_anims.py`: rot_x:76, rot_y:81, rot_z:86, matmul:91, euler_xyz:95, catmull_rom:100, matvec:173, lowest_point:177, foot_tips:201, ground_speed:222, ground:250, channel:271, sample:280, time_reversed:304, shift_phase:309, mirror:317, tuck:333, ready:350, with_root:365, run_step:420, strafe_step:467, motion_spec_ids:646, fmt:668, cframe_xml:672, Refs:683, resolve_mask:712, pose_xml:727, build:746, check:778, write_clips:806, load_motion_clips:817, rig_owned:835, main:847
 
 ### tools/gen_sky_creatures.py
@@ -1528,7 +1528,7 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/grip_table.py
 
-- `tools/grip_table.py` (232) - The weapon grip table of the stance clips, and its drift check against the game data. · 2026-10-09
+- `tools/grip_table.py` (232) - The weapon grip table of the stance clips, and its drift check against the game data. · 2026-10-13
   - `grip_table.py`: open_weapons:21, _grip_of:63, parse_luau_grips:68, parse_attacks:97, expected_clip_names:133, check_clip_names:149, check_table:157, parse_models:194, parse_combo:214
 
 ### tools/install_blender_runtime.py
@@ -1543,12 +1543,12 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/mocap_locomotion.py
 
-- `tools/mocap_locomotion.py` (767) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-10-12
+- `tools/mocap_locomotion.py` (767) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-10-13
   - `mocap_locomotion.py`: load:45, to_values:55, mirror:71, world:83, ankles:90, ground_speed:99, _two_bone:118, stride_warp:132, _gauss:201, _resample:213, stance_warp:233, carriage:269, pelvis_yaw:296, face:301, loop_face:323, in_place:336, _stance:353, _flat_toe_yaw:359, square_legs:370, level_head:405, center_torso:417, posture:440, export:458, strip_rise:475, unturn:486, left_contact:499, planted_at:510, _dash_pose:523, air_dash:540, loop_clip:585, direction_clip:593, one_shot:612, settled_legs:624, balanced_idle:651, settle_stop:668, build_set:699, main:735
 
 ### tools/mocap_retarget.py
 
-- `tools/mocap_retarget.py` (220) - Mocap pipeline, retarget side: a Mixamo bone dump (tools/mocap_extract_blender.py) -> an R15 clip -> .rbxmx. · 2026-10-12
+- `tools/mocap_retarget.py` (220) - Mocap pipeline, retarget side: a Mixamo bone dump (tools/mocap_extract_blender.py) -> an R15 clip -> .rbxmx. · 2026-10-13
   - `mocap_retarget.py`: rot_pos:58, shortest_arc:67, untwist_legs:76, retarget:114, main:155
 
 ### tools/motion_solver.py
@@ -1620,13 +1620,13 @@ _927 text files, 1777 binary assets. Regenerate with `python tools/gen_index.py`
 ### tools/rig_clips
 
 - `tools/rig_clips/__init__.py` (8) - Per-class authored clip registries for the shared combat rig. · 2026-10-12
-- `tools/rig_clips/greatsword.py` (114) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · 2026-10-12
+- `tools/rig_clips/greatsword.py` (116) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · 2026-10-13
   - `greatsword.py`: register:4
-- `tools/rig_clips/spear.py` (93) - Spear stance keys: low guard, tip forward and up (frame study), and a DISSOLVE holster (no sheathe). · 2026-10-12
+- `tools/rig_clips/spear.py` (93) - Spear stance keys: low guard, tip forward and up (frame study), and a DISSOLVE holster (no sheathe). · 2026-10-13
   - `spear.py`: register:5
-- `tools/rig_clips/staff.py` (44) - Staff stances (caster one-handed, melee two-handed) and a DISSOLVE holster (no back seat, owner 2026-10-13). · 2026-10-12
+- `tools/rig_clips/staff.py` (44) - Staff stances (caster one-handed, melee two-handed) and a DISSOLVE holster (no back seat, owner 2026-10-13). · 2026-10-13
   - `staff.py`: register:5
-- `tools/rig_clips/sword.py` (1047) - Approved sword keys and registry; shared authoring helpers live in combat_rig. · 2026-10-12
+- `tools/rig_clips/sword.py` (1047) - Approved sword keys and registry; shared authoring helpers live in combat_rig. · 2026-10-13
   - `sword.py`: register:8
 
 ### tools/rig_diag.py
