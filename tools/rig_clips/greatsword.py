@@ -8,13 +8,15 @@ def register(core):
     # Shoulder rest (frame study 9:08): both hands at the sternum, blade up-back over the right shoulder at ~38 deg, close by the head (owner 2026-10-13),
     # chest turned 25 deg right so the left hand reaches the hilt. Seat searched against the exact part blocks
     # (crossguard included): the blade rests on the torso top (blade +0.17 from the head box).
-    gp = (0.95, 1.6, -1.35)  # owner 2026-10-13: like the one-handed rest, the blade straight back over the shoulder
-    _d = core.np.array((0.12, 0.0, 1.3))
-    _d[1] = core.np.tan(core.np.radians(40)) * core.np.hypot(_d[0], _d[2])
+    # Owner 2026-10-13 (two hands): an ANGLED rest with both hands on the hilt; on R15 a straight-back blade puts the
+    # hilt beyond the off hand's reach. Searched against the true head box, torso and both reaches (12 / 20 deg turns).
+    gp = (0.3, 1.65, -1.2)
+    _d = core.np.array((1.0, 0.0, 1.3))
+    _d[1] = core.np.tan(core.np.radians(58)) * core.np.hypot(_d[0], _d[2])
     blade = core.unit(_d)
     _side = core.unit(core.np.cross(blade, (0.0, 1.0, 0.0)))
     _up = core.unit(core.np.cross(_side, blade))
-    edge = -_up  # an edge straight down onto the shoulder  # searched roll; an edge onto, the flat against the shoulder
+    edge = core.unit(core.np.cos(core.np.radians(30)) * _up + core.np.sin(core.np.radians(30)) * _side)  # searched roll  # searched roll; an edge onto, the flat against the shoulder
     feet = {"L": (-0.62, core.REST_FEET["L"][1], -0.25), "R": (0.62, core.REST_FEET["R"][1], 0.2)}
     # No sheathe (owner 2026-10-13: a greatsword cannot realistically be sheathed): Holster.Style DISSOLVE, the
     # weapon evaporates from the carry. Timings match Content/Weapons/Greatsword.luau's Holster.
@@ -33,9 +35,9 @@ def register(core):
         return c
 
     # Owner 2026-10-13: the idle's 25 deg chest turn read as a lean over running legs; moving carries turn 10.
-    MOVE_YAW = -5  # owner 2026-10-13: any chest turn still read as leaning while running
+    MOVE_YAW = -12  # the run's lean was the gait pelvis (now leveled); 12 lets the off hand reach the hilt
 
-    LEFT = -0.2  # the off hand just under the main hand (the grip's -0.75 was out of reach at this seat)
+    LEFT = -0.15  # the off hand just under the main hand (the grip's -0.75 was out of reach at this seat)
 
     def carry(slot, length, pitch, sway, twist):
         c = carry2h(prefix+slot, length, gp, blade, edge, pitch, sway, lift=0.01, torso_yaw=MOVE_YAW, twist=twist, idle=prefix+"IDLE")
