@@ -1,0 +1,19 @@
+{
+  "tools/rig_clips/greatsword.py": "01e103152e9a92895e93885b6bbaf8f0df5a9734dea48bbd13a85681228f09df",
+  "src/shared/Content/Weapons/Greatsword.luau": "bc0bb9680881923ec04423b66421b962c1b38c1d1340ffb707e0c11ba5afa128",
+  "assets/source/animation/combat_rig_greatsword.blend": "c33d1ac98fff51ca39108383dc97845fadbef45db27643b7881ec6ceb863b232",
+  "assets/rbxm/animations/STANCE_HEAVY_IDLE.rbxmx": "f1abdb1a9a90698e9bfb76aff1a8be1d9ffcc2cd1b7e129f9e26f4e069cc5f94",
+  "assets/rbxm/animations/STANCE_HEAVY_WALK.rbxmx": "dc4e5f0c6e087ba777b803b2e189dd9c4ba43293b119554e43613b28c6da8c12",
+  "assets/rbxm/animations/STANCE_HEAVY_RUN.rbxmx": "91beb3698a6b9c1526bd74579839c15e9a537d10639468ce63f176a8495b875a",
+  "assets/rbxm/animations/STANCE_HEAVY_SPRINT.rbxmx": "f6f6723bf2f1ea3ddb0bf0715acbd1c310fbaa3cfa07c7fa8b0e49170518ea4e",
+  "assets/rbxm/animations/STANCE_HEAVY_LOCKON.rbxmx": "43e52de27263de8fb601a76f2f4ef98de1d9be3597436a245f834f0b5a0ea1a9",
+  "assets/rbxm/animations/STANCE_HEAVY_EQUIP.rbxmx": "cccb749fcbc3fbd17b213e2dfe249fbb74169f341021f39e06b0085c4709197a",
+  "assets/rbxm/animations/STANCE_HEAVY_UNEQUIP.rbxmx": "7c621dad5d6881ff52cb224be7c2f99a686d5360b2e893f45eadca006ce27609",
+  "assets/rbxm/animations/STANCE_HEAVY1H_IDLE.rbxmx": "4f9d60ea4787e76ec046cfbcdf9dfeb4fc8e88bafa5e6d268aa99d54bed20d53",
+  "assets/rbxm/animations/STANCE_HEAVY1H_WALK.rbxmx": "2407b1be7408833161cb5f33d4b20015c8628b0989a62ccf685b407a2b8a8d75",
+  "assets/rbxm/animations/STANCE_HEAVY1H_RUN.rbxmx": "5ef30297d9dd287e62bf712844638552bbf378a3a70cd71a37bb3d6ca8a22134",
+  "assets/rbxm/animations/STANCE_HEAVY1H_SPRINT.rbxmx": "4d7bf5e75c2319c590f5bf26a90f34077ca47a8748768b2ce2a38c923f28bbaa",
+  "assets/rbxm/animations/STANCE_HEAVY1H_LOCKON.rbxmx": "4973e71a0e5833297a90f4c303934506de6682fccadbb92ad64bbb479093a4c3",
+  "assets/rbxm/animations/STANCE_HEAVY1H_EQUIP.rbxmx": "ab7f058217a1e5cf43867e010cfd05f4785b02c6ffcec475ce62601d0676e608",
+  "assets/rbxm/animations/STANCE_HEAVY1H_UNEQUIP.rbxmx": "603b2670e3c584105a79c685441b001636e2428ada1d342ae1de1dd1a03cda29"
+}

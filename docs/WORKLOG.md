@@ -36,6 +36,25 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 276 — 2026-10-14 — Greatsword light gate: two failed corrections, owner stop
+**Merged:** none; local only   **Tests:** 1,556 at unchanged runtime; Python/index/archive checks pass   **Base:** bc381c0
+
+### Done
+- Final source correction2 kept all14 GS stance dictionaries and protected assets unchanged, with per-frame reachable wrist alternatives and source head margins about.03stud. Built separate draft blend; strict export rejected L1 Right anchored graph at minimum36.017491deg versus25deg bar.
+- No finalXML/newbakedmedia generated; no new production attacks or moveset/ownership data installed. Latestactualmedia is failed correction1, labelled as such; its edge-first Active windows pass but hand/body/step failures remain.
+- Preserved archive05 (41 files inclmanifest): exactsource/setup/blend/preflight/failurelog hashes and REVIEW.md. Archives03/04 retained. All42 protected long-weapon stanceXML hashes unchanged.
+
+### Decisions made
+STOP after two failed correction rounds under orchestrate skill. No third source pass without owner direction. Finite candidate-graph failure is not a proof that a physically valid choreography cannot exist; do not alter reviewed stances or disable the guard to conceal it.
+
+### Stopped at
+Owner decision required; allworkers/jobs finished. Original checkout only, no push/PR/merge/publish. Remaining GS sets/spear/staff/swordHC and progressivecharged runtime not implemented.
+
+### Next
+Owner may authorize one renewed bounded source correction or another handoff. Currentfailed source is frozen. Keep archives03/04/05, prior baseline and scratchexport proofs until replacement accepted in Studio; recommend later removing superseded scratch/media only after that gate. Nothing deleted.
+
+---
+
 ## Session 275 — 2026-10-14 — Opt-in reachable wrists and hard anchor transitions
 **Merged:** none; local only   **Tests:** bounded guard/default-equivalence proofs; runtime1,556 unchanged   **Base:** 1c3da20
 

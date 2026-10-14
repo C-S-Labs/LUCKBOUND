@@ -110,7 +110,7 @@ def register(core):
         c["binding"] = core.rig_binding(one)
         return c
 
-    # First attack gate: study links 1ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“3 (slam, 270-degree sweep, slam).
+    # First attack gate: study links 1-3 (slam, broad sweep, slam).
     # The fourth spin-slam is omitted to retain the approved three-link TWO count.
     def attack_pose(t, hips=(0, 0, 0), torso=(0, 0, 0), drop=0, shift=(0, 0)):
         return pose(t, hips, torso, (shift[0], drop, shift[1]), (0, 0, 0),
@@ -119,12 +119,22 @@ def register(core):
     def attack_key(t, palm, direction, edge_hint=None, **extra):
         return dict(t=t, grip=palm, blade=direction, edge=edge_hint, free=True, **extra)
 
-    def attack_clip(name, length, w, b, step, foot_keys, start_feet, **extra):
+    def attack_clip(name, length, w, b, step, foot_keys, start_feet, left_track=None, **extra):
         c = twohand_clip(name, length, w, b, idle=prefix + "IDLE",
                          locked=core.strike_frames(w, length),
                          feet=core.feet_track(length, step, foot_keys, start=start_feet), **extra)
-        # The reviewed angled rest seats the off hand directly below the main hand.
-        c["hands"] = core.two_hands(c["weapon"], grip, left_offsets=[LEFT] * len(c["weapon"]))
+        # Optional held offhand slide is attack content; every join remains the reviewed seat.
+        offsets=[LEFT] * len(c["weapon"])
+        if left_track:
+            for i in range(len(offsets)):
+                t=i / core.FPS
+                for (ta,va),(tb,vb) in zip(left_track,left_track[1:]):
+                    if ta <= t <= tb:
+                        u=(t-ta)/(tb-ta)
+                        offsets[i]=va*(1-u)+vb*u
+                        break
+        c["hands"] = core.two_hands(c["weapon"], grip, left_offsets=offsets)
+        c["left_offsets"]=offsets
         c["exact_join"] = True
         c["arm_continuity"] = True
         # Compound yaw/pitch must be inverted as a rotation, not by negating angle sums.
@@ -157,8 +167,8 @@ def register(core):
     def return_keys(start_t, length):
         # Explicit right-side lift; the long blade never takes a shortcut through the head.
         w0, b0, _ = core.chain_start(idle, 0)
-        return [attack_key(start_t, (.65, .65, -1.25), (.5, .3, -.82)),
-                dict(attack_key((start_t + length) / 2, (.65, 1.55, -1.25), (.55, .83, .08)),
+        return [attack_key(start_t, (.65, .85, -.9), (.5, .3, -.82)),
+                dict(attack_key((start_t + length) / 2, (.75, 1.35, -1.05), (.55, .83, .08)),
                      r=core.nearest_sign(core.weapon_frame((.55,.83,.08),edge),w0["r"])),
                 dict(w0, t=length-.16),dict(w0, t=length)], [attack_pose(start_t, (0, -5, 0), (-15, -12, 0), -.25),
                                         dict(b0,t=length-.16),dict(b0, t=length)]
@@ -167,14 +177,14 @@ def register(core):
         name, length = "STANCE_ATK_HEAVY_L1", 59 / 30
         w0, b0, f0 = core.chain_start(idle, 0)
         w = [w0,dict(w0,t=.06),
-             attack_key(.16, (.5, 1.85, -.95), (.4, .9, .15)),
-             attack_key(.4, (.75, 1.85, -1.02), (.55, .83, .08)),
-             attack_key(.43, (.75, 1.85, -1.02), (.55, .83, .08)),
-             attack_key(.6, (.4, .2, -1.85), (-.08, -.42, -.904), seg="strike", decel=.35,
-                        via=[dict(grip=(.7, 1.2, -1.55), blade=(.45, .65, -.61), free=True),
-                             dict(grip=(.5, .6, -1.9), blade=(.05, .05, -.995), free=True)]),
-             attack_key(.66, (.4, .2, -1.85), (-.08, -.42, -.904), seg="out"),
-             attack_key(31 / 30, (.4, .2, -1.85), (-.08, -.42, -.904))]
+             attack_key(.16, (.7, 1.75, -.65), (.4, .9, .15)),
+             attack_key(.4, (.85, 1.65, -.5), (.55, .83, .08)),
+             attack_key(.43, (.85, 1.65, -.5), (.55, .83, .08)),
+             attack_key(.6, (.4, .3, -1.25), (-.08, -.42, -.904), seg="strike", decel=.35,
+                        via=[dict(grip=(.7, 1.15, -.9), blade=(.45, .65, -.61), free=True),
+                             dict(grip=(.5, .65, -1.2), blade=(.05, .05, -.995), free=True)]),
+             attack_key(.66, (.4, .3, -1.25), (-.08, -.42, -.904), seg="out"),
+             attack_key(31 / 30, (.4, .3, -1.25), (-.08, -.42, -.904))]
         b = [b0,dict(b0,t=.06), attack_pose(.16, (-10, 2, 0), (-20, 3, 0), -.15),
              attack_pose(.4, (-15, 3, 0), (-20, 4, 0), -.22),
              attack_pose(.43, (-15, 3, 0), (-20, 4, 0), -.22),
@@ -192,46 +202,42 @@ def register(core):
     def heavy_l2():
         name, length = "STANCE_ATK_HEAVY_L2", 62 / 30
         w0,b0,f0=core.chain_start(heavy_l1,31 / 30)
-        w=[w0,attack_key(.1,(.7,-.15,-1.35),(.65,-.3,-.7)),
-           attack_key(.2,(1.05,.25,-.8),(.85,-.1,.52)),
-           attack_key(.34,(1.15,.5,-.65),(.98,-.1,.15)),
-           attack_key(.84,(-.65,.65,-.35),(-.65,-.1,.75),seg="strike",decel=.38,
-                      via=[dict(grip=(.8,.65,-1.5),blade=(.5,-.1,-.86),free=True),
-                           dict(grip=(.1,.65,-1.85),blade=(0,-.1,-.995),free=True),
-                           dict(grip=(-.7,.65,-1.35),blade=(-.95,-.1,-.28),free=True)]),
-           attack_key(.93,(-.65,.65,-.35),(-.65,-.1,.75),seg="out"),
-           attack_key(35 / 30,(-.65,.65,-.35),(-.65,-.1,.75))]
-        b=[b0,attack_pose(.2,(-15,-10,0),(-30,-16,0),-.6),
-           attack_pose(.34,(-20,-8,0),(-35,-15,0),-.57),
+        w=[w0,dict(w0,t=.08),attack_key(.16,(.7,.3,-.85),(.65,-.3,-.7)),
+           attack_key(.2,(.95,.55,-.65),(.85,-.1,.52)),
+           attack_key(.34,(.95,.75,-.75),(.98,-.1,.15)),
+           attack_key(.84,(.0,.75,-.95),(-.9,-.1,.43),seg="strike",decel=.38,
+                      via=[dict(grip=(.7,.75,-1.05),blade=(.5,-.1,-.86),free=True),
+                           dict(grip=(.25,.75,-1.2),blade=(0,-.1,-.995),free=True),
+                           dict(grip=(-.1,.75,-1.05),blade=(-.95,-.1,-.28),free=True)]),
+           attack_key(.93,(.0,.75,-.95),(-.9,-.1,.43),seg="out"),
+           attack_key(35 / 30,(.0,.75,-.95),(-.9,-.1,.43))]
+        b=[b0,dict(b0,t=.08),attack_pose(.2,(-10,-8,0),(-20,-12,0),-.5),
+           attack_pose(.34,(-12,-8,0),(-20,-12,0),-.5),
            attack_pose(.52,(0,-10,0),(-5,-18,0),-.6,(0,-.1)),
-           attack_pose(.7,(18,-8,0),(30,-14,0),-.55),
-           attack_pose(.84,(22,-7,0),(35,-12,0),-.5),
-           attack_pose(.93,(22,-7,0),(35,-12,0),-.5),
-           attack_pose(35 / 30,(22,-7,0),(35,-12,0),-.5)]
-        # Lift outside the left shoulder, carry over the top, then settle to the right rest.
-        w += [attack_key(1.45,(-.6,.88,-.4),(-.7,.65,.3)),
-              attack_key(1.6,(.2,1.0,-1.2),(0,.2,-.98)),
-              dict(attack_key(1.78,(.55,1.65,-1.2),(.55,.83,.08)),
-                   r=core.nearest_sign(core.weapon_frame((.55,.83,.08),edge),core.chain_start(idle,0)[0]["r"])),dict(core.chain_start(idle,0)[0],t=length-.16),dict(core.chain_start(idle,0)[0],t=length)]
-        b += [attack_pose(1.45,(0,-3,0),(10,-5,0),-.25),attack_pose(1.6,(0,0,0),(-5,-3,0),-.3),attack_pose(1.78,(0,0,0),(-20,-1.5,0),-.04),dict(core.chain_start(idle,0)[1],t=length-.16),dict(core.chain_start(idle,0)[1],t=length)]
+           attack_pose(.7,(-5,-8,0),(-15,-12,0),-.5),
+           attack_pose(.84,(0,-7,0),(-15,-12,0),-.5),
+           attack_pose(.93,(0,-7,0),(-15,-12,0),-.5),
+           attack_pose(35 / 30,(0,-7,0),(-15,-12,0),-.5)]
+        # Recover through the same forward/right safe lift as L1, not a head-crossing shortcut.
+        wr,br=return_keys(1.35,length);w+=wr;b+=br
         step=(.30,.22,1.0);d=step[2]
         fk=[("R",.18,.5,(1.0,-1.05),.27),
             ("L",1.35,1.7,(feet["L"][0],-d+feet["L"][2]),.2),
             ("R",1.6,1.82,(feet["R"][0],-d+feet["R"][2]),.16)]
-        return attack_clip(name,length,w,b,step,fk,f0,chain_from=("STANCE_ATK_HEAVY_L1",31 / 30))
+        return attack_clip(name,length,w,b,step,fk,f0,left_track=[(0,LEFT),(35/30,LEFT),(1.3,.1),(1.75,.1),(length-.16,LEFT),(length,LEFT)],chain_from=("STANCE_ATK_HEAVY_L1",31 / 30))
 
     def heavy_l3():
         name,length="STANCE_ATK_HEAVY_L3",1.7
         w0,b0,f0=core.chain_start(heavy_l2,35 / 30)
-        w=[w0,attack_key(.2,(-.65,1.7,-.98),(-.55,.83,.08)),
-           attack_key(.25,(-.65,1.7,-.98),(-.55,.83,.08)),
+        w=[w0,dict(w0,t=.06),attack_key(.13,(-.1,1.1,-1.1),(-.6,.6,-.53)),attack_key(.2,(-.5,1.35,-1.25),(-.55,.83,.08)),
+           attack_key(.25,(-.5,1.35,-1.25),(-.55,.83,.08)),
            attack_key(.43,(.4,.2,-1.85),(-.08,-.42,-.904),seg="strike",decel=.35,
-                      via=[dict(grip=(-.55,1.35,-1.5),blade=(-.35,.65,-.67),free=True),
-                           dict(grip=(.1,.85,-1.85),blade=(.05,.05,-.995),free=True)]),
+                      via=[dict(grip=(-.25,1.05,-1.4),blade=(-.35,.65,-.67),free=True),
+                           dict(grip=(.3,.85,-1.15),blade=(.05,.05,-.995),free=True)]),
            attack_key(.5,(.4,.2,-1.85),(-.08,-.42,-.904),seg="out"),
            attack_key(.93,(.4,.2,-1.85),(-.08,-.42,-.904))]
-        b=[b0,attack_pose(.2,(12,2,0),(20,4,0),-.22),
-           attack_pose(.25,(12,2,0),(20,4,0),-.22),
+        b=[b0,dict(b0,t=.06),attack_pose(.13,(-5,0,0),(-10,2,0),-.15,(0,-.4)),attack_pose(.2,(10,2,0),(15,4,0),-.12,(0,-.45)),
+           attack_pose(.25,(10,2,0),(15,4,0),-.12,(0,-.45)),
            attack_pose(.40,(0,-12,0),(-12,-22,0),-.6,(0,-.12)),
            attack_pose(.43,(0,-12,0),(-12,-22,0),-.6,(0,-.12)),
            attack_pose(.5,(0,-12,0),(-12,-22,0),-.62,(0,-.12)),

@@ -148,3 +148,13 @@ same change (AGENTS.md: two branches once claimed the same number). Proposed des
 2. Per class, in order greatsword -> spear -> staff: 2H lights -> 2H heavies -> 1H lights -> 1H heavies -> jump set ->
    charged heavy runtime + clips. One owner check per step (labelled media), Studio after each class.
 3. Moveset data, Schema validation, tests, WORKLOG / STATUS / index per step.
+
+
+## 7. Current attack gate — 2026-10-14
+Greatsword TWO L1-L3 remain unaccepted and uninstalled. Two correction rounds failed; owner direction required
+before another pass. Strict final correction2 export rejected L1 Right anchor path: minimum36.017491deg/frame,
+bar25. No finalXML/newbakedpreview exists. Latestactual GIF/MP4 is greatsword_2h_lights_correction01 (FAILED),
+not the final candidate. Archive05_two_lights_correction02_stop/REVIEW.md records exactsource/setup/log provenance.
+Opt-in exact_join and wrist/anchor guards are built and default-preservation proofs retained in
+exact_join_validation.json. Reviewed stances remain unchanged. Progressive charge §7.11 direction approved,
+runtime unimplemented; all later attack steps pending. Do not resume from the older binary-charge proposal.
