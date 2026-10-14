@@ -36,6 +36,24 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 277 — 2026-10-14 — Owner renews greatsword route attempts
+**Merged:** none; local only   **Tests:** no runtime changes; diagnosis pending   **Base:** 9a465d2
+
+### Done
+- Owner explicitly authorized continuing orchestration and trying routes after the two-failure stop. Prior failed rounds remain counted and archived.
+- Narrowed next route to L1 only: read-only graph diagnosis locates the limiting transition before source changes. Greatsword worker prepares actual-baked-guard endpoint alignment; reviewed stance source/assets unchanged.
+
+### Decisions made
+Use actual reviewed baked Rightpalm (.313123630,1.657636931,-1.153821012), not merely authored (.3,1.65,-1.2), when connecting newattack entry/return. Rotation already matches within6.34e-7. ExistingLeft hilt mismatchabout.0486 atreviewedendpoint stays explicit; no claim of zero contacterror.
+
+### Stopped at
+L1 bottleneck diagnosis active; source frozen, renewed route not yet baked. No production attacks installed. No push/PR/merge/publish.
+
+### Next
+Apply the smallest diagnosed L1source route correction and export L1alone with guards enabled; expand to L2/L3 only after L1quality passes. Keep archives03/04/05 and baseline until accepted replacement; no cleanup yet.
+
+---
+
 ## Session 276 — 2026-10-14 — Greatsword light gate: two failed corrections, owner stop
 **Merged:** none; local only   **Tests:** 1,556 at unchanged runtime; Python/index/archive checks pass   **Base:** bc381c0
 
