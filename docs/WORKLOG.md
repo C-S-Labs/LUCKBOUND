@@ -36,6 +36,25 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 275 — 2026-10-14 — Opt-in reachable wrists and hard anchor transitions
+**Merged:** none; local only   **Tests:** bounded guard/default-equivalence proofs; runtime1,556 unchanged   **Base:** 1c3da20
+
+### Done
+- Reviewed arm-model strict wrist bounds and literal validated anchor states in opt-in continuity DP. Empty wrist frames and disconnected anchored25deg paths now raise clear diagnostics instead of clamped hands/neighbor jumps.
+- Invalid90deg hold rejected; valid255/270 holds wrist error<=6e-16. Literalanchor matrixerror<=1.15213e-6; inheritedRighttargetresidual.0486117 reported. Three-frame10deg routepasses;60deganchored jumpraises. Representative defaultFalse solve exactlymatches priorHEAD.
+- Preserved permanent proof and owning pipeline doc. No stance/XML/runtime/content changes by toolworker.
+
+### Decisions made
+Final GS physical correction2 authorized using both exact_join and wrist/anchor guard. Do not bypass guard to produce clips. No thirdround if acceptance fails; ownerstop applies.
+
+### Stopped at
+GS finalround active; no production attacks installed. No push/PR/merge/publish.
+
+### Next
+Review final measured wrists/contact/head/edge/joint and real-box collisions, actual labelled media and data before ownergate. Keep archives03/04 and prior production until accepted. Scratchproofs/exports are latercleanupcandidates; nothingdeleted.
+
+---
+
 ## Session 274 — 2026-10-14 — Attack-pass resume and preserved failed first correction
 **Merged:** none; local only   **Tests:** 1,556 passing at unchanged runtime boundary; archive hashes verified   **Head:** 879bedc
 

@@ -86,7 +86,56 @@ ANCHOR_W = 20.0  # cost per (10 degrees of arm difference from an anchor pose)^2
 LOCK_TOL = 0.0  # in a locked (edge-leading) frame only the authored roll or its half turn are allowed
 
 
-def arm_candidates(side, frames, prims, w=None, rh=None, phis=None):
+REACH_TOL = 1e-5  # six-decimal saved matrix/pose tolerance, not a permissible hand-contact gap
+
+
+def wrist_reach(side, frames, wrist):
+    """Requested distance and exact shoulder-to-wrist bounds for the R15 elbow hinge."""
+    offset = np.asarray(B.BODY_EXACT["offset"][side + "LowerArm"], float)
+    dx, uy = offset[0], -offset[1]
+    fore = -float(B.BODY_EXACT["offset"][side + "Hand"][1])
+    lo = math.sqrt(dx * dx + uy * uy + fore * fore + 2.0 * uy * fore * math.cos(math.radians(FLEX_MAX)))
+    hi = math.sqrt(dx * dx + (uy + fore) ** 2)
+    distance = float(np.linalg.norm(np.asarray(wrist) - frames[side + "UpperArm"][1]))
+    return distance, lo, hi
+
+
+def anchor_candidate(side, frames, reference, *, hands=None, rel=None):
+    """Literal reference FK state for the hard DP constraint; goal residual is reported, never hidden."""
+    ua, la, ha = (np.asarray(reference[k], float) for k in ("UpperArm", "LowerArm", "Hand"))
+    for matrix in (ua, la, ha):
+        if not np.allclose(matrix.T @ matrix, np.eye(3), atol=2e-5) or abs(float(np.linalg.det(matrix)) - 1.0) > 2e-5:
+            raise ValueError(f"{side} anchor has invalid rigid joint rotation")
+    rt = frames["UpperTorso"][0]
+    ru, rf, rh = rt @ ua, rt @ ua @ la, rt @ ua @ la @ ha
+    shoulder = frames[side + "UpperArm"][1]
+    offset = np.asarray(B.BODY_EXACT["offset"][side + "LowerArm"], float)
+    fore_offset = np.asarray(B.BODY_EXACT["offset"][side + "Hand"], float)
+    wrist = shoulder + ru @ offset + rf @ fore_offset
+    distance, lo, hi = wrist_reach(side, frames, wrist)
+    if distance < lo - REACH_TOL or distance > hi + REACH_TOL:
+        raise ValueError(f"{side} anchor FK wrist reach {distance:.6f} outside [{lo:.6f}, {hi:.6f}]")
+    dx, uy, fore = offset[0], -offset[1], -fore_offset[1]
+    cosine = (distance * distance - dx * dx - uy * uy - fore * fore) / (2.0 * uy * fore)
+    th = math.degrees(math.acos(max(-1.0, min(1.0, cosine))))
+    palm = wrist + rh @ np.asarray(B.BODY_EXACT["grip_from_wrist"], float)
+    if hands is not None:
+        target = np.asarray(hands[side], float)
+        delta = np.asarray(hands["R"], float).T @ rh @ rel
+        psi = math.degrees(math.atan2(delta[0, 2], delta[0, 0]))
+    else:
+        rotation, position = frames[side + "Hand"]
+        target = position + rotation @ np.asarray(B.BODY_EXACT["grip_from_wrist"], float)
+        psi = 0.0
+    fl, dv = swing_angles(ha)
+    # No choice exists at this frame: zero constraint cost, with actual anatomical statistics rather than a clone.
+    return dict(phi=0.0, psi=psi, ru=ru, rf=rf, rh=rh, cost=0.0,
+                p=twist_y(la), sh=twist_y(ua), fl=fl, dv=dv, th=th,
+                reach=distance - hi, anchor_target_residual=float(np.linalg.norm(palm - target)),
+                local_quats=[B.quat_of(r) for r in (ua, la, ha)])
+
+
+def arm_candidates(side, frames, prims, w=None, rh=None, phis=None, *, strict_reach=False):
     off = B.BODY_EXACT["offset"]
     d_u = np.array(off[f"{side}LowerArm"], float)
     fore = -float(off[f"{side}Hand"][1])
@@ -97,6 +146,10 @@ def arm_candidates(side, frames, prims, w=None, rh=None, phis=None):
     up_len = float(np.linalg.norm(d_u))
     sw = w - s
     L = float(np.linalg.norm(sw))
+    if strict_reach:
+        _, lo, hi = wrist_reach(side, frames, w)
+        if L < lo - REACH_TOL or L > hi + REACH_TOL:
+            return []
     # |d_u + Rx(th)(0,-F,0)|^2 = dx^2 + (uy + F cos th)^2 + (F sin th)^2 with uy = -d_u.y
     dx, uy = d_u[0], -d_u[1]
     c = (L * L - dx * dx - uy * uy - fore * fore) / (2.0 * uy * fore)
@@ -193,7 +246,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
     """poses: [{part: (rx, ry, rz, tx, ty, tz)}] (the retarget output) -> the same with both arms re-chosen.
 
     joint_continuity opts into actual local-joint transitions with a 25-degree edge limit and no scalar filtering.
-    A disconnected graph uses a reported diagnostic fallback; it is not a successful continuity pass.
+    Anchored graph conflicts raise with frame/peak diagnostics; unanchored conflicts retain the diagnostic fallback.
 
     weapon = dict(r_rel=3x3, locked=set of frame indices) makes the right hand's ROLL about the blade axis a free
     choice too: a symmetric blade looks the same rolled, so the hand may hold it whichever way is most natural,
@@ -213,8 +266,16 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
         elif side == "Right" and weapon is not None:
             rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))] if weapon.get("roll_mode") == "free" else list(ROLLS)
         cands = []
+        reach_attempts = []
         for i, (f, pr) in enumerate(zip(frames, prims)):
             row = []
+            attempts = []
+
+            def candidates(w=None, rh=None):
+                if joint_continuity:
+                    attempts.append(wrist_reach(side, f, f[side + "Hand"][1] if w is None else w)[0])
+                return arm_candidates(side, f, pr, w, rh, strict_reach=joint_continuity)
+
             rh0, w0 = f[f"{side}Hand"]
             if two:  # the hand on the hilt: weapon rotation, this hand's grip point and its hold
                 h = hands[i]
@@ -232,7 +293,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                     rh = r_w @ B.ry(psi) @ rel.T
                     if side == "Left" and h.get("LeftWeight", 1.0) < 1.0:  # easing off / onto the hilt: the hold eases in from the body's own hand (else the free wrist stays wrung round the grip)
                         rh = B.mat_of(B.slerp(B.quat_of(f["LeftHand"][0]), B.quat_of(rh), h["LeftWeight"]))
-                    cs = arm_candidates(side, f, pr, np.asarray(h[side], float) - rh @ gfw, rh)
+                    cs = candidates(np.asarray(h[side], float) - rh @ gfw, rh)
                     if locked_here or (fixed and psi and side == "Right"):  # the left hold has no keyed roll: free, held steady by ROLL_SMOOTH and the anchors
                         for c in cs:
                             c["cost"] = np.inf if joint_continuity else 1e9
@@ -243,7 +304,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                 if psi:
                     fixed = weapon.get("fixed") is True or i in weapon.get("fixed", ())
                     if fixed or (i in weapon["locked"] and min(abs(((psi - c0 + 180.0) % 360.0) - 180.0) for c0 in (0.0, 180.0)) > 15.0):  # strike: an edge leads, within 15 degrees
-                        bad = arm_candidates(side, f, pr)
+                        bad = candidates()
                         for c in bad:
                             c["cost"] = np.inf if joint_continuity else 1e9
                             c["psi"] = psi
@@ -253,21 +314,37 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                     grip = w0 + rh0 @ gfw
                     rh = rh0 @ r_rel @ B.ry(psi) @ r_rel.T
                     w = grip - rh @ gfw
-                    cs = arm_candidates(side, f, pr, w, rh)
+                    cs = candidates(w, rh)
                 else:
-                    cs = arm_candidates(side, f, pr)
+                    cs = candidates()
                 for c in cs:
                     c["psi"] = psi
                 row.extend(cs)
             cands.append(row)
+            reach_attempts.append(attempts)
         anchors = (weapon or {}).get("anchors", {})
         for i, ref in anchors.items():  # meet a given arm pose here (the idle, or a chained predecessor's frame)
             if 0 <= i < len(cands) and ref.get(side):
                 rt = frames[i]["UpperTorso"][0]
                 ua, la, ha = (np.asarray(ref[side][k], float) for k in ("UpperArm", "LowerArm", "Hand"))
+                if joint_continuity:
+                    try:
+                        cands[i] = [anchor_candidate(side, frames[i], ref[side],
+                                                    hands=hands[i] if two else None,
+                                                    rel=np.asarray(weapon["rel"][side], float) if two else None)]
+                    except ValueError as exc:
+                        raise ValueError(f"Frame {i}: {exc}") from exc
+                    continue
                 for c in cands[i]:
                     d = B.angle_of(ua.T @ (rt.T @ c["ru"])) + B.angle_of(la.T @ (c["ru"].T @ c["rf"])) + B.angle_of(ha.T @ (c["rf"].T @ c["rh"]))
                     c["cost"] += ANCHOR_W * (d / 10.0) ** 2
+        if joint_continuity:
+            for i, row in enumerate(cands):
+                if not any(np.isfinite(c["cost"]) for c in row):
+                    _, lo, hi = wrist_reach(side, frames[i], frames[i][side + "Hand"][1])
+                    attempted = reach_attempts[i]
+                    span = f"{min(attempted):.6f}..{max(attempted):.6f}" if attempted else "no legal hold"
+                    raise ValueError(f"Frame {i} {side}: no reachable legal wrist target; attempted {span}, bounds [{lo:.6f}, {hi:.6f}]")
         phis = np.array([c["phi"] for c in cands[0]])
         psis = np.array([c["psi"] for c in cands[0]])
         dphi = (phis[:, None] - phis[None, :] + 180.0) % 360.0 - 180.0
@@ -289,6 +366,9 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                 best_peak = np.min(np.maximum(best_peak[:, None], edges), axis=0)
                 best_peak[[not np.isfinite(c["cost"]) for c in cands[i]]] = np.inf
             continuity_peak = float(np.min(best_peak))
+            if any(ref.get(side) for ref in anchors.values()):
+                anchor_frames = sorted(i for i, ref in anchors.items() if ref.get(side))
+                raise ValueError(f"{side} anchored continuity has no <=25-degree/frame path; anchor frames {anchor_frames}; minimum peak {continuity_peak:.6f} degrees")
             idx = _dp(cands, lambda i: _joint_transition(cands[i - 1], cands[i], limit=None))
         if joint_continuity:
             # Scalar swivel filtering can cross a pronation/decomposition branch. Keep the validated DP candidates.
@@ -340,6 +420,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
         report[side] = {k: round(v) for k, v in worst.items()}
         if joint_continuity:
             report[side]["continuity_limit_feasible"] = continuity_peak is None
+            report[side]["anchor_target_residuals"] = {str(i): row[0]["anchor_target_residual"] for i, row in enumerate(cands) if len(row) == 1 and "anchor_target_residual" in row[0]}
             if continuity_peak is not None:
                 report[side]["minimum_peak_joint_step"] = continuity_peak
     out, prev = [], {}

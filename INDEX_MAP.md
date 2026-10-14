@@ -29,7 +29,7 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
   - `AGENTS.md`: STEP 0 — read `INDEX.md` before anything else (mandatory):9, Keeping INDEX.md current:26, STEP 1 — then read these three, in this order:32, Blender launch policy:34, Token discipline (owner priority):80, BEFORE YOU FINISH — update the handoff:88, Rapid iteration and testing (owner priority):119, Scope discipline:158, The prime directive:168, Hard rules:176, Boot order:187, Style:191, Git workflow — implementation vs integration:198, Verify before you merge:213, When you are unsure:233
 - `CLAUDE.md` (6) - CLAUDE.md · 2026-09-25
 - `GEMINI.md` (3) - GEMINI.md · 2026-09-25
-- `INDEX.md` (407) - LUCKBOUND â€” Repository Index · 2026-10-13
+- `INDEX.md` (407) - LUCKBOUND â€” Repository Index · 2026-10-14
   - `INDEX.md`: 1. Read order for a new session:22, 2. Top-level layout and where it lands in Roblox (`default.p:32, 3. Docs: what each one owns:60, Current fixture refinement references:107, 4. "I need toâ€¦" â†’ where:120, 5. Asset pipelines (Blender 5.2, headless):164, 6. Conventions and workflow (quick reference; full rules in :366, 7. Exact locations: `INDEX_MAP.md`:390
 - `README.md` (74) - LUCKBOUND · 2026-09-27
   - `README.md`: Read these first:15, Quick start:36, Two rules that shape everything:49, What's built:61
@@ -215,105 +215,105 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
 - `assets/source/animation/history/greatsword/02_combined_shoulder/visible_diagnostics.json` (41) · 2026-10-12
 - `assets/source/animation/history/greatsword/02_combined_shoulder/visible_exact.py` (21) · 2026-10-12
 - `assets/source/animation/history/greatsword/02_combined_shoulder/visible_exact_geometry.json` (1950) · 2026-10-12
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.anchors.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.hands.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.anchors.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.hands.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.anchors.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.hands.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_EQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_IDLE.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_LOCKON.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_RUN.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_SPRINT.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_UNEQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_WALK.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_EQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_IDLE.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_IDLE.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_LOCKON.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_RUN.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_SPRINT.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_UNEQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_WALK.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/actions.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/archive_initial.py` (66) - Attack initial 01 — 2026-10-13 — TWO lights diagnostic baseline · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/author.py` (107) - The fourth spin-slam is omitted to retain the approved three-link TWO count. · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/authored_keys.py` (219) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · new
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.anchors.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L1.hands.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.anchors.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L2.hands.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.anchors.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_ATK_HEAVY_L3.hands.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_EQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_IDLE.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_LOCKON.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_RUN.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_SPRINT.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_UNEQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY1H_WALK.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_EQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_IDLE.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_IDLE.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_LOCKON.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_RUN.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_SPRINT.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_UNEQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/STANCE_HEAVY_WALK.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/actions.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/archive_initial.py` (66) - Attack initial 01 — 2026-10-13 — TWO lights diagnostic baseline · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/author.py` (107) - The fourth spin-slam is omitted to retain the approved three-link TWO count. · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/authored_keys.py` (219) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · 2026-10-14
   - `authored_keys.py`: register:4
-- `assets/source/animation/history/greatsword/03_two_lights_initial/authored_setup_before_build.json` (36234) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/baseline.py` (7) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/join_detail.py` (7) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/join_per_joint.json` (250) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/joins_playback_time.json` (126) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/manifest.json` (270) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/metrics.json` (6862) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/metrics.py` (43) · new
+- `assets/source/animation/history/greatsword/03_two_lights_initial/authored_setup_before_build.json` (36234) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/baseline.py` (7) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/join_detail.py` (7) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/join_per_joint.json` (250) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/joins_playback_time.json` (126) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/manifest.json` (270) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/metrics.json` (6862) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/metrics.py` (43) · 2026-10-14
   - `metrics.py`: sat:5, join:36
-- `assets/source/animation/history/greatsword/03_two_lights_initial/moveset_proposal.json` (95) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/preflight.py` (17) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/previews.py` (6) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/protected_hashes.json` (19) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/protected_stance_setup.json` (24047) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/protection_verification.json` (18) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/review.py` (19) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/rig_setup.json` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/source_hash_before_build.txt` (1) · new
-- `assets/source/animation/history/greatsword/03_two_lights_initial/target_preflight.json` (1046) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/REVIEW.md` (29) - TWO lights correction1 — FAILED physical pass, 2026-10-13 · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.anchors.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.hands.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.pose_joins.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.anchors.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.hands.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.pose_joins.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.anchors.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.hands.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.pose_joins.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_EQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_IDLE.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_LOCKON.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_RUN.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_SPRINT.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_UNEQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_WALK.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_EQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_IDLE.arms.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_IDLE.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_LOCKON.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_RUN.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_SPRINT.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_UNEQUIP.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_WALK.dump.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/actions.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/archive.py` (42) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/authored_keys.py` (249) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · new
+- `assets/source/animation/history/greatsword/03_two_lights_initial/moveset_proposal.json` (95) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/preflight.py` (17) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/previews.py` (6) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/protected_hashes.json` (19) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/protected_stance_setup.json` (24047) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/protection_verification.json` (18) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/review.py` (19) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/rig_setup.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/source_hash_before_build.txt` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/03_two_lights_initial/target_preflight.json` (1046) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/REVIEW.md` (29) - TWO lights correction1 — FAILED physical pass, 2026-10-13 · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.anchors.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.hands.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L1.pose_joins.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.anchors.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.hands.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L2.pose_joins.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.anchors.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.hands.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_ATK_HEAVY_L3.pose_joins.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_EQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_IDLE.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_LOCKON.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_RUN.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_SPRINT.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_UNEQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY1H_WALK.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_EQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_IDLE.arms.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_IDLE.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_LOCKON.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_RUN.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_SPRINT.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_UNEQUIP.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/STANCE_HEAVY_WALK.dump.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/actions.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/archive.py` (42) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/authored_keys.py` (249) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · 2026-10-14
   - `authored_keys.py`: register:4
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/authored_setup_before_build.json` (40458) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/failure_details.json` (752) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/failure_details.py` (42) · new
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/authored_setup_before_build.json` (40458) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/failure_details.json` (752) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/failure_details.py` (42) · 2026-10-14
   - `failure_details.py`: ortho:5, angle:6, anatomy:7, join:38
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/manifest.json` (246) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/metrics.json` (8293) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/metrics.py` (43) · new
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/manifest.json` (246) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/metrics.json` (8293) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/metrics.py` (43) · 2026-10-14
   - `metrics.py`: sat:5, join:36
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/previews.py` (6) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/protection_verification.json` (18) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/render_contacts.py` (16) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/rig_setup.json` (1) · new
-- `assets/source/animation/history/greatsword/04_two_lights_correction01/source_hash_before_build.txt` (1) · new
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/previews.py` (6) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/protection_verification.json` (18) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/render_contacts.py` (16) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/rig_setup.json` (1) · 2026-10-14
+- `assets/source/animation/history/greatsword/04_two_lights_correction01/source_hash_before_build.txt` (1) · 2026-10-14
 - `assets/source/animation/history/locomotion/07_idle_stop_review/authored_source.py` (712) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-10-12
   - `authored_source.py`: load:45, to_values:55, mirror:71, world:83, ankles:90, ground_speed:99, _two_bone:118, stride_warp:132, _gauss:184, _resample:196, stance_warp:216, carriage:248, pelvis_yaw:275, face:280, loop_face:302, in_place:315, _stance:332, _flat_toe_yaw:338, square_legs:349, level_head:384, center_torso:396, posture:419, export:437, strip_rise:454, unturn:465, left_contact:478, planted_at:489, _dash_pose:502, air_dash:519, loop_clip:556, one_shot:564, settled_legs:576, balanced_idle:603, settle_stop:620, build_set:651, main:680
 - `assets/source/animation/history/locomotion/07_idle_stop_review/baked_sanity.json` (92) · 2026-10-12
@@ -1018,7 +1018,7 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (531) - LUCKBOUND — Project Status · 2026-10-13
+- `docs/STATUS.md` (531) - LUCKBOUND — Project Status · 2026-10-14
   - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:92, 3. Decisions locked in:428, Why true RNG matters downstream:455, 4. Open items (one line each; details are in the archive und:468, 5. Environment:513, Startup:521
 
 ### docs/TESTING.md
@@ -1108,8 +1108,8 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9978) - LUCKBOUND — Work Log · 2026-10-13
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 274 — 2026-10-14 — Attack-pass resume and preserved :39, Done:42, Decisions made:48, Stopped at:51, Next:54, Session 273 — 2026-10-13 — Exact attack-join tool correction:59, Done:62, Decisions made:68, Stopped at:71, Next:74, Session 272 — 2026-10-13 — Progressive charge approved; grea:79, Done:82, Decisions made:86, Stopped at:89, Next:92, Session 271 — 2026-10-13 — Charged-heavy amendment proposal:97, Done:100, Decisions made:104, Stopped at:107, Next:110, Session 270 — 2026-10-13 — Long-weapon stances, dissolve hol:115, Done:118, Decisions made:138, Stopped at:143, Next:146, Session 269 — 2026-10-12 — Combined fixture iteration and Cl:154, Done:157, Decisions made:163, Stopped at:166, Next:169, Session 268 — 2026-10-11 — Owner shoulder and back-holster r:174, Done:177, Decisions made:184, Stopped at:187, ... +1401 more
+- `docs/WORKLOG.md` (9997) - LUCKBOUND — Work Log · 2026-10-14
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 275 — 2026-10-14 — Opt-in reachable wrists and hard :39, Done:42, Decisions made:47, Stopped at:50, Next:53, Session 274 — 2026-10-14 — Attack-pass resume and preserved :58, Done:61, Decisions made:67, Stopped at:70, Next:73, Session 273 — 2026-10-13 — Exact attack-join tool correction:78, Done:81, Decisions made:87, Stopped at:90, Next:93, Session 272 — 2026-10-13 — Progressive charge approved; grea:98, Done:101, Decisions made:105, Stopped at:108, Next:111, Session 271 — 2026-10-13 — Charged-heavy amendment proposal:116, Done:119, Decisions made:123, Stopped at:126, Next:129, Session 270 — 2026-10-13 — Long-weapon stances, dissolve hol:134, Done:137, Decisions made:157, Stopped at:162, Next:165, Session 269 — 2026-10-12 — Combined fixture iteration and Cl:173, Done:176, Decisions made:182, Stopped at:185, ... +1406 more
 
 ### docs/archive
 
@@ -1170,8 +1170,8 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
   - `PIPELINE.md`: The body (`r15_body.py`):19, The spec (a Python dict; a file may define `SPEC` or a list :43, The solver (`motion_solver.py`):97, Running it:158, Checker thresholds (`clip_check.py` constants):194, The worked examples (demonstrations of the pipeline, not fin:216, Known limits and open points:226
 - `docs/design/combat_motion/REFINEMENT_HANDOFF.md` (37) - Fixture refinement handoff to Claude — 2026-10-12 · 2026-10-12
   - `REFINEMENT_HANDOFF.md`: Owner direction and current checkout:3, Installed iteration and acceptance:8, Actual remaining failures:15, Shared arm tool and base idle correction:24, Checks and Studio boundary:29, Continue and rollback:32
-- `docs/design/combat_motion/RIG_PIPELINE.md` (200) - Control-rig animation pipeline (option 2, proof stage) · 2026-10-13
-  - `RIG_PIPELINE.md`: Files:7, Rig:19, Commands:27, State (2026-10-08):37, Owner review of the sword set (2026-10-09):47, Combined pass (2026-10-09): footwork, keyed wrists, weighted:59, Owner review of the frame-study set (2026-10-09, Studio):77, Pass 2026-10-09 (late): idle stagger, lead arm, walking arm :88, Motion previews are part of every pass (owner, 2026-10-09):103, Weapon-generic foundation (2026-10-11):113, Stance draft stop and rest-hand correction (2026-10-11):152, Mixed-grip holster limitation discovered at the stop gate:165, Per-clip binding correction for resumed staff pass:172, Opt-in lifecycle arm continuity (2026-10-12):184, Exact attack joins — 2026-10-13:191
+- `docs/design/combat_motion/RIG_PIPELINE.md` (209) - Control-rig animation pipeline (option 2, proof stage) · 2026-10-13
+  - `RIG_PIPELINE.md`: Files:7, Rig:19, Commands:27, State (2026-10-08):37, Owner review of the sword set (2026-10-09):47, Combined pass (2026-10-09): footwork, keyed wrists, weighted:59, Owner review of the frame-study set (2026-10-09, Studio):77, Pass 2026-10-09 (late): idle stagger, lead arm, walking arm :88, Motion previews are part of every pass (owner, 2026-10-09):103, Weapon-generic foundation (2026-10-11):113, Stance draft stop and rest-hand correction (2026-10-11):152, Mixed-grip holster limitation discovered at the stop gate:165, Per-clip binding correction for resumed staff pass:172, Opt-in lifecycle arm continuity (2026-10-12):184, Exact attack joins — 2026-10-13:191, Wrist feasibility and hard DP anchors — 2026-10-14:202
 - `docs/design/combat_motion/ROUND3_VALIDATION.md` (95) - Round 3 current baked validation — 2026-10-07 · 2026-10-08
   - `ROUND3_VALIDATION.md`: Current failures:18, Current preview sheets:57, Validation and provenance:74, Owner decisions and conditional Studio checklist:80
 - `docs/design/combat_motion/SPEAR_AUTHORING_NOTES.md` (168) - FIXTURE_THRUST (spear): authoring notes, round 3 · 2026-10-07
@@ -1197,10 +1197,10 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
 - `docs/design/combat_motion/WEAPON_FILE_CONVENTIONS.md` (45) - Content/Weapons · 2026-10-07
 - `docs/design/combat_motion/arm_continuity_validation.json` (4358) · 2026-10-12
 - `docs/design/combat_motion/combined_review_install.json` (243) · 2026-10-12
-- `docs/design/combat_motion/exact_join_validation.json` (140) · new
+- `docs/design/combat_motion/exact_join_validation.json` (232) · 2026-10-14
 - `docs/design/combat_motion/fixture_foundation_validation.json` (207) · 2026-10-12
 - `docs/design/combat_motion/fixture_mixed_grip_validation.json` (704) · 2026-10-12
-- `docs/design/combat_motion/history/GREATSWORD.md` (393) - Greatsword — iteration log · 2026-10-12
+- `docs/design/combat_motion/history/GREATSWORD.md` (393) - Greatsword — iteration log · 2026-10-14
   - `GREATSWORD.md`: Passes:7, Pass 00 — 2026-10-11:17, Measured raw rig_diag / reach results:35, Actual visible path and blend clearance:56, Preview MP4s:62, Validation / cleanup:76, Pass 01 — 2026-10-11 — shoulder review:85, Raw required diagnostics:96, Exact blade versus actual right-shoulder OBB:113, Actual gait and blended carries:131, Actual visible swaps and conservative blend clearance:148, clip_check failures — 0/7 pass:154, Read-only next correction recommendation:171, Review artifacts and consistency:179, Cleanup recommendation:196, Pass 02 — 2026-10-12 — original-checkout combined shoulder d:204, Actual raw diagnostics:222, Actual shoulder geometry and guard collision:240, Actual visible swaps:257, Strict clip_check — 0/7 pass:271, Actual motion inspection and delivery:281, Cleanup recommendation:303, Attack initial 01 — 2026-10-13 — TWO lights diagnostic basel:311, Initial baked metrics:320, Timing and joins:334, Review and cleanup:355, TWO lights correction1 — 2026-10-13 — failed physical pass:365
 - `docs/design/combat_motion/history/SPEAR.md` (101) - Spear â€” iteration log · 2026-10-12
   - `SPEAR.md`: Measurements and review stop:14, Previews:31, Next correction recommendation:40, Leftovers:47, Pass 01 — 2026-10-12 — Combined original-checkout shoulder r:53
@@ -1573,8 +1573,8 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tools/arm_model.py
 
-- `tools/arm_model.py` (354) - Anatomical arm model for keyframed clips: keeps each hand exactly where (and how) it was authored and chooses · 2026-10-13
-  - `arm_model.py`: unit:41, axis_angle:45, shortest_arc:49, twist_y:61, swing_angles:67, over:75, arm_candidates:89, _smooth_deg:136, _dp:152, _joint_transition:170, solve:192
+- `tools/arm_model.py` (435) - Anatomical arm model for keyframed clips: keeps each hand exactly where (and how) it was authored and chooses · 2026-10-13
+  - `arm_model.py`: unit:41, axis_angle:45, shortest_arc:49, twist_y:61, swing_angles:67, over:75, wrist_reach:92, anchor_candidate:103, arm_candidates:138, _smooth_deg:189, _dp:205, _joint_transition:223, solve:245
 
 ### tools/audit_vv_sockets.luau
 
@@ -1720,7 +1720,7 @@ _1022 text files, 1821 binary assets. Regenerate with `python tools/gen_index.py
 ### tools/rig_clips
 
 - `tools/rig_clips/__init__.py` (8) - Per-class authored clip registries for the shared combat rig. · 2026-10-12
-- `tools/rig_clips/greatsword.py` (249) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · 2026-10-13
+- `tools/rig_clips/greatsword.py` (249) - Greatsword stance keys; right-shoulder family and owner-reviewed attack gate. · 2026-10-14
   - `greatsword.py`: register:4
 - `tools/rig_clips/spear.py` (93) - Spear stance keys: low guard, tip forward and up (frame study), and a DISSOLVE holster (no sheathe). · 2026-10-13
   - `spear.py`: register:5

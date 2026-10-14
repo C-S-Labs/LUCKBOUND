@@ -198,3 +198,12 @@ do not guarantee neighboring joint steps, palm contact, head clearance or valid 
 Initial generic proof: build/attack_join_diag/exact_join_proof.json (six joins <=1e-6 matrix component,
 0.0000597 degree normalized rotation, zero translation); default_path_probe.json proves representative SWEEP_L1
 G.build byte-equivalence. Original three attack drafts still fail physical bars; no production attack promoted.
+
+### Wrist feasibility and hard DP anchors — 2026-10-14
+In joint_continuity mode, actual shoulder-to-wrist bounds are checked before candidate selection. A palm within
+1.82 studs is insufficient if the wrist target is unreachable for its hand orientation. Unreachable candidates
+are rejected rather than clamped; an empty frame reports side/time-index and attempted reach bounds.
+Supplied anchors become literal validated FK states in the same25-degree transition graph. A disconnected
+anchored graph raises instead of exporting a large adjacent step. Existing unanchored diagnostic fallback and
+defaultFalse behavior remain unchanged. Inherited committed-idle authored-palm residual.0486117 is reported
+separately, not claimed zero. Proof is in exact_join_validation.json; physical attack acceptance remains pending.
