@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 273 — 2026-10-13 — Exact attack-join tool correction
+**Merged:** none; local only   **Tests:** targeted exact-join/default-path proofs   **Base:** a60e2ff
+
+### Done
+- First scratch GS TWO L1-L3 bake revealed real head/contact/arm failures plus export join mismatch. Frozen original evidence archived; no production attacks installed.
+- Read-only diagnosis proved source body/feet chains correct: soft arm penalties and later resampling broke baked joins. Added opt-in exact_join in three generic tools, hard full-pose joins before serialization and preserved outgoing transition keys.
+- Six frozen draft joins now within1e-6 matrixcomponent/.0000597deg, zero translation. Representative default sword generator output byte-identical. Python syntax/whitespace pass; all42 protected stance hashes unchanged.
+- Made approved charge curve and two-hit field names/budget basis concrete. Runtime remains unimplemented.
+
+### Decisions made
+No reviewed stance changes. Exact endpoints expose neighbor jumps32.05/30.55deg; not accepted motion. First scoped GS physical correction now active, correction count1; stop after two failed rounds.
+
+### Stopped at
+Tool integrated; worker corrects first light-set physical failures. No attacks promoted or further class started.
+
+### Next
+Measure actual playback joins and contact cadence, inspect corrected labelled media, then cheap required checks and owner first-set verdict. Initial GS archive03 and older clips retained until accepted replacement. Scratch join reports are cleanup candidates after evidence is archived; no files removed.
+
+---
+
 ## Session 272 — 2026-10-13 — Progressive charge approved; greatsword lights dispatched
 **Merged:** none; local only   **Tests:** documentation checks; attack checks pending   **Base:** 1e2fdf8
 

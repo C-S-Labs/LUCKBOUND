@@ -186,3 +186,15 @@ fixture_mixed_grip_validation.json. No runtime System change or production asset
 Class lifecycle clips may set `arm_continuity=True`; combat_rig export passes `--arm-continuity` to mocap_retarget, which uses actual local UpperArm/LowerArm/Hand quaternion transitions. The selected candidates are retained rather than re-filtering swivel angles across decomposition branches. A feasible candidate graph enforces a 25-degree edge bound; disconnected graphs report the minimum peak and export a diagnostic fallback, not an accepted pose.
 
 The default solver path remains unchanged: all 32 sword re-exports match the inherited 19 exact / 13 within 0.000001 baseline. This mode is used for lifecycle clips only; loop seam behavior has not been validated. It fixes continuity, not unreachable targets, wrist conflicts or collisions. See arm_continuity_validation.json and REFINEMENT_HANDOFF.md.
+
+
+## Exact attack joins — 2026-10-13
+New attack clips may opt into `exact_join=True`. The exporter samples the final baked predecessor at
+chain_from authored time / ATTACK_SPEED, or committed idle frame zero for idle endpoints. Retargeting applies
+full local-pose constraints before serialization and preserves source/outgoing transition keys instead of the
+ordinary Catmull-Rom resampling. Default False leaves accepted sword and stance export behavior unchanged.
+Use the actual baked playback transition when measuring joins, not an authored source-frame index. Exact joins
+do not guarantee neighboring joint steps, palm contact, head clearance or valid choreography; measure those separately.
+Initial generic proof: build/attack_join_diag/exact_join_proof.json (six joins <=1e-6 matrix component,
+0.0000597 degree normalized rotation, zero translation); default_path_probe.json proves representative SWEEP_L1
+G.build byte-equivalence. Original three attack drafts still fail physical bars; no production attack promoted.

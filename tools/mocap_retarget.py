@@ -152,6 +152,38 @@ def retarget(dump, hip_scale=None, rig="mixamo"):
     return out, scale
 
 
+def exact_join_keys(poses, length, joins):
+    """Preserve solved source frames and hard local-pose joins before XML serialization (opt in only)."""
+    keys = [dict(t=i / max(1, len(poses) - 1) * length, pose=dict(p)) for i, p in enumerate(poses)]
+    for seconds in joins.get("retain_times", []):
+        if seconds < -1e-6 or seconds > length + 1e-6:
+            raise ValueError(f"Retained join time {seconds} is outside clip length {length}")
+        if any(abs(k["t"] - seconds) < 1e-10 for k in keys):
+            continue
+        right = next(i for i, k in enumerate(keys) if k["t"] > seconds)
+        a, b = keys[right - 1], keys[right]
+        u = (seconds - a["t"]) / (b["t"] - a["t"])
+        am, bm = B.pose_mats(a["pose"]), B.pose_mats(b["pose"])
+        values = {}
+        for part in am:
+            r = B.mat_of(B.slerp(B.quat_of(am[part][0]), B.quat_of(bm[part][0]), u))
+            t = am[part][1] + (bm[part][1] - am[part][1]) * u
+            e = B.euler_of(r, a["pose"][part][:3])
+            values[part] = (*e, *[float(x) for x in t])
+        keys.append(dict(t=seconds, pose=values))
+        keys.sort(key=lambda k: k["t"])
+    for endpoint, anchor in joins.get("poses", {}).items():
+        if endpoint not in ("start", "end"):
+            raise ValueError(f"Unsupported exact join endpoint {endpoint}")
+        key = keys[0 if endpoint == "start" else -1]
+        for part, (rotation, translation) in anchor.items():
+            e = B.euler_of(np.asarray(rotation, float), key["pose"][part][:3])
+            key["pose"][part] = (*e, *[float(x) for x in translation])
+    for key in keys:
+        key["t"] /= length
+    return keys
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
@@ -171,6 +203,7 @@ def main(argv=None):
     ap.add_argument("--hands", default=None, help="two-handed: JSON per frame {R, Right, Left} (weapon rotation, grip points)")
     ap.add_argument("--roll-mode", default="near", choices=("near", "free"), help="free: any roll (the tuning pass)")
     ap.add_argument("--arm-continuity", action="store_true", help="opt in to actual local-joint continuity; retain selected anatomical candidates")
+    ap.add_argument("--exact-joins", help="opt-in JSON full local-pose endpoint constraints and retained baked transition times")
     a = ap.parse_args(argv)
     with open(a.src, encoding="utf-8") as fh:
         dump = json.load(fh)
@@ -209,6 +242,10 @@ def main(argv=None):
         keys=[dict(t=i / (n - 1), pose=p) for i, p in enumerate(poses)],
         length=length, loop=a.loop, mask=a.mask, free_root=True,
     )
+    if a.exact_joins:
+        with open(a.exact_joins, encoding="utf-8") as fh:
+            clip["keys"] = exact_join_keys(poses, length, json.load(fh))
+        clip["preserve_keys"] = True
     import gen_player_anims as G
 
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:

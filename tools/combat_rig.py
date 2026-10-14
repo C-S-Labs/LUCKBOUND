@@ -661,6 +661,24 @@ def configure(weapon="FIXTURE_SWEEP", *, blend=None, work=None, rolls=None):
     DEFAULT_IDLE = next((fn()["name"] for fn in CLIPS if fn()["loop"]), None)
 
 
+def baked_pose(path, seconds=0.0):
+    """Sample final baked local CFrames using runtime quaternion/translation interpolation."""
+    import preview_render
+
+    data = preview_render.parse_clip(path)[2]
+    if seconds < -1e-6 or seconds > data[-1][0] + 1e-4:
+        raise ValueError(f"Join time {seconds} is outside {path}")
+    seconds = min(data[-1][0], max(0.0, seconds))
+    right = next((i for i, row in enumerate(data) if row[0] >= seconds), len(data) - 1)
+    if right == 0:
+        return data[0][1]
+    ta, a, _ = data[right - 1]
+    tb, b, _ = data[right]
+    u = (seconds - ta) / (tb - ta)
+    return {part: (B.mat_of(B.slerp(B.quat_of(a[part][0]), B.quat_of(b[part][0]), u)),
+                   a[part][1] + (b[part][1] - a[part][1]) * u) for part in a}
+
+
 def setup():
     rest = B.fk({})
     joints = {p: [float(x) for x in rest[p][1]] for p in rest}
@@ -754,6 +772,23 @@ def main():
             fixed = "all" if c["loop"] or c["mask"] == "carry" else (f"{n - 1}" if c.get("chain_from") else f"0,{n - 1}")
             fixed = c.get("fixed", fixed)
             args += ["--fixed=" + fixed, "--anchors", apath, "--arms-out", arms_out, "--roll-mode", "near" if options.near else "free"]
+            if c.get("exact_join"):
+                pose_joins = {}
+                pinned = c.get("anchor", ("start", "end"))
+                idle_path = os.path.join(ROOT, "assets", "rbxm", "animations", idle_name + ".rbxmx")
+                if "end" in pinned:
+                    pose_joins["end"] = baked_pose(idle_path)
+                if "start" in pinned:
+                    src = c.get("chain_from")
+                    pose_joins["start"] = baked_pose(os.path.join(out_dir, src[0] + ".rbxmx"), src[1] / ATTACK_SPEED) if src else baked_pose(idle_path)
+                # Keep exact outgoing combo frames even when speeding the clip reduces the usual 30fps output grid.
+                retain = sorted({other["chain_from"][1] / ATTACK_SPEED for other in clips.values()
+                                 if other.get("chain_from", (None,))[0] == name})
+                jpath = os.path.join(WORK, f"{name}.pose_joins.json")
+                with open(jpath, "w", encoding="utf-8") as fh:
+                    json.dump(dict(poses={key: {part: [r.tolist(), t.tolist()] for part, (r, t) in value.items()}
+                                          for key, value in pose_joins.items()}, retain_times=retain), fh)
+                args += ["--exact-joins", jpath]
             if c.get("arm_continuity"):
                 args.append("--arm-continuity")
             if c.get("hands"):

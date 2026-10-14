@@ -1431,7 +1431,7 @@ A heavy may declare `Charge = { HoldAt, MinSeconds, MaxSeconds, Into = "HC", Ful
 All seconds use baked game time. `HoldAt` is a point in the normal heavy's Startup, strictly before Active.
 `MinSeconds` and `MaxSeconds` measure extra time held AT THE CHAMBER, not total time since input press.
 Thus normal startup cannot count as earned charge. Require finite values, `0 <= HoldAt < StartupSeconds`,
-`0 < MinSeconds <= MaxSeconds`, and an existing distinct `Into` attack in the same grip moveset.
+`0 < MinSeconds < MaxSeconds`, and an existing distinct `Into` attack in the same grip moveset.
 The target cannot itself declare Charge (no recursive charging). Charge is opt-in per heavy; initial content
 uses ground H1, while H2/jump heavies remain ordinary attacks unless explicitly authored later.
 
@@ -1439,6 +1439,11 @@ HC is a normal attack with its own Presentation/ClipSeconds, Timeline, StaminaCo
 Movement and Impact. Its frame zero matches H1 at HoldAt, and its end matches the reviewed stance idle.
 Charge is progressive, not a binary normal/strong switch: after MinSeconds, normalized charge q is
 clamp((heldSeconds-MinSeconds)/(MaxSeconds-MinSeconds),0,1). Require MinSeconds < MaxSeconds.
+Curve entries are `{ At, DamageMultiplier, StaggerMultiplier, StaminaMultiplier, KnockbackSpeed }`,
+with ordered At endpoints 0 and 1. Multipliers apply ONCE to the charging source H1's Damage,
+Impact.StaggerWeight and StaminaCost; HC/HC2 presentation/timeline/delivery remain their own. Their normal
+Damage/StaminaCost fields describe the q=1 resolved budget for schema/debugging and are not multiplied again.
+KnockbackSpeed is an absolute horizontal velocity delta in studs/second, not a second multiplier.
 Curve is validated content data with ordered endpoints q=0 and q=1; linearly interpolate damage, poise/stance-break,
 stamina and knockback multipliers at server-measured release q. All values finite/nonnegative, monotonically
 increasing; no client multipliers. Damage rises modestly while poise/stance-break and stamina grow more strongly.
@@ -1449,7 +1454,13 @@ full damage1.2/poise2.0/stamina2.5. These are draft content balance values, adju
 No stamina drain per held frame: substantially higher cost is incurred on the attack, scaled by release charge.
 Optional FullInto selects a separately authored two-hit attack ONLY at full charge (q=1); partial uses one hit.
 A weapon can instead keep one stronger full-charge hit when that reads better. Two-hit data carries separate
-active windows and per-hit damage/impact weights whose total equals the resolved charged budget; independent
+`HitWindows = { { From, To, DamageWeight, ImpactWeight }, ... }` in attack-local seconds,
+inside `[StartupSeconds, StartupSeconds + ActiveSeconds]`, and per-hit damage/impact weights whose total
+equals the resolved charged budget. Each weight family is nonnegative and sums to1; ImpactWeight allocates
+both stagger and knockback. Server applies knockback only after committed damage to an eligible unanchored
+target root, using horizontal validated strike direction and impulse mass * resolved velocity delta. Anchored
+dummies keep the impact fact without moving. This generic commit-hit seam belongs in existing CombatSystem,
+with Impact in DamageCore.buildEvent, not per-weapon scripts; no player-target/enemy-system scope is opened; independent
 hit-window ledgers permit one target once PER HIT, never every sample. Both HC/HC2 start at the same chamber and
 end on reviewed idle. Schema validates ordered/non-overlapping windows inside Timeline, target existence and
 absence of recursive Charge. No default second hit is added to an ordinary single-hit entry.
@@ -1517,7 +1528,7 @@ preview rather than invented as universal timings.
 
 ### Required checks and delivery gate
 Pure tests cover release before chamber, below/at minimum, automatic maximum, duplicate/stale releases,
-refused extra stamina, exact total spend, cancel/reset and a large frame step. Validate malformed Charge data and
+refused extra stamina, exact total spend, cancel/reset and a large frame step. Test q=0/intermediate/1, malformed curve endpoints and hit weights/windows, and each target hit once per authored HC2 window. Validate malformed Charge data and
 missing/recursive targets; input tests cover short click, stationary hold and camera drag. Measure exact chamber
 join and return pose, required joint/weapon/contact bars, and authored/baked seconds.
 

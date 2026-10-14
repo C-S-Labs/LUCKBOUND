@@ -748,9 +748,10 @@ def build(name, clip):
     mask = resolve_mask(clip.get("mask"))
     frames = max(2, round(clip["length"] * FPS) + 1)
     body = []
-    for f in range(frames):
-        u = f / (frames - 1)
-        values = {p: sample(clip["keys"], p, u, clip["loop"]) for p in PARTS}
+    fractions = [k["t"] for k in clip["keys"]] if clip.get("preserve_keys") else [f / (frames - 1) for f in range(frames)]
+    for f, u in enumerate(fractions):
+        # Exact rig joins retain their local-pose keys; normal clips keep the existing Catmull-Rom resampling.
+        values = {p: channel(clip["keys"][f], p) for p in PARTS} if clip.get("preserve_keys") else {p: sample(clip["keys"], p, u, clip["loop"]) for p in PARTS}
         if clip.get("grounded"):
             values = ground(values)
         time = u * clip["length"]
