@@ -1,0 +1,250 @@
+{
+  "idle_entry": {
+    "LowerTorso": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "UpperTorso": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "Head": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftUpperArm": {
+      "deg": 0.9708263680728421,
+      "dt": 0.0
+    },
+    "LeftLowerArm": {
+      "deg": 0.7746305126614809,
+      "dt": 0.0
+    },
+    "LeftHand": {
+      "deg": 0.6193687809749603,
+      "dt": 0.0
+    },
+    "RightUpperArm": {
+      "deg": 8.507805129914638,
+      "dt": 0.0
+    },
+    "RightLowerArm": {
+      "deg": 6.679239293369086,
+      "dt": 0.0
+    },
+    "RightHand": {
+      "deg": 3.04190795101158,
+      "dt": 0.0
+    },
+    "LeftUpperLeg": {
+      "deg": 0.0415056623227361,
+      "dt": 0.0
+    },
+    "LeftLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftFoot": {
+      "deg": 0.02862135954043489,
+      "dt": 0.0
+    },
+    "RightUpperLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightFoot": {
+      "deg": 0.0,
+      "dt": 0.0
+    }
+  },
+  "idle_end": {
+    "LowerTorso": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "UpperTorso": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "Head": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftUpperArm": {
+      "deg": 3.1135963059544314,
+      "dt": 0.0
+    },
+    "LeftLowerArm": {
+      "deg": 4.056905662405791,
+      "dt": 0.0
+    },
+    "LeftHand": {
+      "deg": 9.066647038561234,
+      "dt": 0.0
+    },
+    "RightUpperArm": {
+      "deg": 10.354358324488734,
+      "dt": 0.0
+    },
+    "RightLowerArm": {
+      "deg": 9.175081733048879,
+      "dt": 0.0
+    },
+    "RightHand": {
+      "deg": 3.8783317399254975,
+      "dt": 0.0
+    },
+    "LeftUpperLeg": {
+      "deg": 0.0415056623227361,
+      "dt": 0.0
+    },
+    "LeftLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftFoot": {
+      "deg": 0.02862135954043489,
+      "dt": 0.0
+    },
+    "RightUpperLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightFoot": {
+      "deg": 0.0,
+      "dt": 0.0
+    }
+  },
+  "L2_chain": {
+    "LowerTorso": {
+      "deg": 1.5010955512549364,
+      "dt": 0.09083138601171958
+    },
+    "UpperTorso": {
+      "deg": 3.748801846183723,
+      "dt": 0.0
+    },
+    "Head": {
+      "deg": 4.946197674661241,
+      "dt": 0.0
+    },
+    "LeftUpperArm": {
+      "deg": 2.8673888672895833,
+      "dt": 0.0
+    },
+    "LeftLowerArm": {
+      "deg": 10.486341383079674,
+      "dt": 0.0
+    },
+    "LeftHand": {
+      "deg": 9.896035861615365,
+      "dt": 0.0
+    },
+    "RightUpperArm": {
+      "deg": 8.719410171647207,
+      "dt": 0.0
+    },
+    "RightLowerArm": {
+      "deg": 6.082931181890058,
+      "dt": 0.0
+    },
+    "RightHand": {
+      "deg": 9.465362178833098,
+      "dt": 0.0
+    },
+    "LeftUpperLeg": {
+      "deg": 2.1173521142624274,
+      "dt": 0.0
+    },
+    "LeftLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftFoot": {
+      "deg": 1.0072994046220691,
+      "dt": 0.0
+    },
+    "RightUpperLeg": {
+      "deg": 1.1664869819633537,
+      "dt": 0.0
+    },
+    "RightLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightFoot": {
+      "deg": 2.6665432910716205,
+      "dt": 0.0
+    }
+  },
+  "L3_chain": {
+    "LowerTorso": {
+      "deg": 1.9908535280155375,
+      "dt": 0.04880099999999998
+    },
+    "UpperTorso": {
+      "deg": 3.199017908620633,
+      "dt": 0.0
+    },
+    "Head": {
+      "deg": 5.436346047147592,
+      "dt": 0.0
+    },
+    "LeftUpperArm": {
+      "deg": 18.268823012494238,
+      "dt": 0.0
+    },
+    "LeftLowerArm": {
+      "deg": 18.50650826828049,
+      "dt": 0.0
+    },
+    "LeftHand": {
+      "deg": 21.522705564802994,
+      "dt": 0.0
+    },
+    "RightUpperArm": {
+      "deg": 11.167280303825311,
+      "dt": 0.0
+    },
+    "RightLowerArm": {
+      "deg": 15.114184125766037,
+      "dt": 0.0
+    },
+    "RightHand": {
+      "deg": 4.300693884074354,
+      "dt": 0.0
+    },
+    "LeftUpperLeg": {
+      "deg": 2.055177068185124,
+      "dt": 0.0
+    },
+    "LeftLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftFoot": {
+      "deg": 2.3680392146353215,
+      "dt": 0.0
+    },
+    "RightUpperLeg": {
+      "deg": 1.1799268095702524,
+      "dt": 0.0
+    },
+    "RightLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightFoot": {
+      "deg": 2.651321484700396,
+      "dt": 0.0
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "tool_commit": "879bedc",
+  "exact_join_proof": {
+    "joins": {
+      "STANCE_ATK_HEAVY_L1_end": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L2_end": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L3_end": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "L1_idle_entry": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L2_chain": {
+        "max_joint_deg": 2.9003182112398563e-05,
+        "max_rotation_component": 4.94263336814349e-07,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L3_chain": {
+        "max_joint_deg": 3.280091236557045e-05,
+        "max_rotation_component": 4.993717348245053e-07,
+        "max_translation": 0.0
+      }
+    },
+    "adjacent": {
+      "STANCE_ATK_HEAVY_L1": {
+        "start_step": {
+          "max_joint_deg": 32.053598254109566,
+          "max_rotation_component": 0.418386,
+          "max_translation": 0.0073599999999999985
+        },
+        "end_step": {
+          "max_joint_deg": 23.713855176918184,
+          "max_rotation_component": 0.309417,
+          "max_translation": 3.600000000000131e-05
+        },
+        "keys": 59
+      },
+      "STANCE_ATK_HEAVY_L2": {
+        "start_step": {
+          "max_joint_deg": 12.205114771841817,
+          "max_rotation_component": 0.16516779999999998,
+          "max_translation": 0.008888999999999994
+        },
+        "end_step": {
+          "max_joint_deg": 30.547165384213937,
+          "max_rotation_component": 0.387859,
+          "max_translation": 3.6599999999997745e-05
+        },
+        "keys": 62
+      },
+      "STANCE_ATK_HEAVY_L3": {
+        "start_step": {
+          "max_joint_deg": 24.922028284152812,
+          "max_rotation_component": 0.350257,
+          "max_translation": 0.02074100000000001
+        },
+        "end_step": {
+          "max_joint_deg": 21.164359984432487,
+          "max_rotation_component": 0.3025482,
+          "max_translation": 4.280000000000256e-05
+        },
+        "keys": 52
+      }
+    },
+    "retained_transition_keys": {
+      "STANCE_ATK_HEAVY_L1": {
+        "declared_time": 1.0309278350515465,
+        "stored_time": 1.03093,
+        "time_error": 2.1649484533980967e-06,
+        "incoming_step": {
+          "max_joint_deg": 4.462577780193854,
+          "max_rotation_component": 0.07142699999999999,
+          "max_translation": 0.0
+        },
+        "outgoing_step": {
+          "max_joint_deg": 4.026926377608399,
+          "max_rotation_component": 0.06628900000000004,
+          "max_translation": 0.016209999999999947
+        }
+      },
+      "STANCE_ATK_HEAVY_L2": {
+        "declared_time": 1.1246485473289598,
+        "stored_time": 1.12465,
+        "time_error": 1.452671040125253e-06,
+        "incoming_step": {
+          "max_joint_deg": 7.671653113899152,
+          "max_rotation_component": 0.12296800000000002,
+          "max_translation": 0.0
+        },
+        "outgoing_step": {
+          "max_joint_deg": 10.231811784276037,
+          "max_rotation_component": 0.12033099999999997,
+          "max_translation": 0.008556999999999981
+        }
+      }
+    },
+    "numeric_tolerance": 1e-05,
+    "all_joins_within_serialization_tolerance": true,
+    "motion_acceptance": false,
+    "limitation": "Endpoint exactness does not certify attack motion: adjacent local-joint step may exceed25degrees; original choreography/clearance/head limits remain worker corrections."
+  },
+  "default_path_probe": {
+    "default_generator_byte_identical": true,
+    "representative": "STANCE_ATK_SWEEP_L1",
+    "sha256": "09cc5a29f86a8ed5166edae929e057d73999b998b3cdabf4cd3a6ecb163b02e7",
+    "fractional_retained_time": 0.35,
+    "fractional_key": {
+      "t": 0.35,
+      "pose": {
+        "LowerTorso": [
+          0.0,
+          14.0,
+          0.0,
+          0.7,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "default_export_opt_in_absent": "combat_rig emits no --exact-joins when exact_join is false; mocap_retarget does not set preserve_keys without the option"
+  },
+  "source_hashes": {
+    "tools/combat_rig.py": "ebab3745f8f05a151fcfa9163f5409f1dd913bd86c0d9c9a1cb2c1f445a5d8a9",
+    "tools/mocap_retarget.py": "c3930d74cbaf85ee3eba3ad7dc2918810a372fba3c8a275930709b86e4966d3b",
+    "tools/gen_player_anims.py": "47b963bba690c68cb406b6f0a7ccae9d6f1967807683b314cd99b1b86c0b97c3"
+  },
+  "status": "generic join proof only; choreography not accepted"
+}

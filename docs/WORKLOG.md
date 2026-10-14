@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 274 — 2026-10-14 — Attack-pass resume and preserved failed first correction
+**Merged:** none; local only   **Tests:** 1,556 passing at unchanged runtime boundary; archive hashes verified   **Head:** 879bedc
+
+### Done
+- Reconciled stale orchestration checkpoint: GS correction1 completed but failed; new arm-model guard worker hit usage before edits. Owner explicitly confirmed fresh availability and authorized restart.
+- Preserved initial archive03 and correction1 archive04, labelled actual media and frozen GS L1-L3 source. No new production attack XML or moveset data installed. All42 protected stance hashes unchanged.
+- Edge-first Active checks pass mean/max8.236/11.978,8.907/15.658,18.611/25.394deg. Exact six joins within numeric serialization tolerance; headtilt max.524956deg inherited idle.
+- Correction1 failures: jointsteps24.772/62.089/33.743deg; shaft-contact gaps.481720/.085492/.208841studs; new real arm/head/body intersections. Wristreach diagnosis: source palm bar is insufficient; Right wrist2.051479 exceeds mechanical1.569759, solver clamping displaces shaft. Not a successful attack set.
+
+### Decisions made
+Owner reiterated downward cuts must lead with edge/tip, following Elden Ring frame studies. Stances fixed. Pending opt-in wrist feasibility/hard-anchor DP tool fix must preserve default exports and report inherited idle target residual.0486117 rather than pretend target-exact contact.
+
+### Stopped at
+Foundation guard worker active after explicit restart. GS source frozen after one failed correction; final physical round2 remains, then stop for owner if it fails. Other classes queued under ATTACK_HANDOFF step gates. Charged-heavy runtime still unimplemented.
+
+### Next
+Review bounded guard proof, finish final GS correction, inspect labelled actual media and report every remaining bar before owner gate. Keep initial/correction archives and original production until replacement accepted; scratch diagnostics/exports are later cleanup candidates. Nothing deleted; no push/PR/merge/publish.
+
+---
+
 ## Session 273 — 2026-10-13 — Exact attack-join tool correction
 **Merged:** none; local only   **Tests:** targeted exact-join/default-path proofs   **Base:** a60e2ff
 

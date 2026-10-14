@@ -1,0 +1,7 @@
+clip                           frm bad  clear   fore  floor  edge  lgap  pelv  idle  az / reach / notes
+-------------------------------------------------------------------------------------------------------
+STANCE_ATK_HEAVY_L1             55  47  -0.76  -0.19  -0.82    20  0.66  0.63     -  az cfg 96/-31 meas 82/2 wrist 58/79 grip 0.16 twist 164/118/81  FAIL clear -0.76@14 (torso); fore -0.19@15; floor -0.82@27; lgap 0.66; missing transition reference STANCE_HEAVY_IDLE; missing transition reference STANCE_HEAVY_IDLE; az end 2 vs -31; wrist dev 79; twist 164; shoulder twist 118; joint step 91; twist step 81
+STANCE_ATK_HEAVY_L2             58  58  -0.76  -0.76  -1.36    14  0.63  0.63     -  az cfg -40/48 meas 93/-18 wrist 52/73 grip 0.16 twist 98/107/35  FAIL clear -0.76@11 (torso); fore -0.76@37; floor -1.36@2; lgap 0.63; missing transition reference STANCE_HEAVY_IDLE; chain 18.2deg; az start 93 vs -40; az end -18 vs 48; wrist dev 73; twist 98; shoulder twist 107
+STANCE_ATK_HEAVY_L3             49  49  -0.71  -0.70  -0.83    39  0.74  0.63     -  az cfg 4/-4 meas -0/1 wrist 63/95 grip 0.16 twist 143/127/71  FAIL clear -0.71@12 (torso); fore -0.70@2; floor -0.83@23; lgap 0.74; missing transition reference STANCE_HEAVY_IDLE; chain 21.7deg; wrist dev 95; twist 143; shoulder twist 127; joint step 91
+
+0/3 clips pass

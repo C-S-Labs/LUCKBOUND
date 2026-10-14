@@ -1,0 +1,151 @@
+{
+  "STANCE_ATK_HEAVY_L1": {
+    "maxima": {
+      "armstep": 24.772149848982725,
+      "turn": 33.16800643808681,
+      "elev": 98.07070383197727,
+      "reachR": 1.6488154393369807,
+      "reachL": 1.6835308605293013,
+      "lgap": 0.4817200990534028,
+      "headtilt": 0.5249557681856879,
+      "legyaw": 6.954556522371667e-07
+    },
+    "minima": {
+      "headSAT": -0.003506047856747907,
+      "rawblade": -0.8072981800886724,
+      "rawhilt": -0.8072981800886724
+    },
+    "exact_minima": {
+      "Handle": [
+        -0.7708268104238923,
+        "RightLowerArm",
+        0.499844
+      ],
+      "Guard": [
+        -0.31208056757247177,
+        "RightLowerArm",
+        0.0
+      ],
+      "Blade": [
+        -0.061858851973572104,
+        "RightLowerArm",
+        0.0
+      ]
+    },
+    "contact": 0.499844,
+    "peak_t": 0.468604,
+    "peak_speed": 142.8900924428534
+  },
+  "STANCE_ATK_HEAVY_L2": {
+    "maxima": {
+      "armstep": 62.08915407079545,
+      "turn": 51.67478904507401,
+      "elev": 126.25919063590838,
+      "reachR": 1.671834046455481,
+      "reachL": 1.753736610559904,
+      "lgap": 0.08549204231850392,
+      "headtilt": 0.5249557681856879,
+      "legyaw": 2.305502576536656e-05
+    },
+    "minima": {
+      "headSAT": -0.05917803964428059,
+      "rawblade": -0.802328686917477,
+      "rawhilt": -0.802328686917477
+    },
+    "exact_minima": {
+      "Handle": [
+        -0.8277150305159687,
+        "UpperTorso",
+        0.437363
+      ],
+      "Guard": [
+        -0.7336715134523575,
+        "LeftUpperArm",
+        0.718525
+      ],
+      "Blade": [
+        -0.4200326949145633,
+        "LeftUpperArm",
+        0.718525
+      ]
+    },
+    "contact": 0.499844,
+    "peak_t": 0.499844,
+    "peak_speed": 105.84384799962739
+  },
+  "STANCE_ATK_HEAVY_L3": {
+    "maxima": {
+      "armstep": 33.74312671993283,
+      "turn": 37.016658832529565,
+      "elev": 102.6714455070384,
+      "reachR": 1.747688762912831,
+      "reachL": 1.7482541304757186,
+      "lgap": 0.20884094641158057,
+      "headtilt": 0.5249557681856879,
+      "legyaw": 2.190535100602141e-06
+    },
+    "minima": {
+      "headSAT": -0.003506047856747574,
+      "rawblade": -0.8597584834205727,
+      "rawhilt": -0.8597584834205727
+    },
+    "exact_minima": {
+      "Handle": [
+        -0.7356434120187569,
+        "LeftLowerArm",
+        0.0624805
+      ],
+      "Guard": [
+        -0.7970014458113142,
+        "LeftUpperArm",
+        0.0624805
+      ],
+      "Blade": [
+        -0.5530399374660294,
+        "LeftUpperArm",
+        0.0624805
+      ]
+    },
+    "contact": 0.343643,
+    "peak_t": 0.343643,
+    "peak_speed": 140.93842721455619
+  }
+}
+joins {
+  "L1_idle_entry": {
+    "max_joint_deg": 0.06698199353887438,
+    "max_translation": 0.0,
+    "legs_deg": 0.0415056623227361,
+    "max_matrix_diff": 1.0000000000287557e-06
+  },
+  "L1_idle_end": {
+    "max_joint_deg": 0.06698199353887438,
+    "max_translation": 0.0,
+    "legs_deg": 0.0415056623227361,
+    "max_matrix_diff": 1.0000000000287557e-06
+  },
+  "L2_idle_end": {
+    "max_joint_deg": 0.06698199353887438,
+    "max_translation": 0.0,
+    "legs_deg": 0.0415056623227361,
+    "max_matrix_diff": 1.0000000000287557e-06
+  },
+  "L3_idle_end": {
+    "max_joint_deg": 0.06698199353887438,
+    "max_translation": 0.0,
+    "legs_deg": 0.0415056623227361,
+    "max_matrix_diff": 1.0000000000287557e-06
+  },
+  "L2_chain": {
+    "max_joint_deg": 0.06315222620262835,
+    "max_translation": 0.0,
+    "legs_deg": 0.06315222620262835,
+    "max_matrix_diff": 2.000000000002e-06
+  },
+  "L3_chain": {
+    "max_joint_deg": 0.05061808541241479,
+    "max_translation": 0.0,
+    "legs_deg": 0.05061808541241479,
+    "max_matrix_diff": 1.0000000000287557e-06
+  }
+}
