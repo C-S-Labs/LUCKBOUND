@@ -1,0 +1,22 @@
+{
+  "src/shared/Content/Weapons/Greatsword.luau": true,
+  "assets/source/animation/combat_rig_greatsword.blend": true,
+  "assets/rbxm/animations/STANCE_HEAVY_IDLE.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY_WALK.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY_RUN.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY_SPRINT.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY_LOCKON.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY_EQUIP.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY_UNEQUIP.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_IDLE.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_WALK.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_RUN.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_SPRINT.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_LOCKON.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_EQUIP.rbxmx": true,
+  "assets/rbxm/animations/STANCE_HEAVY1H_UNEQUIP.rbxmx": true,
+  "stance_dictionaries_14_equal": true,
+  "consumed_source_hash_matches": true,
+  "first3_weapon_constant": true,
+  "first3_body_constant": true
+}

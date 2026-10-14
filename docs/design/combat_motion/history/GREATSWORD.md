@@ -408,3 +408,77 @@ All16 protected hashes unchanged: weapon content, production blend,14 production
 Fresh actual baked correction2 GIF/MP4/slow2x/contactsheet could not be produced: strict guard produced no XMLs. Creating them through a disabled guard or substitute export would conceal the failure. Latest real exported preview is explicitly FAILED correction1: docs/design/combat_motion/previews/motion/greatsword_2h_lights_correction01.gif/.mp4/_slow2x.mp4/_contact.png, personally inspected and archived04. Initial baseline media and all raw measurements retained03. Correction1 measurable misses remain outstanding: offhand gaps.481720/.085492/.208841, armsteps24.772/62.089/33.743, blade/head/body collision/anatomy misses in archive04 REVIEW/failure_details; correction2 has no baked numbers to assert improvement. Existing edge-first correction1 evidence8.236/11.978,8.907/15.658,18.611/25.394deg passes but does not certify correction2 stroke.
 
 Cleanup recommendation: retain reviewed production stances/blend/content, archive03 initial,04 correction1,05 final failed attempt, initial+correction1 actual media until owner direction and eventual Studio/test acceptance. Scratch can be removed only once useful source/evidence is committed and no longer needed. Nothing deleted. Next work requires explicit owner verdict because two physical correction rounds failed.
+
+
+## Renewed L1 route3 — 2026-10-14 — actual held entry; guarded export failed
+
+Owner explicitly renewed route work after the two earlier failed physical corrections. Their lifetime history remains retained; route3 is an additional failed physical attempt, not a reset. Initial bake remains separate. Source frozen after this one L1-only guarded export; no blind rerun or next rekey. Session81719 exit1; no jobs remain.
+
+Foundation diagnosis of archive05: global bottleneck ONLY source0→1, minimum36.017491deg. Catmull target overshot(.27165,1.64291,−1.23898) while duplicate sparse0/.06 controls appeared held. Reviewed Right elbow~.09deg; hypothetical zero-roll first wrist1.61837 exceeded exact mechanicalmax1.569759. Production idle actual Rightpalm(.313123630,1.657636931,−1.153821012) differs .048611 from authored(.3,1.65,−1.2), weaponmatrix already matches~6e−7. Owner stances protected unchanged.
+
+Route3 edits only L1 plus attack-local endpoint helper/optional helper parameter: derive weaponrotation and Rightpalm from immutable productionidle XML; useactualentry/returngoal. Compile exact weapon andBODY held samples0/1/2 (same hips/torso/hip_t/head, exactGP/W) after Catmull, and final3heldsamples. Entryframes3/4/5/6 use explicit cosine-law wrist shortening for elbowflex18/36/54/72deg, leaving interior strike/impact and body/feet choreography unchanged. Rebuild hands from actualweapon targets; accepted offhand−.15 unchanged. Known endpoint offhand mismatch~.04861 is inherited and separately reportable, not a claim of zero gap. L2/L3 source functions untouched, no whole-chain retarget.
+
+Build succeeded. Scratch host wrapper selects L1 plus immutable idle anchor action for native build; no tool files changed. Export --only L1 used exact_join=True, arm_continuity=True, reviewed strict wrist bounds/literalanchors. Guard raised:
+Right anchored continuity has no <=25-degree/frame path; anchor frames[0,59]; minimum peak25.815099deg.
+Thus graph improved from36.017491 but still FAILED. Precise remaining edge is not inferred from exception; request focused diagnosis before any next direct source fix. No constraint disabled. No exportedXML, usable baked arm solution, freshactualGIF/MP4/slow2x/contactsheet or data proposal. Latest real actualmedia remains FAILED correction1 archive04, never relabelled as route3.
+
+Source-only preflight: at least one reachable legal wrist candidate eachframe, weaponturnmax43.543636deg. First3BODY+GP/W literal equality proof retained in protection_verification. Unrolled source trueheadmin−.002072 atauthored1.8 nearidleapproach; exactsourceendpoint−.001505. These are inherited-endpoint-family geometry limits, not solved-roll clearance acceptance. No baked head/armOBB/contact/reach/actual30Hzstep/edgeleading numbers exist for this route; guard stopped before output. Required actualqualitychecks remain pending.
+
+All16 immutable hashes unchanged: weaponcontent, productionblend,14stanceXML; all14stance source dictionaries equal reviewed baseline. Source hash matches consumedsetup. Archive06 preserves source/setup/native Blender action dumps/blend/preflight/build+exportlogs/protectedhash snapshots/manifest. Draft build/greatsword_attacks/route3_actual_guard/greatsword_l1.blend. Never confuse native action dumps with usable guarded attack clips.
+
+Cleanup: retain archives03/04/05/06 and initial/correction1 actualmedia plus reviewedproductionstanceassets pending eventual accepted replacement and Studio/tests. Scratch can be removed later after useful evidence committed; nothing deleted. Lead owns shared docs/tests/index/localcommit and next route decision. No production install, content/runtime/sharedtool edit, Git push/PR/merge/publish by worker.
+
+
+## Renewed L1 route4 — 2026-10-14 — guarded export connects; actual quality fails; owner stop
+
+**Guarded export succeeds; actual quality fails. Owner stop.** This is the second failed correction in the renewed window (route3 export failure, route4 quality failure). The earlier two failed physical corrections remain recorded. No route5, L2/L3 connection, further rekey/build/export, installation or shared data integration is authorized. Session12613 exited0; no jobs remain.
+
+## Source and protection
+
+Foundation localized route3's Right arm bottleneck to source56→57, authored1.866667→1.9s: upper arm22.628234°, lower arm25.815099°, hand23.141196°. The wrist jumped from1.5341825 to1.56975928stud, roll345→0, elbow25.814826→0°, palm shift.0402404stud. The guard was never relaxed.
+
+Route4 changes only L1 weapon samples54–56. It uses the actual held zero-roll matrix, wrist distances corresponding to elbow21/14/7°, and a tapered(.05,0,−.02) wrist-direction bias to keep the blade outside the head during the bend. All body/feet samples, weapon samples0–53, and final three held samples57–59 are unchanged. source_scope_proof.json records these comparisons. L2/L3 functions and the successful entry/interior strike are unchanged.
+
+All16 protected hashes remain unchanged (weapon content, production blend,14 stance XMLs). All14 stance source dictionaries match the reviewed baseline; source hash matches the consumed setup. No tools, runtime, content or reviewed stance edits.
+
+## Guarded bake and joins
+
+The strict exact_join/arm_continuity export produced60 retained nodes,1.84317s. Both arm graphs are feasible, without fallback. Right anchor target residual6.06312e−7stud; Left inherited endpoint residual.0486119019stud. Full-pose entry/end joins have normalized rotation error≤.00008253°, translation0, matrix difference1e−6. Graph feasibility does not establish physical quality.
+
+## Actual quality
+
+| Metric | Actual result | Verdict |
+|---|---|---|
+| Normalized retained-node arm step |24.999989546° RightUpperArm at.0624805s|Within25°|
+| Quaternion-interpolated30Hz arm step |25.244104029° RightLowerArm at.1333333333s|FAIL25°|
+| Upper-arm elevation |112.165053565° at.937207s, sustained contact hold|FAIL95°|
+| Left shoulder twist |120.285301410° at1.18713s|Separate twist failure; not elevation|
+| Reach R/L |1.597061/1.696135stud|Within1.82|
+| Offhand gap |.048613304stud at accepted endpoint|Within.05; inherited, not zero|
+| Weapon turn |34.575838°|Within45°|
+| Leg yaw |≤6.955e−7°|Pass|
+| Head tilt |.524956° at accepted endpoint|Inherited|
+| True head OBB separation |−.001505860stud at0|Inherited endpoint touch|
+| Edge-leading Active mean/max |15.606460/23.311903° over.405–.565s|Pass30/45°|
+
+The authoritative30Hz script interpolates normalized local-joint quaternions with slerp and translations linearly, matching core.baked_pose. The earlier28.876080° report used preview_render.frame_pose, which chooses the nearest retained node and may skip one; it is superseded and is not a runtime interpolation result. Raw retained trace25.000033° is a matrix-rounding artifact; the normalized value above is authoritative. Corrected actual30hz_steps.json and quality_summary.json are preserved.
+
+Other actual anatomy maxima: Right wrist flex72.1063° at.562324s, deviation80.7174° at.0624805s, forearm twist101.3715° at.937207s, shoulder twist95.02645° at.562324s. Left wrist flex45.3677° at1.59325s, deviation40.6833° at1.15589s, forearm twist73.6191° at1.18713s. New values are distinct from accepted idle Right deviation66.7739°. Full named/frame/time evidence is in failure_details.json.
+
+The full fast-contact Active window includes the tip-speed peak; it was not narrowed to favorable edge angles. Tip speed peaks at.468604s (140.960020stud/s at the7.3stud axis point); path contact candidate.499844s. The weighted downward slam and deep lunge read visually. Retained8.2stud length uses a terminal axis about24.9° downward versus the study's40–60°; this does not excuse collisions.
+
+## Real collisions and visual review
+
+- Handle OBB−1.050794671stud against UpperTorso at.593565s is a real handle-through-chest intersection beyond the held-hand zone, partly occluded by the fists.
+- Guard−.470104193 and Blade−.255567227 against RightLowerArm at.0624805s are new, deeper intersections. Accepted first-pose baseline is Guard−.312080568/Blade−.061858852; baseline Handle−.378817524. Arm shape changes despite constant opening palm/body targets.
+- These are exact box intersections, not merely conservative capsule warnings. Raw conservative blade/hilt minimum−.804347 and checker floor−.92/forearm−.75/torso−.77 are retained separately with that approximation caveat.
+- Raw checker transition-reference and old azimuth warnings come from provisional metadata; exact normalized join evidence is authoritative.
+
+Personally inspected full chronological GIF samples with the complete blade framed and the front/side contact sheet at0,.06248,.593565 and the exit near1.78s. Cramped arms and chest placement remain unacceptable. Media is labelled FAILED quality:
+`docs/design/combat_motion/previews/motion/greatsword_2h_L1_route04.gif`, `.mp4`, `_slow2x.mp4`, `_contact.png`.
+
+Archive07 preserves source, blend, actual XML, setup, anchors, solved arms, native action dumps, metrics, corrected30Hz evidence, scripts, media, protected hashes and SHA manifest. This is actual exported L1 only, unlike unexportable archives05/06. No installable moveset proposal is supplied because L1 fails quality.
+
+## Cleanup and next gate
+
+Retain reviewed production assets, archives03–07 and initial/correction1/route4 media until owner direction and eventual Studio/test acceptance. Remove superseded scratch only after useful evidence is committed and replacement is accepted. Nothing was deleted. Lead owns shared docs/tests/index/local commit and the required owner stop. Worker performed no Git lifecycle or publication.

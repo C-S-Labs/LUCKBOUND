@@ -1,0 +1,186 @@
+{
+  "actions.json": {
+    "bytes": 463,
+    "sha256": "fee49a3fe27d91f91e1f2fa4bc0b8f3ae78e9756ef1dc4525bff7f61946bd566"
+  },
+  "actual30hz.py": {
+    "bytes": 953,
+    "sha256": "b84486272c3a1d0e9e848a3be5768b35fecbc40bae262c7a71a74b0bb971ae35"
+  },
+  "actual30hz_steps.json": {
+    "bytes": 6019,
+    "sha256": "23ca0464f313d04a9b1fb83683e9745c9b3a232dd30a3181057f38b5fcdf446b"
+  },
+  "archive.py": {
+    "bytes": 8341,
+    "sha256": "6aec6aea3e0c7d02428b29d26a6d2b178e7bb9fe68da750a746e3475c6ef2b51"
+  },
+  "author.py": {
+    "bytes": 1172,
+    "sha256": "a3533c69bb7dee15ae062e13425c30144ef9a92063e4a113085b391801e8bc7d"
+  },
+  "authored_keys.py": {
+    "bytes": 18284,
+    "sha256": "4e7a4b3551ebfb71696ff64c4b1afc1addd4a0222a9a14ce93321c2949fe57e3"
+  },
+  "build.log": {
+    "bytes": 579,
+    "sha256": "5c01d6a039819975a1a25ba63f6721cc80ce6b3f3bee81726817da2c28d161aa"
+  },
+  "chronological_review.png": {
+    "bytes": 97332,
+    "sha256": "0dcb9587f0b647767c0c3de9a77c2cf06cb4f1085913bb470677ecffc39adef0"
+  },
+  "export.log": {
+    "bytes": 1077,
+    "sha256": "4f679b6e39145d3e9db10354458f79ab901a513d2fd93a123a3245e08e151cb5"
+  },
+  "failure_details.json": {
+    "bytes": 5627,
+    "sha256": "5f480fa73ee67f24066e59ac047089fdd37757dcdd62d493d764d99db9f5f902"
+  },
+  "failure_details.log": {
+    "bytes": 5629,
+    "sha256": "a1ca253edaeb687d534e0cf26025301d56bee57932bfbbafe3a297bd2e2f42e2"
+  },
+  "failure_details.py": {
+    "bytes": 3813,
+    "sha256": "f4cc6f833f8270b6ce0d196bef530f3c066e6998281f64b6c5a7542b70ef2360"
+  },
+  "greatsword_2h_L1_route04.gif": {
+    "bytes": 183606,
+    "sha256": "e9e3d1bc22fe526d4b8557540d04526732f294f9cc594631dbc870ba857b4151"
+  },
+  "greatsword_2h_L1_route04.mp4": {
+    "bytes": 57419,
+    "sha256": "4dd6822cbd58e361ae3cda06930098f3a8a784167070e00c6922a7c8ad25fe4c"
+  },
+  "greatsword_2h_L1_route04_contact.png": {
+    "bytes": 114289,
+    "sha256": "21322ab1eb1920c469c26ff9fe77816ac3dbbf3fbf1b25cf28da075dd9ebf089"
+  },
+  "greatsword_2h_L1_route04_slow2x.mp4": {
+    "bytes": 73888,
+    "sha256": "0ace7033eab35c7c85fa549cbb65cdba1993e9c5c561179eb0c1fab6d608b5d1"
+  },
+  "greatsword_l1.blend": {
+    "bytes": 155432,
+    "sha256": "783ed023200dc6a0150d4b10fddbd45ee49fdb31bd3f2e5d6863389056990683"
+  },
+  "head_preflight.py": {
+    "bytes": 1250,
+    "sha256": "10af25f0927699bd5f0458a4ad6f2f15b11a6f7a0823291335b6430538abb83e"
+  },
+  "head_target_preflight.json": {
+    "bytes": 12092,
+    "sha256": "fead7a935dc9772e7025f571ec7ae859cac1a466d146c74a20dc61c0f173be42"
+  },
+  "metrics.json": {
+    "bytes": 78505,
+    "sha256": "d7a7ab9c4b77065a30e34a2f83d2f797228c87891f09b4527b9727ba3e1ffaee"
+  },
+  "metrics.log": {
+    "bytes": 1308,
+    "sha256": "507165e4901c8e7e260ddc4f051167c218a1b6f5b3489efbf9ef7e1e0fe70add"
+  },
+  "metrics.py": {
+    "bytes": 4498,
+    "sha256": "da63ee00ae1d11848d338f629e5cc48f4c4ef31d6131eeddc7e9008389924f5c"
+  },
+  "preflight.py": {
+    "bytes": 1518,
+    "sha256": "1c467f041174ba6cb471ad5e338d9eb5e553ffc1d9dc552f5d57c1278d35aea2"
+  },
+  "previews.log": {
+    "bytes": 241,
+    "sha256": "63ef036c8da2f8b1393a61ef8a01052513b77387d36cdddc3d0facb1d1f05893"
+  },
+  "previews.py": {
+    "bytes": 559,
+    "sha256": "7a9a1a103e45f5767b4984266a2a59c69608b89abea540624e103400e3f8005e"
+  },
+  "prior_l1_setup.json": {
+    "bytes": 56972,
+    "sha256": "bbffe8ca67dab24d00e4638f248a4f1f392b6f6fd5ad2e50417105a9eb64218a"
+  },
+  "protected_hashes.json": {
+    "bytes": 2072,
+    "sha256": "8f22021f77e385190254fe73ed616f01dd60e27d9b7708802c03b8c3f90fd3c8"
+  },
+  "protected_stance_setup.json": {
+    "bytes": 553870,
+    "sha256": "ae3217cbddb52d7c21e69f9430e4b555770bb751101c18b13e6628dd13f7b0cc"
+  },
+  "protection_verification.json": {
+    "bytes": 1058,
+    "sha256": "15e932ca87ce1e08eb8607a5dc23e94c6971b126fa736dc408a8d07d3abcf193"
+  },
+  "quality_summary.json": {
+    "bytes": 279,
+    "sha256": "3b5b3b078e48061db8123b5324c6c76a722faf644d63ac1aebd0226859db70b5"
+  },
+  "quality_summary.py": {
+    "bytes": 686,
+    "sha256": "11ea2de2218916f44f080fa26700f905c0b8f007ea2051009a661bf94d1a955d"
+  },
+  "render_contacts.py": {
+    "bytes": 1267,
+    "sha256": "16e88858b55ad13a2f2a17a91db3d478f99c5e63279c9f8161e9d015874168e7"
+  },
+  "REVIEW.md": {
+    "bytes": 6025,
+    "sha256": "539c9ca54b237afb2ead0a25b8ce6f2b6517d2920a636eba62ff82fabc5d57b9"
+  },
+  "rig_setup.json": {
+    "bytes": 96965,
+    "sha256": "53ead27b1898437ff38d836d8965c9a8e96375861fcc87c0e2d29bb260c2ec17"
+  },
+  "run_l1.py": {
+    "bytes": 274,
+    "sha256": "8f9129b5838d2cdf010c614b0081d54ddd6ae50192746322d8a661221e538f59"
+  },
+  "source_hash_before_build.txt": {
+    "bytes": 64,
+    "sha256": "206ef51faeb42b266324b3ec64dcbdfea87aa7cffd59f0ab09a0d58f2e5b2159"
+  },
+  "source_scope_proof.json": {
+    "bytes": 116,
+    "sha256": "0c4c8e4f99660f5ae7564920be01f4cc78315d9f89173f1c57234712d4ff4c2f"
+  },
+  "STANCE_ATK_HEAVY_L1.anchors.json": {
+    "bytes": 1369,
+    "sha256": "db4ca840e90408a0cde788cdfed7ae2c67389a679f72bdbff4a4f44535990437"
+  },
+  "STANCE_ATK_HEAVY_L1.arms.json": {
+    "bytes": 76432,
+    "sha256": "08cea1baed6754aa6ae3d15b6cd2bef18cb0d1b1a97d822ddc66906f51d22954"
+  },
+  "STANCE_ATK_HEAVY_L1.dump.json": {
+    "bytes": 260001,
+    "sha256": "3a24fd9ed153c79eb8f736922ebf696486f7da40329be887b3fd30e26e068024"
+  },
+  "STANCE_ATK_HEAVY_L1.hands.json": {
+    "bytes": 20606,
+    "sha256": "84f91667a64b9ea58b469a5cf8867471ad503e97afe80a71f33f0e8c36a1e968"
+  },
+  "STANCE_ATK_HEAVY_L1.pose_joins.json": {
+    "bytes": 3873,
+    "sha256": "fecde54f2da39484e782076c000101afd7159b09f989eed0ceaf8475d4b853ce"
+  },
+  "STANCE_ATK_HEAVY_L1.rbxmx": {
+    "bytes": 462443,
+    "sha256": "43be94d6be4ae6fa6d2d4a3425375c462196ae5237b8e6882c9b84c753457837"
+  },
+  "STANCE_HEAVY_IDLE.arms.json": {
+    "bytes": 41840,
+    "sha256": "bccb46f067bfc916810630b598fcc4a619e2f25529b1b200433469f475f864f3"
+  },
+  "STANCE_HEAVY_IDLE.dump.json": {
+    "bytes": 255729,
+    "sha256": "b5eed62393d10b9d6e144db9fc6b040d47ef856ac63d85c5e567122c09e9a984"
+  },
+  "wrist_preflight.json": {
+    "bytes": 58093,
+    "sha256": "cefc64d2abb414ae2e1dd6faf8001600d02c3801d971dc5fd8343105bf4c1f0e"
+  }
+}

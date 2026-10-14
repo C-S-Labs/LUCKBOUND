@@ -151,10 +151,15 @@ same change (AGENTS.md: two branches once claimed the same number). Proposed des
 
 
 ## 7. Current attack gate — 2026-10-14
-Greatsword TWO L1-L3 remain unaccepted and uninstalled. Two correction rounds failed; owner direction required
-before another pass. Strict final correction2 export rejected L1 Right anchor path: minimum36.017491deg/frame,
-bar25. No finalXML/newbakedpreview exists. Latestactual GIF/MP4 is greatsword_2h_lights_correction01 (FAILED),
-not the final candidate. Archive05_two_lights_correction02_stop/REVIEW.md records exactsource/setup/log provenance.
+Greatsword TWO L1-L3 remain unaccepted and uninstalled. After the two-correction stop, the owner explicitly renewed
+orchestration and route attempts. L1-only route3 aligned its entry with actual reviewed idle FK and reduced the
+strict minimum from36.017491 to25.815099deg/frame, still above25. Archive06 preserves that failed export; no XML or
+new baked preview exists. Focused diagnosis locates the remaining limit on exit56→57, where the elbow snaps from
+25.814826deg to straight. Route4 exported L1 with strict guards but FAILED actual quality:30Hz armstep25.244104deg,
+shoulder elevation112.165deg and Left shoulder twist120.285deg, Handle/UpperTorso intersection−1.050795stud, and new deeper RightLowerArm
+intersections at0.0624805s (Guard−.470104, Blade−.255567stud). Two renewed corrections failed: STOP for owner direction,
+earlier failures retained. Latest actual FAILED L1 media: previews/motion/greatsword_2h_L1_route04.gif/.mp4,
+_slow2x.mp4 and_contact.png. Archive07 preserves exact evidence. L2/L3 and production attacks remain untouched.
 Opt-in exact_join and wrist/anchor guards are built and default-preservation proofs retained in
 exact_join_validation.json. Reviewed stances remain unchanged. Progressive charge §7.11 direction approved,
 runtime unimplemented; all later attack steps pending. Do not resume from the older binary-charge proposal.

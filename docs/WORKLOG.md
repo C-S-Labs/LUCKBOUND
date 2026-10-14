@@ -36,6 +36,46 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 279 — 2026-10-14 — Greatsword L1 exports, actual quality still fails
+**Merged:** none; local only   **Tests:** targeted source/archive/join checks; runtime unchanged   **Base:** 62ce639
+
+### Done
+- Route4 changed only three exit weapon samples to taper elbow21/14/7deg into exact idle. Both strict arm graphs exported without fallback. Reviewed stance source/assets, production blend and weapon content unchanged.
+- Actual30Hz playback still fails: max armstep25.244104deg; sustained upper-arm elevation112.165deg and Left shoulder twist120.285deg; real Handle/UpperTorso intersection−1.050795stud at0.593565s; new Guard/Blade RightLowerArm intersections−.470104/−.255567 at0.0624805s. Lead inspected actual front/side sheet and GIF; these are unaccepted anatomy/clearance failures.
+- Corrected a preliminary nearest-node sampling measurement (28.876080deg): faithful quaternion/translation playback interpolation gives25.244104deg at0.133333s. The preliminary number is superseded, not a runtime result.
+- Edge-leading Active mean/max15.606/23.312deg passes. Reach1.597061/1.696135stud, weaponturn34.5758deg pass. Offhandgap.048613 and head−.001506 at inherited endpoint remain explicit. Two full-pose joins normalized≤.00008253deg, translation0, matrix≤1e-6.
+- Actual labelled FAILED L1 GIF/MP4/slow2x/contact sheet at docs/design/combat_motion/previews/motion/greatsword_2h_L1_route04*. Archive07 retains source/build/export/measurements and media provenance; archive06 retains failed entry route.
+
+### Decisions made
+Stop after two failed corrections in the renewed owner-authorized window; original two failures remain counted. A feasible source-frame graph does not certify retimed30Hz anatomy or collision clearance. No bypass, production install or claim that the three-light set is ready.
+
+### Stopped at
+All source frozen; owner direction required before route5. L2/L3 remain previous unaccepted drafts. Later greatsword steps, spear/staff attacks and charged-heavy runtime remain pending. No push/PR/merge/publish.
+
+### Next
+Owner may renew routes or hand off using ATTACK_HANDOFF currentgate and archive07 REVIEW. Next correction must address actual retimed continuity and full weapon/body clearance together, not only endpoints. Keep archives03–07 and earlier previews until accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 278 — 2026-10-14 — Greatsword actual-entry route and exit diagnosis
+**Merged:** none; local only   **Tests:** Python/source sanity; runtime unchanged   **Base:** 62ce639
+
+### Done
+- L1-only route3 connected actual reviewed idle FK, held its first/final three weapon/body samples, and progressively bent the entry elbow. Strict export improved from36.017491 to25.815099deg/frame but still failed; no XML or new baked media produced.
+- Preserved archive06 with source, native build, failed export and protection evidence. All16 protected asset hashes and14 stance source dictionaries unchanged.
+- Focused graph diagnosis identified exit56→57: elbow25.814826deg to straight and palm0.0402404stud snap. UpperArm22.628234, LowerArm25.815099, Hand23.141196deg. Evidence in build/attack_join_diag/route3/right_l1_minimax.json.
+
+### Decisions made
+Owner authorization to keep trying routes remains active; retain the earlier two failed corrections plus route3 failure. Use a narrow exit-conditioning route4, aiming below23deg/source-frame to allow1.067 playback retiming. No guard relaxation or stance edit.
+
+### Stopped at
+Route4 worker active, L1 only. No attacks installed. Latest actual media remains FAILED correction1; no duplicate or substitute media sent.
+
+### Next
+Review guarded route4 output and actual baked metrics before L2/L3. Retain archives03–06 and prior previews until a replacement passes Studio and tests; no cleanup yet. No push/PR/merge/publish.
+
+---
+
 ## Session 277 — 2026-10-14 — Owner renews greatsword route attempts
 **Merged:** none; local only   **Tests:** no runtime changes; diagnosis pending   **Base:** 9a465d2
 
