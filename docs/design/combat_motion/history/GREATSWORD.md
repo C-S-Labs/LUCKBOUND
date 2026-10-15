@@ -564,3 +564,63 @@ Latest actual exported media is still FAILED route4: docs/design/combat_motion/p
 protection_proof.json verifies all16 protected class files, all42 stance XML hashes and all14 reviewed stance dictionaries unchanged. Current L1 setup equals the exact consumed setup. Archive includes frozen class source, draft blend/native dumps, hands/anchors, exact consumed flags, source preflights/scope proof, build/export logs, baseline snapshots and SHA manifest. author.py is the interrupted earlier authoring script and is not a replay recipe for final source; authored_keys.py and consumed rig_setup.json are authoritative. The .dump.json files are native Blender action data, not final animation exports.
 
 Cleanup: retain archives03–09, reviewed production assets and initial/correction1/route4 actual media until owner direction and eventual Studio/test acceptance of a replacement. Remove superseded scratch only after useful evidence is committed and no longer needed. Nothing was deleted or installed. No jobs remain. Lead owns shared docs/checks/local commit and required owner stop; worker performed no Git lifecycle, shared-tool/runtime/content edits or publication.
+
+
+## Renewed L1 route6 â€” 2026-10-14 â€” load transition; second-window failure stop
+
+**FAILED strict export. No XML or new actual media.** Owner renewed with "Yes, continue". Earlier failures remain recorded; this is first failed export in the new window. Source frozen after one build/export, no retry or bypass.
+
+## Source and preflight
+
+Only Left offsets/derived targets changed. Weapon, body, feet, fixed/locked flags exactly equal route6. The projected palm patch14-16 was replaced by gradual real-hilt slide: frame6 -.15,14 -.30,15 -.48,16 -.66,17 -.84,18 -.87,19 -.9, then unchanged recovery/endpoints. Largest new seat step .18stud vs prior .287/.248. All seats legal[-.9,-.15] within1e-12 floating tolerance. Endpoint -.15 unchanged.
+
+Initial linear6-17 track failed Left wrist reach at12/13/14: minimum1.59113/1.64264/1.70561 vs max1.569759217. Analytic reach corridor required14>=-.30568,15<=-.33024,16<=-.56656,17<=-.83153,18<=-.85554. Therefore universal .06-.08 seat steps cannot fit unchanged route. Corrected bounded track follows corridor and delays full-.9 until19; smaller seat deltas do not prove joint continuity.
+
+Final interior Right/Left wrist preflight passes. Reviewed0/1/2/59 exceed raw maximum only~2e-7 within unchanged guard tolerance. Weapon turn31.514794deg. True Head OBB min-.001505394stud inherited endpoint contact only. All real weapon parts/UpperTorso source OBB min+.085352681stud. Source Left palms lie on actual Handle; solved grasp/arm clearance/anatomy unverified.
+
+## One strict export
+
+Native L1+idle build through required launcher succeeded. Exact_join=True, arm_continuity=True, fixedRight0..33,59 and locks13..18 unchanged. Right graph completed; Left failed:
+
+`Left anchored continuity has no <=25-degree/frame path; anchor frames [0,59]; minimum peak38.564664 degrees`.
+
+This is worse than route6 33.540917, not accepted improvement. No XML/solved arms, actual30Hz/edge/contact/OBB/anatomy numbers or new actual GIF/MP4 exist. Prepared metric/render scripts were not run. Native dumps are not final animation clips. No post-failure keys/export/probes.
+
+Latest actual media still FAILED route4: docs/design/combat_motion/previews/motion/greatsword_2h_L1_route04.gif/.mp4/_slow2x.mp4/_contact.png, archive07. Older actual failures remain faithful30Hz25.244104deg, sustained Left elevation112.165deg, Left shoulder twist120.285deg, Handle/UpperTorso-1.050795stud, held-neighbor collisions and owner-visible paddle in load. These are older actual metrics, not route7 results.
+
+## Preservation and cleanup
+
+Protection proof verifies16 protected files,42 stanceXML and14 stance dictionaries unchanged, currentL1 equals consumedsetup. Scope proof verifies exact weapon/body/feet/fixed/locked and changedLeftframes. Archive preserves source/blend/native dumps/hands/anchors/setup/preflight/proofs/logs/baselines and SHA manifest. No jobs remain. No tools/runtime/content/shared docs/Git/publication by worker.
+
+Keep archives03-10, reviewed production assets and previous actual media until owner direction and accepted replacement/Studio/tests. Remove superseded scratch only once useful evidence committed and no longer needed. Nothing deleted or installed. Lead owns docs/checks/localcommit and next route decision.
+
+
+## Renewed L1 route6 â€” 2026-10-14 â€” load transition; second-window failure stop
+
+**FAILED strict export; required second-failure owner stop.** Owner renewed routes after route6; route7 was first failure, this is second. Earlier lifetime failures retained. No source, build, export, probing or correction after this failed guarded attempt. No XML/new actual media.
+
+## Focused diagnosis and source
+
+Foundation replay of exact route7 graph found6(phi140,psi315),seat-.15,wrist1.41275056,elbow54.773deg to7(phi155,psi15),seat-.16875,wrist1.53147326,elbow26.785deg: large bend and60-degree hand-roll change. Frame7 selected-roll minimum1.5295829 cannot preserve frame6's shorter wrist distance. Conditional analytic roots6seat-.526024513 atreach1.45 and7seat-.280542580 atreach1.53 supplied a targeted earlier conditioning route, not continuity proof.
+
+At14/17 route7 bends were near5deg. Constant1.45-1.52 was impossible at14; closest selected-roll wrist1.524086 occurred outside legal hilt. Foundation constant1.54 compromise legal roots14-.150597276568,15-.436428255356,16-.670869026648,17-.868593240761 were used instead. Different solved roll selection could change those distances; no claim of actual elbows exactly23deg was made.
+
+Source Left track stages from reviewed-.15 at2 toward-.526024513 at6 across3-6;7-.280542580 eases toward14-.150597276568 through8-13;14-17 exact compromise roots above;18-.9. Recovery and exact reviewed endpointseat-.15 unchanged. All seats remain inside real Handle[-.9,-.15]. All weapon matrices/palms, body, feet, fixed/locked flags exactly equal route7; only Left offsets/derived Left targets changed. source_scope_proof.json enumerates changedframes3-18. No tools/runtime/content/stance changes.
+
+## Source bounds and single export
+
+Interior Right fixed-zero and Left legal-roll wrist preflight passes. Reviewed held0/1/2/59 exceed raw max1.569759217 only~2e-7 within unchanged guard tolerance. Source weapon turn31.514794deg; true head OBB min-.001505394stud remains inherited reviewed endpoint touch. Real weaponpart/UpperTorso OBB minimum+.085352681stud. These source checks are not actual solved grasp/anatomy/clearance acceptance.
+
+Build succeeded through tools/run_blender.py. ONE strict L1 export consumed exact_join=True,arm_continuity=True,Rightfixed0..33,59,locks13..18,unchanged literalanchors0/59. Right graph completed; Left refused:
+
+`Left anchored continuity has no <=25-degree/frame path; anchor frames [0,59]; minimum peak32.508080 degrees`.
+
+This improves route7's38.564664deg but fails25deg. No final XML/solved arms; no actual30Hz, edge/wholevisibleload, contact, realOBB, elevation/twist or new actual GIF/MP4/contact proof can be reported for route8. No prepared measurement/render scripts were run. Native dumps are not final animation exports. No guard relaxed and no second export attempted.
+
+Latest actual media remains explicitly FAILED route4: docs/design/combat_motion/previews/motion/greatsword_2h_L1_route04.gif/.mp4/_slow2x.mp4/_contact.png, archive07. Older actual failures remain runtime30Hz25.244104deg, sustained Left elevation112.165deg, Left shoulder twist120.285deg, realHandle/UpperTorso-1.050795stud, held-neighbor arm intersections and owner-visible paddle in load. These are older actual metrics, not route8 results.
+
+## Preservation and cleanup
+
+Protection proof confirms16 protected classfiles,42 stanceXML and14 reviewed stance dictionaries unchanged; currentL1 source equals exact consumedsetup. Scope proof confirms allweapon/body/feet/fixed/locked unchanged. Archive includes frozen source, draftblend/native dumps/hands/anchors/setup, sourcepreflights/proofs, logs/baselines and SHA manifest. No production install, Git lifecycle, publication or shared docs/tools/runtime/content edit byworker. No jobs remain.
+
+Keep archives03-11, reviewed production assets and all old actualmedia pending owner direction and eventual accepted replacement/Studio/tests. Remove superseded scratch only once useful evidence is committed and no longer needed. Nothing deleted. Lead owns shared docs/checks/localcommit and required owner stop.

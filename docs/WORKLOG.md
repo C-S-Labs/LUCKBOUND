@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 283 — 2026-10-14 — Supporting-hand routes still fail continuity
+**Merged:** none; local only   **Tests:** source/archive/protection sanity; runtime unchanged   **Base:** 6516aa3
+
+### Done
+- Owner explicitly renewed work after route6. Preserved passed Right graph and all weapon/body/feet/flags, changing supporting-hand hilt seats only.
+- Route7 distributed seat progression inside analytic reach bounds, reducing peak seat step from.287 to.18stud, but strict Left minimum worsened to38.564664deg. Archive10 retains this failed attempt.
+- Exact graph replay identified both early6→7 and peak15→16 problems. Frames14/17 nearly straightened Left elbow to5deg. Frame6→7 wristreach changed1.41275→1.53147 and elbow54.77→26.79deg. Saved complete selected states/parents in build/attack_join_diag/route7_left/left_l1_replay.json.
+- Route8 used conditional analytic seats:6−.526024513,7−.28054258,14−.1505972766,15−.4364282554,16−.6708690266,17−.8685932408,18−.9, with staged approaches/returns. All interior wrist targets legal; blade/Right/body unchanged. Strict Right graph completed; Left minimum32.508080deg still failed. Archive11 retains source/build/log/scope/protection evidence.
+
+### Decisions made
+STOP after two failed corrections in this renewed window; earlier failures retained. Reach and smaller grip-seat changes do not certify continuous joint motion. No guard bypass or actual slicing/anatomy acceptance claimed. A possible next approach is generic opt-in coupled selection of supporting-hand hilt position and arm pose; this is a proposal only, not implemented or authorized past the stop.
+
+### Stopped at
+No new XML, solved arms, actual GIF/MP4, or production installation. Reviewed stance source/assets, content and production blend unchanged. All workers done, source frozen. Owner direction required. No push/PR/merge/publish.
+
+### Next
+Owner may authorize a new approach or handoff via ATTACK_HANDOFF latest gate and archive11 REVIEW. Avoid another unsupported fixed-seat interpolation. Keep archives03–11 and old actual media until a replacement passes Studio/tests; nothing deleted.
+
+---
+
 ## Session 282 — 2026-10-14 — Resumed route6 passes Right graph, fails Left graph
 **Merged:** none; local only   **Tests:** targeted source/archive/protection checks; runtime unchanged   **Base:** 09e4f51
 

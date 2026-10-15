@@ -294,15 +294,17 @@ def register(core):
             for i in range(34,54):
                 rw,palm=c["weapon"][i]
                 c["weapon"][i]=(rw @ core.B.ry(180*(53-i)/19),palm)
-        # Let the offhand follow a smooth palm route while remaining on the actual hilt.
-        ra,pa=c["weapon"][13];rb,pb=c["weapon"][17]
-        la=pa+ra[:,1]*(c["left_offsets"][13]-grip["g"][1])
-        lb=pb+rb[:,1]*(c["left_offsets"][17]-grip["g"][1])
-        for i in range(14,17):
-            u=(i-13)/4;rw,palm=c["weapon"][i]
-            target=la*(1-u)+lb*u
-            seat=grip["g"][1]+float((target-palm) @ rw[:,1])
-            c["left_offsets"][i]=max(-.9,min(LEFT,seat))
+        # Stage the diagnosed Left wrist bend before the load changes its feasible radius.
+        for i in range(3,7):
+            u=(i-2)/4
+            c["left_offsets"][i]=LEFT*(1-u)-.526024513*u
+        for i in range(7,14):
+            u=(i-7)/7
+            c["left_offsets"][i]=-.280542580*(1-u)-.15059727656805072*u
+        # Analytic actual-roll wrist-radius roots avoid the near-straight Left elbows at14 and17.
+        for i,seat in [(14,-.15059727656805072),(15,-.43642825535590035),
+                       (16,-.6708690266481752),(17,-.8685932407605756),(18,-.9)]:
+            c["left_offsets"][i]=seat
         c["hands"]=core.two_hands(c["weapon"],grip,left_offsets=c["left_offsets"])
         return c
 

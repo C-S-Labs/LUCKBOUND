@@ -193,3 +193,19 @@ Second failed correction in current renewed window: STOP for owner direction, no
 records exact source/build/log/scope/protection evidence. No new XML/GIF/MP4 exists; source cutting-plane fixes
 remain unaccepted in actual motion. Reviewed stances unchanged; nothing installed. Keep earlier archives/media
 until replacement passes Studio/tests. Next route must solve Left loading continuity without losing blade-plane/clearance gains.
+
+### Route7 owner renewal — 2026-10-14
+Owner explicitly authorized continuing after route6. Focused Left graph diagnosis reproduced33.540917deg,
+peak15→16, with hilt-seat jumps−.365374→−.652369→−.9 at15/16/17 and first25deg disconnect6→7.
+Route7 changes only supporting-hand seat progression: start earlier and distribute over more wind-up frames,
+replace the concentrated14–16 seat patch; preserve passed Right weapon/body/feet/cutting-plane data.
+No new actual clip yet; earlier failures remain retained.
+
+### Current stop after route8 — 2026-10-14
+Owner renewed Left-only correction after route6. Route7 reachable slide failedLeft38.564664deg (archive10).
+Focused exact replay found early6–7 elbow/reach jump and near-straight14/17; route8 analytic seat conditioning
+improved strictLeftminimum to32.508080deg but still fails25 (archive11). Rightgraph completed both attempts;
+weapon/body/feet/flags and reviewed stances preserved. No final XML, new actual media or installation.
+STOP after two failed corrections in this renewed window, source frozen pending owner direction.
+Possible next approach: generic opt-in coupled supporting-hand hilt-seat/arm-pose selection; proposal only.
+Keep archives03–11 and earlier media until accepted Studio/tests replacement; do not substitute older GIFs.
