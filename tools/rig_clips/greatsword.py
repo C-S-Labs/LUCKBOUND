@@ -190,18 +190,18 @@ def register(core):
              attack_key(.16, (.7, 1.75, -.65), (.4, .9, .15)),
              attack_key(.4, (.65, 1.7, -.95), (0, .995, .1)),
              attack_key(.43, (.65, 1.7, -.95), (0, .995, .1)),
-             attack_key(.6, (.8, 1.05, -2.1), (.6, -.35, -.7193747), seg="strike", decel=.35,
+             attack_key(.6, (.45, .4, -1.85), (.6, -.35, -.7193747), seg="strike", decel=.35,
                         via=[dict(grip=(.75, 1.45, -1.6), blade=(.487, .65, -.584), free=True),
                              dict(grip=(.8, 1.15, -2.0), blade=(.64, .05, -.767), free=True)]),
-             attack_key(.66, (.8, 1.05, -2.1), (.6, -.35, -.7193747), seg="out"),
-             attack_key(31 / 30, (.8, 1.05, -2.1), (.6, -.35, -.7193747))]
+             attack_key(.66, (.45, .4, -1.85), (.6, -.35, -.7193747), seg="out"),
+             attack_key(31 / 30, (.45, .4, -1.85), (.6, -.35, -.7193747))]
         b = [b0,dict(b0,t=1 / 30),dict(b0,t=2 / 30), attack_pose(.16, (-10, 2, 0), (-20, 3, 0), -.15),
-             attack_pose(.4, (-10, 3, 0), (-25, 4, 0), -.1),
-             attack_pose(.43, (-10, 3, 0), (-25, 4, 0), -.1),
-             attack_pose(.57, (0, -5, 0), (20, -5, 0), -.2, (0, 0)),
-             attack_pose(.6, (0, -5, 0), (20, -5, 0), -.2, (0, 0)),
-             attack_pose(.66, (0, -5, 0), (20, -5, 0), -.2, (0, 0)),
-             attack_pose(31 / 30, (0, -5, 0), (20, -5, 0), -.2, (0, 0))]
+             attack_pose(.4, (-5, 0, 0), (-10, -2, 0), -.2),
+             attack_pose(.43, (-3, -2, 0), (0, -4, 0), -.35),
+             attack_pose(.5, (0, -5, 0), (12, -5, 0), -.7, (0, 0)),
+             attack_pose(.6, (0, -5, 0), (12, -5, 0), -.7, (0, 0)),
+             attack_pose(.66, (0, -5, 0), (12, -5, 0), -.7, (0, 0)),
+             attack_pose(31 / 30, (0, -5, 0), (12, -5, 0), -.7, (0, 0))]
         wr, br = return_keys(1.35, length, w0)
         wr[0]=attack_key(1.35,(.4,1.2,-1.5),(.4,.85,-.34))
         wr[1]=dict(wr[1],grip=(.4,1.1,-1.15))
@@ -287,6 +287,24 @@ def register(core):
             angle=angle_a*(1-u)+angle_b*u
             wrist[:2]=shoulder[:2]+core.np.array((core.np.cos(angle),core.np.sin(angle)))*core.np.sqrt(radial)
             c["weapon"][i]=(rw,wrist+gfw)
+        for i,dz in [(10,.08),(11,.12),(12,.12)]:
+            rw,palm=c["weapon"][i]
+            palm=core.np.array(palm);palm[2]-=dz
+            c["weapon"][i]=(rw,palm)
+        # Compile the weighted cut explicitly: segment-control lag must not flatten contact.
+        heading=core.unit((.6,0,-.7193747))
+        for i in range(13,32):
+            u=min(1,(i-13)/5)
+            degrees=[75,45,15,-15,-40,-45][min(5,i-13)]
+            ang=core.np.radians(degrees)
+            axis=heading*core.np.cos(ang)+core.np.array((0,core.np.sin(ang),0))
+            rw=core.weapon_frame(axis,heading*core.np.sin(ang)-core.np.array((0,core.np.cos(ang),0)))
+            palm=core.np.array([(.65,1.7,-1.4),(.65,1.65,-1.68),(.6,1.05,-1.9),(.55,.8,-1.95),(.5,.5,-1.85),(.45,.4,-1.85)][min(5,i-13)])
+            c["weapon"][i]=(rw,palm)
+        for i in range(34,39):
+            rw,palm=c["weapon"][i]
+            palm=core.np.array(palm);palm[2]-=.04*(1-abs(i-36)/3)
+            c["weapon"][i]=(rw,palm)
         # Restore the rest's axial orientation during recovery instead of a 180-degree sign jump.
         ra=c["weapon"][34][0]
         flip=core.nearest_sign(ra,c["weapon"][33][0])
@@ -305,6 +323,7 @@ def register(core):
         for i,seat in [(14,-.15059727656805072),(15,-.43642825535590035),
                        (16,-.6708690266481752),(17,-.8685932407605756),(18,-.9)]:
             c["left_offsets"][i]=seat
+        c["support_grip"]={"min":-.9,"max":LEFT,"preferred":LEFT}
         c["hands"]=core.two_hands(c["weapon"],grip,left_offsets=c["left_offsets"])
         return c
 

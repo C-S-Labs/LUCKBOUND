@@ -36,6 +36,22 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Claude handoff requested
+**Merged:** none; local only   **Tests:** focused default/mechanism probes, syntax and diff checks pass   **Head:** 639708b (uncommitted work retained)
+
+### Done
+- Added failure-only Right continuity diagnostics to arm_model.py, with proof/doc updates. Successful/default outputs unchanged. Exact route9 bottleneck34.929817deg at13→14 combines30deg weapon turn,23.777563deg torso turn and.532353stud grip movement; wrists reachable.
+- Class source/archive12 remain failed route9, not a solved export. Worker stopped on usage limit before a staggered correction was delivered. Owner said keep stopped, then requested a paste-ready Claude Code handoff.
+
+### Decisions made
+Owner waiver covers routine two-correction approval stops only. Reviewed stances and Studio gates remain protected. No worker restarted and no new attack installed.
+
+### Stopped at
+Five tracked files modified plus archive12 untracked; no new actual XML/media. Latest committed HEAD639708b. Generic failure diagnostics ready; class wind-up correction remains next.
+
+### Next
+Claude reviews preserved diffs and exact route9 diagnostic, staggers depth/chest/blade onset, then completes greatsword 2H lights before the owner Studio gate and remaining attack groups/classes. Keep archives03–12 and older media until accepted replacements pass Studio/tests; nothing deleted.
+
 ## Session 284 — 2026-10-14 — Owner authorizes coupled grip tool and continued corrections
 **Merged:** none; local only   **Tests:** tool implementation pending   **Base:** 8af734c
 

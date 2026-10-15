@@ -233,3 +233,7 @@ final refined retained coupled graph still fails at29.067886deg, so no new actua
 Repeat the focused mechanism/default checks with python tools/test_arm_model.py --baseline 8af734c.
 Without --baseline the same contact/bounds/anchor checks run without needing historical Git objects.
 Stable proof and the remaining class contact-state diagnosis are in support_grip_validation.json.
+
+Anchored non-support continuity failures also attach ValueError.joint_diagnostic with the retained minimax
+path, first disconnect, bottleneck, joint steps and actual FK states. This failure-only evidence preserves the
+original exception text and successful/default output. It does not export a failing pose or relax the bound.

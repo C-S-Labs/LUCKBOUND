@@ -427,6 +427,29 @@ def support_dp(cands, limit, *, minimax=False):
     return path
 
 
+def joint_diagnostic_state(side, candidate, frames, authored_goal=None):
+    """FK evidence for a failed finite joint graph; never an exported fallback pose."""
+    c = candidate
+    shoulder = frames[side + "UpperArm"][1]
+    elbow = shoulder + c["ru"] @ np.asarray(B.BODY_EXACT["offset"][side + "LowerArm"])
+    wrist = elbow + c["rf"] @ np.asarray(B.BODY_EXACT["offset"][side + "Hand"])
+    palm = wrist + c["rh"] @ np.asarray(B.BODY_EXACT["grip_from_wrist"])
+    local = (frames["UpperTorso"][0].T @ c["ru"], c["ru"].T @ c["rf"], c["rf"].T @ c["rh"])
+    result = dict(shoulder=shoulder.tolist(), actual_elbow=elbow.tolist(), actual_wrist=wrist.tolist(),
+                  actual_palm=palm.tolist(), wrist_reach=wrist_reach(side, frames, wrist)[0],
+                  local_matrices={k: r.tolist() for k, r in zip(("UpperArm", "LowerArm", "Hand"), local)},
+                  phi=float(c["phi"]), psi=float(c["psi"]), elbow_flexion=float(c["th"]),
+                  anatomy={k: float(c[k]) for k in ("p", "sh", "fl", "dv")},
+                  anchor="anchor_target_residual" in c)
+    if authored_goal is not None:
+        goal = np.asarray(authored_goal)
+        target_wrist = goal - c["rh"] @ np.asarray(B.BODY_EXACT["grip_from_wrist"])
+        result.update(authored_goal=goal.tolist(), target_wrist=target_wrist.tolist(),
+                      target_wrist_reach=wrist_reach(side, frames, target_wrist)[0],
+                      authored_goal_residual=float(np.linalg.norm(palm - goal)))
+    return result
+
+
 def support_state(candidate, frames, spec, authored_goal):
     """Auditable physical target and FK result; anchors retain and label inherited contact residuals."""
     c = candidate
@@ -637,11 +660,41 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False, joint_step_
                 continuity_peak = support_diagnostic["minimum_peak"]
             else:
                 best_peak = np.asarray([0.0 if np.isfinite(c["cost"]) else np.inf for c in cands[0]])
+                reachable = np.isfinite(best_peak)
+                back, first_disconnect = [], None
                 for i in range(1, len(cands)):
                     edges = _joint_transition(cands[i - 1], cands[i], peak_only=True)
-                    best_peak = np.min(np.maximum(best_peak[:, None], edges), axis=0)
-                    best_peak[[not np.isfinite(c["cost"]) for c in cands[i]]] = np.inf
+                    total = np.maximum(best_peak[:, None], edges)
+                    back.append(np.argmin(total, axis=0))
+                    best_peak = np.min(total, axis=0)
+                    legal = np.asarray([np.isfinite(c["cost"]) for c in cands[i]])
+                    best_peak[~legal] = np.inf
+                    reachable = np.any(reachable[:, None] & (edges <= limit + 1e-8), axis=0) & legal
+                    if first_disconnect is None and not reachable.any():
+                        first_disconnect = [i - 1, i]
                 continuity_peak = float(np.min(best_peak))
+                diagnostic_path = [int(np.argmin(best_peak))]
+                for parent in reversed(back):
+                    diagnostic_path.append(int(parent[diagnostic_path[-1]]))
+                diagnostic_path.reverse()
+                diagnostic_states, diagnostic_steps = [], []
+                for i, j in enumerate(diagnostic_path):
+                    c = cands[i][j]
+                    goal = hands[i][side] if two else None
+                    state = joint_diagnostic_state(side, c, frames[i], goal)
+                    state["frame"] = i
+                    if i:
+                        previous = cands[i-1][diagnostic_path[i-1]]
+                        angles = [float(np.degrees(2*np.arccos(np.clip(abs(a @ b), 0., 1.))))
+                                  for a, b in zip(previous["local_quats"], c["local_quats"])]
+                        state["joint_steps"] = dict(zip(("UpperArm", "LowerArm", "Hand"), angles))
+                        diagnostic_steps.append(max(angles))
+                    diagnostic_states.append(state)
+                peak_frame = int(np.argmax(diagnostic_steps)) + 1 if diagnostic_steps else 0
+                joint_diagnostic = dict(side=side, minimum_peak=continuity_peak, first_disconnect=first_disconnect,
+                                        bottleneck=[max(0, peak_frame - 1), peak_frame], path=diagnostic_path,
+                                        candidate_counts=[len(row) for row in cands], states=diagnostic_states,
+                                        diagnostic_only=True)
             if any(ref.get(side) for ref in anchors.values()):
                 anchor_frames = sorted(i for i, ref in anchors.items() if ref.get(side))
                 failure = ValueError(f"{side} anchored continuity has no <={limit:g}-degree/frame path; anchor frames {anchor_frames}; minimum peak {continuity_peak:.6f} degrees" + (" in retained supporting-hand candidate graph (not a physical impossibility proof)" if support else ""))
@@ -649,6 +702,8 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False, joint_step_
                     failure.support_diagnostic = dict(support_diagnostic, refinement_history=refinement_history,
                                                       candidate_counts=[len(row) for row in cands],
                                                       states=[support_state(cands[i][j], frames[i], support_specs[i], hands[i]["Left"]) for i, j in enumerate(support_diagnostic["path"])])
+                else:
+                    failure.joint_diagnostic = joint_diagnostic
                 raise failure
             if support:
                 raise ValueError(f"Left supporting-hand graph has no <={limit:g}-degree/frame path; minimum retained peak {continuity_peak:.6f}")

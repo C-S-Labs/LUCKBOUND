@@ -692,5 +692,19 @@
     ],
     "observed_max_candidates": 3456
   },
-  "reproduce": "python tools/test_arm_model.py --baseline 8af734c"
+  "reproduce": "python tools/test_arm_model.py --baseline 8af734c",
+  "failure_diagnostic_extension": {
+    "tool_sha256": "80855be4418134a67f307f404ab913ccbb453c9bc14225f2634afb31df07712a",
+    "checks": {
+      "tool": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\tools\\arm_model.py",
+      "sha256": "80855be4418134a67f307f404ab913ccbb453c9bc14225f2634afb31df07712a",
+      "default_and_mechanism_probes": "passed",
+      "syntax": "passed",
+      "diff_check": "passed",
+      "route9_minimum_peak": 34.92981667324499,
+      "result_path": "C:\\Dev\\luckbound\\.claude\\worktrees\\luckbound-combat-weapon-foundation-b80071\\build\\attack_join_diag\\route9_right\\joint_failure.json",
+      "running_jobs": 0
+    },
+    "contract": "Anchored non-support failure attaches ValueError.joint_diagnostic; error string, success and default numeric outputs unchanged. Captures retained minimax path and actual FK states without exporting an invalid clip."
+  }
 }
