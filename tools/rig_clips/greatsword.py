@@ -188,26 +188,42 @@ def register(core):
         w0 = attack_idle_endpoint()
         w = [w0,dict(w0,t=1 / 30),dict(w0,t=2 / 30),
              attack_key(.16, (.7, 1.75, -.65), (.4, .9, .15)),
-             attack_key(.4, (.85, 1.65, -.5), (.55, .83, .08)),
-             attack_key(.43, (.85, 1.65, -.5), (.55, .83, .08)),
-             attack_key(.6, (.4, .3, -1.25), (-.08, -.42, -.904), seg="strike", decel=.35,
-                        via=[dict(grip=(.7, 1.15, -.9), blade=(.45, .65, -.61), free=True),
-                             dict(grip=(.5, .65, -1.2), blade=(.05, .05, -.995), free=True)]),
-             attack_key(.66, (.4, .3, -1.25), (-.08, -.42, -.904), seg="out"),
-             attack_key(31 / 30, (.4, .3, -1.25), (-.08, -.42, -.904))]
+             attack_key(.4, (.65, 1.7, -.95), (0, .995, .1)),
+             attack_key(.43, (.65, 1.7, -.95), (0, .995, .1)),
+             attack_key(.6, (.8, 1.05, -2.1), (.6, -.35, -.7193747), seg="strike", decel=.35,
+                        via=[dict(grip=(.75, 1.45, -1.6), blade=(.487, .65, -.584), free=True),
+                             dict(grip=(.8, 1.15, -2.0), blade=(.64, .05, -.767), free=True)]),
+             attack_key(.66, (.8, 1.05, -2.1), (.6, -.35, -.7193747), seg="out"),
+             attack_key(31 / 30, (.8, 1.05, -2.1), (.6, -.35, -.7193747))]
         b = [b0,dict(b0,t=1 / 30),dict(b0,t=2 / 30), attack_pose(.16, (-10, 2, 0), (-20, 3, 0), -.15),
-             attack_pose(.4, (-15, 3, 0), (-20, 4, 0), -.22),
-             attack_pose(.43, (-15, 3, 0), (-20, 4, 0), -.22),
-             attack_pose(.57, (0, -12, 0), (-12, -22, 0), -.58, (0, -.12)),
-             attack_pose(.6, (0, -12, 0), (-12, -22, 0), -.6, (0, -.12)),
-             attack_pose(.66, (0, -12, 0), (-12, -22, 0), -.62, (0, -.12)),
-             attack_pose(31 / 30, (0, -12, 0), (-12, -22, 0), -.62, (0, -.12))]
-        wr, br = return_keys(1.35, length, w0);w += wr;b += br
+             attack_pose(.4, (-10, 3, 0), (-25, 4, 0), -.1),
+             attack_pose(.43, (-10, 3, 0), (-25, 4, 0), -.1),
+             attack_pose(.57, (0, -5, 0), (20, -5, 0), -.2, (0, 0)),
+             attack_pose(.6, (0, -5, 0), (20, -5, 0), -.2, (0, 0)),
+             attack_pose(.66, (0, -5, 0), (20, -5, 0), -.2, (0, 0)),
+             attack_pose(31 / 30, (0, -5, 0), (20, -5, 0), -.2, (0, 0))]
+        wr, br = return_keys(1.35, length, w0)
+        wr[0]=attack_key(1.35,(.4,1.2,-1.5),(.4,.85,-.34))
+        wr[1]=dict(wr[1],grip=(.4,1.1,-1.15))
+        br[0]=attack_pose(1.35,(0,0,0),(-10,-5,0),-.1,(0,-.15))
+        w += wr;b += br
         step=(.30,.23,1.15);d=step[2]
         fk=[("L",.27,.53,(-.82,-1.85),.3),
             ("L",1.2,1.6,(feet["L"][0],-d+feet["L"][2]),.22),
             ("R",1.45,1.70,(feet["R"][0],-d+feet["R"][2]),.15)]
-        c=attack_clip(name,length,w,b,step,fk,f0)
+        c=attack_clip(name,length,w,b,step,fk,f0,
+                      left_track=[(0,LEFT),(.35,LEFT),(13/30,-.4),(.5,-.9),(1.05,-.9),(1.35,-.4),(1.65,LEFT),(length,LEFT)])
+        # Blade broadface is local XY; normal Z must remain perpendicular to the cutting plane.
+        # Compile the load/downstroke into one vertical plane yawed about 40 degrees and keep its right-hand roll literal, not +/-15 degrees.
+        for i in range(9,34):
+            rw,palm=c["weapon"][i]
+            heading=core.unit((.6,0,-.7193747))
+            y=float(rw[1,1]);h=core.np.sqrt(max(0,1-y*y))
+            axis=heading*h+core.np.array((0,y,0))
+            palm=core.np.array(palm)
+            if i==9:palm[2]-=.12
+            c["weapon"][i]=(core.weapon_frame(axis,heading*y-core.np.array((0,h,0))),palm)
+        c["fixed"]=",".join(str(i) for i in sorted({len(c["weapon"])-1,*range(0,34)}))
         endpoint_r=core.np.asarray(w0["r"],float)
         endpoint_p=core.np.asarray(w0["grip"],float)
         # Compile literal held samples after Catmull: equal sparse keys alone overshoot.
@@ -242,6 +258,48 @@ def register(core):
             distance=core.np.sqrt(dx*dx+uy*uy+fore*fore+2*uy*fore*core.np.cos(core.np.radians(theta)))
             wrist=shoulder+core.unit(wrist-shoulder)*distance
             c["weapon"][i]=(endpoint_r.copy(),wrist+hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"]))
+        # Spread the remaining load turn over six frames; preserve the proved first six samples.
+        start_r,start_p=c["weapon"][6];target_r,target_p=c["weapon"][12]
+        target_hand=target_r @ core.R_REL.T
+        target_w=target_p-target_hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
+        target_d=core.np.linalg.norm(target_w-core.shoulder_at(c["body"],12/core.FPS))
+        target_theta=core.np.arccos(core.np.clip((target_d*target_d-dx*dx-uy*uy-fore*fore)/(2*uy*fore),-1,1))
+        start_w=start_p-(start_r @ core.R_REL.T) @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
+        va=start_w-core.shoulder_at(c["body"],6/core.FPS)
+        vb=target_w-core.shoulder_at(c["body"],12/core.FPS)
+        angle_a=core.np.arctan2(va[1],va[0]);angle_b=core.np.arctan2(vb[1],vb[0])
+        while angle_b < angle_a:angle_b+=2*core.np.pi
+        for i in range(7,12):
+            u=(i-6)/6
+            rw=core.quat_slerp(start_r,target_r,u)
+            hand=rw @ core.R_REL.T
+            palm=start_p*(1-u)+target_p*u
+            gfw=hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
+            wrist=palm-gfw;shoulder=core.shoulder_at(c["body"],i/core.FPS)
+            theta=core.np.radians(72)*(1-u)+target_theta*u
+            distance=core.np.sqrt(dx*dx+uy*uy+fore*fore+2*uy*fore*core.np.cos(theta))
+            radial=distance*distance-(wrist[2]-shoulder[2])**2
+            if radial < 0:
+                raise ValueError(f"Greatsword L1 load frame{i}: depth exceeds conditioned wrist reach")
+            angle=angle_a*(1-u)+angle_b*u
+            wrist[:2]=shoulder[:2]+core.np.array((core.np.cos(angle),core.np.sin(angle)))*core.np.sqrt(radial)
+            c["weapon"][i]=(rw,wrist+gfw)
+        # Restore the rest's axial orientation during recovery instead of a 180-degree sign jump.
+        ra=c["weapon"][34][0]
+        flip=core.nearest_sign(ra,c["weapon"][33][0])
+        if core.np.max(core.np.abs(flip-ra)) > .1:
+            for i in range(34,54):
+                rw,palm=c["weapon"][i]
+                c["weapon"][i]=(rw @ core.B.ry(180*(53-i)/19),palm)
+        # Let the offhand follow a smooth palm route while remaining on the actual hilt.
+        ra,pa=c["weapon"][13];rb,pb=c["weapon"][17]
+        la=pa+ra[:,1]*(c["left_offsets"][13]-grip["g"][1])
+        lb=pb+rb[:,1]*(c["left_offsets"][17]-grip["g"][1])
+        for i in range(14,17):
+            u=(i-13)/4;rw,palm=c["weapon"][i]
+            target=la*(1-u)+lb*u
+            seat=grip["g"][1]+float((target-palm) @ rw[:,1])
+            c["left_offsets"][i]=max(-.9,min(LEFT,seat))
         c["hands"]=core.two_hands(c["weapon"],grip,left_offsets=c["left_offsets"])
         return c
 

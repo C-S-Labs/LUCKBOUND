@@ -1,0 +1,142 @@
+{
+  "actions.json": {
+    "bytes": 469,
+    "sha256": "33d809c074efc283a19d8626f7944eaed40f9715fc7e5f7a73c4ef546147b2b7"
+  },
+  "adjust.py": {
+    "bytes": 1444,
+    "sha256": "7017436aab6fbcc5c94d5507a4d55a016ac565a909af02eee8d37e9825165593"
+  },
+  "archive.py": {
+    "bytes": 8475,
+    "sha256": "b4bbecb77b735f608cef1ae20a04a545b00191657dfa9f624de0945a3330771b"
+  },
+  "author.py": {
+    "bytes": 1845,
+    "sha256": "186a165f5ba9537a47b74da53802d91f67445c4fae777b600213f0c9826d2c74"
+  },
+  "authored_keys.py": {
+    "bytes": 20511,
+    "sha256": "47eb1a4d6cd588bb07b429950f6814d99607a27b955ae9eef9175d2ed975a120"
+  },
+  "build.log": {
+    "bytes": 582,
+    "sha256": "e2dbf32b2a8de85e10ed5fd5c352788abbe79f292c9bb233f4d9a3ed9e648deb"
+  },
+  "export.log": {
+    "bytes": 1614,
+    "sha256": "977ec5bae19aac1d7d76065548df1733aa10689c90574f821c6829ce6e89186a"
+  },
+  "greatsword_l1.blend": {
+    "bytes": 154941,
+    "sha256": "b92638bf08339c003ae0168ea843f2ae34d93e7f1387dc0f285289f7568f6e96"
+  },
+  "head_preflight.py": {
+    "bytes": 1253,
+    "sha256": "ceea9d5b1f9c8d50449a6c9c998c1cd0035107811f50584ba439b35e38570522"
+  },
+  "head_target_preflight.json": {
+    "bytes": 12063,
+    "sha256": "5c81e3900ac7b2039ffd6b4e035c88fb2266b8b8bda60ce381555b19f16066a0"
+  },
+  "preflight.py": {
+    "bytes": 1610,
+    "sha256": "462f47483e6f1d9ba4903a503768bd725cfb4ec3a01aa2a2a6adf287d862e8e3"
+  },
+  "preflight01_head_target_preflight.json": {
+    "bytes": 12073,
+    "sha256": "fb45b7c06ff3d7b9dcad668a3aa2cfd5f045fe95987c567fcfb4b28286347415"
+  },
+  "preflight01_source.py": {
+    "bytes": 19037,
+    "sha256": "22c27fba88dfa97fb60f4734f2aba7014cc4ba0f6264040fa10470362c041f8f"
+  },
+  "preflight01_wrist_preflight.json": {
+    "bytes": 48671,
+    "sha256": "546a497c518572e80ce33c5910652dd0fb6047edab6773490333dce58410e009"
+  },
+  "preflight02_head_target_preflight.json": {
+    "bytes": 12071,
+    "sha256": "5fe63258bedebfd46314db6d5006bd2d92a18fb4882ae17c1738bdd45cd24ce2"
+  },
+  "preflight02_torso_target_preflight.json": {
+    "bytes": 12534,
+    "sha256": "a1e2c07d3feb82855625f102dc35bdd4974894709fbd3c1220cd016cfc7d39f7"
+  },
+  "preflight02_wrist_preflight.json": {
+    "bytes": 49414,
+    "sha256": "cd9c180d25cc1f8b1569ee5fadc666e5ffb37c85a93a70f8e55f0b560905d95b"
+  },
+  "preflight03_head_target_preflight.json": {
+    "bytes": 12086,
+    "sha256": "32e64e622c2c00d27cc0017680fdf5c6873e34112c1ab0a0bb8be310c27c5e3a"
+  },
+  "preflight03_torso_target_preflight.json": {
+    "bytes": 12552,
+    "sha256": "4717f9db69223e7278ccc058d557c69c0712de0799b3c15b5fb0d2fd152837b3"
+  },
+  "preflight03_wrist_preflight.json": {
+    "bytes": 48271,
+    "sha256": "1b7e62ff1c52bebb73e338089ebca6be1a417419e9de65c815686da321520056"
+  },
+  "protected_hashes.json": {
+    "bytes": 2072,
+    "sha256": "8f22021f77e385190254fe73ed616f01dd60e27d9b7708802c03b8c3f90fd3c8"
+  },
+  "protected_stance_setup.json": {
+    "bytes": 553870,
+    "sha256": "ae3217cbddb52d7c21e69f9430e4b555770bb751101c18b13e6628dd13f7b0cc"
+  },
+  "protection_verification.json": {
+    "bytes": 1058,
+    "sha256": "15e932ca87ce1e08eb8607a5dc23e94c6971b126fa736dc408a8d07d3abcf193"
+  },
+  "REVIEW.md": {
+    "bytes": 6289,
+    "sha256": "6ce56b6fed26001059ee5c0f4065d3ffe295f7e3544920fd091007c65388c331"
+  },
+  "rig_setup.json": {
+    "bytes": 96846,
+    "sha256": "b3aa05f2eacbbca0dcd5dcc3cb74fcf584840eee7643a222cff75fbf12c5bfde"
+  },
+  "run_l1.py": {
+    "bytes": 274,
+    "sha256": "8f9129b5838d2cdf010c614b0081d54ddd6ae50192746322d8a661221e538f59"
+  },
+  "source_hash_before_build.txt": {
+    "bytes": 64,
+    "sha256": "70d04fe5309036a35d69cfeec39a7db41d681b4c60f69a2a9ab6e8e817cc1231"
+  },
+  "STANCE_ATK_HEAVY_L1.anchors.json": {
+    "bytes": 1369,
+    "sha256": "db4ca840e90408a0cde788cdfed7ae2c67389a679f72bdbff4a4f44535990437"
+  },
+  "STANCE_ATK_HEAVY_L1.dump.json": {
+    "bytes": 259311,
+    "sha256": "2825c1ea15c91828f9094572be35ac75aa5cf36568f8358c1ce2e0dd6e3d753d"
+  },
+  "STANCE_ATK_HEAVY_L1.hands.json": {
+    "bytes": 20369,
+    "sha256": "46cf1387ff8ebddd18de4da27626933349a13b9a692d864917a9fcc227f71162"
+  },
+  "STANCE_ATK_HEAVY_L1.pose_joins.json": {
+    "bytes": 3873,
+    "sha256": "fecde54f2da39484e782076c000101afd7159b09f989eed0ceaf8475d4b853ce"
+  },
+  "STANCE_HEAVY_IDLE.arms.json": {
+    "bytes": 41840,
+    "sha256": "bccb46f067bfc916810630b598fcc4a619e2f25529b1b200433469f475f864f3"
+  },
+  "STANCE_HEAVY_IDLE.dump.json": {
+    "bytes": 255732,
+    "sha256": "e19238611a39bdf25b4a87cbeceb02607c276b222e43d28b8e5c4cf7497de1ba"
+  },
+  "torso_target_preflight.json": {
+    "bytes": 12506,
+    "sha256": "0c4ca44f0a9ba753c10b7e9bae829e3ea825e8cca9cca3b7079f8a68307b8fd4"
+  },
+  "wrist_preflight.json": {
+    "bytes": 40131,
+    "sha256": "01ed287bbb5808a137040dbf3e1991f16a66683bfff35998d3d103341f7ab164"
+  }
+}

@@ -36,6 +36,44 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 281 — 2026-10-14 — Route5 failed export; route6 interrupted by usage limit
+**Merged:** none; local only   **Tests:** source/archive sanity only; no new usable clip   **Base:** 1b44234
+
+### Done
+- Route5 source improved whole-weapon torso clearance to+.085353stud and held an aligned cutting plane with literal strike roll. Strict export rejected Right connected arm graph at36.223607deg; archive08 retains source, build, failed preflights and export evidence. No new XML or actual media.
+- Exact consumed-flags diagnosis located load8→9, not strike/exit: UpperArm10.283305, LowerArm34.106248, Hand36.223607deg. About76.39deg of weapon reorientation was packed across7–9, with a palm depth reversal. Actual fixed flags0–33,59 were reproduced.
+- Route6 partial source spreads alignment over6→12, preserves known initial0–6 and cleared strike13+, and conditions wrist/elbow approach. An earlier too-wide2→12 interpolation failed source head/torso checks; no bake of that candidate.
+
+### Decisions made
+Owner-authorized cutting-edge correction remains required. Do not claim the old edge-first threshold proves slicing. Retain lifetime failures and renewed-window route5 failure. Route6 has not reached a usable export or final geometry verdict.
+
+### Stopped at
+Greatsword worker hit usage limit during route6. No retry or provider probe. Current partial source preserved; final source checks/build/export remain unverified. Owner confirmation of provider availability required by resume skill before restarting worker. No production install, push/PR/merge/publish.
+
+### Next
+After explicit availability confirmation, inspect current partial source and run only the remaining cheap geometry checks, one guarded L1 build/export, then actual motion review if output exists. Retain archives03–08 and earlier media until an accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 280 — 2026-10-14 — Owner renews L1 route and rejects paddle motion
+**Merged:** none; local only   **Tests:** source geometry probes in progress   **Base:** 1b44234
+
+### Done
+- Owner explicitly approved another route after the last stop. Resumed greatsword L1 only; previous failed corrections remain counted.
+- Owner rejected visible broad-face paddle motion. Focused baked review found78.34deg off-edge motion just before Active, excluded by the old check, and11–23deg during the fast cut. Actual content axes are correct: blade faceXY, thicknessZ, cutting edges±X.
+- Route5 source aligns a near-vertical cutting plane with fixed strike roll and a gradual entry. Cheap checks caught and corrected abrupt plane entry, offhand overreach and handle/head overlap before export. Additional whole-hilt torso/contact/recovery correction active; no usable new export yet.
+
+### Decisions made
+Judge actual blade plane across the visible load, cut and follow-through; old mean30/max45 threshold passing does not establish slicing quality. Keep reviewed stance/content/production blend unchanged. No grid search or guard bypass.
+
+### Stopped at
+Route5 active; no production install or new owner preview yet. No push/PR/merge/publish.
+
+### Next
+Finish source clearance/wrist checks, one strict L1 export, then inspect actual motion and report. Retain archives03–07 and prior media until accepted Studio replacement; nothing deleted.
+
+---
+
 ## Session 279 — 2026-10-14 — Greatsword L1 exports, actual quality still fails
 **Merged:** none; local only   **Tests:** targeted source/archive/join checks; runtime unchanged   **Base:** 62ce639
 

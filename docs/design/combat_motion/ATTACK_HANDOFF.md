@@ -163,3 +163,24 @@ _slow2x.mp4 and_contact.png. Archive07 preserves exact evidence. L2/L3 and produ
 Opt-in exact_join and wrist/anchor guards are built and default-preservation proofs retained in
 exact_join_validation.json. Reviewed stances remain unchanged. Progressive charge §7.11 direction approved,
 runtime unimplemented; all later attack steps pending. Do not resume from the older binary-charge proposal.
+
+### Route5 renewed owner direction — 2026-10-14
+Owner explicitly approved another route after archive07. L1-only route5 is active; prior failures remain counted.
+Owner also rejected the visible paddle-like blade motion despite the old edge-first check passing. Actual Blade
+geometry has broad faceXY and thicknessZ, cutting edges±X. Check the visible cutting plane throughout downstroke
+and follow-through, not only thresholded fast Active samples. Aim near5deg alignment during the fast cut; existing
+mean30/max45 checker thresholds alone do not establish owner acceptance. Preserve reviewed stances and content.
+
+Focused archive07 review found source0.4/baked0.374883s motion78.34deg off cutting edge (97.94% face-normal),
+excluded just before the measured Active window. Fast-stroke frames still11–23deg off edge with solver roll+15deg.
+This explains the visible paddle motion; no axis-convention90deg correction is warranted.
+
+Route5 source geometry finally cleared UpperTorso by+.085353stud, with legal wrist targets and maxweaponturn38.195deg;
+strict export nevertheless rejected Right graph at36.223607deg. Archive08 retains source and failedpreflights.
+Exact consumed-flags diagnosis: load8→9 (source.266667→.3s), LowerArm34.106/Hand36.224deg; first hardgraph break6→7.
+Route6 now spreads the76.39deg cutting-plane entry over more wind-up frames and removes the palmZ reversal,
+preserving the cleared strike/hold/recovery. Current renewed window has one failed export; no new actual media yet.
+
+Route6 worker stopped on a usage-limit failure during source correction. Partial source is preserved but final
+checks/build/export are unverified; do not restart worker without explicit owner confirmation of availability
+(resume skill). No new actual GIF/MP4 exists after archive07. Archive08 preserves failed route5; never relabel old media.
