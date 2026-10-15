@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 284 — 2026-10-14 — Owner authorizes coupled grip tool and continued corrections
+**Merged:** none; local only   **Tests:** tool implementation pending   **Base:** 8af734c
+
+### Done
+- Owner approved the proposed tool-level supporting-hand grip/arm planning and explicitly waived repeated two-failed-correction approval pauses in this conversation: 'Just keep going, I will keep approving regardless.' Earlier failure evidence/counts remain retained.
+- Implemented serial generic tool foundation: opt-in physical hilt interval, joint seat/arm-pose selection, actual Right-FK-followed hilt, literal anchors/strict wrist-continuity bounds, selected-seat reporting and bounded adaptive finite search. No class or runtime exceptions.
+- Default SwordL1/HeavyIdle JSON outputs match baseline exactly. Focused contact/bounds/anchors/input-preservation/negative and hard-limit checks pass; contact1.75634e-7stud, literal anchors1.15213e-6matrix. Reproducible tools/test_arm_model.py and support_grip_validation.json retained.
+- Existing L1 source now resolves early load under coupled planning but retained graph still fails29.067886deg at16→17, near-straight supporting wrist; same60 Right states exact. This is not a physical impossibility proof or actual export. Frozen tool foundation ready for contact-pose iteration.
+
+### Decisions made
+Continue routine correction iterations autonomously under the owner's direct instruction. Studio/media verdict gates, usage-failure confirmation, reviewed stance protection, System/spec boundaries and no push/PR/merge/publish restrictions remain. This records conversation authorization, not a global skill edit or permission for unrelated tasks.
+
+### Stopped at
+Generic tool foundation frozen/proven and class contact-pose correction next. No new actual preview or installation.
+
+### Next
+Class author consumes support_grip metadata and adjusts the near-straight contact pose, then exports and measures actual motion. Retain archives03–11 and prior media until accepted Studio replacement; nothing deleted.
+
+---
+
 ## Session 283 — 2026-10-14 — Supporting-hand routes still fail continuity
 **Merged:** none; local only   **Tests:** source/archive/protection sanity; runtime unchanged   **Base:** 6516aa3
 

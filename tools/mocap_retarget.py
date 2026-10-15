@@ -203,6 +203,7 @@ def main(argv=None):
     ap.add_argument("--hands", default=None, help="two-handed: JSON per frame {R, Right, Left} (weapon rotation, grip points)")
     ap.add_argument("--roll-mode", default="near", choices=("near", "free"), help="free: any roll (the tuning pass)")
     ap.add_argument("--arm-continuity", action="store_true", help="opt in to actual local-joint continuity; retain selected anatomical candidates")
+    ap.add_argument("--joint-step-limit", type=float, default=25.0, help="opt-in continuity limit in degrees per source frame")
     ap.add_argument("--exact-joins", help="opt-in JSON full local-pose endpoint constraints and retained baked transition times")
     a = ap.parse_args(argv)
     with open(a.src, encoding="utf-8") as fh:
@@ -229,7 +230,7 @@ def main(argv=None):
                     weapon["hands"] = json.load(fh)
                 weapon["rel"] = {"Right": r_rel, "Left": r_rel @ B.ry(180.0)}
         poses = untwist_legs(poses)
-        poses, report, arms = arm_model.solve(poses, a.loop, weapon, joint_continuity=a.arm_continuity)
+        poses, report, arms = arm_model.solve(poses, a.loop, weapon, joint_continuity=a.arm_continuity, joint_step_limit=a.joint_step_limit)
         if a.arms_out:
             with open(a.arms_out, "w", encoding="utf-8") as fh:
                 json.dump(arms, fh)

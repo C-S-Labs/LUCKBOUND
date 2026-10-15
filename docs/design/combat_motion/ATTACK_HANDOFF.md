@@ -209,3 +209,18 @@ weapon/body/feet/flags and reviewed stances preserved. No final XML, new actual 
 STOP after two failed corrections in this renewed window, source frozen pending owner direction.
 Possible next approach: generic opt-in coupled supporting-hand hilt-seat/arm-pose selection; proposal only.
 Keep archives03–11 and earlier media until accepted Studio/tests replacement; do not substitute older GIFs.
+
+### Owner override and coupled tool direction — 2026-10-14
+Owner explicitly approved tool-level supporting-hand grip/arm planning and waived repeated two-failure approval
+pauses in this conversation: Just keep going. Continue routine corrections autonomously; retain failure evidence.
+This does not waive Studio/media verdicts, usage-failure availability confirmation, protected reviewed stances,
+System/spec boundaries, or the no push/PR/merge/publish restrictions. Do not edit global skills based on this.
+Generic opt-in tool foundation active: choose actual supporting-hand position within a physical hilt interval
+together with arm pose over time; preserve literal joins and strict mechanical/contact/continuity constraints.
+Absent metadata must preserve default exports. Class source remains frozen until the generic path is proven.
+
+Coupled tool foundation is now frozen and proven: support_grip={min,max,preferred?} plus arm_continuity=True,
+optional joint_step_limit (default25). See RIG_PIPELINE and support_grip_validation.json; repeat targeted probes
+with tools/test_arm_model.py --baseline 8af734c. Old L1 early-load failure is resolved in the finite graph;
+contact16→17 still fails29.067886deg. Class author should adjust that marginal contact pose using the actual
+selected wrist/seat/shoulder states, then export. No new actual clip exists; keep iterating under owner override.

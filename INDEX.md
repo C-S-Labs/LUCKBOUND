@@ -113,6 +113,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/design/combat_motion/fixture_mixed_grip_validation.json` | Per-clip grip-binding and part-center seat proofs |
 | `docs/design/combat_motion/arm_continuity_validation.json` | Opt-in actual-joint continuity proof and default sword preservation |
 | `docs/design/combat_motion/exact_join_validation.json` | Opt-in full-pose attack join and default export preservation evidence |
+| `docs/design/combat_motion/support_grip_validation.json` | Opt-in coupled supporting-hand grip/arm planning proof; repeat with tools/test_arm_model.py |
 | `docs/design/combat_motion/combined_review_install.json` | Combined original-checkout installed clip hashes and rollback provenance |
 | `docs/design/combat_motion/REFINEMENT_HANDOFF.md` | Owner-requested Claude handoff: current checkout, failures, next steps and review rules |
 | `docs/design/combat_motion/history/GREATSWORD.md` / `SPEAR.md` / `STAFF.md` | Fixture draft passes, owner verdicts and exact failed measurements |

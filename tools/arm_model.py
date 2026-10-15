@@ -11,6 +11,7 @@ smoothest low-cost swivel path. The pronation is taken by the forearm, so the wr
 
 Used by tools/mocap_retarget.py (`--rig r15`). The R15 geometry is r15_body.py's exact rig."""
 
+import copy
 import math
 
 import numpy as np
@@ -135,7 +136,7 @@ def anchor_candidate(side, frames, reference, *, hands=None, rel=None):
                 local_quats=[B.quat_of(r) for r in (ua, la, ha)])
 
 
-def arm_candidates(side, frames, prims, w=None, rh=None, phis=None, *, strict_reach=False):
+def arm_candidates(side, frames, prims, w=None, rh=None, phis=None, *, strict_reach=False, score_clearance=True):
     off = B.BODY_EXACT["offset"]
     d_u = np.array(off[f"{side}LowerArm"], float)
     fore = -float(off[f"{side}Hand"][1])
@@ -173,15 +174,16 @@ def arm_candidates(side, frames, prims, w=None, rh=None, phis=None, *, strict_re
         cost += over(p, PRONATION_SOFT, PRONATION_MAX) + over(sh, SHOULDER_SOFT, SHOULDER_MAX)
         elev = math.degrees(math.acos(max(-1.0, min(1.0, -float((rt.T @ ru @ np.array([0.0, -1.0, 0.0]))[1])))))
         cost += ELEV_W_SOFT * (max(0.0, elev - ELEV_SOFT) / 10.0) ** 2 + ELEV_W_HARD * (max(0.0, elev - ELEV_MAX) / 10.0) ** 2
-        e = s + ru @ d_u
-        mid_u = s + ru @ np.array([d_u[0], d_u[1] * 0.5, 0.0])
-        for pt, rad in ((e, 0.36), (mid_u, 0.4), (e + rf @ np.array([0.0, -fore * 0.5, 0.0]), 0.32)):
-            for prim in prims:
-                if prim[0] in BODY_PRIMS:
-                    d, _ = B.signed_distance(pt, prim)
-                    gap = d - rad
-                    if gap < CLEAR_MARGIN:
-                        cost += 30.0 * ((CLEAR_MARGIN - gap) / 0.1) ** 2
+        if score_clearance:
+            e = s + ru @ d_u
+            mid_u = s + ru @ np.array([d_u[0], d_u[1] * 0.5, 0.0])
+            for pt, rad in ((e, 0.36), (mid_u, 0.4), (e + rf @ np.array([0.0, -fore * 0.5, 0.0]), 0.32)):
+                for prim in prims:
+                    if prim[0] in BODY_PRIMS:
+                        d, _ = B.signed_distance(pt, prim)
+                        gap = d - rad
+                        if gap < CLEAR_MARGIN:
+                            cost += 30.0 * ((CLEAR_MARGIN - gap) / 0.1) ** 2
         out.append(dict(phi=phi, ru=ru, rf=rf, rh=rh, cost=cost, p=p, sh=sh, fl=fl, dv=dv, th=th, reach=L - up_len - fore))
     return out
 
@@ -220,14 +222,15 @@ def _dp(cands, trans):
     return idx
 
 
-def _joint_transition(previous, current, *, limit=25.0, peak_only=False):
+def _joint_transition(previous, current, *, limit=25.0, peak_only=False, arrays=None):
     """Score the rotations actually exported, rather than coordinates in a moving swivel basis."""
-    qa = np.asarray([c["local_quats"] for c in previous])
-    qb = np.asarray([c["local_quats"] for c in current])
+    qa = np.asarray([c["local_quats"] for c in previous]) if arrays is None else arrays[0]
+    qb = np.asarray([c["local_quats"] for c in current]) if arrays is None else arrays[1]
     cost = np.zeros((len(previous), len(current)))
     peak = np.zeros_like(cost)
     for joint in range(3):
-        dots = np.clip(np.abs(qa[:, joint] @ qb[:, joint].T), 0.0, 1.0)
+        dot = qa[:, joint] @ qb[:, joint].T if arrays is None else np.einsum("ik,jk->ij", qa[:, joint], qb[:, joint], optimize=False)
+        dots = np.clip(np.abs(dot), 0.0, 1.0)
         degrees = np.degrees(2.0 * np.arccos(dots))
         peak = np.maximum(peak, degrees)
         cost += SMOOTH * (degrees / 10.0) ** 2
@@ -242,7 +245,206 @@ def _joint_transition(previous, current, *, limit=25.0, peak_only=False):
     return cost + ROLL_SMOOTH * (dpsi / 15.0) ** 2
 
 
-def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
+SUPPORT_MAX_CANDIDATES = 6912
+SUPPORT_TRANSITION_CHUNK = 256
+SUPPORT_REFINE_ROUNDS = 6
+
+
+def support_hands(hands, grip_offset, bounds):
+    """Copy hand controls and attach an explicit physical supporting-hand interval in weapon-root space."""
+    if not isinstance(bounds, dict) or not all(k in bounds for k in ("min", "max")):
+        raise ValueError("support_grip requires explicit min and max physical hilt coordinates")
+    if not hands or not all(all(k in h for k in ("R", "Right", "Left")) for h in hands):
+        raise ValueError("support_grip requires nonempty two-handed R/Right/Left controls")
+    out = []
+    for h in hands:
+        r = np.asarray(h["R"], float)
+        origin = np.asarray(h["Right"], float) - r @ np.asarray(grip_offset, float)
+        axis = r[:, 1]
+        preferred = bounds.get("preferred", float((np.asarray(h["Left"]) - origin) @ axis))
+        out.append(dict(copy.deepcopy(h), LeftGrip=dict(origin=origin.tolist(), axis=axis.tolist(),
+                                        min=bounds["min"], max=bounds["max"], preferred=preferred)))
+    return out
+
+
+def support_spec(meta):
+    """Validate a declared world-space hilt line; reject ignored or ambiguous metadata."""
+    if not isinstance(meta, dict) or not all(k in meta for k in ("origin", "axis", "min", "max", "preferred")):
+        raise ValueError("LeftGrip requires origin, axis, min, max and preferred")
+    origin, axis = (np.asarray(meta[k], float) for k in ("origin", "axis"))
+    lo, hi, preferred = (float(meta[k]) for k in ("min", "max", "preferred"))
+    if origin.shape != (3,) or axis.shape != (3,) or not np.isfinite([*origin, *axis, lo, hi, preferred]).all():
+        raise ValueError("LeftGrip requires finite origin/axis vectors and min/max/preferred")
+    if abs(float(np.linalg.norm(axis)) - 1.0) > 1e-5:
+        raise ValueError("LeftGrip axis must be a unit vector")
+    if lo > hi or preferred < lo - REACH_TOL or preferred > hi + REACH_TOL:
+        raise ValueError("LeftGrip min/max must contain preferred on the physical hilt")
+    return dict(origin=origin, axis=unit(axis), min=lo, max=hi, preferred=min(hi, max(lo, preferred)))
+
+
+def support_seats(spec, shoulder, rh, *, fine=False):
+    """Analytic wrist-reachable hilt intervals and a bounded, deterministic elbow/seat sample set."""
+    axis = spec["axis"]
+    d = spec["origin"] - rh @ np.asarray(B.BODY_EXACT["grip_from_wrist"], float) - shoulder
+    center = -float(axis @ d)
+    perpendicular2 = max(0.0, float(d @ d) - center * center)
+    dummy = {"LeftUpperArm": (np.eye(3), shoulder)}
+    _, low, high = wrist_reach("Left", dummy, shoulder)
+    if perpendicular2 > high * high:
+        return []
+    radius = math.sqrt(max(0.0, high * high - perpendicular2))
+    intervals = [(max(spec["min"], center - radius), min(spec["max"], center + radius))]
+    if perpendicular2 < low * low:
+        inner = math.sqrt(low * low - perpendicular2)
+        intervals = [(a, min(b, center - inner)) for a, b in intervals] + [(max(a, center + inner), b) for a, b in intervals]
+    intervals = [(a, b) for a, b in intervals if a <= b + 1e-10]
+    values = []
+    for a, b in intervals:
+        values.extend((a, b, (a + b) / 2, min(b, max(a, spec["preferred"]))))
+    off = B.BODY_EXACT["offset"]
+    dx, uy, fore = off["LeftLowerArm"][0], -off["LeftLowerArm"][1], -off["LeftHand"][1]
+    for bend in (range(5 if fine > 1 else 10, 150, 5 if fine > 1 else 10) if fine else (20.0, 40.0, 60.0, 85.0, 110.0, 140.0)):
+        reach2 = dx * dx + uy * uy + fore * fore + 2 * uy * fore * math.cos(math.radians(bend))
+        if reach2 < perpendicular2:
+            continue
+        delta = math.sqrt(max(0.0, reach2 - perpendicular2))
+        for seat in (center - delta, center + delta):
+            if any(a - 1e-8 <= seat <= b + 1e-8 for a, b in intervals):
+                values.append(min(spec["max"], max(spec["min"], seat)))
+    return sorted({round(v, 9) for v in values})
+
+
+def prune_support(row, *, fine=False):
+    """Keep anatomical cost and seat diversity across roll/swivel bins; finite search is not a completeness proof."""
+    buckets = {}
+    for c in row:
+        key = (round(c["psi"] / (ROLL_STEP / 2 if fine > 1 else ROLL_STEP)), int((c["phi"] + 180.0) // (5.0 if fine else 10.0)),
+               min(1 if fine > 1 else 2, int(c["seat_fraction"] * (2 if fine > 1 else 3))))
+        old = buckets.get(key)
+        if old is None or c["cost"] < old["cost"]:
+            buckets[key] = c
+    selected = [buckets[k] for k in sorted(buckets)]
+    if len(selected) > SUPPORT_MAX_CANDIDATES:
+        raise ValueError("Supporting-hand candidate budget exceeded")
+    return selected
+
+
+def support_clearance_costs(row, frames, prims):
+    """Batch the same three arm clearance samples used by arm_candidates, only for the opt-in search."""
+    if not row:
+        return
+    off = np.asarray(B.BODY_EXACT["offset"]["LeftLowerArm"], float)
+    fore = -B.BODY_EXACT["offset"]["LeftHand"][1]
+    ru, rf = np.asarray([c["ru"] for c in row]), np.asarray([c["rf"] for c in row])
+    shoulder = frames["LeftUpperArm"][1]
+    elbows = shoulder + ru @ off
+    points = np.stack((elbows, shoulder + ru @ np.array([off[0], off[1] * .5, 0.0]),
+                       elbows + rf @ np.array([0.0, -fore * .5, 0.0])), axis=1)
+    radii = np.array([.36, .4, .32])
+    costs = np.zeros(len(row))
+    for prim in prims:
+        if prim[0] not in BODY_PRIMS:
+            continue
+        if prim[1] == "box":
+            local = (points - prim[2]) @ prim[3]
+            q = np.abs(local) - prim[4]
+            distances = np.linalg.norm(np.maximum(q, 0.0), axis=2) + np.minimum(np.max(q, axis=2), 0.0)
+        elif prim[1] == "sphere":
+            distances = np.linalg.norm(points - prim[2], axis=2) - prim[3]
+        else:
+            distances = np.asarray([[B.signed_distance(point, prim)[0] for point in ps] for ps in points])
+        costs += np.sum(30.0 * (np.maximum(0.0, CLEAR_MARGIN - (distances - radii)) / .1) ** 2, axis=1)
+    for c, cost in zip(row, costs):
+        c["cost"] += float(cost)
+
+
+def support_row(frames, prims, controls, rel, spec, *, fine=False, seeds=()):
+    if controls.get("LeftWeight", 1.0) != 1.0:
+        raise ValueError("LeftGrip requires full supporting-hand contact (LeftWeight=1)")
+    row = []
+    roll_step = ROLL_STEP / 2 if fine > 1 else ROLL_STEP
+    for psi in (k * roll_step for k in range(int(360 / roll_step))):
+        rh = np.asarray(controls["R"]) @ B.ry(psi) @ rel.T
+        seats = support_seats(spec, frames["LeftUpperArm"][1], rh, fine=fine)
+        seats = sorted(set(seats + [s for s in seeds if spec["min"] <= s <= spec["max"]]))
+        for seat in seats:
+            target = spec["origin"] + spec["axis"] * seat
+            wrist = target - rh @ np.asarray(B.BODY_EXACT["grip_from_wrist"])
+            for c in arm_candidates("Left", frames, prims, wrist, rh, strict_reach=True, score_clearance=False):
+                c.update(seat=seat, psi=psi, target_palm=target,
+                         seat_fraction=(seat - spec["min"]) / max(1e-12, spec["max"] - spec["min"]))
+                c["cost"] += .5 * ((seat - spec["preferred"]) / .3) ** 2
+                row.append(c)
+    support_clearance_costs(row, frames, prims)
+    return prune_support(row, fine=fine)
+
+
+def support_dp(cands, limit, *, minimax=False):
+    """Exact DP over the retained finite graph, streaming transition blocks to bound memory."""
+    acc = np.asarray([0.0 if minimax else c["cost"] for c in cands[0]])
+    back = []
+    reachable = np.isfinite(acc)
+    first_disconnect = None
+    quats = [np.asarray([c["local_quats"] for c in row]) for row in cands]
+    seats = [np.asarray([c["seat"] for c in row]) for row in cands]
+    for i in range(1, len(cands)):
+        previous, current = cands[i - 1], cands[i]
+        next_acc = np.full(len(current), np.inf)
+        next_reachable = np.zeros(len(current), dtype=bool)
+        parent = np.zeros(len(current), dtype=int)
+        for j in range(0, len(current), SUPPORT_TRANSITION_CHUNK):
+            block = current[j:j + SUPPORT_TRANSITION_CHUNK]
+            edges = _joint_transition(previous, block, limit=limit, peak_only=minimax,
+                                      arrays=(quats[i - 1], quats[i][j:j + len(block)]))
+            if minimax:
+                next_reachable[j:j + len(block)] = np.any(reachable[:, None] & (edges <= limit + 1e-8), axis=0)
+            else:
+                edges += 2.0 * ((seats[i - 1][:, None] - seats[i][j:j + len(block)][None, :]) / .1) ** 2
+            total = np.maximum(acc[:, None], edges) if minimax else acc[:, None] + edges
+            indices = np.argmin(total, axis=0)
+            values = total[indices, np.arange(len(block))]
+            if not minimax:
+                values += np.asarray([c["cost"] for c in block])
+            next_acc[j:j + len(block)] = values
+            parent[j:j + len(block)] = indices
+        acc = next_acc
+        back.append(parent)
+        if minimax:
+            reachable = next_reachable
+            if not reachable.any() and first_disconnect is None:
+                first_disconnect = [i - 1, i]
+        if not np.isfinite(acc).any():
+            return None
+    idx = [int(np.argmin(acc))]
+    for parent in reversed(back):
+        idx.append(int(parent[idx[-1]]))
+    path = list(reversed(idx))
+    if minimax:
+        peaks = [float(_joint_transition([cands[i-1][path[i-1]]], [cands[i][path[i]]], peak_only=True)[0, 0]) for i in range(1, len(path))]
+        edge = int(np.argmax(peaks)) + 1 if peaks else 0
+        return dict(minimum_peak=float(np.min(acc)), path=path, first_disconnect=first_disconnect,
+                    bottleneck=[max(0, edge - 1), edge], peaks=peaks)
+    return path
+
+
+def support_state(candidate, frames, spec, authored_goal):
+    """Auditable physical target and FK result; anchors retain and label inherited contact residuals."""
+    c = candidate
+    wrist = frames["LeftUpperArm"][1] + c["ru"] @ np.asarray(B.BODY_EXACT["offset"]["LeftLowerArm"]) + c["rf"] @ np.asarray(B.BODY_EXACT["offset"]["LeftHand"])
+    palm = wrist + c["rh"] @ np.asarray(B.BODY_EXACT["grip_from_wrist"])
+    elevation = math.degrees(math.acos(np.clip(-float((frames["UpperTorso"][0].T @ c["ru"] @ np.array([0., -1., 0.]))[1]), -1., 1.)))
+    return dict(seat=float(c["seat"]), preferred=spec["preferred"],
+                target=c["target_palm"].tolist(), actual_palm=palm.tolist(), actual_wrist=wrist.tolist(),
+                shoulder=frames["LeftUpperArm"][1].tolist(), wrist_reach=wrist_reach("Left", frames, wrist)[0],
+                elbow_flexion=c["th"], shoulder_elevation=elevation,
+                anatomy={k: float(c[k]) for k in ("p", "sh", "fl", "dv")},
+                contact_residual=float(np.linalg.norm(palm - c["target_palm"])),
+                authored_goal_residual=float(np.linalg.norm(palm - np.asarray(authored_goal))),
+                anchor="anchor_target_residual" in c, psi=c["psi"], phi=c["phi"],
+                origin=spec["origin"].tolist(), axis=spec["axis"].tolist(), min=spec["min"], max=spec["max"])
+
+
+def solve(poses, loop=False, weapon=None, *, joint_continuity=False, joint_step_limit=25.0):
     """poses: [{part: (rx, ry, rz, tx, ty, tz)}] (the retarget output) -> the same with both arms re-chosen.
 
     joint_continuity opts into actual local-joint transitions with a 25-degree edge limit and no scalar filtering.
@@ -251,6 +453,20 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
     weapon = dict(r_rel=3x3, locked=set of frame indices) makes the right hand's ROLL about the blade axis a free
     choice too: a symmetric blade looks the same rolled, so the hand may hold it whichever way is most natural,
     except in `locked` frames (the strike), where only the authored roll or its half turn keep an edge leading."""
+    raw_hands = (weapon or {}).get("hands")
+    coupled = bool(raw_hands and any("LeftGrip" in h for h in raw_hands))
+    if raw_hands is not None and len(raw_hands) != len(poses):
+        raise ValueError("Hand frame count must equal pose frame count")
+    if coupled and (not joint_continuity or not all("LeftGrip" in h and "Left" in h for h in raw_hands)):
+        raise ValueError("LeftGrip requires joint_continuity and metadata/Left targets on every frame")
+    limit = float(joint_step_limit)
+    if not math.isfinite(limit) or limit <= 0:
+        raise ValueError("joint_step_limit must be finite and positive")
+    if not joint_continuity and limit != 25.0:
+        raise ValueError("joint_step_limit requires joint_continuity")
+    # Inputs are read only. The supporting line follows the Right pose actually solved, including anchor residuals.
+    support_specs, support_controls, support_chosen = [], [], []
+    right_chosen = None
     mats = [B.pose_mats(p) for p in poses]
     frames = [B.fk(m) for m in mats]
     prims = [B.primitives_world(f) for f in frames]
@@ -265,11 +481,28 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
             rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))]
         elif side == "Right" and weapon is not None:
             rolls = [k * ROLL_STEP for k in range(int(360 / ROLL_STEP))] if weapon.get("roll_mode") == "free" else list(ROLLS)
+        support = coupled and side == "Left"
+        if support:
+            for i, h in enumerate(raw_hands):
+                spec = support_spec(h["LeftGrip"])
+                source_r = np.asarray(h["R"], float)
+                rc = right_chosen[i]
+                actual_r = rc["rh"] @ np.asarray(weapon["rel"]["Right"])
+                wrist = frames[i]["RightUpperArm"][1] + rc["ru"] @ np.asarray(B.BODY_EXACT["offset"]["RightLowerArm"]) + rc["rf"] @ np.asarray(B.BODY_EXACT["offset"]["RightHand"])
+                actual_palm = wrist + rc["rh"] @ gfw
+                spec["origin"] = actual_palm + actual_r @ source_r.T @ (spec["origin"] - np.asarray(h["Right"]))
+                spec["axis"] = unit(actual_r @ source_r.T @ spec["axis"])
+                support_specs.append(spec)
+                support_controls.append(dict(h, R=actual_r.tolist(), Left=(spec["origin"] + spec["axis"] * spec["preferred"]).tolist()))
         cands = []
         reach_attempts = []
         for i, (f, pr) in enumerate(zip(frames, prims)):
             row = []
             attempts = []
+            if support:
+                cands.append(support_row(f, pr, support_controls[i], np.asarray(weapon["rel"]["Left"]), support_specs[i]))
+                reach_attempts.append([])
+                continue
 
             def candidates(w=None, rh=None):
                 if joint_continuity:
@@ -278,7 +511,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
 
             rh0, w0 = f[f"{side}Hand"]
             if two:  # the hand on the hilt: weapon rotation, this hand's grip point and its hold
-                h = hands[i]
+                h = support_controls[i] if support else hands[i]
                 r_w = np.asarray(h["R"], float)
                 rel = np.asarray(weapon["rel"][side], float)
                 rh0 = r_w @ rel.T
@@ -330,10 +563,20 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                 if joint_continuity:
                     try:
                         cands[i] = [anchor_candidate(side, frames[i], ref[side],
-                                                    hands=hands[i] if two else None,
+                                                    hands=(support_controls[i] if support else hands[i]) if two else None,
                                                     rel=np.asarray(weapon["rel"][side], float) if two else None)]
                     except ValueError as exc:
                         raise ValueError(f"Frame {i}: {exc}") from exc
+                    if support:
+                        c = cands[i][0]
+                        spec = support_specs[i]
+                        wrist = frames[i]["LeftUpperArm"][1] + c["ru"] @ np.asarray(B.BODY_EXACT["offset"]["LeftLowerArm"]) + c["rf"] @ np.asarray(B.BODY_EXACT["offset"]["LeftHand"])
+                        palm = wrist + c["rh"] @ gfw
+                        projected = float((palm - spec["origin"]) @ spec["axis"])
+                        if projected < spec["min"] - REACH_TOL or projected > spec["max"] + REACH_TOL:
+                            raise ValueError(f"Frame {i} Left anchor projected seat {projected:.6f} outside physical hilt bounds")
+                        c.update(seat=min(spec["max"], max(spec["min"], projected)), target_palm=spec["origin"] + spec["axis"] * projected,
+                                 source_anchor_goal_residual=float(np.linalg.norm(palm - np.asarray(hands[i]["Left"]))))
                     continue
                 for c in cands[i]:
                     d = B.angle_of(ua.T @ (rt.T @ c["ru"])) + B.angle_of(la.T @ (c["ru"].T @ c["rf"])) + B.angle_of(ha.T @ (c["rf"].T @ c["rh"]))
@@ -355,20 +598,60 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
                 rt = frames[i]["UpperTorso"][0]
                 for c in row:
                     c["local_quats"] = [B.quat_of(r) for r in (rt.T @ c["ru"], c["ru"].T @ c["rf"], c["rf"].T @ c["rh"])]
-            trans = lambda i: _joint_transition(cands[i - 1], cands[i])
-        idx = _dp(cands, trans)
+            trans = lambda i: _joint_transition(cands[i - 1], cands[i], limit=limit)
+        idx = support_dp(cands, limit) if support else _dp(cands, trans)
         continuity_peak = None
+        refinement_history = []
+        support_diagnostic = None
+        if support and idx is None:
+            anchors_for_side = {i for i, ref in anchors.items() if ref.get(side)}
+            refined = {}
+            for round_index in range(SUPPORT_REFINE_ROUNDS):
+                diagnostic = support_dp(cands, limit, minimax=True)
+                centers = set(diagnostic["bottleneck"] + (diagnostic["first_disconnect"] or []))
+                frames_to_refine = sorted({j for i in centers for j in (i-1, i, i+1)
+                                           if 0 <= j < len(cands) and j not in anchors_for_side and refined.get(j, 0) < 2})
+                refinement_history.append(dict(round=round_index, minimum_peak=diagnostic["minimum_peak"],
+                                               first_disconnect=diagnostic["first_disconnect"], bottleneck=diagnostic["bottleneck"],
+                                               frames=frames_to_refine))
+                if not frames_to_refine:
+                    support_diagnostic = diagnostic
+                    break
+                print(f"support planner: refine {frames_to_refine}; retained peak {diagnostic['minimum_peak']:.6f}", flush=True)
+                for i in frames_to_refine:
+                    seeds = [cands[j][diagnostic["path"][j]]["seat"] for j in (max(0, i-1), i, min(len(cands)-1, i+1))]
+                    row = support_row(frames[i], prims[i], support_controls[i], np.asarray(weapon["rel"]["Left"]), support_specs[i], fine=refined.get(i, 0) + 1, seeds=seeds)
+                    rt = frames[i]["UpperTorso"][0]
+                    for candidate in row:
+                        candidate["local_quats"] = [B.quat_of(r) for r in (rt.T @ candidate["ru"], candidate["ru"].T @ candidate["rf"], candidate["rf"].T @ candidate["rh"])]
+                    cands[i] = row
+                for i in frames_to_refine:
+                    refined[i] = refined.get(i, 0) + 1
+                idx = support_dp(cands, limit)
+                if idx is not None:
+                    break
         if joint_continuity and idx is None:
             # The key targets can require more rotation than the limit. Report that graph conflict explicitly.
-            best_peak = np.asarray([0.0 if np.isfinite(c["cost"]) else np.inf for c in cands[0]])
-            for i in range(1, len(cands)):
-                edges = _joint_transition(cands[i - 1], cands[i], peak_only=True)
-                best_peak = np.min(np.maximum(best_peak[:, None], edges), axis=0)
-                best_peak[[not np.isfinite(c["cost"]) for c in cands[i]]] = np.inf
-            continuity_peak = float(np.min(best_peak))
+            if support:
+                support_diagnostic = support_diagnostic or support_dp(cands, limit, minimax=True)
+                continuity_peak = support_diagnostic["minimum_peak"]
+            else:
+                best_peak = np.asarray([0.0 if np.isfinite(c["cost"]) else np.inf for c in cands[0]])
+                for i in range(1, len(cands)):
+                    edges = _joint_transition(cands[i - 1], cands[i], peak_only=True)
+                    best_peak = np.min(np.maximum(best_peak[:, None], edges), axis=0)
+                    best_peak[[not np.isfinite(c["cost"]) for c in cands[i]]] = np.inf
+                continuity_peak = float(np.min(best_peak))
             if any(ref.get(side) for ref in anchors.values()):
                 anchor_frames = sorted(i for i, ref in anchors.items() if ref.get(side))
-                raise ValueError(f"{side} anchored continuity has no <=25-degree/frame path; anchor frames {anchor_frames}; minimum peak {continuity_peak:.6f} degrees")
+                failure = ValueError(f"{side} anchored continuity has no <={limit:g}-degree/frame path; anchor frames {anchor_frames}; minimum peak {continuity_peak:.6f} degrees" + (" in retained supporting-hand candidate graph (not a physical impossibility proof)" if support else ""))
+                if support:
+                    failure.support_diagnostic = dict(support_diagnostic, refinement_history=refinement_history,
+                                                      candidate_counts=[len(row) for row in cands],
+                                                      states=[support_state(cands[i][j], frames[i], support_specs[i], hands[i]["Left"]) for i, j in enumerate(support_diagnostic["path"])])
+                raise failure
+            if support:
+                raise ValueError(f"Left supporting-hand graph has no <={limit:g}-degree/frame path; minimum retained peak {continuity_peak:.6f}")
             idx = _dp(cands, lambda i: _joint_transition(cands[i - 1], cands[i], limit=None))
         if joint_continuity:
             # Scalar swivel filtering can cross a pronation/decomposition branch. Keep the validated DP candidates.
@@ -410,6 +693,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
         worst = dict(p=0.0, sh=0.0, fl=0.0, dv=0.0)
         if side == "Right":
             psis_out = [c["psi"] for c in chosen]
+            right_chosen = chosen
         for i, c in enumerate(chosen):
             rt = frames[i]["UpperTorso"][0]
             mats[i][f"{side}UpperArm"] = (rt.T @ c["ru"], mats[i][f"{side}UpperArm"][1])
@@ -418,6 +702,13 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
             for key in worst:
                 worst[key] = max(worst[key], abs(c[key]))
         report[side] = {k: round(v) for k, v in worst.items()}
+        if support:
+            for i, c in enumerate(chosen):
+                support_chosen.append(support_state(c, frames[i], support_specs[i], hands[i]["Left"]))
+            report[side]["support_grip"] = support_chosen
+            report[side]["candidate_counts"] = [len(row) for row in cands]
+            report[side]["candidate_cap"] = SUPPORT_MAX_CANDIDATES
+            report[side]["refinement_history"] = refinement_history
         if joint_continuity:
             report[side]["continuity_limit_feasible"] = continuity_peak is None
             report[side]["anchor_target_residuals"] = {str(i): row[0]["anchor_target_residual"] for i, row in enumerate(cands) if len(row) == 1 and "anchor_target_residual" in row[0]}
@@ -432,4 +723,7 @@ def solve(poses, loop=False, weapon=None, *, joint_continuity=False):
             q[part] = (e[0], e[1], e[2]) + tuple(p[part][3:6])
         out.append(q)
     arms = [dict({side: {k: m[f"{side}{k}"][0].tolist() for k in ("UpperArm", "LowerArm", "Hand")} for side in ("Right", "Left")}, psi=psi) for m, psi in zip(mats, psis_out)]
+    if coupled:
+        for arm, selected in zip(arms, support_chosen):
+            arm["LeftGrip"] = selected
     return out, report, arms

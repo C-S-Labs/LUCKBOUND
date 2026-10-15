@@ -207,3 +207,29 @@ Supplied anchors become literal validated FK states in the same25-degree transit
 anchored graph raises instead of exporting a large adjacent step. Existing unanchored diagnostic fallback and
 defaultFalse behavior remain unchanged. Inherited committed-idle authored-palm residual.0486117 is reported
 separately, not claimed zero. Proof is in exact_join_validation.json; physical attack acceptance remains pending.
+
+## Opt-in supporting-hand grip planning — 2026-10-14
+New two-hand clips may declare support_grip={min,max,preferred?}, with physical weapon-local shaft-Y bounds,
+plus arm_continuity=True. The exporter copies per-frame hands metadata into LeftGrip={origin,axis,min,max,preferred};
+origin/axis describe the hilt line and preferred defaults to the authored supporting-hand seat. All values must be
+finite, axis unit-length and preferred inside bounds. Full supporting-hand contact is required; partial/missing
+metadata and use without strict joint continuity are errors. No weapon-class exceptions are part of this tool.
+
+The Right arm is solved first. The supporting-hand interval follows its actual FK weapon transform; Left seat,
+elbow swivel and hand roll are then selected together through the strict temporal graph. Contact targets stay
+on the physical line; selected seats/targets are reported in arm sidecars and diagnostics. Supplied anchors remain
+literal FK poses. Existing anchor shaft/target residuals are reported explicitly, not silently corrected.
+
+joint_step_limit is optional and defaults to25 degrees per source frame; a smaller limit may provide playback
+retiming margin. Candidate sampling/pruning is finite and deterministic. Failure certifies only the retained
+graph, not physical impossibility. No anchored fallback exports an invalid path. Actual baked playback still
+needs contact, anatomy, clearance, edge-plane and retimed continuity checks.
+
+Absent support_grip/LeftGrip metadata preserves the old path. Initial generic proof shows exact default
+poses/report/arms JSON equivalence for representative committed SwordL1 and reviewed HeavyIdle inputs;
+synthetic contact/bounds/anchor/input-preservation checks pass. Full L1 demonstration remains in progress:
+final refined retained coupled graph still fails at29.067886deg, so no new actual clip or visual acceptance exists.
+
+Repeat the focused mechanism/default checks with python tools/test_arm_model.py --baseline 8af734c.
+Without --baseline the same contact/bounds/anchor checks run without needing historical Git objects.
+Stable proof and the remaining class contact-state diagnosis are in support_grip_validation.json.

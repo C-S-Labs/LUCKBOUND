@@ -791,10 +791,18 @@ def main():
                 args += ["--exact-joins", jpath]
             if c.get("arm_continuity"):
                 args.append("--arm-continuity")
+            if "joint_step_limit" in c:
+                args += ["--joint-step-limit", str(c["joint_step_limit"])]
+            if "support_grip" in c and not c.get("hands"):
+                raise ValueError("support_grip requires two-handed hand controls")
             if c.get("hands"):
                 hpath = os.path.join(WORK, f"{name}.hands.json")
+                controls = c["hands"]
+                if "support_grip" in c:
+                    import arm_model
+                    controls = arm_model.support_hands(controls, c.get("grip", WEAPON_GRIP)["g"], c["support_grip"])
                 with open(hpath, "w", encoding="utf-8") as fh:
-                    json.dump(c["hands"], fh)
+                    json.dump(controls, fh)
                 args += ["--hands", hpath]
             if act["loop"]:
                 args.append("--loop")
