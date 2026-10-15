@@ -268,12 +268,15 @@ def register(core):
         va=start_w-core.shoulder_at(c["body"],6/core.FPS)
         vb=target_w-core.shoulder_at(c["body"],12/core.FPS)
         angle_a=core.np.arctan2(va[1],va[0]);angle_b=core.np.arctan2(vb[1],vb[0])
+        # Deliberately take the upper 199-degree arc: the shorter lower route folds under the shoulder.
         while angle_b < angle_a:angle_b+=2*core.np.pi
         for i in range(7,12):
             u=(i-6)/6
             rw=core.quat_slerp(start_r,target_r,u)
             hand=rw @ core.R_REL.T
             palm=start_p*(1-u)+target_p*u
+            # Small forward clearance over the guard/head crossing, before radial reach conditioning.
+            palm[2]-={9:.02,10:.04,11:.02}.get(i,0)
             gfw=hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
             wrist=palm-gfw;shoulder=core.shoulder_at(c["body"],i/core.FPS)
             theta=core.np.radians(72)*(1-u)+target_theta*u

@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 282 — 2026-10-14 — Resumed route6 passes Right graph, fails Left graph
+**Merged:** none; local only   **Tests:** targeted source/archive/protection checks; runtime unchanged   **Base:** 09e4f51
+
+### Done
+- Owner explicitly confirmed usage reset and authorized continuing. Restarted saved route6, retaining all prior failures and constraints.
+- Finished narrow loading correction: only weapon frames7–11 differ from route5; body, feet, fixed roll and offhand offsets unchanged; source0–6 and13+ remain exact. The upper XY wrist arc is199deg, deliberately avoiding the short lower arc; no claim that reach alone establishes anatomy.
+- Final source whole-weapon UpperTorso clearance+.085353stud; head minimum−.001505 only inherited idle, new frame10 guard graze removed; wrist targets reachable; weaponturn31.514794deg max. Source uses actual cutting-plane orientation through loading/strike/hold, but has no final baked visual acceptance.
+- Single strict export passed Right continuity and rejected Left continuity at minimum33.540917deg/frame versus25deg. No attack XML or new actual GIF/MP4 was produced. Archive09 preserves source/build/export/protection/scope evidence.
+
+### Decisions made
+Stop after second failed correction in current renewed window (route5 then route6); retain original failures. Do not bypass continuity or use an older GIF to represent a cutting-edge fix that has not exported. Reviewed stances, content and production blend remain unchanged.
+
+### Stopped at
+Owner direction required before another source correction. Source frozen; no new attacks installed. Later greatsword sets, spear/staff attacks and charged-heavy runtime remain pending. No push/PR/merge/publish.
+
+### Next
+Owner may authorize another route or continue from ATTACK_HANDOFF currentgate and archive09 REVIEW. Next effort must connect the Left hand smoothly to the revised load without losing the source cutting-plane/clearance improvements. Keep archives03–09 and earlier media until accepted Studio replacement; nothing deleted.
+
+---
+
 ## Session 281 — 2026-10-14 — Route5 failed export; route6 interrupted by usage limit
 **Merged:** none; local only   **Tests:** source/archive sanity only; no new usable clip   **Base:** 1b44234
 

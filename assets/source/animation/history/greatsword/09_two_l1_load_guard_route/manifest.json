@@ -1,0 +1,130 @@
+{
+  "actions.json": {
+    "bytes": 463,
+    "sha256": "f78ca84565f7a50c8a6150ec0c728f8ef3ceff22c150d060f14cf1932dc28bf4"
+  },
+  "actual30hz.py": {
+    "bytes": 953,
+    "sha256": "97f80c2e03a44c21ab8ebbcc3829d97d6d4f6e5921f984b0624f236eeeed3137"
+  },
+  "archive.py": {
+    "bytes": 7116,
+    "sha256": "4b470de914ba088f7059af6a518cd357c0f2ba085a6c15989661596f687f9dc9"
+  },
+  "author.py": {
+    "bytes": 2499,
+    "sha256": "7432785931a983add645d4c7ed3a2af49bcc3a87d5b89c619c58a6f1e21c90f7"
+  },
+  "authored_keys.py": {
+    "bytes": 22179,
+    "sha256": "706c3527125cb4772f5cdb151dfa95023b64421de608d698c9df775900027858"
+  },
+  "build.log": {
+    "bytes": 579,
+    "sha256": "50abf8e3cf4d68d38e53cedd65520b0de58dcae82d58cfcec4246b6afbd6d490"
+  },
+  "current_l1_setup.json": {
+    "bytes": 106962,
+    "sha256": "c28c57f4e62dbf01f1f123d2c1ac86514432e778365663c3a1d14a9bb91735a6"
+  },
+  "export.log": {
+    "bytes": 1607,
+    "sha256": "5fa2568d26e939442a0a01fa0a5e4f289609119de575d699e43aa0f202c96b00"
+  },
+  "failure_details.py": {
+    "bytes": 3813,
+    "sha256": "82899e39149ec8582a089cae3326b01cd62281e6812cbad203ace52c1507339f"
+  },
+  "greatsword_l1.blend": {
+    "bytes": 154985,
+    "sha256": "65d1e70aee60c5dd5e678488438cbf5282b108090e3ecf6a61ff84532894abcd"
+  },
+  "head_preflight.py": {
+    "bytes": 1250,
+    "sha256": "de5b913c5926dbecb4efd065ae098908a7f1f233bfac913690be825b31b760ac"
+  },
+  "head_target_preflight.json": {
+    "bytes": 12066,
+    "sha256": "7875a43f88cb0ba6afcbd3a8728404e83d3723d2de9180d7cc7a92b5be576562"
+  },
+  "metrics.py": {
+    "bytes": 4498,
+    "sha256": "e129a04316105cb6bfe839c51f6223998b83d1d10e63f685df0db76a496aae0b"
+  },
+  "preflight.py": {
+    "bytes": 1607,
+    "sha256": "568f7de2c3d6b97147273045fdac64699669c74f2ccdf9aba609d6287b994937"
+  },
+  "prior_l1_setup.json": {
+    "bytes": 56863,
+    "sha256": "efebe10bd9305c43513a769dcf30b2847b63b8842f6f37a7a4ca5e90bf798e61"
+  },
+  "protected_hashes_baseline.json": {
+    "bytes": 2072,
+    "sha256": "8f22021f77e385190254fe73ed616f01dd60e27d9b7708802c03b8c3f90fd3c8"
+  },
+  "protected_stance_setup.json": {
+    "bytes": 553870,
+    "sha256": "ae3217cbddb52d7c21e69f9430e4b555770bb751101c18b13e6628dd13f7b0cc"
+  },
+  "protection_proof.json": {
+    "bytes": 4028,
+    "sha256": "cd80fe2d5fad261c60bdf800c8edae3ab2b91116ecb49324317849d3800a82ee"
+  },
+  "quality_summary.py": {
+    "bytes": 686,
+    "sha256": "8b9ede530892ff3e04b4f678a8eb81474df83c7e429136045d9ac8ee80bebba6"
+  },
+  "render_contacts.py": {
+    "bytes": 1267,
+    "sha256": "b9fd08b7ae4810c28872ac19a115e81de103c33752e7af318c73e07c29fb7095"
+  },
+  "REVIEW.md": {
+    "bytes": 4668,
+    "sha256": "9c28a0d15c2fcc8512f1f5c20d71847ad36345914a0159341fa753f3cad860c9"
+  },
+  "rig_setup.json": {
+    "bytes": 96945,
+    "sha256": "bf105bea38438d3537704995dcd898cca7c381455b49a3e8d51b1df3e81000dd"
+  },
+  "run_l1.py": {
+    "bytes": 274,
+    "sha256": "8f9129b5838d2cdf010c614b0081d54ddd6ae50192746322d8a661221e538f59"
+  },
+  "source_scope_proof.json": {
+    "bytes": 480,
+    "sha256": "0be944ba13011b572f54e2ea736a409b0e3c06dd92c6cf5c48515a7eb642082b"
+  },
+  "STANCE_ATK_HEAVY_L1.anchors.json": {
+    "bytes": 1369,
+    "sha256": "db4ca840e90408a0cde788cdfed7ae2c67389a679f72bdbff4a4f44535990437"
+  },
+  "STANCE_ATK_HEAVY_L1.dump.json": {
+    "bytes": 259313,
+    "sha256": "c917cc53e84ac05ffd2e7287301413a95780ad6afd04cf3fef52454c911c82a3"
+  },
+  "STANCE_ATK_HEAVY_L1.hands.json": {
+    "bytes": 20421,
+    "sha256": "ad721010d725a7a9a57a50bf9b244832f4f4f5e32cae807605c4e1312e2c4091"
+  },
+  "STANCE_ATK_HEAVY_L1.pose_joins.json": {
+    "bytes": 3873,
+    "sha256": "fecde54f2da39484e782076c000101afd7159b09f989eed0ceaf8475d4b853ce"
+  },
+  "STANCE_HEAVY_IDLE.arms.json": {
+    "bytes": 41840,
+    "sha256": "bccb46f067bfc916810630b598fcc4a619e2f25529b1b200433469f475f864f3"
+  },
+  "STANCE_HEAVY_IDLE.dump.json": {
+    "bytes": 255729,
+    "sha256": "92985f7fb02cf038060e65a9410fa3efb76cd51aeb00eb0ba89ec34370254949"
+  },
+  "torso_target_preflight.json": {
+    "bytes": 12022,
+    "sha256": "843f0d5cde633e21cf7999f4a532e0804a53429d8f71e33e188b732cb1e2be9c"
+  },
+  "wrist_preflight.json": {
+    "bytes": 40252,
+    "sha256": "397d6bcee9bdbb779c044c539906f7cf1a1bbece6c745f9e0b39277d413f47cc"
+  }
+}

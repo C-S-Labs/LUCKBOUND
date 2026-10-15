@@ -184,3 +184,12 @@ preserving the cleared strike/hold/recovery. Current renewed window has one fail
 Route6 worker stopped on a usage-limit failure during source correction. Partial source is preserved but final
 checks/build/export are unverified; do not restart worker without explicit owner confirmation of availability
 (resume skill). No new actual GIF/MP4 exists after archive07. Archive08 preserves failed route5; never relabel old media.
+
+### Current stop after route6 — 2026-10-14
+Owner confirmed usage reset; route6 resumed. Narrow load correction changed only weapon7–11, keeping body/feet/
+fixed/offhand offsets and weapon0–6/13+ unchanged. Source torso+.085353, inherited-only head−.001505, weaponturn31.514794deg.
+The single strict export passed Right continuity but rejected Left continuity at33.540917deg versus25.
+Second failed correction in current renewed window: STOP for owner direction, no automatic route7. Archive09
+records exact source/build/log/scope/protection evidence. No new XML/GIF/MP4 exists; source cutting-plane fixes
+remain unaccepted in actual motion. Reviewed stances unchanged; nothing installed. Keep earlier archives/media
+until replacement passes Studio/tests. Next route must solve Left loading continuity without losing blade-plane/clearance gains.
