@@ -179,6 +179,20 @@ def exact_join_keys(poses, length, joins):
         for part, (rotation, translation) in anchor.items():
             e = B.euler_of(np.asarray(rotation, float), key["pose"][part][:3])
             key["pose"][part] = (*e, *[float(x) for x in translation])
+        # Opt-in easing (joins["ease"] keys): the solved frames next to a pinned join blend smoothly into it, so the
+        # last solved frame does not snap onto the baked pose (a 25-35 deg arm pop otherwise).
+        ease = int(joins.get("ease", 0))
+        for j in range(1, min(ease, len(keys) - 2) + 1):
+            k = keys[j if endpoint == "start" else -1 - j]
+            u = 1.0 - j / (ease + 1)
+            u = u * u * (3 - 2 * u)
+            mats = B.pose_mats(k["pose"])
+            for part, (rotation, translation) in anchor.items():
+                if part not in mats:
+                    continue
+                r = B.mat_of(B.slerp(B.quat_of(mats[part][0]), B.quat_of(np.asarray(rotation, float)), u))
+                t = mats[part][1] + (np.asarray(translation, float) - mats[part][1]) * u
+                k["pose"][part] = (*B.euler_of(r, k["pose"][part][:3]), *[float(x) for x in t])
     for key in keys:
         key["t"] /= length
     return keys

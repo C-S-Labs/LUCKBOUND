@@ -36,6 +36,34 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-authored (Claude); owner Studio gate
+**Merged:** none; local only   **Tests:** 1,556 passing   **Base:** 639708b
+
+### Done
+- Committed Codex's route9 evidence (archive12; heading fixed from "route6"). Replaced the per-frame-conditioned L1 with
+  clean keys for L1-L3 (study §2: slam, sweep, slam from the wrap) in the sword's construction.
+- Seats searched in their own body poses (exact part boxes, true head box, both reaches, floor): low hold right of
+  centre with the blade forward-left (the 1.25-stud handle overhang otherwise puts the pommel in the belly), peak at
+  chin height. Edges lead: cutting keys take their edge in the swing plane. Recovery keys take the BAKED idle hand's
+  roll (attack_idle_endpoint) so the arms do not unwind half a turn into the exact join.
+- All three pass the STRICT continuity solve (<=25 deg/frame source, coupled support grip; the off hand slides down
+  the grip). Tool: opt-in `ease_joins` (exact joins blend over K frames; sword unchanged).
+- Greatsword.luau: separate 2H `MOVESET` (L1-L3 timings measured from the baked clips) and `MOVESET_ONE` (old data).
+- Installed STANCE_ATK_HEAVY_L1-L3 only; 42 stance hashes unchanged. tools/attack_metrics.py + part_clearance.py.
+
+### Decisions made
+- The R15 reach limits force: an L2 that ends forward-left (a wrap past the left hip crosses the arms), modest chest
+  turns, slams ~0.28 s (25 deg/frame), recoveries ~1.2 s. Recorded in history/GREATSWORD.md route10.
+
+### Stopped at
+Owner Studio gate for the 2H light group (media: previews/motion/greatsword_2h_lights_route10.gif).
+
+### Next
+1. Owner verdict on L1-L3; then 2H heavies H1-H2, 1H lights, 1H heavies, jump set, charged heavy.
+2. Keep archives 03-12 and route4 media until the owner accepts route10.
+
+---
+
 ## Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Claude handoff requested
 **Merged:** none; local only   **Tests:** focused default/mechanism probes, syntax and diff checks pass   **Head:** 639708b (uncommitted work retained)
 

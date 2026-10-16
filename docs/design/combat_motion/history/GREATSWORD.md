@@ -657,3 +657,21 @@ Latest actual media remains FAILED route4 docs/design/combat_motion/previews/mot
 All16 protected files,42 stanceXML and14 reviewed stance dictionaries unchanged; currentL1 equals consumedsetup. Archive preserves source/blend/native dumps/controls/anchors/preflight/proof/logs/baselines/manifest. No tools/runtime/content/shared docs/Git/publication byworker. No jobs remain. Lead owns next focused diagnosis and shared integration.
 
 Keep archives03-12 and old actualmedia until eventual accepted replacement and Studio/tests. Remove superseded scratch only after useful evidence committed and no longer needed. Nothing deleted or installed.
+
+
+## Route10 (Claude) — 2026-10-15 — L1-L3 clean keys; strict solve passes; owner Studio gate
+
+Clean study keys (no per-frame conditioning); seats searched in their body poses; edges in the swing plane; recovery
+keys in the baked idle hand's roll; `ease_joins` 6. Strict continuity solve (25 deg/frame source, support grip
+[-0.9, -0.15]) passes for all three. Measured on the installed clips (tools/attack_metrics.py):
+
+| Clip | 30 Hz step | Elev | Weapon turn | Worst clearance | Head box | Floor |
+|---|---|---|---|---|---|---|
+| L1 | 27.8 | 98.1 | 40.8 | -0.33 handle / right upper arm (hold) | -0.20 at 0.16 s (leaving the shoulder) | +0.28 |
+| L2 | 24.9 | 97.6 | 31.8 | -0.50 handle / torso at 0.31 s (drag-back) | +0.01 | +0.24 |
+| L3 | 25.0 | 98.7 | 31.3 | -0.50 handle / torso at 0.06 s (L2's end, inherited) | -0.19 at 0.50 s | +0.24 |
+
+The 30 Hz step over 25 in L1 comes from the 1.067 attack speed-up. For scale, the owner-accepted sword attacks measure
+38-60 deg steps, 106-137 elevation and -0.27..-0.43 handle clearance by the same script. Deviations from the study
+forced by R15 reach: L2 ends forward-left instead of wrapping past the left hip; chest turns are modest.
+Media: previews/motion/greatsword_2h_lights_route10.gif / .mp4.

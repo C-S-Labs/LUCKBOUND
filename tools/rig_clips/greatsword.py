@@ -182,200 +182,147 @@ def register(core):
                 dict(w0, t=length-.16),dict(w0, t=length)], [attack_pose(start_t, (0, -5, 0), (-15, -12, 0), -.25),
                                         dict(b0,t=length-.16),dict(b0, t=length)]
 
-    def heavy_l1():
-        name, length = "STANCE_ATK_HEAVY_L1", 59 / 30
-        _, b0, f0 = core.chain_start(idle, 0)
+    # === 2H light chain (GREATSWORD_FRAME_STUDY section 2): slam -> sweep with a wrap -> slam from the wrap =========
+    # Rewritten 2026-10-15 (Claude) in the sword's construction: clean keys, the default arm solve, measured checks.
+    # Archives 03-12 hold the failed per-frame-conditioned routes. Edges LEAD: every cutting key takes its edge in
+    # the swing plane (edge_in(blade, n): n is the plane's normal, its sign picks the leading edge), never the flat.
+    np = core.np
+
+    def edge_in(blade, n):
+        return tuple(float(x) for x in core.unit(np.cross(core.unit(np.array(blade, float)), np.array(n, float))))
+
+    # Seats searched in their own body poses against the exact part boxes, the true head box, both reaches and the
+    # floor (2026-10-15): the 1.8-stud handle overhangs the right hand by 1.25, so the low hold sits right of centre
+    # with the blade angled forward-left (the study's right-high to centre-low diagonal) and the pommel clears the
+    # torso beside it.
+    PEAK_PALM, PEAK_BLADE = (0.7, 1.95, -0.3), (0.3, 0.95, 0.45)
+    SLAM = tuple(float(x) for x in core.unit(np.cross(core.unit(np.array((-0.55, -0.3, -1.0))), core.unit(np.array(PEAK_BLADE)))))
+    SWEEP = (0.0, -1.0, 0.0)  # horizontal right -> left sweep: plane normal = down
+
+    def cut(t, palm, blade, n, **extra):
+        return dict(t=t, grip=palm, blade=blade, edge=edge_in(blade, n), free=True, **extra)
+
+    # The low hold (study "L1 end"): wide lunge, hands at the hips, blade ~20 deg below horizontal so the 8.2-stud
+    # blade's tip just reaches the floor (it may not go through it).
+    HOLD_PALM, HOLD_BLADE = (1.0, 0.45, -1.95), (-0.55, -0.3, -1.0)
+    CONTACT_PALM, CONTACT_BLADE = (0.6, 1.15, -1.85), (-0.3, 0.35, -0.88)
+
+    def hold_body(t):
+        return attack_pose(t, (-10, -10, 0), (-20, -30, 0), -0.65, (0, -0.1))
+
+    def slam_into_hold(t_peak, t_contact, t_hold, peak_palm, peak_blade):
+        over = (0.0, 0.8, -0.6)
+        return [cut(t_peak, peak_palm, peak_blade, SLAM),
+                cut(t_contact, CONTACT_PALM, CONTACT_BLADE, SLAM, seg="strike", decel=0.35,
+                    via=[dict(grip=(0.85, 1.85, -1.25), blade=over, edge=edge_in(over, SLAM), free=True)]),
+                cut((t_contact + t_hold) / 2, (0.8, 0.75, -1.9), (-0.45, 0.0, -0.9), SLAM, seg="out"),
+                cut(t_hold, HOLD_PALM, HOLD_BLADE, SLAM)]
+
+    def rest_roll(t, palm, blade):
+        """A recovery key whose roll follows the idle's edge: arriving with the idle's roll family, the arms do not
+        unwind half a turn in the last frames (the continuity solve found ~220 deg of arm travel there otherwise)."""
+        w0 = attack_idle_endpoint()  # the BAKED idle's solved hand: what the exact join pins
+        r = core.nearest_sign(core.weapon_frame(blade, tuple(np.array(w0["r"])[:, 0])), w0["r"])
+        return dict(t=t, grip=palm, blade=tuple(r[:, 1]), edge=tuple(r[:, 0]), r=r, free=True)
+
+    def recover(t_from, length):
+        """Hold low, then swing the blade up the right side and lay it back on the shoulder (study: 0.6-0.9 s)."""
+        _, b0, _ = core.chain_start(idle, 0)
         w0 = attack_idle_endpoint()
-        w = [w0,dict(w0,t=1 / 30),dict(w0,t=2 / 30),
-             attack_key(.16, (.7, 1.75, -.65), (.4, .9, .15)),
-             attack_key(.4, (.65, 1.7, -.95), (0, .995, .1)),
-             attack_key(.43, (.65, 1.7, -.95), (0, .995, .1)),
-             attack_key(.6, (.45, .4, -1.85), (.6, -.35, -.7193747), seg="strike", decel=.35,
-                        via=[dict(grip=(.75, 1.45, -1.6), blade=(.487, .65, -.584), free=True),
-                             dict(grip=(.8, 1.15, -2.0), blade=(.64, .05, -.767), free=True)]),
-             attack_key(.66, (.45, .4, -1.85), (.6, -.35, -.7193747), seg="out"),
-             attack_key(31 / 30, (.45, .4, -1.85), (.6, -.35, -.7193747))]
-        b = [b0,dict(b0,t=1 / 30),dict(b0,t=2 / 30), attack_pose(.16, (-10, 2, 0), (-20, 3, 0), -.15),
-             attack_pose(.4, (-5, 0, 0), (-10, -2, 0), -.2),
-             attack_pose(.43, (-3, -2, 0), (0, -4, 0), -.35),
-             attack_pose(.5, (0, -5, 0), (12, -5, 0), -.7, (0, 0)),
-             attack_pose(.6, (0, -5, 0), (12, -5, 0), -.7, (0, 0)),
-             attack_pose(.66, (0, -5, 0), (12, -5, 0), -.7, (0, 0)),
-             attack_pose(31 / 30, (0, -5, 0), (12, -5, 0), -.7, (0, 0))]
-        wr, br = return_keys(1.35, length, w0)
-        wr[0]=attack_key(1.35,(.4,1.2,-1.5),(.4,.85,-.34))
-        wr[1]=dict(wr[1],grip=(.4,1.1,-1.15))
-        br[0]=attack_pose(1.35,(0,0,0),(-10,-5,0),-.1,(0,-.15))
-        w += wr;b += br
-        step=(.30,.23,1.15);d=step[2]
-        fk=[("L",.27,.53,(-.82,-1.85),.3),
-            ("L",1.2,1.6,(feet["L"][0],-d+feet["L"][2]),.22),
-            ("R",1.45,1.70,(feet["R"][0],-d+feet["R"][2]),.15)]
-        c=attack_clip(name,length,w,b,step,fk,f0,
-                      left_track=[(0,LEFT),(.35,LEFT),(13/30,-.4),(.5,-.9),(1.05,-.9),(1.35,-.4),(1.65,LEFT),(length,LEFT)])
-        # Blade broadface is local XY; normal Z must remain perpendicular to the cutting plane.
-        # Compile the load/downstroke into one vertical plane yawed about 40 degrees and keep its right-hand roll literal, not +/-15 degrees.
-        for i in range(9,34):
-            rw,palm=c["weapon"][i]
-            heading=core.unit((.6,0,-.7193747))
-            y=float(rw[1,1]);h=core.np.sqrt(max(0,1-y*y))
-            axis=heading*h+core.np.array((0,y,0))
-            palm=core.np.array(palm)
-            if i==9:palm[2]-=.12
-            c["weapon"][i]=(core.weapon_frame(axis,heading*y-core.np.array((0,h,0))),palm)
-        c["fixed"]=",".join(str(i) for i in sorted({len(c["weapon"])-1,*range(0,34)}))
-        endpoint_r=core.np.asarray(w0["r"],float)
-        endpoint_p=core.np.asarray(w0["grip"],float)
-        # Compile literal held samples after Catmull: equal sparse keys alone overshoot.
-        for i in [0,1,2,len(c["weapon"])-3,len(c["weapon"])-2,len(c["weapon"])-1]:
-            c["weapon"][i]=(endpoint_r.copy(),endpoint_p.copy())
-            c["body"][i]=dict(b0,t=i / core.FPS)
-        # The reviewed elbow is almost straight. Grow its flexion gradually before the loaded key.
-        off=core.B.BODY_EXACT["offset"]
-        dx,uy=off["RightLowerArm"][0],-off["RightLowerArm"][1]
-        fore=-off["RightHand"][1]
-        for i,theta in [(3,18),(4,36),(5,54),(6,72)]:
-            k=c["body"][i];h,rt=k["hips"],k["torso"]
-            rh=core.B.ry(h[0]) @ core.B.rx(h[1]) @ core.B.rz(h[2])
-            torso=core.B.ry(rt[0]) @ core.B.rx(rt[1]) @ core.B.rz(rt[2])
-            fr=core.B.fk({"LowerTorso":(rh,core.np.array(k["hip_t"])),"UpperTorso":(torso,core.np.zeros(3))})
-            rw,palm=c["weapon"][i];hand=rw @ core.R_REL.T
-            wrist=palm-hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
-            shoulder=fr["RightUpperArm"][1]
-            distance=core.np.sqrt(dx*dx+uy*uy+fore*fore+2*uy*fore*core.np.cos(core.np.radians(theta)))
-            wrist=shoulder+core.unit(wrist-shoulder)*distance
-            c["weapon"][i]=(rw,wrist+hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"]))
-        # Finish on the zero-roll held family before straightening the nearly locked elbow.
-        for i,theta in [(54,21),(55,14),(56,7)]:
-            k=c["body"][i];h,rt=k["hips"],k["torso"]
-            rh=core.B.ry(h[0]) @ core.B.rx(h[1]) @ core.B.rz(h[2])
-            torso=core.B.ry(rt[0]) @ core.B.rx(rt[1]) @ core.B.rz(rt[2])
-            fr=core.B.fk({"LowerTorso":(rh,core.np.array(k["hip_t"])),"UpperTorso":(torso,core.np.zeros(3))})
-            hand=endpoint_r @ core.R_REL.T
-            wrist=endpoint_p-hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
-            wrist += core.np.array((.05,0,-.02)) * ((57-i) / 3)
-            shoulder=fr["RightUpperArm"][1]
-            distance=core.np.sqrt(dx*dx+uy*uy+fore*fore+2*uy*fore*core.np.cos(core.np.radians(theta)))
-            wrist=shoulder+core.unit(wrist-shoulder)*distance
-            c["weapon"][i]=(endpoint_r.copy(),wrist+hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"]))
-        # Spread the remaining load turn over six frames; preserve the proved first six samples.
-        start_r,start_p=c["weapon"][6];target_r,target_p=c["weapon"][12]
-        target_hand=target_r @ core.R_REL.T
-        target_w=target_p-target_hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
-        target_d=core.np.linalg.norm(target_w-core.shoulder_at(c["body"],12/core.FPS))
-        target_theta=core.np.arccos(core.np.clip((target_d*target_d-dx*dx-uy*uy-fore*fore)/(2*uy*fore),-1,1))
-        start_w=start_p-(start_r @ core.R_REL.T) @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
-        va=start_w-core.shoulder_at(c["body"],6/core.FPS)
-        vb=target_w-core.shoulder_at(c["body"],12/core.FPS)
-        angle_a=core.np.arctan2(va[1],va[0]);angle_b=core.np.arctan2(vb[1],vb[0])
-        # Deliberately take the upper 199-degree arc: the shorter lower route folds under the shoulder.
-        while angle_b < angle_a:angle_b+=2*core.np.pi
-        for i in range(7,12):
-            u=(i-6)/6
-            rw=core.quat_slerp(start_r,target_r,u)
-            hand=rw @ core.R_REL.T
-            palm=start_p*(1-u)+target_p*u
-            # Small forward clearance over the guard/head crossing, before radial reach conditioning.
-            palm[2]-={9:.02,10:.04,11:.02}.get(i,0)
-            gfw=hand @ core.np.array(core.B.BODY_EXACT["grip_from_wrist"])
-            wrist=palm-gfw;shoulder=core.shoulder_at(c["body"],i/core.FPS)
-            theta=core.np.radians(72)*(1-u)+target_theta*u
-            distance=core.np.sqrt(dx*dx+uy*uy+fore*fore+2*uy*fore*core.np.cos(theta))
-            radial=distance*distance-(wrist[2]-shoulder[2])**2
-            if radial < 0:
-                raise ValueError(f"Greatsword L1 load frame{i}: depth exceeds conditioned wrist reach")
-            angle=angle_a*(1-u)+angle_b*u
-            wrist[:2]=shoulder[:2]+core.np.array((core.np.cos(angle),core.np.sin(angle)))*core.np.sqrt(radial)
-            c["weapon"][i]=(rw,wrist+gfw)
-        for i,dz in [(10,.08),(11,.12),(12,.12)]:
-            rw,palm=c["weapon"][i]
-            palm=core.np.array(palm);palm[2]-=dz
-            c["weapon"][i]=(rw,palm)
-        # Compile the weighted cut explicitly: segment-control lag must not flatten contact.
-        heading=core.unit((.6,0,-.7193747))
-        for i in range(13,32):
-            u=min(1,(i-13)/5)
-            degrees=[75,45,15,-15,-40,-45][min(5,i-13)]
-            ang=core.np.radians(degrees)
-            axis=heading*core.np.cos(ang)+core.np.array((0,core.np.sin(ang),0))
-            rw=core.weapon_frame(axis,heading*core.np.sin(ang)-core.np.array((0,core.np.cos(ang),0)))
-            palm=core.np.array([(.65,1.7,-1.4),(.65,1.65,-1.68),(.6,1.05,-1.9),(.55,.8,-1.95),(.5,.5,-1.85),(.45,.4,-1.85)][min(5,i-13)])
-            c["weapon"][i]=(rw,palm)
-        for i in range(34,39):
-            rw,palm=c["weapon"][i]
-            palm=core.np.array(palm);palm[2]-=.04*(1-abs(i-36)/3)
-            c["weapon"][i]=(rw,palm)
-        # Restore the rest's axial orientation during recovery instead of a 180-degree sign jump.
-        ra=c["weapon"][34][0]
-        flip=core.nearest_sign(ra,c["weapon"][33][0])
-        if core.np.max(core.np.abs(flip-ra)) > .1:
-            for i in range(34,54):
-                rw,palm=c["weapon"][i]
-                c["weapon"][i]=(rw @ core.B.ry(180*(53-i)/19),palm)
-        # Stage the diagnosed Left wrist bend before the load changes its feasible radius.
-        for i in range(3,7):
-            u=(i-2)/4
-            c["left_offsets"][i]=LEFT*(1-u)-.526024513*u
-        for i in range(7,14):
-            u=(i-7)/7
-            c["left_offsets"][i]=-.280542580*(1-u)-.15059727656805072*u
-        # Analytic actual-roll wrist-radius roots avoid the near-straight Left elbows at14 and17.
-        for i,seat in [(14,-.15059727656805072),(15,-.43642825535590035),
-                       (16,-.6708690266481752),(17,-.8685932407605756),(18,-.9)]:
-            c["left_offsets"][i]=seat
-        c["support_grip"]={"min":-.9,"max":LEFT,"preferred":LEFT}
-        c["hands"]=core.two_hands(c["weapon"],grip,left_offsets=c["left_offsets"])
+        w = [dict(t=t_from + 0.15, grip=(0.75, 0.6, -1.75), blade=(-0.15, 0.15, -0.98), edge=None, free=True),
+             rest_roll(t_from + 0.32, (0.65, 1.05, -1.55), (0.3, 0.75, -0.6)),
+             rest_roll(t_from + 0.62, (0.65, 1.5, -1.35), (0.5, 0.85, 0.15)),
+             dict(w0, t=length)]
+        b = [attack_pose(t_from + 0.32, (-6, -6, 0), (-16, -14, 0), -0.4, (0, -0.08)), dict(b0, t=length)]
+        return w, b
+
+    def light_clip(name, length, w, b, step, fk, f0, **extra):
+        c = attack_clip(name, length, w, b, step, fk, f0, **extra)
+        c["support_grip"] = {"min": -0.9, "max": LEFT, "preferred": LEFT}  # the off hand may slide down the grip
+        c["ease_joins"] = 6  # ease into the exact baked joins instead of snapping onto them
         return c
 
+    def heavy_l1():
+        """Blade off the shoulder, round behind the head and up to vertical over the right shoulder (weight back, chest
+        coiled right), then driven straight down the centre line into a wide lunge; hold, then back onto the shoulder."""
+        name, length = "STANCE_ATK_HEAVY_L1", 2.3
+        _, b0, f0 = core.chain_start(idle, 0)
+        w0 = attack_idle_endpoint()
+        back = (0.15, 0.25, 0.96)
+        w = [w0,
+             dict(t=0.16, grip=(0.6, 2.0, -0.7), blade=back, edge=edge_in(back, SLAM), free=True),
+             *slam_into_hold(0.36, 0.64, 0.8, PEAK_PALM, PEAK_BLADE),
+             dict(t=31 / 30, grip=HOLD_PALM, blade=HOLD_BLADE, edge=edge_in(HOLD_BLADE, SLAM), free=True)]
+        b = [b0, attack_pose(0.16, (-8, 0, 0), (-25, 4, 0), -0.05),
+             attack_pose(0.36, (-10, 2, 0), (-25, 6, 0), -0.08),
+             attack_pose(0.5, (-8, -4, 0), (-22, -10, 0), -0.3),
+             attack_pose(0.64, (-8, -8, 0), (-20, -22, 0), -0.5, (0, -0.08)),
+             hold_body(0.8), hold_body(31 / 30)]
+        wr, br = recover(31 / 30, length)
+        step = (0.36, 0.26, 1.15); d = step[2]
+        fk = [("L", 0.36, 0.64, (-0.85, -1.9), 0.3),
+              ("L", 1.5, 1.8, (feet["L"][0], -d + feet["L"][2]), 0.22),
+              ("R", 1.7, 1.95, (feet["R"][0], -d + feet["R"][2]), 0.15)]
+        return light_clip(name, length, w + wr, b + br, step, fk, f0)
+
     def heavy_l2():
-        name, length = "STANCE_ATK_HEAVY_L2", 62 / 30
-        w0,b0,f0=core.chain_start(heavy_l1,31 / 30)
-        w=[w0,dict(w0,t=.08),attack_key(.16,(.7,.3,-.85),(.65,-.3,-.7)),
-           attack_key(.2,(.95,.55,-.65),(.85,-.1,.52)),
-           attack_key(.34,(.95,.75,-.75),(.98,-.1,.15)),
-           attack_key(.84,(.0,.75,-.95),(-.9,-.1,.43),seg="strike",decel=.38,
-                      via=[dict(grip=(.7,.75,-1.05),blade=(.5,-.1,-.86),free=True),
-                           dict(grip=(.25,.75,-1.2),blade=(0,-.1,-.995),free=True),
-                           dict(grip=(-.1,.75,-1.05),blade=(-.95,-.1,-.28),free=True)]),
-           attack_key(.93,(.0,.75,-.95),(-.9,-.1,.43),seg="out"),
-           attack_key(35 / 30,(.0,.75,-.95),(-.9,-.1,.43))]
-        b=[b0,dict(b0,t=.08),attack_pose(.2,(-10,-8,0),(-20,-12,0),-.5),
-           attack_pose(.34,(-12,-8,0),(-20,-12,0),-.5),
-           attack_pose(.52,(0,-10,0),(-5,-18,0),-.6,(0,-.1)),
-           attack_pose(.7,(-5,-8,0),(-15,-12,0),-.5),
-           attack_pose(.84,(0,-7,0),(-15,-12,0),-.5),
-           attack_pose(.93,(0,-7,0),(-15,-12,0),-.5),
-           attack_pose(35 / 30,(0,-7,0),(-15,-12,0),-.5)]
-        # Recover through the same forward/right safe lift as L1, not a head-crossing shortcut.
-        wr,br=return_keys(1.35,length);w+=wr;b+=br
-        step=(.30,.22,1.0);d=step[2]
-        fk=[("R",.18,.5,(1.0,-1.05),.27),
-            ("L",1.35,1.7,(feet["L"][0],-d+feet["L"][2]),.2),
-            ("R",1.6,1.82,(feet["R"][0],-d+feet["R"][2]),.16)]
-        return attack_clip(name,length,w,b,step,fk,f0,left_track=[(0,LEFT),(35/30,LEFT),(1.3,.1),(1.75,.1),(length-.16,LEFT),(length,LEFT)],chain_from=("STANCE_ATK_HEAVY_L1",31 / 30))
+        """From the L1 hold the blade is dragged back low along the right side (chest coiled right), then a waist-high
+        sweep right to left that carries on round behind the LEFT hip; hold, then up and back onto the shoulder."""
+        name, length = "STANCE_ATK_HEAVY_L2", 2.65
+        w0, b0, f0 = core.chain_start(heavy_l1, 31 / 30)
+        right = (0.98, 0.04, -0.15)
+        wrap = (-0.85, -0.12, -0.5)  # forward-left: on R15 a wrap past the left hip crosses the arms
+        w = [w0,
+             cut(0.2, (0.75, 0.4, -1.6), (-0.1, -0.05, -0.99), SWEEP),
+             cut(0.36, (0.95, 0.38, -1.1), (0.7, -0.03, -0.7), SWEEP),
+             cut(0.56, (0.95, 0.35, -0.45), (0.55, 0.0, 0.83), SWEEP),
+             cut(0.8, (0.2, 0.5, -1.55), (0.05, 0.08, -0.99), SWEEP, seg="strike", decel=0.38,
+                 via=[dict(grip=(0.95, 0.45, -0.95), blade=right, edge=edge_in(right, SWEEP), free=True)]),
+             cut(0.92, (-0.25, 0.45, -1.6), (-0.7, 0.0, -0.72), SWEEP, seg="out"),
+             cut(1.06, (-0.45, 0.5, -1.3), wrap, SWEEP),
+             dict(t=37 / 30, grip=(-0.45, 0.5, -1.3), blade=wrap, edge=edge_in(wrap, SWEEP), free=True)]
+        b = [b0, attack_pose(0.2, (-12, -10, 0), (-22, -20, 0), -0.6),
+             attack_pose(0.36, (-20, -9, 0), (-35, -16, 0), -0.58),
+             attack_pose(0.56, (-22, -8, 0), (-40, -12, 0), -0.55),
+             attack_pose(0.8, (0, -8, 0), (0, -12, 0), -0.5, (0, -0.1)),
+             attack_pose(0.92, (5, -8, 0), (10, -12, 0), -0.5, (0, -0.1)),
+             attack_pose(1.06, (5, -8, 0), (10, -14, 0), -0.5, (0, -0.1)),
+             attack_pose(37 / 30, (5, -8, 0), (10, -14, 0), -0.5, (0, -0.1))]
+        _, b0i, _ = core.chain_start(idle, 0)
+        w0i = attack_idle_endpoint()
+        wr = [rest_roll(1.4, (-0.2, 0.75, -1.55), (-0.5, 0.5, -0.7)), rest_roll(1.55, (0.05, 1.05, -1.55), (0.05, 0.85, -0.52)),
+              rest_roll(1.95, (0.55, 1.45, -1.4), (0.45, 0.85, 0.2)),
+              dict(w0i, t=length)]
+        br = [attack_pose(1.55, (8, -5, 0), (5, -10, 0), -0.35), attack_pose(1.95, (-6, -2, 0), (-16, -4, 0), -0.15), dict(b0i, t=length)]
+        step = (0.56, 0.24, 1.0); d = step[2]
+        fk = [("R", 0.56, 0.8, (0.95, -1.0), 0.25),
+              ("L", 1.95, 2.25, (feet["L"][0], -d + feet["L"][2]), 0.2),
+              ("R", 2.15, 2.4, (feet["R"][0], -d + feet["R"][2]), 0.16)]
+        return light_clip(name, length, w + wr, b + br, step, fk, f0, chain_from=("STANCE_ATK_HEAVY_L1", 31 / 30))
 
     def heavy_l3():
-        name,length="STANCE_ATK_HEAVY_L3",1.7
-        w0,b0,f0=core.chain_start(heavy_l2,35 / 30)
-        w=[w0,dict(w0,t=.06),attack_key(.13,(-.1,1.1,-1.1),(-.6,.6,-.53)),attack_key(.2,(-.5,1.35,-1.25),(-.55,.83,.08)),
-           attack_key(.25,(-.5,1.35,-1.25),(-.55,.83,.08)),
-           attack_key(.43,(.4,.2,-1.85),(-.08,-.42,-.904),seg="strike",decel=.35,
-                      via=[dict(grip=(-.25,1.05,-1.4),blade=(-.35,.65,-.67),free=True),
-                           dict(grip=(.3,.85,-1.15),blade=(.05,.05,-.995),free=True)]),
-           attack_key(.5,(.4,.2,-1.85),(-.08,-.42,-.904),seg="out"),
-           attack_key(.93,(.4,.2,-1.85),(-.08,-.42,-.904))]
-        b=[b0,dict(b0,t=.06),attack_pose(.13,(-5,0,0),(-10,2,0),-.15,(0,-.4)),attack_pose(.2,(10,2,0),(15,4,0),-.12,(0,-.45)),
-           attack_pose(.25,(10,2,0),(15,4,0),-.12,(0,-.45)),
-           attack_pose(.40,(0,-12,0),(-12,-22,0),-.6,(0,-.12)),
-           attack_pose(.43,(0,-12,0),(-12,-22,0),-.6,(0,-.12)),
-           attack_pose(.5,(0,-12,0),(-12,-22,0),-.62,(0,-.12)),
-           attack_pose(.93,(0,-12,0),(-12,-22,0),-.62,(0,-.12))]
-        wr,br=return_keys(1.15,length);w+=wr;b+=br
-        step=(.14,.21,1.1);d=step[2]
-        fk=[("L",.08,.35,(-.85,-1.85),.28),
-            ("L",1.0,1.36,(feet["L"][0],-d+feet["L"][2]),.22),
-            ("R",1.20,1.45,(feet["R"][0],-d+feet["R"][2]),.15)]
-        return attack_clip(name,length,w,b,step,fk,f0,chain_from=("STANCE_ATK_HEAVY_L2",35 / 30))
+        """From the left-hip wrap the blade rises up the left side and over the top to vertical (no reversal: a loop),
+        then the L1 slam into the same hold; hold, then back onto the shoulder."""
+        name, length = "STANCE_ATK_HEAVY_L3", 2.55
+        w0, b0, f0 = core.chain_start(heavy_l2, 37 / 30)
+        w = [w0,
+             cut(0.2, (-0.05, 1.1, -1.6), (-0.5, 0.72, -0.48), SLAM),
+             cut(0.38, (-0.15, 1.85, -1.15), (-0.25, 0.95, 0.1), SLAM),
+             cut(0.48, (0.3, 2.0, -0.8), (0.05, 0.97, 0.25), SLAM),
+             *slam_into_hold(0.58, 0.9, 1.04, PEAK_PALM, PEAK_BLADE),
+             dict(t=38 / 30, grip=HOLD_PALM, blade=HOLD_BLADE, edge=edge_in(HOLD_BLADE, SLAM), free=True)]
+        b = [b0, attack_pose(0.2, (-2, -8, 0), (-6, -12, 0), -0.45),
+             attack_pose(0.38, (0, 0, 0), (-5, 4, 0), -0.15),
+             attack_pose(0.58, (-10, 2, 0), (-25, 6, 0), -0.1),
+             attack_pose(0.72, (-8, -4, 0), (-22, -10, 0), -0.3),
+             attack_pose(0.9, (-8, -8, 0), (-20, -22, 0), -0.5, (0, -0.08)),
+             hold_body(1.04), hold_body(38 / 30)]
+        wr, br = recover(38 / 30, length)
+        step = (0.58, 0.26, 1.1); d = step[2]
+        fk = [("L", 0.58, 0.9, (-0.85, -1.9), 0.28),
+              ("L", 1.75, 2.05, (feet["L"][0], -d + feet["L"][2]), 0.22),
+              ("R", 1.95, 2.2, (feet["R"][0], -d + feet["R"][2]), 0.15)]
+        return light_clip(name, length, w + wr, b + br, step, fk, f0, chain_from=("STANCE_ATK_HEAVY_L2", 37 / 30))
 
     return [idle, walk, run, sprint, lockon, equip, unequip,
             # The free arm swings properly (owner 2026-10-13: too little off-hand motion one-handed).

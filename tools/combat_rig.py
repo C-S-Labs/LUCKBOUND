@@ -787,7 +787,8 @@ def main():
                 jpath = os.path.join(WORK, f"{name}.pose_joins.json")
                 with open(jpath, "w", encoding="utf-8") as fh:
                     json.dump(dict(poses={key: {part: [r.tolist(), t.tolist()] for part, (r, t) in value.items()}
-                                          for key, value in pose_joins.items()}, retain_times=retain), fh)
+                                          for key, value in pose_joins.items()}, retain_times=retain,
+                                   ease=int(c.get("ease_joins", 0))), fh)
                 args += ["--exact-joins", jpath]
             if c.get("arm_continuity"):
                 args.append("--arm-continuity")

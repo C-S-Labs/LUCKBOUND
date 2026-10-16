@@ -93,6 +93,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 2. Next — pick up here
 
+> **2026-10-15: greatsword 2H lights L1-L3 installed for the owner's Studio gate (WORKLOG 286).** Strict continuity solve passes; remaining misses listed in history/GREATSWORD.md route10. Next: owner verdict, then 2H heavies.
+
 > **2026-10-13: long-weapon stances re-authored by Claude (WORKLOG session 270).** Greatsword / spear / staff stance
 > sets, one-handed greatsword + spear grips, §7.10 DISSOLVE holster on every weapon (sheathing retired), strafe and
 > backpedal captures, the standard R15 body (`Util/AvatarStandard`), and the leg-twist fix (`mocap_retarget.untwist_legs`,

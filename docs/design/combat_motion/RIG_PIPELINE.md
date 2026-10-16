@@ -237,3 +237,11 @@ Stable proof and the remaining class contact-state diagnosis are in support_grip
 Anchored non-support continuity failures also attach ValueError.joint_diagnostic with the retained minimax
 path, first disconnect, bottleneck, joint steps and actual FK states. This failure-only evidence preserves the
 original exception text and successful/default output. It does not export a failing pose or relax the bound.
+
+
+## Join easing (2026-10-15)
+
+`c["ease_joins"] = K` (with `exact_join`) blends the K solved frames next to a pinned start/end join into the
+baked pose (smoothstep), instead of snapping the last frame onto it (25-35 deg arm pops). Default 0: existing clips
+unchanged. Recovery keys should also carry the BAKED idle hand's roll (`attack_idle_endpoint`), or the arms unwind
+half a turn in the last frames.
