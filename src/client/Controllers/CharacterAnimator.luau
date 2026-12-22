@@ -111,6 +111,7 @@ local headPitch = 0
 local direction = { Forward = 1, Backward = 0, Left = 0, Right = 0 }
 local lastForwardSpeed = 0
 local lastFacingYaw: number? = nil
+local turnTwist = 0
 local landKind = "NONE"
 local landedAt = -math.huge
 
@@ -1059,6 +1060,22 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	leanPitch += (wantPitch - leanPitch) * leanAlpha
 	leanBank += (wantBank - leanBank) * leanAlpha
 
+	-- === procedural: turning through an attack ===
+	-- The shoulders and the weapon lead, the hips follow; zero whenever the body is not turning, so a strike is straight.
+	local wantTwist = 0
+	if
+		combatTrack
+		or now
+			< combatEndsAt + GameConfig.Locomotion.LockExitWindowSeconds + GameConfig.Locomotion.LockExitTurnSeconds
+	then
+		local most = math.rad(tune.AttackTurnTwistMaxDegrees)
+		wantTwist = math.clamp(yawRate * math.rad(tune.AttackTurnTwistPerRate), -most, most)
+	end
+	turnTwist += (wantTwist - turnTwist) * AnimationCore.smoothAlpha(
+		dt,
+		tune.AttackTurnTwistSmoothSeconds
+	)
+
 	-- === procedural: landing dip ===
 	local dip = AnimationCore.landingDip(landKind, now - landedAt, GameConfig)
 
@@ -1129,14 +1146,16 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 				* CFrame.Angles(
 					leanPitch * leanScale + tumblePitch,
 					0,
-					leanBank * leanScale + tumbleBank
+					leanBank * leanScale + tumbleBank + turnTwist * tune.AttackTurnBankShare
 				),
 			Vector3.new(0, -(dip + tumbleDip), 0)
 		)
 	end
 	if r.Waist then
-		r.Waist.C0 =
-			bend(r.WaistC0, CFrame.Angles(0, -legYaw * tune.WaistCounterFraction * waistScale, 0))
+		r.Waist.C0 = bend(
+			r.WaistC0,
+			CFrame.Angles(0, -legYaw * tune.WaistCounterFraction * waistScale + turnTwist, 0)
+		)
 	end
 
 	-- === head look ===

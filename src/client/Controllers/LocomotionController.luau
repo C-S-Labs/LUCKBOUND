@@ -85,6 +85,12 @@ local rollDirection = Vector3.zero
 local bodyFacing = Vector3.new(0, 0, -1)
 -- Set when a roll starts: the body turns to its direction at once.
 local snapFacing = false
+-- Attack turns (LocomotionCore.easeTurn): when an attack last held the facing, and the turn out of
+-- it: when it began, its length and where it is heading.
+local attackFacedAt = -math.huge
+local exitTurnFrom: number? = nil
+local exitTurnSeconds = 0
+local exitTurnTo = Vector3.zero
 local lockTarget: Vector3? = nil
 -- Our shift lock, toggled with Left Ctrl.
 local shoulderCamera = false
@@ -310,6 +316,7 @@ local function bindCharacter(character: Model)
 	end
 	facing = facing.Unit
 	bodyFacing = facing
+	attackFacedAt, exitTurnFrom = -math.huge, nil
 
 	state = LocomotionCore.newState(tuning, os.clock())
 	nextProfileCheck = 0
@@ -450,7 +457,38 @@ local function step(dt: number)
 	-- else -- a new movement direction, a lock-on target, the return after a
 	-- roll -- a quick smooth turn, so changing direction never snaps.
 	local cameraDriven = shoulderCamera and not lockTarget and mode ~= "ROLL"
-	if cameraDriven or snapFacing then
+	local turnFrom, turnSeconds = LocomotionCore.lockTurn(state, now)
+	if turnFrom then
+		attackFacedAt, exitTurnFrom = now, nil
+	elseif mode == "ROLL" or snapFacing then
+		attackFacedAt, exitTurnFrom = -math.huge, nil -- a roll out of an attack keeps its own instant turn
+	else
+		-- Just out of an attack: a new direction starts a turn of its own, and a second one restarts it.
+		local gap = math.acos(math.clamp(bodyFacing:Dot(facing), -1, 1))
+		local fresh = now - attackFacedAt < GameConfig.Locomotion.LockExitWindowSeconds
+		local turned = exitTurnFrom ~= nil and exitTurnTo:Dot(facing) < 0.9
+		if (exitTurnFrom == nil and fresh and gap > 0.2) or turned then
+			exitTurnFrom = now - dt
+			exitTurnSeconds = LocomotionCore.exitTurnSeconds(gap, GameConfig.Locomotion)
+			exitTurnTo = facing
+		end
+		local from = exitTurnFrom
+		if from and now - dt >= from + exitTurnSeconds then
+			exitTurnFrom = nil
+		end
+		turnFrom, turnSeconds = exitTurnFrom, exitTurnSeconds
+	end
+	if turnFrom and turnSeconds then
+		local x, z = LocomotionCore.easeTurn(
+			bodyFacing.X,
+			bodyFacing.Z,
+			facing.X,
+			facing.Z,
+			(now - dt - turnFrom) / turnSeconds,
+			(now - turnFrom) / turnSeconds
+		)
+		bodyFacing = Vector3.new(x, 0, z)
+	elseif cameraDriven or snapFacing then
 		bodyFacing = facing
 		snapFacing = false
 	else

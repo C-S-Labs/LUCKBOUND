@@ -48,8 +48,11 @@ Animate script is off too: the same stock animation assets are played by the
 controller from our speed and mode, until LUCKBOUND has its own animations.
 
 **Turning** (owner, 2026-09-28). The facing is written to the root directly every frame, never turned by
-the controller's torque, which lagged. There are two kinds of turn:
+the controller's torque, which lagged. There are three kinds of turn:
 - **Camera-driven turns (shoulder camera) and a roll's start are instant.** A lag here put rolls off-aim.
+- **Turns into and out of a weapon move gather and settle** (owner, 2026-12-22; `LocomotionCore.easeTurn`): done within
+  `LockTurnShare` of the wind-up, so the strike is straight; a turn just after it eases over `LockExitTurnSeconds`. Travel stays
+  immediate. The shoulders and weapon lead the turn (`AttackTurnTwist*`). Applies with the shoulder camera too.
 - **Every other turn is a smooth rotation**: a new movement direction, turning toward a lock-on target,
   and the return after a roll. It turns at 480°/s (`TurnDegreesPerSecond`), up to 2.5× that for a full
   reversal (`ReversalTurnBoost`).

@@ -36,6 +36,30 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 293 — 2026-12-22 — A new direction in the middle of a combo turns, not snaps
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,601 passing
+
+### Done
+- Changing direction into, between or after swings: the body eases round (`LocomotionCore.easeTurn`) within 90% of the next swing's
+  wind-up (at most 0.36 s), slow to start and fastest halfway, so every strike still comes out straight; the first turn after an attack eases too (0.26 s for an about-face). Every weapon.
+- The shoulders and the blade lead that turn by up to 30 degrees and the body banks into it. No new clips.
+- Before: up to 1,200 degrees/s from the first frame with a rigid body, and instant with the shoulder camera.
+
+### Decisions made
+- Travel is untouched: input still moves the character at once (owner wants to turn on a dime). Ordinary turns and rolls unchanged.
+
+### Stopped at
+Not played in Studio.
+
+### Next
+1. Owner Studio check: swing, reverse, swing again; with and without the shoulder camera and lock-on.
+2. Offered, not approved here: slightly longer steps on the follow-up swings and moving again sooner after a swing, so he keeps up
+   with an enemy. Then Session 291's "Next".
+
+### Leftovers
+None: nothing was replaced.
+
+---
 ## Session 292 — 2026-12-22 — Players come back after a death or a fall
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,565 passing
 

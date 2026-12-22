@@ -124,6 +124,7 @@ local function lockFor(
 	local permissions = CombatCore.permissions(state, moveset(), startedAt)
 	local spec: any = {
 		DurationSeconds = CombatCore.totalSeconds(attack),
+		WindUpSeconds = attack.Timeline.StartupSeconds, -- the body turns to the aim within it
 		SpeedMultiplier = m.SpeedMultiplier or 0,
 		AllowRoll = permissions.AllowRoll,
 		AllowAirDash = permissions.AllowAirDash,

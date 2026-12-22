@@ -492,6 +492,11 @@ function LocomotionCore.lock(state: any, now: number, spec: any, t: any): any
 		if length > 1e-6 then
 			lockTable.FaceX = spec.FaceX / length
 			lockTable.FaceZ = spec.FaceZ / length
+			if spec.WindUpSeconds then
+				lockTable.TurnFrom = now
+				lockTable.TurnSeconds =
+					math.min(spec.WindUpSeconds * t.LockTurnShare, t.LockTurnMaxSeconds)
+			end
 		end
 	end
 	-- CARRIED MOMENTUM (optional): airborne, the lock keeps this speed (capped like a step) along CarryX/Z when
@@ -655,6 +660,46 @@ function LocomotionCore.turnToward(
 	local delta = (target - current + math.pi) % (2 * math.pi) - math.pi
 	local angle = current + math.clamp(delta, -maxRadians, maxRadians)
 	return math.cos(angle), math.sin(angle)
+end
+
+--- A turn with weight: gathers speed, is fastest halfway and settles on the target. `from` and `to` are how far
+--- through the turn (0..1) this frame starts and ends; a target that moves on the way is still met at 1. Returns the
+--- new (x, z).
+function LocomotionCore.easeTurn(
+	x: number,
+	z: number,
+	targetX: number,
+	targetZ: number,
+	from: number,
+	to: number
+): (number, number)
+	local function remaining(u: number): number
+		local c = math.clamp(u, 0, 1)
+		return 1 - c * c * (3 - 2 * c)
+	end
+	local before = remaining(from)
+	if before <= 1e-4 then
+		return targetX, targetZ
+	end
+	local current = math.atan2(z, x)
+	local target = math.atan2(targetZ, targetX)
+	local gap = (target - current + math.pi) % (2 * math.pi) - math.pi
+	local angle = target - gap * remaining(to) / before
+	return math.cos(angle), math.sin(angle)
+end
+
+--- The active lock's turn onto its facing: when it began and how long it takes, or nil when it has none.
+function LocomotionCore.lockTurn(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if lock and lock.TurnSeconds then
+		return lock.TurnFrom, lock.TurnSeconds
+	end
+	return nil, nil
+end
+
+--- How long the first turn after a weapon move takes: a full about-face LockExitTurnSeconds, a smaller one less.
+function LocomotionCore.exitTurnSeconds(gapRadians: number, t: any): number
+	return t.LockExitTurnSeconds * math.sqrt(math.clamp(math.abs(gapRadians) / math.pi, 0.1, 1))
 end
 
 --- Which profile applies: EXPEDITION inside a loaded stage, HUB otherwise.

@@ -13497,6 +13497,48 @@ do
 		)
 		check("the step ends on time", LocomotionCore.lockStepDirection(stepped, 0.6) == nil)
 
+		-- Turning into an attack: gathers, settles, never overshoots, and is done before the blade comes round.
+		for _, moveset in
+			{
+				__require("Weapons").FIXTURE_SWEEP.Moveset,
+				__require("Weapons").FIXTURE_SWEEP.AltGrips.TWO.Moveset,
+			}
+		do
+			for id, attack in moveset.Attacks do
+				local lock = LocomotionCore.lock(fresh(), 0, {
+					DurationSeconds = 1,
+					FaceX = -1,
+					FaceZ = 0.02,
+					WindUpSeconds = attack.Timeline.StartupSeconds,
+				}, t)
+				local from, seconds = LocomotionCore.lockTurn(lock, 0)
+				local x, z, before, biggest, first = 1, 0, math.pi, 0, 0
+				local steady = true
+				for i = 1, math.floor(attack.Timeline.StartupSeconds * 60) do
+					x, z = LocomotionCore.easeTurn(
+						x,
+						z,
+						-1,
+						0.02,
+						((i - 1) / 60 - from) / seconds,
+						(i / 60 - from) / seconds
+					)
+					local gap = math.acos(math.clamp((-x + 0.02 * z) / math.sqrt(1.0004), -1, 1))
+					steady = steady and gap <= before + 1e-6
+					if i == 1 then
+						first = before - gap
+					end
+					biggest = math.max(biggest, before - gap)
+					before = gap
+				end
+				check(`{id}: an about-face is finished before the strike`, math.deg(before) < 3)
+				check(
+					`{id}: the turn gathers and never swings past`,
+					steady and first < biggest / 2
+				)
+			end
+		end
+
 		-- An attack begun on the run (Movement.CarryIn): the sword's own first swing.
 		local first = __require("Weapons").FIXTURE_SWEEP.Moveset.Attacks.SWEEP_L1
 		local function swingFrom(speed, x, z)

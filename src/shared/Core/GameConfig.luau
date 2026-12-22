@@ -1850,6 +1850,14 @@ local GameConfig = {
 		-- A bigger change of direction turns faster, up to this multiple for a
 		-- full reversal, so turning back is a quick pivot, not a wide circle.
 		ReversalTurnBoost = 1.5,
+		-- Turning INTO a weapon move and out of one (owner 2026-12-22: a new direction in the middle of a combo
+		-- snapped). The turn gathers, is fastest halfway and settles, and is over by LockTurnShare of the move's
+		-- wind-up, so the strike always comes out straight. For LockExitWindowSeconds after a move hands movement
+		-- back, a change of direction turns the same way, taking LockExitTurnSeconds for a full about-face.
+		LockTurnShare = 0.9,
+		LockTurnMaxSeconds = 0.36,
+		LockExitTurnSeconds = 0.26,
+		LockExitWindowSeconds = 0.4,
 
 		-- === SHOULDER CAMERA (our shift lock) ===
 		-- Left Ctrl toggles it: the mouse locks to the centre, the camera
@@ -1986,6 +1994,11 @@ local GameConfig = {
 		MaxBankDegrees = 11,
 		BankPerTurnRate = 2.4, -- degrees per rad/s, scaled by speed
 		LeanSmoothSeconds = 0.12,
+		-- During an attack, and just after it, the shoulders (and the weapon) lead a turn and the body banks into it.
+		AttackTurnTwistPerRate = 1.1, -- degrees per rad/s
+		AttackTurnTwistMaxDegrees = 30,
+		AttackTurnBankShare = 0.3, -- of the twist
+		AttackTurnTwistSmoothSeconds = 0.04,
 
 		-- === HEAD LOOK ===
 		-- The head turns toward the lock-on target, or where the camera looks.
