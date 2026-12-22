@@ -1821,6 +1821,8 @@ local GameConfig = {
 		RollDustSeconds = 0.45,
 		RollDustSizeStuds = 1.5,
 		RollDustTransparency = 0.55,
+		RollDustSpeed = 7, -- studs/s at the fastest, kicked back
+		RollDustFloorReachStuds = 6, -- this far below the body's centre still counts as its floor
 		-- The procedural roll while there is no clip for that direction: the
 		-- body tumbles forward, backward or sideways, relative to facing,
 		-- dipping this far at its lowest. Drawn locally; other players see

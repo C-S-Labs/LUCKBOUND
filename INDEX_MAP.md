@@ -788,7 +788,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_ABILITIES.md
 
-- `docs/PLAYER_ABILITIES.md` (483) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-05
+- `docs/PLAYER_ABILITIES.md` (483) - LUCKBOUND — Player Abilities & Upgrades · 2026-12-22
   - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:175, Adding real animations: where and how:222, 2.55 Built: the shoulder camera (our shift lock):256, 2.6 Built: lock-on (optional):265, 3. Planned: the Fate Tree:299, FORTUNE — what the roll can reach:315, ENDURANCE — how long you last out there:328, DISCOVERY — what a world yields:339, CRAFT — what your gear becomes:351, Node shapes worth having:361, 4. Planned: movement abilities beyond the two:372, 5. Where these would live:393, 6. How fighting drives movement (the weapon contract):408, 6.1 Weapon stances: how holding a weapon changes the body (d:434, 7. Planned: player combat, the next major system (owner, 202:466
 
 ### docs/PLAYER_ANIMATION_BRIEF.md
@@ -818,7 +818,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (510) - LUCKBOUND — Project Status · 2026-10-08
+- `docs/STATUS.md` (510) - LUCKBOUND — Project Status · 2026-12-22
   - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:86, 3. Decisions locked in:408, Why true RNG matters downstream:434, 4. Open items (one line each; details are in the archive und:447, 5. Environment:492, Startup:500
 
 ### docs/TESTING.md
@@ -908,7 +908,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9259) - LUCKBOUND — Work Log · 2026-10-08
+- `docs/WORKLOG.md` (9259) - LUCKBOUND — Work Log · 2026-12-22
   - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 247 — 2026-12-22 — Roll: short dive, 20 studs, soft :39, Done:42, Decisions made:48, Stopped at:54, Next:57, Leftovers:61, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:66, Done:70, Decisions made:77, Stopped at:81, Next:84, Leftovers:87, Session 245 — 2026-10-08 — Emberfall preservation-first prod:92, Done:96, Decisions made:102, Stopped at:106, Next:109, Leftovers:112, Session 244 — 2026-10-05 — Accept movement baseline and prep:117, Done:120, Decisions made:125, Stopped at:129, Next:132, Leftovers:136, Session 243 — 2026-10-05 — Give running a coordinated should:141, Done:144, Decisions made:149, Stopped at:153, Next:156, Leftovers:160, Session 242 — 2026-10-05 — First movement walk: immediate da:165, Done:168, Decisions made:176, Stopped at:180, ... +1250 more
 
 ### docs/archive
@@ -989,8 +989,8 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `AmbienceController.luau`: quality:72, make:79, setAsideScene:89, buildScene:98, buildCloudSea:148, buildMotes:232, step:269, AmbienceController.enter:338, AmbienceController.leave:360
 - `src/client/Controllers/AtmosphereEffects.luau` (1264) - The scenario atmospheres' effects (Content/Atmospheres), drawn round the · 2026-10-01
   - `AtmosphereEffects.luau`: LOCKDOWN:36, SIEGE:48, STORMHAWK:58, RIME:68, RECLAIMED:80, AETHER_SURGE:92, UNMOORING:102, num:123, col:126, vec:129, part:133, prop:149, readMap:179, randomIn:259, band:270, buildLights:278, lightLevel:311, newMover:337, buildGraph:359, route:399, hover:422, newRoute:427, stepMover:443, buildFlyers:474, bolt:516, buildWeather:572, buildDome:622, buildPlumes:672, beam:712, anchorAt:726, buildAurora:738, buildRibbons:832, buildDebris:939, buildCanopy:990, applyTint:1011, AtmosphereEffects.enter:1040, AtmosphereEffects.updateAnchors:1220, AtmosphereEffects.leave:1229, AtmosphereEffects.setTint:1256
-- `src/client/Controllers/CharacterAnimator.luau` (923) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-05
-  - `CharacterAnimator.luau`: bend:114, findJoint:118, makeSound:127, loadTrack:137, stockId:159, CharacterAnimator.bind:202, CharacterAnimator.unbind:370, playOneShot:403, CharacterAnimator.onJump:425, CharacterAnimator.onLand:434, slotDirection:452, CharacterAnimator.onRoll:462, windPart:516, setWeight:627, CharacterAnimator.update:646, CharacterAnimator.overrideSlot:876, CharacterAnimator.describeSlots:910
+- `src/client/Controllers/CharacterAnimator.luau` (923) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-12-22
+  - `CharacterAnimator.luau`: bend:114, findJoint:118, makeSound:127, loadTrack:137, stockId:159, CharacterAnimator.bind:202, CharacterAnimator.unbind:370, playOneShot:403, CharacterAnimator.onJump:425, CharacterAnimator.onLand:434, slotDirection:452, CharacterAnimator.onRoll:462, windPart:515, setWeight:627, CharacterAnimator.update:646, CharacterAnimator.overrideSlot:876, CharacterAnimator.describeSlots:910
 - `src/client/Controllers/DebugCommands.luau` (939) - Developer commands, client half. Testing tooling, not a feature. · 2026-10-05
   - `DebugCommands.luau`: DebugCommands.onOutput:49, emit:53, say:67, fail:71, stopFlying:82, startFlying:98, toggleFly:172, setSpeed:185, teleport:227, currentStage:271, currentChunks:300, toggleNoclip:332, setOverlay:376, setStats:438, setProps:489, sorted:512, DebugCommands.sources:606, DebugCommands.describeChunk:611, onOff:622, DebugCommands.bindPanel:630, locomotion:644, DebugCommands.run:852, DebugCommands.runLine:879, DebugCommands.init:886
 - `src/client/Controllers/EventController.luau` (167) - The client's mirror of what is happening to the world. Build spec §4.1. · 2026-09-25
@@ -1170,7 +1170,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-25
-- `src/shared/Core/GameConfig.luau` (2160) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-05
+- `src/shared/Core/GameConfig.luau` (2162) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
   - `HubMenuCore.luau`: HubMenuCore.panels:20, HubMenuCore.panelById:31, HubMenuCore.destinations:41, HubMenuCore.destinationById:52, HubMenuCore.landingPoint:64, HubMenuCore.isVisible:71, HubMenuCore.newState:80, HubMenuCore.reduce:98, HubMenuCore.canTravel:149, HubMenuCore.travelTiming:180
 - `src/shared/Core/KeyCore.luau` (58) - The pure half of vault keys (build spec §7.5). Owner-directed 2026-09-23: · 2026-09-25
@@ -1252,7 +1252,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tests/cases.luau
 
-- `tests/cases.luau` (12277) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-10-05
+- `tests/cases.luau` (12277) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-22
   - `cases.luau`: group:52, check:57, throws:70, lcg:76, profile:87, cfg:95
 
 ### tests/check_chunk_loader.py
@@ -1318,7 +1318,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/gen_player_anims.py
 
-- `tools/gen_player_anims.py` (814) - Generates the player's hand-authored animation clips as Roblox KeyframeSequences. · 2026-10-05
+- `tools/gen_player_anims.py` (814) - Generates the player's hand-authored animation clips as Roblox KeyframeSequences. · 2026-12-22
   - `gen_player_anims.py`: rot_x:76, rot_y:81, rot_z:86, matmul:91, euler_xyz:95, catmull_rom:100, matvec:173, lowest_point:177, foot_tips:201, ground_speed:222, ground:250, air_height:266, channel:281, sample:290, time_reversed:314, shift_phase:319, mirror:327, tuck:343, ready:360, with_root:375, dive:381, run_step:453, strafe_step:500, fmt:683, cframe_xml:687, Refs:698, pose_xml:707, build:719, check:753, main:780
 
 ### tools/gen_sky_creatures.py

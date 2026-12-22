@@ -510,7 +510,6 @@ end
 
 -- A pale, faintly blue white: air, not light. Kept apart from gold, which
 -- the game uses for things to press.
-local DUST_FLOOR_REACH = 6 -- studs below the body's centre that still count as its floor
 local WIND_COLOR = Color3.fromRGB(226, 238, 255)
 
 local function windPart(size: Vector3, cf: CFrame, transparency: number): Part
@@ -589,7 +588,8 @@ puffDust = function(root: BasePart, worldDirection: Vector3, count: number)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { root.Parent :: Instance }
-	local hit = Workspace:Raycast(root.Position, Vector3.new(0, -DUST_FLOOR_REACH, 0), params)
+	local hit =
+		Workspace:Raycast(root.Position, Vector3.new(0, -tune.RollDustFloorReachStuds, 0), params)
 	if not hit then
 		return
 	end
@@ -605,7 +605,7 @@ puffDust = function(root: BasePart, worldDirection: Vector3, count: number)
 	dust.Color = ColorSequence.new(DUST_COLOR)
 	dust.LightInfluence = 1
 	dust.EmissionDirection = Enum.NormalId.Back
-	dust.Speed = NumberRange.new(3, 7)
+	dust.Speed = NumberRange.new(tune.RollDustSpeed * 0.5, tune.RollDustSpeed)
 	dust.SpreadAngle = Vector2.new(35, 35)
 	dust.Drag = 5
 	dust.Acceleration = Vector3.new(0, 2, 0)
