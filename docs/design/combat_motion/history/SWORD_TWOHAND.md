@@ -9,7 +9,9 @@ pose (right fist at the grip, left 0.7 lower on the hilt) and the arm solver pic
 - The forearms cross in front of the torso for two hands on one hilt (2-stud torso, 0.32 forearm radius): the
   checker's forearm clearance reads -0.14..-0.46 on every 2H clip. Visual call, not a defect, unless the owner sees it.
 - Lower (left) hand on an upright blade: wrist deviation 63-78; shoulder twist ~100.
-- Sprint carry: blade low outside the RIGHT leg (the left hand cannot reach a hilt carried to the left hip).
+- Sprint carry: until pass 05 the blade sat low outside the RIGHT leg, tilted back; the owner rejects backward blades, so it is now the
+  guard tipped forward. The left hand cannot reach a hilt carried to the left hip.
+- Pass 05 (2026-12-22, pending owner): wind-ups gather speed, carries nod with the stride, running footwork for L1 and H1.
 
 ## Passes
 

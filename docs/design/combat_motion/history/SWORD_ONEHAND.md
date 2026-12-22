@@ -44,6 +44,8 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
 19. **A carried weapon follows the arm.** Never hold its direction fixed in space (it reads as anchored to an axis, pass 19), and
     never pump it on every step (pass 18 and before): one rise and one dip per stride, a beat behind the hand (pass 20).
 20. **An attack begun on the run needs running legs**: plant, knee drive, a longer and lower lunge (pass 20).
+21. **Be generous with movement** (owner, 2026-12-22: "I don't think you're overdoing it"): emphasise it in the places that carry
+    weight, the way Elden Ring does, rather than calming everything down.
 
 ## Passes
 

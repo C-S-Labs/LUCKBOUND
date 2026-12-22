@@ -24,10 +24,17 @@ import r15_body as B  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 FPS = 30
-BEFORE = os.path.join(ROOT, "assets", "source", "animation", "history", "sword_onehand", "19_windup_stride_draw", "before")
+HISTORY = os.path.join(ROOT, "assets", "source", "animation", "history")
+BEFORE = {
+    False: os.path.join(HISTORY, "sword_onehand", "19_windup_stride_draw", "before"),
+    True: os.path.join(HISTORY, "sword_twohand", "05_inertia_living_carry_run_lunge", "before"),
+}  # by two-handed
 OUT = os.path.join(ROOT, "assets", "rbxm", "animations")
 TIP_STUDS = 4.0
-RA = B.rx(-90) @ B.euler(-15.0, 90.0, 0.0)  # Sword.luau grip ONE
+RA = {
+    False: B.rx(-90) @ B.euler(-15.0, 90.0, 0.0),  # Sword.luau grip ONE
+    True: B.rx(-90) @ B.euler(-25.0, 75.0, 0.0),  # grip TWO
+}
 
 # end: the top of the wind-up in the original clip (s); add: seconds the wind-up gains; slow / settle: how late the
 # lift gathers speed and how softly it arrives (1 = constant speed at that end).
@@ -35,6 +42,8 @@ SPECS = {
     "STANCE_ATK_SWEEP_L1": dict(end=0.32, add=0.11, slow=2.7, settle=1.7),
     "STANCE_ATK_SWEEP_L1R": dict(end=0.1, add=0.05, slow=2.2, settle=1.0),
     "STANCE_ATK_SWEEP_H1": dict(end=0.5, add=0.0, slow=2.4, settle=1.6),
+    "STANCE_ATK_SWEEP2H_L1": dict(end=0.31, add=0.11, slow=2.6, settle=1.7),
+    "STANCE_ATK_SWEEP2H_H1": dict(end=0.5, add=0.0, slow=2.2, settle=1.6),
 }
 
 
@@ -65,16 +74,20 @@ def at(frames, t):
     return frames[-1][1]
 
 
-def tip(pose):
+def two_handed(name):
+    return "2H" in name
+
+
+def tip(pose, two=False):
     values = {n: rt for n, rt in pose.items() if n != "HumanoidRootPart"}
     r, joint = B.fk(values)["RightHand"][:2]
-    return np.asarray(joint) + np.asarray(r) @ (np.array([0.0, -0.283, 0.0]) + RA[:, 1] * TIP_STUDS)
+    return np.asarray(joint) + np.asarray(r) @ (np.array([0.0, -0.283, 0.0]) + RA[two][:, 1] * TIP_STUDS)
 
 
-def clock(frames, spec):
+def clock(frames, spec, two=False):
     """new seconds -> original seconds."""
     fine = np.linspace(0.0, spec["end"], 241)
-    points = np.array([tip(at(frames, t)) for t in fine])
+    points = np.array([tip(at(frames, t), two) for t in fine])
     travel = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))])
     travel = travel / travel[-1] + np.linspace(0, 1e-6, len(fine))  # strictly rising
     new_end = spec["end"] + spec["add"]
@@ -95,7 +108,7 @@ def apply(src, dst, name):
     import gen_player_anims as G
 
     spec, frames = SPECS[name], read(src)
-    original, length = clock(frames, spec), frames[-1][0] + spec["add"]
+    original, length = clock(frames, spec, two_handed(name)), frames[-1][0] + spec["add"]
     n = round(length * FPS)
     times = [i * length / n for i in range(n + 1)]
     keys, prev = [], {}
@@ -115,4 +128,4 @@ def apply(src, dst, name):
 
 if __name__ == "__main__":
     for clip in SPECS:
-        apply(os.path.join(BEFORE, clip + ".rbxmx"), os.path.join(OUT, clip + ".rbxmx"), clip)
+        apply(os.path.join(BEFORE[two_handed(clip)], clip + ".rbxmx"), os.path.join(OUT, clip + ".rbxmx"), clip)

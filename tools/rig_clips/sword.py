@@ -725,19 +725,7 @@ def register(core):
 
 
 
-    def sword2h_walk():
-        return carry2h("STANCE_SWORD2H_WALK", 1.0, (0.5, 1.2, -1.25), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -8, 0.1, torso_yaw=-12)
-
-
-    def sword2h_run():
-        return carry2h("STANCE_SWORD2H_RUN", 0.7, (0.6, 1.25, -1.3), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -12, 0.15, lift=0.08, twist=5, torso_yaw=-12)
-
-
-    def sword2h_sprint():
-        """Sprint: the sword carried low with both hands, hilt in front of the right hip, the blade trailing down and back
-        outside the right leg."""
-        return carry2h("STANCE_SWORD2H_SPRINT", 0.55, (0.75, 0.75, -1.5), (0.81, -0.2, 0.55), (0.0, 0.94, 0.34), -16, 0.06, lift=0.06, torso_yaw=-10, twist=2)
-
+    # The two-hand walk, run and sprint carries come from tools/run_gait.py.
 
     def sword2h_lockon():
         return carry2h("STANCE_SWORD2H_LOCKON", 1.6, (0.5, 1.2, -1.35), (0.05, 0.97, -0.25), (0.0, 0.25, 0.97), -10, 0.03, lift=0.02, torso_yaw=-30, twist=1)
@@ -998,6 +986,6 @@ def register(core):
     carry2h = partial(core.carry2h, weapon_grip=GRIP_TWO, idle=SW2_IDLE, lhand=SW2_LHAND)
 
     CLIPS = [sword_idle, sword_lockon, sword_draw, sword_unequip, sword_l1, sword_l2, sword_l3, sword_l4, sword_l1r, sword_h1, sword_h2, sword_jl, sword_jh, sword_js]
-    CLIPS += [sword2h_idle, sword2h_walk, sword2h_run, sword2h_sprint, sword2h_lockon, sword2h_draw, sword2h_unequip]
+    CLIPS += [sword2h_idle, sword2h_lockon, sword2h_draw, sword2h_unequip]
     CLIPS += [sword2h_l1, sword2h_l2, sword2h_l3, sword2h_h1, sword2h_h2, sword2h_jl, sword2h_jh, sword2h_js]
     return CLIPS

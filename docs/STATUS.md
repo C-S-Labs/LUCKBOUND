@@ -17,6 +17,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Owner acceptance and green PR CI remain required before actual main merge.
 
 
+- **Two-hand sword and running heavies (awaiting owner Studio check; WORKLOG 291).** Six weapon sets remain: greatsword, spear and staff,
+  two grips each.
 - **Sword carry and running lunge (owner 2026-12-22, awaiting Studio check; WORKLOG 290):** the blade follows the arm in the walk, run
   and sprint; the first light swing has its own running clip and a longer lunge. Suite: 1,565 passing.
 - **First swing carries the run in (owner liked it; WORKLOG 289):** sword L1 / H1, both grips.

@@ -36,6 +36,35 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 291 — 2026-12-22 — Two-hand sword brought up to the one-hand's standard; running heavies
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,565 passing
+
+### Done
+- Owner: the two-hand grip of the sword and of every weapon needs the work too; the carry movement is NOT overdone, emphasise movement
+  in particular places, the target is how Elden Ring feels.
+- **Two-hand sword**: SWEEP2H_L1 / H1 wind-ups gather speed (`tools/windup.py`; L1 gains 0.11 s, its timings moved to match); walk, run
+  and sprint carries ride on the body and nod once per stride with both hands locked to the hilt (`tools/run_gait.py`, TWO).
+- **Running footwork** (`tools/run_lunge.py`) for SWEEP_H1, SWEEP2H_L1 and SWEEP2H_H1 as well as SWEEP_L1.
+- One-hand carry swing raised by about 40%; the blade still clears the floor.
+
+### Decisions made
+- The two-hand sprint no longer tucks the blade back outside the right leg: it is tipped forward in front.
+- The two-hand grip keeps its raised guard when idle (no RelaxedIdle): open question for the owner.
+
+### Stopped at
+Not played in Studio. SWEEP2H_L2 / L3 / H2 not re-timed.
+
+### Next
+1. Owner Studio check of both sword grips.
+2. The six other sets, in this order: greatsword two-hand then one-hand (keep how it is held), spear two-hand then one-hand (new attack
+   system), staff caster then melee. windup.py, run_gait.py and run_lunge.py are the shared tools for all of them.
+3. Then Session 288's items 4 and 5 (immersion, reviewed cleanup).
+
+### Leftovers
+The five replaced clips are in `history/sword_twohand/05_inertia_living_carry_run_lunge/before/`. Three are read by the tools (the run
+carry, L1, H1): keep. The walk and sprint can go once the owner approves.
+
+---
 ## Session 290 — 2026-12-22 — The sword moves with the arm; a real running lunge
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,565 passing
 

@@ -8,7 +8,7 @@ are even by construction and the planted foot moves at a constant speed (no slid
 per stride it rises as the arm comes forward and dips as it goes back, a beat late, so it has weight (owner,
 2026-12-22: a blade that kept one direction read as anchored to an axis). The walk's sword carry is built here too.
 
-    python tools/run_gait.py            # writes the five clips and their measured speeds
+    python tools/run_gait.py            # writes the eight clips and their measured speeds
     python tools/run_gait.py --out DIR  # writes the clips to DIR only
 
 Phase 0 of every table is that foot's own ground contact. The leg clips keep the LEFT-foot strike phases of the
@@ -41,21 +41,21 @@ GAITS = {
         ankle=[(0.0, -0.86, 0.27, 6), (0.25, 1.10, 0.52, -34), (0.38, 1.36, 1.0, -62), (0.56, 0.5, 1.12, -46),
                (0.75, -0.55, 0.86, -10), (0.9, -1.0, 0.45, 10)],
         hip=1.75, bob=0.07, lean=-16, hip_yaw=9, chest_yaw=13, roll=2.5,
-        arm=34, elbow=78, sword_arm=25, sword_elbow=19, sword_bend=13, blade=(-10, 10, 2),
+        arm=34, elbow=78, sword_arm=25, sword_elbow=19, sword_bend=13, blade=(-7, 14, 3),
     ),
     "Sprint": dict(
         frames=17, strike=0.412, stance=0.21, carry="STANCE_ONEHAND_SPRINT",
         ankle=[(0.0, -0.9, 0.27, 6), (0.21, 1.22, 0.6, -40), (0.34, 1.5, 1.1, -74), (0.53, 0.55, 1.3, -52),
                (0.74, -0.75, 1.02, -8), (0.9, -1.12, 0.5, 12)],
         hip=1.71, bob=0.08, lean=-27, hip_yaw=11, chest_yaw=15, roll=3,
-        arm=46, elbow=88, sword_arm=29, sword_elbow=20, sword_bend=14, blade=(-8, 11, 2),
+        arm=46, elbow=88, sword_arm=29, sword_elbow=20, sword_bend=14, blade=(-5, 15, 3),
     ),
 }  # fmt: skip
 # The captured walk keeps its legs; only the chest and arms of its sword carry come from here.
 WALK = dict(
     frames=31, strike=0.195, stance=0.6, carry="STANCE_ONEHAND_WALK", ankle=GAITS["RunForward"]["ankle"],
     hip=1.9, bob=0.03, lean=-5, hip_yaw=4, chest_yaw=6, roll=1.5,
-    arm=18, elbow=24, sword_arm=14, sword_elbow=15, sword_bend=8, blade=(-9, 7, 1),
+    arm=18, elbow=24, sword_arm=14, sword_elbow=15, sword_bend=8, blade=(-6, 10, 1.5),
 )  # fmt: skip
 
 
@@ -148,17 +148,72 @@ def frame(g, p, sword):
     return world, height, over
 
 
+# The two-hand sword's carries: both arms from its guard, the weapon riding on the body with its own weight.
+# tilt: degrees tipped forward from the guard; nod / heave: its once-per-stride pitch (degrees) and rise (studs).
+TWO = {
+    "STANCE_SWORD2H_WALK": dict(gait=WALK, tilt=4, nod=6, heave=0.09, yaw=6),
+    "STANCE_SWORD2H_RUN": dict(gait=GAITS["RunForward"], tilt=12, nod=10, heave=0.16, yaw=10),
+    "STANCE_SWORD2H_SPRINT": dict(gait=GAITS["Sprint"], tilt=24, nod=12, heave=0.18, yaw=11),
+}
+
+
+def swing_to(r, old, new):
+    """Rotation r carried by the smallest turn that takes direction old to new."""
+    old, new = unit(old), unit(new)
+    axis, c = np.cross(old, new), float(old @ new)
+    k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    return (np.eye(3) + k + k @ k / (1 + c)) @ r
+
+
+def two_hand_frame(g, carry, guard, p):
+    """The gait's body with both hands on the hilt: the guard's arms, re-reached to a weapon that swings a beat late."""
+    c = 2 * math.pi
+    world, height, _ = frame(dict(g, chest_yaw=carry["yaw"]), p, True)
+    late = math.cos(c * (p - 0.12))  # the left foot leads, so the right side (and the hilt) comes forward half a cycle on
+    chest = world["UpperTorso"] @ B.ry(-8)  # the left shoulder turned in, so its hand reaches the hilt
+    g0 = {n: np.asarray(v[0]) for n, v in guard.items()}
+    at = {n: np.asarray(v[1]) for n, v in guard.items()}
+    turn = chest @ g0["UpperTorso"].T  # guard space -> this frame
+    tip = B.rx(-carry["tilt"] - world_pitch(chest) + carry["nod"] * -late) @ B.rz(3 * math.cos(c * (p - 0.2)))
+    lift = np.array([0.0, -carry["heave"] * late, 0.05 * late])
+    over = 0.0
+    for n in ("Left", "Right"):
+        shoulder, elbow, wrist = at[n + "UpperArm"], at[n + "LowerArm"], at[n + "Hand"]
+        s = turn @ (shoulder - at["RightUpperArm"])  # all measured from the right shoulder
+        pivot = turn @ (at["RightHand"] - at["RightUpperArm"]) + lift
+        goal = pivot + tip @ turn @ (wrist - at["RightHand"])
+        a, b = np.linalg.norm(elbow - shoulder), np.linalg.norm(wrist - elbow)
+        d = goal - s
+        reach = min(np.linalg.norm(d), a + b - 0.004)
+        over = max(over, np.linalg.norm(d) - reach)
+        line = unit(d)
+        bend = turn @ (elbow - shoulder)
+        bend = unit(bend - line * (bend @ line))
+        x = (a * a + reach * reach - b * b) / (2 * reach)
+        knee = line * x + bend * math.sqrt(max(0.0, a * a - x * x))
+        world[n + "UpperArm"] = swing_to(turn @ g0[n + "UpperArm"], turn @ (elbow - shoulder), knee)
+        world[n + "LowerArm"] = swing_to(turn @ g0[n + "LowerArm"], turn @ (wrist - elbow), line * reach - knee)
+        world[n + "Hand"] = tip @ turn @ g0[n + "Hand"]
+    world["UpperTorso"] = chest
+    return world, height, over
+
+
+def world_pitch(r):
+    """Degrees the torso leans forward (negative is forward): taken out of the weapon so it stays up."""
+    return math.degrees(math.atan2(r[2, 1], r[1, 1])) * 0.8
+
+
 PARENT = {"UpperTorso": "LowerTorso", "Head": "UpperTorso"}
 for _s in ("Left", "Right"):
     PARENT.update({_s + "UpperArm": "UpperTorso", _s + "LowerArm": _s + "UpperArm", _s + "Hand": _s + "LowerArm",
                    _s + "UpperLeg": "LowerTorso", _s + "LowerLeg": _s + "UpperLeg", _s + "Foot": _s + "LowerLeg"})  # fmt: skip
 
 
-def clip(g, sword):
+def clip(g, sword, pose_at=None):
     keys, worst = [], 0.0
     for f in range(g["frames"]):
         p = f / (g["frames"] - 1)
-        world, height, over = frame(g, p, sword)
+        world, height, over = pose_at(p) if pose_at else frame(g, p, sword)
         worst = max(worst, over)
         pose = {}
         for part, r in world.items():
@@ -188,6 +243,16 @@ def main():
     with open(os.path.join(folder, WALK["carry"] + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(G.build(WALK["carry"], data))
     print(f"{WALK['carry']}: {data['length']:.2f} s")
+    import windup
+
+    source = os.path.join(windup.BEFORE[True], "STANCE_SWORD2H_RUN.rbxmx")
+    pose = {n: rt for n, rt in windup.read(source)[0][1].items() if n != "HumanoidRootPart"}
+    guard = B.fk(pose)
+    for name, carry in TWO.items():
+        data, worst = clip(carry["gait"], True, lambda p, c=carry: two_hand_frame(c["gait"], c, guard, p))
+        with open(os.path.join(folder, name + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(G.build(name, data))
+        print(f"{name}: {data['length']:.2f} s, worst arm overreach {worst:.3f}")
     if out:
         return
     path = os.path.join(ROOT, "assets", "source", "animation", "locomotion_speeds.json")

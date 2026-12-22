@@ -289,6 +289,7 @@ return {
 					Presentation = {
 						Slot = "Attack",
 						PreviewKey = "STANCE_ATK_SWEEP_H1",
+						OnTheRun = { PreviewKey = "STANCE_ATK_SWEEP_H1_RUN" }, -- tools/run_lunge.py
 						FadeInSeconds = 0.12,
 						FadeOutSeconds = 0.2,
 						ClipSeconds = 1.312,
@@ -479,12 +480,13 @@ return {
 							Presentation = {
 								Slot = "Attack",
 								PreviewKey = "STANCE_ATK_SWEEP2H_L1",
-								FadeInSeconds = 0.06,
+								OnTheRun = { PreviewKey = "STANCE_ATK_SWEEP2H_L1_RUN" }, -- tools/run_lunge.py
+								FadeInSeconds = 0.12,
 								FadeOutSeconds = 0.18,
-								ClipSeconds = 0.937,
+								ClipSeconds = 1.047,
 							},
 							Timeline = {
-								StartupSeconds = 0.43,
+								StartupSeconds = 0.54,
 								ActiveSeconds = 0.11,
 								RecoverySeconds = 0.26,
 							},
@@ -504,11 +506,11 @@ return {
 								CarryIn = true,
 								StepSpeed = 5.33,
 								StepSeconds = 0.15,
-								StepStartAt = 0.337,
+								StepStartAt = 0.447,
 							},
 							Next = { LIGHT = "SWEEP2H_L2" },
-							Combo = { OpenAt = 0.3, TransitionAt = 0.58 },
-							Cancels = { ROLL = { From = 0.55, To = 0.8 } },
+							Combo = { OpenAt = 0.36, TransitionAt = 0.69 },
+							Cancels = { ROLL = { From = 0.66, To = 0.91 } },
 							Impact = { StaggerWeight = 2 },
 						},
 						-- 2H L2: the rising return cut.
@@ -589,7 +591,8 @@ return {
 							Presentation = {
 								Slot = "Attack",
 								PreviewKey = "STANCE_ATK_SWEEP2H_H1",
-								FadeInSeconds = 0.07,
+								OnTheRun = { PreviewKey = "STANCE_ATK_SWEEP2H_H1_RUN" }, -- tools/run_lunge.py
+								FadeInSeconds = 0.12,
 								FadeOutSeconds = 0.22,
 								ClipSeconds = 1.312,
 							},
