@@ -255,6 +255,53 @@ local function loadingFocus(): BasePart
 	return focus
 end
 
+-- COMING BACK. With CharacterAutoLoads off Roblox respawns nobody, so a death or a fall used to leave the player with
+-- no body for good. One rule covers both: the body died, or it is far below the floor of the map it was on (hub floor
+-- at Y 0; an expedition's map sits thousands of studs up, so Roblox's own fall limit would take many seconds).
+local comingBack: { [number]: boolean } = {}
+
+local function comeBack(player: Player, character: Model, seconds: number)
+	if comingBack[player.UserId] then
+		return
+	end
+	comingBack[player.UserId] = true
+	-- Ends an expedition at once; on an expedition server that also sends them home.
+	local leaving = ExpeditionSystem.lost(player)
+	task.wait(seconds)
+	-- Something else (the dev /respawn) may already have given them a new body.
+	local current = player.Character
+	if player.Parent and not leaving and (current == nil or current == character) then
+		local ok, err = pcall(AvatarStandard.load, player)
+		if not ok then
+			warn(`[LUCKBOUND] could not respawn {player.Name}: {err}`)
+		end
+	end
+	comingBack[player.UserId] = nil
+end
+
+local function watchBody(player: Player, character: Model)
+	local avatar = GameConfig.Avatar
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not humanoid or not humanoid:IsA("Humanoid") or not root or not root:IsA("BasePart") then
+		return
+	end
+	humanoid.Died:Connect(function()
+		comeBack(player, character, avatar.RespawnSeconds)
+	end)
+	local below = 0
+	while player.Parent and (player.Character == character or player.Character == nil) do
+		local floor = ExpeditionSystem.floorFor(player) or 0
+		local gone = not root:IsDescendantOf(Workspace) -- Roblox already removed a body that fell
+		below = if root.Position.Y < floor - avatar.FallBelowFloorStuds then below + 1 else 0
+		if gone or below >= avatar.FallConfirmChecks then
+			comeBack(player, character, avatar.FallRespawnSeconds)
+			return
+		end
+		task.wait(avatar.FallCheckSeconds)
+	end
+end
+
 local function onPlayerAdded(player: Player)
 	-- Before anything else: give them somewhere to replicate around, so the
 	-- hub is arriving while the loading screen plays.
@@ -265,9 +312,11 @@ local function onPlayerAdded(player: Player)
 		-- a stand-in for not having one.
 		player.ReplicationFocus = nil
 		applyMovement(character)
+		watchBody(player, character)
 	end)
 	if player.Character then
 		task.spawn(applyMovement, player.Character)
+		task.spawn(watchBody, player, player.Character)
 	end
 
 	SaveSystem.load(player)

@@ -489,7 +489,9 @@ the network contract fills up with names nothing sends.
 until they press PLAY — they cannot be standing in the hub, prompting the Fate
 Engine, while the screen that is supposed to be hiding the hub is still up. The
 server spawns them on the first `Player_Ready` and ignores any that follow, so
-the remote cannot be used to respawn at will.
+the remote cannot be used to respawn at will. After that the server alone brings a
+player back: on death, or once they are `Avatar.FallBelowFloorStuds` below the floor
+of the map they are on (bootstrap, `comeBack`). Either ends an expedition as DIED.
 
 Travel deserves one note. `Hub_RequestTravel` carries a **destination Id and
 nothing else**. The client never sends a position, and the server never reads

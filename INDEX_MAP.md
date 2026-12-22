@@ -1562,8 +1562,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/PROTOTYPE_BUILD_SPEC.md
 
-- `docs/PROTOTYPE_BUILD_SPEC.md` (1540) - LUCKBOUND — Prototype Build Specification · 2026-10-13
-  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:126, 2. Type & Data Schemas:180, 2.1 Rarity (Constants):184, 2.2 WorldDefinition:200, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:264, 2.4 PlayerProfile — save schema v1:275, 3. The Fate Roll — full specification:297, 3.1 Weights:301, 3.2 First-roll rule:338, 3.3 TRUE RNG — the roll is never weighted by the player:342, 3.3.1 Scripted onboarding — the first 15 rolls:357, 3.4 Server authority and anti-exploit:392, 3.5 Roll sequence (canonical):403, 4. Network Contract:427, Live remotes — this is the complete list:433, Reserved — declared now, implemented in Phase 2/3:501, 4.1 Late joiners — the rule that is easy to get wrong:507, 4.2 Event scope and precedence — added 2026-09-20:517, Universal remote rules:553, 5. Phase 1 Task List — AI-executable:562, 6. Tunables Requiring Your Sign-Off:595, 6.1 Bugs Found Building Phase 1:615, 7. What Phase 1 Deliberately Excludes:644, Amendment index — claim a number here, in the same change:646, 7.1 Amendment: expedition entry, opened 2026-09-16:674, What was opened, and what was not:679, Why it was opened now:693, The switch:702, What it added:708, Anti-exploit, same standard as §3.4:719, The gap this exposes:734, 7.2 Amendment: parties, and expeditions as their own server :744, What was opened:752, The rules:762, How the instance works:776, ... +52 more
+- `docs/PROTOTYPE_BUILD_SPEC.md` (1542) - LUCKBOUND — Prototype Build Specification · 2026-10-13
+  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:126, 2. Type & Data Schemas:180, 2.1 Rarity (Constants):184, 2.2 WorldDefinition:200, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:264, 2.4 PlayerProfile — save schema v1:275, 3. The Fate Roll — full specification:297, 3.1 Weights:301, 3.2 First-roll rule:338, 3.3 TRUE RNG — the roll is never weighted by the player:342, 3.3.1 Scripted onboarding — the first 15 rolls:357, 3.4 Server authority and anti-exploit:392, 3.5 Roll sequence (canonical):403, 4. Network Contract:427, Live remotes — this is the complete list:433, Reserved — declared now, implemented in Phase 2/3:503, 4.1 Late joiners — the rule that is easy to get wrong:509, 4.2 Event scope and precedence — added 2026-09-20:519, Universal remote rules:555, 5. Phase 1 Task List — AI-executable:564, 6. Tunables Requiring Your Sign-Off:597, 6.1 Bugs Found Building Phase 1:617, 7. What Phase 1 Deliberately Excludes:646, Amendment index — claim a number here, in the same change:648, 7.1 Amendment: expedition entry, opened 2026-09-16:676, What was opened, and what was not:681, Why it was opened now:695, The switch:704, What it added:710, Anti-exploit, same standard as §3.4:721, The gap this exposes:736, 7.2 Amendment: parties, and expeditions as their own server :746, What was opened:754, The rules:764, How the instance works:778, ... +52 more
 
 ### docs/RESERVED.md
 
@@ -1577,8 +1577,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (554) - LUCKBOUND — Project Status · 2026-12-22
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:113, 3. Decisions locked in:451, Why true RNG matters downstream:478, 4. Open items (one line each; details are in the archive und:491, 5. Environment:536, Startup:544
+- `docs/STATUS.md` (555) - LUCKBOUND — Project Status · 2026-12-22
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:114, 3. Decisions locked in:452, Why true RNG matters downstream:479, 4. Open items (one line each; details are in the archive und:492, 5. Environment:537, Startup:545
 
 ### docs/TESTING.md
 
@@ -1667,8 +1667,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (10414) - LUCKBOUND — Work Log · 2026-12-22
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 291 — 2026-12-22 — Two-hand sword brought up to the :39, Done:42, Decisions made:50, Stopped at:54, Next:57, Leftovers:63, Session 290 — 2026-12-22 — The sword moves with the arm; a r:68, Done:71, Decisions made:80, Stopped at:84, Next:87, Leftovers:91, Session 289 — 2026-12-22 — The first swing carries over from:95, Done:98, Decisions made:104, Stopped at:108, Next:111, Leftovers:115, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:119, Done:122, Decisions made:132, Stopped at:136, Next:139, Leftovers:154, Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft :159, Done:162, Decisions made:168, Stopped at:176, Next:179, Leftovers:183, Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-aut:188, Done:191, Decisions made:203, Stopped at:207, ... +1503 more
+- `docs/WORKLOG.md` (10434) - LUCKBOUND — Work Log · 2026-12-22
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 292 — 2026-12-22 — Players come back after a death o:39, Done:42, Stopped at:49, Next:52, Leftovers:55, Session 291 — 2026-12-22 — Two-hand sword brought up to the :59, Done:62, Decisions made:70, Stopped at:74, Next:77, Leftovers:83, Session 290 — 2026-12-22 — The sword moves with the arm; a r:88, Done:91, Decisions made:100, Stopped at:104, Next:107, Leftovers:111, Session 289 — 2026-12-22 — The first swing carries over from:115, Done:118, Decisions made:124, Stopped at:128, Next:131, Leftovers:135, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:139, Done:142, Decisions made:152, Stopped at:156, Next:159, Leftovers:174, Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft :179, Done:182, Decisions made:188, Stopped at:196, Next:199, ... +1508 more
 
 ### docs/archive
 
@@ -1791,7 +1791,7 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `STAFF.md`: Stop evidence:17, Tool concern, read-only:25, Leftover cleanup:29, Pass01 resumed stop:33, Pass02 owner-directed shoulder stop:55, Pass03 bounded preflight and same-key continuity-mode export:73, Applied flag-only lifecycle export and final misses:85
 - `docs/design/combat_motion/history/SWORD_ONEHAND.md` (78) - Sword (one hand) — iteration log · 2026-12-22
   - `SWORD_ONEHAND.md`: Rules learned (from the owner's verdicts; they apply to ever:8, Passes:50, Decided next (owner, 2026-10-09):66
-- `docs/design/combat_motion/history/SWORD_TWOHAND.md` (24) - Sword (two hands) — iteration log · 2026-10-09
+- `docs/design/combat_motion/history/SWORD_TWOHAND.md` (24) - Sword (two hands) — iteration log · 2026-12-22
   - `SWORD_TWOHAND.md`: Known limits (R15):7, Passes:16
 - `docs/design/combat_motion/round3_staff_draft_probe.json` (30) · 2026-10-07
 - `docs/design/combat_motion/round3_validation.json` (3850) · 2026-10-07
@@ -1906,8 +1906,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `EquipmentSystem.luau`: entryFor:62, publish:80, fire:93, color:102, degrees:106, tuneKey:110, effectiveGrip:115, applyGrip:125, buildModel:132, seatJoint:204, destroyModel:237, aliveCharacter:244, snapshotOf:256, EquipmentSystem.canEquipWeapon:261, EquipmentSystem.equipWeapon:274, EquipmentSystem.unequipWeapon:316, EquipmentSystem.canSetGrip:337, gripJoint:347, EquipmentSystem.setGrip:357, EquipmentSystem.tuneGrip:392, onRequestGrip:417, EquipmentSystem.isSheathed:442, EquipmentSystem.setSheathed:451, onRequestSheath:494, EquipmentSystem.getEquippedWeapon:516, EquipmentSystem.onChanged:523, EquipmentSystem.setBusyProbe:530, onCharacter:534, track:567, EquipmentSystem.init:586
 - `src/server/Systems/EventSystem.luau` (271) - Global announcements and live events. Build spec §4.1. · 2026-09-25
   - `EventSystem.luau`: EventSystem.syncTo:33, EventSystem.announce:39, EventSystem.startLocal:60, EventSystem.publish:102, EventSystem.trigger:146, EventSystem.endAll:202, EventSystem.triggerFatebreak:218, EventSystem.init:222, EventSystem._state:267
-- `src/server/Systems/ExpeditionSystem.luau` (1615) - Expedition entry, generation and return. Build spec §7.1, and §7.2 for · 2026-10-05
-  - `ExpeditionSystem.luau`: atmosphereFor:121, manifestStore:181, stageFolder:196, gatePart:217, distanceToGate:226, moveCharacter:239, tell:260, syncTimer:271, buildStage:288, groundAt:451, deckAt:465, riftPrompt:471, portalSeat:515, buildEntrance:557, buildExit:602, openExit:624, newGroup:643, dropGroup:730, placeMember:743, teleport:814, sendHome:834, launchInstance:887, ExpeditionSystem.canTestWorld:974, ExpeditionSystem.setTestDestination:980, ExpeditionSystem.gotoExit:990, ExpeditionSystem.isActive:1006, ExpeditionSystem.setSpawnOverride:1012, ExpeditionSystem.spawnOverrides:1016, ExpeditionSystem.isHosting:1020, settle:1030, ExpeditionSystem.finish:1049, completeGroup:1104, enterGuarded:1154, ExpeditionSystem.requestEnter:1292, ExpeditionSystem.isEntering:1310, ExpeditionSystem.forceEnter:1314, hostArrive:1353, ExpeditionSystem.startHost:1389, ExpeditionSystem.init:1466, ExpeditionSystem.bindGatePrompt:1564, ... +1 more
+- `src/server/Systems/ExpeditionSystem.luau` (1629) - Expedition entry, generation and return. Build spec §7.1, and §7.2 for · 2026-10-05
+  - `ExpeditionSystem.luau`: atmosphereFor:121, manifestStore:181, stageFolder:196, gatePart:217, distanceToGate:226, moveCharacter:239, tell:260, syncTimer:271, buildStage:288, groundAt:451, deckAt:465, riftPrompt:471, portalSeat:515, buildEntrance:557, buildExit:602, openExit:624, newGroup:643, dropGroup:730, placeMember:743, teleport:814, sendHome:834, launchInstance:887, ExpeditionSystem.canTestWorld:974, ExpeditionSystem.setTestDestination:980, ExpeditionSystem.gotoExit:990, ExpeditionSystem.isActive:1006, ExpeditionSystem.setSpawnOverride:1012, ExpeditionSystem.spawnOverrides:1016, ExpeditionSystem.isHosting:1020, settle:1030, ExpeditionSystem.floorFor:1050, ExpeditionSystem.lost:1057, ExpeditionSystem.finish:1063, completeGroup:1118, enterGuarded:1168, ExpeditionSystem.requestEnter:1306, ExpeditionSystem.isEntering:1324, ExpeditionSystem.forceEnter:1328, hostArrive:1367, ExpeditionSystem.startHost:1403, ... +3 more
 - `src/server/Systems/FateSystem.luau` (190) - The roll. Build spec §3 and T-111. · 2026-09-25
   - `FateSystem.luau`: nextNumber:30, rollAnchor:36, mayRoll:46, deliver:71, FateSystem.requestRoll:121, FateSystem.forceRoll:152, FateSystem.init:176
 - `src/server/Systems/HubBuilder.luau` (1336) - Procedurally generates The Crossroads into Workspace at runtime. · 2026-10-05
@@ -1926,8 +1926,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `ProgressionSystem.luau`: ProgressionSystem.init:17, ProgressionSystem.award:22, ProgressionSystem.grant:50, ProgressionSystem.recordRoll:76, ProgressionSystem.snapshot:99
 - `src/server/Systems/SaveSystem.luau` (239) - Profile persistence with session locking. Build spec T-109. · 2026-09-25
   - `SaveSystem.luau`: keyFor:29, SaveSystem.load:48, SaveSystem.get:119, SaveSystem.markDirty:123, SaveSystem.save:128, SaveSystem.handOff:172, SaveSystem.release:180, SaveSystem.isVolatile:190, SaveSystem.init:194
-- `src/server/init.server.luau` (308) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-10-13
-  - `init.server.luau`: step:54, applyMovement:202, loadingFocus:239, onPlayerAdded:258
+- `src/server/init.server.luau` (357) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-10-13
+  - `init.server.luau`: step:54, applyMovement:202, loadingFocus:239, comeBack:263, watchBody:282, onPlayerAdded:305
 
 ### src/shared
 
@@ -2026,7 +2026,7 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-25
-- `src/shared/Core/GameConfig.luau` (2358) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
+- `src/shared/Core/GameConfig.luau` (2366) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
 - `src/shared/Core/HitDeliveryCore.luau` (339) - HIT DELIVERY GEOMETRY: how an attack reaches a target. Pure numbers, no · 2026-10-05
   - `HitDeliveryCore.luau`: lerp:22, HitDeliveryCore.progress:27, heightOverlaps:37, HitDeliveryCore.sweepHit:45, pointSegmentDistance:86, HitDeliveryCore.thrustHit:108, HitDeliveryCore.segmentTargetFraction:148, HitDeliveryCore.newProjectile:213, HitDeliveryCore.projectileSegment:243, HitDeliveryCore.advanceProjectile:255, positive:271, HitDeliveryCore.validate:276
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25

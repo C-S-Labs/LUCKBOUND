@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 292 — 2026-12-22 — Players come back after a death or a fall
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,565 passing
+
+### Done
+- Owner: falling off the map never respawns you. Cause: `CharacterAutoLoads` is false (nobody spawns before PLAY) and nothing took over
+  respawning, so ANY death stranded the player. The bootstrap now does it (`watchBody` / `comeBack`): death after 2.5 s, a fall (300
+  studs below the floor of the map they are on, confirmed over three checks) after 0.4 s. Tunables: `GameConfig.Avatar`.
+- An expedition map sits at Y 20,000, so the fall is measured from that map's own floor (`ExpeditionSystem.floorFor`). A death or fall
+  there still ends the expedition as DIED, in the hub or by teleport from an expedition server (`ExpeditionSystem.lost`).
+
+### Stopped at
+Not played in Studio; the test harness has no characters, so only a Studio check proves this one.
+
+### Next
+1. Owner Studio check: walk off the hub; reset from the Roblox menu; fall off an Ethereal Scape island. Then Session 291's "Next".
+
+### Leftovers
+None: nothing was replaced.
+
+---
 ## Session 291 — 2026-12-22 — Two-hand sword brought up to the one-hand's standard; running heavies
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,565 passing
 

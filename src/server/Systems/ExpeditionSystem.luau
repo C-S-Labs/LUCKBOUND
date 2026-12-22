@@ -1046,6 +1046,20 @@ local function settle(player: Player, group: Group, reason: string): (string, nu
 	return outcome, payout.Fate
 end
 
+--- The floor height of the map this player is on, or nil when they are not on an expedition.
+function ExpeditionSystem.floorFor(player: Player): number?
+	local state = active[player.UserId]
+	return if state then state.Group.FloorY else nil
+end
+
+--- A death or a fall, reported by the bootstrap: ends the player's expedition if they are on one. Returns whether they
+--- are leaving this server because of it (a host teleports them home, so they must not be respawned here).
+function ExpeditionSystem.lost(player: Player): boolean
+	local was = active[player.UserId] ~= nil
+	ExpeditionSystem.finish(player, "DIED")
+	return hosting and was
+end
+
 function ExpeditionSystem.finish(player: Player, reason: string): ()
 	local state = active[player.UserId]
 	if not state then

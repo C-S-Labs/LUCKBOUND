@@ -2095,6 +2095,14 @@ local GameConfig = {
 	-- keeping their accessories, clothing, face and colours (Util/AvatarStandard). The animation tooling is authored
 	-- against exactly this body; change the scales and grips / reach / clipping must be re-checked.
 	Avatar = {
+		-- Coming back (server bootstrap; CharacterAutoLoads is off, so nothing else does it). A player this far below
+		-- the floor of where they are has fallen off the map. Falling comes back sooner: there is nothing to watch.
+		RespawnSeconds = 2.5,
+		FallRespawnSeconds = 0.4,
+		FallBelowFloorStuds = 300,
+		FallCheckSeconds = 0.25,
+		-- Checks in a row that must agree: just after a move between maps the server can still see the old position.
+		FallConfirmChecks = 3,
 		Standardize = true,
 		ResetBodyParts = true,
 		Scales = {
