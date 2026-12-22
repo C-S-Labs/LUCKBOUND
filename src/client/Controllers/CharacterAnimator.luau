@@ -1258,8 +1258,12 @@ function CharacterAnimator.playCombatAction(request: any): boolean
 	if not track then
 		return false
 	end
-	local fadeIn, fadeOut, previousOut =
-		AnimationCore.combatFades(request.Presentation, request.Chained == true, GameConfig)
+	local fadeIn, fadeOut, previousOut = AnimationCore.combatFades(
+		request.Presentation,
+		request.Chained == true,
+		GameConfig,
+		request.OnTheRun == true
+	)
 	if combatTrack and combatTrack ~= track then
 		combatTrack:Stop(previousOut)
 	end

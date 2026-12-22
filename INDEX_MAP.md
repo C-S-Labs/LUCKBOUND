@@ -1477,8 +1477,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/COMBAT_FOUNDATION.md
 
-- `docs/COMBAT_FOUNDATION.md` (351) - LUCKBOUND — Combat + Weapon Foundation · 2026-12-22
-  - `COMBAT_FOUNDATION.md`: 1. Ownership (locked by the owner, 2026-10-05):7, 2. Content contracts (data only; `Schema.validateWeapons` ru:20, 3. Combat lifecycle (`CombatCore`, pure, deterministic):106, 4. Hit delivery and damage:138, 5. Network (build spec §4 rows are added in the same change):169, 6. Combat ↔ movement (the only movement-file touches):201, 7. Stance resolution (`AnimationCore` pure + `CharacterAnima:227, 8. Equipment:259, 9. Boundaries deliberately deferred:292, 9b. Fixture clips and references:310, Grip geometry (settled; verified against a live R15 rig):327, 10. How to add a weapon (after this foundation):336, Weapon carry phase sync (2026-10-09):344
+- `docs/COMBAT_FOUNDATION.md` (356) - LUCKBOUND — Combat + Weapon Foundation · 2026-12-22
+  - `COMBAT_FOUNDATION.md`: 1. Ownership (locked by the owner, 2026-10-05):7, 2. Content contracts (data only; `Schema.validateWeapons` ru:20, 3. Combat lifecycle (`CombatCore`, pure, deterministic):106, 4. Hit delivery and damage:138, 5. Network (build spec §4 rows are added in the same change):169, 6. Combat ↔ movement (the only movement-file touches):201, 7. Stance resolution (`AnimationCore` pure + `CharacterAnima:227, 8. Equipment:259, 9. Boundaries deliberately deferred:297, 9b. Fixture clips and references:315, Grip geometry (settled; verified against a live R15 rig):332, 10. How to add a weapon (after this foundation):341, Weapon carry phase sync (2026-10-09):349
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
 
@@ -1577,8 +1577,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (549) - LUCKBOUND — Project Status · 2026-12-22
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:108, 3. Decisions locked in:446, Why true RNG matters downstream:473, 4. Open items (one line each; details are in the archive und:486, 5. Environment:531, Startup:539
+- `docs/STATUS.md` (550) - LUCKBOUND — Project Status · 2026-12-22
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:109, 3. Decisions locked in:447, Why true RNG matters downstream:474, 4. Open items (one line each; details are in the archive und:487, 5. Environment:532, Startup:540
 
 ### docs/TESTING.md
 
@@ -1667,8 +1667,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (10332) - LUCKBOUND — Work Log · 2026-12-22
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:39, Done:42, Decisions made:52, Stopped at:56, Next:59, Leftovers:72, Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft :77, Done:80, Decisions made:86, Stopped at:94, Next:97, Leftovers:101, Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-aut:106, Done:109, Decisions made:121, Stopped at:125, Next:128, Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Cla:134, Done:137, Decisions made:141, Stopped at:144, Next:147, Session 284 — 2026-10-14 — Owner authorizes coupled grip too:150, Done:153, Decisions made:159, Stopped at:162, Next:165, Session 283 — 2026-10-14 — Supporting-hand routes still fail:170, Done:173, Decisions made:179, Stopped at:182, Next:185, Session 282 — 2026-10-14 — Resumed route6 passes Right graph:190, Done:193, ... +1485 more
+- `docs/WORKLOG.md` (10356) - LUCKBOUND — Work Log · 2026-12-22
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 289 — 2026-12-22 — The first swing carries over from:39, Done:42, Decisions made:48, Stopped at:52, Next:55, Leftovers:59, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:63, Done:66, Decisions made:76, Stopped at:80, Next:83, Leftovers:96, Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft :101, Done:104, Decisions made:110, Stopped at:118, Next:121, Leftovers:125, Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-aut:130, Done:133, Decisions made:145, Stopped at:149, Next:152, Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Cla:158, Done:161, Decisions made:165, Stopped at:168, Next:171, Session 284 — 2026-10-14 — Owner authorizes coupled grip too:174, Done:177, Decisions made:183, Stopped at:186, Next:189, Session 283 — 2026-10-14 — Supporting-hand routes still fail:194, ... +1491 more
 
 ### docs/archive
 
@@ -1816,10 +1816,10 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `AmbienceController.luau`: quality:72, make:79, setAsideScene:89, buildScene:98, buildCloudSea:148, buildMotes:232, step:269, AmbienceController.enter:338, AmbienceController.leave:360
 - `src/client/Controllers/AtmosphereEffects.luau` (1264) - The scenario atmospheres' effects (Content/Atmospheres), drawn round the · 2026-10-01
   - `AtmosphereEffects.luau`: LOCKDOWN:36, SIEGE:48, STORMHAWK:58, RIME:68, RECLAIMED:80, AETHER_SURGE:92, UNMOORING:102, num:123, col:126, vec:129, part:133, prop:149, readMap:179, randomIn:259, band:270, buildLights:278, lightLevel:311, newMover:337, buildGraph:359, route:399, hover:422, newRoute:427, stepMover:443, buildFlyers:474, bolt:516, buildWeather:572, buildDome:622, buildPlumes:672, beam:712, anchorAt:726, buildAurora:738, buildRibbons:832, buildDebris:939, buildCanopy:990, applyTint:1011, AtmosphereEffects.enter:1040, AtmosphereEffects.updateAnchors:1220, AtmosphereEffects.leave:1229, AtmosphereEffects.setTint:1256
-- `src/client/Controllers/CharacterAnimator.luau` (1367) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-12-22
-  - `CharacterAnimator.luau`: bend:151, findJoint:155, makeSound:164, loadTrack:174, stockId:196, stopStanceLayers:244, buildStanceLayers:259, stopCombat:280, CharacterAnimator.bind:290, CharacterAnimator.unbind:491, playOneShot:530, CharacterAnimator.onJump:552, CharacterAnimator.onLand:561, slotDirection:579, CharacterAnimator.onRoll:589, windPart:642, setWeight:761, CharacterAnimator.update:780, CharacterAnimator.setStance:1196, actionTrack:1216, CharacterAnimator.playCombatAction:1244, CharacterAnimator.stopCombatAction:1285, CharacterAnimator.playEquipmentAction:1291, CharacterAnimator.overrideSlot:1320, CharacterAnimator.describeSlots:1354
-- `src/client/Controllers/CombatController.luau` (533) - COMBAT, CLIENT SIDE: input, prediction and presentation of the local · 2026-10-09
-  - `CombatController.luau`: now:52, moveset:56, character:61, aimFor:78, lockFor:115, attackMode:144, ctx:161, handle:167, sendAttack:190, press:204, onHeavy:275, bindAction:300, frame:313, onAction:334, CombatController.onHit:357, damageNumber:361, spawnVisual:399, onStateChanged:422, stepVisuals:452, reset:467, CombatController.isBusy:476, CombatController.init:481
+- `src/client/Controllers/CharacterAnimator.luau` (1371) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-12-22
+  - `CharacterAnimator.luau`: bend:151, findJoint:155, makeSound:164, loadTrack:174, stockId:196, stopStanceLayers:244, buildStanceLayers:259, stopCombat:280, CharacterAnimator.bind:290, CharacterAnimator.unbind:491, playOneShot:530, CharacterAnimator.onJump:552, CharacterAnimator.onLand:561, slotDirection:579, CharacterAnimator.onRoll:589, windPart:642, setWeight:761, CharacterAnimator.update:780, CharacterAnimator.setStance:1196, actionTrack:1216, CharacterAnimator.playCombatAction:1244, CharacterAnimator.stopCombatAction:1289, CharacterAnimator.playEquipmentAction:1295, CharacterAnimator.overrideSlot:1324, CharacterAnimator.describeSlots:1358
+- `src/client/Controllers/CombatController.luau` (543) - COMBAT, CLIENT SIDE: input, prediction and presentation of the local · 2026-10-09
+  - `CombatController.luau`: now:52, moveset:56, character:61, aimFor:78, lockFor:116, attackMode:153, ctx:170, handle:176, sendAttack:200, press:214, onHeavy:285, bindAction:310, frame:323, onAction:344, CombatController.onHit:367, damageNumber:371, spawnVisual:409, onStateChanged:432, stepVisuals:462, reset:477, CombatController.isBusy:486, CombatController.init:491
 - `src/client/Controllers/DebugCommands.luau` (949) - Developer commands, client half. Testing tooling, not a feature. · 2026-10-05
   - `DebugCommands.luau`: DebugCommands.onOutput:49, emit:53, say:67, fail:71, stopFlying:82, startFlying:98, toggleFly:172, setSpeed:185, teleport:227, currentStage:271, currentChunks:300, toggleNoclip:332, setOverlay:376, setStats:438, setProps:489, sorted:512, DebugCommands.sources:616, DebugCommands.describeChunk:621, onOff:632, DebugCommands.bindPanel:640, locomotion:654, DebugCommands.run:862, DebugCommands.runLine:889, DebugCommands.init:896
 - `src/client/Controllers/EquipmentController.luau` (220) - EQUIPMENT, CLIENT SIDE: what the local player holds, as the server says. · 2026-10-09
@@ -1836,8 +1836,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `LightningController.luau`: LightningController.init:18
 - `src/client/Controllers/LockOnController.luau` (450) - LOCK-ON: an optional target lock with an over-the-shoulder camera. · 2026-10-01
   - `LockOnController.luau`: pivotOf:45, centreOf:54, aimPoint:64, playerRoot:72, cameraIgnore:82, visible:90, showMarker:100, release:152, measure:179, lockOnto:211, acquire:232, LockOnController.switch:245, toggle:279, easeBack:294, update:311, LockOnController.init:384
-- `src/client/Controllers/LocomotionController.luau` (703) - PLAYER MOVEMENT: walk, sprint, jump, roll and backstep, on our own · 2026-10-10
-  - `LocomotionController.luau`: notifyAction:97, moveDirection:113, launchJump:129, facingHeld:145, beginRoll:149, onJumpPressed:179, onRollPressed:188, insideStage:207, refreshProfile:228, bindCharacter:244, step:331, LocomotionController.init:562, LocomotionController.get:619, LocomotionController.mode:625, LocomotionController.lock:632, LocomotionController.walkSpeed:638, LocomotionController.unlock:642, LocomotionController.setLockPermissions:648, LocomotionController.setActionListener:654, LocomotionController.trySpendStamina:661, LocomotionController.forceProfile:670, LocomotionController.setStamina:676, LocomotionController.profile:681, LocomotionController.lockTargetPosition:686, LocomotionController.shoulderCameraActive:693, LocomotionController.setLockTarget:699
+- `src/client/Controllers/LocomotionController.luau` (708) - PLAYER MOVEMENT: walk, sprint, jump, roll and backstep, on our own · 2026-10-10
+  - `LocomotionController.luau`: notifyAction:97, moveDirection:113, launchJump:129, facingHeld:145, beginRoll:149, onJumpPressed:179, onRollPressed:188, insideStage:207, refreshProfile:228, bindCharacter:244, step:331, LocomotionController.init:567, LocomotionController.get:624, LocomotionController.mode:630, LocomotionController.lock:637, LocomotionController.walkSpeed:643, LocomotionController.unlock:647, LocomotionController.setLockPermissions:653, LocomotionController.setActionListener:659, LocomotionController.trySpendStamina:666, LocomotionController.forceProfile:675, LocomotionController.setStamina:681, LocomotionController.profile:686, LocomotionController.lockTargetPosition:691, LocomotionController.shoulderCameraActive:698, LocomotionController.setLockTarget:704
 - `src/client/Controllers/PartyController.luau` (135) - The client's picture of its party. Build spec §7.2. · 2026-09-25
   - `PartyController.luau`: PartyController.get:39, PartyController.onChanged:45, PartyController.nameOf:56, PartyController.request:63, announceInvite:67, PartyController.init:102
 - `src/client/Controllers/PropController.luau` (456) - Dresses a generated map with its world's ambient scenery (CHUNK_AUTHORING.md · 2026-10-01
@@ -1985,7 +1985,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `Spear.luau`: part:6
 - `src/shared/Content/Weapons/Staff.luau` (170) - FIXTURE_CAST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Staff.luau`: part:6
-- `src/shared/Content/Weapons/Sword.luau` (762) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-12-22
+- `src/shared/Content/Weapons/Sword.luau` (766) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-12-22
   - `Sword.luau`: part:11
 - `src/shared/Content/Weapons/init.luau` (17) - Weapon definition registry, keyed by WeaponDefinition Id (build spec §7.9, · 2026-10-05
 - `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-25
@@ -1997,13 +1997,13 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 - `src/shared/Content/Worlds/init.luau` (17) - World registry. Adding a world = adding one file here and one line below. · 2026-09-25
 - `src/shared/Core/AmbienceCore.luau` (503) - The pure half of a world's ambience: how much of it to draw on this device, · 2026-10-01
   - `AmbienceCore.luau`: AmbienceCore.qualityScale:18, AmbienceCore.scaledCount:27, AmbienceCore.ribbonOpacity:32, AmbienceCore.wrap:50, pickStyle:70, AmbienceCore.layoutClouds:106, checkRange:285, AmbienceCore.validate:295, AmbienceCore.overlay:455, AmbienceCore.pickAtmosphere:482
-- `src/shared/Core/AnimationCore.luau` (665) - HOW THE BODY READS: the maths behind the character's animation, with no · 2026-12-22
-  - `AnimationCore.luau`: clamp:22, AnimationCore.wrap:27, AnimationCore.smoothAlpha:37, AnimationCore.combatFades:50, AnimationCore.suppressStep:67, AnimationCore.suppressScale:88, AnimationCore.canStartAttack:93, AnimationCore.localVelocity:99, AnimationCore.moveAngle:117, AnimationCore.directionalWeights:127, AnimationCore.procedural:150, AnimationCore.runBlend:160, AnimationCore.playbackRate:171, AnimationCore.lean:186, AnimationCore.headLook:212, AnimationCore.carrySync:230, AnimationCore.landing:253, AnimationCore.landingDip:264, AnimationCore.rollDirection:282, AnimationCore.rollYaw:294, AnimationCore.tumble:310, AnimationCore.turnInPlace:332, AnimationCore.transition:346, AnimationCore.plantedFoot:367, AnimationCore.runningSoundRate:374, AnimationCore.hasDirectionalSet:386, AnimationCore.slot:397, AnimationCore.validateSet:445, AnimationCore.clipId:505, AnimationCore.stanceSlot:522, AnimationCore.resolveBaseSlot:544, AnimationCore.stanceWeights:566, AnimationCore.carryReadiness:597, AnimationCore.validateStance:615
+- `src/shared/Core/AnimationCore.luau` (670) - HOW THE BODY READS: the maths behind the character's animation, with no · 2026-12-22
+  - `AnimationCore.luau`: clamp:22, AnimationCore.wrap:27, AnimationCore.smoothAlpha:37, AnimationCore.combatFades:50, AnimationCore.suppressStep:72, AnimationCore.suppressScale:93, AnimationCore.canStartAttack:98, AnimationCore.localVelocity:104, AnimationCore.moveAngle:122, AnimationCore.directionalWeights:132, AnimationCore.procedural:155, AnimationCore.runBlend:165, AnimationCore.playbackRate:176, AnimationCore.lean:191, AnimationCore.headLook:217, AnimationCore.carrySync:235, AnimationCore.landing:258, AnimationCore.landingDip:269, AnimationCore.rollDirection:287, AnimationCore.rollYaw:299, AnimationCore.tumble:315, AnimationCore.turnInPlace:337, AnimationCore.transition:351, AnimationCore.plantedFoot:372, AnimationCore.runningSoundRate:379, AnimationCore.hasDirectionalSet:391, AnimationCore.slot:402, AnimationCore.validateSet:450, AnimationCore.clipId:510, AnimationCore.stanceSlot:527, AnimationCore.resolveBaseSlot:549, AnimationCore.stanceWeights:571, AnimationCore.carryReadiness:602, AnimationCore.validateStance:620
 - `src/shared/Core/ChunkRuntimeCore.luau` (168) - Optional authored boundaries and conditional rooms, build spec §7.7. · 2026-10-01
   - `ChunkRuntimeCore.luau`: ChunkRuntimeCore.lookup:6, ChunkRuntimeCore.expand:20, ChunkRuntimeCore.vector:52, ChunkRuntimeCore.validate:64
 - `src/shared/Core/CodeCore.luau` (101) - CODE REDEMPTION RULES. Pure, so every branch is testable without a player. · 2026-09-25
   - `CodeCore.luau`: CodeCore.normalise:16, CodeCore.find:24, CodeCore.hasRedeemed:37, CodeCore.redeem:51, CodeCore.record:94
-- `src/shared/Core/CombatCore.luau` (572) - THE ATTACK LIFECYCLE: one pure state machine every weapon shares. · 2026-10-09
+- `src/shared/Core/CombatCore.luau` (580) - THE ATTACK LIFECYCLE: one pure state machine every weapon shares. · 2026-10-09
   - `CombatCore.luau`: CombatCore.newState:32, CombatCore.totalSeconds:47, CombatCore.phaseAt:53, CombatCore.isBusy:67, CombatCore.currentAttack:72, CombatCore.phase:80, entryFor:91, begin:103, finish:147, CombatCore.request:177, CombatCore.step:223, CombatCore.canCancel:308, CombatCore.permissions:333, CombatCore.cancel:344, CombatCore.reset:353, flatUnit:357, CombatCore.resolveAim:378, CombatCore.movementFace:414, CombatCore.isHeavyClick:430, validWindow:436, CombatCore.validateMoveset:448
 - `src/shared/Core/Constants.luau` (217) - Frozen enums and lookup tables. Build spec §2.1. · 2026-10-01
   - `Constants.luau`: COMMON:24, UNCOMMON:31, RARE:38, EPIC:45, LEGENDARY:52, MYTHIC:59, UNKNOWN:66, SLOTS:81, NAMES:84, HOTKEY_NAMES:127, DATASTORE:184
@@ -2026,7 +2026,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-25
-- `src/shared/Core/GameConfig.luau` (2343) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
+- `src/shared/Core/GameConfig.luau` (2352) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
 - `src/shared/Core/HitDeliveryCore.luau` (339) - HIT DELIVERY GEOMETRY: how an attack reaches a target. Pure numbers, no · 2026-10-05
   - `HitDeliveryCore.luau`: lerp:22, HitDeliveryCore.progress:27, heightOverlaps:37, HitDeliveryCore.sweepHit:45, pointSegmentDistance:86, HitDeliveryCore.thrustHit:108, HitDeliveryCore.segmentTargetFraction:148, HitDeliveryCore.newProjectile:213, HitDeliveryCore.projectileSegment:243, HitDeliveryCore.advanceProjectile:255, positive:271, HitDeliveryCore.validate:276
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
@@ -2037,8 +2037,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `LedgerCore.luau`: LedgerCore.newLedger:36, LedgerCore.sanitise:45, LedgerCore.issued:69, LedgerCore.remaining:73, LedgerCore.claim:86, LedgerCore.summary:121
 - `src/shared/Core/LockOnCore.luau` (108) - LOCK-ON RULES: which target a press picks, and when a lock drops. No · 2026-09-28
   - `LockOnCore.luau`: LockOnCore.pick:18, LockOnCore.switch:45, LockOnCore.flick:62, LockOnCore.shouldBreak:73, LockOnCore.aimHeight:95, LockOnCore.smoothAlpha:101
-- `src/shared/Core/LocomotionCore.luau` (615) - MOVEMENT RULES: one state machine for everything a player does to get · 2026-10-10
-  - `LocomotionCore.luau`: LocomotionCore.tuning:37, LocomotionCore.newState:64, activeLock:93, LocomotionCore.mode:102, LocomotionCore.isInvulnerable:115, spend:129, hasStaminaFor:140, LocomotionCore.canStartSprint:147, LocomotionCore.canRoll:160, startRoll:193, LocomotionCore.roll:221, LocomotionCore.onFloor:236, LocomotionCore.canJump:247, LocomotionCore.jump:267, LocomotionCore.step:286, LocomotionCore.targetSpeed:362, LocomotionCore.land:401, LocomotionCore.rollSpeedShape:414, LocomotionCore.rollPeakSpeed:439, LocomotionCore.rollMoving:444, LocomotionCore.staminaFraction:449, LocomotionCore.lock:469, LocomotionCore.lockFacing:514, LocomotionCore.lockCarryDirection:523, LocomotionCore.lockStepDirection:533, LocomotionCore.setLockPermissions:550, LocomotionCore.trySpendStamina:569, LocomotionCore.unlock:584, LocomotionCore.turnToward:595, LocomotionCore.profileFor:611
+- `src/shared/Core/LocomotionCore.luau` (661) - MOVEMENT RULES: one state machine for everything a player does to get · 2026-10-10
+  - `LocomotionCore.luau`: LocomotionCore.tuning:37, LocomotionCore.newState:64, activeLock:93, LocomotionCore.mode:102, LocomotionCore.isInvulnerable:115, spend:129, hasStaminaFor:140, LocomotionCore.canStartSprint:147, LocomotionCore.canRoll:160, startRoll:193, LocomotionCore.roll:221, LocomotionCore.onFloor:236, LocomotionCore.canJump:247, LocomotionCore.jump:267, LocomotionCore.step:286, LocomotionCore.targetSpeed:362, LocomotionCore.land:407, LocomotionCore.rollSpeedShape:420, LocomotionCore.rollPeakSpeed:445, LocomotionCore.rollMoving:450, LocomotionCore.staminaFraction:455, LocomotionCore.lock:475, LocomotionCore.lockGlide:540, LocomotionCore.lockFacing:560, LocomotionCore.lockCarryDirection:569, LocomotionCore.lockStepDirection:579, LocomotionCore.setLockPermissions:596, LocomotionCore.trySpendStamina:615, LocomotionCore.unlock:630, LocomotionCore.turnToward:641, LocomotionCore.profileFor:657
 - `src/shared/Core/LootCore.luau` (73) - The pure half of loot (build spec §7.5): what a pool yields, for whom. · 2026-09-25
   - `LootCore.luau`: LootCore.roll:35, LootCore.rollForAll:61
 - `src/shared/Core/Net.luau` (125) - The ONLY place RemoteEvents are created or looked up. Build spec §4. · 2026-10-09
@@ -2061,7 +2061,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `SkyLayout.luau`: clamp:33, SkyLayout.scaleAt:38, SkyLayout.cylinder:44, laneDistance:52, SkyLayout.lanes:64, SkyLayout.backdrop:78
 - `src/shared/Core/ThemeCore.luau` (267) - WHAT COLOUR IS THE MENU RIGHT NOW? Pure, so the answer is testable for · 2026-09-25
   - `ThemeCore.luau`: channelLuminance:42, ThemeCore.luminance:52, ThemeCore.contrast:59, toLinear:67, toGamma:71, mix:80, tintPreservingLuminance:101, lerp:133, findDistrict:140, findEvent:152, ThemeCore.base:166, ThemeCore.resolve:184, ThemeCore.enforceContrast:217, ThemeCore.districtAt:243
-- `src/shared/Core/Types.luau` (675) - LUCKBOUND canonical type definitions. · 2026-12-22
+- `src/shared/Core/Types.luau` (677) - LUCKBOUND canonical type definitions. · 2026-12-22
 - `src/shared/Core/UITheme.luau` (166) - Shared GUI design system. Biome Blueprint §1.4. · 2026-09-29
   - `UITheme.luau`: UITheme.corner:111, UITheme.stroke:122, UITheme.rarityColor:131, UITheme.pad:137, UITheme.gradient:151
 - `src/shared/Util/AssetPreparation.luau` (279) - Explicit server-owned canonical mesh templates; never parent into Workspace. · 2026-10-01
@@ -2114,7 +2114,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tests/cases.luau
 
-- `tests/cases.luau` (14269) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-22
+- `tests/cases.luau` (14322) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-22
   - `cases.luau`: group:52, check:57, throws:70, lcg:76, profile:87, cfg:95
 
 ### tests/check_chunk_loader.py

@@ -1864,6 +1864,13 @@ local GameConfig = {
 		-- The fastest an authored attack step may drive the body (a spear
 		-- thrust's drive, a sword's step); a larger ask is clamped.
 		MaxLockStepSpeed = 40,
+		-- An attack begun on the run (Movement.CarryIn, owner 2026-12-22: the first swing carries over from the run
+		-- and the walk): it keeps this share of the speed and bleeds it off until its step, which it meets at
+		-- GlideIntoStepShare of the step's own speed. Below GlideMinSpeed (studs/s) it counts as standing still.
+		GlideMinSpeed = 2,
+		GlideShare = 0.9,
+		GlideIntoStepShare = 0.5,
+		GlideSeconds = 0.4, -- for an attack with no step
 
 		-- === CONTROLLER ===
 		-- Ordinary free/shoulder traversal follows input without speed ramps.
@@ -1919,6 +1926,8 @@ local GameConfig = {
 		-- An attack fades in OVER the carry and out INTO it: never a snap.
 		CombatFadeInSeconds = 0.07,
 		CombatFadeOutSeconds = 0.18,
+		-- An attack begun on the run fades in this slowly, so the legs run on under the lifting sword.
+		CombatCarryInFadeSeconds = 0.26,
 		-- A CHAINED attack (momentum inheritance) fades in this long and the
 		-- previous attack clip leaves over the same time: a crossfade, never a cut.
 		CombatChainFadeInSeconds = 0.14,

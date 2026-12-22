@@ -122,6 +122,7 @@ return {
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
+						CarryIn = true,
 						StepSpeed = 7.63,
 						StepSeconds = 0.131,
 						StepStartAt = 0.447,
@@ -309,6 +310,7 @@ return {
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
+						CarryIn = true,
 						StepSpeed = 6.67,
 						StepSeconds = 0.15,
 						StepStartAt = 0.581,
@@ -498,6 +500,7 @@ return {
 							Movement = {
 								SpeedMultiplier = 0,
 								Face = true,
+								CarryIn = true,
 								StepSpeed = 5.33,
 								StepSeconds = 0.15,
 								StepStartAt = 0.337,
@@ -607,6 +610,7 @@ return {
 							Movement = {
 								SpeedMultiplier = 0,
 								Face = true,
+								CarryIn = true,
 								StepSpeed = 5.35,
 								StepSeconds = 0.187,
 								StepStartAt = 0.581,

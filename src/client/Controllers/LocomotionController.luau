@@ -409,6 +409,11 @@ local function step(dt: number)
 		if stepX and stepZ then
 			direction = Vector3.new(stepX, 0, stepZ)
 		end
+		-- An attack begun on the run keeps travelling, slowing into its step.
+		local glideX, glideZ = LocomotionCore.lockGlide(state, now)
+		if glideX and glideZ then
+			direction = Vector3.new(glideX, 0, glideZ)
+		end
 		-- A jump attack's carried momentum keeps going when nothing is held (§7.10).
 		local carryX, carryZ = LocomotionCore.lockCarryDirection(state, now)
 		if carryX and carryZ and not moving then

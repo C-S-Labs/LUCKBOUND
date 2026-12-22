@@ -50,7 +50,8 @@ end
 function AnimationCore.combatFades(
 	presentation: any,
 	chained: boolean,
-	config: any
+	config: any,
+	onTheRun: boolean?
 ): (number, number, number)
 	local tune = config.CharacterAnimation
 	local p = if type(presentation) == "table" then presentation else {}
@@ -59,7 +60,11 @@ function AnimationCore.combatFades(
 		local fadeIn = p.ChainFadeInSeconds or tune.CombatChainFadeInSeconds
 		return fadeIn, fadeOut, fadeIn
 	end
-	return p.FadeInSeconds or tune.CombatFadeInSeconds, fadeOut, tune.CombatFadeOutSeconds
+	local entryIn = p.FadeInSeconds or tune.CombatFadeInSeconds
+	if onTheRun then
+		entryIn = math.max(entryIn, tune.CombatCarryInFadeSeconds)
+	end
+	return entryIn, fadeOut, tune.CombatFadeOutSeconds
 end
 
 --- Moves the combat-suppression factor (0..1) toward 1 while an attack track

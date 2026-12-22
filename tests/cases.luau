@@ -13496,6 +13496,59 @@ do
 			sx == 0 and sz == -1 and LocomotionCore.targetSpeed(stepped, 0.35, t) == 14
 		)
 		check("the step ends on time", LocomotionCore.lockStepDirection(stepped, 0.6) == nil)
+
+		-- An attack begun on the run (Movement.CarryIn): the sword's own first swing.
+		local first = __require("Weapons").FIXTURE_SWEEP.Moveset.Attacks.SWEEP_L1
+		local function swingFrom(speed, x, z)
+			return LocomotionCore.lock(fresh(), 0, {
+				DurationSeconds = 1,
+				FaceX = 0,
+				FaceZ = -1,
+				StepSpeed = first.Movement.StepSpeed,
+				StepSeconds = first.Movement.StepSeconds,
+				StepStartAt = first.Movement.StepStartAt,
+				GlideSpeed = speed,
+				GlideX = x,
+				GlideZ = z,
+			}, t)
+		end
+		local function travel(state)
+			local total = 0
+			for i = 0, 199 do
+				total += LocomotionCore.targetSpeed(state, i / 200, t) / 200
+			end
+			return total
+		end
+		local still, run, sprint =
+			travel(swingFrom(0, 0, -1)), travel(swingFrom(13, 0, -1)), travel(swingFrom(24, 0, -1))
+		print(
+			string.format(
+				"  first swing carries: still %.1f, run %.1f, sprint %.1f studs",
+				still,
+				run,
+				sprint
+			)
+		)
+		check(
+			"the first swing carries further the faster you came in",
+			still < run and run < sprint
+		)
+		check("...without outrunning its own reach", sprint < first.Delivery.Reach)
+		check(
+			"standing still, it only takes its step",
+			LocomotionCore.lockGlide(swingFrom(0, 0, -1), 0.1) == nil
+		)
+		local running, slows, last = swingFrom(13, 0, -1), true, math.huge
+		for i = 0, 40 do
+			local _, _, v = LocomotionCore.lockGlide(running, i / 100)
+			slows = slows and v ~= nil and v <= last
+			last = v or 0
+		end
+		check("the carried speed only ever eases down", slows)
+		check(
+			"swinging behind you does not slide you away",
+			travel(swingFrom(13, 0, 1)) <= still + 1e-6
+		)
 		local fast = LocomotionCore.lock(
 			fresh(),
 			0,

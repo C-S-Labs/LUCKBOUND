@@ -362,6 +362,12 @@ end
 function LocomotionCore.targetSpeed(state: any, now: number, t: any): number
 	local lock = activeLock(state, now)
 	if lock then
+		if lock.GlideSpeed and state.Grounded then
+			local _, _, glide = LocomotionCore.lockGlide(state, now)
+			if glide then
+				return glide
+			end
+		end
 		if lock.StepSpeed and now >= lock.StepFrom and now < lock.StepUntil then
 			return lock.StepSpeed
 		end
@@ -507,7 +513,47 @@ function LocomotionCore.lock(state: any, now: number, spec: any, t: any): any
 		lockTable.StepFrom = from
 		lockTable.StepUntil = math.min(from + spec.StepSeconds, now + duration)
 	end
+	-- GROUND GLIDE (optional, needs a facing): a move begun on the run keeps that speed and bleeds it off into its
+	-- step (or over GlideSeconds without one), turning from the old travel onto the facing. Speed going AGAINST the
+	-- facing is dropped, so swinging behind you never slides you away from the target.
+	if lockTable.FaceX ~= nil and (spec.GlideSpeed or 0) > t.GlideMinSpeed then
+		local gx, gz = spec.GlideX or 0, spec.GlideZ or 0
+		local length = math.sqrt(gx * gx + gz * gz)
+		if length > 1e-6 then
+			gx, gz = gx / length, gz / length
+			local along = gx * lockTable.FaceX + gz * lockTable.FaceZ
+			local kept = math.min(spec.GlideSpeed, t.MaxLockStepSpeed) * t.GlideShare
+			lockTable.GlideSpeed = kept * math.clamp((1 + along) / 2, 0, 1)
+			lockTable.GlideX, lockTable.GlideZ = gx, gz
+			lockTable.GlideFrom = now
+			lockTable.GlideUntil = lockTable.StepFrom
+				or now + math.min(spec.GlideSeconds or t.GlideSeconds, duration)
+			lockTable.GlideEndSpeed =
+				math.min(lockTable.GlideSpeed, (lockTable.StepSpeed or 0) * t.GlideIntoStepShare)
+		end
+	end
 	return updated
+end
+
+--- A move begun on the run: its flat direction (x, z) and speed right now, or
+--- nil once the glide has handed over to the step (or there is none).
+function LocomotionCore.lockGlide(state: any, now: number): (number?, number?, number?)
+	local lock = activeLock(state, now)
+	if not lock or not lock.GlideSpeed or not state.Grounded or now >= lock.GlideUntil then
+		return nil, nil, nil
+	end
+	local u =
+		math.clamp((now - lock.GlideFrom) / math.max(lock.GlideUntil - lock.GlideFrom, 1e-3), 0, 1)
+	local x = lock.GlideX + (lock.FaceX - lock.GlideX) * u
+	local z = lock.GlideZ + (lock.FaceZ - lock.GlideZ) * u
+	local length = math.sqrt(x * x + z * z)
+	if length < 1e-3 then
+		x, z, length = lock.FaceX, lock.FaceZ, 1
+	end
+	local left = (1 - u) ^ 1.5
+	return x / length,
+		z / length,
+		lock.GlideEndSpeed + (lock.GlideSpeed - lock.GlideEndSpeed) * left
 end
 
 --- The active lock's facing as a flat unit (x, z), or nil when it has none.

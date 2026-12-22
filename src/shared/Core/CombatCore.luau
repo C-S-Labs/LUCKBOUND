@@ -564,6 +564,14 @@ function CombatCore.validateMoveset(moveset: any, label: string, maxLockSeconds:
 			if m.KeepMomentum ~= nil and type(m.KeepMomentum) ~= "boolean" then
 				abad("Movement.KeepMomentum must be a boolean")
 			end
+			if m.CarryIn ~= nil and type(m.CarryIn) ~= "boolean" then
+				abad("Movement.CarryIn must be a boolean")
+			end
+			if m.CarryIn == true and m.Face ~= true then
+				abad(
+					"Movement.CarryIn needs Face = true (the speed bleeds off toward where the attack faces)"
+				)
+			end
 		end
 	end
 	return errors

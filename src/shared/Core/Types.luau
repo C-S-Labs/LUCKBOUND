@@ -457,6 +457,8 @@ export type AttackMovement = {
 	StepStartAt: number?,
 	-- §7.10: while airborne the attack keeps the speed and direction it was started with (jump attacks).
 	KeepMomentum: boolean?,
+	-- Grounded entry attacks: begun on the run or walk, the speed carries into the swing and bleeds off (needs Face).
+	CarryIn: boolean?,
 }
 
 export type AttackDefinition = {

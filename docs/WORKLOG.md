@@ -36,6 +36,30 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 289 — 2026-12-22 — The first swing carries over from the run and the walk
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,564 passing
+
+### Done
+- Owner: the first swing must carry over from the run and walk when moving. New `Movement.CarryIn` on the sword's L1 and H1, both
+  grips: the attack keeps 90% of the incoming speed and eases it down into its step (`LocomotionCore.lockGlide`).
+- Computed travel over the one-hand first swing: standing 1.0, run (13) 4.1, sprint (24) 5.9 studs. Was 1.0 from any speed.
+- The clip fades in over 0.26 s when begun on the move. Tunables: `Locomotion.Glide*`, `CharacterAnimation.CombatCarryInFadeSeconds`.
+
+### Decisions made
+- Not movement inertia: ordinary starting, stopping and turning are untouched. Chained hits do not glide.
+- Speed going against the aim is dropped, so swinging behind you does not slide you away.
+
+### Stopped at
+Not played in Studio. Watch for feet sliding during the carry: the attack clip plants the feet while the body still travels.
+
+### Next
+1. Owner Studio check: first light and heavy from a walk, run and sprint, and while turning.
+2. Then Session 288's "Next" list, unchanged.
+
+### Leftovers
+None: nothing was replaced.
+
+---
 ## Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into the resting hand, new run and sprint
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,559 passing
 

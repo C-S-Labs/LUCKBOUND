@@ -17,10 +17,11 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Owner acceptance and green PR CI remain required before actual main merge.
 
 
+- **First swing carries the run in (owner 2026-12-22, awaiting Studio check; WORKLOG 289):** sword L1 / H1, both grips. Suite: 1,564 passing.
 - **Order of work (owner 2026-12-22):** finish sword and movement, then the other weapons, then atmosphere and camera, then a
   reviewed cleanup of old folders and branches. Details: WORKLOG 288, "Next".
 - **Sword feel pass (owner 2026-12-22, awaiting Studio check; WORKLOG 288):** slow-to-fast wind-ups, the sword forms in the resting hand,
-  new run and sprint with a real stride. Combat branch merged into this one. Suite: 1,559 passing.
+  new run and sprint with a real stride. Combat branch merged into this one.
 - **Roll adjusted on request (owner 2026-12-22, awaiting Studio check):** 20 studs (was 18), a short dive before the tuck, soft dust
   at push-off and rise. The rest of the frozen movement baseline is unchanged.
 - **2026-10-15 Claude handoff:** HEAD639708b; uncommitted route9 + failure-only tool diagnostics retained. Right34.929817deg at13→14 diagnosed; staggered correction not delivered before usage failure. Owner requested worker remain stopped and handoff to Claude. No new actual XML/media/install. See WORKLOG285.

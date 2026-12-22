@@ -111,8 +111,9 @@ end
 
 --- The lock for an attack that just started: its authored movement policy,
 --- length = its Timeline, Allow* from the cancel windows RIGHT NOW (all closed
---- at the start unless a window opens at 0).
-local function lockFor(attack: any, aim: Vector3, startedAt: number)
+--- at the start unless a window opens at 0). Returns whether the attack began
+--- on the run and carries that speed in (never a chained hit).
+local function lockFor(attack: any, aim: Vector3, startedAt: number, chained: boolean): boolean
 	local m = attack.Movement or {}
 	local permissions = CombatCore.permissions(state, moveset(), startedAt)
 	local spec: any = {
@@ -135,7 +136,15 @@ local function lockFor(attack: any, aim: Vector3, startedAt: number)
 		spec.CarrySpeed = Vector3.new(v.X, 0, v.Z).Magnitude
 		spec.CarryX, spec.CarryZ = v.X, v.Z
 	end
+	local onTheRun = false
+	if m.CarryIn and not chained and root and Locomotion.get().Grounded then
+		local v = root.AssemblyLinearVelocity
+		spec.GlideSpeed = Vector3.new(v.X, 0, v.Z).Magnitude
+		spec.GlideX, spec.GlideZ = v.X, v.Z
+		onTheRun = spec.GlideSpeed > GameConfig.Locomotion.GlideMinSpeed
+	end
 	Locomotion.lock(spec)
+	return onTheRun
 end
 
 -- === effects =================================================================
@@ -167,12 +176,13 @@ end
 local function handle(effects: { any })
 	for _, e in effects do
 		if e.Kind == "AttackStarted" then
-			lockFor(e.Attack, e.Aim, e.StartedAt)
+			local onTheRun = lockFor(e.Attack, e.Aim, e.StartedAt, e.Chained == true)
 			CharacterAnimator.playCombatAction({
 				ActionId = e.AttackId,
 				Presentation = e.Attack.Presentation,
 				DurationSeconds = CombatCore.totalSeconds(e.Attack),
 				Chained = e.Chained,
+				OnTheRun = onTheRun,
 			})
 		elseif e.Kind == "AttackEnded" then
 			if e.Reason == "COMPLETED" then

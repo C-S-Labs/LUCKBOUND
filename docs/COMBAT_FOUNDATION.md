@@ -275,6 +275,11 @@ combat (clear state/buffer/ledgers/projectiles, bump `Revision`) → destroy old
 before commit keeps the old weapon; character teardown always cleans. Async callbacks check `Revision` + character identity.
 Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same functions (`/griptune` is the live tuning override); there is no `/giveweapon` (nothing persists).
 
+**Carrying the run into a swing (owner 2026-12-22).** An entry attack with `Movement.CarryIn = true` (needs `Face`) begun while
+moving keeps `Locomotion.GlideShare` of that speed and bleeds it off into its step, turning onto the aim
+(`LocomotionCore.lockGlide`). Speed going against the aim is dropped; chained hits never glide. The clip fades in over
+`CharacterAnimation.CombatCarryInFadeSeconds` so the legs run on under the lifting weapon. Set on both grips' sword L1 and H1.
+
 **Relaxed carry (owner 2026-12-22).** A stance with `RelaxedIdle = true` (the one-hand sword) rests with the arm as it hangs
 unarmed; drawing plays no arm clip and the weapon forms in that hand. The `Idle` carry rises for an attack or lock-on and lowers
 over `CharacterAnimation.CarryRelaxSeconds` once `CombatReadySeconds` has passed. Put away from rest, no clip plays either.
