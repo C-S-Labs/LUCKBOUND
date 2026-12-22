@@ -8,7 +8,7 @@ are even by construction and the planted foot moves at a constant speed (no slid
 per stride it rises as the arm comes forward and dips as it goes back, a beat late, so it has weight (owner,
 2026-12-22: a blade that kept one direction read as anchored to an axis). The walk's sword carry is built here too.
 
-    python tools/run_gait.py            # writes the eight clips and their measured speeds
+    python tools/run_gait.py            # writes the clips and their measured speeds
     python tools/run_gait.py --out DIR  # writes the clips to DIR only
 
 Phase 0 of every table is that foot's own ground contact. The leg clips keep the LEFT-foot strike phases of the
@@ -41,22 +41,30 @@ GAITS = {
         ankle=[(0.0, -0.86, 0.27, 6), (0.25, 1.10, 0.52, -34), (0.38, 1.36, 1.0, -62), (0.56, 0.5, 1.12, -46),
                (0.75, -0.55, 0.86, -10), (0.9, -1.0, 0.45, 10)],
         hip=1.75, bob=0.07, lean=-16, hip_yaw=9, chest_yaw=13, roll=2.5,
-        arm=34, elbow=78, sword_arm=25, sword_elbow=19, sword_bend=13, blade=(-7, 14, 3),
+        arm=34, elbow=78, sword_arm=19, sword_elbow=19, sword_bend=10, blade=(-9, 9, 1.5),
     ),
     "Sprint": dict(
         frames=17, strike=0.412, stance=0.21, carry="STANCE_ONEHAND_SPRINT",
         ankle=[(0.0, -0.9, 0.27, 6), (0.21, 1.22, 0.6, -40), (0.34, 1.5, 1.1, -74), (0.53, 0.55, 1.3, -52),
                (0.74, -0.75, 1.02, -8), (0.9, -1.12, 0.5, 12)],
         hip=1.71, bob=0.08, lean=-27, hip_yaw=11, chest_yaw=15, roll=3,
-        arm=46, elbow=88, sword_arm=29, sword_elbow=20, sword_bend=14, blade=(-5, 15, 3),
+        arm=46, elbow=88, sword_arm=23, sword_elbow=20, sword_bend=11, blade=(-8, 10, 1.5),
     ),
 }  # fmt: skip
 # The captured walk keeps its legs; only the chest and arms of its sword carry come from here.
 WALK = dict(
     frames=31, strike=0.195, stance=0.6, carry="STANCE_ONEHAND_WALK", ankle=GAITS["RunForward"]["ankle"],
     hip=1.9, bob=0.03, lean=-5, hip_yaw=4, chest_yaw=6, roll=1.5,
-    arm=18, elbow=24, sword_arm=14, sword_elbow=15, sword_bend=8, blade=(-6, 10, 1.5),
+    arm=18, elbow=24, sword_arm=11, sword_elbow=15, sword_bend=6, blade=(-9, 7, 1),
 )  # fmt: skip
+# Sideways and backward: the captured legs swing the hips their own way, so the body on top stays quiet and square.
+STRAFE = dict(
+    frames=21, strike=0.4, stance=0.25, carry="STANCE_ONEHAND_STRAFE", ankle=GAITS["RunForward"]["ankle"],
+    hip=1.85, bob=0.0, lean=-3, hip_yaw=0, chest_yaw=3, roll=0,
+    arm=10, elbow=42, sword_arm=6, sword_elbow=22, sword_bend=4, blade=(-13, 4, 1),
+)  # fmt: skip
+SPREAD = 4.5  # degrees each leg opens outward in the captured sideways gaits (owner: legs spread out a little)
+WIDTH = 0.55  # studs from the centre line to each foot in the authored run and sprint
 
 
 def unit(v):
@@ -123,7 +131,7 @@ def frame(g, p, sword):
     for s, n, ph in ((-1, "Left", left), (1, "Right", left + 0.5)):
         z, y, pitch = periodic(g["ankle"], ph)
         hip_p = np.array([0, height, 0]) + hips @ np.array([s * 0.5, 0, 0])
-        t, k, f, miss = leg(hips, hip_p, np.array([s * 0.42, y, z]), pitch)
+        t, k, f, miss = leg(hips, hip_p, np.array([s * WIDTH, y, z]), pitch)
         world[n + "UpperLeg"], world[n + "LowerLeg"], world[n + "Foot"] = t, k, f
         over = max(over, miss)
         arm = -math.cos(c * (ph - 0.04))  # an arm swings against its own leg
@@ -151,9 +159,10 @@ def frame(g, p, sword):
 # The two-hand sword's carries: both arms from its guard, the weapon riding on the body with its own weight.
 # tilt: degrees tipped forward from the guard; nod / heave: its once-per-stride pitch (degrees) and rise (studs).
 TWO = {
-    "STANCE_SWORD2H_WALK": dict(gait=WALK, tilt=4, nod=6, heave=0.09, yaw=6),
-    "STANCE_SWORD2H_RUN": dict(gait=GAITS["RunForward"], tilt=12, nod=10, heave=0.16, yaw=10),
-    "STANCE_SWORD2H_SPRINT": dict(gait=GAITS["Sprint"], tilt=24, nod=12, heave=0.18, yaw=11),
+    "STANCE_SWORD2H_WALK": dict(gait=WALK, tilt=4, nod=4, heave=0.07, yaw=5),
+    "STANCE_SWORD2H_RUN": dict(gait=GAITS["RunForward"], tilt=12, nod=7, heave=0.12, yaw=8),
+    "STANCE_SWORD2H_SPRINT": dict(gait=GAITS["Sprint"], tilt=24, nod=8, heave=0.13, yaw=9),
+    "STANCE_SWORD2H_STRAFE": dict(gait=STRAFE, tilt=8, nod=3, heave=0.05, yaw=3),
 }
 
 
@@ -224,6 +233,35 @@ def clip(g, sword, pose_at=None):
                 preserve_keys=True, free_root=True), worst  # fmt: skip
 
 
+def spread(name, folder):
+    """A captured sideways gait with each leg opened outward by SPREAD at the hip, the feet kept flat. Always from the
+    archived capture; re-run this after tools/mocap_locomotion.py (and refresh the archive from its output)."""
+    import windup
+
+    source = os.path.join(windup.HISTORY, "sword_onehand", "21_calm_carry_strafe", "before", name + ".rbxmx")
+    frames = windup.read(source)
+    length, keys, prev = frames[-1][0], [], {}
+    for t, pose in frames:
+        out = {}
+        for part, (r, p) in pose.items():
+            if part == "HumanoidRootPart":
+                continue
+            side = -1 if part.startswith("Left") else 1
+            if part.endswith("UpperLeg"):
+                hips = pose["LowerTorso"][0]
+                r = hips.T @ B.rz(side * SPREAD) @ hips @ r
+            elif part.endswith("Foot"):
+                above = pose["LowerTorso"][0] @ pose[part[:-4] + "UpperLeg"][0] @ pose[part[:-4] + "LowerLeg"][0]
+                r = above.T @ B.rz(-side * SPREAD) @ above @ r
+            prev[part] = B.euler_of(r, prev.get(part))
+            out[part] = (*prev[part], *p)
+        keys.append(dict(t=t / length, pose=out))
+    data = dict(keys=keys, length=length, loop=True, mask="full", preserve_keys=True, free_root=True)
+    with open(os.path.join(folder, name + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(G.build(name, data))
+    print(f"{name}: legs opened {SPREAD} degrees each")
+
+
 def speed(g):
     """Ground covered per second at the clip's own pace: the planted foot's sweep over its time down."""
     return (g["ankle"][1][1] - g["ankle"][0][1]) / (g["stance"] * (g["frames"] - 1) / FPS)
@@ -239,10 +277,13 @@ def main():
             with open(os.path.join(folder, target + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(G.build(target, data))
             print(f"{target}: {data['length']:.2f} s, {speed(g):.2f} studs/s, worst leg overreach {worst:.3f}")
-    data, _ = clip(WALK, True)
-    with open(os.path.join(folder, WALK["carry"] + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(G.build(WALK["carry"], data))
-    print(f"{WALK['carry']}: {data['length']:.2f} s")
+    for g in (WALK, STRAFE):
+        data, _ = clip(g, True)
+        with open(os.path.join(folder, g["carry"] + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(G.build(g["carry"], data))
+        print(f"{g['carry']}: {data['length']:.2f} s")
+    for name in ("RunLeft", "RunRight", "WalkLeft", "WalkRight"):
+        spread(name, folder)
     import windup
 
     source = os.path.join(windup.BEFORE[True], "STANCE_SWORD2H_RUN.rbxmx")

@@ -1976,7 +1976,7 @@ local GameConfig = {
 		-- 0 = the carry's phase 0 (sword arm forward) on the gait's phase 0.
 		CarryPhaseToleranceSeconds = 0.06,
 		-- (Measured from the gait's left-foot strike, Content/Animations/GaitContacts.luau.)
-		CarryPhaseOffset = { Walk = 0, Run = 0, Sprint = 0 },
+		CarryPhaseOffset = { Walk = 0, Run = 0, Sprint = 0, Strafe = 0 },
 
 		-- === PROCEDURAL FALLBACK (no directional clips yet) ===
 		-- Strafing: the legs turn toward the movement (up to this far) while
@@ -1997,14 +1997,16 @@ local GameConfig = {
 		BankPerTurnRate = 2.4, -- degrees per rad/s, scaled by speed
 		LeanSmoothSeconds = 0.12,
 		-- During an attack, and just after it, the shoulders (and the weapon) lead a turn and the body banks into it.
-		AttackTurnTwistPerRate = 1.1, -- degrees per rad/s
-		AttackTurnTwistMaxDegrees = 30,
+		AttackTurnTwistPerRate = 0.7, -- degrees per rad/s
+		AttackTurnTwistMaxDegrees = 18,
 		AttackTurnBankShare = 0.3, -- of the twist
 		AttackTurnTwistSmoothSeconds = 0.04,
 
 		-- === HEAD LOOK ===
 		-- The head turns toward the lock-on target, or where the camera looks.
 		HeadLook = true,
+		-- How firmly the head is held level against the chest's motion while standing and moving (1 = fully).
+		HeadSteady = 1,
 		-- Owner 2026-10-09: the head looks straight ahead; it turns only toward a lock-on target, not the camera.
 		HeadLookCamera = false,
 		-- How much of the procedural lean / bank the neck cancels (1 = the head stays level).

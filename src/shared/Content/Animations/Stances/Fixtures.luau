@@ -8,12 +8,14 @@
 -- fixture stances declare Unequip for their authored holster clips (AnimationCore.stanceSlot).
 -- Six stances: four weapons, plus the two-handed grips of the sword and staff.
 
-local function carry(prefix: string, sheathes: boolean?)
+local function carry(prefix: string, sheathes: boolean?, strafes: boolean?)
 	return {
 		Idle = { PreviewKey = `STANCE_{prefix}_IDLE` },
 		Walk = { PreviewKey = `STANCE_{prefix}_WALK` },
 		Run = { PreviewKey = `STANCE_{prefix}_RUN` },
 		Sprint = { PreviewKey = `STANCE_{prefix}_SPRINT` },
+		-- Moving sideways or backward (tools/run_gait.py); without one the Run carry is used.
+		Strafe = if strafes then { PreviewKey = `STANCE_{prefix}_STRAFE` } else nil,
 		LockOn = { PreviewKey = `STANCE_{prefix}_LOCKON` },
 		Equip = { PreviewKey = `STANCE_{prefix}_EQUIP` },
 		-- Sheathing (§7.10): only stances of weapons with a Holster have the clip.
@@ -22,8 +24,8 @@ local function carry(prefix: string, sheathes: boolean?)
 end
 
 return {
-	{ Id = "FIXTURE_ONEHAND", Slots = carry("ONEHAND", true), RelaxedIdle = true },
-	{ Id = "FIXTURE_TWOHAND_SWORD", Slots = carry("SWORD2H", true) },
+	{ Id = "FIXTURE_ONEHAND", Slots = carry("ONEHAND", true, true), RelaxedIdle = true },
+	{ Id = "FIXTURE_TWOHAND_SWORD", Slots = carry("SWORD2H", true, true) },
 	{ Id = "FIXTURE_TWOHAND_HEAVY", Slots = carry("HEAVY", true) },
 	{ Id = "FIXTURE_ONEHAND_HEAVY", Slots = carry("HEAVY1H", true) },
 	{ Id = "FIXTURE_POLEARM", Slots = carry("POLEARM", true) },

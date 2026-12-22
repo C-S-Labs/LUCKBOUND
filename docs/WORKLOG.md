@@ -36,6 +36,34 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 295 — 2026-12-22 — Running sideways with the sword: square body, level head, calmer blade, wider legs
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,614 passing
+
+### Done
+- Owner, after a Studio test: running left and right "looks pretty funky", swinging aggressively, the head does not stay straight, legs
+  could spread, unpolished. Cause: the forward carry was laid over the sideways legs, so the chest twisted +-28 degrees and dragged the
+  head +-19; it was also timed to the forward run instead of the leg loop actually playing.
+- **Strafe carry**: new optional stance slot `Strafe` (sideways and backward; falls back to Run), timed to the loop that is playing.
+  `STANCE_ONEHAND_STRAFE` and `STANCE_SWORD2H_STRAFE` from `tools/run_gait.py`. Chest twist now +-9.
+- **Steady head** (`CharacterAnimation.HeadSteady`): solved against the pose on screen, for every weapon and unarmed, on the ground;
+  attacks, rolls and the air keep their own head. It looks where the body faces, or at the lock-on target.
+- Forward carries calmed by about a third (both grips) and the turn-through-an-attack twist from 30 to 18 degrees.
+- **Legs**: authored run and sprint feet 0.84 -> 1.1 studs apart; the captured sideways walks and runs opened 4.5 degrees per leg.
+
+### Decisions made
+- Session 290's "be generous with movement" stays for attacks and lunges; a CARRY is calm (rule 22 in history/SWORD_ONEHAND.md).
+
+### Stopped at
+Not played in Studio; the steady head is code, so only Studio shows it for real.
+
+### Next
+1. Owner Studio check: lock-on or shoulder camera, run left / right / back, both grips. 2. Session 294's "Next".
+
+### Leftovers
+The 12 replaced clips are in `history/sword_onehand/21_calm_carry_strafe/before/`. The four sideways captures are read by run_gait.py:
+keep. The other eight can go once the owner approves. Greatsword, spear and staff still use their forward carry sideways.
+
+---
 ## Session 294 — 2026-12-22 — Keeping up with an enemy: longer follow-up steps, moving again sooner
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,613 passing
 

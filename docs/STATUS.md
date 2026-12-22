@@ -17,7 +17,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Owner acceptance and green PR CI remain required before actual main merge.
 
 
-- **Sword follow-ups step further and movement returns sooner (awaiting owner Studio check; WORKLOG 294).** Suite: 1,613 passing.
+- **Sideways runs with the sword reworked, head held level, legs wider (awaiting owner Studio check; WORKLOG 295).** Suite: 1,614 passing.
+- **Sword follow-ups step further and movement returns sooner (awaiting owner Studio check; WORKLOG 294).**
 - **Turns into and out of attacks ease instead of snapping (awaiting owner Studio check; WORKLOG 293).**
 - **Respawning after a death or a fall works again (awaiting owner Studio check; WORKLOG 292).**
 - **Two-hand sword and running heavies (awaiting owner Studio check; WORKLOG 291).** Six weapon sets remain: greatsword, spear and staff,

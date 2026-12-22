@@ -112,6 +112,7 @@ local direction = { Forward = 1, Backward = 0, Left = 0, Right = 0 }
 local lastForwardSpeed = 0
 local lastFacingYaw: number? = nil
 local turnTwist = 0
+local headSteady = 0 -- how much of the head the steadying holds, 0..1
 local attackSeenAt = -math.huge -- the last frame an attack clip was running
 local landKind = "NONE"
 local landedAt = -math.huge
@@ -960,10 +961,20 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 		-- A stop / pivot transition takes its share from the gait loops, NOT from the carry: the hold stays on (as
 		-- the idle carry) while the legs play the transition (owner 2026-10-13: the off hand left the hilt on stops).
 		local held = (if airborne or rolling then 0 else 1) * transitionWeight
+		-- Sideways and backward have a carry of their own, when the stance ships one.
+		local ahead = if stanceLayers.Strafe then direction.Forward else 1
+		local side = "Left"
+		for _, d in { "Right", "Backward" } do
+			if direction[d] > direction[side] then
+				side = d
+			end
+		end
+		local sideGait = (if run > 0.5 then "Run" else "Walk") .. side
 		local gait = {
 			Idle = ground * (1 - moving) * (1 - turning) + held,
-			Walk = walkWeight + ground * turning,
-			Run = runWeight * (1 - sprintFraction),
+			Walk = walkWeight * ahead + ground * turning,
+			Run = runWeight * (1 - sprintFraction) * ahead,
+			Strafe = (walkWeight + runWeight * (1 - sprintFraction)) * (1 - ahead),
 			Sprint = ground * moving * run * sprintFraction,
 			Rise = if rising then 1 else 0,
 			Fall = if airborne and not rising then 1 else 0,
@@ -995,7 +1006,9 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 				)
 			end
 			-- The carry's arm swing follows the legs: lock its phase to the gait clip it rides on.
-			local gaitKeys = CARRY_GAIT[slotName]
+			local gaitKeys = if slotName == "Strafe"
+				then { sideGait, sideGait }
+				else CARRY_GAIT[slotName]
 			if gaitKeys and r then
 				local gaitName = if r.Layers[gaitKeys[1]] then gaitKeys[1] else gaitKeys[2]
 				local gaitLayer = r.Layers[gaitName]
@@ -1173,9 +1186,8 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 			else Vector3.zero
 		local wantYaw, wantPitch2 = 0, 0
 		if dirWorld.Magnitude > 1e-3 and not rolling then
-			-- In the torso's space, ignoring the bend this frame is about to
-			-- add to the neck itself.
-			local d = torso.CFrame:VectorToObjectSpace(dirWorld.Unit)
+			-- Against the way the body faces: the steadying below takes the torso's own twist out.
+			local d = root.CFrame:VectorToObjectSpace(dirWorld.Unit)
 			wantYaw, wantPitch2 = AnimationCore.headLook(d.X, d.Y, d.Z, GameConfig)
 		end
 		local headAlpha = AnimationCore.smoothAlpha(dt, tune.HeadSmoothSeconds)
@@ -1184,7 +1196,7 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 		-- The procedural lean / bank tips the whole body at the root; the neck takes it back out so the head stays
 		-- level (owner 2026-10-09: the head always looks straight ahead).
 		local counter = if rolling then 0 else tune.HeadCounterLean
-		neck.C0 = bend(
+		local free = bend(
 			r.NeckC0,
 			CFrame.Angles(0, headYaw * headScale, 0)
 				* CFrame.Angles(headPitch * headScale, 0, 0)
@@ -1194,6 +1206,24 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 					-leanBank * leanScale * counter
 				)
 		)
+		-- STEADY: whatever the gait and the weapon carry do to the chest, the head stays level and looks where the body
+		-- faces, or at the target (owner 2026-12-22). Solved against the pose on screen, so no clip has to agree with
+		-- another. Attacks, rolls and the air keep their own head.
+		local steadyWant = if rolling
+				or airborne
+				or transitionTrack
+			then 0
+			else tune.HeadSteady * headScale
+		headSteady += (steadyWant - headSteady) * headAlpha
+		local aim = root.CFrame.Rotation
+			* CFrame.Angles(0, headYaw, 0)
+			* CFrame.Angles(headPitch, 0, 0)
+		local level = torso.CFrame.Rotation:Inverse()
+			* aim
+			* neck.C1.Rotation
+			* neck.Transform.Rotation:Inverse()
+		neck.C0 = CFrame.new(free.Position)
+			* free.Rotation:Lerp(level, math.clamp(headSteady, 0, 1))
 	end
 
 	-- === sounds ===

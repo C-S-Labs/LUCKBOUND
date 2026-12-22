@@ -46,6 +46,8 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
 20. **An attack begun on the run needs running legs**: plant, knee drive, a longer and lower lunge (pass 20).
 21. **Be generous with movement** (owner, 2026-12-22: "I don't think you're overdoing it"): emphasise it in the places that carry
     weight, the way Elden Ring does, rather than calming everything down.
+22. **A carry is calm; emphasis belongs to attacks** (owner, 2026-12-22: "swinging very aggressively"). The body stays square and the
+    head level. Never lay a forward carry over sideways legs: give the stance a `Strafe` clip (pass 21).
 
 ## Passes
 

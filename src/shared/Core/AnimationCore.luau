@@ -484,6 +484,7 @@ AnimationCore.STANCE_SLOTS = {
 	"Walk",
 	"Run",
 	"Sprint",
+	"Strafe",
 	"CombatReady",
 	"LockOn",
 	"Rise",
@@ -497,6 +498,8 @@ local STANCE_FALLBACK: { [string]: { string } } = {
 	Walk = { "Walk", "Idle" },
 	Run = { "Run", "Walk", "Idle" },
 	Sprint = { "Sprint", "Run", "Walk", "Idle" },
+	-- Moving sideways or backward: those legs turn the hips differently, so the forward carry twists the body.
+	Strafe = { "Strafe", "Run", "Walk", "Idle" },
 	CombatReady = { "CombatReady", "Idle" },
 	LockOn = { "LockOn", "CombatReady", "Idle" },
 	Rise = { "Rise", "Idle" },

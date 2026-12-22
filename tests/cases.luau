@@ -13084,6 +13084,16 @@ do
 			AnimationCore.stanceSlot(sparse, "Sprint", sp) == "Walk"
 		)
 		check(
+			"sideways uses its own carry when there is one, else the forward one",
+			AnimationCore.stanceSlot(sparse, "Strafe", sp) == "Walk"
+				and AnimationCore.stanceSlot(
+						{ Id = "S", Slots = { Strafe = { AnimationId = "rbxassetid://1" } } },
+						"Strafe",
+						sp
+					)
+					== "Strafe"
+		)
+		check(
 			"LockOn falls back to Idle when nothing else exists",
 			AnimationCore.stanceSlot(sparse, "LockOn", sp) == "Idle"
 		)
