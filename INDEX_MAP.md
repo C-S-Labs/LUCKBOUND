@@ -29,7 +29,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `AGENTS.md`: STEP 0 — read `INDEX.md` before anything else (mandatory):9, Keeping INDEX.md current:26, STEP 1 — then read these three, in this order:32, Blender launch policy:34, Token discipline (owner priority):80, BEFORE YOU FINISH — update the handoff:88, Rapid iteration and testing (owner priority):119, Scope discipline:158, The prime directive:168, Hard rules:176, Boot order:187, Style:191, Git workflow — implementation vs integration:198, Verify before you merge:213, When you are unsure:233
 - `CLAUDE.md` (6) - CLAUDE.md · 2026-09-25
 - `GEMINI.md` (3) - GEMINI.md · 2026-09-25
-- `INDEX.md` (425) - LUCKBOUND â€” Repository Index · 2026-10-15
+- `INDEX.md` (425) - LUCKBOUND â€” Repository Index · 2026-12-22
   - `INDEX.md`: 1. Read order for a new session:22, 2. Top-level layout and where it lands in Roblox (`default.p:32, 3. Docs: what each one owns:60, Current fixture refinement references:114, 4. "I need toâ€¦" â†’ where:128, 5. Asset pipelines (Blender 5.2, headless):173, 6. Conventions and workflow (quick reference; full rules in :375, 7. Exact locations: `INDEX_MAP.md`:399, Emberfall consolidated production workspace (2026-10-08):418
 - `README.md` (74) - LUCKBOUND · 2026-09-27
   - `README.md`: Read these first:15, Quick start:36, Two rules that shape everything:49, What's built:61
@@ -864,7 +864,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 - `assets/source/animation/history/staff/03_combined_shoulder/seat_preflight.json` (10590) · 2026-10-12
 - `assets/source/animation/history/staff/03_combined_shoulder/unchanged_source_keys.txt` (64) · 2026-10-12
 - `assets/source/animation/history/staff/03_combined_shoulder/unchanged_weapon_content.txt` (171) · 2026-10-12
-- `assets/source/animation/locomotion_speeds.json` (24) · 2026-10-13
+- `assets/source/animation/locomotion_speeds.json` (24) · 2026-12-22
 - `assets/source/animation/rig_clips.json` (103) · 2026-10-15
 - `assets/source/enemies/README.md` (16) - Enemies (source) · 2026-09-25
 - `assets/source/enemies/_framework/EnemyDef.template.luau` (56) - EnemyDef template (STAGED: not wired into src/ until the owner approves the Studio integration). · 2026-09-25
@@ -1477,7 +1477,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/COMBAT_FOUNDATION.md
 
-- `docs/COMBAT_FOUNDATION.md` (351) - LUCKBOUND — Combat + Weapon Foundation · 2026-10-09
+- `docs/COMBAT_FOUNDATION.md` (351) - LUCKBOUND — Combat + Weapon Foundation · 2026-12-22
   - `COMBAT_FOUNDATION.md`: 1. Ownership (locked by the owner, 2026-10-05):7, 2. Content contracts (data only; `Schema.validateWeapons` ru:20, 3. Combat lifecycle (`CombatCore`, pure, deterministic):106, 4. Hit delivery and damage:138, 5. Network (build spec §4 rows are added in the same change):169, 6. Combat ↔ movement (the only movement-file touches):201, 7. Stance resolution (`AnimationCore` pure + `CharacterAnima:227, 8. Equipment:259, 9. Boundaries deliberately deferred:292, 9b. Fixture clips and references:310, Grip geometry (settled; verified against a live R15 rig):327, 10. How to add a weapon (after this foundation):336, Weapon carry phase sync (2026-10-09):344
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
@@ -1577,8 +1577,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (547) - LUCKBOUND — Project Status · 2026-12-22
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:106, 3. Decisions locked in:444, Why true RNG matters downstream:471, 4. Open items (one line each; details are in the archive und:484, 5. Environment:529, Startup:537
+- `docs/STATUS.md` (549) - LUCKBOUND — Project Status · 2026-12-22
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:108, 3. Decisions locked in:446, Why true RNG matters downstream:473, 4. Open items (one line each; details are in the archive und:486, 5. Environment:531, Startup:539
 
 ### docs/TESTING.md
 
@@ -1667,8 +1667,8 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (10323) - LUCKBOUND — Work Log · 2026-12-22
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:39, Done:42, Decisions made:52, Stopped at:56, Next:59, Leftovers:63, Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft :68, Done:71, Decisions made:77, Stopped at:85, Next:88, Leftovers:92, Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-aut:97, Done:100, Decisions made:112, Stopped at:116, Next:119, Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Cla:125, Done:128, Decisions made:132, Stopped at:135, Next:138, Session 284 — 2026-10-14 — Owner authorizes coupled grip too:141, Done:144, Decisions made:150, Stopped at:153, Next:156, Session 283 — 2026-10-14 — Supporting-hand routes still fail:161, Done:164, Decisions made:170, Stopped at:173, Next:176, Session 282 — 2026-10-14 — Resumed route6 passes Right graph:181, Done:184, ... +1485 more
+- `docs/WORKLOG.md` (10332) - LUCKBOUND — Work Log · 2026-12-22
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:39, Done:42, Decisions made:52, Stopped at:56, Next:59, Leftovers:72, Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft :77, Done:80, Decisions made:86, Stopped at:94, Next:97, Leftovers:101, Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-aut:106, Done:109, Decisions made:121, Stopped at:125, Next:128, Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Cla:134, Done:137, Decisions made:141, Stopped at:144, Next:147, Session 284 — 2026-10-14 — Owner authorizes coupled grip too:150, Done:153, Decisions made:159, Stopped at:162, Next:165, Session 283 — 2026-10-14 — Supporting-hand routes still fail:170, Done:173, Decisions made:179, Stopped at:182, Next:185, Session 282 — 2026-10-14 — Resumed route6 passes Right graph:190, Done:193, ... +1485 more
 
 ### docs/archive
 
@@ -1789,7 +1789,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `SPEAR.md`: Measurements and review stop:14, Previews:31, Next correction recommendation:40, Leftovers:47, Pass 01 — 2026-10-12 — Combined original-checkout shoulder r:53
 - `docs/design/combat_motion/history/STAFF.md` (94) - Staff fixture rig history · 2026-10-12
   - `STAFF.md`: Stop evidence:14, Tool concern, read-only:22, Leftover cleanup:26, Pass01 resumed stop:30, Pass02 owner-directed shoulder stop:52, Pass03 bounded preflight and same-key continuity-mode export:70, Applied flag-only lifecycle export and final misses:82
-- `docs/design/combat_motion/history/SWORD_ONEHAND.md` (73) - Sword (one hand) — iteration log · 2026-10-09
+- `docs/design/combat_motion/history/SWORD_ONEHAND.md` (73) - Sword (one hand) — iteration log · 2026-12-22
   - `SWORD_ONEHAND.md`: Rules learned (from the owner's verdicts; they apply to ever:8, Passes:45, Decided next (owner, 2026-10-09):61
 - `docs/design/combat_motion/history/SWORD_TWOHAND.md` (22) - Sword (two hands) — iteration log · 2026-10-09
   - `SWORD_TWOHAND.md`: Known limits (R15):7, Passes:14
@@ -1799,7 +1799,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 - `docs/design/combat_motion/support_grip_validation.json` (710) · 2026-10-15
 - `docs/design/locomotion/ELDEN_RING_LOCOMOTION_STUDY.md` (423) - Elden Ring unarmed locomotion: measured study · 2026-10-09
   - `ELDEN_RING_LOCOMOTION_STUDY.md`: 1. Summary: the numbers to tune to:35, 2. IDLE (0:00 to 0:13; front 4.0 to 7.0, side 7.5, 3/4 9.0):59, 3. WALK (0:32 to 0:54; side 36.0 to 38.3, front and back 44 :89, 4. RUN (1:41 to 2:02; side 104.5 to 106.0, front 118.0 to 11:142, 5. SPRINT (2:48 to 3:09; side 172.8 to 173.6, back 181.6 to :196, 6. KEY POSES (degrees; flex is positive):235, Walk (cycle 1.2 s):247, Run (cycle 0.67 s):256, Sprint (cycle ~0.58 s):265, 7. STOPS:277, 8. PIVOTS (180° while moving):287, 9. 90° TURNS WHILE MOVING:302, 10. ROTATING IN PLACE (6:17; 379.2 to 380.7):314, 11. JUMPS:321, 12. BACKSTEP (10:48; 649.4 to 650.5):347, 13. DODGE ROLL (11:17; 682.0 to 683.0):359, 14. WHAT MAKES IT READ AS ELDEN RING:375, 15. R15 NOTES:403
-- `docs/design/locomotion/LOCOMOTION_V3.md` (136) - Player locomotion V3: motion capture + Elden Ring-style transitions · 2026-10-12
+- `docs/design/locomotion/LOCOMOTION_V3.md` (136) - Player locomotion V3: motion capture + Elden Ring-style transitions · 2026-12-22
   - `LOCOMOTION_V3.md`: Pipeline:7, Runtime (CharacterAnimator / AnimationCore):26, The speed constraint (decision for the owner):36, Iteration 2 (owner Studio clip review, 2026-10-09):52, Iteration 3 (owner, 2026-10-09):68, Iteration 4 (owner, 2026-10-09):76, Iteration 5 (owner, 2026-10-10):85, Iteration 6 (owner, 2026-10-10):93, Iteration 7 (owner idle/stop screenshots, 2026-10-12):102, Iteration 8 (owner, 2026-12-22): RunForward and Sprint re-au:125, Not yet done:131
 
 ### (root)
@@ -1932,9 +1932,9 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 ### src/shared
 
 - `src/shared/Content/Animations/GaitContacts.luau` (19) - GENERATED by tools/gen_player_anims.py from tools/mocap_locomotion.py's measurements -- do not edit. · 2026-10-13
-- `src/shared/Content/Animations/GroundSpeeds.luau` (18) - GENERATED by tools/gen_player_anims.py -- do not edit; re-run the generator. · 2026-10-13
+- `src/shared/Content/Animations/GroundSpeeds.luau` (18) - GENERATED by tools/gen_player_anims.py -- do not edit; re-run the generator. · 2026-12-22
 - `src/shared/Content/Animations/Player.luau` (79) - THE PLAYER'S ANIMATION SET: one slot per thing a character's body does. · 2026-10-09
-- `src/shared/Content/Animations/Stances/Fixtures.luau` (33) - FOUNDATION FIXTURE STANCES (not final weapons; docs/COMBAT_FOUNDATION.md). · 2026-10-13
+- `src/shared/Content/Animations/Stances/Fixtures.luau` (33) - FOUNDATION FIXTURE STANCES (not final weapons; docs/COMBAT_FOUNDATION.md). · 2026-12-22
   - `Fixtures.luau`: carry:11
 - `src/shared/Content/Animations/Stances/init.luau` (16) - Stance registry, keyed by StanceSet Id (docs/COMBAT_FOUNDATION.md section 7). · 2026-10-05
 - `src/shared/Content/AssetManifest.luau` (3308) - Logical asset name → Roblox asset id. Addendum §A1. · 2026-10-01
@@ -1985,7 +1985,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `Spear.luau`: part:6
 - `src/shared/Content/Weapons/Staff.luau` (170) - FIXTURE_CAST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Staff.luau`: part:6
-- `src/shared/Content/Weapons/Sword.luau` (762) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
+- `src/shared/Content/Weapons/Sword.luau` (762) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-12-22
   - `Sword.luau`: part:11
 - `src/shared/Content/Weapons/init.luau` (17) - Weapon definition registry, keyed by WeaponDefinition Id (build spec §7.9, · 2026-10-05
 - `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-25
@@ -1997,7 +1997,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 - `src/shared/Content/Worlds/init.luau` (17) - World registry. Adding a world = adding one file here and one line below. · 2026-09-25
 - `src/shared/Core/AmbienceCore.luau` (503) - The pure half of a world's ambience: how much of it to draw on this device, · 2026-10-01
   - `AmbienceCore.luau`: AmbienceCore.qualityScale:18, AmbienceCore.scaledCount:27, AmbienceCore.ribbonOpacity:32, AmbienceCore.wrap:50, pickStyle:70, AmbienceCore.layoutClouds:106, checkRange:285, AmbienceCore.validate:295, AmbienceCore.overlay:455, AmbienceCore.pickAtmosphere:482
-- `src/shared/Core/AnimationCore.luau` (665) - HOW THE BODY READS: the maths behind the character's animation, with no · 2026-10-10
+- `src/shared/Core/AnimationCore.luau` (665) - HOW THE BODY READS: the maths behind the character's animation, with no · 2026-12-22
   - `AnimationCore.luau`: clamp:22, AnimationCore.wrap:27, AnimationCore.smoothAlpha:37, AnimationCore.combatFades:50, AnimationCore.suppressStep:67, AnimationCore.suppressScale:88, AnimationCore.canStartAttack:93, AnimationCore.localVelocity:99, AnimationCore.moveAngle:117, AnimationCore.directionalWeights:127, AnimationCore.procedural:150, AnimationCore.runBlend:160, AnimationCore.playbackRate:171, AnimationCore.lean:186, AnimationCore.headLook:212, AnimationCore.carrySync:230, AnimationCore.landing:253, AnimationCore.landingDip:264, AnimationCore.rollDirection:282, AnimationCore.rollYaw:294, AnimationCore.tumble:310, AnimationCore.turnInPlace:332, AnimationCore.transition:346, AnimationCore.plantedFoot:367, AnimationCore.runningSoundRate:374, AnimationCore.hasDirectionalSet:386, AnimationCore.slot:397, AnimationCore.validateSet:445, AnimationCore.clipId:505, AnimationCore.stanceSlot:522, AnimationCore.resolveBaseSlot:544, AnimationCore.stanceWeights:566, AnimationCore.carryReadiness:597, AnimationCore.validateStance:615
 - `src/shared/Core/ChunkRuntimeCore.luau` (168) - Optional authored boundaries and conditional rooms, build spec §7.7. · 2026-10-01
   - `ChunkRuntimeCore.luau`: ChunkRuntimeCore.lookup:6, ChunkRuntimeCore.expand:20, ChunkRuntimeCore.vector:52, ChunkRuntimeCore.validate:64
@@ -2061,7 +2061,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `SkyLayout.luau`: clamp:33, SkyLayout.scaleAt:38, SkyLayout.cylinder:44, laneDistance:52, SkyLayout.lanes:64, SkyLayout.backdrop:78
 - `src/shared/Core/ThemeCore.luau` (267) - WHAT COLOUR IS THE MENU RIGHT NOW? Pure, so the answer is testable for · 2026-09-25
   - `ThemeCore.luau`: channelLuminance:42, ThemeCore.luminance:52, ThemeCore.contrast:59, toLinear:67, toGamma:71, mix:80, tintPreservingLuminance:101, lerp:133, findDistrict:140, findEvent:152, ThemeCore.base:166, ThemeCore.resolve:184, ThemeCore.enforceContrast:217, ThemeCore.districtAt:243
-- `src/shared/Core/Types.luau` (675) - LUCKBOUND canonical type definitions. · 2026-10-13
+- `src/shared/Core/Types.luau` (675) - LUCKBOUND canonical type definitions. · 2026-12-22
 - `src/shared/Core/UITheme.luau` (166) - Shared GUI design system. Biome Blueprint §1.4. · 2026-09-29
   - `UITheme.luau`: UITheme.corner:111, UITheme.stroke:122, UITheme.rarityColor:131, UITheme.pad:137, UITheme.gradient:151
 - `src/shared/Util/AssetPreparation.luau` (279) - Explicit server-owned canonical mesh templates; never parent into Workspace. · 2026-10-01
@@ -2184,7 +2184,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tools/combat_rig.py
 
-- `tools/combat_rig.py` (859) - Blender-rig animation pipeline, host side (option 2: keyframed on an R15 control rig, no solver). · 2026-10-15
+- `tools/combat_rig.py` (859) - Blender-rig animation pipeline, host side (option 2: keyframed on an R15 control rig, no solver). · 2026-12-22
   - `combat_rig.py`: unit:40, slerp_dir:45, catmull:54, ease:58, weapon_frame:80, quat_slerp:97, nearest_sign:113, strike_frames:122, weapon_track:134, strike_point:201, strike_tip:216, shortest_arc_m:221, shoulder_at:233, hold_rule:257, held:283, body_track:296, rolled:314, disp_at:330, feet_track:337, two_hands:369, chain_start:387, twohand_clip:399, pose:413, carry:420, carry2h:445, air_feet:463, rest_key:488, holster_key:497, reach_pose:516, rest_pose:521, rig_binding:525, holster_clip:531, sheathe_clip:546, draw_clip:568, dissolve_clip:601, configure:633, baked_pose:664, setup:682, blender:700, main:705
 
 ### tools/combat_rig_blender.py
@@ -2234,7 +2234,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tools/mocap_locomotion.py
 
-- `tools/mocap_locomotion.py` (771) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-10-13
+- `tools/mocap_locomotion.py` (771) - Player locomotion from motion capture: Mixamo clips -> tuned R15 gait clips (owner, 2026-10-09). · 2026-12-22
   - `mocap_locomotion.py`: load:45, to_values:55, mirror:71, world:83, ankles:90, ground_speed:99, _two_bone:118, stride_warp:132, _gauss:201, _resample:213, stance_warp:233, carriage:269, pelvis_yaw:296, face:301, loop_face:323, in_place:336, _stance:353, _flat_toe_yaw:359, square_legs:370, level_head:405, center_torso:417, posture:440, export:458, strip_rise:475, unturn:486, left_contact:499, planted_at:510, _dash_pose:523, air_dash:540, loop_clip:585, direction_clip:593, one_shot:612, settled_legs:624, balanced_idle:651, settle_stop:668, build_set:699, main:735
 
 ### tools/mocap_retarget.py
@@ -2322,7 +2322,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
   - `spear.py`: register:5
 - `tools/rig_clips/staff.py` (44) - Staff stances (caster one-handed, melee two-handed) and a DISSOLVE holster (no back seat, owner 2026-10-13). · 2026-10-13
   - `staff.py`: register:5
-- `tools/rig_clips/sword.py` (1022) - Approved sword keys and registry; shared authoring helpers live in combat_rig. · 2026-10-13
+- `tools/rig_clips/sword.py` (1022) - Approved sword keys and registry; shared authoring helpers live in combat_rig. · 2026-12-22
   - `sword.py`: register:8
 
 ### tools/rig_diag.py
@@ -2337,7 +2337,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tools/run_gait.py
 
-- `tools/run_gait.py` (194) - The forward RUN and SPRINT, unarmed and with the one-handed sword (owner, 2026-12-22: the captured run read as a · new
+- `tools/run_gait.py` (194) - The forward RUN and SPRINT, unarmed and with the one-handed sword (owner, 2026-12-22: the captured run read as a · 2026-12-22
   - `run_gait.py`: unit:54, periodic:58, leg:81, frame:102, clip:145, speed:160, main:165
 
 ### tools/stance_clips.py
@@ -2458,7 +2458,7 @@ _1496 text files, 1869 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tools/windup.py
 
-- `tools/windup.py` (118) - WIND-UP INERTIA: re-times how an attack's sword lifts (owner, 2026-12-22: "it starts slow, gets a little faster, · new
+- `tools/windup.py` (118) - WIND-UP INERTIA: re-times how an attack's sword lifts (owner, 2026-12-22: "it starts slow, gets a little faster, · 2026-12-22
   - `windup.py`: read:41, at:60, tip:68, clock:74, apply:94
 
 ### tools/wire_vv_imports.py

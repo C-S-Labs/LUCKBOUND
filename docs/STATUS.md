@@ -17,6 +17,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Owner acceptance and green PR CI remain required before actual main merge.
 
 
+- **Order of work (owner 2026-12-22):** finish sword and movement, then the other weapons, then atmosphere and camera, then a
+  reviewed cleanup of old folders and branches. Details: WORKLOG 288, "Next".
 - **Sword feel pass (owner 2026-12-22, awaiting Studio check; WORKLOG 288):** slow-to-fast wind-ups, the sword forms in the resting hand,
   new run and sprint with a real stride. Combat branch merged into this one. Suite: 1,559 passing.
 - **Roll adjusted on request (owner 2026-12-22, awaiting Studio check):** 20 studs (was 18), a short dive before the tuck, soft dust

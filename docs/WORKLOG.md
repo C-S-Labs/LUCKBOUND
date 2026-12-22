@@ -58,7 +58,16 @@ Not played in Studio. Two-hand sword keeps its old wind-ups and always-ready car
 
 ### Next
 1. Owner Studio check: first swing, draw / put away, run, sprint, roll.
-2. Owner choice on attack variety (running attack, attack out of a roll), then the two-hand sword's wind-ups.
+2. Owner choice on attack variety (proposed: a running slash from a sprint, a low cut out of a roll; not approved yet), then
+   the two-hand sword's wind-ups and draw.
+3. **Then the other weapons** (greatsword, spear, staff), each against rules 16-18 in history/SWORD_ONEHAND.md. Owner: a hefty part.
+4. **Then immersion**: atmosphere and lighting (haze, colour grading, bloom, sun rays, depth of field; each barely noticeable) and
+   a camera that breathes. Movement momentum only as a test: an earlier inertia attempt felt clunky to the owner.
+5. **Cleanup, only after the owner has looked through it with an agent.** Uncommitted files in the owner's October folders, compared
+   with everything on GitHub (Session 288; from a zip of 65 files, an earlier count was about 767 and is unexplained). Not in git:
+   17 one- and two-hand sword clips, 10 greatsword, 10 spear, 4 staff, the r3-codex solver / spec / notes edits, and
+   `ES_PROP_LIBRARY.rbxmx` in expedition-portal-followup (Ethereal Scape props, not a weapon: compare before discarding).
+   Branches to retire then: `agent/combat-r3-sword`. Delete no folder before that.
 
 ### Leftovers
 Replaced clips are archived in `assets/source/animation/history/sword_onehand/19_windup_stride_draw/before/`. windup.py reads three
