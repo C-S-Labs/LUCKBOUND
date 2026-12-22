@@ -41,6 +41,9 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
     each wind-up key ease to a stop (the tip lurches). `tools/windup.py` does this without touching the poses (pass 19).
 17. **Out of a fight the arm hangs**; the ready carry belongs to combat and the moments after a swing (pass 19).
 18. **A run strides**: even steps, the foot landing well ahead of the body, the blade steady and never trailing (pass 19).
+19. **A carried weapon follows the arm.** Never hold its direction fixed in space (it reads as anchored to an axis, pass 19), and
+    never pump it on every step (pass 18 and before): one rise and one dip per stride, a beat behind the hand (pass 20).
+20. **An attack begun on the run needs running legs**: plant, knee drive, a longer and lower lunge (pass 20).
 
 ## Passes
 

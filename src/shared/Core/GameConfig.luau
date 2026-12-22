@@ -1869,7 +1869,13 @@ local GameConfig = {
 		-- GlideIntoStepShare of the step's own speed. Below GlideMinSpeed (studs/s) it counts as standing still.
 		GlideMinSpeed = 2,
 		GlideShare = 0.9,
-		GlideIntoStepShare = 0.5,
+		GlideIntoStepShare = 0.55,
+		-- The faster he came in, the harder the lunge: its step runs at least at this share of the kept speed.
+		-- GlideLungeMaxSpeed keeps a sprint from flying past what it aimed at.
+		GlideLungeShare = 0.9,
+		GlideLungeMaxSpeed = 11,
+		-- At this speed toward the target and above, an attack with a running clip (Presentation.OnTheRun) plays it.
+		LungeMinSpeed = 6,
 		GlideSeconds = 0.4, -- for an attack with no step
 
 		-- === CONTROLLER ===
@@ -1927,7 +1933,7 @@ local GameConfig = {
 		CombatFadeInSeconds = 0.07,
 		CombatFadeOutSeconds = 0.18,
 		-- An attack begun on the run fades in this slowly, so the legs run on under the lifting sword.
-		CombatCarryInFadeSeconds = 0.26,
+		CombatCarryInFadeSeconds = 0.2,
 		-- A CHAINED attack (momentum inheritance) fades in this long and the
 		-- previous attack clip leaves over the same time: a crossfade, never a cut.
 		CombatChainFadeInSeconds = 0.14,

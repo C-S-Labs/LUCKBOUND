@@ -467,6 +467,8 @@ export type AttackDefinition = {
 		Slot: string,
 		PreviewKey: string?,
 		AnimationId: string?,
+		-- The same attack begun on the run: a clip with the same timings and blade path, and running footwork.
+		OnTheRun: StanceClip?,
 		FadeInSeconds: number?, -- overrides CharacterAnimation.CombatFadeInSeconds
 		FadeOutSeconds: number?, -- overrides CombatFadeOutSeconds
 		ChainFadeInSeconds: number?, -- overrides CombatChainFadeInSeconds

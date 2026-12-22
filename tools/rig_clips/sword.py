@@ -430,26 +430,7 @@ def register(core):
 
 
 
-    def sword_walk():
-        return carry("STANCE_ONEHAND_WALK", 1.0, IDLE_GRIP, IDLE_BLADE, IDLE_EDGE, -6, 0.45, 0.35)
-
-
-    # The run and sprint carries come from tools/run_gait.py, built together with the legs they ride on.
-
-    def wkey(t, dy):
-            return dict(t=t, grip=(-0.2, 0.7 + dy, -1.05), blade=blade, edge=(0.0, 1.0, 0.0))
-
-        def lhand(g):
-            hilt = np.array(g, float) + unit(blade) * -0.5
-            return tuple(hilt + np.array([0.0, -0.18, 0.05]))
-
-        w = held([wkey(0.0, 0.0), wkey(h, -0.05), wkey(length, 0.0)], [pose(0.0, (0, 0, 0), (14, -15, 0), (0, 0, 0), (0, 0, 0))])
-        b = []
-        for t, dy in ((0.0, 0.0), (h, -0.05), (length, 0.0)):
-            g = [k for k in w if abs(k["t"] - t) < 1e-9][0]["grip"]
-            b.append(pose(t, (0, 0, 0), (14 + (2 if dy else -2), -15, 0), (0, 0, 0), lhand(g), head=(-14, 9, 0)))
-        return dict(name="STANCE_ONEHAND_SPRINT", length=length, loop=True, mask="carry", weapon=weapon_track(rolled("STANCE_ONEHAND_SPRINT", w), length), body=b)
-
+    # The walk, run and sprint carries come from tools/run_gait.py.
 
     def sword_lockon():
         return carry("STANCE_ONEHAND_LOCKON", 1.6, (1.35, 0.68, -1.0), (-0.25, 0.2, -0.95), (0.0, 0.98, 0.2), -8, 0.04, 0.02, lhand=(-1.45, 0.55, -0.7), torso_yaw=-10, twist=1)
@@ -1016,7 +997,7 @@ def register(core):
 
     carry2h = partial(core.carry2h, weapon_grip=GRIP_TWO, idle=SW2_IDLE, lhand=SW2_LHAND)
 
-    CLIPS = [sword_idle, sword_walk, sword_lockon, sword_draw, sword_unequip, sword_l1, sword_l2, sword_l3, sword_l4, sword_l1r, sword_h1, sword_h2, sword_jl, sword_jh, sword_js]
+    CLIPS = [sword_idle, sword_lockon, sword_draw, sword_unequip, sword_l1, sword_l2, sword_l3, sword_l4, sword_l1r, sword_h1, sword_h2, sword_jl, sword_jh, sword_js]
     CLIPS += [sword2h_idle, sword2h_walk, sword2h_run, sword2h_sprint, sword2h_lockon, sword2h_draw, sword2h_unequip]
     CLIPS += [sword2h_l1, sword2h_l2, sword2h_l3, sword2h_h1, sword2h_h2, sword2h_jl, sword2h_jh, sword2h_js]
     return CLIPS

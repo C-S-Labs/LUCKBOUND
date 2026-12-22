@@ -4,9 +4,11 @@ stiff, bouncing gallop with no stride).
 Why the captured loops were replaced: the left and right feet landed 54/46 instead of 50/50 (a gallop's rhythm), the
 front foot landed only 0.4 studs ahead of the body while the back one trailed 1.4, and the sword's tip pumped up and
 down with every step. Here both legs follow ONE authored ankle path half a cycle apart (two-bone IK), so the steps
-are even by construction, the planted foot moves at a constant speed (no sliding), and the sword keeps its direction.
+are even by construction and the planted foot moves at a constant speed (no sliding). The sword FOLLOWS the arm: once
+per stride it rises as the arm comes forward and dips as it goes back, a beat late, so it has weight (owner,
+2026-12-22: a blade that kept one direction read as anchored to an axis). The walk's sword carry is built here too.
 
-    python tools/run_gait.py            # writes the four clips and their measured speeds
+    python tools/run_gait.py            # writes the five clips and their measured speeds
     python tools/run_gait.py --out DIR  # writes the clips to DIR only
 
 Phase 0 of every table is that foot's own ground contact. The leg clips keep the LEFT-foot strike phases of the
@@ -39,16 +41,22 @@ GAITS = {
         ankle=[(0.0, -0.86, 0.27, 6), (0.25, 1.10, 0.52, -34), (0.38, 1.36, 1.0, -62), (0.56, 0.5, 1.12, -46),
                (0.75, -0.55, 0.86, -10), (0.9, -1.0, 0.45, 10)],
         hip=1.75, bob=0.07, lean=-16, hip_yaw=9, chest_yaw=13, roll=2.5,
-        arm=34, elbow=78, sword_arm=17, sword_elbow=24,
+        arm=34, elbow=78, sword_arm=25, sword_elbow=19, sword_bend=13, blade=(-10, 10, 2),
     ),
     "Sprint": dict(
         frames=17, strike=0.412, stance=0.21, carry="STANCE_ONEHAND_SPRINT",
         ankle=[(0.0, -0.9, 0.27, 6), (0.21, 1.22, 0.6, -40), (0.34, 1.5, 1.1, -74), (0.53, 0.55, 1.3, -52),
                (0.74, -0.75, 1.02, -8), (0.9, -1.12, 0.5, 12)],
         hip=1.71, bob=0.08, lean=-27, hip_yaw=11, chest_yaw=15, roll=3,
-        arm=46, elbow=88, sword_arm=21, sword_elbow=27,
+        arm=46, elbow=88, sword_arm=29, sword_elbow=20, sword_bend=14, blade=(-8, 11, 2),
     ),
 }  # fmt: skip
+# The captured walk keeps its legs; only the chest and arms of its sword carry come from here.
+WALK = dict(
+    frames=31, strike=0.195, stance=0.6, carry="STANCE_ONEHAND_WALK", ankle=GAITS["RunForward"]["ankle"],
+    hip=1.9, bob=0.03, lean=-5, hip_yaw=4, chest_yaw=6, roll=1.5,
+    arm=18, elbow=24, sword_arm=14, sword_elbow=15, sword_bend=8, blade=(-9, 7, 1),
+)  # fmt: skip
 
 
 def unit(v):
@@ -122,8 +130,12 @@ def frame(g, p, sword):
         lag = -math.cos(c * (ph - 0.09))
         if sword and n == "Right":
             upper = chest @ B.rz(9) @ B.rx(-3 + g["sword_arm"] * arm - g["lean"] * 0.8)
-            lower = upper @ B.rx(g["sword_elbow"] + 7 * lag)
-            blade = unit(np.array([0.13 + 0.05 * swing, -0.27 + 0.025 * lag, -0.95]))
+            lower = upper @ B.rx(g["sword_elbow"] + g["sword_bend"] * lag)
+            level, sweep, jolt = g["blade"]
+            late = -math.cos(c * (ph - 0.12))  # the blade trails the hand
+            pitch = math.radians(level + sweep * late - jolt * math.cos(2 * c * (left - mid - 0.05)))
+            yaw = math.radians(7 - 6 * late)  # crosses in front as it rises, opens out as it falls
+            blade = np.array([math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch)])
             edge = unit(np.cross(np.cross(blade, [0, 1.0, 0]), blade))  # cutting edge up / down
             m = np.stack([edge, blade, np.cross(edge, blade)], 1)
             hands = [m @ B.ry(turn) @ RA.T for turn in (0, 180)]
@@ -172,6 +184,10 @@ def main():
             with open(os.path.join(folder, target + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(G.build(target, data))
             print(f"{target}: {data['length']:.2f} s, {speed(g):.2f} studs/s, worst leg overreach {worst:.3f}")
+    data, _ = clip(WALK, True)
+    with open(os.path.join(folder, WALK["carry"] + ".rbxmx"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(G.build(WALK["carry"], data))
+    print(f"{WALK['carry']}: {data['length']:.2f} s")
     if out:
         return
     path = os.path.join(ROOT, "assets", "source", "animation", "locomotion_speeds.json")

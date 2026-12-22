@@ -95,6 +95,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/design/combat_motion/history/` | **read first when animating any class**: per-class iteration logs (`SWORD_ONEHAND.md`) with the owner's verdicts and the rules learned; archived clips + motion videos per pass in `assets/source/animation/history/<class>/` |
 | `docs/design/combat_motion/EXTERNAL_FEEDBACK.md` | external viewer feedback on shared previews, with diagnoses; baselines for blind A/B in `assets/source/animation/baseline/` |
 | `tools/windup.py` | re-times an attack's wind-up so the sword gathers speed (slow, building, hang, fast cut); poses untouched; also run by `combat_rig.py export` |
+| `tools/run_lunge.py` | the first one-hand swing begun on the run: L1's arms and timing over a planted push, knee drive and long lunge |
 | `tools/run_gait.py` | the forward run and sprint, unarmed and one-hand sword, from one ankle path; writes their measured speeds |
 | `tools/preview_motion.py` | real-time GIF + MP4 motion previews of baked clips (side-by-side `--compare` with a baseline); required each animation pass |
 | `docs/design/combat_motion/FIXTURE_HANDOFF.md` | **start here to author the greatsword, spear and staff**: the sword-proven rig pipeline, rules, data contract, per-class checklist, references (Elden Ring frame studies per class), pitfalls; `tools/rig_diag.py` per-frame checks |

@@ -13546,6 +13546,12 @@ do
 		end
 		check("the carried speed only ever eases down", slows)
 		check(
+			"a faster entry lunges harder, up to the cap",
+			swingFrom(13, 0, -1).Lock.StepSpeed > first.Movement.StepSpeed
+				and swingFrom(24, 0, -1).Lock.StepSpeed <= t.GlideLungeMaxSpeed
+				and swingFrom(0, 0, -1).Lock.StepSpeed == first.Movement.StepSpeed
+		)
+		check(
 			"swinging behind you does not slide you away",
 			travel(swingFrom(13, 0, 1)) <= still + 1e-6
 		)

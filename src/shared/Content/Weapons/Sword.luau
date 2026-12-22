@@ -97,6 +97,7 @@ return {
 					Presentation = {
 						Slot = "Attack",
 						PreviewKey = "STANCE_ATK_SWEEP_L1",
+						OnTheRun = { PreviewKey = "STANCE_ATK_SWEEP_L1_RUN" }, -- tools/run_lunge.py
 						FadeInSeconds = 0.12, -- eases in from a run or a turn; the lift starts slow anyway
 						-- The string loops (L3 -> L1): a longer blend out of L3's follow-through.
 						ChainFadeInSeconds = 0.12,

@@ -17,7 +17,9 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Owner acceptance and green PR CI remain required before actual main merge.
 
 
-- **First swing carries the run in (owner 2026-12-22, awaiting Studio check; WORKLOG 289):** sword L1 / H1, both grips. Suite: 1,564 passing.
+- **Sword carry and running lunge (owner 2026-12-22, awaiting Studio check; WORKLOG 290):** the blade follows the arm in the walk, run
+  and sprint; the first light swing has its own running clip and a longer lunge. Suite: 1,565 passing.
+- **First swing carries the run in (owner liked it; WORKLOG 289):** sword L1 / H1, both grips.
 - **Order of work (owner 2026-12-22):** finish sword and movement, then the other weapons, then atmosphere and camera, then a
   reviewed cleanup of old folders and branches. Details: WORKLOG 288, "Next".
 - **Sword feel pass (owner 2026-12-22, awaiting Studio check; WORKLOG 288):** slow-to-fast wind-ups, the sword forms in the resting hand,

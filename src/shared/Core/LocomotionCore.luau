@@ -528,6 +528,11 @@ function LocomotionCore.lock(state: any, now: number, spec: any, t: any): any
 			lockTable.GlideFrom = now
 			lockTable.GlideUntil = lockTable.StepFrom
 				or now + math.min(spec.GlideSeconds or t.GlideSeconds, duration)
+			if lockTable.StepSpeed then
+				local lunge =
+					math.min(lockTable.GlideSpeed * t.GlideLungeShare, t.GlideLungeMaxSpeed)
+				lockTable.StepSpeed = math.max(lockTable.StepSpeed, lunge)
+			end
 			lockTable.GlideEndSpeed =
 				math.min(lockTable.GlideSpeed, (lockTable.StepSpeed or 0) * t.GlideIntoStepShare)
 		end

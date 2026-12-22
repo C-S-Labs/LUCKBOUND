@@ -1914,6 +1914,16 @@ function Schema.validateWeapons(weapons: any, stances: any, config: any): (boole
 				then
 					bad(`{label}: Presentation.PreviewKey must look like STANCE_<NAME>`)
 				end
+				local run = attack.Presentation and attack.Presentation.OnTheRun
+				if run ~= nil then
+					local runKey = type(run) == "table" and (run.PreviewKey or run.AnimationId)
+					if type(runKey) ~= "string" or runKey == "" then
+						bad(`{label}: Presentation.OnTheRun needs a PreviewKey or an AnimationId`)
+					end
+					if not (attack.Movement and attack.Movement.CarryIn) then
+						bad(`{label}: Presentation.OnTheRun needs Movement.CarryIn = true`)
+					end
+				end
 				if type(attack.Presentation) == "table" then
 					for _, field in { "FadeInSeconds", "FadeOutSeconds", "ChainFadeInSeconds" } do
 						local v = attack.Presentation[field]

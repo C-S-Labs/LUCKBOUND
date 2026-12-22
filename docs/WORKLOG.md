@@ -36,6 +36,33 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 290 — 2026-12-22 — The sword moves with the arm; a real running lunge
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,565 passing
+
+### Done
+- Owner tried Session 288 / 289: "the new run and walk into a lunge feels good", but the carried sword is too horizontal, "anchored
+  to the axis"; more body emphasis and a longer step when running into the lunge.
+- **Carries** (walk, run, sprint; `tools/run_gait.py`): the arm swings more and the blade follows it a beat late, rising as the arm
+  comes forward and dipping as it goes back, ONCE per stride. The October carry the owner disliked pumped with every step.
+- **Running lunge** (`tools/run_lunge.py` -> `STANCE_ATK_SWEEP_L1_RUN`, `Presentation.OnTheRun`): same timings and blade line as L1,
+  new body: right foot plants and drives, left knee comes up, a longer and lower lunge. Plays at `LungeMinSpeed` (6) and above.
+- The lunge step grows with the entry speed (`GlideLungeShare`, `GlideLungeMaxSpeed`): standing 1.0, run 5.0, sprint 7.0 studs.
+
+### Decisions made
+- Planted feet are authored for the 13 studs/s hub run. At a sprint they slip somewhat; a sprint attack of its own would fix that.
+- run_lunge.py reads the glide numbers from GameConfig and Sword.luau: re-run it after changing them, or after re-baking L1.
+
+### Stopped at
+Not played in Studio. The heavy and the two-hand swings lunge further too, but have no running footwork yet.
+
+### Next
+1. Owner Studio check: walk / run / sprint with the sword out, then the first light from each.
+2. If the lunge is approved: the same footwork for H1 and the two-hand openers. Then Session 288's "Next".
+
+### Leftovers
+The three replaced carries are in `history/sword_onehand/20_living_carry_run_lunge/before/`; removable once the owner approves.
+
+---
 ## Session 289 — 2026-12-22 — The first swing carries over from the run and the walk
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,564 passing
 

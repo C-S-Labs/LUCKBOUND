@@ -1249,10 +1249,14 @@ function CharacterAnimator.playCombatAction(request: any): boolean
 	local tune = GameConfig.CharacterAnimation
 	local now = os.clock()
 	combatReadyUntil = now + request.DurationSeconds + tune.CombatReadySeconds
+	-- Begun at a run, an attack that has running footwork plays that clip instead.
+	local runClip = if request.Lunge
+		then request.Presentation and request.Presentation.OnTheRun
+		else nil
 	local track = actionTrack(
 		r,
 		"ATK_" .. request.ActionId,
-		request.Presentation,
+		runClip or request.Presentation,
 		Enum.AnimationPriority.Action3
 	)
 	if not track then
