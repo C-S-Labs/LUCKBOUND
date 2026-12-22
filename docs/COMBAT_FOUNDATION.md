@@ -282,6 +282,10 @@ moving keeps `Locomotion.GlideShare` of that speed and bleeds it off into its st
 The step grows with the entry speed (`GlideLungeShare`, capped by `GlideLungeMaxSpeed`). `Presentation.OnTheRun` names an optional
 clip with the same timings and running footwork, played from `LungeMinSpeed` toward the aim (the sword's L1 and H1, both grips: `tools/run_lunge.py`).
 
+**Walking out of a recovery (owner 2026-12-22).** `Cancels.MOVE` is the one window that does not end the attack: held movement takes
+the body back and the clip fades, while `Combo` / `Next` stay open, so the string continues on the move. It opens after the strike and
+no earlier than `Combo.TransitionAt`. Client-side feel only; the server's timing and damage are unchanged.
+
 **Relaxed carry (owner 2026-12-22).** A stance with `RelaxedIdle = true` (the one-hand sword) rests with the arm as it hangs
 unarmed; drawing plays no arm clip and the weapon forms in that hand. The `Idle` carry rises for an attack or lock-on and lowers
 over `CharacterAnimation.CarryRelaxSeconds` once `CombatReadySeconds` has passed. Put away from rest, no clip plays either.

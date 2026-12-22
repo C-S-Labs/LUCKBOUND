@@ -13497,6 +13497,27 @@ do
 		)
 		check("the step ends on time", LocomotionCore.lockStepDirection(stepped, 0.6) == nil)
 
+		-- Walking out of a swing: only after the blade is done and a queued combo has had its turn; both grips.
+		for _, moveset in
+			{
+				__require("Weapons").FIXTURE_SWEEP.Moveset,
+				__require("Weapons").FIXTURE_SWEEP.AltGrips.TWO.Moveset,
+			}
+		do
+			for id, attack in moveset.Attacks do
+				local move = attack.Cancels and attack.Cancels.MOVE
+				if move then
+					local struck = attack.Timeline.StartupSeconds + attack.Timeline.ActiveSeconds
+					check(
+						`{id}: movement returns after the strike and the chain point, before the end`,
+						move.From > struck
+							and move.From >= (if attack.Combo then attack.Combo.TransitionAt else 0)
+							and move.From < __require("CombatCore").totalSeconds(attack)
+					)
+				end
+			end
+		end
+
 		-- Turning into an attack: gathers, settles, never overshoots, and is done before the blade comes round.
 		for _, moveset in
 			{

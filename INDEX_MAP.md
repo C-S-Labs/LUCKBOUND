@@ -1477,8 +1477,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/COMBAT_FOUNDATION.md
 
-- `docs/COMBAT_FOUNDATION.md` (358) - LUCKBOUND — Combat + Weapon Foundation · 2026-12-22
-  - `COMBAT_FOUNDATION.md`: 1. Ownership (locked by the owner, 2026-10-05):7, 2. Content contracts (data only; `Schema.validateWeapons` ru:20, 3. Combat lifecycle (`CombatCore`, pure, deterministic):106, 4. Hit delivery and damage:138, 5. Network (build spec §4 rows are added in the same change):169, 6. Combat ↔ movement (the only movement-file touches):201, 7. Stance resolution (`AnimationCore` pure + `CharacterAnima:227, 8. Equipment:259, 9. Boundaries deliberately deferred:299, 9b. Fixture clips and references:317, Grip geometry (settled; verified against a live R15 rig):334, 10. How to add a weapon (after this foundation):343, Weapon carry phase sync (2026-10-09):351
+- `docs/COMBAT_FOUNDATION.md` (362) - LUCKBOUND — Combat + Weapon Foundation · 2026-12-22
+  - `COMBAT_FOUNDATION.md`: 1. Ownership (locked by the owner, 2026-10-05):7, 2. Content contracts (data only; `Schema.validateWeapons` ru:20, 3. Combat lifecycle (`CombatCore`, pure, deterministic):106, 4. Hit delivery and damage:138, 5. Network (build spec §4 rows are added in the same change):169, 6. Combat ↔ movement (the only movement-file touches):201, 7. Stance resolution (`AnimationCore` pure + `CharacterAnima:227, 8. Equipment:259, 9. Boundaries deliberately deferred:303, 9b. Fixture clips and references:321, Grip geometry (settled; verified against a live R15 rig):338, 10. How to add a weapon (after this foundation):347, Weapon carry phase sync (2026-10-09):355
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
 
@@ -1577,8 +1577,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (556) - LUCKBOUND — Project Status · 2026-12-22
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:115, 3. Decisions locked in:453, Why true RNG matters downstream:480, 4. Open items (one line each; details are in the archive und:493, 5. Environment:538, Startup:546
+- `docs/STATUS.md` (557) - LUCKBOUND — Project Status · 2026-12-22
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:116, 3. Decisions locked in:454, Why true RNG matters downstream:481, 4. Open items (one line each; details are in the archive und:494, 5. Environment:539, Startup:547
 
 ### docs/TESTING.md
 
@@ -1667,8 +1667,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (10458) - LUCKBOUND — Work Log · 2026-12-22
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 293 — 2026-12-22 — A new direction in the middle of :39, Done:42, Decisions made:48, Stopped at:51, Next:54, Leftovers:59, Session 292 — 2026-12-22 — Players come back after a death o:63, Done:66, Stopped at:73, Next:76, Leftovers:79, Session 291 — 2026-12-22 — Two-hand sword brought up to the :83, Done:86, Decisions made:94, Stopped at:98, Next:101, Leftovers:107, Session 290 — 2026-12-22 — The sword moves with the arm; a r:112, Done:115, Decisions made:124, Stopped at:128, Next:131, Leftovers:135, Session 289 — 2026-12-22 — The first swing carries over from:139, Done:142, Decisions made:148, Stopped at:152, Next:155, Leftovers:159, Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into:163, Done:166, Decisions made:176, Stopped at:180, Next:183, ... +1514 more
+- `docs/WORKLOG.md` (10485) - LUCKBOUND — Work Log · 2026-12-22
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 294 — 2026-12-22 — Keeping up with an enemy: longer :39, Done:42, Decisions made:50, Stopped at:55, Next:58, Leftovers:62, Session 293 — 2026-12-22 — A new direction in the middle of :66, Done:69, Decisions made:75, Stopped at:78, Next:81, Leftovers:86, Session 292 — 2026-12-22 — Players come back after a death o:90, Done:93, Stopped at:100, Next:103, Leftovers:106, Session 291 — 2026-12-22 — Two-hand sword brought up to the :110, Done:113, Decisions made:121, Stopped at:125, Next:128, Leftovers:134, Session 290 — 2026-12-22 — The sword moves with the arm; a r:139, Done:142, Decisions made:151, Stopped at:155, Next:158, Leftovers:162, Session 289 — 2026-12-22 — The first swing carries over from:166, Done:169, Decisions made:175, Stopped at:179, Next:182, ... +1520 more
 
 ### docs/archive
 
@@ -1816,10 +1816,10 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `AmbienceController.luau`: quality:72, make:79, setAsideScene:89, buildScene:98, buildCloudSea:148, buildMotes:232, step:269, AmbienceController.enter:338, AmbienceController.leave:360
 - `src/client/Controllers/AtmosphereEffects.luau` (1264) - The scenario atmospheres' effects (Content/Atmospheres), drawn round the · 2026-10-01
   - `AtmosphereEffects.luau`: LOCKDOWN:36, SIEGE:48, STORMHAWK:58, RIME:68, RECLAIMED:80, AETHER_SURGE:92, UNMOORING:102, num:123, col:126, vec:129, part:133, prop:149, readMap:179, randomIn:259, band:270, buildLights:278, lightLevel:311, newMover:337, buildGraph:359, route:399, hover:422, newRoute:427, stepMover:443, buildFlyers:474, bolt:516, buildWeather:572, buildDome:622, buildPlumes:672, beam:712, anchorAt:726, buildAurora:738, buildRibbons:832, buildDebris:939, buildCanopy:990, applyTint:1011, AtmosphereEffects.enter:1040, AtmosphereEffects.updateAnchors:1220, AtmosphereEffects.leave:1229, AtmosphereEffects.setTint:1256
-- `src/client/Controllers/CharacterAnimator.luau` (1394) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-12-22
-  - `CharacterAnimator.luau`: bend:152, findJoint:156, makeSound:165, loadTrack:175, stockId:197, stopStanceLayers:245, buildStanceLayers:260, stopCombat:281, CharacterAnimator.bind:291, CharacterAnimator.unbind:492, playOneShot:531, CharacterAnimator.onJump:553, CharacterAnimator.onLand:562, slotDirection:580, CharacterAnimator.onRoll:590, windPart:643, setWeight:762, CharacterAnimator.update:781, CharacterAnimator.setStance:1215, actionTrack:1235, CharacterAnimator.playCombatAction:1263, CharacterAnimator.stopCombatAction:1312, CharacterAnimator.playEquipmentAction:1318, CharacterAnimator.overrideSlot:1347, CharacterAnimator.describeSlots:1381
-- `src/client/Controllers/CombatController.luau` (552) - COMBAT, CLIENT SIDE: input, prediction and presentation of the local · 2026-12-22
-  - `CombatController.luau`: now:52, moveset:56, character:61, aimFor:78, lockFor:117, attackMode:161, ctx:178, handle:184, sendAttack:209, press:223, onHeavy:294, bindAction:319, frame:332, onAction:353, CombatController.onHit:376, damageNumber:380, spawnVisual:418, onStateChanged:441, stepVisuals:471, reset:486, CombatController.isBusy:495, CombatController.init:500
+- `src/client/Controllers/CharacterAnimator.luau` (1396) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-12-22
+  - `CharacterAnimator.luau`: bend:153, findJoint:157, makeSound:166, loadTrack:176, stockId:198, stopStanceLayers:246, buildStanceLayers:261, stopCombat:282, CharacterAnimator.bind:292, CharacterAnimator.unbind:493, playOneShot:532, CharacterAnimator.onJump:554, CharacterAnimator.onLand:563, slotDirection:581, CharacterAnimator.onRoll:591, windPart:644, setWeight:763, CharacterAnimator.update:782, CharacterAnimator.setStance:1217, actionTrack:1237, CharacterAnimator.playCombatAction:1265, CharacterAnimator.stopCombatAction:1314, CharacterAnimator.playEquipmentAction:1320, CharacterAnimator.overrideSlot:1349, CharacterAnimator.describeSlots:1383
+- `src/client/Controllers/CombatController.luau` (571) - COMBAT, CLIENT SIDE: input, prediction and presentation of the local · 2026-12-22
+  - `CombatController.luau`: now:54, moveset:58, character:63, aimFor:80, lockFor:119, attackMode:163, ctx:180, handle:186, sendAttack:214, press:228, onHeavy:299, bindAction:324, frame:337, onAction:372, CombatController.onHit:395, damageNumber:399, spawnVisual:437, onStateChanged:460, stepVisuals:490, reset:505, CombatController.isBusy:514, CombatController.init:519
 - `src/client/Controllers/DebugCommands.luau` (949) - Developer commands, client half. Testing tooling, not a feature. · 2026-10-05
   - `DebugCommands.luau`: DebugCommands.onOutput:49, emit:53, say:67, fail:71, stopFlying:82, startFlying:98, toggleFly:172, setSpeed:185, teleport:227, currentStage:271, currentChunks:300, toggleNoclip:332, setOverlay:376, setStats:438, setProps:489, sorted:512, DebugCommands.sources:616, DebugCommands.describeChunk:621, onOff:632, DebugCommands.bindPanel:640, locomotion:654, DebugCommands.run:862, DebugCommands.runLine:889, DebugCommands.init:896
 - `src/client/Controllers/EquipmentController.luau` (220) - EQUIPMENT, CLIENT SIDE: what the local player holds, as the server says. · 2026-10-09
@@ -1985,7 +1985,7 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `Spear.luau`: part:6
 - `src/shared/Content/Weapons/Staff.luau` (170) - FIXTURE_CAST (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-10-13
   - `Staff.luau`: part:6
-- `src/shared/Content/Weapons/Sword.luau` (770) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-12-22
+- `src/shared/Content/Weapons/Sword.luau` (826) - FIXTURE_SWEEP (build spec 7.9). One weapon per file: adding or changing a weapon is a content edit in its own file. · 2026-12-22
   - `Sword.luau`: part:11
 - `src/shared/Content/Weapons/init.luau` (17) - Weapon definition registry, keyed by WeaponDefinition Id (build spec §7.9, · 2026-10-05
 - `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-25
@@ -2003,8 +2003,8 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `ChunkRuntimeCore.luau`: ChunkRuntimeCore.lookup:6, ChunkRuntimeCore.expand:20, ChunkRuntimeCore.vector:52, ChunkRuntimeCore.validate:64
 - `src/shared/Core/CodeCore.luau` (101) - CODE REDEMPTION RULES. Pure, so every branch is testable without a player. · 2026-09-25
   - `CodeCore.luau`: CodeCore.normalise:16, CodeCore.find:24, CodeCore.hasRedeemed:37, CodeCore.redeem:51, CodeCore.record:94
-- `src/shared/Core/CombatCore.luau` (580) - THE ATTACK LIFECYCLE: one pure state machine every weapon shares. · 2026-12-22
-  - `CombatCore.luau`: CombatCore.newState:32, CombatCore.totalSeconds:47, CombatCore.phaseAt:53, CombatCore.isBusy:67, CombatCore.currentAttack:72, CombatCore.phase:80, entryFor:91, begin:103, finish:147, CombatCore.request:177, CombatCore.step:223, CombatCore.canCancel:308, CombatCore.permissions:333, CombatCore.cancel:344, CombatCore.reset:353, flatUnit:357, CombatCore.resolveAim:378, CombatCore.movementFace:414, CombatCore.isHeavyClick:430, validWindow:436, CombatCore.validateMoveset:448
+- `src/shared/Core/CombatCore.luau` (587) - THE ATTACK LIFECYCLE: one pure state machine every weapon shares. · 2026-12-22
+  - `CombatCore.luau`: CombatCore.newState:32, CombatCore.totalSeconds:47, CombatCore.phaseAt:53, CombatCore.isBusy:67, CombatCore.currentAttack:72, CombatCore.phase:80, entryFor:91, begin:103, finish:147, CombatCore.request:177, CombatCore.step:223, CombatCore.canCancel:308, CombatCore.permissions:333, CombatCore.canMove:344, CombatCore.cancel:350, CombatCore.reset:359, flatUnit:363, CombatCore.resolveAim:384, CombatCore.movementFace:420, CombatCore.isHeavyClick:436, validWindow:442, CombatCore.validateMoveset:454
 - `src/shared/Core/Constants.luau` (217) - Frozen enums and lookup tables. Build spec §2.1. · 2026-10-01
   - `Constants.luau`: COMMON:24, UNCOMMON:31, RARE:38, EPIC:45, LEGENDARY:52, MYTHIC:59, UNKNOWN:66, SLOTS:81, NAMES:84, HOTKEY_NAMES:127, DATASTORE:184
 - `src/shared/Core/CreatureMotionCore.luau` (743) - THE LAYERED MOTION OF THE SKY CREATURES: the pure animation maths behind · 2026-10-05
@@ -2026,7 +2026,7 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-25
-- `src/shared/Core/GameConfig.luau` (2379) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
+- `src/shared/Core/GameConfig.luau` (2381) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-22
 - `src/shared/Core/HitDeliveryCore.luau` (339) - HIT DELIVERY GEOMETRY: how an attack reaches a target. Pure numbers, no · 2026-10-05
   - `HitDeliveryCore.luau`: lerp:22, HitDeliveryCore.progress:27, heightOverlaps:37, HitDeliveryCore.sweepHit:45, pointSegmentDistance:86, HitDeliveryCore.thrustHit:108, HitDeliveryCore.segmentTargetFraction:148, HitDeliveryCore.newProjectile:213, HitDeliveryCore.projectileSegment:243, HitDeliveryCore.advanceProjectile:255, positive:271, HitDeliveryCore.validate:276
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
@@ -2061,7 +2061,7 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
   - `SkyLayout.luau`: clamp:33, SkyLayout.scaleAt:38, SkyLayout.cylinder:44, laneDistance:52, SkyLayout.lanes:64, SkyLayout.backdrop:78
 - `src/shared/Core/ThemeCore.luau` (267) - WHAT COLOUR IS THE MENU RIGHT NOW? Pure, so the answer is testable for · 2026-09-25
   - `ThemeCore.luau`: channelLuminance:42, ThemeCore.luminance:52, ThemeCore.contrast:59, toLinear:67, toGamma:71, mix:80, tintPreservingLuminance:101, lerp:133, findDistrict:140, findEvent:152, ThemeCore.base:166, ThemeCore.resolve:184, ThemeCore.enforceContrast:217, ThemeCore.districtAt:243
-- `src/shared/Core/Types.luau` (679) - LUCKBOUND canonical type definitions. · 2026-12-22
+- `src/shared/Core/Types.luau` (680) - LUCKBOUND canonical type definitions. · 2026-12-22
 - `src/shared/Core/UITheme.luau` (166) - Shared GUI design system. Biome Blueprint §1.4. · 2026-09-29
   - `UITheme.luau`: UITheme.corner:111, UITheme.stroke:122, UITheme.rarityColor:131, UITheme.pad:137, UITheme.gradient:151
 - `src/shared/Util/AssetPreparation.luau` (279) - Explicit server-owned canonical mesh templates; never parent into Workspace. · 2026-10-01
@@ -2114,7 +2114,7 @@ _1497 text files, 1883 binary assets. Regenerate with `python tools/gen_index.py
 
 ### tests/cases.luau
 
-- `tests/cases.luau` (14370) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-22
+- `tests/cases.luau` (14391) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-22
   - `cases.luau`: group:52, check:57, throws:70, lcg:76, profile:87, cfg:95
 
 ### tests/check_chunk_loader.py

@@ -130,7 +130,11 @@ return {
 					},
 					Next = { LIGHT = "SWEEP_L2" },
 					Combo = { OpenAt = 0.36, TransitionAt = 0.691 },
-					Cancels = { ROLL = { From = 0.61, To = 0.91 } },
+					Cancels = {
+						ROLL = { From = 0.61, To = 0.91 },
+						MOVE = { From = 0.74, To = 0.91 },
+						JUMP = { From = 0.74, To = 0.91 },
+					},
 					Impact = { StaggerWeight = 1 },
 				},
 				-- L2: the opposite-side return, a rising cut launched from L1's low-left finish.
@@ -161,13 +165,18 @@ return {
 					Movement = {
 						SpeedMultiplier = 0.1,
 						Face = true,
-						StepSpeed = 3.82,
+						CarryIn = true,
+						StepSpeed = 7.63,
 						StepSeconds = 0.131,
 						StepStartAt = 0.15,
 					},
 					Next = { LIGHT = "SWEEP_L3" },
 					Combo = { OpenAt = 0.31, TransitionAt = 0.562 },
-					Cancels = { ROLL = { From = 0.45, To = 0.74 } },
+					Cancels = {
+						ROLL = { From = 0.45, To = 0.74 },
+						MOVE = { From = 0.57, To = 0.74 },
+						JUMP = { From = 0.57, To = 0.74 },
+					},
 					Impact = { StaggerWeight = 1 },
 				},
 				-- L3: the finisher, a stepping forehand horizontal cut (rig re-key: the old thrust read as a rapier).
@@ -199,13 +208,18 @@ return {
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
-						StepSpeed = 8.0,
+						CarryIn = true,
+						StepSpeed = 10.67,
 						StepSeconds = 0.15,
 						StepStartAt = 0.319,
 					},
 					Next = { LIGHT = "SWEEP_L4" },
 					Combo = { OpenAt = 0.42, TransitionAt = 0.619 },
-					Cancels = { ROLL = { From = 0.55, To = 0.85 } },
+					Cancels = {
+						ROLL = { From = 0.55, To = 0.85 },
+						MOVE = { From = 0.66, To = 0.85 },
+						JUMP = { From = 0.66, To = 0.85 },
+					},
 					Impact = { StaggerWeight = 2 },
 				},
 				-- L4: a rising diagonal, low-left to high-right, ending in L1's loaded wind-up (the string loops via L1R).
@@ -236,13 +250,18 @@ return {
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
-						StepSpeed = 4.44,
+						CarryIn = true,
+						StepSpeed = 6.22,
 						StepSeconds = 0.225,
 						StepStartAt = 0.131,
 					},
 					Next = { LIGHT = "SWEEP_L1R" },
 					Combo = { OpenAt = 0.35, TransitionAt = 0.581 },
-					Cancels = { ROLL = { From = 0.45, To = 0.8 } },
+					Cancels = {
+						ROLL = { From = 0.45, To = 0.8 },
+						MOVE = { From = 0.59, To = 0.8 },
+						JUMP = { From = 0.59, To = 0.8 },
+					},
 					Impact = { StaggerWeight = 2 },
 				},
 				-- L1 re-entry: L1 from its loaded wind-up, used only when L1 follows L4 (no dip back to idle).
@@ -273,13 +292,18 @@ return {
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
+						CarryIn = true,
 						StepSpeed = 7.63,
 						StepSeconds = 0.131,
 						StepStartAt = 0.069,
 					},
 					Next = { LIGHT = "SWEEP_L2" },
 					Combo = { OpenAt = 0.15, TransitionAt = 0.312 },
-					Cancels = { ROLL = { From = 0.25, To = 0.58 } },
+					Cancels = {
+						ROLL = { From = 0.25, To = 0.58 },
+						MOVE = { From = 0.38, To = 0.58 },
+						JUMP = { From = 0.38, To = 0.58 },
+					},
 					Impact = { StaggerWeight = 1 },
 				},
 				-- Heavy: a VERTICAL overhead chop on the right-shoulder line (owner asked to compare it with a horizontal heavy
@@ -319,7 +343,11 @@ return {
 					},
 					Next = { HEAVY = "SWEEP_H2" },
 					Combo = { OpenAt = 0.75, TransitionAt = 0.956 },
-					Cancels = { ROLL = { From = 0.85, To = 1.12 } },
+					Cancels = {
+						ROLL = { From = 0.85, To = 1.12 },
+						MOVE = { From = 0.96, To = 1.12 },
+						JUMP = { From = 0.96, To = 1.12 },
+					},
 					Impact = { StaggerWeight = 3 },
 				},
 				-- Heavy 2: from the chop's impact, up out to the right, a held beat, then a lunging heavy sweep right to left.
@@ -350,11 +378,16 @@ return {
 					Movement = {
 						SpeedMultiplier = 0,
 						Face = true,
-						StepSpeed = 6.67,
+						CarryIn = true,
+						StepSpeed = 10.00,
 						StepSeconds = 0.15,
 						StepStartAt = 0.469,
 					},
-					Cancels = { ROLL = { From = 0.85, To = 1.12 } },
+					Cancels = {
+						ROLL = { From = 0.85, To = 1.12 },
+						MOVE = { From = 0.9, To = 1.12 },
+						JUMP = { From = 0.9, To = 1.12 },
+					},
 					Impact = { StaggerWeight = 3 },
 				},
 				-- Jump light: whipped up over the right shoulder in the air, cut down diagonally on the landing.
@@ -504,13 +537,17 @@ return {
 								SpeedMultiplier = 0,
 								Face = true,
 								CarryIn = true,
-								StepSpeed = 5.33,
+								StepSpeed = 6.67,
 								StepSeconds = 0.15,
 								StepStartAt = 0.447,
 							},
 							Next = { LIGHT = "SWEEP2H_L2" },
 							Combo = { OpenAt = 0.36, TransitionAt = 0.69 },
-							Cancels = { ROLL = { From = 0.66, To = 0.91 } },
+							Cancels = {
+								ROLL = { From = 0.66, To = 0.91 },
+								MOVE = { From = 0.77, To = 0.91 },
+								JUMP = { From = 0.77, To = 0.91 },
+							},
 							Impact = { StaggerWeight = 2 },
 						},
 						-- 2H L2: the rising return cut.
@@ -541,13 +578,18 @@ return {
 							Movement = {
 								SpeedMultiplier = 0,
 								Face = true,
-								StepSpeed = 2.96,
+								CarryIn = true,
+								StepSpeed = 5.92,
 								StepSeconds = 0.169,
 								StepStartAt = 0.15,
 							},
 							Next = { LIGHT = "SWEEP2H_L3" },
 							Combo = { OpenAt = 0.3, TransitionAt = 0.581 },
-							Cancels = { ROLL = { From = 0.45, To = 0.8 } },
+							Cancels = {
+								ROLL = { From = 0.45, To = 0.8 },
+								MOVE = { From = 0.59, To = 0.8 },
+								JUMP = { From = 0.59, To = 0.8 },
+							},
 							Impact = { StaggerWeight = 2 },
 						},
 						-- Two-hand L3: dip low right, scoop through the centre and rise over the right shoulder, then down to the guard.
@@ -578,11 +620,16 @@ return {
 							Movement = {
 								SpeedMultiplier = 0,
 								Face = true,
-								StepSpeed = 2.37,
+								CarryIn = true,
+								StepSpeed = 5.92,
 								StepSeconds = 0.169,
 								StepStartAt = 0.15,
 							},
-							Cancels = { ROLL = { From = 0.4, To = 0.84 } },
+							Cancels = {
+								ROLL = { From = 0.4, To = 0.84 },
+								MOVE = { From = 0.54, To = 0.84 },
+								JUMP = { From = 0.54, To = 0.84 },
+							},
 							Impact = { StaggerWeight = 2 },
 						},
 						-- 2H heavy: a wide horizontal cut, right to left.
@@ -621,7 +668,11 @@ return {
 							},
 							Next = { HEAVY = "SWEEP2H_H2" },
 							Combo = { OpenAt = 0.75, TransitionAt = 0.984 },
-							Cancels = { ROLL = { From = 0.8, To = 1.11 } },
+							Cancels = {
+								ROLL = { From = 0.8, To = 1.11 },
+								MOVE = { From = 0.99, To = 1.11 },
+								JUMP = { From = 0.99, To = 1.11 },
+							},
 							Impact = { StaggerWeight = 3 },
 						},
 						-- Two-hand heavy 2: lift into the loaded high-right pose, a held beat, then a lunging vertical chop down the centre.
@@ -652,11 +703,16 @@ return {
 							Movement = {
 								SpeedMultiplier = 0,
 								Face = true,
-								StepSpeed = 4.27,
+								CarryIn = true,
+								StepSpeed = 6.95,
 								StepSeconds = 0.187,
 								StepStartAt = 0.469,
 							},
-							Cancels = { ROLL = { From = 0.85, To = 1.12 } },
+							Cancels = {
+								ROLL = { From = 0.85, To = 1.12 },
+								MOVE = { From = 0.88, To = 1.12 },
+								JUMP = { From = 0.88, To = 1.12 },
+							},
 							Impact = { StaggerWeight = 3 },
 						},
 						-- Jump light, two hands: raised over the right shoulder, driven down diagonally on the landing.

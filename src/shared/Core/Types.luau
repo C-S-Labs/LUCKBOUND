@@ -484,6 +484,7 @@ export type AttackDefinition = {
 	Movement: AttackMovement?,
 	Next: { [string]: string }?,
 	Combo: { OpenAt: number, TransitionAt: number }?,
+	-- ROLL / AIRDASH / JUMP / SPRINT end the attack; MOVE hands movement back early while the combo stays open.
 	Cancels: { [string]: TimeWindow }?,
 	Impact: { StaggerWeight: number, ReactionId: string? }?,
 }

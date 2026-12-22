@@ -339,6 +339,12 @@ function CombatCore.permissions(state: any, moveset: any, now: number): any
 	}
 end
 
+--- May the player walk out of the attack's recovery now (its MOVE window)? The attack itself lives on, so a press
+--- still continues the combo: only the hold on movement and the clip end early.
+function CombatCore.canMove(state: any, moveset: any, now: number): boolean
+	return CombatCore.canCancel(state, moveset, "MOVE", now)
+end
+
 --- End the running attack now (cancelled by movement, swap, death, ...).
 --- Returns (state, effects); also clears the buffer.
 function CombatCore.cancel(state: any, reason: string): (any, { any })
@@ -543,6 +549,7 @@ function CombatCore.validateMoveset(moveset: any, label: string, maxLockSeconds:
 					and action ~= "AIRDASH"
 					and action ~= "JUMP"
 					and action ~= "SPRINT"
+					and action ~= "MOVE"
 				then
 					abad(`Cancels has unknown action {action}`)
 				elseif not validWindow(window, total) then

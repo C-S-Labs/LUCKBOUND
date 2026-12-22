@@ -36,6 +36,33 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 294 — 2026-12-22 — Keeping up with an enemy: longer follow-up steps, moving again sooner
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,613 passing
+
+### Done
+- Owner approved both, for both sword grips.
+- **Steps** (studs): one hand L2 0.5 -> 1.0, L3 1.2 -> 1.6, L4 1.0 -> 1.4, H2 1.0 -> 1.5; two hands L1 0.8 -> 1.0, L2 0.5 -> 1.0,
+  L3 0.4 -> 1.0, H2 0.8 -> 1.3.
+- **MOVE window** (`Cancels.MOVE`, `CombatCore.canMove`): holding a direction after the strike hands movement back 0.13 to 0.3 s sooner
+  and fades the clip into the stride. The attack stays alive, so the next press still continues the combo; a follow-up picked up on
+  the move carries that speed in (`CarryIn` on the follow-ups). JUMP opens at the same moment.
+
+### Decisions made
+- The window never opens before the blade is done or before a queued combo hit has had its turn (tested for every swing).
+- The clips' footwork is still authored for the old step lengths (STEPS in `tools/rig_clips/sword.py`), so feet slide up to 0.6 studs.
+  Re-author the feet once the owner settles the distances.
+
+### Stopped at
+Not played in Studio. Greatsword, spear and staff have no MOVE window yet.
+
+### Next
+1. Owner Studio check. 2. Combo variety: owner is thinking about randomised or custom strings; group swings by start and end pose
+   (idea only, not approved). 3. Session 291's "Next".
+
+### Leftovers
+None: nothing was replaced.
+
+---
 ## Session 293 — 2026-12-22 — A new direction in the middle of a combo turns, not snaps
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,601 passing
 

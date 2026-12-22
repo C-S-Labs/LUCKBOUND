@@ -112,6 +112,7 @@ local direction = { Forward = 1, Backward = 0, Left = 0, Right = 0 }
 local lastForwardSpeed = 0
 local lastFacingYaw: number? = nil
 local turnTwist = 0
+local attackSeenAt = -math.huge -- the last frame an attack clip was running
 local landKind = "NONE"
 local landedAt = -math.huge
 
@@ -1063,11 +1064,12 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	-- === procedural: turning through an attack ===
 	-- The shoulders and the weapon lead, the hips follow; zero whenever the body is not turning, so a strike is straight.
 	local wantTwist = 0
-	if
-		combatTrack
-		or now
-			< combatEndsAt + GameConfig.Locomotion.LockExitWindowSeconds + GameConfig.Locomotion.LockExitTurnSeconds
-	then
+	if combatTrack then
+		attackSeenAt = now
+	end
+	local settle = GameConfig.Locomotion.LockExitWindowSeconds
+		+ GameConfig.Locomotion.LockExitTurnSeconds
+	if now < attackSeenAt + settle then
 		local most = math.rad(tune.AttackTurnTwistMaxDegrees)
 		wantTwist = math.clamp(yawRate * math.rad(tune.AttackTurnTwistPerRate), -most, most)
 	end

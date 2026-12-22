@@ -44,6 +44,8 @@ local Equipment: any = nil
 
 local state: any = CombatCore.newState(0)
 local requestCounter = 0
+-- The running attack's recovery was walked out of: movement and the clip are already back, the combo is still open.
+local walkedOut = false
 local connection: RBXScriptConnection? = nil
 local hitListeners: { (any) -> () } = {}
 -- Cosmetic projectiles, by server projectile id.
@@ -184,12 +186,15 @@ end
 local function handle(effects: { any })
 	for _, e in effects do
 		if e.Kind == "AttackStarted" then
-			local onTheRun, lunge = lockFor(e.Attack, e.Aim, e.StartedAt, e.Chained == true)
+			-- A combo picked up on the move blends and travels like a fresh attack begun on the run.
+			local chained = e.Chained == true and not walkedOut
+			walkedOut = false
+			local onTheRun, lunge = lockFor(e.Attack, e.Aim, e.StartedAt, chained)
 			CharacterAnimator.playCombatAction({
 				ActionId = e.AttackId,
 				Presentation = e.Attack.Presentation,
 				DurationSeconds = CombatCore.totalSeconds(e.Attack),
-				Chained = e.Chained,
+				Chained = chained,
 				OnTheRun = onTheRun,
 				Lunge = lunge,
 			})
@@ -344,6 +349,20 @@ local function frame()
 	if state.AttackId ~= nil then
 		-- The cancel windows drive what the movement lock allows, this frame.
 		Locomotion.setLockPermissions(CombatCore.permissions(state, set, t))
+		local _, humanoid = character()
+		if
+			not walkedOut
+			and state.Buffered == nil
+			and humanoid
+			and humanoid.MoveDirection.Magnitude > 0
+			and CombatCore.canMove(state, set, t)
+		then
+			walkedOut = true
+			Locomotion.unlock()
+			CharacterAnimator.stopCombatAction(
+				GameConfig.CharacterAnimation.CombatMoveOutFadeSeconds
+			)
+		end
 	end
 end
 

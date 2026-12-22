@@ -1940,6 +1940,8 @@ local GameConfig = {
 		-- An attack fades in OVER the carry and out INTO it: never a snap.
 		CombatFadeInSeconds = 0.07,
 		CombatFadeOutSeconds = 0.18,
+		-- Walking out of a recovery (an attack's MOVE window): the clip lets go this slowly into the stride.
+		CombatMoveOutFadeSeconds = 0.24,
 		-- An attack begun on the run fades in this slowly, so the legs run on under the lifting sword.
 		CombatCarryInFadeSeconds = 0.2,
 		-- A CHAINED attack (momentum inheritance) fades in this long and the
