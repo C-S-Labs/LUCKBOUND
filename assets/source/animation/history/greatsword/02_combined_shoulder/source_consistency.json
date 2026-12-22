@@ -1,0 +1,14 @@
+{
+  "before_current_clips_match": true,
+  "before_consumed_clips_match": true,
+  "source_hash_unchanged": true,
+  "mode_flags": {
+    "STANCE_HEAVY_IDLE": false,
+    "STANCE_HEAVY_WALK": false,
+    "STANCE_HEAVY_RUN": false,
+    "STANCE_HEAVY_SPRINT": false,
+    "STANCE_HEAVY_LOCKON": false,
+    "STANCE_HEAVY_EQUIP": true,
+    "STANCE_HEAVY_UNEQUIP": true
+  }
+}

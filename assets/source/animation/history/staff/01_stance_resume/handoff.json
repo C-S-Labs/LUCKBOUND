@@ -1,0 +1,242 @@
+{
+  "pass": "01_stance_resume",
+  "verdict": "PENDING OWNER; resumed correction fails acceptance; frozen; no attacks or installation",
+  "lifetime_gate": "Two prior failed corrections preserved in archive00; owner explicitly authorized this resumed correction, which also fails. No further correction authorized.",
+  "media": [
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_gaits_caster_pass01.gif",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_gaits_caster_pass01.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_gaits_caster_pass01_slow2x.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_gaits_melee_pass01.gif",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_gaits_melee_pass01.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_gaits_melee_pass01_slow2x.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_stance_caster_pass01.gif",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_stance_caster_pass01.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_stance_caster_pass01_slow2x.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_stance_melee_pass01.gif",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_stance_melee_pass01.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_stance_melee_pass01_slow2x.mp4"
+  ],
+  "diagnostics": [
+    "diagnostics.json",
+    "visible_diagnostics.json",
+    "supplemental_diagnostics.json",
+    "composed_diagnostics.json",
+    "export_contract.json",
+    "source_blend_proof.json"
+  ],
+  "captured_setup_equals_consumed_setup": true,
+  "source_blend_proof": [
+    {
+      "name": "STANCE_CASTER_IDLE",
+      "frames": 61,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTER_WALK",
+      "frames": 37,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.371747880871523e-07
+    },
+    {
+      "name": "STANCE_CASTER_RUN",
+      "frames": 21,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.5762786865234375e-07
+    },
+    {
+      "name": "STANCE_CASTER_SPRINT",
+      "frames": 17,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTER_LOCKON",
+      "frames": 61,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "frames": 43,
+      "matrix_error": 5.21540641784668e-07,
+      "position_error": 2.9200193199910854e-07
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "frames": 43,
+      "matrix_error": 5.364418029785156e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_IDLE",
+      "frames": 61,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.4027400458748785e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_WALK",
+      "frames": 37,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.682209014892578e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_RUN",
+      "frames": 21,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.682209014892578e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_SPRINT",
+      "frames": 17,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.682209014892578e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_LOCKON",
+      "frames": 61,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.4027400458748785e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_EQUIP",
+      "frames": 43,
+      "matrix_error": 4.76837158203125e-07,
+      "position_error": 3.2098083538618706e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_UNEQUIP",
+      "frames": 43,
+      "matrix_error": 5.364418029785156e-07,
+      "position_error": 2.79967400849699e-07
+    }
+  ],
+  "sha256": {
+    "tools/rig_clips/staff.py": "6f930cc6ac713f40f820da74a97dca80127296ceefdeed9449344fe4e4274784",
+    "src/shared/Content/Weapons/Staff.luau": "df60551b2f0218e3d19f4df7d6af79f6039941623272952f44d6b59cd0f98676",
+    "assets/source/animation/combat_rig_staff.blend": "65ad8e90296649146c3008b0d525bef9882bd1b03af46952764fc7c2c3752c9f",
+    "build/staff_resume/final/clips/STANCE_CASTER_EQUIP.rbxmx": "5bd62c09a3b5e25c2cf0fdb6d37c2454830436801949c8ef0344f05557bf9813",
+    "build/staff_resume/final/clips/STANCE_CASTER_IDLE.rbxmx": "4212965a41f8166d0f91cb83b4869c4a000f45b4e4c4516592ccf396b61e38e2",
+    "build/staff_resume/final/clips/STANCE_CASTER_LOCKON.rbxmx": "414cf9bea9b37bc39654cc91fab26f75ff435ff1a8b115b3040d712a2d42500b",
+    "build/staff_resume/final/clips/STANCE_CASTER_RUN.rbxmx": "a1157a659f26df7a508c7ce35e4580b05db1bd142b999f1ea79424741b168aad",
+    "build/staff_resume/final/clips/STANCE_CASTER_SPRINT.rbxmx": "cf0060cc43ad448c73b5bdc5335b0151d07272518378c44c57cf9f7098b89609",
+    "build/staff_resume/final/clips/STANCE_CASTER_UNEQUIP.rbxmx": "7a776896bedbcc655c44e0766531651d407730339de29e9118823c756e760cb5",
+    "build/staff_resume/final/clips/STANCE_CASTER_WALK.rbxmx": "aaf0a751036b793f1f4fc7298f0191a9118d3cb6043f9f0b632bf3c0ba87b111",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_EQUIP.rbxmx": "daf05b8ca0fad4d252a0b51e8b45027834bdeb27d93256be53cb5fcab8117c0b",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_IDLE.rbxmx": "3672fc0de942071f0dd15631d6dd7ff39e9070503ccc09bc5c3239eb27a7e1ee",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_LOCKON.rbxmx": "8bd7ee295ddd103f09063a319279ae774c5d869d2186b3bbbb7010735008418d",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_RUN.rbxmx": "070ff86ef4b9c93974bab046152c58b0d154d79f4ace05b9e14eb7a0609f0607",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_SPRINT.rbxmx": "50684736af143cfc3ca105f2547a12c5cb903dc702ae2b4423efe971a870fe68",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_UNEQUIP.rbxmx": "3291ec8a3965a5f206f35e2e02033325a6b820a4b591fc7ced1799b281df09c6",
+    "build/staff_resume/final/clips/STANCE_CASTMELEE_WALK.rbxmx": "44935d105b8b7c7cd0184805dc0a2e3de36baca8a53a4c78c25564bb51180683",
+    "docs/design/combat_motion/previews/motion/staff_gaits_caster_pass01.gif": "7e2d5255bf6398eeb4df2b00f4c7541ce7a041c47b0c30690354a2a7753afbee",
+    "docs/design/combat_motion/previews/motion/staff_gaits_caster_pass01.mp4": "f4bb965c721a9f8fa1c83634c9b04eeb22ce54c99104cf754db121f499b17e54",
+    "docs/design/combat_motion/previews/motion/staff_gaits_caster_pass01_slow2x.mp4": "fbd25e03f00c7dfb05cc583ff0c758f14ecd281fd69b8372c34be6ffe2f0ac61",
+    "docs/design/combat_motion/previews/motion/staff_gaits_melee_pass01.gif": "23d089ccdc61d1f36ffc93d3e25e76ef38ce0a650671e26e8fb5687d1d7bbe87",
+    "docs/design/combat_motion/previews/motion/staff_gaits_melee_pass01.mp4": "640a8fb00e00ddcf4ef56877f5d10ec2661875d4fe5c116e8ba1c3f2812bca53",
+    "docs/design/combat_motion/previews/motion/staff_gaits_melee_pass01_slow2x.mp4": "30399468b332e343b5d2bf35440f2b3656fcad287f6e0485e85f908dd46e08e0",
+    "docs/design/combat_motion/previews/motion/staff_stance_caster_pass01.gif": "d7100d5f530fcd91a03469b6413dbdc7bec0009f127da58375882289526c6bf8",
+    "docs/design/combat_motion/previews/motion/staff_stance_caster_pass01.mp4": "02e86d399d54296a868022f681b1d16c63fb2f05925b5b5e4c2c1e7488470efd",
+    "docs/design/combat_motion/previews/motion/staff_stance_caster_pass01_slow2x.mp4": "5a10310a2f8e45aa17d301e164338d1364677a4de623f2b8d6c92167cc9e0892",
+    "docs/design/combat_motion/previews/motion/staff_stance_melee_pass01.gif": "693bf5ed69d4af68ff62fc70d2febd549b5ec460731a85565ee4976d5541d0dc",
+    "docs/design/combat_motion/previews/motion/staff_stance_melee_pass01.mp4": "942520273759b7dc7eac179b38e6aeebb3d8add53447272ceed2bc4d29da2af5",
+    "docs/design/combat_motion/previews/motion/staff_stance_melee_pass01_slow2x.mp4": "c92cc268490601f7851462476725e055a30ba249a35472664039f85d01b8888f"
+  },
+  "timing": {
+    "DrawSeconds": 1.4,
+    "draw_swap": 0.35,
+    "sheathe_swap": 1.05,
+    "draw_bracketing_samples": [
+      0.333333,
+      0.366667
+    ],
+    "sheathe_bracketing_samples": [
+      1.03333,
+      1.06667
+    ],
+    "preview_first_held_draw_sample": 0.366667,
+    "preview_first_seated_sheathe_sample": 1.06667,
+    "runtime_note": "Content swaps retain exact seconds; interpolation at swap lies between exported 30fps samples. No sample-time data rounding."
+  },
+  "seat": {
+    "Part": "LowerTorso",
+    "content_local_position": [
+      0.9,
+      1,
+      0.9
+    ],
+    "part_center_corrected_position": [
+      0.9,
+      1.2,
+      0.9
+    ],
+    "rotation": [
+      0,
+      180,
+      -28
+    ]
+  },
+  "remaining_misses": {
+    "caster_visible_draw_shaft_hilt": [
+      -0.4809108991,
+      -0.4955595568,
+      0.233333,
+      "RightForearm"
+    ],
+    "caster_visible_sheathe_shaft_hilt": [
+      -0.4804399107,
+      -0.4943860633,
+      1.16667,
+      "RightForearm"
+    ],
+    "melee_visible_draw_shaft_hilt": [
+      -0.4637729387,
+      -0.4292668999,
+      0.633333,
+      "RightUpperArm"
+    ],
+    "melee_visible_sheathe_shaft_hilt": [
+      -0.46331741,
+      -0.4289426864,
+      0.766667,
+      "RightUpperArm"
+    ],
+    "caster_draw_sheathe_arm_step": [
+      63.0975,
+      56.6806
+    ],
+    "melee_draw_sheathe_arm_step": [
+      51.6655,
+      51.8977
+    ],
+    "caster_shoulder_max": 96.5,
+    "caster_carry_shaft_min": -0.008,
+    "melee_carry_hilt_min": -0.008,
+    "composed_melee_walk_shaft_hilt": [
+      -0.119,
+      -0.119
+    ],
+    "composed_melee_sprint_shaft_hilt": [
+      -0.089,
+      -0.09
+    ],
+    "caster_swap_palm_residual_draw_sheathe": [
+      0.1295329,
+      0.12879
+    ]
+  },
+  "passes": {
+    "all_reaches_max": 1.758,
+    "source_blend_matrix_max_error": 5.364418029785156e-07,
+    "source_blend_position_max_error": 3.5762786865234375e-07,
+    "long_axis_departure_max_deg": 0.09225,
+    "fixed_melee_seat_gap_walk_max": 0.02110694
+  },
+  "limitations": [
+    "Clip_check solver-era idle left-gap proxy1.30 is contradicted by actual GRIPS contact .00283947stud; other clip_check misses remain reported failures.",
+    "Gait previews omit runtime procedural neck counterlean; head tilt up to15.167 and facing15.175 degrees are offline values, pending Studio.",
+    "Full weapon rotation includes axial roll: caster draw/sheathe58.24/54.90 degrees vs long-axis12.19/13.50; arm-roll discontinuities remain real."
+  ],
+  "checks": "Lead reports1555 Luau tests pass, Staff StyLua, class Python compile and diff check pass.",
+  "cleanup": "Keep archive00 and existing production assets until owner Studio and later authorized replacement checks pass. Build scratch can be removed after review; retain archived evidence."
+}

@@ -56,6 +56,7 @@ local CATEGORIES = {
 	{ Id = "EVENTS", Label = "Events" },
 	{ Id = "AMBIENCE", Label = "Ambience" },
 	{ Id = "BOSSES", Label = "Bosses" },
+	{ Id = "COMBAT", Label = "Combat" },
 	{ Id = "DIAG", Label = "Diagnostics" },
 	{ Id = "GENERAL", Label = "General" },
 }
@@ -209,6 +210,13 @@ local COMMANDS: { Command } = {
 					"AirDashRight",
 					"TurnLeft",
 					"TurnRight",
+					"WalkStart",
+					"WalkStopLeft",
+					"WalkStopRight",
+					"RunStopLeft",
+					"RunStopRight",
+					"WalkPivot",
+					"RunPivot",
 				},
 			},
 			{ Name = "id", Type = "text", Optional = true },
@@ -421,6 +429,59 @@ local COMMANDS: { Command } = {
 		Side = "SERVER",
 		Summary = "Spawn lock-on dummies in front of you (0 clears them).",
 		Args = { { Name = "count", Type = "number", Optional = true, Suggest = { "0", "3", "6" } } },
+	},
+
+	-- === COMBAT (build spec §7.9) ======================================
+	-- Equip goes through the SAME EquipmentSystem call a future inventory will
+	-- use; there is no developer-only equip path (docs/COMBAT_FOUNDATION.md §8).
+	{
+		Name = "equipweapon",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Equip a weapon (the foundation fixtures). Swapping cleans up the old one.",
+		Args = { { Name = "weapon", Type = "choice", Source = "WEAPONS" } },
+		Presets = {
+			{ Label = "Sweep", Args = { "FIXTURE_SWEEP" } },
+			{ Label = "Heavy", Args = { "FIXTURE_HEAVY" } },
+			{ Label = "Thrust", Args = { "FIXTURE_THRUST" } },
+			{ Label = "Cast", Args = { "FIXTURE_CAST" } },
+		},
+	},
+	{
+		Name = "unequipweapon",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Unequip your weapon and return to the unarmed baseline.",
+	},
+	{
+		Name = "grip",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Switch the held weapon's grip (ONE or TWO hands); no argument reports it.",
+		Args = { { Name = "grip", Type = "choice", Options = { "ONE", "TWO" }, Optional = true } },
+	},
+	{
+		Name = "griptune",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Live-tune the active grip (rotation degrees, optional offset studs) and print the text to paste into the weapon file.",
+		Args = {
+			{ Name = "rx", Type = "number", Optional = true, Suggest = { "-90", "0", "90" } },
+			{ Name = "ry", Type = "number", Optional = true, Suggest = { "0", "90", "180" } },
+			{ Name = "rz", Type = "number", Optional = true, Suggest = { "0", "90", "180" } },
+			{ Name = "ox", Type = "number", Optional = true, Suggest = { "0" } },
+			{ Name = "oy", Type = "number", Optional = true, Suggest = { "0" } },
+			{ Name = "oz", Type = "number", Optional = true, Suggest = { "0" } },
+		},
+	},
+	{
+		Name = "combatdummies",
+		Category = "COMBAT",
+		Side = "SERVER",
+		Summary = "Spawn damageable test targets with health in front of you (0 clears them).",
+		Args = {
+			{ Name = "count", Type = "number", Optional = true, Suggest = { "0", "1", "3", "5" } },
+		},
 	},
 
 	-- === DIAGNOSTICS ===================================================

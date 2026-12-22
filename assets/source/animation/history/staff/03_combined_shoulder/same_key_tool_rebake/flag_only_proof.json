@@ -1,0 +1,9 @@
+{
+  "setup_equal_after_removing_flag": true,
+  "flagged": [
+    "STANCE_CASTER_EQUIP",
+    "STANCE_CASTER_UNEQUIP",
+    "STANCE_CASTMELEE_EQUIP",
+    "STANCE_CASTMELEE_UNEQUIP"
+  ]
+}

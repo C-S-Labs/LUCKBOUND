@@ -1,0 +1,1716 @@
+{
+  "right_contact_max": 0.02050110621311542,
+  "left_target_max": 0.36595592233011554,
+  "held_only_max_elevation": 118.79642529079361,
+  "held_only_max_reach": 1.640698257379956,
+  "rows": [
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.0,
+      "right_contact_error": 2.0421911986732271e-07,
+      "left_target_error": 6.149935690573068e-07,
+      "shoulder_reach": {
+        "Right": 1.8402284743760409,
+        "Left": 1.6630955963721927
+      },
+      "elevation": {
+        "Right": 12.50847008378173,
+        "Left": 30.11398316187958
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.0333333,
+      "right_contact_error": 6.564968743646105e-07,
+      "left_target_error": 6.726217796729473e-07,
+      "shoulder_reach": {
+        "Right": 1.8270326726866315,
+        "Left": 1.6630967803234509
+      },
+      "elevation": {
+        "Right": 22.026728436744143,
+        "Left": 28.119683701477584
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.0666667,
+      "right_contact_error": 7.954689118601412e-07,
+      "left_target_error": 9.281589018603728e-07,
+      "shoulder_reach": {
+        "Right": 1.785513993688477,
+        "Left": 1.663096376633956
+      },
+      "elevation": {
+        "Right": 31.682452645664466,
+        "Left": 25.186816285112233
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.1,
+      "right_contact_error": 5.599877575417e-07,
+      "left_target_error": 1.0165446828196717e-06,
+      "shoulder_reach": {
+        "Right": 1.7095311665491277,
+        "Left": 1.6630967098542282
+      },
+      "elevation": {
+        "Right": 41.96709371529402,
+        "Left": 22.45452093704292
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.133333,
+      "right_contact_error": 1.4311602279039743e-06,
+      "left_target_error": 6.637678183752346e-07,
+      "shoulder_reach": {
+        "Right": 1.5928230658699953,
+        "Left": 1.6630964903116852
+      },
+      "elevation": {
+        "Right": 54.5320828218483,
+        "Left": 20.624174788031542
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.166667,
+      "right_contact_error": 1.174833280757881e-06,
+      "left_target_error": 8.072406452651779e-07,
+      "shoulder_reach": {
+        "Right": 1.4337147399881167,
+        "Left": 1.6630956459723922
+      },
+      "elevation": {
+        "Right": 68.35849408202202,
+        "Left": 24.080934640578302
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.2,
+      "right_contact_error": 3.460430544351156e-07,
+      "left_target_error": 1.1340537780055342e-06,
+      "shoulder_reach": {
+        "Right": 1.2388946834129209,
+        "Left": 1.6630963565220596
+      },
+      "elevation": {
+        "Right": 84.72538043969719,
+        "Left": 31.757210046748856
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.233333,
+      "right_contact_error": 3.5985270730552326e-07,
+      "left_target_error": 3.5056308726590816e-07,
+      "shoulder_reach": {
+        "Right": 1.0266188448997093,
+        "Left": 1.663096391313555
+      },
+      "elevation": {
+        "Right": 102.4812435312306,
+        "Left": 38.934580840306154
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.266667,
+      "right_contact_error": 3.396150340897574e-07,
+      "left_target_error": 1.1453060316991948e-06,
+      "shoulder_reach": {
+        "Right": 0.8304089807828229,
+        "Left": 1.66309578008901
+      },
+      "elevation": {
+        "Right": 121.6569342652917,
+        "Left": 45.405556336095174
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.3,
+      "right_contact_error": 1.7705488138061027e-07,
+      "left_target_error": 1.0274668700510526e-06,
+      "shoulder_reach": {
+        "Right": 0.7003280343234252,
+        "Left": 1.6630956910885077
+      },
+      "elevation": {
+        "Right": 142.11165264413802,
+        "Left": 49.45847352216354
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.333333,
+      "right_contact_error": 0.02050110621311517,
+      "left_target_error": 1.30548570569546e-06,
+      "shoulder_reach": {
+        "Right": 0.6980729355335098,
+        "Left": 1.6630969019381248
+      },
+      "elevation": {
+        "Right": 156.5547950167335,
+        "Left": 51.422254201711006
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.366667,
+      "right_contact_error": 0.018191524843383915,
+      "left_target_error": 1.641670307356988e-07,
+      "shoulder_reach": {
+        "Right": 0.7693473668019565,
+        "Left": 1.663096351786498
+      },
+      "elevation": {
+        "Right": 150.3907297365119,
+        "Left": 46.57401176876865
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.4,
+      "right_contact_error": 5.463559131693827e-07,
+      "left_target_error": 8.235851290156749e-07,
+      "shoulder_reach": {
+        "Right": 0.8617549096100697,
+        "Left": 1.6630954344581232
+      },
+      "elevation": {
+        "Right": 132.0413689050261,
+        "Left": 40.13266981311166
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.433333,
+      "right_contact_error": 7.025095520235578e-07,
+      "left_target_error": 3.789417362168611e-07,
+      "shoulder_reach": {
+        "Right": 0.9643249812381173,
+        "Left": 1.6630960174577876
+      },
+      "elevation": {
+        "Right": 115.00383986582025,
+        "Left": 33.49437545010675
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.466667,
+      "right_contact_error": 5.585629394340212e-07,
+      "left_target_error": 9.11782635584733e-07,
+      "shoulder_reach": {
+        "Right": 1.0414662774493673,
+        "Left": 1.6630966687716728
+      },
+      "elevation": {
+        "Right": 98.78110905521555,
+        "Left": 21.966151233449864
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.5,
+      "right_contact_error": 7.605433382144662e-07,
+      "left_target_error": 0.0458221880713805,
+      "shoulder_reach": {
+        "Right": 1.0898788667707746,
+        "Left": 1.6179563584716496
+      },
+      "elevation": {
+        "Right": 86.84117912292504,
+        "Left": 18.24178820135757
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.533333,
+      "right_contact_error": 7.419504195604119e-07,
+      "left_target_error": 0.09068124444793657,
+      "shoulder_reach": {
+        "Right": 1.1126942881461337,
+        "Left": 1.573805056703901
+      },
+      "elevation": {
+        "Right": 85.03653474138568,
+        "Left": 18.230985904128122
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.566667,
+      "right_contact_error": 8.439220368025907e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.2659118837379335,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 96.32234837995209,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.6,
+      "right_contact_error": 5.076137167785795e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.1155128005439825,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 81.86968675399557,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.633333,
+      "right_contact_error": 9.564191495216333e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.1187306169443336,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 82.06266218136003,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.666667,
+      "right_contact_error": 4.5961827440576004e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.133030871072018,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 82.80752107768187,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.7,
+      "right_contact_error": 6.962255323351103e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.1609465416558034,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 87.21847515160299,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.733333,
+      "right_contact_error": 4.757474421152547e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.1899941196890709,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 91.43229728870055,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.766667,
+      "right_contact_error": 2.9377621888416255e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.202299242100773,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 92.09628424352596,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.8,
+      "right_contact_error": 9.023720404150821e-07,
+      "left_target_error": 0.09282975794171791,
+      "shoulder_reach": {
+        "Right": 1.1990400296115358,
+        "Left": 1.5716896403199287
+      },
+      "elevation": {
+        "Right": 89.24326691012983,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.833333,
+      "right_contact_error": 4.354147884075901e-07,
+      "left_target_error": 0.09387516315929673,
+      "shoulder_reach": {
+        "Right": 1.1968473395028785,
+        "Left": 1.5706603615354793
+      },
+      "elevation": {
+        "Right": 89.2774295009664,
+        "Left": 18.1596085976729
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.866667,
+      "right_contact_error": 1.1083713602722914e-06,
+      "left_target_error": 0.10470795994077932,
+      "shoulder_reach": {
+        "Right": 1.192603207393009,
+        "Left": 1.5599917365405385
+      },
+      "elevation": {
+        "Right": 85.91980857486986,
+        "Left": 17.575096925122338
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.9,
+      "right_contact_error": 3.693055438170028e-07,
+      "left_target_error": 0.15882249061989823,
+      "shoulder_reach": {
+        "Right": 1.187749614385337,
+        "Left": 1.506586866019986
+      },
+      "elevation": {
+        "Right": 82.85585543431984,
+        "Left": 14.899572017536219
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.933333,
+      "right_contact_error": 4.77455373180623e-07,
+      "left_target_error": 0.21993891668649268,
+      "shoulder_reach": {
+        "Right": 1.1885925849879353,
+        "Left": 1.445882285035631
+      },
+      "elevation": {
+        "Right": 77.66008450372394,
+        "Left": 10.34030985274901
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 0.966667,
+      "right_contact_error": 1.373325641918808e-06,
+      "left_target_error": 0.27856878148735303,
+      "shoulder_reach": {
+        "Right": 1.1996069887841574,
+        "Left": 1.38701679530374
+      },
+      "elevation": {
+        "Right": 73.46063700973484,
+        "Left": 4.510455275026806
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.0,
+      "right_contact_error": 8.349119234650865e-07,
+      "left_target_error": 0.3478340567347038,
+      "shoulder_reach": {
+        "Right": 1.216643038607958,
+        "Left": 1.3163181568888158
+      },
+      "elevation": {
+        "Right": 68.99907631932095,
+        "Left": 1.5733377040146466
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.03333,
+      "right_contact_error": 9.231636710827985e-07,
+      "left_target_error": 0.36595592233011554,
+      "shoulder_reach": {
+        "Right": 1.2275491029081929,
+        "Left": 1.2975605136747812
+      },
+      "elevation": {
+        "Right": 67.00274669976874,
+        "Left": 1.7991978926775718
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.06667,
+      "right_contact_error": 4.938005368914365e-07,
+      "left_target_error": 0.2955287522293763,
+      "shoulder_reach": {
+        "Right": 1.2246034022794055,
+        "Left": 1.369836718042478
+      },
+      "elevation": {
+        "Right": 65.7032286408848,
+        "Left": 3.466805103715422
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.1,
+      "right_contact_error": 1.042687249535331e-06,
+      "left_target_error": 0.2217126541522741,
+      "shoulder_reach": {
+        "Right": 1.2147494176244797,
+        "Left": 1.44411173284059
+      },
+      "elevation": {
+        "Right": 64.85864085218546,
+        "Left": 7.425385855706929
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.13333,
+      "right_contact_error": 4.672471613544953e-07,
+      "left_target_error": 0.15971259769963062,
+      "shoulder_reach": {
+        "Right": 1.2109376272533832,
+        "Left": 1.5057063792119845
+      },
+      "elevation": {
+        "Right": 64.32607273716175,
+        "Left": 11.987758409623984
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.16667,
+      "right_contact_error": 5.274967303185845e-07,
+      "left_target_error": 0.12985134120001776,
+      "shoulder_reach": {
+        "Right": 1.196462177779155,
+        "Left": 1.535205698119166
+      },
+      "elevation": {
+        "Right": 62.240516214807464,
+        "Left": 15.5020266341463
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.2,
+      "right_contact_error": 5.946519198092277e-07,
+      "left_target_error": 0.11487954787603757,
+      "shoulder_reach": {
+        "Right": 1.163450482410376,
+        "Left": 1.5499692942980827
+      },
+      "elevation": {
+        "Right": 57.52415500225532,
+        "Left": 15.527730509116255
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.23333,
+      "right_contact_error": 5.049529368718566e-07,
+      "left_target_error": 0.11277924620910759,
+      "shoulder_reach": {
+        "Right": 1.1158365490497542,
+        "Left": 1.552039220471753
+      },
+      "elevation": {
+        "Right": 50.08772303313036,
+        "Left": 14.134535069667255
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.26667,
+      "right_contact_error": 2.6185069245612867e-07,
+      "left_target_error": 0.08915297586812138,
+      "shoulder_reach": {
+        "Right": 1.0692584843922859,
+        "Left": 1.5753096481204214
+      },
+      "elevation": {
+        "Right": 40.969037736959216,
+        "Left": 14.205219264819458
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.3,
+      "right_contact_error": 2.3486523507470382e-07,
+      "left_target_error": 0.06624317574513498,
+      "shoulder_reach": {
+        "Right": 1.0409090654281243,
+        "Left": 1.5978588816969528
+      },
+      "elevation": {
+        "Right": 32.32067058995459,
+        "Left": 14.428347838443287
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.33333,
+      "right_contact_error": 3.234276017005413e-07,
+      "left_target_error": 0.0647579298471691,
+      "shoulder_reach": {
+        "Right": 1.0345554066124143,
+        "Left": 1.5993204446188973
+      },
+      "elevation": {
+        "Right": 26.068931459777577,
+        "Left": 14.05288850820071
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.36667,
+      "right_contact_error": 5.061376829258619e-07,
+      "left_target_error": 0.031911645425788907,
+      "shoulder_reach": {
+        "Right": 1.0399099914248182,
+        "Left": 1.631650632400209
+      },
+      "elevation": {
+        "Right": 22.61985348888177,
+        "Left": 15.123215194879911
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.4,
+      "right_contact_error": 3.9001299243314283e-07,
+      "left_target_error": 0.022724502004095076,
+      "shoulder_reach": {
+        "Right": 1.0454804002307378,
+        "Left": 1.640698257379956
+      },
+      "elevation": {
+        "Right": 21.234956244186513,
+        "Left": 20.55476872949394
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.43333,
+      "right_contact_error": 9.507652257332349e-07,
+      "left_target_error": 7.90938998668539e-07,
+      "shoulder_reach": {
+        "Right": 1.0468847577453297,
+        "Left": 1.5915260763925734
+      },
+      "elevation": {
+        "Right": 20.984394435792147,
+        "Left": 26.167066255969655
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.46667,
+      "right_contact_error": 6.079408803482676e-07,
+      "left_target_error": 1.0168279002502675e-06,
+      "shoulder_reach": {
+        "Right": 1.0538548758857087,
+        "Left": 1.4244194215127775
+      },
+      "elevation": {
+        "Right": 20.43530918189457,
+        "Left": 40.68517834503485
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.5,
+      "right_contact_error": 7.367383688715477e-07,
+      "left_target_error": 7.831807761095585e-07,
+      "shoulder_reach": {
+        "Right": 1.0697639794166132,
+        "Left": 1.2763500584218532
+      },
+      "elevation": {
+        "Right": 19.639153415286163,
+        "Left": 55.798017185254345
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.53333,
+      "right_contact_error": 1.0206422707619244e-06,
+      "left_target_error": 9.288093471856862e-07,
+      "shoulder_reach": {
+        "Right": 1.096355482726276,
+        "Left": 1.1521029440582162
+      },
+      "elevation": {
+        "Right": 19.29479032974437,
+        "Left": 69.48570898943741
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.56667,
+      "right_contact_error": 1.2615209615067083e-06,
+      "left_target_error": 6.934028110742182e-07,
+      "shoulder_reach": {
+        "Right": 1.1409587120447424,
+        "Left": 1.0587396556544488
+      },
+      "elevation": {
+        "Right": 19.63932388940122,
+        "Left": 86.10829788003466
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.6,
+      "right_contact_error": 1.0721791129420712e-06,
+      "left_target_error": 6.922385386589571e-07,
+      "shoulder_reach": {
+        "Right": 1.208749330480738,
+        "Left": 1.00485001387309
+      },
+      "elevation": {
+        "Right": 16.867959235667644,
+        "Left": 103.80073998927536
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.63333,
+      "right_contact_error": 7.520314419245719e-07,
+      "left_target_error": 5.119345956570271e-07,
+      "shoulder_reach": {
+        "Right": 1.2938077221852786,
+        "Left": 0.9981477649144721
+      },
+      "elevation": {
+        "Right": 14.111288280933604,
+        "Left": 116.55899167924896
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.66667,
+      "right_contact_error": 8.417373237345482e-07,
+      "left_target_error": 8.940026089524224e-07,
+      "shoulder_reach": {
+        "Right": 1.3800892701199765,
+        "Left": 1.0421356752959543
+      },
+      "elevation": {
+        "Right": 11.737465335117744,
+        "Left": 118.79642529079361
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.7,
+      "right_contact_error": 5.567015600724925e-07,
+      "left_target_error": 1.0248534482433194e-06,
+      "shoulder_reach": {
+        "Right": 1.4511003522774586,
+        "Left": 1.134641216555586
+      },
+      "elevation": {
+        "Right": 8.433793492823215,
+        "Left": 111.92774279253162
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.73333,
+      "right_contact_error": 6.890890761736952e-07,
+      "left_target_error": 1.0094814364486003e-06,
+      "shoulder_reach": {
+        "Right": 1.4977575041363884,
+        "Left": 1.2697208029740612
+      },
+      "elevation": {
+        "Right": 5.497726947817706,
+        "Left": 98.24127984932332
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.76667,
+      "right_contact_error": 1.198471593153372e-06,
+      "left_target_error": 7.695346421999222e-07,
+      "shoulder_reach": {
+        "Right": 1.5184874752867767,
+        "Left": 1.440819647147837
+      },
+      "elevation": {
+        "Right": 4.015616849866221,
+        "Left": 93.89602073184149
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.8,
+      "right_contact_error": 4.558799963830771e-07,
+      "left_target_error": 1.27341783083242e-06,
+      "shoulder_reach": {
+        "Right": 1.5289816099140203,
+        "Left": 1.5169514323330682
+      },
+      "elevation": {
+        "Right": 3.5832886198223157,
+        "Left": 89.53644802246025
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.83333,
+      "right_contact_error": 7.628409177077859e-07,
+      "left_target_error": 7.16714868218233e-07,
+      "shoulder_reach": {
+        "Right": 1.5636906124352101,
+        "Left": 1.5169502676011706
+      },
+      "elevation": {
+        "Right": 2.9195906479267753,
+        "Left": 74.41896484829067
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.86667,
+      "right_contact_error": 1.1967547277760153e-06,
+      "left_target_error": 2.6802441082468483e-07,
+      "shoulder_reach": {
+        "Right": 1.580645199466112,
+        "Left": 1.5169511270200047
+      },
+      "elevation": {
+        "Right": 3.3186761394791127,
+        "Left": 66.88574207190558
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.9,
+      "right_contact_error": 1.0008928194977707e-06,
+      "left_target_error": 1.8234694187013778e-06,
+      "shoulder_reach": {
+        "Right": 1.5631353729739568,
+        "Left": 1.5169499862479152
+      },
+      "elevation": {
+        "Right": 2.9162140176310394,
+        "Left": 63.43389796832294
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.93333,
+      "right_contact_error": 1.3045057397393674e-06,
+      "left_target_error": 6.333949292466109e-07,
+      "shoulder_reach": {
+        "Right": 1.5352181993302627,
+        "Left": 1.5169512678335495
+      },
+      "elevation": {
+        "Right": 3.3726733205535253,
+        "Left": 56.845811773572855
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 1.96667,
+      "right_contact_error": 1.2684872298549361e-06,
+      "left_target_error": 5.757493686024987e-07,
+      "shoulder_reach": {
+        "Right": 1.5215289240274417,
+        "Left": 1.5169508483501635
+      },
+      "elevation": {
+        "Right": 3.8570364276027975,
+        "Left": 51.31913368642042
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_EQUIP",
+      "t": 2.0,
+      "right_contact_error": 1.1102071983502604e-06,
+      "left_target_error": 1.5915003093488724e-06,
+      "shoulder_reach": {
+        "Right": 1.5200961742477315,
+        "Left": 1.51694960362372
+      },
+      "elevation": {
+        "Right": 3.9111700608776663,
+        "Left": 51.405175485239916
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.0,
+      "right_contact_error": 1.1102071981679466e-06,
+      "left_target_error": 1.5915003093488724e-06,
+      "shoulder_reach": {
+        "Right": 1.5200961742477315,
+        "Left": 1.51694960362372
+      },
+      "elevation": {
+        "Right": 3.9111700608776663,
+        "Left": 51.405175485239916
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.0333333,
+      "right_contact_error": 1.2684872298887406e-06,
+      "left_target_error": 5.757493686024987e-07,
+      "shoulder_reach": {
+        "Right": 1.5215289240274417,
+        "Left": 1.5169508483501635
+      },
+      "elevation": {
+        "Right": 3.8570364276027975,
+        "Left": 51.31913368642042
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.0666667,
+      "right_contact_error": 1.3045057396648187e-06,
+      "left_target_error": 6.333949292466109e-07,
+      "shoulder_reach": {
+        "Right": 1.5352181993302627,
+        "Left": 1.5169512678335495
+      },
+      "elevation": {
+        "Right": 3.3726733205535253,
+        "Left": 56.845811773572855
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.1,
+      "right_contact_error": 1.0008928195278251e-06,
+      "left_target_error": 1.8234694187013778e-06,
+      "shoulder_reach": {
+        "Right": 1.5631353729739568,
+        "Left": 1.5169499862479152
+      },
+      "elevation": {
+        "Right": 2.9162140176310394,
+        "Left": 63.43389796832294
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.133333,
+      "right_contact_error": 1.196754727807792e-06,
+      "left_target_error": 2.6802441082468483e-07,
+      "shoulder_reach": {
+        "Right": 1.580645199466112,
+        "Left": 1.5169511270200047
+      },
+      "elevation": {
+        "Right": 3.3186761394791127,
+        "Left": 66.88574207190558
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.166667,
+      "right_contact_error": 7.628409177304932e-07,
+      "left_target_error": 7.16714868218233e-07,
+      "shoulder_reach": {
+        "Right": 1.5636906124352101,
+        "Left": 1.5169502676011706
+      },
+      "elevation": {
+        "Right": 2.9195906479267753,
+        "Left": 74.41896484829067
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.2,
+      "right_contact_error": 4.558799963107751e-07,
+      "left_target_error": 1.27341783083242e-06,
+      "shoulder_reach": {
+        "Right": 1.5289816099140203,
+        "Left": 1.5169514323330682
+      },
+      "elevation": {
+        "Right": 3.5832886198223157,
+        "Left": 89.53644802246025
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.233333,
+      "right_contact_error": 1.1984715937174234e-06,
+      "left_target_error": 7.6953464245496e-07,
+      "shoulder_reach": {
+        "Right": 1.5184874752867767,
+        "Left": 1.440819647147837
+      },
+      "elevation": {
+        "Right": 4.015616849866221,
+        "Left": 93.89602073184149
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.266667,
+      "right_contact_error": 6.890157447153736e-07,
+      "left_target_error": 1.0094732322649046e-06,
+      "shoulder_reach": {
+        "Right": 1.4977575041365432,
+        "Left": 1.2697208029744
+      },
+      "elevation": {
+        "Right": 5.497726947817706,
+        "Left": 98.24127984932332
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.3,
+      "right_contact_error": 5.563962732779662e-07,
+      "left_target_error": 1.024937774125926e-06,
+      "shoulder_reach": {
+        "Right": 1.451100352307531,
+        "Left": 1.1346412165835527
+      },
+      "elevation": {
+        "Right": 8.433793492823215,
+        "Left": 111.92774279253162
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.333333,
+      "right_contact_error": 8.417373235292653e-07,
+      "left_target_error": 9.31670437355707e-07,
+      "shoulder_reach": {
+        "Right": 1.3800892701199765,
+        "Left": 1.042135712462774
+      },
+      "elevation": {
+        "Right": 11.737465335117744,
+        "Left": 118.79642529079361
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.366667,
+      "right_contact_error": 7.612615701515693e-07,
+      "left_target_error": 6.729223394493695e-07,
+      "shoulder_reach": {
+        "Right": 1.2938077306220075,
+        "Left": 0.9981471537935593
+      },
+      "elevation": {
+        "Right": 14.111288280933604,
+        "Left": 116.55899167924896
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.4,
+      "right_contact_error": 1.0357871950346986e-06,
+      "left_target_error": 6.92238538160936e-07,
+      "shoulder_reach": {
+        "Right": 1.2087493201630544,
+        "Left": 1.0048500138730898
+      },
+      "elevation": {
+        "Right": 16.867959235667644,
+        "Left": 103.80073998927536
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.433333,
+      "right_contact_error": 1.2630319308935552e-06,
+      "left_target_error": 6.891881058540624e-07,
+      "shoulder_reach": {
+        "Right": 1.1409587163630703,
+        "Left": 1.05873966067332
+      },
+      "elevation": {
+        "Right": 19.63932388940122,
+        "Left": 86.10829788003466
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.466667,
+      "right_contact_error": 9.326122955861927e-07,
+      "left_target_error": 9.733197600947745e-07,
+      "shoulder_reach": {
+        "Right": 1.0963554445505108,
+        "Left": 1.1521029547706492
+      },
+      "elevation": {
+        "Right": 19.29479032974437,
+        "Left": 69.48570898943741
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.5,
+      "right_contact_error": 8.02847463617298e-07,
+      "left_target_error": 7.460997806749137e-07,
+      "shoulder_reach": {
+        "Right": 1.0697639356625477,
+        "Left": 1.276350070006728
+      },
+      "elevation": {
+        "Right": 19.639153415286163,
+        "Left": 55.798017185254345
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.533333,
+      "right_contact_error": 6.006969306280646e-07,
+      "left_target_error": 1.0178703724181972e-06,
+      "shoulder_reach": {
+        "Right": 1.0538548711074518,
+        "Left": 1.4244194221846802
+      },
+      "elevation": {
+        "Right": 20.43530918189457,
+        "Left": 40.68517834503485
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.566667,
+      "right_contact_error": 9.50765226282425e-07,
+      "left_target_error": 7.909389988005261e-07,
+      "shoulder_reach": {
+        "Right": 1.0468847577453297,
+        "Left": 1.5915260763925734
+      },
+      "elevation": {
+        "Right": 20.984394435792147,
+        "Left": 26.167066255969655
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.6,
+      "right_contact_error": 3.9001299208667533e-07,
+      "left_target_error": 0.022724502004095076,
+      "shoulder_reach": {
+        "Right": 1.0454804002307378,
+        "Left": 1.640698257379956
+      },
+      "elevation": {
+        "Right": 21.234956244186513,
+        "Left": 20.55476872949394
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.633333,
+      "right_contact_error": 5.061376829435222e-07,
+      "left_target_error": 0.031911645425788907,
+      "shoulder_reach": {
+        "Right": 1.0399099914248182,
+        "Left": 1.631650632400209
+      },
+      "elevation": {
+        "Right": 22.61985348888177,
+        "Left": 15.123215194879911
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.666667,
+      "right_contact_error": 3.2342760139854627e-07,
+      "left_target_error": 0.0647579298471691,
+      "shoulder_reach": {
+        "Right": 1.0345554066124143,
+        "Left": 1.5993204446188973
+      },
+      "elevation": {
+        "Right": 26.068931459777577,
+        "Left": 14.05288850820071
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.7,
+      "right_contact_error": 2.3486523545590938e-07,
+      "left_target_error": 0.06624317574513498,
+      "shoulder_reach": {
+        "Right": 1.0409090654281243,
+        "Left": 1.5978588816969528
+      },
+      "elevation": {
+        "Right": 32.32067058995459,
+        "Left": 14.428347838443287
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.733333,
+      "right_contact_error": 2.6185069266503347e-07,
+      "left_target_error": 0.08915297586812138,
+      "shoulder_reach": {
+        "Right": 1.0692584843922859,
+        "Left": 1.5753096481204214
+      },
+      "elevation": {
+        "Right": 40.969037736959216,
+        "Left": 14.205219264819458
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.766667,
+      "right_contact_error": 5.049529373792303e-07,
+      "left_target_error": 0.11277924620910759,
+      "shoulder_reach": {
+        "Right": 1.1158365490497542,
+        "Left": 1.552039220471753
+      },
+      "elevation": {
+        "Right": 50.08772303313036,
+        "Left": 14.134535069667255
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.8,
+      "right_contact_error": 5.946519193543063e-07,
+      "left_target_error": 0.11487954787603757,
+      "shoulder_reach": {
+        "Right": 1.163450482410376,
+        "Left": 1.5499692942980827
+      },
+      "elevation": {
+        "Right": 57.52415500225532,
+        "Left": 15.527730509116255
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.833333,
+      "right_contact_error": 5.274967311953785e-07,
+      "left_target_error": 0.12985134120001776,
+      "shoulder_reach": {
+        "Right": 1.196462177779155,
+        "Left": 1.535205698119166
+      },
+      "elevation": {
+        "Right": 62.240516214807464,
+        "Left": 15.5020266341463
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.866667,
+      "right_contact_error": 4.672471607812581e-07,
+      "left_target_error": 0.15971259769963062,
+      "shoulder_reach": {
+        "Right": 1.2109376272533832,
+        "Left": 1.5057063792119845
+      },
+      "elevation": {
+        "Right": 64.32607273716175,
+        "Left": 11.987758409623984
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.9,
+      "right_contact_error": 1.0426872496929134e-06,
+      "left_target_error": 0.2217126541522741,
+      "shoulder_reach": {
+        "Right": 1.2147494176244797,
+        "Left": 1.44411173284059
+      },
+      "elevation": {
+        "Right": 64.85864085218546,
+        "Left": 7.425385855706929
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.933333,
+      "right_contact_error": 4.938005364465249e-07,
+      "left_target_error": 0.2955287522293763,
+      "shoulder_reach": {
+        "Right": 1.2246034022794055,
+        "Left": 1.369836718042478
+      },
+      "elevation": {
+        "Right": 65.7032286408848,
+        "Left": 3.466805103715422
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 0.966667,
+      "right_contact_error": 9.231636711354726e-07,
+      "left_target_error": 0.36595592233011554,
+      "shoulder_reach": {
+        "Right": 1.2275491029081926,
+        "Left": 1.2975605136747812
+      },
+      "elevation": {
+        "Right": 67.00274669976874,
+        "Left": 1.7991978926775718
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.0,
+      "right_contact_error": 8.349119238395498e-07,
+      "left_target_error": 0.3478340567347038,
+      "shoulder_reach": {
+        "Right": 1.216643038607958,
+        "Left": 1.3163181568888158
+      },
+      "elevation": {
+        "Right": 68.99907631932095,
+        "Left": 1.5733377040146466
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.03333,
+      "right_contact_error": 1.3733256417729402e-06,
+      "left_target_error": 0.278568781487353,
+      "shoulder_reach": {
+        "Right": 1.1996069887841574,
+        "Left": 1.3870167953037402
+      },
+      "elevation": {
+        "Right": 73.46063700973484,
+        "Left": 4.510455275026806
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.06667,
+      "right_contact_error": 4.774553730331589e-07,
+      "left_target_error": 0.21993891668649262,
+      "shoulder_reach": {
+        "Right": 1.1885925849879353,
+        "Left": 1.445882285035631
+      },
+      "elevation": {
+        "Right": 77.66008450372394,
+        "Left": 10.34030985274901
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.1,
+      "right_contact_error": 3.6930554366554724e-07,
+      "left_target_error": 0.15882249061989823,
+      "shoulder_reach": {
+        "Right": 1.1877496143853368,
+        "Left": 1.506586866019986
+      },
+      "elevation": {
+        "Right": 82.85585543431984,
+        "Left": 14.899572017536219
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.13333,
+      "right_contact_error": 1.1083713603605763e-06,
+      "left_target_error": 0.10470795994077932,
+      "shoulder_reach": {
+        "Right": 1.192603207393009,
+        "Left": 1.5599917365405385
+      },
+      "elevation": {
+        "Right": 85.91980857486986,
+        "Left": 17.575096925122338
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.16667,
+      "right_contact_error": 4.354147884075901e-07,
+      "left_target_error": 0.09387516315929673,
+      "shoulder_reach": {
+        "Right": 1.1968473395028785,
+        "Left": 1.5706603615354793
+      },
+      "elevation": {
+        "Right": 89.2774295009664,
+        "Left": 18.1596085976729
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.2,
+      "right_contact_error": 9.023720398092114e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.1990400296115358,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 89.24326691012983,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.23333,
+      "right_contact_error": 2.937762194756027e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.202299242100773,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 92.09628424352596,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.26667,
+      "right_contact_error": 4.7574744210209113e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.1899941196890709,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 91.43229728870055,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.3,
+      "right_contact_error": 6.962255323351103e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.1609465416558034,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 87.21847515160299,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.33333,
+      "right_contact_error": 4.5961827440576004e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.133030871072018,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 82.80752107768187,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.36667,
+      "right_contact_error": 9.56419148870508e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.1187306169443336,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 82.06266218136003,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.4,
+      "right_contact_error": 5.076137167785795e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.1155128005439825,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 81.86968675399557,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.43333,
+      "right_contact_error": 8.439220376103713e-07,
+      "left_target_error": 0.09282975794171805,
+      "shoulder_reach": {
+        "Right": 1.2659118837379337,
+        "Left": 1.5716896403199285
+      },
+      "elevation": {
+        "Right": 96.32234837995209,
+        "Left": 18.217245238137743
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.46667,
+      "right_contact_error": 7.419504202516917e-07,
+      "left_target_error": 0.0906812444479366,
+      "shoulder_reach": {
+        "Right": 1.112694288146134,
+        "Left": 1.573805056703901
+      },
+      "elevation": {
+        "Right": 85.03653474138568,
+        "Left": 18.230985904128122
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.5,
+      "right_contact_error": 7.605433380538088e-07,
+      "left_target_error": 0.04582218807138056,
+      "shoulder_reach": {
+        "Right": 1.0898788667707746,
+        "Left": 1.6179563584716494
+      },
+      "elevation": {
+        "Right": 86.84117912292504,
+        "Left": 18.24178820135757
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.53333,
+      "right_contact_error": 5.585629396124599e-07,
+      "left_target_error": 9.117826355811647e-07,
+      "shoulder_reach": {
+        "Right": 1.0414662774493673,
+        "Left": 1.6630966687716728
+      },
+      "elevation": {
+        "Right": 98.78110905521555,
+        "Left": 21.966151233449864
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.56667,
+      "right_contact_error": 7.025095515398116e-07,
+      "left_target_error": 3.789417362168611e-07,
+      "shoulder_reach": {
+        "Right": 0.9643249812381173,
+        "Left": 1.6630960174577876
+      },
+      "elevation": {
+        "Right": 115.00383986582025,
+        "Left": 33.49437545010675
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.6,
+      "right_contact_error": 5.463559125290103e-07,
+      "left_target_error": 8.23585128998925e-07,
+      "shoulder_reach": {
+        "Right": 0.8617549096100697,
+        "Left": 1.6630954344581232
+      },
+      "elevation": {
+        "Right": 132.0413689050261,
+        "Left": 40.13266981311166
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.63333,
+      "right_contact_error": 0.018191524843384106,
+      "left_target_error": 1.6416703063889482e-07,
+      "shoulder_reach": {
+        "Right": 0.7693473668019565,
+        "Left": 1.663096351786498
+      },
+      "elevation": {
+        "Right": 150.3907297365119,
+        "Left": 46.57401176876865
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.66667,
+      "right_contact_error": 0.02050110621311542,
+      "left_target_error": 1.3054857055180932e-06,
+      "shoulder_reach": {
+        "Right": 0.6980729355335098,
+        "Left": 1.6630969019381248
+      },
+      "elevation": {
+        "Right": 156.5547950167335,
+        "Left": 51.422254201711006
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.7,
+      "right_contact_error": 1.7705488135967365e-07,
+      "left_target_error": 1.027466870038377e-06,
+      "shoulder_reach": {
+        "Right": 0.7003280343234252,
+        "Left": 1.6630956910885077
+      },
+      "elevation": {
+        "Right": 142.11165264413802,
+        "Left": 49.45847352216354
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.73333,
+      "right_contact_error": 3.396150348035074e-07,
+      "left_target_error": 1.145306031706324e-06,
+      "shoulder_reach": {
+        "Right": 0.8304089807828228,
+        "Left": 1.66309578008901
+      },
+      "elevation": {
+        "Right": 121.6569342652917,
+        "Left": 45.405556336095174
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.76667,
+      "right_contact_error": 3.5985270754717345e-07,
+      "left_target_error": 3.5056308749137055e-07,
+      "shoulder_reach": {
+        "Right": 1.0266188448997093,
+        "Left": 1.6630963913135552
+      },
+      "elevation": {
+        "Right": 102.4812435312306,
+        "Left": 38.934580840306154
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.8,
+      "right_contact_error": 3.4604305399257555e-07,
+      "left_target_error": 1.134053778022688e-06,
+      "shoulder_reach": {
+        "Right": 1.2388946834129209,
+        "Left": 1.6630963565220596
+      },
+      "elevation": {
+        "Right": 84.72538043969719,
+        "Left": 31.757210046748856
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.83333,
+      "right_contact_error": 1.1748332807652502e-06,
+      "left_target_error": 8.072406452651779e-07,
+      "shoulder_reach": {
+        "Right": 1.4337147399881167,
+        "Left": 1.6630956459723922
+      },
+      "elevation": {
+        "Right": 68.35849408202202,
+        "Left": 24.080934640578302
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.86667,
+      "right_contact_error": 1.4311602278497125e-06,
+      "left_target_error": 6.637678183752346e-07,
+      "shoulder_reach": {
+        "Right": 1.5928230658699953,
+        "Left": 1.6630964903116852
+      },
+      "elevation": {
+        "Right": 54.5320828218483,
+        "Left": 20.624174788031542
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.9,
+      "right_contact_error": 5.599877576057697e-07,
+      "left_target_error": 1.0165446828196717e-06,
+      "shoulder_reach": {
+        "Right": 1.7095311665491277,
+        "Left": 1.6630967098542282
+      },
+      "elevation": {
+        "Right": 41.96709371529402,
+        "Left": 22.45452093704292
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.93333,
+      "right_contact_error": 7.954689122723657e-07,
+      "left_target_error": 9.281589018603728e-07,
+      "shoulder_reach": {
+        "Right": 1.785513993688477,
+        "Left": 1.663096376633956
+      },
+      "elevation": {
+        "Right": 31.682452645664466,
+        "Left": 25.186816285112233
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 1.96667,
+      "right_contact_error": 6.564968748418362e-07,
+      "left_target_error": 6.726217796729473e-07,
+      "shoulder_reach": {
+        "Right": 1.8270326726866315,
+        "Left": 1.6630967803234509
+      },
+      "elevation": {
+        "Right": 22.026728436744143,
+        "Left": 28.119683701477584
+      }
+    },
+    {
+      "name": "STANCE_POLEARM_UNEQUIP",
+      "t": 2.0,
+      "right_contact_error": 2.0421911940772587e-07,
+      "left_target_error": 6.149935690573068e-07,
+      "shoulder_reach": {
+        "Right": 1.8402284743760409,
+        "Left": 1.6630955963721927
+      },
+      "elevation": {
+        "Right": 12.50847008378173,
+        "Left": 30.11398316187958
+      }
+    }
+  ]
+}

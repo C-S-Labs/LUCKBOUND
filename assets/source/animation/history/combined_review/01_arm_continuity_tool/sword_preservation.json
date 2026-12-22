@@ -1,0 +1,231 @@
+{
+  "clips": 32,
+  "exact": 19,
+  "numeric_max": 1.0000000000287557e-06,
+  "rows": [
+    {
+      "name": "STANCE_ATK_SWEEP2H_H1",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "66d32037d659dd76aa440a90f5e892951578b5ca92261829349cdcf663d4de26",
+      "reference_sha256": "66d32037d659dd76aa440a90f5e892951578b5ca92261829349cdcf663d4de26"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_H2",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "2d12a66a7e960d502d43690c3d9a1a6113a7ef2f92f4991a2ba3daed598be9e4",
+      "reference_sha256": "2d12a66a7e960d502d43690c3d9a1a6113a7ef2f92f4991a2ba3daed598be9e4"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_JH",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "de16476f3a7c748d5fd9a0b9adbdd3ff85d2ede7342a0069b75bbc4d377cad04",
+      "reference_sha256": "de16476f3a7c748d5fd9a0b9adbdd3ff85d2ede7342a0069b75bbc4d377cad04"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_JL",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "129b06325fab415d2e8d0bb025b01bc32c5e550e43d3f18b7403c90549872966",
+      "reference_sha256": "129b06325fab415d2e8d0bb025b01bc32c5e550e43d3f18b7403c90549872966"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_JS",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "29623e8e29b4b706965904a026411a2f25b75dc2ec234585eaa95892c1a16713",
+      "reference_sha256": "29623e8e29b4b706965904a026411a2f25b75dc2ec234585eaa95892c1a16713"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_L1",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "50a158e00c2e74dc9d92f9a1e0fafa9aa77bfe1c1f3ccdfff92924cd25c19eef",
+      "reference_sha256": "50a158e00c2e74dc9d92f9a1e0fafa9aa77bfe1c1f3ccdfff92924cd25c19eef"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_L2",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "2ab6bd8e7d89a34fe039a18b0ea3a9394912cff78f32c8e93ce541086b07c9b4",
+      "reference_sha256": "2ab6bd8e7d89a34fe039a18b0ea3a9394912cff78f32c8e93ce541086b07c9b4"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP2H_L3",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "0c45ffea98de51523db67731e52bf6754ecbd22cc409bbe04039c509acf6ba30",
+      "reference_sha256": "0c45ffea98de51523db67731e52bf6754ecbd22cc409bbe04039c509acf6ba30"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_H1",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "6d61f5491a6daccc2484064e7634b65300ac63f34f2077aa85719f2e28956093",
+      "reference_sha256": "fedb39c8155acc3d53ac8dbe7e7850d17021d19e714b755be6062b9b56f63278"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_H2",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "fbd357557d4b088d9a86d27cae5bc350158b4975cfc4aca0105ce2bd829cf781",
+      "reference_sha256": "f7afa25fab0c5baeed1fa6003c4dfd9a4ca57cc7e7b67f4c97440fb46614054d"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_JH",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "92a46125ea92dcc657227b6887752325c1886a4bb3cf56ffb75c05ee6dc23efc",
+      "reference_sha256": "cbabc4fac1fb96e6fda04ce01b3bfbe491e8b7cf30bb442727a8fc632b7d5349"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_JL",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "f66cbe5306e309a9dc398cc2393f3827875aec1c81fa118e2114c4af7e0cee86",
+      "reference_sha256": "c7a0b49b6eca12338aa90a7fd3e90b1da04927bfa1b6bf8bc36517cd8170759b"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_JS",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "81121f0441d1c4ed7781dcc13ba8a95993b67e0281617d06578ef916524874a9",
+      "reference_sha256": "81121f0441d1c4ed7781dcc13ba8a95993b67e0281617d06578ef916524874a9"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L1",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "e0b99332e575ac0eb28e4f125296d4a952cb84c17d022bf9c9329d29e7042127",
+      "reference_sha256": "634a317fb74fa11cb3a5b2e4935e66a5867320cb032b0a237cad47533f86fded"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L1R",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "45e2329a7f77fe16b239c5baf7aa1e35494e4227e2aa00c7d06641e3f3bd9356",
+      "reference_sha256": "b2871ac9547fcf692ff4cff21f4aab91bb5073333806a3fd9248e9a71cf19f4d"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L2",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "282c56a6302592ff691759e6e249c3c24737cde7af2783a360295f15a716b52a",
+      "reference_sha256": "3c583062d901829e8b64610f0eb779b2726c1aea4947b805492796ae234f91d3"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L3",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "64732065e34feb8442e022fa5fa917047ad2deb028e114241fb2f9dcca6859b0",
+      "reference_sha256": "f8aa1e058b87195d694d1a09467f8f5841d8fed1d8c5f4bfeb7ed64bc9e72898"
+    },
+    {
+      "name": "STANCE_ATK_SWEEP_L4",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "95a4f8d5b239fc83098745c2b1b354491909eed8084f728594378eba6978156d",
+      "reference_sha256": "1a41fd63648c959e39b906e1feb7cbab099d84d089e8608acbb3666b41bd7569"
+    },
+    {
+      "name": "STANCE_ONEHAND_EQUIP",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "740238d5643366dc383e2f2eb77f7773ce7d814d9964f47a56e2ab23cff6f0a3",
+      "reference_sha256": "740238d5643366dc383e2f2eb77f7773ce7d814d9964f47a56e2ab23cff6f0a3"
+    },
+    {
+      "name": "STANCE_ONEHAND_IDLE",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "aff113d572033283df03ce78515cae26c788dc2e8acef4cdf0a047acf9d371cf",
+      "reference_sha256": "b34a3218f59aec39f27056944cc0931a0d5b726284d64dea3e0342f33d624eff"
+    },
+    {
+      "name": "STANCE_ONEHAND_LOCKON",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "0062e2822d427f5aa029d1f38d9e3ed68959bfeafe7f0f9da8fea3242d075eb4",
+      "reference_sha256": "085b334bc05952eb7d18a5febc217b5c0576c7db4bb4ac45862bc3f6f66425e1"
+    },
+    {
+      "name": "STANCE_ONEHAND_RUN",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "1c8995970fd4443ca89d7cb5d24a559eb2559461b8c6320313c0dae65eca43ba",
+      "reference_sha256": "1c8995970fd4443ca89d7cb5d24a559eb2559461b8c6320313c0dae65eca43ba"
+    },
+    {
+      "name": "STANCE_ONEHAND_SPRINT",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "244f8b944e225e879ec32c4f9f9a4358eb340697c8b94a4eb2ee855377057276",
+      "reference_sha256": "597512ec22ee1582249b48d6dbf66929d175acefa630cf47f54c11c078671abe"
+    },
+    {
+      "name": "STANCE_ONEHAND_UNEQUIP",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "f3fd27fa8fbf86a8d9ea6be7a05d6fdfff918551291df51d05608ee0e391e943",
+      "reference_sha256": "f3fd27fa8fbf86a8d9ea6be7a05d6fdfff918551291df51d05608ee0e391e943"
+    },
+    {
+      "name": "STANCE_ONEHAND_WALK",
+      "byte_exact": false,
+      "numeric_error": 1.0000000000287557e-06,
+      "scratch_sha256": "545251c849c1a9fdae1135168471af9be7472c15a1215903e7a2f8d24b6a5d69",
+      "reference_sha256": "12609037896b4934d02e07e3c13a6d927890709428674b386e0a5a73b7fb2ce4"
+    },
+    {
+      "name": "STANCE_SWORD2H_EQUIP",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "228074daeb95edb1ccf355db8d02435cc8894ab902024dfb7df026e2cb99d101",
+      "reference_sha256": "228074daeb95edb1ccf355db8d02435cc8894ab902024dfb7df026e2cb99d101"
+    },
+    {
+      "name": "STANCE_SWORD2H_IDLE",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "b093b59240b7a225a230ce07b4f5d33184a3e1c7bc9d085fa293de75b3d646ba",
+      "reference_sha256": "b093b59240b7a225a230ce07b4f5d33184a3e1c7bc9d085fa293de75b3d646ba"
+    },
+    {
+      "name": "STANCE_SWORD2H_LOCKON",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "a42514525bcc68d5c10fc55de1b8f705051642b2d4a1b6a3a06205a2c333e9c3",
+      "reference_sha256": "a42514525bcc68d5c10fc55de1b8f705051642b2d4a1b6a3a06205a2c333e9c3"
+    },
+    {
+      "name": "STANCE_SWORD2H_RUN",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "d2ddcaa9d7e5cee4fd0af7b17fc45c7ad94c07dcd530962e2dea8d7faef230fa",
+      "reference_sha256": "d2ddcaa9d7e5cee4fd0af7b17fc45c7ad94c07dcd530962e2dea8d7faef230fa"
+    },
+    {
+      "name": "STANCE_SWORD2H_SPRINT",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "301c6c75879d92163b49973cac8177a7f1e689c5ad365cfa598a68ffb3eed038",
+      "reference_sha256": "301c6c75879d92163b49973cac8177a7f1e689c5ad365cfa598a68ffb3eed038"
+    },
+    {
+      "name": "STANCE_SWORD2H_UNEQUIP",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "94f19fb15085317b07d9dbd43c3750d229c9915ffcff6b94d4f5acd5195f1dc8",
+      "reference_sha256": "94f19fb15085317b07d9dbd43c3750d229c9915ffcff6b94d4f5acd5195f1dc8"
+    },
+    {
+      "name": "STANCE_SWORD2H_WALK",
+      "byte_exact": true,
+      "numeric_error": 0,
+      "scratch_sha256": "7b83a5ccac20e872961d5693e2c68d869ad43f1abb366c07faea6ab741707115",
+      "reference_sha256": "7b83a5ccac20e872961d5693e2c68d869ad43f1abb366c07faea6ab741707115"
+    }
+  ]
+}

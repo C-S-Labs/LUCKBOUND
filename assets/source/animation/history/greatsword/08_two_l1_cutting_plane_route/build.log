@@ -1,0 +1,11 @@
+LUCKBOUND Blender profile check passed
+pole RightForeArm: -66 deg, rest error 0.0016
+pole LeftForeArm: -114 deg, rest error 0.0016
+pole RightLeg: -180 deg, rest error 0.0000
+pole LeftLeg: -180 deg, rest error 0.0000
+Info: Saved as "greatsword_l1.blend"
+combat_rig: saved C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\route5_cutting_plane\greatsword_l1.blend with 2 actions
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

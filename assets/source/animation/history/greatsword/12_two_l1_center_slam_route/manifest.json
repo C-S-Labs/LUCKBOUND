@@ -1,0 +1,122 @@
+{
+  "actions.json": {
+    "bytes": 465,
+    "sha256": "68bc4db59d6700f8f17309abc77283ea6735054fc1cc39fec5ac5841d99c7bbe"
+  },
+  "actual30hz.py": {
+    "bytes": 954,
+    "sha256": "9d445dbf6e80266582e63fb1d2cb98d4bf33a672c10a8f570a49da621c8f6271"
+  },
+  "archive.py": {
+    "bytes": 6300,
+    "sha256": "47e22d9de77d75fe0e18b6f228bff6c8ee36be974de278f9da993af8ac2e3929"
+  },
+  "authored_keys.py": {
+    "bytes": 23210,
+    "sha256": "dd5bd5371a866329e1a9f7964f3a55ad5f4f297c263b8b157722ec30fed2b5fc"
+  },
+  "build.log": {
+    "bytes": 580,
+    "sha256": "a9270c4bba7f784270d5df1525c0f86eb3893333fd3e2d4881f61b2e9d2521d2"
+  },
+  "current_l1_setup.json": {
+    "bytes": 105664,
+    "sha256": "0e10258035996b51d1cfd4b5db4cb39a9055973485c11a54cd950127d578635e"
+  },
+  "export.log": {
+    "bytes": 1545,
+    "sha256": "36e5a576de2d454861420c19bda060896e4b3b44cd9e40142b3265d35d069dab"
+  },
+  "failure_details.py": {
+    "bytes": 3814,
+    "sha256": "aab1c53caa99c6a05a98813c856e31ac9234722b1ae6c240112c8739af838cdf"
+  },
+  "greatsword_l1.blend": {
+    "bytes": 152809,
+    "sha256": "306f4d31853d76546d242f41f93c1f656860420a953c763e47cd8a9e871ed133"
+  },
+  "head_preflight.py": {
+    "bytes": 1251,
+    "sha256": "300246ca54fcdb5f2a781e1f5414ed8e664bdfcdbf190cd50625670ca945bcaa"
+  },
+  "head_target_preflight.json": {
+    "bytes": 12050,
+    "sha256": "c7751c460a5469c29e55b76bbd2c78b21edff25de5563a8f8e64e7818a3b42eb"
+  },
+  "metrics.py": {
+    "bytes": 4499,
+    "sha256": "caeec2cfaae27eddb5b83c8201535e302362b0c161f0b905a4e99578a7bfbb1e"
+  },
+  "preflight.py": {
+    "bytes": 1608,
+    "sha256": "2f235b51d7bddec3bcd527e53ecedb57bc9eb58757e3b6a56e858515f7178ac7"
+  },
+  "protected_hashes_baseline.json": {
+    "bytes": 2072,
+    "sha256": "8f22021f77e385190254fe73ed616f01dd60e27d9b7708802c03b8c3f90fd3c8"
+  },
+  "protected_stance_setup.json": {
+    "bytes": 553870,
+    "sha256": "ae3217cbddb52d7c21e69f9430e4b555770bb751101c18b13e6628dd13f7b0cc"
+  },
+  "protection_proof.json": {
+    "bytes": 4028,
+    "sha256": "a2bd726cb062049d3e4db87b0e0e708a24723b48025184cbbf0713155719c984"
+  },
+  "quality_summary.py": {
+    "bytes": 687,
+    "sha256": "3306ec01dc96f1c29a5c25cbfe0fe5f800905da79ddb3d1d8eadb14893a16276"
+  },
+  "render_contacts.py": {
+    "bytes": 1268,
+    "sha256": "307a0839bdb0a7aae0c05c5fe23eb9c5c6827836bbaeab5c3727b5a8cab077ea"
+  },
+  "REVIEW.md": {
+    "bytes": 3807,
+    "sha256": "2234b893bbc91930bf1b3ead91148920f69b15e3695993fbbfac6f4bdf7946eb"
+  },
+  "rig_setup.json": {
+    "bytes": 95626,
+    "sha256": "f2fa6617c293b015865f00557036c28ee5c2d2c94e0128ff4bb04600d7257a63"
+  },
+  "run_l1.py": {
+    "bytes": 274,
+    "sha256": "8f9129b5838d2cdf010c614b0081d54ddd6ae50192746322d8a661221e538f59"
+  },
+  "source_scope_proof.json": {
+    "bytes": 332,
+    "sha256": "bcaa226a1374a0f48a5fb96c970ac9bb8df532e7d771549f20b7668f35ce8ef9"
+  },
+  "STANCE_ATK_HEAVY_L1.anchors.json": {
+    "bytes": 1369,
+    "sha256": "db4ca840e90408a0cde788cdfed7ae2c67389a679f72bdbff4a4f44535990437"
+  },
+  "STANCE_ATK_HEAVY_L1.dump.json": {
+    "bytes": 259073,
+    "sha256": "1440a879b43187994fd1f7d04753f1b0a2dd87bbcec28227a643847a5d54963a"
+  },
+  "STANCE_ATK_HEAVY_L1.hands.json": {
+    "bytes": 32152,
+    "sha256": "fed060a8d6793ac5cce6d8d1a0390bb7552dd7ed5ece486e7652475734ede50f"
+  },
+  "STANCE_ATK_HEAVY_L1.pose_joins.json": {
+    "bytes": 3873,
+    "sha256": "fecde54f2da39484e782076c000101afd7159b09f989eed0ceaf8475d4b853ce"
+  },
+  "STANCE_HEAVY_IDLE.arms.json": {
+    "bytes": 41840,
+    "sha256": "bccb46f067bfc916810630b598fcc4a619e2f25529b1b200433469f475f864f3"
+  },
+  "STANCE_HEAVY_IDLE.dump.json": {
+    "bytes": 255730,
+    "sha256": "135e4b8582bbd2de233c2887a1c89aa3da3db1906e613c525d6fda52ff8f0a7e"
+  },
+  "torso_target_preflight.json": {
+    "bytes": 12040,
+    "sha256": "b66de03bc2dd3a3bc74f3cf161217835b3195bca3d2f2c267ebc36b36fb11af2"
+  },
+  "wrist_preflight.json": {
+    "bytes": 43072,
+    "sha256": "3d3c03f538937f3138fa145e69414346399195eca526fa81ac01af9f87248f25"
+  }
+}

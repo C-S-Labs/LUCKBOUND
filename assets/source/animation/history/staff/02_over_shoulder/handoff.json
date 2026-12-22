@@ -1,0 +1,171 @@
+{
+  "pass": "02_over_shoulder",
+  "verdict": "PENDING OWNER; acceptance fails; frozen; no attacks or production promotion",
+  "owner_criticism_pass01": "staff looks like it sits on the right side of the back; should be down the center of the back at an angle; sheathes from the side rather than over the shoulder",
+  "correction_history": "Three prior failed corrections preserved. One new owner-directed correction authorized, measured once and frozen after failure. Failure count now4; no reset.",
+  "changes": "Centered-back diagonal seat; hand reaches seat and lifts behind/above right shoulder before bringing shaft forward. Both fixed grips; no mid-clip regrip. Carries and all casts unchanged.",
+  "content_seat": {
+    "Part": "LowerTorso",
+    "Position": [
+      0,
+      1.25,
+      0.95
+    ],
+    "Rotation": [
+      0,
+      180,
+      -20
+    ],
+    "actual_part_center": [
+      0,
+      1.45,
+      0.95
+    ]
+  },
+  "timing": {
+    "DrawSeconds": 2.0,
+    "draw_swap": 0.5,
+    "sheathe_swap": 1.5,
+    "actual_sample_swaps": [
+      0.5,
+      1.5
+    ],
+    "xml_lifecycle_seconds": 2.0
+  },
+  "setup_current_captured_consumed_equal": true,
+  "source_blend_proof": [
+    {
+      "name": "STANCE_CASTER_IDLE",
+      "frames": 61,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTER_WALK",
+      "frames": 37,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.371747880871523e-07
+    },
+    {
+      "name": "STANCE_CASTER_RUN",
+      "frames": 21,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.5762786865234375e-07
+    },
+    {
+      "name": "STANCE_CASTER_SPRINT",
+      "frames": 17,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTER_LOCKON",
+      "frames": 61,
+      "matrix_error": 2.4586915969848633e-07,
+      "position_error": 3.4240261593687705e-07
+    },
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "frames": 61,
+      "matrix_error": 5.364418029785156e-07,
+      "position_error": 5.462855929083633e-07
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "frames": 61,
+      "matrix_error": 5.364418029785156e-07,
+      "position_error": 5.331201499700045e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_IDLE",
+      "frames": 61,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.4027400458748785e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_WALK",
+      "frames": 37,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.682209014892578e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_RUN",
+      "frames": 21,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.682209014892578e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_SPRINT",
+      "frames": 17,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.682209014892578e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_LOCKON",
+      "frames": 61,
+      "matrix_error": 2.980232238769531e-07,
+      "position_error": 2.4027400458748785e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_EQUIP",
+      "frames": 61,
+      "matrix_error": 5.364418029785156e-07,
+      "position_error": 3.816559456248789e-07
+    },
+    {
+      "name": "STANCE_CASTMELEE_UNEQUIP",
+      "frames": 61,
+      "matrix_error": 4.76837158203125e-07,
+      "position_error": 5.908080220699015e-07
+    }
+  ],
+  "absolute_media": [
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_shoulder_caster_pass02.gif",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_shoulder_caster_pass02.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_shoulder_caster_pass02_slow2x.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_shoulder_melee_pass02.gif",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_shoulder_melee_pass02.mp4",
+    "C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_shoulder_melee_pass02_slow2x.mp4"
+  ],
+  "contact_sheet": "C:/Dev/branch/fixture-rig-staff/assets/source/animation/history/staff/02_over_shoulder/chronological_review.jpg",
+  "diagnostics": [
+    "diagnostics.json",
+    "visible_diagnostics.json",
+    "supplemental_diagnostics.json",
+    "composed_diagnostics.json",
+    "export_contract.json",
+    "arm_branch_probe.json"
+  ],
+  "remaining_misses": "Caster draw/sheathe armstep143.17/151.26deg and elevation167.9/133.5deg; melee50.99/47.78deg and102.4deg. Visible shaft/hilt caster draw-.41830/-.43578 at1.3, sheathe-.53077/-.51540 at.7; melee draw-.35454/-.35267, sheathe-.36744/-.36211. Existing carry shaft/hilt-.008 and composed melee walk-.119 remain. Strict wrist/forearm/twist failures remain.",
+  "observed_reason": "Read-only branch probe: caster lower-arm/local-wrist flips143-151deg while authored orientation changes<=.344deg at those frames and world wrist changes<=.339deg. Anatomy distributes rotation discontinuously while retaining control target. This does not prove universal impossibility or require a System change. Fixed seats and this authored path fail measured anatomy.",
+  "passes": "Reach<=1.758 overall. Axis turn12.42caster/19.55melee passes45bar. Visible floor+.18387. Lifecycle head0deg. Swaps agree with fixed palm<=1.4e-6stud. Melee residual elsewhere reaches.09804stud and remains documented.",
+  "checker_interpretation": "Raw wholeclip handheld geometry includes invisible windows. Actual visibility samples preserve every seat/held frame. Negative checker floor in holstered windows is not actual visible floor. Obsolete idle leftgap1.30 proxy contradicted by actual fixed GRIPS contact; real wrist/forearm/twist/visible collisions not waived.",
+  "head_gait_limitation": "Unchanged composed gait preview omits runtime neck counterlean; previous15.167tilt/15.175facing limits remain pending Studio.",
+  "checks": "Lead1555 Luau tests pass; scoped Staff.luau StyLua normalization done before this content snapshot/hash. Class Python and diff checks pass.",
+  "sha256": {
+    "tools/rig_clips/staff.py": "5208f852c5babdf4f53fb3add160339b5f03ab1743cfa5bd6a86614e3e990ea4",
+    "src/shared/Content/Weapons/Staff.luau": "73f804bdb008ec95d68d24fa1d59321db7eed86498eb01b101e10569bd78f11d",
+    "assets/source/animation/combat_rig_staff.blend": "45658703954b58228447ad93e65d693690fbabb573f5a940915cad36d9c578f2",
+    "docs/design/combat_motion/previews/motion/staff_shoulder_caster_pass02.gif": "475bc634040cea0d915f99fd8acf1e74b9f1b4ba0171e987e342ac4e940327f2",
+    "docs/design/combat_motion/previews/motion/staff_shoulder_caster_pass02.mp4": "0bba20f8ba95055b85b3871e014c279732b9b1a6528b63419967646ee4f0e3ab",
+    "docs/design/combat_motion/previews/motion/staff_shoulder_caster_pass02_slow2x.mp4": "b57f2f528580ceda60e81d087c488b013ff1d4c573ad8b547b5f615f42ba753b",
+    "docs/design/combat_motion/previews/motion/staff_shoulder_melee_pass02.gif": "cb335261a6f818627bbde2be2a2dfbd689e97eb64851e22f503b4d626018bc75",
+    "docs/design/combat_motion/previews/motion/staff_shoulder_melee_pass02.mp4": "83ce05c7ad0b6ff55ffc9d3cb797c8fb8e4032ef7910dd6639bdc685369e6c4f",
+    "docs/design/combat_motion/previews/motion/staff_shoulder_melee_pass02_slow2x.mp4": "92a740e78707249fe49d5023aea9f2bf0436e36280dbfae6d11c21d8d3431351",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_EQUIP.rbxmx": "2f43578f01421419098e8a21924b77046e9a802d1143dba0f04ec2c2a19a96b8",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_IDLE.rbxmx": "4212965a41f8166d0f91cb83b4869c4a000f45b4e4c4516592ccf396b61e38e2",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_LOCKON.rbxmx": "414cf9bea9b37bc39654cc91fab26f75ff435ff1a8b115b3040d712a2d42500b",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_RUN.rbxmx": "a1157a659f26df7a508c7ce35e4580b05db1bd142b999f1ea79424741b168aad",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_SPRINT.rbxmx": "cf0060cc43ad448c73b5bdc5335b0151d07272518378c44c57cf9f7098b89609",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_UNEQUIP.rbxmx": "ab55d0dbf55d855ec8ef915caadf32acaeb55e189f0a98e493e58d5c7addfe5a",
+    "build/staff_shoulder/final/clips/STANCE_CASTER_WALK.rbxmx": "aaf0a751036b793f1f4fc7298f0191a9118d3cb6043f9f0b632bf3c0ba87b111",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_EQUIP.rbxmx": "5177f901ea1144531c847ce2abe0cf4d7ad2c0c2098d075e0fc3e9d14b46c1d8",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_IDLE.rbxmx": "3672fc0de942071f0dd15631d6dd7ff39e9070503ccc09bc5c3239eb27a7e1ee",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_LOCKON.rbxmx": "8bd7ee295ddd103f09063a319279ae774c5d869d2186b3bbbb7010735008418d",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_RUN.rbxmx": "070ff86ef4b9c93974bab046152c58b0d154d79f4ace05b9e14eb7a0609f0607",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_SPRINT.rbxmx": "50684736af143cfc3ca105f2547a12c5cb903dc702ae2b4423efe971a870fe68",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_UNEQUIP.rbxmx": "7f4c644830b840e01dfece6129bc1c5fd0713b29ab43d77cb034565ef26585d2",
+    "build/staff_shoulder/final/clips/STANCE_CASTMELEE_WALK.rbxmx": "44935d105b8b7c7cd0184805dc0a2e3de36baca8a53a4c78c25564bb51180683"
+  },
+  "cleanup": "Preserve archives00/01/02 and production source/assets pending owner Studio and later accepted replacement checks. Scratch scripts/logs and blendbackup removable after review; no deletion now."
+}

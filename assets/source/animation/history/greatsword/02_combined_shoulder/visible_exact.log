@@ -1,0 +1,125 @@
+{
+  "STANCE_HEAVY_EQUIP": {
+    "clearance": -0.8947825597077333,
+    "hilt": -0.8947825597077333,
+    "turn": 179.7212786730637,
+    "clearance_at": [
+      0.366667,
+      "RightUpperArm"
+    ],
+    "hilt_at": [
+      0.366667,
+      "RightUpperArm"
+    ]
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "clearance": -0.8954687688420928,
+    "hilt": -0.8954687688420928,
+    "turn": 179.94084631477122,
+    "clearance_at": [
+      1.23333,
+      "RightUpperArm"
+    ],
+    "hilt_at": [
+      1.23333,
+      "RightUpperArm"
+    ]
+  },
+  "HEAVY_CARRY_TRANSITIONS": {
+    "clearance": -0.772959702916948,
+    "hilt": -0.772959702916948,
+    "turn": 13.446313033614413,
+    "clearance_at": [
+      0.5666666666666667,
+      "head"
+    ],
+    "hilt_at": [
+      0.5666666666666667,
+      "head"
+    ]
+  }
+}
+{
+  "STANCE_HEAVY_EQUIP": {
+    "minima": {
+      "Handle": [
+        -0.33964968601303064,
+        "RightLowerArm",
+        0.366667,
+        true
+      ],
+      "Guard": [
+        -0.6911018397809119,
+        "RightUpperArm",
+        1.36667,
+        false
+      ],
+      "Blade": [
+        -0.20704745249074863,
+        "RightUpperArm",
+        0.666667,
+        false
+      ]
+    },
+    "swap_contact": {
+      "t": 0.4,
+      "holstered": false,
+      "parts": {
+        "Handle": [
+          -0.2060754698251815,
+          "RightLowerArm"
+        ],
+        "Guard": [
+          -0.48635384862056075,
+          "UpperTorso"
+        ],
+        "Blade": [
+          -0.021296341482064385,
+          "UpperTorso"
+        ]
+      },
+      "seat_palm_gap": 0.04000006472386458
+    }
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "minima": {
+      "Handle": [
+        -0.33893699976475833,
+        "RightLowerArm",
+        1.23333,
+        true
+      ],
+      "Guard": [
+        -0.6854261091040333,
+        "RightUpperArm",
+        0.133333,
+        false
+      ],
+      "Blade": [
+        -0.20185107009264802,
+        "RightUpperArm",
+        0.233333,
+        false
+      ]
+    },
+    "swap_contact": {
+      "t": 1.2,
+      "holstered": true,
+      "parts": {
+        "Handle": [
+          -0.24060379190168885,
+          "RightLowerArm"
+        ],
+        "Guard": [
+          -0.48814677471557766,
+          "UpperTorso"
+        ],
+        "Blade": [
+          -0.016768995844805845,
+          "UpperTorso"
+        ]
+      },
+      "seat_palm_gap": 0.04000010903653096
+    }
+  }
+}

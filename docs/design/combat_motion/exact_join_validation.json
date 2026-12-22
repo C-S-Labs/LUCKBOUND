@@ -1,0 +1,232 @@
+{
+  "tool_commit": "879bedc",
+  "exact_join_proof": {
+    "joins": {
+      "STANCE_ATK_HEAVY_L1_end": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L2_end": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L3_end": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "L1_idle_entry": {
+        "max_joint_deg": 5.970314025974948e-05,
+        "max_rotation_component": 1.0000000000287557e-06,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L2_chain": {
+        "max_joint_deg": 2.9003182112398563e-05,
+        "max_rotation_component": 4.94263336814349e-07,
+        "max_translation": 0.0
+      },
+      "STANCE_ATK_HEAVY_L3_chain": {
+        "max_joint_deg": 3.280091236557045e-05,
+        "max_rotation_component": 4.993717348245053e-07,
+        "max_translation": 0.0
+      }
+    },
+    "adjacent": {
+      "STANCE_ATK_HEAVY_L1": {
+        "start_step": {
+          "max_joint_deg": 32.053598254109566,
+          "max_rotation_component": 0.418386,
+          "max_translation": 0.0073599999999999985
+        },
+        "end_step": {
+          "max_joint_deg": 23.713855176918184,
+          "max_rotation_component": 0.309417,
+          "max_translation": 3.600000000000131e-05
+        },
+        "keys": 59
+      },
+      "STANCE_ATK_HEAVY_L2": {
+        "start_step": {
+          "max_joint_deg": 12.205114771841817,
+          "max_rotation_component": 0.16516779999999998,
+          "max_translation": 0.008888999999999994
+        },
+        "end_step": {
+          "max_joint_deg": 30.547165384213937,
+          "max_rotation_component": 0.387859,
+          "max_translation": 3.6599999999997745e-05
+        },
+        "keys": 62
+      },
+      "STANCE_ATK_HEAVY_L3": {
+        "start_step": {
+          "max_joint_deg": 24.922028284152812,
+          "max_rotation_component": 0.350257,
+          "max_translation": 0.02074100000000001
+        },
+        "end_step": {
+          "max_joint_deg": 21.164359984432487,
+          "max_rotation_component": 0.3025482,
+          "max_translation": 4.280000000000256e-05
+        },
+        "keys": 52
+      }
+    },
+    "retained_transition_keys": {
+      "STANCE_ATK_HEAVY_L1": {
+        "declared_time": 1.0309278350515465,
+        "stored_time": 1.03093,
+        "time_error": 2.1649484533980967e-06,
+        "incoming_step": {
+          "max_joint_deg": 4.462577780193854,
+          "max_rotation_component": 0.07142699999999999,
+          "max_translation": 0.0
+        },
+        "outgoing_step": {
+          "max_joint_deg": 4.026926377608399,
+          "max_rotation_component": 0.06628900000000004,
+          "max_translation": 0.016209999999999947
+        }
+      },
+      "STANCE_ATK_HEAVY_L2": {
+        "declared_time": 1.1246485473289598,
+        "stored_time": 1.12465,
+        "time_error": 1.452671040125253e-06,
+        "incoming_step": {
+          "max_joint_deg": 7.671653113899152,
+          "max_rotation_component": 0.12296800000000002,
+          "max_translation": 0.0
+        },
+        "outgoing_step": {
+          "max_joint_deg": 10.231811784276037,
+          "max_rotation_component": 0.12033099999999997,
+          "max_translation": 0.008556999999999981
+        }
+      }
+    },
+    "numeric_tolerance": 1e-05,
+    "all_joins_within_serialization_tolerance": true,
+    "motion_acceptance": false,
+    "limitation": "Endpoint exactness does not certify attack motion: adjacent local-joint step may exceed25degrees; original choreography/clearance/head limits remain worker corrections."
+  },
+  "default_path_probe": {
+    "default_generator_byte_identical": true,
+    "representative": "STANCE_ATK_SWEEP_L1",
+    "sha256": "09cc5a29f86a8ed5166edae929e057d73999b998b3cdabf4cd3a6ecb163b02e7",
+    "fractional_retained_time": 0.35,
+    "fractional_key": {
+      "t": 0.35,
+      "pose": {
+        "LowerTorso": [
+          0.0,
+          14.0,
+          0.0,
+          0.7,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "default_export_opt_in_absent": "combat_rig emits no --exact-joins when exact_join is false; mocap_retarget does not set preserve_keys without the option"
+  },
+  "source_hashes": {
+    "tools/combat_rig.py": "ebab3745f8f05a151fcfa9163f5409f1dd913bd86c0d9c9a1cb2c1f445a5d8a9",
+    "tools/mocap_retarget.py": "c3930d74cbaf85ee3eba3ad7dc2918810a372fba3c8a275930709b86e4966d3b",
+    "tools/gen_player_anims.py": "47b963bba690c68cb406b6f0a7ccae9d6f1967807683b314cd99b1b86c0b97c3",
+    "tools/arm_model.py": "6db6e11aa4263449e7122a2dc6dcf9ede371860c9fe650f214218d287467aa6e"
+  },
+  "status": "generic join proof only; choreography not accepted",
+  "wrist_anchor_guard_proof": {
+    "roll_reach_proof": {
+      "90": {
+        "wrist_reach": 2.0514793078503457,
+        "strict_candidates": 0,
+        "default_candidates": 72,
+        "realized_target_error": null
+      },
+      "255": {
+        "wrist_reach": 1.542131431120275,
+        "strict_candidates": 72,
+        "default_candidates": 72,
+        "realized_target_error": 5.978733960281817e-16
+      },
+      "270": {
+        "wrist_reach": 1.5229296013046458,
+        "strict_candidates": 72,
+        "default_candidates": 72,
+        "realized_target_error": 2.482534153247273e-16
+      }
+    },
+    "literal_idle_anchor_fk": {
+      "Right": {
+        "matrix_error": 8.166026528311221e-07,
+        "actual_fk_reach_bounds": [
+          1.5697587762780514,
+          0.6318820532253561,
+          1.5697592172049828
+        ],
+        "authored_palm_goal_residual_retained": 0.04861170568687177,
+        "angles_actual": {
+          "p": 53.00995868792066,
+          "sh": 32.737735904147826,
+          "fl": -39.38594960327158,
+          "dv": 66.77390119732087,
+          "th": 0.09062854196042537
+        }
+      },
+      "Left": {
+        "matrix_error": 1.1521306615969173e-06,
+        "actual_fk_reach_bounds": [
+          1.425579273132054,
+          0.6318820532253561,
+          1.5697592172049828
+        ],
+        "authored_palm_goal_residual_retained": 7.974050267961021e-07,
+        "angles_actual": {
+          "p": -6.322174097698166,
+          "sh": -56.64297569807678,
+          "fl": 28.76831524633325,
+          "dv": 18.619653793327192,
+          "th": 52.43070739099807
+        }
+      }
+    },
+    "three_frame_anchor_dp_path": [
+      0,
+      0,
+      0
+    ],
+    "anchor_neighbor_step_degrees": 10.000000194129852,
+    "blocked_anchor_solve_error": "Right anchored continuity has no <=25-degree/frame path; anchor frames [0, 1]; minimum peak 60.000001 degrees",
+    "empty_reach_solve_error": "Frame 0 Right: no reachable legal wrist target; attempted 9.167094..9.167094, bounds [0.631882, 1.569759]",
+    "literal_anchor_solve_matrix_error": 1.1521306615969173e-06,
+    "literal_anchor_solve_reports": {
+      "Right": {
+        "p": 53,
+        "sh": 33,
+        "fl": 39,
+        "dv": 67,
+        "continuity_limit_feasible": true,
+        "anchor_target_residuals": {
+          "0": 0.04861170568687177,
+          "1": 0.04861170568687177
+        }
+      },
+      "Left": {
+        "p": 6,
+        "sh": 57,
+        "fl": 29,
+        "dv": 19,
+        "continuity_limit_feasible": true,
+        "anchor_target_residuals": {
+          "0": 7.974050267961021e-07,
+          "1": 7.974050267961021e-07
+        }
+      }
+    },
+    "representative_default_three_frame_json_exact": true,
+    "scope": "No clip rebakes or production writes. Anchor goal residuals are inherited approved pose discrepancies, not target-exact claims."
+  }
+}

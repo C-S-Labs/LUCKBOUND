@@ -1,0 +1,22 @@
+[
+  {
+    "name": "STANCE_CASTMELEE_IDLE",
+    "fixed_left_gap": 2.311266668797806e-06
+  },
+  {
+    "name": "STANCE_CASTMELEE_LOCKON",
+    "fixed_left_gap": 2.311266668797806e-06
+  },
+  {
+    "name": "STANCE_CASTMELEE_RUN",
+    "fixed_left_gap": 2.2837452154380398e-06
+  },
+  {
+    "name": "STANCE_CASTMELEE_SPRINT",
+    "fixed_left_gap": 2.1952140948971915e-06
+  },
+  {
+    "name": "STANCE_CASTMELEE_WALK",
+    "fixed_left_gap": 0.09895385583783214
+  }
+]

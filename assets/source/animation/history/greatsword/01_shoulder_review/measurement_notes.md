@@ -1,0 +1,4 @@
+Exact shoulder test: 15-axis SAT of baked Blade OBB versus baked RightUpperArm OBB. Negative separating gap proves intersection; sampled lower-edge signed distance measures embedded edge.
+Projected-down edge angle is measured relative to shaft. World-down includes whole-root gait pitch; body-relative uses UpperTorso rotation times (0,-1,0), projected perpendicular to shaft. Body-relative error remains <=2.608deg; world-down27deg is not independently an owner-target failure. Negative shoulder geometry remains a real failure.
+Recommendation translates blade against FROZEN body only; re-keying changes shoulder and must be remeasured. No recommendation keys authored.
+Raw rig_diag broad-guard capsules are conservative; holstered windows infer invisible held geometry. Separate visible swap diagnostics use actual seat before draw swap and after sheathe swap.

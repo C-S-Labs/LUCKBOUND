@@ -23,15 +23,19 @@ local RunService = game:GetService("RunService")
 
 local Root = ReplicatedStorage:WaitForChild("Luckbound")
 local Constants = require(Root.Core.Constants)
+local DamageCore = require(Root.Core.DamageCore)
+local EquipmentCore = require(Root.Core.EquipmentCore)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
 local Worlds = require(Root.Content.Worlds)
 local Events = require(Root.Content.Events)
 local Fixtures = require(Root.Content.Fixtures)
+local Weapons = require(Root.Content.Weapons)
 local BossPreviews = require(Root.Content.BossPreviews)
 local WeaponFX = require(Root.Util.WeaponFX)
 local ChunkCore = require(Root.Util.ChunkCore)
 local DevCommands = require(Root.Content.DevCommands)
+local AvatarStandard = require(Root.Util.AvatarStandard)
 
 local DebugSystem = {}
 
@@ -41,6 +45,8 @@ local EventSystem
 local LedgerSystem
 local LootSystem
 local HubBuilder: any
+local EquipmentSystem: any
+local CombatSystem: any
 
 --- Who is allowed to run a command. Studio is the everyday case; the creator
 --- check is what makes this safe to leave wired up on a published test place.
@@ -171,6 +177,168 @@ COMMANDS.dummies = function(player: Player, args: { string }): (boolean, string)
 	end
 	folder.Parent = workspace
 	return true, `{count} lock-on dummies placed. /dummies 0 clears them`
+end
+
+--- /equipweapon <WEAPON_ID> -- equip a weapon through the ONE equipment API a
+--- future inventory will use (EquipmentSystem.equipWeapon). No dev-only path.
+COMMANDS.equipweapon = function(player: Player, args: { string }): (boolean, string)
+	local id = args[1] and string.upper(args[1])
+	if not id or Weapons[id] == nil then
+		local ids = {}
+		for weaponId in Weapons do
+			table.insert(ids, weaponId)
+		end
+		table.sort(ids)
+		return false, "usage: /equipweapon <WEAPON_ID> -- " .. table.concat(ids, ", ")
+	end
+	local result = EquipmentSystem.equipWeapon(player, id)
+	if not result.ok then
+		return false, `could not equip {id}: {result.err}`
+	end
+	return true, `equipped {id} (revision {result.value.Revision})`
+end
+
+--- /unequipweapon -- back to the unarmed baseline.
+COMMANDS.unequipweapon = function(player: Player, _args: { string }): (boolean, string)
+	local result = EquipmentSystem.unequipWeapon(player)
+	if not result.ok then
+		return false, `could not unequip: {result.err}`
+	end
+	return true, "unarmed"
+end
+
+--- /grip [ONE|TWO] -- switch the held weapon's grip through the same server
+--- call the grip key uses; no argument reports the current grip.
+COMMANDS.grip = function(player: Player, args: { string }): (boolean, string)
+	local weapon = EquipmentSystem.getEquippedWeapon(player).Weapon
+	if weapon == nil then
+		return false, "unarmed"
+	end
+	local supported = table.concat(weapon.SupportedGrips, ", ")
+	local id = args[1] and string.upper(args[1])
+	if id == nil then
+		return true, `{weapon.DefinitionId} grip {weapon.GripId} (supports {supported})`
+	end
+	local result = EquipmentSystem.setGrip(player, id)
+	if not result.ok then
+		return false, `could not set grip {id}: {result.err}`
+	end
+	return true, `{weapon.DefinitionId} grip {id} (revision {result.value.Revision})`
+end
+
+--- /griptune <rx> <ry> <rz> [ox oy oz] -- live-tune the held weapon's active grip
+--- for YOU only (never the content) and get the text to paste into the weapon
+--- file. No arguments: the grip in force. Rotation is degrees; Offset is the
+--- weapon-local point (studs) that sits in the fist.
+COMMANDS.griptune = function(player: Player, args: { string }): (boolean, string)
+	local nums: { number } = {}
+	for _, a in args do
+		local n = tonumber(a)
+		if n == nil or n ~= n or math.abs(n) == math.huge then
+			return false, "usage: /griptune <rx> <ry> <rz> [ox oy oz] (numbers)"
+		end
+		table.insert(nums, n)
+	end
+	if #nums ~= 0 and #nums ~= 3 and #nums ~= 6 then
+		return false, "usage: /griptune <rx> <ry> <rz> [ox oy oz]"
+	end
+	local rotation = if #nums >= 3 then { X = nums[1], Y = nums[2], Z = nums[3] } else nil
+	local offset = if #nums == 6 then { X = nums[4], Y = nums[5], Z = nums[6] } else nil
+	local result = EquipmentSystem.tuneGrip(player, rotation, offset)
+	if not result.ok then
+		return false, result.err
+	end
+	local v = result.value
+	return true, `{v.WeaponId} grip {v.GripId}: {EquipmentCore.formatGrip(v.Grip)}`
+end
+
+--- /combatdummies [count] -- damageable test targets in front of you, registered
+--- with the combat system like any future enemy (health, a hurt cylinder, a
+--- receiver). They respawn a moment after dying so a test can go on. 0 clears.
+COMMANDS.combatdummies = function(player: Player, args: { string }): (boolean, string)
+	local cfg = GameConfig.Combat.Dummy
+	local old = workspace:FindFirstChild("CombatDummies")
+	if old then
+		old:Destroy()
+	end
+	local count = math.clamp(math.floor(tonumber(args[1]) or cfg.Count), 0, cfg.MaxCount)
+	if count == 0 then
+		return true, "combat dummies cleared"
+	end
+	local root = player.Character
+		and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false, "no character"
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "CombatDummies"
+	local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	look = if look.Magnitude > 1e-3 then look.Unit else Vector3.new(0, 0, -1)
+	local right = look:Cross(Vector3.yAxis)
+	local ignore: { Instance } = { player.Character :: Instance }
+	for i = 1, count do
+		local across = (i - (count + 1) / 2) * cfg.SpacingStuds
+		local spot = groundBelow(root.Position + look * cfg.ForwardStuds + right * across, ignore)
+		local model = Instance.new("Model")
+		model.Name = `CombatDummy{i}`
+		local body = Instance.new("Part")
+		body.Name = "Body"
+		body.Shape = Enum.PartType.Cylinder
+		body.Size = Vector3.new(cfg.Height, cfg.Radius * 2, cfg.Radius * 2)
+		body.Orientation = Vector3.new(0, 0, 90)
+		body.Anchored = true
+		body.CanCollide = true
+		body.Material = Enum.Material.SmoothPlastic
+		body.Color = Color3.fromRGB(150, 110, 90)
+		body.Position = spot + Vector3.new(0, cfg.Height / 2, 0)
+		body.Parent = model
+		model.PrimaryPart = body
+		local gui = Instance.new("BillboardGui")
+		gui.Size = UDim2.fromOffset(140, 36)
+		gui.StudsOffset = Vector3.new(0, cfg.Height / 2 + 1.5, 0)
+		gui.AlwaysOnTop = true
+		gui.Parent = body
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.GothamBold
+		label.TextScaled = true
+		label.TextColor3 = Color3.fromRGB(255, 235, 200)
+		label.TextStrokeTransparency = 0.5
+		label.Parent = gui
+		CollectionService:AddTag(model, Constants.NAMES.LOCK_ON_TAG)
+
+		local health = { Health = cfg.Health, MaxHealth = cfg.Health }
+		local function show()
+			label.Text = `{math.ceil(health.Health)} / {health.MaxHealth}`
+			body.Color = if health.Health > 0
+				then Color3.fromRGB(150, 110, 90)
+				else Color3.fromRGB(70, 60, 60)
+		end
+		show()
+		local receiver = {
+			receive = function(event: any): any
+				local updated, receipt = DamageCore.applyToHealth(health, event)
+				health = updated
+				show()
+				if receipt.Killed then
+					task.delay(cfg.RespawnSeconds, function()
+						health = { Health = cfg.Health, MaxHealth = cfg.Health }
+						show()
+					end)
+				end
+				return receipt
+			end,
+		}
+		model.Parent = folder
+		CombatSystem.registerTarget(
+			model,
+			receiver,
+			{ Radius = cfg.Radius, Height = cfg.Height, OffsetY = 0 }
+		)
+	end
+	folder.Parent = workspace
+	return true, `{count} combat dummies placed (health, respawn). /combatdummies 0 clears them`
 end
 
 COMMANDS.clearboss = function(_player: Player, _args: { string }): (boolean, string)
@@ -594,7 +762,7 @@ COMMANDS.respawn = function(player: Player, _args: { string }): (boolean, string
 		held:Disconnect()
 		godMode[player.UserId] = nil
 	end
-	player:LoadCharacter()
+	AvatarStandard.load(player)
 	return true, "respawned"
 end
 
@@ -638,7 +806,9 @@ function DebugSystem.init(
 	eventSystem: any,
 	ledgerSystem: any,
 	lootSystem: any,
-	hubBuilder: any
+	hubBuilder: any,
+	equipmentSystem: any,
+	combatSystem: any
 ): ()
 	FateSystem = fateSystem
 	ExpeditionSystem = expeditionSystem
@@ -646,6 +816,8 @@ function DebugSystem.init(
 	LedgerSystem = ledgerSystem
 	LootSystem = lootSystem
 	HubBuilder = hubBuilder
+	EquipmentSystem = equipmentSystem
+	CombatSystem = combatSystem
 
 	if not GameConfig.Debug.AllowCommands then
 		print("[DebugSystem] commands disabled (GameConfig.Debug.AllowCommands)")

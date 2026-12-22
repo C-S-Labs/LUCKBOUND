@@ -10,6 +10,8 @@ local PropCore = require(script.Parent.Parent.Core.PropCore)
 local FixtureCore = require(script.Parent.Parent.Core.FixtureCore)
 local AnimationCore = require(script.Parent.Parent.Core.AnimationCore)
 local ChunkRuntimeCore = require(script.Parent.Parent.Core.ChunkRuntimeCore)
+local CombatCore = require(script.Parent.Parent.Core.CombatCore)
+local HitDeliveryCore = require(script.Parent.Parent.Core.HitDeliveryCore)
 
 local Schema = {}
 
@@ -1858,6 +1860,253 @@ function Schema.validateSkyCreatures(creatures: any, skyLife: any): (boolean, { 
 	return #errors == 0, errors
 end
 
+--- Weapons and stances (build spec §7.9, docs/COMBAT_FOUNDATION.md): every
+--- definition, its stance reference, its moveset (CombatCore) and every
+--- attack's delivery (HitDeliveryCore) are checked before any player can arrive.
+function Schema.validateWeapons(weapons: any, stances: any, config: any): (boolean, { string })
+	local errors: { string } = {}
+	local function bad(message: string)
+		table.insert(errors, message)
+	end
+	if type(weapons) ~= "table" or type(stances) ~= "table" then
+		return false, { "weapons: needs a weapons table and a stances table" }
+	end
+	local maxLock = config.Locomotion.MaxLockSeconds
+	local maxSpawn = config.Combat.MaxProjectileSpawnOffsetStuds
+	local gripIds: { string } = config.Combat.GripIds or { "ONE", "TWO" }
+
+	local function vec3ok(v: any): boolean
+		return type(v) == "table"
+			and type(v.X) == "number"
+			and type(v.Y) == "number"
+			and type(v.Z) == "number"
+			and v.X == v.X
+			and v.Y == v.Y
+			and v.Z == v.Z
+			and math.abs(v.X) ~= math.huge
+			and math.abs(v.Y) ~= math.huge
+			and math.abs(v.Z) ~= math.huge
+	end
+
+	--- One grip's moveset: lifecycle (CombatCore), every delivery
+	--- (HitDeliveryCore), preview keys, and a GROUND LIGHT entry.
+	local function checkMoveset(moveset: any, where: string)
+		for _, e in CombatCore.validateMoveset(moveset, where, maxLock) do
+			bad(e)
+		end
+		if type(moveset) ~= "table" then
+			return
+		end
+		local ground = if type(moveset.Entry) == "table" then moveset.Entry.GROUND else nil
+		if type(ground) ~= "table" or ground.LIGHT == nil then
+			bad(`{where}: Entry.GROUND.LIGHT is required (every grip can attack)`)
+		end
+		if type(moveset.Attacks) == "table" then
+			for attackId, attack in moveset.Attacks do
+				local label = `{where}.{tostring(attackId)}`
+				for _, e in HitDeliveryCore.validate(attack.Delivery, `{label}.Delivery`) do
+					bad(e)
+				end
+				local key = attack.Presentation and attack.Presentation.PreviewKey
+				if
+					key ~= nil
+					and (type(key) ~= "string" or not string.match(key, "^STANCE_[A-Z0-9_]+$"))
+				then
+					bad(`{label}: Presentation.PreviewKey must look like STANCE_<NAME>`)
+				end
+				if type(attack.Presentation) == "table" then
+					for _, field in { "FadeInSeconds", "FadeOutSeconds", "ChainFadeInSeconds" } do
+						local v = attack.Presentation[field]
+						if v ~= nil and (type(v) ~= "number" or not (v >= 0 and v <= 0.5)) then
+							bad(`{label}: Presentation.{field} must be a number in [0, 0.5]`)
+						end
+					end
+					local clip = attack.Presentation.ClipSeconds
+					local tl = attack.Timeline
+					if clip ~= nil and type(tl) == "table" then
+						local total = (tl.StartupSeconds or 0)
+							+ (tl.ActiveSeconds or 0)
+							+ (tl.RecoverySeconds or 0)
+						if type(clip) ~= "number" or not (clip >= total and clip <= total + 1) then
+							bad(
+								`{label}: Presentation.ClipSeconds must be a number from the Timeline total to 1 s more`
+							)
+						end
+					end
+				end
+				local delivery = attack.Delivery
+				if
+					type(delivery) == "table"
+					and delivery.Kind == "PROJECTILE"
+					and type(delivery.OriginOffset) == "table"
+				then
+					local o = delivery.OriginOffset
+					if math.sqrt(o.X * o.X + o.Y * o.Y + o.Z * o.Z) > maxSpawn then
+						bad(
+							`{label}: projectile OriginOffset is farther than Combat.MaxProjectileSpawnOffsetStuds`
+						)
+					end
+				end
+			end
+		end
+	end
+
+	local function checkGrip(grip: any, where: string)
+		if type(grip) ~= "table" or not vec3ok(grip.Offset) or not vec3ok(grip.Rotation) then
+			bad(`{where}: Grip needs numeric Offset and Rotation tables (X, Y, Z)`)
+		end
+	end
+
+	for id, stance in stances do
+		for _, e in AnimationCore.validateStance(stance, `stance {tostring(id)}`) do
+			bad(e)
+		end
+		if stance.Id ~= id then
+			bad(`stance {tostring(id)}: Id must equal its key`)
+		end
+	end
+
+	for id, weapon in weapons do
+		local where = `weapon {tostring(id)}`
+		if type(id) ~= "string" or not string.match(id, "^[A-Z][A-Z0-9_]*$") then
+			bad(`{where}: Id must be UPPER_SNAKE`)
+		end
+		if weapon.Id ~= id then
+			bad(`{where}: Id must equal its key`)
+		end
+		if type(weapon.Class) ~= "string" or weapon.Class == "" then
+			bad(`{where}: Class (descriptive) is required`)
+		end
+		if type(weapon.DisplayName) ~= "string" or weapon.DisplayName == "" then
+			bad(`{where}: DisplayName is required`)
+		end
+		if stances[weapon.StanceId] == nil then
+			bad(`{where}: StanceId {tostring(weapon.StanceId)} is not a known stance`)
+		end
+		local damage = weapon.DamageProfile
+		if
+			type(damage) ~= "table"
+			or type(damage.Base) ~= "number"
+			or damage.Base <= 0
+			or type(damage.Type) ~= "string"
+		then
+			bad(`{where}: DamageProfile needs Base > 0 and a Type`)
+		end
+		local model = weapon.Model
+		if type(model) ~= "table" or type(model.Parts) ~= "table" or #model.Parts == 0 then
+			bad(`{where}: Model.Parts must be a non-empty list`)
+		else
+			local hasRoot = false
+			for _, p in model.Parts do
+				-- The root part sits at the weapon-local origin: the grip
+				-- (Grip.Offset) is a point in ITS axes, and every other part
+				-- is welded at its Offset relative to it.
+				if
+					type(p) == "table"
+					and p.Name == model.RootPartName
+					and vec3ok(p.Offset)
+					and (p.Offset.X ~= 0 or p.Offset.Y ~= 0 or p.Offset.Z ~= 0)
+				then
+					bad(`{where}: root part {p.Name} must have Offset (0,0,0)`)
+				end
+				if
+					type(p.Name) ~= "string"
+					or type(p.Shape) ~= "string"
+					or type(p.Size) ~= "table"
+					or type(p.Offset) ~= "table"
+					or type(p.Color) ~= "table"
+				then
+					bad(`{where}: every model part needs Name, Shape, Size, Offset and Color`)
+				elseif p.Name == model.RootPartName then
+					hasRoot = true
+				end
+			end
+			if not hasRoot then
+				bad(
+					`{where}: Model.RootPartName {tostring(model.RootPartName)} is not one of its parts`
+				)
+			end
+			if type(model.LengthStuds) ~= "number" or model.LengthStuds <= 0 then
+				bad(`{where}: Model.LengthStuds must be > 0`)
+			end
+		end
+		-- Holster (§7.10, optional): a body part, a seat, and swap timings inside the draw.
+		local holster = weapon.Holster
+		if holster ~= nil then
+			local dissolve = type(holster) == "table" and holster.Style == "DISSOLVE"
+			if
+				type(holster) ~= "table"
+				or (holster.Style ~= nil and holster.Style ~= "SEAT" and not dissolve)
+			then
+				bad(`{where}: Holster.Style must be SEAT or DISSOLVE`)
+			elseif
+				not dissolve
+				and (
+					type(holster.Part) ~= "string"
+					or not vec3ok(holster.Position)
+					or not vec3ok(holster.Rotation)
+				)
+			then
+				bad(`{where}: a SEAT Holster needs Part, Position and Rotation`)
+			else
+				local draw = holster.DrawSeconds
+				local timingsOk = type(draw) == "number" and draw >= 0
+				for _, key in { "SheatheSwapSeconds", "DrawSwapSeconds" } do
+					local v = holster[key]
+					if
+						type(v) ~= "number"
+						or v < 0
+						or (key == "DrawSwapSeconds" and timingsOk and v > draw)
+					then
+						timingsOk = false
+					end
+				end
+				if not timingsOk then
+					bad(
+						`{where}: Holster swap timings must be >= 0, and DrawSwapSeconds <= DrawSeconds`
+					)
+				end
+			end
+		end
+		-- Grips. The top-level Grip/StanceId/Moveset are the DEFAULT grip's data;
+		-- GripId names it (absent = "ONE"), AltGrips adds the others.
+		local defaultGrip = weapon.GripId or "ONE"
+		if table.find(gripIds, defaultGrip) == nil then
+			bad(`{where}: GripId {tostring(defaultGrip)} is not one of Combat.GripIds`)
+		end
+		checkGrip(weapon.Grip, where)
+		checkMoveset(weapon.Moveset, where)
+		if weapon.AltGrips ~= nil then
+			if type(weapon.AltGrips) ~= "table" then
+				bad(`{where}: AltGrips must be a table keyed by grip id`)
+			else
+				for altId, alt in weapon.AltGrips do
+					local altWhere = `{where}.AltGrips.{tostring(altId)}`
+					if type(altId) ~= "string" or table.find(gripIds, altId) == nil then
+						bad(`{altWhere}: not one of Combat.GripIds`)
+					elseif altId == defaultGrip then
+						bad(`{altWhere}: is the default grip; an alternate must differ`)
+					end
+					if type(alt) ~= "table" then
+						bad(`{altWhere}: must be a table`)
+					else
+						if stances[alt.StanceId] == nil then
+							bad(
+								`{altWhere}: StanceId {tostring(alt.StanceId)} is not a known stance`
+							)
+						end
+						if alt.Grip ~= nil then
+							checkGrip(alt.Grip, altWhere)
+						end
+						checkMoveset(alt.Moveset, altWhere)
+					end
+				end
+			end
+		end
+	end
+	return #errors == 0, errors
+end
+
 local VALIDATORS: { { Kind: string, Required: boolean?, Run: (any) -> (boolean, { string }) } } = {
 	{
 		Kind = "worlds",
@@ -1977,6 +2226,12 @@ local VALIDATORS: { { Kind: string, Required: boolean?, Run: (any) -> (boolean, 
 		Kind = "lootPools",
 		Run = function(c)
 			return Schema.validateLoot(c.lootPools, c.worlds)
+		end,
+	},
+	{
+		Kind = "weapons",
+		Run = function(c)
+			return Schema.validateWeapons(c.weapons, c.stances or {}, c.config)
 		end,
 	},
 }

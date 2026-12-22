@@ -1,0 +1,21 @@
+LUCKBOUND Blender profile check passed
+00:00.468  blend            | Read blend: "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\route8_left_condition_guard\greatsword_l1.blend"
+combat_rig: STANCE_ATK_HEAVY_L1 60 frames
+combat_rig: STANCE_HEAVY_IDLE 61 frames
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
+Traceback (most recent call last):
+  File "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\route8_left_condition_guard\run_l1.py", line 9, in <module>
+    R.main()
+    ~~~~~~^^
+  File "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\tools\combat_rig.py", line 803, in main
+    mocap_retarget.main(args)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\tools\mocap_retarget.py", line 232, in main
+    poses, report, arms = arm_model.solve(poses, a.loop, weapon, joint_continuity=a.arm_continuity)
+                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\tools\arm_model.py", line 371, in solve
+    raise ValueError(f"{side} anchored continuity has no <=25-degree/frame path; anchor frames {anchor_frames}; minimum peak {continuity_peak:.6f} degrees")
+ValueError: Left anchored continuity has no <=25-degree/frame path; anchor frames [0, 59]; minimum peak 32.508080 degrees

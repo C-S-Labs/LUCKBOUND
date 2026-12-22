@@ -678,6 +678,79 @@ or unchanged lock-on feel. Keep the previous clips in Git until Studio acceptanc
    should remain proportional. Report the failing step, profile, camera mode, input,
    surface, Output warning and a short recording where useful.
 
+### Test U — combat + weapon foundation (2026-10-05, build spec §7.9) ⭐ NEW (20 min)
+
+**Round-3 entry gate:** do not start this Studio pass until the current baked attack clips pass
+`python tools/clip_check.py assets/rbxm/animations/STANCE_ATK_*.rbxmx --strict`, or the owner explicitly accepts
+the current failures listed in [ROUND3_VALIDATION.md](design/combat_motion/ROUND3_VALIDATION.md).
+Author notes saying "waived" are proposals, not owner acceptance.
+Review the current offline sheets first; older author sheets show earlier solver results.
+
+The four FIXTURE weapons (`FIXTURE_SWEEP`, `FIXTURE_HEAVY`, `FIXTURE_THRUST`, `FIXTURE_CAST`) exist to expose
+architecture flaws, not to be good weapons. Serve from the task worktree, fresh Play, press PLAY, confirm
+`[Locomotion] controller bound`. Use `/moveprofile expedition` so attacks cost stamina (the hub is free). Light attack =
+left mouse, heavy = RIGHT mouse, Z switches a one-handed weapon (sword, staff) between its one- and two-handed grip.
+The current `PreviewKey`s define the generated clip set: carries use the upper body; solved attacks use the full body.
+Current baked previews live under `docs/design/combat_motion/previews/round3/`; the weapon author folders and
+old `stance_refs` are historical references. Review attacks and carries for both grips before deciding on any waiver.
+
+**A. Movement regression (Test K2 is the reference; unarmed first, then armed).**
+1. Unarmed: free WASD, sprint, jump, roll, backstep, air dash, `/dummies 3` lock-on exactly as accepted. Nothing may feel different.
+2. `/equipweapon FIXTURE_SWEEP`, then repeat step 1 while armed (not attacking). Movement must be IDENTICAL to unarmed.
+
+**B. Equipment.**
+3. The weapon model is in the right hand (blade pointing out of the fist). If it is rotated wrong, report which way: grip rotation is
+   data (`Grip.Rotation` in the weapon file). `/equipweapon FIXTURE_HEAVY`, `FIXTURE_THRUST`, `FIXTURE_CAST`: each swap removes the
+   previous model completely (check Explorer: exactly one `LuckboundWeapon` under your character). `/unequipweapon`: unarmed.
+4. Respawn (`/respawn`): the weapon is back in hand. Reset your character while attacking: no stuck lock or leftover clip.
+
+**C. Stance (the same locomotion, a different carry).**
+5. Idle, walk, run, sprint with each weapon; stop again: the carry blends (no snap) and returns to that weapon's idle.
+6. Lock on (`/dummies 3`, middle-click): the lock-on carry shows; a moving gait does not change. Equip/unequip plays the equip clip.
+
+**D. Attacks (use `/combatdummies 3` for targets with health).**
+7. Light attack stands, walks and sprints into an attack: stance -> attack -> stance with no obvious pose snap. Stamina drops by the
+   attack's cost; the hub (`/moveprofile hub`) is free. At ~0 stamina the next attack does not start.
+8. SWEEP: hits targets inside the arc only while the blade passes; each dummy takes ONE hit per swing (damage number once).
+   HEAVY: longer wind-up, rooted, no roll cancel at any time, larger arc. THRUST: long and narrow, steps forward, only the tip hits.
+   CAST: rooted-ish, the orb launches at the end of the wind-up, flies straight, hits a dummy once and a wall stops it.
+9. Combo: tap light twice in the sweep (and spear) windows: the second swing chains at its transition point, not instantly.
+   Press early in the opening: ignored. Mash: never more than one queued.
+10. Roll cancels: sweep/thrust/cast allow a roll only late in recovery; heavy never. Rolling early does nothing. After the attack
+    ends or is cancelled, normal walk/sprint/jump/roll return immediately (no stuck slow-down). Air dash and jump follow the same rule.
+
+**E. Authority and cleanup.**
+11. Hits and damage numbers come only after the server confirms; a Rejected attack fades your swing. In a 2-client test, only the
+    attacker sees damage numbers; both see the orb. Swapping weapons mid-flight removes the orb and the old attack at once.
+12. Output: no warnings from `[CombatSystem]`, `[EquipmentSystem]`, `[CombatController]`, `[CharacterAnimator]`.
+
+**F. Round-2 checks (owner feedback fixes).**
+13. Grip: the hilt sits IN the fist and the blade leaves the thumb side (not the knuckles, not pointing down the forearm). If it is off, use
+    `/griptune <rx> <ry> <rz> [ox oy oz]` (no arguments = print current values); paste the printed `Grip = {...}` back. Rotation X is the tilt
+   (current sword ONE uses -45 X, 40 Y); Offset is the weapon-local point in the fist.
+14. Rest: the sword hangs at the side with a slight bend (not an arm held out), blade angled forward-up; the staff stands planted upright at idle.
+15. Aim: in shift lock (Left Ctrl) strafe with A, then attack: it goes where the CAMERA faces, not toward A. Lock-on: toward the target.
+16. Right mouse is the heavy attack: in shift lock or lock-on it fires on press; in free camera it fires on a quick click and a right-drag still rotates the camera.
+17. Z: sword one-hand -> two-hand (different stance, slower wider swings; Output shows no warnings); Z again returns. Refused mid-attack. Greatsword and spear
+    have no Z. Staff Z switches caster <-> melee quarterstaff. After each switch the previous attack, buffered press and orb are gone.
+18. Each weapon: test every light-chain link and heavy, including both sword grips and both staff grips. The current content
+    defines the attacks; staff draft clips remain unfinished until explicitly promoted. Spear and staff never clip the floor.
+
+**G. Round-3 motion acceptance (after the entry gate above).**
+19. At slow playback, every hilt stays inside the right fist; the left hand stays on its authored contact point or visibly
+    releases/re-grips where specified. No wrist spin, arm flip, weapon through torso/head, or forearm through the body.
+20. Sword L1 reads as a diagonal down-cut; forehand and reverse cuts lead with a sharp edge. Spear has distinct thrust,
+    beat and butt-rise actions. Greatsword has a chop chain and wide cleave; confirm the required slam variant separately.
+21. Sword sprint blade trails behind; greatsword trails behind or rests over a shoulder. All carries leave legs/root to
+    locomotion. Attack pelvis travel stays at most one stud; movement steps supply travel.
+22. Enter attacks from idle, sprint and lock-on; chain every link, then let it recover without chaining. Check the blade,
+    wrists and free arm throughout transitions. Jump/dash/roll attacks remain spec-only; airborne starts remain gated.
+23. Report weapon/grip, attack id, timestamp/frame, viewing angle and the violated item. Passing numeric checks does not
+    replace the owner's judgment of readable cuts, wrist actuation, weight and transitions.
+
+Report the failing step, weapon, profile, input and any Output line. Subjective: does the heavy feel heavy rather than a slow sword?
+Does the spear's reach/step read as a thrust? Does the cast feel like a different action?
+
 ### Test L — the menu follows the world (4 min) ⭐ NEW
 
 The tint is subtle on purpose. Judge whether it is *too* subtle.

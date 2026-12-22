@@ -1,0 +1,856 @@
+[
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.0,
+    "mounted": true,
+    "clearance": -0.14895098988895308,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.0333333,
+    "mounted": true,
+    "clearance": -0.10813534057370275,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.0666667,
+    "mounted": true,
+    "clearance": -0.06136091191089807,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.1,
+    "mounted": true,
+    "clearance": -0.03230402848874023,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.133333,
+    "mounted": true,
+    "clearance": -0.04091239516197384,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.166667,
+    "mounted": true,
+    "clearance": -0.11294654341890711,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.2,
+    "mounted": true,
+    "clearance": -0.2632265187220745,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.233333,
+    "mounted": true,
+    "clearance": -0.4290974331857761,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.266667,
+    "mounted": true,
+    "clearance": -0.44566470229816224,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.3,
+    "mounted": true,
+    "clearance": -0.42994020262427424,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.333333,
+    "mounted": true,
+    "clearance": -0.33924880278120617,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.366667,
+    "mounted": true,
+    "clearance": -0.313359129832944,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.4,
+    "mounted": true,
+    "clearance": -0.37327082210972906,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.433333,
+    "mounted": true,
+    "clearance": -0.5086942350061201,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.466667,
+    "mounted": true,
+    "clearance": -0.33493913085019267,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.5,
+    "mounted": true,
+    "clearance": -0.1487783732927452,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.533333,
+    "mounted": true,
+    "clearance": -0.1047735665779688,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.566667,
+    "mounted": true,
+    "clearance": -0.10593027076510894,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.6,
+    "mounted": false,
+    "clearance": -0.07557731813413984,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.633333,
+    "mounted": false,
+    "clearance": -0.0745907477154085,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.666667,
+    "mounted": false,
+    "clearance": -0.06954640618182792,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.7,
+    "mounted": false,
+    "clearance": -0.0833474351047078,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.733333,
+    "mounted": false,
+    "clearance": -0.09650189258224381,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.766667,
+    "mounted": false,
+    "clearance": -0.0934906887578825,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.8,
+    "mounted": false,
+    "clearance": -0.07356442543170197,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.833333,
+    "mounted": false,
+    "clearance": -0.07719741370486974,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.866667,
+    "mounted": false,
+    "clearance": -0.07507955379416495,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.9,
+    "mounted": false,
+    "clearance": -0.09140304985933581,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.933333,
+    "mounted": false,
+    "clearance": -0.09106505045455623,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 0.966667,
+    "mounted": false,
+    "clearance": -0.09201717219733727,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.0,
+    "mounted": false,
+    "clearance": -0.07031716485214293,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.03333,
+    "mounted": false,
+    "clearance": -0.07602644806922523,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.06667,
+    "mounted": false,
+    "clearance": -0.08018727459446459,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.1,
+    "mounted": false,
+    "clearance": -0.09183809720891858,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.13333,
+    "mounted": false,
+    "clearance": -0.0985711491201631,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.16667,
+    "mounted": false,
+    "clearance": -0.09884171577986364,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.2,
+    "mounted": false,
+    "clearance": -0.10119826459199974,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.23333,
+    "mounted": false,
+    "clearance": -0.10401363589291959,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.26667,
+    "mounted": false,
+    "clearance": -0.10050675147968577,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.3,
+    "mounted": false,
+    "clearance": -0.08514552572198955,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.33333,
+    "mounted": false,
+    "clearance": -0.06217799260903886,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.36667,
+    "mounted": false,
+    "clearance": -0.0414959295337434,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.4,
+    "mounted": false,
+    "clearance": -0.02931623264138941,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.43333,
+    "mounted": false,
+    "clearance": -0.02660630460046956,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.46667,
+    "mounted": false,
+    "clearance": -0.020582140292611323,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.5,
+    "mounted": false,
+    "clearance": -0.008854962360553525,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.53333,
+    "mounted": false,
+    "clearance": 0.006473446915764874,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.56667,
+    "mounted": false,
+    "clearance": 0.020860108629445623,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.6,
+    "mounted": false,
+    "clearance": 0.028863723214008846,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.63333,
+    "mounted": false,
+    "clearance": 0.029487898104167493,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.66667,
+    "mounted": false,
+    "clearance": 0.029487587788132624,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.7,
+    "mounted": false,
+    "clearance": 0.029487518906413518,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.73333,
+    "mounted": false,
+    "clearance": -0.05832140179458942,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.76667,
+    "mounted": false,
+    "clearance": -0.10107520330607941,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.8,
+    "mounted": false,
+    "clearance": -0.09426860164938353,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.83333,
+    "mounted": false,
+    "clearance": -0.06508129346764266,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.86667,
+    "mounted": false,
+    "clearance": -0.03978054401232814,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.9,
+    "mounted": false,
+    "clearance": -0.04419785905867549,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.93333,
+    "mounted": false,
+    "clearance": -0.05549755842552803,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 1.96667,
+    "mounted": false,
+    "clearance": -0.06089681359720181,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_EQUIP",
+    "t": 2.0,
+    "mounted": false,
+    "clearance": -0.06117527670175618,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.0,
+    "mounted": false,
+    "clearance": -0.06117527670175618,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.0333333,
+    "mounted": false,
+    "clearance": -0.06089681359720181,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.0666667,
+    "mounted": false,
+    "clearance": -0.05549755842552803,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.1,
+    "mounted": false,
+    "clearance": -0.04419785905867549,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.133333,
+    "mounted": false,
+    "clearance": -0.03978054401232814,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.166667,
+    "mounted": false,
+    "clearance": -0.06508129346764266,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.2,
+    "mounted": false,
+    "clearance": -0.09426860164938353,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.233333,
+    "mounted": false,
+    "clearance": -0.10107520330607941,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.266667,
+    "mounted": false,
+    "clearance": -0.05832140178403947,
+    "part": "LeftForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.3,
+    "mounted": false,
+    "clearance": 0.02948751916580203,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.333333,
+    "mounted": false,
+    "clearance": 0.029487587788132624,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.366667,
+    "mounted": false,
+    "clearance": 0.029487894207381266,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.4,
+    "mounted": false,
+    "clearance": 0.028863695722879584,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.433333,
+    "mounted": false,
+    "clearance": 0.020860109167191693,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.466667,
+    "mounted": false,
+    "clearance": 0.006473438481798793,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.5,
+    "mounted": false,
+    "clearance": -0.008854973225597612,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.533333,
+    "mounted": false,
+    "clearance": -0.02058214158059804,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.566667,
+    "mounted": false,
+    "clearance": -0.02660630460046956,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.6,
+    "mounted": false,
+    "clearance": -0.02931623264138941,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.633333,
+    "mounted": false,
+    "clearance": -0.0414959295337434,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.666667,
+    "mounted": false,
+    "clearance": -0.06217799260903886,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.7,
+    "mounted": false,
+    "clearance": -0.08514552572198955,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.733333,
+    "mounted": false,
+    "clearance": -0.10050675147968577,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.766667,
+    "mounted": false,
+    "clearance": -0.10401363589291959,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.8,
+    "mounted": false,
+    "clearance": -0.10119826459199974,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.833333,
+    "mounted": false,
+    "clearance": -0.09884171577986364,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.866667,
+    "mounted": false,
+    "clearance": -0.0985711491201631,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.9,
+    "mounted": false,
+    "clearance": -0.09183809720891858,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.933333,
+    "mounted": false,
+    "clearance": -0.08018727459446459,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 0.966667,
+    "mounted": false,
+    "clearance": -0.07602644806922484,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.0,
+    "mounted": false,
+    "clearance": -0.07031716485214293,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.03333,
+    "mounted": false,
+    "clearance": -0.09201717219733727,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.06667,
+    "mounted": false,
+    "clearance": -0.09106505045455623,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.1,
+    "mounted": false,
+    "clearance": -0.09140304985933592,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.13333,
+    "mounted": false,
+    "clearance": -0.07507955379416495,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.16667,
+    "mounted": false,
+    "clearance": -0.07719741370486974,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.2,
+    "mounted": false,
+    "clearance": -0.07356442543170197,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.23333,
+    "mounted": false,
+    "clearance": -0.0934906887578825,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.26667,
+    "mounted": false,
+    "clearance": -0.09650189258224381,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.3,
+    "mounted": false,
+    "clearance": -0.0833474351047078,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.33333,
+    "mounted": false,
+    "clearance": -0.06954640618182792,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.36667,
+    "mounted": false,
+    "clearance": -0.0745907477154085,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.4,
+    "mounted": true,
+    "clearance": -0.0755769195703235,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.43333,
+    "mounted": true,
+    "clearance": -0.10593027076510894,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.46667,
+    "mounted": true,
+    "clearance": -0.10477356657796863,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.5,
+    "mounted": true,
+    "clearance": -0.1487783732927452,
+    "part": "RightForearm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.53333,
+    "mounted": true,
+    "clearance": -0.33493913085019267,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.56667,
+    "mounted": true,
+    "clearance": -0.5086942350061201,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.6,
+    "mounted": true,
+    "clearance": -0.37327082210972906,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.63333,
+    "mounted": true,
+    "clearance": -0.313359129832944,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.66667,
+    "mounted": true,
+    "clearance": -0.33924880278120617,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.7,
+    "mounted": true,
+    "clearance": -0.42994020262427424,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.73333,
+    "mounted": true,
+    "clearance": -0.44566470229816224,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.76667,
+    "mounted": true,
+    "clearance": -0.4290974331857761,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.8,
+    "mounted": true,
+    "clearance": -0.2632265187220745,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.83333,
+    "mounted": true,
+    "clearance": -0.11294654341890711,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.86667,
+    "mounted": true,
+    "clearance": -0.04091239516197384,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.9,
+    "mounted": true,
+    "clearance": -0.03230402848874023,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.93333,
+    "mounted": true,
+    "clearance": -0.06136091191089807,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 1.96667,
+    "mounted": true,
+    "clearance": -0.10813534057370275,
+    "part": "RightUpperArm"
+  },
+  {
+    "name": "STANCE_POLEARM_UNEQUIP",
+    "t": 2.0,
+    "mounted": true,
+    "clearance": -0.14895098988895308,
+    "part": "RightUpperArm"
+  }
+]

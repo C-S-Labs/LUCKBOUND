@@ -1,0 +1,25 @@
+{
+  "body": true,
+  "feet": true,
+  "fixed": true,
+  "left_offsets": true,
+  "weapon0to6": true,
+  "weapon13plus": true,
+  "loadPalmZ": [
+    -0.6471423562278045,
+    -0.697618630189837,
+    -0.7480949041518696,
+    -0.8185711781139022,
+    -0.8890474520759348,
+    -0.9195237260379674,
+    -0.95
+  ],
+  "sourceSHA256": "706c3527125cb4772f5cdb151dfa95023b64421de608d698c9df775900027858",
+  "changedWeaponFrames": [
+    7,
+    8,
+    9,
+    10,
+    11
+  ]
+}

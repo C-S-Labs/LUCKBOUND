@@ -1700,8 +1700,11 @@ local GameConfig = {
 		-- loaded expedition stage, HUB otherwise.
 		Profiles = {
 			HUB = {
-				SpeedScale = 1, -- 24 studs/s
-				SprintMultiplier = 1.61, -- 24 -> ~38.6 (owner: +1.5 studs/s)
+				-- Locomotion V3 (owner 2026-10-09, option 3): the run slowed so the legs keep a natural tempo
+				-- (docs/design/locomotion/LOCOMOTION_V3.md); the sprint is the fast way across (13 -> 24, the
+				-- old run, so the traversal budget below still holds sprinting). Was 24 / 38.6.
+				SpeedScale = 0.542, -- 13 studs/s
+				SprintMultiplier = 1.846, -- 13 -> 24
 				-- Short on purpose: long ramps read as sliding on ice (owner's
 				-- first Studio walk, 2026-09-28).
 				AccelerationSeconds = 0.08,
@@ -1721,8 +1724,10 @@ local GameConfig = {
 				-- The middle ground the owner asked for: heavier than the hub,
 				-- lighter than a Souls game. Owner gait iteration: 15 walking,
 				-- 23.85 sprinting, with cadence still matched to stride coverage.
-				SpeedScale = 0.625,
-				SprintMultiplier = 1.59,
+				-- Locomotion V3 (owner 2026-10-09): run 10 / sprint 17 puts the capture gait at Elden Ring's tempo
+				-- (run cycle ~0.68 s, sprint ~0.53 s). Was 15 / 23.85.
+				SpeedScale = 0.417,
+				SprintMultiplier = 1.7,
 				-- Weight comes from costs and the ramps, not from sliding.
 				AccelerationSeconds = 0.12,
 				DecelerationSeconds = 0.08,
@@ -1856,6 +1861,9 @@ local GameConfig = {
 		-- The longest any weapon move may hold movement, however long it asks
 		-- for. A forgotten unlock still hands control back.
 		MaxLockSeconds = 2.5,
+		-- The fastest an authored attack step may drive the body (a spear
+		-- thrust's drive, a sword's step); a larger ask is clamped.
+		MaxLockStepSpeed = 40,
 
 		-- === CONTROLLER ===
 		-- Ordinary free/shoulder traversal follows input without speed ramps.
@@ -1885,23 +1893,61 @@ local GameConfig = {
 		-- Below this horizontal speed (studs/s) the body stands.
 		IdleSpeed = 0.9,
 		-- Walk -> run crossfade band, in studs/s. Above RunFrom the run clip
-		-- starts to take over; by RunFull it has.
-		RunFrom = 10,
-		RunFull = 15,
+		-- starts to take over; by RunFull it has. Set for the motion-capture gait (2026-10-09,
+		-- docs/design/locomotion/LOCOMOTION_V3.md): its walk covers ~2.3 studs/s and its run ~4.8 at natural pace.
+		RunFrom = 4,
+		RunFull = 7,
 		-- Speeds the clips were authored at, so playback follows the real
 		-- speed without the feet sliding. Stock R15 values.
 		WalkClipSpeed = 11,
 		RunClipSpeed = 24,
 		SprintClipSpeed = 30,
-		-- Playback-rate clamp: past these a clip reads as sped-up footage.
+		-- Playback-rate clamp: past these a clip reads as sped-up footage. The capture gait needs ~x3.1 at the
+		-- expedition run and sprint (LOCOMOTION_V3.md, "The speed constraint"); above the cap the feet slide.
 		MinPlaybackRate = 0.55,
-		MaxPlaybackRate = 2.5,
+		MaxPlaybackRate = 3.5,
 		-- Crossfades.
 		FadeSeconds = 0.18,
 		AirFadeSeconds = 0.1,
 		-- Directional blend weights settle over this long, so a change of
 		-- direction flows instead of snapping between clips.
 		DirectionSmoothSeconds = 0.09,
+
+		-- === WEAPON STANCE / COMBAT PRESENTATION (docs/COMBAT_FOUNDATION.md §7) ===
+		-- A stance crossfades in and out of the baseline gait (equip, swap).
+		StanceFadeSeconds = 0.2,
+		-- An attack fades in OVER the carry and out INTO it: never a snap.
+		CombatFadeInSeconds = 0.07,
+		CombatFadeOutSeconds = 0.18,
+		-- A CHAINED attack (momentum inheritance) fades in this long and the
+		-- previous attack clip leaves over the same time: a crossfade, never a cut.
+		CombatChainFadeInSeconds = 0.14,
+		-- A cancelled attack (roll, air dash, jump, sprint) retires this fast so a
+		-- half-rotated hip does not fight the incoming move's pose.
+		CombatCancelFadeSeconds = 0.05,
+		-- While an attack clip plays, the procedural layer (lean, strafe leg yaw,
+		-- waist counter-yaw, head look) is scaled toward its residual, because the
+		-- clip drives the whole body. The factor ramps up over at least
+		-- CombatSuppressInSeconds (or the attack's own fade-in, if longer) and back
+		-- down over at least CombatSuppressOutSeconds (or its fade-out).
+		CombatSuppressInSeconds = 0.07,
+		CombatSuppressOutSeconds = 0.18,
+		-- Residual fraction at full suppression: 0 = component removed, 1 = untouched.
+		CombatSuppressLean = 0,
+		CombatSuppressLegYaw = 0,
+		CombatSuppressWaist = 0,
+		CombatSuppressHeadLook = 0,
+		-- Equip / unequip one-shots.
+		EquipmentFadeSeconds = 0.15,
+		-- After an attack the body stays combat-ready (the CombatReady carry,
+		-- where a stance has one) this long before settling to Idle.
+		CombatReadySeconds = 2.5,
+		-- A weapon carry's arm swing is locked to the gait clip's phase; it is re-snapped when it drifts further than
+		-- this (seconds). CarryPhaseOffset (fraction of a cycle per carry slot) aligns the swing with the legs:
+		-- 0 = the carry's phase 0 (sword arm forward) on the gait's phase 0.
+		CarryPhaseToleranceSeconds = 0.06,
+		-- (Measured from the gait's left-foot strike, Content/Animations/GaitContacts.luau.)
+		CarryPhaseOffset = { Walk = 0, Run = 0, Sprint = 0 },
 
 		-- === PROCEDURAL FALLBACK (no directional clips yet) ===
 		-- Strafing: the legs turn toward the movement (up to this far) while
@@ -1917,7 +1963,7 @@ local GameConfig = {
 		-- Into acceleration (pitch) and into turns (bank), in degrees.
 		MaxLeanDegrees = 9,
 		LeanPerAcceleration = 0.09, -- degrees per studs/s^2
-		SprintLeanDegrees = 5, -- extra forward lean while sprinting
+		SprintLeanDegrees = 2, -- extra forward lean while sprinting (the clip carries the study's ~30 deg)
 		MaxBankDegrees = 11,
 		BankPerTurnRate = 2.4, -- degrees per rad/s, scaled by speed
 		LeanSmoothSeconds = 0.12,
@@ -1925,8 +1971,15 @@ local GameConfig = {
 		-- === HEAD LOOK ===
 		-- The head turns toward the lock-on target, or where the camera looks.
 		HeadLook = true,
-		MaxHeadYawDegrees = 55,
-		MaxHeadPitchDegrees = 30,
+		-- Owner 2026-10-09: the head looks straight ahead; it turns only toward a lock-on target, not the camera.
+		HeadLookCamera = false,
+		-- How much of the procedural lean / bank the neck cancels (1 = the head stays level).
+		HeadCounterLean = 1,
+		MaxHeadYawDegrees = 70,
+		MaxHeadPitchDegrees = 40,
+		-- Look direction's backward component (head-local z, 1 = straight back) beyond which the head centres;
+		-- short of it the head holds over the nearer shoulder.
+		HeadLookBehindCentre = 0.95,
 		HeadSmoothSeconds = 0.14,
 
 		-- === LANDING ===
@@ -1941,6 +1994,20 @@ local GameConfig = {
 		-- Standing and turning faster than this (rad/s) steps the feet.
 		TurnInPlaceRate = 2.2,
 		TurnInPlaceWeight = 0.55,
+		-- === LOCOMOTION TRANSITIONS (AnimationCore.transition) ===
+		-- A stop clip plays when input is released after moving at least StopMinSpeed (the peak over the last
+		-- StopLookbackSeconds); at or above TransitionRunSpeed it is the run's stop. A pivot plays when the held
+		-- direction turns PivotMinDegrees or more against the current velocity at PivotMinSpeed or faster.
+		-- Owner 2026-10-09: the normal pace stops gently (the walk's stop); only a SPRINT stops abruptly (the run's
+		-- stop). 14 sits between the normal pace (expedition 10, hub 13) and the sprint (17, 24).
+		StopMinSpeed = 2.5,
+		StopLookbackSeconds = 0.25,
+		TransitionRunSpeed = 14,
+		PivotMinSpeed = 5,
+		PivotMinDegrees = 135,
+		-- A transition fades in over the gait and back out of it.
+		TransitionFadeInSeconds = 0.1,
+		TransitionFadeOutSeconds = 0.2,
 
 		-- === SOUNDS ===
 		-- The Roblox client's built-in character sounds, played by us (the
@@ -2000,6 +2067,116 @@ local GameConfig = {
 		-- unit-direction space) to count as "that way", so two enemies stood
 		-- almost in line do not flip-flop.
 		SwitchMinOffset = 0.02,
+	},
+
+	-- Player combat, weapons and equipment (build spec §7.9,
+	-- docs/COMBAT_FOUNDATION.md). Shared thresholds only: every attack's own
+	-- timing, reach and damage live in its weapon file under Content/Weapons.
+	-- The standard body (owner 2026-10-13): every player spawns on the default blocky R15 body at these scales,
+	-- keeping their accessories, clothing, face and colours (Util/AvatarStandard). The animation tooling is authored
+	-- against exactly this body; change the scales and grips / reach / clipping must be re-checked.
+	Avatar = {
+		Standardize = true,
+		ResetBodyParts = true,
+		Scales = {
+			HeightScale = 1,
+			WidthScale = 1,
+			DepthScale = 1,
+			HeadScale = 1,
+			BodyTypeScale = 0,
+			ProportionScale = 0,
+		},
+	},
+	Combat = {
+		-- An attack costs its authored StaminaCost times this, by movement
+		-- profile: stamina is unlimited in the hub (owner, 2026-09-28), so
+		-- attacks are free there too.
+		StaminaMultiplier = { HUB = 0, EXPEDITION = 1 },
+		-- Attacks may START while airborne (§7.10 jump attacks: the moveset's Entry.AIR). A running
+		-- attack is unaffected by leaving or reaching the ground.
+		AllowAirborneAttacks = true,
+		-- An airborne press is a RUNNING jump attack (Entry.AIR_RUN) when the body moves at least this fraction
+		-- of the profile's walking (running) speed.
+		RunningJumpSpeedFraction = 0.8,
+		-- ONE pending attack intent is kept this long before it expires.
+		InputBufferSeconds = 0.35,
+		-- Input bindings: each action lists Enum.UserInputType / Enum.KeyCode
+		-- names (a name resolves as a UserInputType first, then a KeyCode).
+		-- Bound through ContextActionService with a Pass result, so the default
+		-- camera and GUI buttons still see the input.
+		Inputs = {
+			LIGHT = { "MouseButton1", "ButtonR1" },
+			HEAVY = { "MouseButton2", "ButtonR2" },
+			GRIP = { "Z", "ButtonY" },
+			-- Sheathe / draw toggle (build spec §7.10). X, C and V stay free: reserved for ability slots (owner).
+			SHEATHE = { "H", "DPadUp" },
+		},
+		-- Heavy in the FREE camera, where the right mouse button also drags the
+		-- camera: "CLICK" fires on release only when the press was a click (held
+		-- no longer than HeavyClickMaxSeconds and moved no more than
+		-- HeavyClickMaxPixels); "PRESS" fires on press. Shoulder camera and
+		-- lock-on keep the mouse at the centre, so heavy always fires on press.
+		HeavyFreeCameraMode = "CLICK",
+		HeavyClickMaxSeconds = 0.25,
+		HeavyClickMaxPixels = 6,
+		-- A request's aim may differ this much from the character's facing
+		-- (or its lock-on direction) before the server refuses it. 180 makes it
+		-- only a sanity bound (finite, non-zero): the client aims by camera or
+		-- target, which may be directly behind the body.
+		MaxAimDeviationDegrees = 180,
+		-- Grips: a weapon's default grip id and an optional alternate.
+		GripIds = { "ONE", "TWO" },
+		EquippedWeaponGripAttribute = "EquippedWeaponGrip",
+		-- Per-player pause between accepted grip requests.
+		GripSwitchCooldownSeconds = 0.4,
+		-- Sheathing (§7.10): the Player attribute that replicates it, and the per-player pause between requests.
+		EquipmentSheathedAttribute = "EquipmentSheathed",
+		SheatheCooldownSeconds = 0.5,
+		-- A DISSOLVE holster (§7.10, drawn by each client's WeaponDissolveController): the front that eats the weapon
+		-- runs tip to pommel (pommel to tip when it re-forms) in DissolveSeconds, shedding embers that drift up and
+		-- fade. A wider DissolveFrontStuds softens the front (the last stretch of each part thins out before it goes).
+		DissolveSeconds = 0.6,
+		DissolveFrontStuds = 0.6,
+		DissolveEmbersPerSecond = 90,
+		DissolveEmberSize = 0.14,
+		DissolveEmberSeconds = 0.55,
+		DissolveEmberRiseStuds = 1.6,
+		DissolveEmberSpreadStuds = 0.5,
+		-- The server accepts a cancel notice this much after its window
+		-- closed on its own clock (the notice crosses the network).
+		CancelToleranceSeconds = 0.12,
+		-- The server's budget per player for attack requests AND cancel
+		-- notices: a burst, refilled steadily.
+		RequestBurst = 6,
+		RequestRefillPerSecond = 5,
+		-- Hard caps so no tick's work can grow without bound.
+		MaxLiveAttacks = 48,
+		MaxLiveProjectiles = 96,
+		MaxTargetsPerQuery = 48,
+		-- Hits are only tested against targets inside this reach beyond an
+		-- attack's own reach (a cheap broad phase over registered targets).
+		BroadPhaseSlackStuds = 6,
+		-- A projectile spawned this far (studs) from the validated root at
+		-- most; the server never takes a client muzzle position.
+		MaxProjectileSpawnOffsetStuds = 8,
+		-- Equipment / model.
+		WeaponModelName = "LuckboundWeapon",
+		EquippedWeaponAttribute = "EquippedWeaponId",
+		EquipmentRevisionAttribute = "EquippedWeaponRevision",
+		GripHandPartName = "RightHand",
+		-- How a swap treats an attack in flight: refused unless this is true.
+		SwapDuringAttack = false,
+		-- Test targets for /combatdummies.
+		Dummy = {
+			Health = 400,
+			Radius = 2.2,
+			Height = 6,
+			Count = 3,
+			MaxCount = 8,
+			ForwardStuds = 12,
+			SpacingStuds = 9,
+			RespawnSeconds = 3,
+		},
 	},
 
 	Debug = {

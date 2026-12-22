@@ -1,0 +1,16 @@
+{
+  "time": 0.233333,
+  "signed_gap": -0.17856625184140212,
+  "away_axis": [
+    -0.47869590439946486,
+    0.8244591079046466,
+    -0.30185660586485874
+  ],
+  "minimum_frozen_body_translation": [
+    -0.09505285150843189,
+    0.16370975485313177,
+    -0.0599385348201524
+  ],
+  "translation_magnitude": 0.1985662518414021,
+  "limitation": "Read-only local separating translation at frozen baked pose, includes 0.02-stud margin; re-keying hand/arm changes body and requires remeasure. Not a corrected or validated future pose."
+}

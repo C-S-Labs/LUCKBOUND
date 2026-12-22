@@ -19,6 +19,24 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 - **Roll adjusted on request (owner 2026-12-22, awaiting Studio check):** 20 studs (was 18), a short dive before the tuck, soft dust
   at push-off and rise. The rest of the frozen movement baseline is unchanged. Suite: 1,299 passing.
+- **2026-10-15 Claude handoff:** HEAD639708b; uncommitted route9 + failure-only tool diagnostics retained. Right34.929817deg at13→14 diagnosed; staggered correction not delivered before usage failure. Owner requested worker remain stopped and handoff to Claude. No new actual XML/media/install. See WORKLOG285.
+
+- **2026-10-13 attack pass:** current baseline cc1b78c and reviewed stances/dissolve supersede the older Codex refinement handoff. Owner approved progressive click-and-hold charge direction for §7.11; runtime remains unimplemented. Greatsword 2H first draft failed physical bars; opt-in exact-join export tool now proven, first physical correction failed and archived; opt-in wrist/anchor guard proven; correction2 rejected at36.017491deg, owner renewed route attempts after two failures; L1-only route3 actual-entry export rejected25.815099deg; archive06 retained. Route4 L1 exported but actual30Hz armstep25.244deg, shoulder elevation112.165deg and Left shoulder twist120.285deg and torso/arm intersections fail. Second renewed correction failed; archive07/new FAILED L1 media retained. Owner rejected paddle-like motion; route5 improved source cutting-plane/clearance but strict export failed36.223607deg atload8to9. Archive08 retained. Owner confirmed usage reset; route6 resumed and passed Right continuity but failed Left33.540917deg. Archive09 retained. Owner renewed Left-only work; route7 failed38.564664deg, analytic route8 failed32.508080deg. Archives10/11 retained. Owner approved generic coupled hilt-seat/arm-pose tool and explicitly waived repeated two-failure approval stops for this conversation. Generic opt-in tool foundation proven/frozen; default representative outputs exact, contact/bounds/anchor probes pass. Existing class finite graph29.067886deg atcontact still fails; class correction next, accepted clips protected. No new actual clip. No new attacks installed; reviewed stances protected. Follow ATTACK_HANDOFF §6, greatsword first. Local only.
+
+- **2026-10-12 combined fixture handoff to Claude:** all four fixtures in original combat foundation checkout; 28 class stance drafts plus five upright/wider base idle-stop clips installed, 32 sword XMLs unchanged. 1,556 tests pass; current Studio Edit exports verified. Long-weapon shoulder/clearance failures remain unaccepted; no new class attacks authored. Owner requested Claude continue. Read `docs/design/combat_motion/REFINEMENT_HANDOFF.md` before further work. Local only; no push/PR/merge/publish.
+
+- **Sword fixture + base movement first pass DONE (owner, 2026-10-10).** Other fixtures handed off: `docs/design/combat_motion/FIXTURE_HANDOFF.md` and `CODEX_FIXTURES_PROMPT.md`.
+
+- **Locomotion V3 (2026-10-09, same branch, local only):** unarmed idle/walk/run/sprint, jump/fall/landings and new start/stop (per foot)/pivot transitions from Mixamo motion capture on R15 (`docs/design/locomotion/LOCOMOTION_V3.md`). Owner chose slower runs (expedition run 10 / sprint 17, hub 13 / 24); iteration 2 (Elden Ring tempo, arm carriage, taller sprint) awaits the owner's Studio test.
+
+- **Sword on the Blender control rig (2026-10-09, same combat branch, local only):** 1H set (4-hit looping light chain, 2-hit heavy) and 2H set (3 lights, 2 heavies) owner-reviewed "good for testing"; **jump attacks** (light/heavy + running-jump stab, both grips, keep momentum; `AllowAirborneAttacks` now true) and **sheathing** (H / D-pad up, left-hip holster, spec §7.10, `Equipment_RequestSheath`) built, **owner Studio test pending**. 1,547 tests. Next: server-side stamina, then light/heavy and 1H/2H cost and timing differentiation. See WORKLOG session 254.
+
+- **Latest shared animation source:** `67b00b3` adds final-geometry coupled support-hand selection; Python **44/44** passes. Current 21/55, 6/19 baked snapshot remains valid as historical evidence, with replacement bakes pending. A combined TEMP spear L2 prototype passes strict checks; reusable transition/contact implementation and control verification are still in flight.
+
+- **Combat round 3 resume (2026-10-07):** primary HEAD `6874dc8`; current mixed-bake strict snapshot **21/55 fixtures, 6/19 attacks pass**. Report, hashed manifest and twelve preview sheets refreshed with explicit generation lineage. Python 38/38; previous Luau 1,537/1,537 and formatting/grip/Rojo boundary retained. **Studio gate CLOSED**, round incomplete. Three Codex workers resumed after owner-confirmed usage reset: final-geometry joint solver selection, sword body/lead-hand choreography and reachable staff S1 choreography. Failed sword TWO and hybrid staff draft bakes remain scratch; approved draft design is development, not acceptance. Sword high guard remains for later owner Studio review. Primary-weapon defense contracts/animations precede server-authoritative shared stamina; future optional offhand slot/items are documentation only. No push/PR/main merge. Evidence: `docs/design/combat_motion/ROUND3_VALIDATION.md`.
+
+- **Combat + weapon foundation (2026-10-05, branch `claude/luckbound-combat-weapon-foundation-b80071`, build spec §7.9, local only):** authoritative equipment, stance, attack lifecycle, hit delivery (sweep / thrust / projectile), damage and network, with four FIXTURE weapons proving Sword/Greatsword/Spear/Staff-class behaviour as data (`docs/COMBAT_FOUNDATION.md`). 1,508 tests; Movement V2 touched only by additive hooks. Round 2 (2026-10-06) fixed owner feedback: correct grip geometry, camera-aimed attacks, RMB heavy, Z one/two-hand grip, all four fixtures' animations reworked (53 clips). **Owner Studio gate pending** (`TESTING.md` Test U). Stamina is client-owned (known limitation, `RESERVED.md`). Not pushed, no PR. Next: author the four real weapons, then Enemy AI V1.
+
 - **Movement accepted/frozen (owner 2026-10-05, `agent/player-movement-refinement`):** direct free trajectory and smooth visual facing; hub24/38.64, expedition15/23.85 studs/s; roll18 studs/0.52s; air dash70 studs/s/0.32s with immediate jump-dash and clean exit. Stamina, backstep and lock-on contracts retained. Grounded directional Run and forward Sprint clips include coordinated arm/chest drive. Owner says movement feels good and authorizes PR; further visual polish is deferred. Combat consumes PLAYER_ABILITIES.md §6 and preserves the Test K2 behavior baseline. Current-main validation and PR CI recorded in the latest WORKLOG. Not merged/published.
 
 - **Crossroads V2 refinement (2026-10-05, branch `claude/crossroads-v2-refinement-4f3234`, PR pending owner OK):** bridge-junction clips fixed in source, boat flyers and their meshes removed, a 10-creature sky ecosystem (+ whale) built and tuned over six owner Studio rounds: class-profile flight (`FlightCore`), obstacle pathfinding, one colossal at a time, spine locomotion, self-clip limits, `/colossal` dev command. 1,293 tests pass, Rojo build ok. Not merged. Owner must re-import `crossroads_hub.fbx` if the hub is not yet imported on the target place. See WORKLOG.
@@ -84,6 +102,22 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 - **Integration:** fd60833 and frozen main 1001ec2 are reconciled by existing local two-parent merge 191ea0b. Final local completion commit is authorized after checks; push and merge into main are prohibited. Production assets, newer movement/animation/lock-on/UI/progression, ES assets, enemy work, HUB_SKY and the animation Rojo mount are retained. Socket-specific owner Studio validation is complete; remote CI and broader integrated movement/UI/asset-fidelity checks remain pending.
 
 ## 2. Next — pick up here
+
+> **2026-10-15: greatsword 2H lights L1-L3 installed for the owner's Studio gate (WORKLOG 286).** Strict continuity solve passes; remaining misses listed in history/GREATSWORD.md route10. Next: owner verdict, then 2H heavies.
+
+> **2026-10-13: long-weapon stances re-authored by Claude (WORKLOG session 270).** Greatsword / spear / staff stance
+> sets, one-handed greatsword + spear grips, §7.10 DISSOLVE holster on every weapon (sheathing retired), strafe and
+> backpedal captures, the standard R15 body (`Util/AvatarStandard`), and the leg-twist fix (`mocap_retarget.untwist_legs`,
+> all weapons re-exported). 1,556 tests pass. **Next:** owner Studio pass, then greatsword / spear / staff attacks plus a
+> charged heavy (spec amendment first). Not committed or pushed.
+
+> **2026-10-08: combat animation moved to a Blender control rig (`docs/design/combat_motion/RIG_PIPELINE.md`).**
+> One-hand sword set re-keyed with Elden Ring timing (10 clips, rig-owned; light string loops L3 -> L1; L3 is a
+> horizontal cut, not a thrust; heavy is a committed overhead chop). 1,537 tests pass. **Next:** owner Studio test of
+> the sword; then `docs/design/combat_motion/MOTION_WARPING_PLAN.md` (owner, HIGH: lower-body footwork, foot IK,
+> motion warping, mid-swing retargeting; attacks are no longer move-locked by design), directional walk sway,
+> greatsword (shoulder carry), spear, staff. Solver clips remain for the other
+> weapons until re-keyed. Not pushed.
 
 > **2026-09-30: expedition portals wired locally on `agent/expedition-portal`.** Owner verified the corrected
 > Blender meshes and Studio proportions, then delivered both `.rbxmx` prefabs. They now load through Rojo at
@@ -411,6 +445,7 @@ These are settled. Do not relitigate without a deliberate reversal.
 
 | # | Decision | Where |
 |---|---|---|
+| **D-15** | **R15 stays; every player on the standard R15 body** (classic torso/arms/legs, standard scales) keeping their own head, accessories and clothing. Weapons put away by DISSOLVE, not sheathing. (owner 2026-10-13) | `GameConfig.Avatar`, spec §7.10 |
 | **D-8** | **Fate is TRUE RNG.** No player state ever changes the odds of any world. | spec §3.3 |
 | **D-9** | **15-roll scripted onboarding**, peaking on Epic at roll 8, never Mythic. Slot 5 extended to Uncommon 2026-09-16 — arc unchanged in shape. | spec §3.3.1 |
 | D-3 | Roll cooldown 3.0 s, enforced server-side, silent on rejection | spec §3.4 |

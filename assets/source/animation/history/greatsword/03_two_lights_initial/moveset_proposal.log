@@ -1,0 +1,95 @@
+{
+  "HEAVY_L1": {
+    "ClipSeconds": 1.81193,
+    "Timeline": {
+      "StartupSeconds": 0.47,
+      "ActiveSeconds": 0.1,
+      "RecoverySeconds": 1.24193
+    },
+    "Combo": {
+      "OpenAt": 0.82,
+      "TransitionAt": 1.0309278350515465
+    },
+    "Movement": {
+      "SpeedMultiplier": 0,
+      "Face": true,
+      "StepStartAt": 0.28116213683223995,
+      "StepSeconds": 0.21555763823805063,
+      "StepSpeed": 5.334999999999999
+    },
+    "Delivery": {
+      "Kind": "SWEEP",
+      "Reach": 9.5,
+      "Height": 6.5,
+      "StartAngle": 25.583704737188118,
+      "EndAngle": 2.24638533762342,
+      "BladeWidthDegrees": 40
+    },
+    "MeasuredActiveTipReachXZ": [
+      6.75971779516775,
+      8.45054134924872
+    ],
+    "Notes": "DRAFT ONLY: measured baked window proposal; fails join/anatomy/clearance, do not treat as accepted. Existing stamina/damage can be retained; split TWO/ONE movesets."
+  },
+  "HEAVY_L2": {
+    "ClipSeconds": 1.90565,
+    "Timeline": {
+      "StartupSeconds": 0.435,
+      "ActiveSeconds": 0.135,
+      "RecoverySeconds": 1.33565
+    },
+    "Combo": {
+      "OpenAt": 0.9,
+      "TransitionAt": 1.1246485473289598
+    },
+    "Movement": {
+      "SpeedMultiplier": 0,
+      "Face": true,
+      "StepStartAt": 0.28116213683223995,
+      "StepSeconds": 0.2061855670103093,
+      "StepSpeed": 4.8500000000000005
+    },
+    "Delivery": {
+      "Kind": "SWEEP",
+      "Reach": 9.5,
+      "Height": 6.5,
+      "StartAngle": 50.27133173060191,
+      "EndAngle": -40.43316746630967,
+      "BladeWidthDegrees": 40
+    },
+    "MeasuredActiveTipReachXZ": [
+      8.355429301786684,
+      8.373426024212785
+    ],
+    "Notes": "DRAFT ONLY: measured baked window proposal; fails join/anatomy/clearance, do not treat as accepted. Existing stamina/damage can be retained; split TWO/ONE movesets."
+  },
+  "HEAVY_L3": {
+    "ClipSeconds": 1.59325,
+    "Timeline": {
+      "StartupSeconds": 0.265,
+      "ActiveSeconds": 0.1,
+      "RecoverySeconds": 1.22825
+    },
+    "Combo": null,
+    "Movement": {
+      "SpeedMultiplier": 0,
+      "Face": true,
+      "StepStartAt": 0.13120899718837864,
+      "StepSeconds": 0.19681349578256796,
+      "StepSpeed": 5.58904761904762
+    },
+    "Delivery": {
+      "Kind": "SWEEP",
+      "Reach": 9.5,
+      "Height": 7,
+      "StartAngle": -61.067926230299406,
+      "EndAngle": -11.611673169686178,
+      "BladeWidthDegrees": 30
+    },
+    "MeasuredActiveTipReachXZ": [
+      4.741997573860294,
+      8.551075850271603
+    ],
+    "Notes": "DRAFT ONLY: measured baked window proposal; fails join/anatomy/clearance, do not treat as accepted. Existing stamina/damage can be retained; split TWO/ONE movesets."
+  }
+}

@@ -34,6 +34,7 @@ place goes public.
 | Events | `/event <id>`, `/endevents` |
 | Ambience | `/atmosphere <id>`, `/tint`, `/props on/off`, `/clock <hour>` |
 | Bosses | `/showboss <boss> [height]`, `/bossphase <1/2>`, `/clearboss`, `/dummies [count]` (lock-on targets; 0 clears) |
+| Combat | `/equipweapon <weapon>` (the fixture weapons; through the SAME `EquipmentSystem.equipWeapon` a future inventory uses), `/unequipweapon`, `/combatdummies [count]` (targets with health that respawn; 0 clears), `/grip [ONE\|TWO]` (switch the held weapon's grip; no argument reports it), `/griptune <rx> <ry> <rz> [ox oy oz]` (live-tune the active grip for you only and print the `Grip = {...}` text to paste into the weapon file; no arguments reports the current values) |
 | Diagnostics | `/stats [on/off]` (FPS, ping, memory, instances), `/assets` (which chunks drew as blockout) |
 | General | `/panel`, `/help`, `/clear` |
 

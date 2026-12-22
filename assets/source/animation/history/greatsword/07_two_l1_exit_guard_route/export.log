@@ -1,0 +1,10 @@
+LUCKBOUND Blender profile check passed
+00:00.469  blend            | Read blend: "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\route4_exit_guard\greatsword_l1.blend"
+combat_rig: STANCE_ATK_HEAVY_L1 60 frames
+combat_rig: STANCE_HEAVY_IDLE 61 frames
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 101, 'sh': 95, 'fl': 72, 'dv': 81, 'continuity_limit_feasible': True, 'anchor_target_residuals': {'0': 6.063115919931152e-07, '59': 6.063115919931152e-07}}, 'Left': {'p': 74, 'sh': 120, 'fl': 45, 'dv': 41, 'continuity_limit_feasible': True, 'anchor_target_residuals': {'0': 0.048611901895610966, '59': 0.048611901895610966}}}
+mocap_retarget: 60 frames, 1.84s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\route4_exit_guard\clips\STANCE_ATK_HEAVY_L1.rbxmx

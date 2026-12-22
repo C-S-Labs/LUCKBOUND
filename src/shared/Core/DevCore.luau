@@ -22,6 +22,7 @@ DevCore.SOURCES = {
 	DESTINATIONS = true, -- hub anchor aliases for /tp
 	CHUNKS = true, -- the current map's chunks (live)
 	COLOSSALS = true, -- the sky's colossal species (Content/Hub/SkyCreatures, class COLOSSAL)
+	WEAPONS = true, -- Content/Weapons ids
 }
 
 DevCore.SIDES = { CLIENT = true, SERVER = true }

@@ -1,0 +1,24 @@
+{
+ "contacts": {
+  "RunBackward": 0.522,
+  "RunForward": 0.375,
+  "RunLeft": 0.417,
+  "RunRight": 0.375,
+  "Sprint": 0.412,
+  "WalkBackward": 0.282,
+  "WalkForward": 0.195,
+  "WalkLeft": 0.184,
+  "WalkRight": 0.105
+ },
+ "speeds": {
+  "RunBackward": 5.97,
+  "RunForward": 8.51,
+  "RunLeft": 6.48,
+  "RunRight": 6.17,
+  "Sprint": 15.89,
+  "WalkBackward": 2.31,
+  "WalkForward": 2.4,
+  "WalkLeft": 2.74,
+  "WalkRight": 2.73
+ }
+}

@@ -1,0 +1,126 @@
+{
+  "L2_chain_at_baked_time": {
+    "LowerTorso": {
+      "deg": 0.0,
+      "dt": 0.00302169571598464
+    },
+    "UpperTorso": {
+      "deg": 0.13210611529406904,
+      "dt": 0.0
+    },
+    "Head": {
+      "deg": 0.16905741771747296,
+      "dt": 0.0
+    },
+    "LeftUpperArm": {
+      "deg": 0.14917021754435827,
+      "dt": 0.0
+    },
+    "LeftLowerArm": {
+      "deg": 1.046064986641425,
+      "dt": 0.0
+    },
+    "LeftHand": {
+      "deg": 2.23430531619234,
+      "dt": 0.0
+    },
+    "RightUpperArm": {
+      "deg": 2.039335832388556,
+      "dt": 0.0
+    },
+    "RightLowerArm": {
+      "deg": 0.9603016131465031,
+      "dt": 0.0
+    },
+    "RightHand": {
+      "deg": 2.9306220846965547,
+      "dt": 0.0
+    },
+    "LeftUpperLeg": {
+      "deg": 0.048293648404097646,
+      "dt": 0.0
+    },
+    "LeftLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftFoot": {
+      "deg": 0.01360518432685177,
+      "dt": 0.0
+    },
+    "RightUpperLeg": {
+      "deg": 0.0626343978455471,
+      "dt": 0.0
+    },
+    "RightLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightFoot": {
+      "deg": 0.1045368510112157,
+      "dt": 0.0
+    }
+  },
+  "L3_chain_at_baked_time": {
+    "LowerTorso": {
+      "deg": 0.06777081257224424,
+      "dt": 0.002006999999999981
+    },
+    "UpperTorso": {
+      "deg": 0.12181815077270033,
+      "dt": 0.0
+    },
+    "Head": {
+      "deg": 0.21823511935666826,
+      "dt": 0.0
+    },
+    "LeftUpperArm": {
+      "deg": 6.793969070151994,
+      "dt": 0.0
+    },
+    "LeftLowerArm": {
+      "deg": 4.7120467085924185,
+      "dt": 0.0
+    },
+    "LeftHand": {
+      "deg": 10.681352863970591,
+      "dt": 0.0
+    },
+    "RightUpperArm": {
+      "deg": 1.6759828205151925,
+      "dt": 0.0
+    },
+    "RightLowerArm": {
+      "deg": 4.532228947160976,
+      "dt": 0.0
+    },
+    "RightHand": {
+      "deg": 3.040252560674248,
+      "dt": 0.0
+    },
+    "LeftUpperLeg": {
+      "deg": 0.07837397387259536,
+      "dt": 0.0
+    },
+    "LeftLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "LeftFoot": {
+      "deg": 0.09660859580889823,
+      "dt": 0.0
+    },
+    "RightUpperLeg": {
+      "deg": 0.04088442400709301,
+      "dt": 0.0
+    },
+    "RightLowerLeg": {
+      "deg": 0.0,
+      "dt": 0.0
+    },
+    "RightFoot": {
+      "deg": 0.10285260104705847,
+      "dt": 0.0
+    }
+  }
+}

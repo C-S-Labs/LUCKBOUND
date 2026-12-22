@@ -1,0 +1,136 @@
+[
+  {
+    "name": "STANCE_CASTER_IDLE",
+    "baked_seconds": 2.0,
+    "target_palm_residual": 1.3635127479559893e-06,
+    "long_axis_departure": 0.09224632124467552,
+    "long_axis_turn_max": 0.10896171162939462
+  },
+  {
+    "name": "STANCE_CASTER_WALK",
+    "baked_seconds": 1.2,
+    "target_palm_residual": 1.8645870721453098e-06,
+    "long_axis_departure": 0.08427295719595115,
+    "long_axis_turn_max": 0.09906413712798515
+  },
+  {
+    "name": "STANCE_CASTER_RUN",
+    "baked_seconds": 0.666667,
+    "target_palm_residual": 0.0006609610834992371,
+    "long_axis_departure": 0.056206584499284104,
+    "long_axis_turn_max": 0.07021304265794882
+  },
+  {
+    "name": "STANCE_CASTER_SPRINT",
+    "baked_seconds": 0.533333,
+    "target_palm_residual": 1.658913449354627e-06,
+    "long_axis_departure": 0.06136622808653138,
+    "long_axis_turn_max": 0.06557560815778637
+  },
+  {
+    "name": "STANCE_CASTER_LOCKON",
+    "baked_seconds": 2.0,
+    "target_palm_residual": 1.3635127479559893e-06,
+    "long_axis_departure": 0.09224632124467552,
+    "long_axis_turn_max": 0.10896171162939462
+  },
+  {
+    "name": "STANCE_CASTER_EQUIP",
+    "baked_seconds": 1.4,
+    "target_palm_residual": 0.12953290287844973,
+    "long_axis_departure": 0.0904799608145466,
+    "long_axis_turn_max": 12.185545226378585,
+    "swap_seconds": 0.35,
+    "swap_bracketing_samples": [
+      0.333333,
+      0.366667
+    ],
+    "held_swap_target_palm_residuals": [
+      0.12953290287844973,
+      0.12662627854127395
+    ]
+  },
+  {
+    "name": "STANCE_CASTER_UNEQUIP",
+    "baked_seconds": 1.4,
+    "target_palm_residual": 0.12879000957296477,
+    "long_axis_departure": 0.08917761043550364,
+    "long_axis_turn_max": 13.498742879713665,
+    "swap_seconds": 1.05,
+    "swap_bracketing_samples": [
+      1.03333,
+      1.06667
+    ],
+    "held_swap_target_palm_residuals": [
+      0.12879000957296477,
+      0.1235203824001031
+    ]
+  },
+  {
+    "name": "STANCE_CASTMELEE_IDLE",
+    "baked_seconds": 2.0,
+    "target_palm_residual": 0.002839827247689826,
+    "long_axis_departure": 0.06061679190028176,
+    "long_axis_turn_max": 0.07679502947244916
+  },
+  {
+    "name": "STANCE_CASTMELEE_WALK",
+    "baked_seconds": 1.2,
+    "target_palm_residual": 0.02110680449359685,
+    "long_axis_departure": 0.060208803125276926,
+    "long_axis_turn_max": 0.0688956552739114
+  },
+  {
+    "name": "STANCE_CASTMELEE_RUN",
+    "baked_seconds": 0.666667,
+    "target_palm_residual": 0.0006601464864821274,
+    "long_axis_departure": 0.0695137044464265,
+    "long_axis_turn_max": 0.05215092758521326
+  },
+  {
+    "name": "STANCE_CASTMELEE_SPRINT",
+    "baked_seconds": 0.533333,
+    "target_palm_residual": 1.714078321059643e-06,
+    "long_axis_departure": 0.0694956658238394,
+    "long_axis_turn_max": 0.08945845770931476
+  },
+  {
+    "name": "STANCE_CASTMELEE_LOCKON",
+    "baked_seconds": 2.0,
+    "target_palm_residual": 0.002839827247689826,
+    "long_axis_departure": 0.06061679190028176,
+    "long_axis_turn_max": 0.07679502947244916
+  },
+  {
+    "name": "STANCE_CASTMELEE_EQUIP",
+    "baked_seconds": 1.4,
+    "target_palm_residual": 0.13146441482670018,
+    "long_axis_departure": 0.07092271016848667,
+    "long_axis_turn_max": 18.783721598893106,
+    "swap_seconds": 0.35,
+    "swap_bracketing_samples": [
+      0.333333,
+      0.366667
+    ],
+    "held_swap_target_palm_residuals": [
+      3.319244601404214e-07,
+      1.0236609815995607e-06
+    ]
+  },
+  {
+    "name": "STANCE_CASTMELEE_UNEQUIP",
+    "baked_seconds": 1.4,
+    "target_palm_residual": 0.1314456362451544,
+    "long_axis_departure": 0.08722072449611538,
+    "long_axis_turn_max": 18.74996522038608,
+    "swap_seconds": 1.05,
+    "swap_bracketing_samples": [
+      1.03333,
+      1.06667
+    ],
+    "held_swap_target_palm_residuals": [
+      3.8702886310416816e-07,
+      1.0759470314227247e-06
+    ]
+  }
+]

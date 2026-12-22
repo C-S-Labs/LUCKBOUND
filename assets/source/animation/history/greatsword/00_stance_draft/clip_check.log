@@ -1,0 +1,11 @@
+clip                           frm bad  clear   fore  floor  edge  lgap  pelv  idle  az / reach / notes
+-------------------------------------------------------------------------------------------------------
+STANCE_HEAVY_EQUIP              33  28  -0.33  -0.73  -0.69    85  0.00  0.00  24.3   wrist 63/110 grip 0.16 twist 107/165/106  FAIL clear -0.33@31 (LeftForearm); fore -0.73@20; floor -0.69@0; edge 85deg; idle 24.3deg; wrist dev 110; twist 107; shoulder twist 165; twist step 106
+STANCE_HEAVY_IDLE               61  61  -0.32  -0.03   2.71    49  0.00  0.04     -   wrist 28/71 grip 0.16 twist 21/72/0  FAIL clear -0.32@21 (LeftForearm); fore -0.03@29; edge 49deg; wrist dev 71; stance drives LeftFoot, LeftLowerLeg, LeftUpperLeg, LowerTorso, RightFoot, RightLowerLeg, RightUpperLeg
+STANCE_HEAVY_LOCKON             61  61  -0.27  -0.03   2.71    49  0.00  0.04     -   wrist 28/71 grip 0.16 twist 38/72/0  FAIL clear -0.27@27 (torso); fore -0.03@29; edge 49deg; wrist dev 71; stance drives LeftFoot, LeftLowerLeg, LeftUpperLeg, LowerTorso, RightFoot, RightLowerLeg, RightUpperLeg
+STANCE_HEAVY_RUN                21  21  -0.36  -0.01   2.74    49  0.00  0.00     -   wrist 26/67 grip 0.16 twist 19/79/1  FAIL clear -0.36@9 (torso); fore -0.01@1; edge 49deg; wrist dev 67
+STANCE_HEAVY_SPRINT             17  17  -0.36  -0.01   2.74    49  0.00  0.00     -   wrist 23/64 grip 0.16 twist 18/81/1  FAIL clear -0.36@4 (torso); fore -0.01@8; edge 49deg; wrist dev 64
+STANCE_HEAVY_UNEQUIP            34  28  -0.28  -0.45  -0.69    86  3.19  0.00     -   wrist 86/146 grip 0.16 twist 175/73/146  FAIL clear -0.28@3 (torso); fore -0.45@9; floor -0.69@33; lgap 3.19; edge 86deg; wrist flex 86; wrist dev 146; twist 175; joint step 146; twist step 146
+STANCE_HEAVY_WALK               37  37  -0.32  -0.04   2.74    49  0.00  0.00     -   wrist 27/70 grip 0.16 twist 21/75/1  FAIL clear -0.32@12 (LeftForearm); fore -0.04@14; edge 49deg; wrist dev 70
+
+0/7 clips pass

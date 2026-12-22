@@ -460,6 +460,12 @@ Created by `Core/Net.luau` and nowhere else.
 | `Loot_Result` | RemoteEvent | S→C | `{Source, Drops, KeyGained?, KeySpent?, Message?}` | per player; opening is a server-side `ProximityPrompt` (§7.5) |
 | `Debug_Command` | RemoteEvent | C→S | `{Name, Args}` | **Studio or place creator, + `Debug.AllowCommands`** |
 | `Debug_Reply` | RemoteEvent | S→C | `{Ok, Text}` | — |
+| `Combat_RequestAttack` | RemoteEvent | C→S | `{RequestId, Input = "LIGHT"\|"HEAVY", Aim = Vector3, Mode = "GROUND"\|"AIR"\|"AIR_RUN"}` (§7.9; AIR_RUN §7.10) | **Proposed §7.11 extension (not live):** release is exactly `{RequestId, Input = "RELEASE", ChargeAllowed = boolean}`, with RequestId identifying the held heavy; press shape remains unchanged. exact shape; finite non-zero aim (`Combat.MaxAimDeviationDegrees` is now 180: only a sanity bound); per-player token budget; equipped weapon + revision; legality decided by the server's own `CombatCore` on its own clock; **never carries damage, a target or a position** |
+| `Combat_RequestDodge` | RemoteEvent | C→S | `{RequestId, Action = "ROLL"\|"BACKSTEP"\|"AIRDASH"\|"JUMP"\|"SPRINT"}` (§7.9) | a cancel NOTICE for the player's CURRENT attack (RequestId must match it); honoured only inside that attack's authored cancel window (+ `Combat.CancelToleranceSeconds`); ignored otherwise; same token budget |
+| `Combat_StateChanged` | RemoteEvent | S→C | tagged by `Kind`: `Accepted {RequestId, AttackInstanceId, SourceId, WeaponId, AttackId, ServerNow}` / `Rejected {RequestId, Reason}` (owner only) / `Ended {AttackInstanceId, SourceId, Reason}` / `ProjectileLaunched {ProjectileId, SourceId, WeaponId, AttackId, Origin, Direction, Speed, Radius, LifetimeSeconds, ServerNow}` / `ProjectileEnded {ProjectileId, Reason, Position}` (§7.9) | **Proposed §7.11:** adds Charging/ChargeReleased facts for the same attack instance and server clock; not live. server only; presentation facts, never state a client needs to be correct |
+| `Combat_HitConfirmed` | RemoteEvent | S→C | `{AttackInstanceId, TargetId, AppliedAmount, HitPosition, Direction, Impact, Killed}` (§7.9) | to the attacker only; committed damage only |
+| `Equipment_RequestGrip` | RemoteEvent | C→S | `{Grip = "ONE"\|"TWO"}` (§7.9) | the explicit TARGET grip, never a toggle; exact shape (one field); a member of `Combat.GripIds` and of the equipped weapon's `SupportedGrips`; per-player `Combat.GripSwitchCooldownSeconds`; refused while attacking, unarmed or dead; silent on refusal (the replicated `EquippedWeaponGrip` / revision attributes are the answer) |
+| `Equipment_RequestSheath` | RemoteEvent | C→S | `{ Sheathed: boolean }` | exact shape; a weapon equipped; not mid-attack; `Combat.SheatheCooldownSeconds` (§7.10) |
 
 The two `Debug_*` remotes always **exist** but are **inert**: `DebugSystem`
 connects no handler unless `GameConfig.Debug.AllowCommands` is true, and every
@@ -496,7 +502,7 @@ attack surface (§5, rule 5).
 
 Declaring these now stops an agent from inventing `CombatHit2` when it needs one.
 
-`Combat_RequestAttack`, `Combat_RequestAbility`, `Combat_RequestDodge`, `Combat_HitConfirmed`, `Combat_EnemyStateChanged`, `Loot_Awarded`, `Discovery_Found`, `Discovery_BookSync`, `Inventory_RequestEquip`, `Inventory_Changed`, `Event_FatebreakStarted`, `Event_FatebreakEnded`.
+`Combat_RequestAbility`, `Combat_EnemyStateChanged`, `Loot_Awarded`, `Discovery_Found`, `Discovery_BookSync`, `Inventory_RequestEquip`, `Inventory_Changed`, `Event_FatebreakStarted`, `Event_FatebreakEnded`.
 
 ### 4.1 Late joiners — the rule that is easy to get wrong
 
@@ -649,6 +655,9 @@ Four lessons worth keeping:
 | **§7.6** | Enemy AI and combat — number reserved, nothing opened yet | 2026-09-26 |
 | **§7.7** | Universal map generation: blueprints, filled junctions, miniboss arenas, backdrop | 2026-09-27 |
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
+| **§7.9** | Player combat, weapons, stances and equipment foundation (no enemies, inventory or loot) | 2026-10-05 |
+| **§7.10** | Jump attacks (airborne light / heavy) and sheathing the weapon | 2026-10-09 |
+| **§7.11** | Charged heavy attacks — progressive hold/release | 2026-10-13 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
 the collision was caught by hand during a merge. An amendment number is
@@ -656,7 +665,7 @@ allocated by adding a row here in the same change that writes the amendment.
 
 Listed so no agent "helpfully" adds them:
 
-Combat of any kind · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
+Combat of any kind *(player combat, weapons, stances and equipment only: see §7.9; enemy and boss combat stay excluded, §7.6)* · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
 
 If a task seems to require one of these, the task is wrong. Raise it; do not implement it.
 
@@ -1356,3 +1365,176 @@ Fate engine's logic and UI: all unchanged and still excluded.
 and `GateAnchor*` config are removed; the `EXPEDITION_GATE` district id stays because Menu, Palettes and Cinematics key on
 it). Step 3b waits on the owner's Studio import; step 7 continues.*
 
+
+
+---
+
+## 7.9 Amendment: player combat, weapons, stances and equipment foundation — opened 2026-10-05
+
+**Owner-directed** (orchestrated task `combat-foundation`, after Movement V2 was accepted and frozen). Opens the
+foundation four basic weapons are authored on; the contract is `docs/COMBAT_FOUNDATION.md`. §7.6 still owns enemy AI and
+bosses and stays closed.
+
+### What was opened
+
+| | |
+|---|---|
+| ✅ **Pure cores** | `CombatCore` (attack lifecycle, combo, buffer, cancels), `HitDeliveryCore` (sweep / thrust / projectile geometry), `DamageCore` (one event, one ledger, one resolver), `EquipmentCore` (equip rules and the single effective-stat resolution point); stance resolution in `AnimationCore` |
+| ✅ **Systems** | `EquipmentSystem` and `CombatSystem` (server), `EquipmentController` and `CombatController` (client). Boot: after `ExpeditionSystem`/`HubUISystem`, before `DebugSystem` |
+| ✅ **Remotes** | `Combat_RequestAttack`, `Combat_RequestDodge`, `Combat_StateChanged`, `Combat_HitConfirmed` (the first, second and fourth were reserved in §4 from the beginning; `Combat_StateChanged` is an addition) and `Equipment_RequestGrip` (the grip toggle; an addition, §4 row in the same change) |
+| ✅ **Content** | `Content/Weapons/*` (weapon definitions: model, grip, stance id, moveset of attacks), `Content/Animations/Stances/*`; validated at boot by `Schema.validateWeapons` |
+| ✅ **Config** | `GameConfig.Combat`, the `CharacterAnimation` stance fades, `Locomotion.MaxLockStepSpeed`, and `Combat.StaminaMultiplier` (hub free) |
+| ✅ **Dev tooling** | `/equipweapon`, `/unequipweapon`, `/combatdummies`, `/grip`, `/griptune` — equip goes through the same `EquipmentSystem.equipWeapon` a future inventory will use |
+| ❌ **Not opened** | Enemies and bosses (§7.6), inventory and its UI, loot contents, persistence of anything weapon-related (nothing is saved), Fate modifiers, parry/block logic, `Inventory_RequestEquip`, the player as a damage target (`LocomotionCore.isInvulnerable` stays reserved) |
+
+### Rules this amendment fixes
+
+1. **Ownership.** Locomotion owns movement; the equipped weapon owns the stance (how the body carries itself); combat owns
+   the attack. No weapon has its own movement and no generic module branches on a weapon `Class`.
+2. **The server decides outcomes.** A request is intent; damage, targets, hits and projectiles are server-side. The
+   server runs the same `CombatCore` timeline on its own clock, so a modified client cannot attack faster than the data allows.
+3. **Stamina stays client-owned** (Movement V2's accepted contract); attacks spend it through `LocomotionCore.trySpendStamina`.
+   Known limitation recorded in `docs/RESERVED.md`: a modified client can skip the cost.
+4. **Movement is touched only through additive, inert-when-unused hooks** (`AllowAirDash`, a lock facing and authored step,
+   `setLockPermissions`, an action listener, `trySpendStamina`, a lock-target accessor): see `PLAYER_ABILITIES.md` §6.
+5. **Equipment is session-only.** It survives a respawn on the same server; a rejoin or teleport starts unarmed.
+
+### Build order
+
+Foundation (this amendment): spec and doc, pure cores and tests, content and schema, remotes and systems, client, fixtures,
+docs. **Next (separate task):** author Sword, Greatsword, Spear and Staff as data on this foundation; then Enemy AI V1.
+
+## 7.10 Amendment: jump attacks and sheathing the weapon — opened 2026-10-09
+
+**Owner-directed**, on the §7.9 foundation (`docs/COMBAT_FOUNDATION.md`). Nothing about enemies (§7.6) is opened.
+
+### What was opened
+
+| | |
+|---|---|
+| ✅ **Jump attacks** | `GameConfig.Combat.AllowAirborneAttacks = true`. A moveset's `Entry.AIR = { LIGHT, HEAVY }` names the attack a press starts while airborne (one per grip). The attack runs on the same `CombatCore` timeline; the movement lock keeps gravity, and the attack's own `Movement.SpeedMultiplier` decides how much air drift it keeps. An attack still running at landing simply continues (its clip includes the landing). **Running jump** (owner, 2026-10-09): airborne at ≥ `Combat.RunningJumpSpeedFraction` of the profile's walking speed, the request's `Mode` is `AIR_RUN` and `Entry.AIR_RUN` names the attack (an input it lacks falls back to `Entry.AIR`). `Movement.KeepMomentum` keeps the take-off speed and direction until landing (the lock's `CarrySpeed`, capped by `MaxLockStepSpeed`). |
+| ✅ **Sheathing** | `H` toggles the equipped weapon between drawn and sheathed (`GameConfig.Combat.Inputs.Sheathe`). Sheathed: the weapon model rides a holster on the body (`Weapon.Holster`: part, position, rotation, and when in the sheathe / draw clips the weapon changes hands), the character uses the unarmed animation set, and attacks are refused. An attack press while sheathed draws first, then attacks (client-side sequencing; the server refuses an attack while sheathed). |
+| ✅ **Dissolve** (owner, 2026-10-13) | Weapons too long to sheathe (greatsword, spear) declare `Holster.Style = "DISSOLVE"` (no Part / Position / Rotation): H keeps the weapon in the hand and the server fades it out tip to pommel, finishing `SheatheSwapSeconds` into the Unequip clip; a draw re-forms it pommel to tip from `DrawSwapSeconds` (`Combat.DissolveSeconds`, `DissolveSweepFraction`). Same remote, same rules. |
+| ✅ **Remote** | `Equipment_RequestSheath` (`{ Sheathed: boolean }`, §4 row in the same change). Server-validated: shape, a weapon equipped, not mid-attack, a cooldown. |
+| ✅ **Content** | `Weapon.Holster` (optional; a weapon without one cannot be sheathed), stance slot `Unequip` (the sheathe clip; `Equip` is the draw), and AIR attack entries. |
+| ❌ **Not opened** | Plunging attacks off ledges, air-to-air combat rules, enemies (§7.6), keybinding UI. **Keys X, C and V are reserved for ability slots** (owner) and must not be bound to anything else. |
+
+
+
+## 7.11 Amendment: Charged heavy attacks — opened 2026-10-13
+
+**Owner approved continuation, with progressive click-and-hold charging (2026-10-13). Runtime not yet implemented.**
+Opens hold/release heavy attacks on the existing §7.9 combat foundation for every fixture weapon and supported grip,
+including the sword. Adds generic lifecycle support; weapons remain content data. Enemies, defense and server-side
+stamina migration remain outside this amendment. Reviewed stance/equip/unequip clips stay unchanged.
+
+### Content and validation
+A heavy may declare `Charge = { HoldAt, MinSeconds, MaxSeconds, Into = "HC", FullInto = "HC2"?, Curve = {...} }`.
+All seconds use baked game time. `HoldAt` is a point in the normal heavy's Startup, strictly before Active.
+`MinSeconds` and `MaxSeconds` measure extra time held AT THE CHAMBER, not total time since input press.
+Thus normal startup cannot count as earned charge. Require finite values, `0 <= HoldAt < StartupSeconds`,
+`0 < MinSeconds < MaxSeconds`, and an existing distinct `Into` attack in the same grip moveset.
+The target cannot itself declare Charge (no recursive charging). Charge is opt-in per heavy; initial content
+uses ground H1, while H2/jump heavies remain ordinary attacks unless explicitly authored later.
+
+HC is a normal attack with its own Presentation/ClipSeconds, Timeline, StaminaCost, Damage, Delivery,
+Movement and Impact. Its frame zero matches H1 at HoldAt, and its end matches the reviewed stance idle.
+Charge is progressive, not a binary normal/strong switch: after MinSeconds, normalized charge q is
+clamp((heldSeconds-MinSeconds)/(MaxSeconds-MinSeconds),0,1). Require MinSeconds < MaxSeconds.
+Curve entries are `{ At, DamageMultiplier, StaggerMultiplier, StaminaMultiplier, KnockbackSpeed }`,
+with ordered At endpoints 0 and 1. Multipliers apply ONCE to the charging source H1's Damage,
+Impact.StaggerWeight and StaminaCost; HC/HC2 presentation/timeline/delivery remain their own. Their normal
+Damage/StaminaCost fields describe the q=1 resolved budget for schema/debugging and are not multiplied again.
+KnockbackSpeed is an absolute horizontal velocity delta in studs/second, not a second multiplier.
+Curve is validated content data with ordered endpoints q=0 and q=1; linearly interpolate damage, poise/stance-break,
+stamina and knockback multipliers at server-measured release q. All values finite/nonnegative, monotonically
+increasing; no client multipliers. Damage rises modestly while poise/stance-break and stamina grow more strongly.
+Use the existing Impact stagger seam until a separately approved poise system exists; this amendment does not
+silently implement defense/poise. Knockback is a generic data-driven effect, with heavier-weapon values authored
+in content. Suggested first-preview endpoints relative to H1: partial damage1.05/poise1.25/stamina1.5;
+full damage1.2/poise2.0/stamina2.5. These are draft content balance values, adjusted at each owner's HC gate.
+No stamina drain per held frame: substantially higher cost is incurred on the attack, scaled by release charge.
+Optional FullInto selects a separately authored two-hit attack ONLY at full charge (q=1); partial uses one hit.
+A weapon can instead keep one stronger full-charge hit when that reads better. Two-hit data carries separate
+`HitWindows = { { From, To, DamageWeight, ImpactWeight }, ... }` in attack-local seconds,
+inside `[StartupSeconds, StartupSeconds + ActiveSeconds]`, and per-hit damage/impact weights whose total
+equals the resolved charged budget. Each weight family is nonnegative and sums to1; ImpactWeight allocates
+both stagger and knockback. Server applies knockback only after committed damage to an eligible unanchored
+target root, using horizontal validated strike direction and impulse mass * resolved velocity delta. Anchored
+dummies keep the impact fact without moving. This generic commit-hit seam belongs in existing CombatSystem,
+with Impact in DamageCore.buildEvent, not per-weapon scripts; no player-target/enemy-system scope is opened; independent
+hit-window ledgers permit one target once PER HIT, never every sample. Both HC/HC2 start at the same chamber and
+end on reviewed idle. Schema validates ordered/non-overlapping windows inside Timeline, target existence and
+absence of recursive Charge. No default second hit is added to an ordinary single-hit entry.
+Caster HC retains PROJECTILE delivery; no generic module branches on weapon Class.
+
+### Input and network
+Extend existing `Combat_RequestAttack`, not add a remote. Press retains its current exact shape.
+Release is exactly `{ RequestId, Input = "RELEASE", ChargeAllowed = boolean }`; the RequestId is the original heavy press id,
+not a new attack id. ChargeAllowed can only opt OUT of a charged outcome; true cannot override timing or legality. No client duration, stamina amount, damage, target or position. Server validates shape and token budget,
+then matches the requesting player's current held heavy and equipped weapon revision. Stale, duplicate,
+foreign or cancelled releases cannot affect another attack. A release is not buffered as a new attack.
+An early release is remembered even if it arrives before the chamber; the normal heavy proceeds without a hold.
+
+Server time starts from the admitted attack and chamber entry, never a client timestamp. Client prediction may
+animate a hold, but replicated server facts reconcile it. Extend Combat_StateChanged with server-only
+`Charging` and `ChargeReleased` facts identifying the existing attack instance, source/request id, current attack,
+server time, resolved q, hit variant and normal/charged outcome. No per-frame remote traffic. Keep one attack instance across the switch;
+no second acceptance or duplicate hit ledger for the same swing. Runtime payload types/table are updated with
+implementation after approval.
+
+### Pure lifecycle and cost
+CombatCore adds CHARGING between Startup and Active. At HoldAt, if still held, freeze the normal attack clock:
+no active hit window, projectile, combo transition, forward strike step or recovery advances during the hold.
+Combat-owned locomotion lock stays valid throughout CHARGING instead of expiring at the old wall-clock end.
+Strike StepStartAt follows the frozen attack clock. On resume/switch rebase remaining movement to the chosen
+attack without repeating previously traveled startup steps; permissions remain data-driven.
+Cancel windows use the frozen attack-local HoldAt; the heavy's existing Cancels and movement permissions apply.
+Cancellation/equipment invalidation/death/reset clears held state, queued release and animation cue.
+
+Release before MinSeconds resumes the NORMAL heavy exactly from HoldAt. Release at or after MinSeconds selects
+Into with resolved charge q; at MaxSeconds release automatically, selecting FullInto when declared. Boundary comparisons are inclusive.
+The charged attack starts at its own frame zero/chamber pose and its Timeline then advances normally.
+Oversized frame steps resolve chamber/hold/release boundaries once, without skipping or opening Active twice.
+Holding does not advance combo windows; HC has no implicit successor unless its data declares one.
+
+The normal heavy cost is paid on admission as today. At the charged switch spend only the positive difference
+`resolvedChargedCost(q) - H1.StaminaCost`, so TOTAL spend equals the release-charge cost, not H1 plus HC. Validate the whole curve stays >= H1 cost.
+If extra spend is refused, resume the normal heavy; no partial extra charge or free HC. Cancelled normal spend
+is not refunded, matching the existing attack contract. Hub stamina multiplier applies once consistently.
+Server owns timing/selection/hits. §7.9's client-owned stamina limitation remains: this does not claim cheat-proof
+stamina. Existing server TrySpend admits every cost; therefore client refusal must not silently disagree with server HC.
+At release/automatic maximum, the client tries the extra spend for that release q once. If refused,
+it sends RELEASE with ChargeAllowed=false and resumes normal; ordinary releases carry true only after payment.
+Server independently measures q, so prediction may differ slightly under latency; the client adjusts the difference
+once using the authoritative release fact, without paying twice. Lost refusal notice can still permit server HC
+under the existing client-stamina limitation; this is explicit, not cheat-proof. Authority migration is a later task.
+Server normal/charged facts win selection and reconcile cosmetics. Charging is an explicit exception to the old
+COMBAT_FOUNDATION no-timing-reconciliation statement; ordinary attacks retain that contract. Implementation must
+prevent repeat extra spending during prediction reconciliation.
+
+### Free camera and presentation
+Shoulder camera/lock-on/controller heavy begins on press; release ends charge. In free-camera CLICK mode,
+a short stationary click keeps today's release-to-heavy behavior. A stationary hold exceeding
+GameConfig.Combat.HeavyClickMaxSeconds admits the heavy then (no backdated server clock); release later is RELEASE.
+Movement beyond HeavyClickMaxPixels before admission stays a camera drag and sends no attack. Once a stationary
+hold has admitted an attack, later mouse movement does not silently cancel it; release/cancel rules apply.
+All configurable thresholds live in GameConfig. No new keys, no binding X/C/V.
+
+Pause the heavy clip exactly at HoldAt for this first implementation; a future tremble loop must preserve both
+join poses and receive owner review. Charged clip starts on that same full-body pose, not an approximate guard.
+Expose a generic cosmetic `Charge` cue hook on hold entry/exit (WeaponFX may reuse its charge support); it cannot
+change damage. Cue clears on release/cancel/reset. Spear Charge 1 in SPEAR_FRAME_STUDY §4 supplies the chamber,
+roughly .7-second visible hold and release motion reference; per-weapon thresholds are proposed with each HC
+preview rather than invented as universal timings.
+
+### Required checks and delivery gate
+Pure tests cover release before chamber, below/at minimum, automatic maximum, duplicate/stale releases,
+refused extra stamina, exact total spend, cancel/reset and a large frame step. Test q=0/intermediate/1, malformed curve endpoints and hit weights/windows, and each target hit once per authored HC2 window. Validate malformed Charge data and
+missing/recursive targets; input tests cover short click, stationary hold and camera drag. Measure exact chamber
+join and return pose, required joint/weapon/contact bars, and authored/baked seconds.
+
+Owner approved this amended direction. Author greatsword -> spear -> staff, each as 2H lights -> 2H heavies -> 1H lights
+-> 1H heavies -> jumps -> charged-heavy runtime/clips, with labelled actual inline images/GIFs and owner verdict
+at every step. Add sword HC for both grips in the charged-heavy delivery, preserving its existing accepted attacks.
+No push, PR, merge or publish without explicit owner permission.

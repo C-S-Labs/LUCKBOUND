@@ -12,6 +12,7 @@ local ExpeditionCore = require(Root.Core.ExpeditionCore)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
 local Schema = require(Root.Util.Schema)
+local AvatarStandard = require(Root.Util.AvatarStandard)
 local Worlds = require(Root.Content.Worlds)
 local AssetManifest = require(Root.Content.AssetManifest)
 local Chunks = require(Root.Content.Chunks)
@@ -26,6 +27,8 @@ local Codes = require(Root.Content.Codes)
 local Palettes = require(Root.Content.Hub.Palettes)
 local Events = require(Root.Content.Events)
 local Scenarios = require(Root.Content.Scenarios)
+local Weapons = require(Root.Content.Weapons)
+local Stances = require(Root.Content.Animations.Stances)
 
 local Systems = script.Systems
 local SaveSystem = require(Systems.SaveSystem)
@@ -39,12 +42,14 @@ local HubUISystem = require(Systems.HubUISystem)
 local LedgerSystem = require(Systems.LedgerSystem)
 local PartySystem = require(Systems.PartySystem)
 local LootSystem = require(Systems.LootSystem)
+local EquipmentSystem = require(Systems.EquipmentSystem)
+local CombatSystem = require(Systems.CombatSystem)
 local ChunkAutoKit = require(Systems.ChunkAutoKit)
 
 -- Boot progress is printed at every stage. A server that stops partway now
 -- names the step it stopped on, instead of going silent and leaving you to
 -- guess -- which is what a yielding call in a system's init() looks like.
-local TOTAL_STEPS = 15
+local TOTAL_STEPS = 17
 local stepNumber = 0
 local function step(name: string)
 	stepNumber += 1
@@ -89,6 +94,8 @@ Schema.validateAll({
 	lootPools = LootPools,
 	skyCreatures = require(Root.Content.Hub.SkyCreatures),
 	animations = PlayerAnimations,
+	weapons = Weapons,
+	stances = Stances,
 })
 
 do
@@ -151,10 +158,26 @@ ExpeditionSystem.init(SaveSystem, ProgressionSystem, PartySystem, LootSystem)
 -- -- which is also the menu's entire visibility rule.
 step("HubUISystem")
 HubUISystem.init(SaveSystem, ProgressionSystem, ExpeditionSystem)
+-- Equipment, then combat (build spec §7.9). Combat is handed the equipment
+-- system so a swap, death or leave retires its attacks; equipment knows nothing
+-- of combat. Neither reads nor writes the save profile.
+step("EquipmentSystem")
+EquipmentSystem.init()
+step("CombatSystem")
+CombatSystem.init(EquipmentSystem)
 -- 8. Developer commands. Last of the systems on purpose: nothing above may
 -- depend on it, so deleting it before launch breaks nothing.
 step("DebugSystem")
-DebugSystem.init(FateSystem, ExpeditionSystem, EventSystem, LedgerSystem, LootSystem, HubBuilder)
+DebugSystem.init(
+	FateSystem,
+	ExpeditionSystem,
+	EventSystem,
+	LedgerSystem,
+	LootSystem,
+	HubBuilder,
+	EquipmentSystem,
+	CombatSystem
+)
 
 -- 9. Hub. Generated from Content/Hub/Crossroads data, and skipped entirely if
 -- Workspace already contains a hand-built Crossroads -- authored geometry
@@ -264,7 +287,7 @@ Net.get("Player_Ready").OnServerEvent:Connect(function(player)
 		return
 	end
 	spawned[player.UserId] = true
-	player:LoadCharacter()
+	AvatarStandard.load(player)
 end)
 
 Players.PlayerAdded:Connect(onPlayerAdded)

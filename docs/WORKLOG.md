@@ -36,8 +36,8 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
-## Session 247 — 2026-12-22 — Roll: short dive, 20 studs, soft dust
-**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,299 passing
+## Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft dust; joined with the combat branch
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,556 passing
 
 ### Done
 - Forward roll stretches into a short dive (about 0.45 studs of air) before the tuck: `dive()`, `ROLL_FORWARD`,
@@ -48,20 +48,1055 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 ### Decisions made
 - Owner-directed change to the movement baseline frozen on 2026-10-05; nothing else in it moved.
 - Still no ground ring and no afterimages (owner, 2026-09-28).
-- Sword (preview only, not in the repo): the owner's October FIXTURE_SWEEP swings are the base, keeping their paths and
-  timing with the arm stutter smoothed out. The run must carry the blade forward, not trailing behind.
+- Sword: the owner played the current rig set (combat branch 29f7979) and judged it refined; it stays as it is. An earlier
+  preview-only smoothing pass was made from the Oct 7 clips (`agent/combat-r3-sword`) and is dropped, not to be installed.
+- The run blade points forward (owner). The sprint tuck (owner design, 2026-10-08) is unchanged pending the owner's word.
+- Combat branch merged in here with no game-code conflicts; WORKLOG 245-246 exist twice (main and combat), both kept.
 
 ### Stopped at
 Not walked in Studio. The dust is drawn on the roller's own client only, like the wind streaks.
 
 ### Next
 1. Owner Studio check of the roll (distance, dive, dust strength).
-2. Get the combat branch onto GitHub, then apply the smoothed swings and forward run there.
+2. Owner verdict on the sprint carry, then the greatsword gate (Session 286).
 
 ### Leftovers
 None: the old roll keys were replaced in place.
 
 ---
+
+## Session 286 — 2026-10-15 — Greatsword 2H lights L1-L3 re-authored (Claude); owner Studio gate
+**Merged:** none; local only   **Tests:** 1,556 passing   **Base:** 639708b
+
+### Done
+- Committed Codex's route9 evidence (archive12; heading fixed from "route6"). Replaced the per-frame-conditioned L1 with
+  clean keys for L1-L3 (study §2: slam, sweep, slam from the wrap) in the sword's construction.
+- Seats searched in their own body poses (exact part boxes, true head box, both reaches, floor): low hold right of
+  centre with the blade forward-left (the 1.25-stud handle overhang otherwise puts the pommel in the belly), peak at
+  chin height. Edges lead: cutting keys take their edge in the swing plane. Recovery keys take the BAKED idle hand's
+  roll (attack_idle_endpoint) so the arms do not unwind half a turn into the exact join.
+- All three pass the STRICT continuity solve (<=25 deg/frame source, coupled support grip; the off hand slides down
+  the grip). Tool: opt-in `ease_joins` (exact joins blend over K frames; sword unchanged).
+- Greatsword.luau: separate 2H `MOVESET` (L1-L3 timings measured from the baked clips) and `MOVESET_ONE` (old data).
+- Installed STANCE_ATK_HEAVY_L1-L3 only; 42 stance hashes unchanged. tools/attack_metrics.py + part_clearance.py.
+
+### Decisions made
+- The R15 reach limits force: an L2 that ends forward-left (a wrap past the left hip crosses the arms), modest chest
+  turns, slams ~0.28 s (25 deg/frame), recoveries ~1.2 s. Recorded in history/GREATSWORD.md route10.
+
+### Stopped at
+Owner Studio gate for the 2H light group (media: previews/motion/greatsword_2h_lights_route10.gif).
+
+### Next
+1. Owner verdict on L1-L3; then 2H heavies H1-H2, 1H lights, 1H heavies, jump set, charged heavy.
+2. Keep archives 03-12 and route4 media until the owner accepts route10.
+
+---
+
+## Session 285 — 2026-10-15 — Interrupted route9 diagnosis; Claude handoff requested
+**Merged:** none; local only   **Tests:** focused default/mechanism probes, syntax and diff checks pass   **Head:** 639708b (uncommitted work retained)
+
+### Done
+- Added failure-only Right continuity diagnostics to arm_model.py, with proof/doc updates. Successful/default outputs unchanged. Exact route9 bottleneck34.929817deg at13→14 combines30deg weapon turn,23.777563deg torso turn and.532353stud grip movement; wrists reachable.
+- Class source/archive12 remain failed route9, not a solved export. Worker stopped on usage limit before a staggered correction was delivered. Owner said keep stopped, then requested a paste-ready Claude Code handoff.
+
+### Decisions made
+Owner waiver covers routine two-correction approval stops only. Reviewed stances and Studio gates remain protected. No worker restarted and no new attack installed.
+
+### Stopped at
+Five tracked files modified plus archive12 untracked; no new actual XML/media. Latest committed HEAD639708b. Generic failure diagnostics ready; class wind-up correction remains next.
+
+### Next
+Claude reviews preserved diffs and exact route9 diagnostic, staggers depth/chest/blade onset, then completes greatsword 2H lights before the owner Studio gate and remaining attack groups/classes. Keep archives03–12 and older media until accepted replacements pass Studio/tests; nothing deleted.
+
+## Session 284 — 2026-10-14 — Owner authorizes coupled grip tool and continued corrections
+**Merged:** none; local only   **Tests:** tool implementation pending   **Base:** 8af734c
+
+### Done
+- Owner approved the proposed tool-level supporting-hand grip/arm planning and explicitly waived repeated two-failed-correction approval pauses in this conversation: 'Just keep going, I will keep approving regardless.' Earlier failure evidence/counts remain retained.
+- Implemented serial generic tool foundation: opt-in physical hilt interval, joint seat/arm-pose selection, actual Right-FK-followed hilt, literal anchors/strict wrist-continuity bounds, selected-seat reporting and bounded adaptive finite search. No class or runtime exceptions.
+- Default SwordL1/HeavyIdle JSON outputs match baseline exactly. Focused contact/bounds/anchors/input-preservation/negative and hard-limit checks pass; contact1.75634e-7stud, literal anchors1.15213e-6matrix. Reproducible tools/test_arm_model.py and support_grip_validation.json retained.
+- Existing L1 source now resolves early load under coupled planning but retained graph still fails29.067886deg at16→17, near-straight supporting wrist; same60 Right states exact. This is not a physical impossibility proof or actual export. Frozen tool foundation ready for contact-pose iteration.
+
+### Decisions made
+Continue routine correction iterations autonomously under the owner's direct instruction. Studio/media verdict gates, usage-failure confirmation, reviewed stance protection, System/spec boundaries and no push/PR/merge/publish restrictions remain. This records conversation authorization, not a global skill edit or permission for unrelated tasks.
+
+### Stopped at
+Generic tool foundation frozen/proven and class contact-pose correction next. No new actual preview or installation.
+
+### Next
+Class author consumes support_grip metadata and adjusts the near-straight contact pose, then exports and measures actual motion. Retain archives03–11 and prior media until accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 283 — 2026-10-14 — Supporting-hand routes still fail continuity
+**Merged:** none; local only   **Tests:** source/archive/protection sanity; runtime unchanged   **Base:** 6516aa3
+
+### Done
+- Owner explicitly renewed work after route6. Preserved passed Right graph and all weapon/body/feet/flags, changing supporting-hand hilt seats only.
+- Route7 distributed seat progression inside analytic reach bounds, reducing peak seat step from.287 to.18stud, but strict Left minimum worsened to38.564664deg. Archive10 retains this failed attempt.
+- Exact graph replay identified both early6→7 and peak15→16 problems. Frames14/17 nearly straightened Left elbow to5deg. Frame6→7 wristreach changed1.41275→1.53147 and elbow54.77→26.79deg. Saved complete selected states/parents in build/attack_join_diag/route7_left/left_l1_replay.json.
+- Route8 used conditional analytic seats:6−.526024513,7−.28054258,14−.1505972766,15−.4364282554,16−.6708690266,17−.8685932408,18−.9, with staged approaches/returns. All interior wrist targets legal; blade/Right/body unchanged. Strict Right graph completed; Left minimum32.508080deg still failed. Archive11 retains source/build/log/scope/protection evidence.
+
+### Decisions made
+STOP after two failed corrections in this renewed window; earlier failures retained. Reach and smaller grip-seat changes do not certify continuous joint motion. No guard bypass or actual slicing/anatomy acceptance claimed. A possible next approach is generic opt-in coupled selection of supporting-hand hilt position and arm pose; this is a proposal only, not implemented or authorized past the stop.
+
+### Stopped at
+No new XML, solved arms, actual GIF/MP4, or production installation. Reviewed stance source/assets, content and production blend unchanged. All workers done, source frozen. Owner direction required. No push/PR/merge/publish.
+
+### Next
+Owner may authorize a new approach or handoff via ATTACK_HANDOFF latest gate and archive11 REVIEW. Avoid another unsupported fixed-seat interpolation. Keep archives03–11 and old actual media until a replacement passes Studio/tests; nothing deleted.
+
+---
+
+## Session 282 — 2026-10-14 — Resumed route6 passes Right graph, fails Left graph
+**Merged:** none; local only   **Tests:** targeted source/archive/protection checks; runtime unchanged   **Base:** 09e4f51
+
+### Done
+- Owner explicitly confirmed usage reset and authorized continuing. Restarted saved route6, retaining all prior failures and constraints.
+- Finished narrow loading correction: only weapon frames7–11 differ from route5; body, feet, fixed roll and offhand offsets unchanged; source0–6 and13+ remain exact. The upper XY wrist arc is199deg, deliberately avoiding the short lower arc; no claim that reach alone establishes anatomy.
+- Final source whole-weapon UpperTorso clearance+.085353stud; head minimum−.001505 only inherited idle, new frame10 guard graze removed; wrist targets reachable; weaponturn31.514794deg max. Source uses actual cutting-plane orientation through loading/strike/hold, but has no final baked visual acceptance.
+- Single strict export passed Right continuity and rejected Left continuity at minimum33.540917deg/frame versus25deg. No attack XML or new actual GIF/MP4 was produced. Archive09 preserves source/build/export/protection/scope evidence.
+
+### Decisions made
+Stop after second failed correction in current renewed window (route5 then route6); retain original failures. Do not bypass continuity or use an older GIF to represent a cutting-edge fix that has not exported. Reviewed stances, content and production blend remain unchanged.
+
+### Stopped at
+Owner direction required before another source correction. Source frozen; no new attacks installed. Later greatsword sets, spear/staff attacks and charged-heavy runtime remain pending. No push/PR/merge/publish.
+
+### Next
+Owner may authorize another route or continue from ATTACK_HANDOFF currentgate and archive09 REVIEW. Next effort must connect the Left hand smoothly to the revised load without losing the source cutting-plane/clearance improvements. Keep archives03–09 and earlier media until accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 281 — 2026-10-14 — Route5 failed export; route6 interrupted by usage limit
+**Merged:** none; local only   **Tests:** source/archive sanity only; no new usable clip   **Base:** 1b44234
+
+### Done
+- Route5 source improved whole-weapon torso clearance to+.085353stud and held an aligned cutting plane with literal strike roll. Strict export rejected Right connected arm graph at36.223607deg; archive08 retains source, build, failed preflights and export evidence. No new XML or actual media.
+- Exact consumed-flags diagnosis located load8→9, not strike/exit: UpperArm10.283305, LowerArm34.106248, Hand36.223607deg. About76.39deg of weapon reorientation was packed across7–9, with a palm depth reversal. Actual fixed flags0–33,59 were reproduced.
+- Route6 partial source spreads alignment over6→12, preserves known initial0–6 and cleared strike13+, and conditions wrist/elbow approach. An earlier too-wide2→12 interpolation failed source head/torso checks; no bake of that candidate.
+
+### Decisions made
+Owner-authorized cutting-edge correction remains required. Do not claim the old edge-first threshold proves slicing. Retain lifetime failures and renewed-window route5 failure. Route6 has not reached a usable export or final geometry verdict.
+
+### Stopped at
+Greatsword worker hit usage limit during route6. No retry or provider probe. Current partial source preserved; final source checks/build/export remain unverified. Owner confirmation of provider availability required by resume skill before restarting worker. No production install, push/PR/merge/publish.
+
+### Next
+After explicit availability confirmation, inspect current partial source and run only the remaining cheap geometry checks, one guarded L1 build/export, then actual motion review if output exists. Retain archives03–08 and earlier media until an accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 280 — 2026-10-14 — Owner renews L1 route and rejects paddle motion
+**Merged:** none; local only   **Tests:** source geometry probes in progress   **Base:** 1b44234
+
+### Done
+- Owner explicitly approved another route after the last stop. Resumed greatsword L1 only; previous failed corrections remain counted.
+- Owner rejected visible broad-face paddle motion. Focused baked review found78.34deg off-edge motion just before Active, excluded by the old check, and11–23deg during the fast cut. Actual content axes are correct: blade faceXY, thicknessZ, cutting edges±X.
+- Route5 source aligns a near-vertical cutting plane with fixed strike roll and a gradual entry. Cheap checks caught and corrected abrupt plane entry, offhand overreach and handle/head overlap before export. Additional whole-hilt torso/contact/recovery correction active; no usable new export yet.
+
+### Decisions made
+Judge actual blade plane across the visible load, cut and follow-through; old mean30/max45 threshold passing does not establish slicing quality. Keep reviewed stance/content/production blend unchanged. No grid search or guard bypass.
+
+### Stopped at
+Route5 active; no production install or new owner preview yet. No push/PR/merge/publish.
+
+### Next
+Finish source clearance/wrist checks, one strict L1 export, then inspect actual motion and report. Retain archives03–07 and prior media until accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 279 — 2026-10-14 — Greatsword L1 exports, actual quality still fails
+**Merged:** none; local only   **Tests:** targeted source/archive/join checks; runtime unchanged   **Base:** 62ce639
+
+### Done
+- Route4 changed only three exit weapon samples to taper elbow21/14/7deg into exact idle. Both strict arm graphs exported without fallback. Reviewed stance source/assets, production blend and weapon content unchanged.
+- Actual30Hz playback still fails: max armstep25.244104deg; sustained upper-arm elevation112.165deg and Left shoulder twist120.285deg; real Handle/UpperTorso intersection−1.050795stud at0.593565s; new Guard/Blade RightLowerArm intersections−.470104/−.255567 at0.0624805s. Lead inspected actual front/side sheet and GIF; these are unaccepted anatomy/clearance failures.
+- Corrected a preliminary nearest-node sampling measurement (28.876080deg): faithful quaternion/translation playback interpolation gives25.244104deg at0.133333s. The preliminary number is superseded, not a runtime result.
+- Edge-leading Active mean/max15.606/23.312deg passes. Reach1.597061/1.696135stud, weaponturn34.5758deg pass. Offhandgap.048613 and head−.001506 at inherited endpoint remain explicit. Two full-pose joins normalized≤.00008253deg, translation0, matrix≤1e-6.
+- Actual labelled FAILED L1 GIF/MP4/slow2x/contact sheet at docs/design/combat_motion/previews/motion/greatsword_2h_L1_route04*. Archive07 retains source/build/export/measurements and media provenance; archive06 retains failed entry route.
+
+### Decisions made
+Stop after two failed corrections in the renewed owner-authorized window; original two failures remain counted. A feasible source-frame graph does not certify retimed30Hz anatomy or collision clearance. No bypass, production install or claim that the three-light set is ready.
+
+### Stopped at
+All source frozen; owner direction required before route5. L2/L3 remain previous unaccepted drafts. Later greatsword steps, spear/staff attacks and charged-heavy runtime remain pending. No push/PR/merge/publish.
+
+### Next
+Owner may renew routes or hand off using ATTACK_HANDOFF currentgate and archive07 REVIEW. Next correction must address actual retimed continuity and full weapon/body clearance together, not only endpoints. Keep archives03–07 and earlier previews until accepted Studio replacement; nothing deleted.
+
+---
+
+## Session 278 — 2026-10-14 — Greatsword actual-entry route and exit diagnosis
+**Merged:** none; local only   **Tests:** Python/source sanity; runtime unchanged   **Base:** 62ce639
+
+### Done
+- L1-only route3 connected actual reviewed idle FK, held its first/final three weapon/body samples, and progressively bent the entry elbow. Strict export improved from36.017491 to25.815099deg/frame but still failed; no XML or new baked media produced.
+- Preserved archive06 with source, native build, failed export and protection evidence. All16 protected asset hashes and14 stance source dictionaries unchanged.
+- Focused graph diagnosis identified exit56→57: elbow25.814826deg to straight and palm0.0402404stud snap. UpperArm22.628234, LowerArm25.815099, Hand23.141196deg. Evidence in build/attack_join_diag/route3/right_l1_minimax.json.
+
+### Decisions made
+Owner authorization to keep trying routes remains active; retain the earlier two failed corrections plus route3 failure. Use a narrow exit-conditioning route4, aiming below23deg/source-frame to allow1.067 playback retiming. No guard relaxation or stance edit.
+
+### Stopped at
+Route4 worker active, L1 only. No attacks installed. Latest actual media remains FAILED correction1; no duplicate or substitute media sent.
+
+### Next
+Review guarded route4 output and actual baked metrics before L2/L3. Retain archives03–06 and prior previews until a replacement passes Studio and tests; no cleanup yet. No push/PR/merge/publish.
+
+---
+
+## Session 277 — 2026-10-14 — Owner renews greatsword route attempts
+**Merged:** none; local only   **Tests:** no runtime changes; diagnosis pending   **Base:** 9a465d2
+
+### Done
+- Owner explicitly authorized continuing orchestration and trying routes after the two-failure stop. Prior failed rounds remain counted and archived.
+- Narrowed next route to L1 only: read-only graph diagnosis locates the limiting transition before source changes. Greatsword worker prepares actual-baked-guard endpoint alignment; reviewed stance source/assets unchanged.
+
+### Decisions made
+Use actual reviewed baked Rightpalm (.313123630,1.657636931,-1.153821012), not merely authored (.3,1.65,-1.2), when connecting newattack entry/return. Rotation already matches within6.34e-7. ExistingLeft hilt mismatchabout.0486 atreviewedendpoint stays explicit; no claim of zero contacterror.
+
+### Stopped at
+L1 bottleneck diagnosis active; source frozen, renewed route not yet baked. No production attacks installed. No push/PR/merge/publish.
+
+### Next
+Apply the smallest diagnosed L1source route correction and export L1alone with guards enabled; expand to L2/L3 only after L1quality passes. Keep archives03/04/05 and baseline until accepted replacement; no cleanup yet.
+
+---
+
+## Session 276 — 2026-10-14 — Greatsword light gate: two failed corrections, owner stop
+**Merged:** none; local only   **Tests:** 1,556 at unchanged runtime; Python/index/archive checks pass   **Base:** bc381c0
+
+### Done
+- Final source correction2 kept all14 GS stance dictionaries and protected assets unchanged, with per-frame reachable wrist alternatives and source head margins about.03stud. Built separate draft blend; strict export rejected L1 Right anchored graph at minimum36.017491deg versus25deg bar.
+- No finalXML/newbakedmedia generated; no new production attacks or moveset/ownership data installed. Latestactualmedia is failed correction1, labelled as such; its edge-first Active windows pass but hand/body/step failures remain.
+- Preserved archive05 (41 files inclmanifest): exactsource/setup/blend/preflight/failurelog hashes and REVIEW.md. Archives03/04 retained. All42 protected long-weapon stanceXML hashes unchanged.
+
+### Decisions made
+STOP after two failed correction rounds under orchestrate skill. No third source pass without owner direction. Finite candidate-graph failure is not a proof that a physically valid choreography cannot exist; do not alter reviewed stances or disable the guard to conceal it.
+
+### Stopped at
+Owner decision required; allworkers/jobs finished. Original checkout only, no push/PR/merge/publish. Remaining GS sets/spear/staff/swordHC and progressivecharged runtime not implemented.
+
+### Next
+Owner may authorize one renewed bounded source correction or another handoff. Currentfailed source is frozen. Keep archives03/04/05, prior baseline and scratchexport proofs until replacement accepted in Studio; recommend later removing superseded scratch/media only after that gate. Nothing deleted.
+
+---
+
+## Session 275 — 2026-10-14 — Opt-in reachable wrists and hard anchor transitions
+**Merged:** none; local only   **Tests:** bounded guard/default-equivalence proofs; runtime1,556 unchanged   **Base:** 1c3da20
+
+### Done
+- Reviewed arm-model strict wrist bounds and literal validated anchor states in opt-in continuity DP. Empty wrist frames and disconnected anchored25deg paths now raise clear diagnostics instead of clamped hands/neighbor jumps.
+- Invalid90deg hold rejected; valid255/270 holds wrist error<=6e-16. Literalanchor matrixerror<=1.15213e-6; inheritedRighttargetresidual.0486117 reported. Three-frame10deg routepasses;60deganchored jumpraises. Representative defaultFalse solve exactlymatches priorHEAD.
+- Preserved permanent proof and owning pipeline doc. No stance/XML/runtime/content changes by toolworker.
+
+### Decisions made
+Final GS physical correction2 authorized using both exact_join and wrist/anchor guard. Do not bypass guard to produce clips. No thirdround if acceptance fails; ownerstop applies.
+
+### Stopped at
+GS finalround active; no production attacks installed. No push/PR/merge/publish.
+
+### Next
+Review final measured wrists/contact/head/edge/joint and real-box collisions, actual labelled media and data before ownergate. Keep archives03/04 and prior production until accepted. Scratchproofs/exports are latercleanupcandidates; nothingdeleted.
+
+---
+
+## Session 274 — 2026-10-14 — Attack-pass resume and preserved failed first correction
+**Merged:** none; local only   **Tests:** 1,556 passing at unchanged runtime boundary; archive hashes verified   **Head:** 879bedc
+
+### Done
+- Reconciled stale orchestration checkpoint: GS correction1 completed but failed; new arm-model guard worker hit usage before edits. Owner explicitly confirmed fresh availability and authorized restart.
+- Preserved initial archive03 and correction1 archive04, labelled actual media and frozen GS L1-L3 source. No new production attack XML or moveset data installed. All42 protected stance hashes unchanged.
+- Edge-first Active checks pass mean/max8.236/11.978,8.907/15.658,18.611/25.394deg. Exact six joins within numeric serialization tolerance; headtilt max.524956deg inherited idle.
+- Correction1 failures: jointsteps24.772/62.089/33.743deg; shaft-contact gaps.481720/.085492/.208841studs; new real arm/head/body intersections. Wristreach diagnosis: source palm bar is insufficient; Right wrist2.051479 exceeds mechanical1.569759, solver clamping displaces shaft. Not a successful attack set.
+
+### Decisions made
+Owner reiterated downward cuts must lead with edge/tip, following Elden Ring frame studies. Stances fixed. Pending opt-in wrist feasibility/hard-anchor DP tool fix must preserve default exports and report inherited idle target residual.0486117 rather than pretend target-exact contact.
+
+### Stopped at
+Foundation guard worker active after explicit restart. GS source frozen after one failed correction; final physical round2 remains, then stop for owner if it fails. Other classes queued under ATTACK_HANDOFF step gates. Charged-heavy runtime still unimplemented.
+
+### Next
+Review bounded guard proof, finish final GS correction, inspect labelled actual media and report every remaining bar before owner gate. Keep initial/correction archives and original production until replacement accepted; scratch diagnostics/exports are later cleanup candidates. Nothing deleted; no push/PR/merge/publish.
+
+---
+
+## Session 273 — 2026-10-13 — Exact attack-join tool correction
+**Merged:** none; local only   **Tests:** targeted exact-join/default-path proofs   **Base:** a60e2ff
+
+### Done
+- First scratch GS TWO L1-L3 bake revealed real head/contact/arm failures plus export join mismatch. Frozen original evidence archived; no production attacks installed.
+- Read-only diagnosis proved source body/feet chains correct: soft arm penalties and later resampling broke baked joins. Added opt-in exact_join in three generic tools, hard full-pose joins before serialization and preserved outgoing transition keys.
+- Six frozen draft joins now within1e-6 matrixcomponent/.0000597deg, zero translation. Representative default sword generator output byte-identical. Python syntax/whitespace pass; all42 protected stance hashes unchanged.
+- Made approved charge curve and two-hit field names/budget basis concrete. Runtime remains unimplemented.
+
+### Decisions made
+No reviewed stance changes. Exact endpoints expose neighbor jumps32.05/30.55deg; not accepted motion. First scoped GS physical correction now active, correction count1; stop after two failed rounds.
+
+### Stopped at
+Tool integrated; worker corrects first light-set physical failures. No attacks promoted or further class started.
+
+### Next
+Measure actual playback joins and contact cadence, inspect corrected labelled media, then cheap required checks and owner first-set verdict. Initial GS archive03 and older clips retained until accepted replacement. Scratch join reports are cleanup candidates after evidence is archived; no files removed.
+
+---
+
+## Session 272 — 2026-10-13 — Progressive charge approved; greatsword lights dispatched
+**Merged:** none; local only   **Tests:** documentation checks; attack checks pending   **Base:** 1e2fdf8
+
+### Done
+- Owner clarified progressive click-and-hold: stronger poise/stance break, modest damage, optional two-hit full charge, heavier knockback and substantially larger release stamina cost. Updated §7.11 to that approved direction; runtime remains unimplemented.
+- Dispatched one worker in original checkout for greatsword TWO L1-L3 only. All reviewed stances protected; export/build are scratch until lead review and owner gate.
+
+### Decisions made
+Sequential class/step order; spear/staff idle until their dependencies and owner verdicts. No further approval needed for amendment correction; per-step visual gates remain.
+
+### Stopped at
+Greatsword worker running, first light-set draft pending. No claim of completed attacks. No push/PR/merge/publish.
+
+### Next
+Lead reviews exact chains, data and measured misses, installs only first set for owner, sends labelled actual inline media and waits. Existing clips/archives remain until accepted replacement; no cleanup yet.
+
+---
+
+## Session 271 — 2026-10-13 — Charged-heavy amendment proposal
+**Merged:** none; local only   **Tests:** documentation checks only   **Base:** cc1b78c
+
+### Done
+- Read Claude's current attack handoff and seated-stance/dissolve baseline. Drafted build-spec §7.11 and claimed its amendment-index row as PROPOSED; marked the existing remote's release extension not live.
+- Defined chamber-relative charge timing, request matching, normal/charged release, automatic maximum, differential stamina cost, free-camera click/hold/drag and exact animation joins.
+
+### Decisions made
+Proposal only: owner approval required before runtime work or attack keying. Server owns charge timing; existing client stamina limitation remains explicit. All reviewed stances unchanged.
+
+### Stopped at
+Awaiting owner review of §7.11. No attack keys, runtime modules or assets changed. No push/PR/merge/publish.
+
+### Next
+After approval, greatsword 2H lights first, then the per-step gates in ATTACK_HANDOFF §6. No older assets superseded by this documentation proposal; retain existing helpers/archives and THRUST clips until accepted replacements.
+
+---
+
+## Session 270 — 2026-10-13 — Long-weapon stances, dissolve holster, strafes, standard body, leg untwist
+**Merged:** none; local only   **Tests:** 1,556 passing   **Head:** 19c93d7 + uncommitted
+
+### Done
+- Greatsword / spear / staff stance sets re-authored (Claude took over from Codex). Greatsword: shoulder rest, blade
+  straight back with the edge on the shoulder, guard narrowed 2.2 -> 1.0 (owner choice; it hit the head box), chest turn
+  -20 idle / -5 moving; head-box clearance now checked against the TRUE 1x1x1 box. Spear: low guard, rear hand at elbow
+  height (the fist's own tilt raises the shaft), front hand 1.0 up the shaft. One-handed grips (AltGrips.ONE) for
+  greatsword and spear: own stance sets (STANCE_HEAVY1H_*, STANCE_POLEARM1H_*), the 2H moveset reused until attacks.
+- §7.10 DISSOLVE holster (owner: sheathing scrapped for every weapon): Holster.Style = "DISSOLVE"; the weapon stays in the
+  hand and every client draws it evaporating tip -> pommel with embers (client/Controllers/WeaponDissolveController);
+  re-forms pommel -> tip. Sword's hip holster retired. Rig: core.dissolve_clip; arm_model LeftWeight eases the off hand
+  onto / off a hilt (fixes the wrung left wrist).
+- CharacterAnimator: a stop / pivot transition keeps the weapon carry (as the idle carry) — the off hand no longer leaves
+  the hilt on stops; walk directions play at their own measured speeds.
+- Strafes / backpedals from Mixamo captures (owner downloaded Left/Right Strafe [Walk]): mocap_locomotion.direction_clip
+  (sideways / fore-aft stride warp, lowered swing, damped bob, minimum foot half-width). Walk swing lift 0.7 (knee was 92°).
+- LEG TWIST (owner: legs "rotate 90° whenever the body moves"): the rig's leg IK left thighs twisted ~90-150° about
+  their own axis in every stance idle and every sword attack (hidden by square legs, unwound by every blend).
+  mocap_retarget.untwist_legs turns each leg about its hip-ankle line; re-exported all weapons.
+- Standard body (owner: stay on R15): Util/AvatarStandard + GameConfig.Avatar — classic R15 torso/arms/legs and standard
+  scales; the player's own head (headless included), accessories, clothing, face and colours are kept.
+
+### Decisions made
+- R15 stays (custom rig rejected: cost, loses avatar items). Every weapon dissolves on H. Greatsword guard 1.0.
+- Next: attacks for greatsword, spear, staff from the owner's three videos + frame studies, plus a CHARGED HEAVY
+  (hold to charge, release fires) — needs a build-spec amendment first.
+
+### Stopped at
+Full re-export of locomotion + all four weapons after the leg untwist; owner tests next morning (no clip recorder).
+
+### Next
+1. Owner Studio pass: leg twist gone, strafe spacing, greatsword 2H rest, spear 1H arm (was "spazzing"), run lean.
+2. Attack pass (subagents per class allowed by owner) + charged heavy amendment.
+3. Cleanup once accepted: Codex archives under assets/source/animation/history/*, combined_review/00_before_install,
+   the sword's draw/sheathe route helpers (core.sheathe_clip / draw_clip) now unused.
+
+---
+
+## Session 269 — 2026-10-12 — Combined fixture iteration and Claude handoff
+**Merged:** none; local only   **Tests:** 1,556 passing   **Head:** original baseline de424c7; local iteration commit follows
+
+### Done
+- Applied all class stance drafts and five upright/wider base idle-stop clips to the original combat foundation checkout; 33 installed clips, 32 sword XML hashes preserved.
+- Finished optional joint-continuity tool integration and same-key staff lifecycle rebakes. No new attacks or runtime System changes.
+- Required Luau tests, targeted formatting/Python syntax and Rojo build pass. Studio Edit readback confirms all three current long-weapon sheathe exports and base clips synchronized.
+- Wrote docs/design/combat_motion/REFINEMENT_HANDOFF.md with measured failures, exact ownership/provenance, rollback and next steps.
+
+### Decisions made
+- Owner requested Claude take over the remainder. No new Codex refinement pass. Current drafts remain unaccepted: unnatural shoulders, clearance and joint limits still fail.
+
+### Stopped at
+Combined original checkout ready for Claude and owner review; Studio synchronization verified, visual acceptance pending. No push, PR, merge or publish.
+
+### Next
+Claude reads complete fixture specification and sword verdicts, inspects installed lifecycle clips, then corrects reachable over-shoulder paths before owner stance gate. Keep archives/backups/older worktrees until replacements pass owner Studio review; scratch previews are later cleanup candidates.
+
+---
+
+## Session 268 — 2026-10-11 — Owner shoulder and back-holster review corrections
+**Merged:** none   **Branch:** agent/fixture-rig-pass   **Tests:** 1,555 passing in both class branches; visual gates fail
+
+### Done
+- Owner identified actual greatsword shoulder penetration/incorrect blade roll and rejected the staff right-side back seat/side lifecycle. Resumed one scoped correction per isolated class worker; spear untouched pending owner review.
+- Greatsword correction e09d55d fixes projected-down blade-edge roll and preserves LockOn gait legs, but exact shoulder OBB clearance is still -0.151 to -0.179 studs. Old holster transitions remain invalid: arm steps up to 70.95 degrees, elevation 148.75 degrees, reach 1.840 studs and visible conservative clearance -1.410 studs.
+- Staff correction d79711f centers the diagonal back seat and raises the path over the shoulder. Both grips use 2.0-second clips and exact sampled swaps at 0.5/1.5; caster swap contact <=0.0000014 studs. Visible shaft/hilt clearance still reaches -0.531 studs; arm steps up to 151.3 degrees, elevation 167.9 degrees. Reach <=1.758 and longitudinal turn <=19.55 degrees pass.
+- Read-only staff probe confirms 143-degree local arm flips while authored weapon rotation changes about 0.0003 degrees, suggesting arm-solution continuity needs focused diagnosis; it does not prove a System requirement.
+- Lead tests/syntax/format checks, XML/media structure, archive hashes and source/bake evidence pass. Indexes and owner-verdict histories updated; all drafts locally committed and clean.
+
+### Decisions made
+Freeze at the original correction stop: greatsword two failed corrections total; staff four, including renewed owner-directed windows. Neither class is promoted and no attacks are authored. No shared tool changes in this pass.
+
+### Stopped at
+Owner review of new native GIFs and exact failed geometry. Class commits remain isolated; original combat checkout/main/protected assets unchanged. No push, PR, main merge or publish.
+
+### Next
+Greatsword: start a renewed correction from measured shallowest separation translation (-0.095053,+0.163710,-0.059939) studs, then rebake because the shoulder moves. Staff: request a focused continuity probe before further key edits. Await owner direction; spear remains unchanged.
+
+### Leftovers
+Keep all prior class archives and production clips until accepted replacements pass Studio review. Scratch bakes and Blender backups are cleanup candidates after preserving evidence; no deletion in this pass.
+
+---
+## Session 267 — 2026-10-11 — Staff centered back seat and shoulder path review correction
+**Merged:** none   **Branch:** agent/fixture-rig-staff   **Tests:** 1,555 passing; visual acceptance fails
+
+### Done
+- Owner rejected the right-side back seat and side draw/sheathe in pass 01. Authored one centered diagonal back seat and over-shoulder lifecycle for both fixed grip modes, leaving carries/casts unchanged.
+- Retained 7.5-stud geometry. Both grips use seat (0,1.25,0.95), rotation (0,180,-20), duration 2.0 seconds and exact 30fps swap frames at 0.5/1.5 seconds.
+- Fixed caster swap contact to <=0.0000014 studs. Rear/side previews show the centered seat and raised path, but visible shaft/hilt clearance remains negative. Caster draw -0.418/-0.436 and sheathe -0.531/-0.515; melee draw -0.355/-0.353 and sheathe -0.367/-0.362 studs.
+- Caster arm steps 143.2/151.3 degrees and elevations 167.9/133.5 exceed bars; melee steps 51.0/47.8 and elevation 102.4 also fail. Reach remains <=1.758 studs; longitudinal shaft turn <=19.55 degrees passes.
+- Read-only probe finds 143-degree local forearm/hand branch changes while authored weapon rotation changes about 0.0003 degrees, distinguishing baked arm discontinuity from shaft-key jumps. This does not establish a System requirement or universal impossibility.
+- Lead required Luau tests: 1,555 passed. Staff content formatting normalized with no semantic change; StyLua check and class Python compilation pass.
+
+### Decisions made
+This is the fourth failed staff correction (three prior plus this owner-directed pass). Freeze, preserve all prior archives, and await owner review before another correction or attacks. A focused arm-solution continuity investigation is recommended before another blind key pass; no shared tool or runtime change made.
+
+### Stopped at
+Frozen owner-directed correction, pending owner MP4/Studio review. New source, blend, diagnostics and media are preserved in the class archive; no production install.
+
+### Next
+Owner reviews the new distinct native GIFs and exact failed-frame evidence. Do not continue keying or attacks without renewed direction.
+
+### Leftovers
+Keep prior drafts and production assets until a later replacement passes Studio review. Disposable scratch bakes and Blender backups can be cleaned after preserving evidence; no deletion made.
+
+---
+## Session 266 — 2026-10-11 — Greatsword shoulder edge review correction
+**Merged:** none   **Branch:** agent/fixture-rig-greatsword   **Tests:** 1,555 passing; visual acceptance fails
+
+### Done
+- Owner rejected visible shoulder clipping and incorrect blade roll in pass 00. Authored one correction with the local blade-edge axis projected toward body down, raised/forward fixed grip targets, reduced carry sway and gait-preserving LockOn.
+- Retained the 8.2-stud model, fixed grip seats, prior archive and original holster data; no attacks or production promotion.
+- Source/baked blade-edge orientation is corrected, but exact blade/shoulder OBB separation remains negative: idle/LockOn -0.151, walk -0.167, run -0.173 and sprint/blends -0.179 studs. This is real overlap, not conservative guard-capsule noise.
+- Lead required Luau tests: 1,555 passed; class Python compilation, weapon StyLua check and diff checks pass.
+
+- Normalized the archived probe EOF and refreshed its hash manifest before final save.
+
+### Decisions made
+This is the second failed correction (one prior plus this owner-directed pass). Freeze for owner review. A read-only separating-axis probe recommends a starting translation about 0.199 studs including 0.02 margin; a re-bake must remeasure because the shoulder moves with the grip.
+
+### Stopped at
+Frozen owner-directed correction, pending owner MP4/Studio review. New source, blend, diagnostics and media are preserved in the class archive; no production install.
+
+### Next
+Owner reviews the new distinct native GIFs and exact failed-frame evidence. Do not continue keying or attacks without renewed direction.
+
+### Leftovers
+Keep prior drafts and production assets until a later replacement passes Studio review. Disposable scratch bakes and Blender backups can be cleaned after preserving evidence; no deletion made.
+
+---
+## Session 265 — 2026-10-11 — Staff resume stop report and local archive
+**Merged:** none   **Branch:** agent/fixture-rig-pass   **Tests:** staff 1,555 passing; visual acceptance fails
+
+### Done
+- Reviewed and locally committed staff resumed stance pass 01 as 5154d37 on agent/fixture-rig-staff, after reviewed shared tool repair 94137f1. Staff source/content/blend and both-grip stance/gait MP4, GIF and slow2x previews are preserved with the complete archive.
+- Lead checked source/output hashes, parsed archived XML and verified eight MP4 structures; reviewed chronological motion samples and full diagnostics. Staff syntax, formatting and required Luau suite pass; INDEX_MAP regenerated.
+
+### Decisions made
+No class promotion: staff still fails clearance, arm continuity, shoulder elevation and caster swap contact. Reach is <=1.758 studs; longitudinal shaft turn <=18.78 degrees. Visible shaft/hilt minima: caster -0.481/-0.496 studs, melee -0.464/-0.429. Arm steps reach 63.1 degrees; caster elevation 96.5 degrees; swap contact gap 0.130 studs. Composed melee gait still overlaps. Clip checker passes 4/14 with known idle-mask and old grip-proxy limitations documented separately from real failures.
+
+### Stopped at
+Owner stance MP4/Studio review gate. Staff commit remains isolated; draft content is not integrated into this task branch or production assets. Greatsword and spear remain paused; no attacks, push, PR, main merge or publish.
+
+### Next
+Review previews under C:/Dev/branch/fixture-rig-staff/docs/design/combat_motion/previews/motion/staff_*_pass01*. Full evidence in that tree's history/STAFF.md and assets/source/animation/history/staff/01_stance_resume/. Await owner direction before another correction.
+
+### Leftovers
+Keep existing production assets, archive 00 and archive 01 until a later replacement passes Studio review. Scratch bakes and blend backups are removable after evidence retention; no deletion performed.
+
+---
+## Session 264 — 2026-10-11 — Staff resumed stance pass 01, review gate
+**Merged:** none   **Branch:** agent/fixture-rig-staff   **Tests:** 1,555 passing; staff syntax and formatting clean; visual acceptance fails
+
+### Done
+- Resumed the preserved staff draft after the owner confirmed fresh usage. Applied the reviewed generic grip-binding tools, measured unchanged keys, then authored one correction pass with bound caster carries, gait-preserving LockOn, a forward/up melee carry and a slower outside-right holster arc.
+- Kept the current 7.5-stud model and fixed hand seats. Holster content uses the measured carry-mask duration of 1.4 seconds and swaps at 0.35/1.05 seconds for both grips.
+- Exported 14 stance clips and stance/gait MP4, GIF and slow2x previews for both grips. Pass 00 remains preserved; pass 01 is draft evidence only.
+- Lead ran the required Luau suite: 1,555 passed. Staff content StyLua, class Python compilation and diff checks pass.
+
+### Decisions made
+No production promotion and no attacks. Reach improves to at most 1.758 studs, but clearance and continuity still fail. Visible caster draw shaft/hilt minima are -0.481/-0.496 studs; melee draw -0.464/-0.429. Caster transition arm steps reach 63.1 degrees, shoulder elevation 96.5 degrees, full weapon rotation step 58.2 degrees (longitudinal shaft-axis turn remains below 18.8 degrees). Composed melee gait still intersects the body. Owner review is required before another correction.
+
+### Stopped at
+Frozen resumed stance pass, pending owner MP4/Studio review. Greatsword and spear remain paused. The two earlier failed staff corrections remain recorded; this is one additional owner-authorized resumed pass.
+
+### Next
+Owner reviews the new stance and gait previews. A further correction should address the back-seat approach and constrained-arm discontinuities before any attack keying, then remeasure carries with the actual gait composition.
+
+### Leftovers
+Keep existing production clips and both draft archives until an accepted replacement passes Studio review. Disposable scratch bakes and blend backups can be removed after preserving the evidence; no assets removed in this pass.
+
+---
+## Session 263 — 2026-10-11 — Staff worktree prepared for authorized resume
+**Merged:** local tool dependency only   **Branch:** agent/fixture-rig-staff   **Tests:** dependency proofs retained; no new class keys
+
+### Done
+- Integrated reviewed shared grip tools from 94137f1 into the preserved staff draft. Retained staff Session 260, archive 00, source and previews alongside lead Sessions 261–262.
+
+### Decisions made
+Owner confirms fresh usage and authorizes staff stance correction. Keep current length and content-derived geometry for longer variants. Greatsword and spear stay paused; attacks await stance review. Lifetime failed correction count remains two.
+
+### Stopped at
+Worktree ready for staff worker; no new pose authoring or production promotion in this merge.
+
+### Next
+Measure tool-only changes, opt carries into corrected binding, then deliver the resumed stance previews and diagnostics for owner Studio review.
+
+### Leftovers
+Keep prior drafts and production assets until owner acceptance. No assets removed.
+
+---
+## Session 262 — 2026-10-11 — Staff resume dependency: repair per-clip grip binding
+**Merged:** none   **Branch:** agent/fixture-rig-foundation   **Tests:** targeted Blender proofs and Python checks pass; runtime unchanged
+
+### Done
+- User confirms fresh usage and resumes staff. Serial worker repaired custom holster per-clip rotation/offset binding, exact weapon root/right-wrist control and mixed-action right-control channel pinning. Shared rig_binding factor also supports carry(bind_grip=True,weapon_grip=...). No class keys or runtime changes.
+- Holster keys now use actual part centers (LowerTorso+0.2Y); explicit legacy joint/bind modes preserve approved sword routes.
+- Lead independently compared all32 sword exports to pre-repair: numerically identical, XML structure equal excluding referent IDs. Committed baseline retains inherited19 exact/13 within0.000001; all32 serialized source inputs unchanged.
+- StaffTWO holster normalized shaft departure55degrees -> <=0.000104degree; control root/palm errors<0.0000006stud. Opt-in caster carry61frames: palm error0.00000131stud, axis0.000078degree. Frozen carry without opt-in still has0.664–0.677stud displacement. Frozen holster palm residuals0.178ONE/0.351TWO remain pose errors for resumed correction, not waived.
+- Evidence committed in fixture_mixed_grip_validation.json; scratch reproductions retained.
+
+### Decisions made
+Preserve legacy defaults and approved sword assets. New staff ONE carries must opt into corrected binding; custom holster routes use it automatically. Greatsword/spear stay frozen; staff stance review remains before attacks.
+
+### Stopped at
+Shared tool repair reviewed for local integration, then staff worker resumes from preserved draft.
+
+### Next
+Integrate locally; update staff tree with tool fix and resume stance correction only. Measure unchanged-key tool deltas before pose changes, correct reach/clearance/arm continuity, preserve LockOn gait legs; deliver new MP4/GIF/slow2x pass for ownerStudio.
+
+### Leftovers
+Keep old production assets and frozen class archives. Disposable mixed-grip probe exports/scenes can be removed after review evidence retained; no production deletion or publish.
+
+---
+## Session 261 — 2026-10-11 — Resume audit and complete fixture stance stop report
+**Merged:** none   **Branch:** agent/fixture-rig-pass   **Tests:** 1,555 passing on each draft branch; visual acceptance fails
+
+### Done
+- Resume audited all branches/commits, stash/worktree state and seven protected file hashes. Original combat checkout remains clean at de424c7; owner files unchanged.
+- Foundation/local rest-key fix preserved; greatsword and spear archives locally committed. Recovered staff worker output after usage failure:14 XMLs parse, eight verified MP4s/archive copies, diagnostic history. Lead reviewed/saved existing output; no worker restart or new keys.
+- All three draft branches pass1,555 Luau tests, targeted syntax/format checks and regenerated index checks. No class production XML, ownership, stance slots or Holster content promoted to integration.
+
+### Decisions made
+- Owner correction gate remains: spear/staff used two failed corrections; greatsword frozen after one. Drafts remain NOT install-ready. Attack keying has not started.
+- Shared builder binds default grip globally. Staff customTWO draw/sheathe have55.0001degree authored/baked axis departure; ten carry axes agree within0.085degree due hand overrides. Correct this serially before further staff poses, subject to owner authorization.
+- Current lengths retained; longer variants require content-derived bounds and their own reach/clearance checks, not an unverified automatic-fit claim.
+
+### Stopped at
+Ready for owner draft review/direction. Local class branches contain logs, XML/media archives and PENDING verdicts; their WORKLOG Sessions258–260 remain on those unintegrated branches. Checkpoint under C:/Dev/branch/.orchestration preserves exact commits and failures. No push,PR,main merge or place publication.
+
+### Next
+1. Owner reviews draft MP4s and authorizes another stance correction round if desired.
+2. Serial mixed-grip holster/tool correction preserving all32 sword baselines; then per-class clearance/arm/head/LockOn corrections in isolated trees. Do not restart usage-failed staff worker without explicit availability confirmation.
+3. Deliver corrected stance sets for owner Studio review; attacks remain behind that gate. Casting-reference timing study still pending.
+
+### Leftovers
+Keep all old production fixtures, current frozen archives and source blends until tests plus ownerStudio accept replacements. Disposable build outputs and blend backups may be removed after evidence/acceptance; no production assets deleted.
+
+---
+## Session 260 — 2026-10-11 — Recover frozen staff stance evidence after usage failure
+**Merged:** none   **Branch:** agent/fixture-rig-staff   **Tests:** targeted checks; quality bars fail
+
+### Done
+- Resumed audit confirms14 archived XMLs parse, eight MP4s have video boxes and archive copies match. Reviewed staff source/content and chronological media sheet. Final build/export logs show14 actions and completed clips.
+- Staff worker final report failed on usage limit after writing archives/previews; not restarted. Lead preserves existing output only, no new keys/bakes/tool correction.
+- DefaultONE bind/per-clipTWO retarget mismatch verified in shared builder; authored-vs-baked probe finds55.0001deg departure only custom melee draw/sheathe, all10 carry axes within0.085deg.
+
+### Decisions made
+No promotion. Visible caster draw clearance-0.567/hilt-0.541, melee draw-0.591/hilt-0.586; armsteps30.6/69.3deg, reaches1.844/1.848 exceed bars. Composed melee sprint shaft/hilt-0.316/-0.317; blended-0.239/-0.247. FullbodyLockOn also needs preserving gait legs. Owner direction required after two failed corrections and usage failure.
+
+### Stopped at
+Local draft/archive only. Retain7.5studs/fixed seats; no attacks/productionXML/ownership/stance-slot changes. Staff worker remains usage-failed, not relaunched.
+
+### Next
+Ask owner direction: serial mixed-grip holster tool repair before another stance correction; preserve all32 sword baselines, then correct clearance/anatomy. No attack work before owner stance review.
+
+### Leftovers
+Keep production fixture clips and frozen drafts until Studio accepts replacements. Remove disposable build/staff and blend backup only after evidence is retained and accepted; no production deletion.
+
+---
+## Session 259 — 2026-10-11 — Frozen greatsword stance draft evidence
+**Merged:** none   **Branch:** agent/fixture-rig-greatsword   **Tests:** targeted checks; quality bars fail
+
+### Done
+Reviewed seven greatsword stance drafts and actual-gait/visible-holster MP4/GIF evidence; preserved source/blend/XML/media archive and PENDING verdict. Retained8.2studs, shoulder carry family and fixed grips; no attacks.
+
+### Decisions made
+No promotion. Carries armstep<=5.21deg/elevation35.12/reach1.520 pass, but guard capsule clearance reaches-1.153stud; drawstep56.51/elevation149.07/reach1.840 and sheathestep146.47/reach1.840/1.833 fail. All7 clip_check reports fail; guard radius is conservative, not a waiver. LockOn currentlyfullbody also needs correction.
+
+### Stopped at
+Local draft only; key edits frozen after spear stop gate. No shared stance/ownership/productionXML changed. Absolute preview files verified; initial relative encoder output could not be located, no outside write established.
+
+### Next
+Wait owner direction; repair holster anatomy/roll continuity, verify exact guard shape versus conservative contact and preserve locomotion legs on LockOn before another stance pass.
+
+### Leftovers
+Keep production fixture assets and this frozen archive until ownerStudio accepts replacement. Scratch build output can be removed after evidence retained; no production deletion.
+
+---
+## Session 258 — 2026-10-11 — Frozen spear stance draft evidence
+**Merged:** none   **Branch:** agent/fixture-rig-spear   **Tests:** targeted checks pass; quality bars fail
+
+### Done
+- Reviewed seven spear stance drafts, source/blend/content, composed gait and visible holster previews; preserved XML/media/hash archive and PENDING_OWNER_CORRECTION verdict.
+- Retained11-stud model and existing fixed two-hand seats; draft adds back holster. No production XML, stance slots or ownership changed.
+
+### Decisions made
+Two failed correction rounds require owner direction. Residual carry forearm clearance -0.06118stud, gait/blend -0.06422; visible draw/sheathe -0.41835/-0.34313; armsteps62.68/50.91deg, reach1.84022; head tilt15.82deg/facing28deg. No further keys or attacks.
+
+### Stopped at
+Local draft branch only, not promoted to integration. See history/SPEAR.md for preview paths and evidence.
+
+### Next
+Await owner authorization for another correction; restore prior edge roll, fix support-hand clearance, smooth holster route and counterrotate head.
+
+### Leftovers
+Keep production clips and frozen draft/archive until Studio accepts replacements. Prior scratch correction XML was overwritten; numerical evidence retained without claiming hashes. Remove disposable build/spear only after acceptance.
+
+---
+## Session 257 — 2026-10-11 — Fixture stance draft stop; correct generic rest-hand target
+**Merged:** none   **Branch:** agent/fixture-rig-pass   **Tests:** 1,555 foundation tests passing; draft acceptance pending
+
+### Done
+- Created isolated greatsword, spear and staff worker branches from locally integrated foundation17c85f92.
+- Workers authored stance drafts only, retaining lengths, new gait and fixed grips; no attacks keyed.
+- Corrected shared rest_key to return actual palm for nonzero offsets. Original sword routes explicitly retain legacy coordinates; all32 authored weapon/body/feet tracks unchanged, all fixture/grip rest-palm probes pass, Python syntax passes.
+
+### Decisions made
+- Spear reached two failed carry correction rounds: forearm clearance -0.06118stud persists, latest wrist deviation worsened to ~60–61deg. Stop gate applies; all further class key edits frozen.
+- Finish in-flight exports, measurements and MP4/GIF draft evidence only. No class XML, ownership, stance slots or Holster content promoted to integration. Keep previous production fixtures.
+
+### Stopped at
+Awaiting owner direction after draft previews. Worker worktrees and checkpoint under C:/Dev/branch preserve source and diagnostics; no push,PR,main merge or publication.
+
+### Next
+1. Report draft MP4 paths, actual visible/held clearance, reach/elevation/joint-step misses and cleanup.
+2. Wait for owner direction before further correction or attack keying.
+
+### Leftovers
+Keep solver-era production fixtures and draft sources until ownerStudio checks accept replacements. Failed intermediate bakes remain scratch evidence; remove only after owner accepts a replacement and their history evidence is retained.
+
+---
+## Session 256 — 2026-10-11 — Weapon-generic rig foundation for fixture stance passes
+**Merged:** none   **Branch:** agent/fixture-rig-foundation   **Tests:** 1,555 passing   **Base:** de424c7
+
+### Done
+- Serial worker extracted unchanged sword keys into `tools/rig_clips/sword.py`; shared core selects per-weapon
+  blends, content model dimensions, GRIPS and class registries. Added reusable shaft-slide and custom holster-route
+  inputs; no duplicated clip helpers or runtime System changes.
+- Rig diagnostics use actual butt/tip/hilt geometry and correct the double-applied grip offset; clip_check bounds
+  follow content. Conservative capsule radii remain an explicitly documented limitation.
+- Lead independently compared all 32 exports: structures equal, 19 numeric-exact, 13 within 0.000001. Unmodified
+  original-pipeline idle/H1 probes match refactored outputs exactly. Authored tracks/body/feet/parts preserved;
+  no committed sword clip or original blend changed. Evidence: `fixture_foundation_validation.json`.
+- 1,555 Luau tests and 11 mechanism probes pass; Python/diff checks pass; Selene 0 errors/25 inherited warnings.
+  StyLua twice and check pass after CRLF-only normalization (zero tracked Luau differences). Disposable
+  --only/--install/--tune probes pass; no shared ownership/roll source was changed.
+- Studied all listed sword MP4s and 32 baked clips. Missing casting reference located; browser runtime failed
+  before opening it, so casting timing is explicitly not yet measured.
+
+### Decisions made
+- User base is the current unmerged combat head, not main. New worktrees under C:/Dev/branch; owner checkouts and
+  recorded dirty files stay unchanged. Local commits only; no push, PR, main merge or place publishing.
+- Owner keeps all current sizes and delegates open design choices. First-pass back holsters, greatsword shoulder
+  carries/four lights/two heavy slams, spear three mixed-delivery lights/two heavies, staff three melee lights/two
+  heavies/slow walking casts/melee-only air attacks are recorded in FIXTURE_HANDOFF; owner preview gates remain.
+- Treat six-decimal regeneration drift as inherited numerical equivalence; keep original production assets.
+
+### Stopped at
+Foundation reviewed and ready for local integration; no class keys authored yet.
+
+### Next
+1. Integrate foundation locally, branch one worker worktree per class from that head.
+2. Author stance sets only (new gait + draw/sheathe), install shared data one class at a time, deliver MP4/GIF
+   previews and missed diagnostic bars, then wait for owner Studio verdict before attacks.
+3. Measure the casting video before promoting cast timings.
+
+### Leftovers
+No older production iteration introduced. Keep existing solver-era fixture clips / sources until owner Studio
+and eventual authorized CI validate replacement; they remain referenced. Disposable foundation build/probe output
+can be removed after acceptance, retaining committed comparison evidence and the original source scenes.
+
+---
+## Session 255 — 2026-10-09 — Locomotion V3: motion-capture gait + Elden Ring transitions (first pass)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,555 passing
+
+### Done
+- Owner: the unarmed walk/run "doesn't feel great" next to the weapon animations; reference = Elden Ring's unarmed
+  set. Decision: stay on R15, Mixamo capture as the base (owner downloaded 21 clips to `C:/Dev/luckbound_mocap/mixamo`,
+  outside the repo), tuned on top.
+- Frame study (subagent): `docs/design/locomotion/ELDEN_RING_LOCOMOTION_STUDY.md` (cycles walk 1.20 / run 0.67 /
+  sprint 0.58 s, lean 5 / 16 / 30 deg, arms, stops, pivots, jumps, R15 notes).
+- `tools/mocap_retarget.py`: rest directions from joint positions (X Bot's bones are not oriented along their length:
+  arms were folded across the chest, +6 deg lean on everything).
+- `tools/mocap_locomotion.py` (new): facing fix, in-place, mirror, stride warp with exact two-bone leg IK, posture,
+  measured ground speed + left-foot contact -> `assets/source/animation/locomotion_speeds.json` (folded into
+  `GroundSpeeds.luau` and the new generated `GaitContacts.luau` by gen_player_anims). Installed 15 clips: Idle,
+  WalkForward, RunForward, Sprint, Fall, JumpStart, LandSoft, LandHard, WalkStart, Walk/RunStop Left/Right,
+  Walk/RunPivot.
+- Runtime transitions: new slots; `AnimationCore.transition` / `plantedFoot` (tested); CharacterAnimator plays them
+  at Movement priority under a transition weight (weapon carries stay on top); LocomotionController passes `Held`.
+- Gait thresholds retuned for the capture (RunFrom 4 / RunFull 7, MaxPlaybackRate 3.5, transition speeds).
+- preview_render / preview_motion: `--weapon NONE` for unarmed clips.
+
+### Decisions made
+- **The speed constraint** (LOCOMOTION_V3.md): R15 legs are short and the game is fast; Elden Ring moves ~4 / 5.5 leg
+  lengths per second (run / sprint), the expedition 8.6 / 13.6, the hub 13.7 / 22. At current speeds the capture
+  must play ~x3 (run cycle 0.26 s vs ER 0.67). Owner to choose: keep speeds, lower them, slide, or longer legs.
+
+- Iteration 2 after two owner Studio clips (frame-by-frame review): owner option 3; speeds expedition 10 / 17, hub
+  13 / 24; stance warp (shorter ground contact) puts the legs at ER tempo; ER arm carriage; taller centred sprint;
+  pivot = fast body turn + braking plant (LOCOMOTION_V3.md "Iteration 2").
+
+- Iteration 3: head level and forward in all clips + neck counter-lean, camera head-look off; sword carries
+  phase-locked from the gait's left-foot strike (fixes the "same arm" sword walk).
+
+- Iteration 4: legs squared (no more running at an angle), chest twist halved, sword run re-keyed blade-forward
+  (no blade through the body on walk -> run). Owner's clip RobloxStudioBeta_4.mp4 decoded as solid black (1.1 MB):
+  diagnosed from the clips instead.
+
+- Iteration 5: normal-pace stops gentle (walk stop), sprint stops abrupt; jump attacks hold their take-off speed in
+  the air (the running stab no longer slows mid-air).
+
+- Iteration 6: stop clips hold the pelvis over the root (no slide-away + snap back); new air dash clips (arms flared
+  back) and the AirDash slots finally loaded.
+
+- **Owner (2026-10-10): the sword fixture and base movement are done for this pass; hand the other fixtures to
+  Codex.** Wrote `docs/design/combat_motion/FIXTURE_HANDOFF.md` (spec, rules, data contract, per-class checklist,
+  pitfalls), `CODEX_FIXTURES_PROMPT.md` (paste after `$orchestrate`), `tools/rig_diag.py` (per-frame checks), and
+  Elden Ring frame studies for the greatsword, spear and staff (`*_FRAME_STUDY.md`).
+
+### Stopped at
+- Handoff to Codex (greatsword -> spear -> staff on the rig pipeline).
+
+### Next
+1. Owner's speed decision; then arm carriage toward the study, pivot body-turn sync, turn on the spot, strafes.
+2. Re-fit the sword carries to the new gait.
+
+---
+
+## Session 254 — 2026-10-09 — Combat: sword batch integrated, smoothing, jump attacks, sheathing (spec §7.10)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,547 passing
+
+### Done
+- Batch integrated (d6617ac): 1H L4 rising cut + L1R (4-hit loop), 1H H2, 2H L3, 2H H2, chains in data. Arm-solver
+  smoothing (98dd052: post-DP Gaussian on swivel/roll, rebuilt arms; 2H walk pops 21 -> 5 deg) and the owner's
+  frame-review fixes (33cd2ca: 2H L2 arm lift, 2H L3 blade clear of the shoulder, H2 recoveries, elevation guard).
+  Owner: "good for testing".
+- **Spec §7.10 amendment** (jump attacks + sheathing; X/C/V reserved for ability slots) and **sheathing** (448d055):
+  H (D-pad up) toggles; `Equipment_RequestSheath`; `EquipmentSystem.setSheathed/isSheathed` re-seat the grip Motor6D on
+  `Weapon.Holster` (Sword: left hip) at `SheatheSwapSeconds` / `DrawSwapSeconds`; CombatSystem rejects "sheathed";
+  client uses the unarmed set while sheathed; an attack press while sheathed draws, then attacks `DrawSeconds` later.
+- **Jump attacks**: `AllowAirborneAttacks = true`; `Entry.AIR` for both grips: SWEEP_JL / SWEEP_JH (1H diagonal cut /
+  overhead slam on landing), SWEEP2H_JL / SWEEP2H_JH (2H diagonal / two-handed slam). Legs tucked in the air
+  (`air_feet`), the strike lands with the feet (~0.3-0.5 s, a default jump lasts ~0.5 s), crouched impact, no step;
+  air drift `SpeedMultiplier 0.5`. Sheathe (Unequip slot) and draw (Equip slot, replacing the old equip clips) for
+  both grips. Previews: `docs/design/combat_motion/previews/motion/sword_air_sheathe_{onehand,twohand}.mp4`; archived
+  as 1H pass 13 / 2H pass 03.
+
+### Decisions made
+- Owner: sheathe key H, holster left hip, attack-while-sheathed = draw then attack, amendment before build.
+- Stamina differences (light vs heavy, 1H vs 2H) wait for server-side stamina (recommended after this pass).
+- Gamepad sheathe on D-pad up (L3 is sprint).
+
+- **Owner round 2 (same session):** holster rolled 90 deg about the blade (Rotation 35/78.5/90: flat against the
+  thigh, edges along the body); all jump attacks `Movement.KeepMomentum` (LocomotionCore lock `CarrySpeed` /
+  `CarryX/Z`, airborne only); **running jump** = request Mode `AIR_RUN` (airborne at >= `RunningJumpSpeedFraction`
+  of walk speed; `Entry.AIR_RUN`, falls back to AIR): SWEEP_JS / SWEEP2H_JS lunging stabs (THRUST), heavy reuses the
+  jump slam; 2H guard + carries re-seated (hilt was 0.2-0.35 inside the torso, now clear) and every 2H attack
+  re-baked from it; 1H run re-keyed (blade trailing down and back). Archived 1H pass 14, 2H pass 04.
+
+### Stopped at
+- Owner Studio test of jump attacks, running jump stabs, momentum, sheathing, the 2H guard and the 1H run.
+- Draw swings the blade out and away from the body (owner, after a spin and two clipping arcs), DrawSeconds 0.6 (1H passes 15-17). 2H draw: right upper arm still crosses the hilt at the grab (-0.3..-0.45, 0.2-0.37 s).
+- 2H running stab: the guard sits against the chest for ~2 frames as it cocks (checker clear -0.39); visual call.
+- Known: 2H jump heavy's left hand trails the hilt ~0.25 during the fastest slam frames; a jump attack whose
+  landing comes earlier/later than the clip's landing shows tucked / extended legs briefly (no fast-fall yet).
+
+### Next
+1. Owner verdicts (Studio): jump attacks, sheathe/draw, 1H passes 11-13, 2H passes 01-03.
+2. Server-side stamina, then light/heavy and 1H/2H cost and timing differentiation (owner: heavies and lights feel
+   too similar in length, esp. 2H; 2H -> 1H swap is quick).
+3. Motion-warping plan (MOTION_WARPING_PLAN.md); greatsword / spear / staff classes.
+
+---
+
+## Session 252 — 2026-10-08 — Combat: Blender control-rig pipeline, one-hand sword set re-keyed
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,537 passing
+
+### Done
+- Owner rejected the solver clips in Studio (too fast, "Wii Sports" snap, broken wrists, torso spins, jitter). Research:
+  real Elden Ring frame data (game TAE files via er-frame-data.nyasu.business): straight sword R1 hits at 0.43 s, chains
+  ~0.6 s, free ~0.95 s; our clips hit at 0.17 s. Owner chose option 2: keyframe on a Blender control rig (no solver, no
+  Mixamo style).
+- New pipeline (`docs/design/combat_motion/RIG_PIPELINE.md`): exact-R15 Blender rig, weapon-driven right hand, IK
+  limbs (`tools/combat_rig_blender.py`); keys authored in `tools/combat_rig.py` (strike paths parametrised by blade
+  angle with a trapezoid speed profile; edge derived from travel so it leads; hold rule keeps the blade 70-125 deg to the
+  forearm); export through `tools/mocap_retarget.py --rig r15` and `tools/arm_model.py` (elbow hinge, pronation,
+  shoulder twist, wrist limits, FREE hand roll about the blade chosen by DP with a 30 deg/frame cap, anchors so chains
+  and idle returns match). `tools/gen_player_anims.py` skips rig-owned clips (`assets/source/animation/rig_clips.json`).
+- Sword (FIXTURE_SWEEP, grip ONE) fully re-keyed: idle, walk, run, sprint (owner's cross-body tuck, off hand under the
+  hilt), lock-on, equip, L1 diagonal down-cut, L2 backhand rising cut, L3 stepping forehand horizontal finisher
+  (replaces the rapier-like thrust; the light string now LOOPS L3 -> L1), H1 overhead chop with body drop and impact
+  hold (stamina 26, damage 2.2, stagger 3). Natural hammer grip Rotation (-15, 90, 0); hilt shortened (pommel 0.55
+  past the fist). All timelines, sweep angles, combos and roll windows re-measured from the clips.
+
+### Decisions made
+- Owner: off-hand variation (side / behind back) allowed as cosmetic only; swing paths and timing never randomised.
+- Owner: walk carry sways opposite to strafe direction (needs a small directional-carry blend in CharacterAnimator).
+- Owner: greatsword idle/run rests on the equipping shoulder (recorded in GREATSWORD_AUTHORING_NOTES.md).
+- R15 has two torso sections (waist joint); a third would need a custom character. Use the waist split instead.
+
+### Stopped at
+Sword set installed; owner Studio test pending. Strict checker residuals: L1 wrist flex 85 / pronation 91; L2 dev 44;
+L3 shoulder twist 119, wrist dev 62, left-arm graze; H1 wrist dev ~98 at impact, pommel/forearm grazes; sprint
+shoulder 112, dev 69; carries graze the torso by 0.01-0.13. Not pushed, no PR.
+
+### Next
+1. Owner Studio test of the sword set; fix by eye in the .blend (`python tools/combat_rig.py export --install`).
+2. Directional walk sway + off-hand variants (small CharacterAnimator feature, variant clips).
+3. Greatsword set on the rig (shoulder carry, chop chain, slam heavy, ER greatsword timing), then spear and staff.
+4. Systems: airborne attacks (spec amendment), poise/stagger with Enemy AI, server-side stamina.
+
+### Leftovers
+`tools/motion_specs/sword.py` (one-hand specs) and the solver path for the sword are superseded but kept until the
+owner accepts the rig set; `combat_rig_sword.blend1` (Blender backup) can be deleted.
+
+---
+
+## Session 253 — 2026-10-09 — Combat: sword moveset polished on the rig; two-hand set; archive; batch in flight
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,543 passing
+
+### Done
+- One-hand sword rebuilt from an Elden Ring frame study and polished over 10 owner-reviewed passes (deep lunges,
+  full extension, edge leads, fastest damage window, cut finishes then retracts, loaded wind-ups, flared staggered
+  idle, off-arm momentum, walking arm swing phase-locked to the gait, early movement release via
+  Presentation.ClipSeconds, head look widened). Owner: L1-L3 approved ("a little snappy, which is good").
+- Two-hand sword set (guard, carries, L1, L2, H1) authored with new two-hand rig support (both hands from the
+  weapon pose; arm solver picks each hand's roll). Data re-measured.
+- Iteration archive + verdict logs: docs/design/combat_motion/history/ (SWORD_ONEHAND.md rules 1-14, SWORD_TWOHAND.md),
+  clips + videos in assets/source/animation/history/. tools/preview_motion.py (GIF/MP4, --compare); combat_rig
+  export --only (fast partial bake).
+
+### Stopped at
+- A subagent is authoring the batch: 1H L4 (rising cut ending in L1's wind-up), 1H L1R (L1 from the wind-up, used
+  after L4), 1H H2, 2H L3, 2H H2. Not yet integrated: game data entries (Next/Combo links, timelines, ClipSeconds,
+  steps, arcs) for the five new attacks are still to add in Sword.luau.
+- Owner flagged the 2H clips as choppy. Frame analysis: (1) every key eases to a stop (stop-start blade);
+  (2) the arm solver pops elbow swivel / hand roll between near-equal candidates while the blade is slow (25-55 deg
+  per frame, a 95 deg flip at 2H L1 contact, 21 deg pops in the 2H walk); (3) a blade snap into the guard at clip
+  ends.
+
+### Next
+1. Integrate the batch (data, tests, archive, videos).
+2. Systemic fixes: smooth the arm solver's chosen swivel/roll over neighbouring frames and rebuild the arms
+   continuously (tools/arm_model.py); pass-through keys (seg "linear") in weapon_track; a choppiness metric in
+   clip_check (blade stop-starts, arm jumps while the blade is slow). Re-bake and re-tune 2H; re-check 1H.
+3. Owner Studio test; then the motion-warping plan (MOTION_WARPING_PLAN.md) and the other classes.
+
+---
+
+## Session 251 — 2026-10-07 — Orchestration restart blocked by provider limits
+**Local:** HEAD `6874dc8`; refreshed strict snapshot 21/55 fixtures, 6/19 attacks; no new clips promoted in this restart.
+
+### Done
+- Verified primary HEAD and preserved dirty weapon files/private settings. Spear integration at `6874dc8` is present; the published report still describes the older 18/55, 4/19 snapshot.
+- Restarted the three existing Codex workers on solver, sword and staff repairs. All three immediately failed with usage-limit errors; no retry launched. Sword/staff source hashes match their completed handoffs; the spear worker solver differs from primary only in line endings.
+- Report/sheet refresh was not executed: automatic approval review itself failed with a usage-limit error, reporting 10:07 PM as its reset. This was not a safety rejection.
+- Owner subsequently confirmed the five-hour reset and authorized continuing. Three Codex workers restarted on final-geometry joint selection, sword body/lead-hand choreography and staff reachable S1 choreography. Usage exhaustion is recorded separately from code/validation failures; partial work remains preserved.
+- Current strict report, hashed manifest and twelve offline sheets refreshed successfully: 21/55 fixtures, 6/19 attacks. Mixed generation lineage is explicit. A TEMP-only post-blend left-contact projection reduces spear L2 gap from .410 to .0048 stud with safe geometry/wrist limits, but a 109-degree joint step still fails; no prototype promoted.
+- Reviewed and integrated final-geometry coupled shaft-orientation/elbow selection, with actual joint rotations, safety filtering before shortlist, endpoint costs and truthful retained-candidate fallback diagnostics. Full Python 44/44 passes. L2 left jump falls 111.39 to 66.31 degrees. Root combined TEMP contact/geometry proof passes strict L2 with joint59.63 and gap.00482; reusable implementation is being developed separately, no prototype XML promoted.
+
+### Stopped at
+Provider reset confirmed; workers and lead repairs are active. Studio remains CLOSED: six of nineteen current attacks pass. No push, PR, main merge or legacy deletion.
+
+### Next
+1. On authorization, implement the measured final-geometry joint psi/elbow repair and transition contact repair; retain safety masks and truthful failures.
+2. Repair sword/staff reachable choreography, refresh current strict evidence and sheets, then continue defense animations and server stamina in the approved order.
+
+### Leftovers
+Keep legacy clips, parked staff draft, failed scratch candidates and worker worktrees until replacement checks and owner Studio acceptance.
+
+## Session 250 — 2026-10-07 — Combat continuation: contact and content-contract corrections
+**Local:** source boundary `5811ac5`   **Tests:** Python 35/35; Luau 1,537/1,537; strict 18/55 fixtures, 4/19 attacks
+
+### Done
+- Resumed orchestration on owner instruction, using two Codex read-only reviewers and preserving all partial work.
+- Removed sword TWO's obsolete right-arm-only refit disable/cap override; the shared both-hand refit now applies with its authored bounds.
+- Corrected greatsword's `xz` mirror to its documented `z` setup, without changing grip, moveset or attack timing.
+- Left contact, refit and gap reporting now follow the actual welded hilt after right reach clamps. An independent FK regression proves the requested and baked targets differ and checks both prepare and refit paths.
+- Added anatomical feasibility masks to the continuity search, evaluated on actual blended left joints including residual Hand axial rotation; all-infeasible frames retain truthful diagnostics. Eliminated redundant right-arm clearance scoring from left-roll reach probes. Python 35/35 and grip drift pass. Complete regeneration finished all 75 clips; current XML passes 18/55 fixtures and 4/19 attacks (SWEEP_H1, SWEEP_L3, THRUST_L1, CAST_L1). Live CAST_L1 now has actual carry entry/recovery references. Twelve current sheets and hashed evidence regenerated.
+- Owner clarified magic-only versus hybrid staffs per design; separate draft review document, three sheets and fresh geometry evidence are complete. Owner approved developing the hybrid draft three-light chain plus separate heavy, preserving magic-only support. Three isolated Codex workers are developing/reviewing sword, spear and staff content at the shared source boundary; no failing draft bake is accepted automatically.
+- Owner requested primary-weapon timed parry/held block, physical-only stagger and future boss pressure, explicitly eligible magic projectile parry without caster stagger, and optional future offhand slot (not implemented). COMBAT_DEFENSE.md records the contract. Owner chose contract/animations first, then shared server stamina authority before combat finalization.
+- Independently strict-checked the sword worker's overhead repair, committed it as `231e223` and integrated locally at `0f8defe`. Resolved only the expected H1 bake conflict using the validated worker XML. Current strict evidence/sheets now pass 18/55 fixtures and 4/19 attacks. Spear/staff workers hit usage limits; their uncommitted partial sources remain in isolated worktrees and must not be restarted without owner authorization.
+- Continued serially as orchestrator: partial-regrip clearance now matches actual held state, shaft-roll transitions wrap across ±180, and checker contact state inherits the complete authored chain. Three targeted regressions added; full Python 38/38 passes. Reviewed bounded spear source changes are under fresh scratch validation, with redundant copied chain-contact constants removed now that the checker resolves inheritance. Live XML and report remain the committed 18/55, 4/19 snapshot until replacement bakes are checked.
+
+### Decisions made
+- No checker thresholds or attack waivers changed. Parked staff source stays preserved while its approved design is developed separately. Sword high guard remains for owner Studio review and possible change; revisit it during the walkthrough.
+- Shared failures remain distinct from legacy staff content failures. Do not assume a passing code test certifies visual motion.
+
+### Stopped at
+Current source/bake baseline measured and sword overhead integrated. Studio remains CLOSED: 4/19 current attacks pass. Spear diagnostics exposed an unconditional held-forearm exclusion during partial regrip; shared repair is pending. Spear/staff authoring is partial after worker usage-limit failures. No push, PR or main merge.
+
+### Next
+1. Review and integrate bounded worker changes, then correct shared partial-regrip clearance and continuity blockers with targeted regressions.
+2. Develop the approved hybrid staff chain; settle S3 single versus multiple hit windows with owner (question pending).
+3. Author per-weapon defense contracts/animations, then migrate shared stamina authority before completing defensive runtime and finalizing combat.
+
+### Leftovers
+Preserve legacy stance modules, demo specs, historical sheets and parked staff draft until replacement CI and owner Studio acceptance. No deletion approved.
+## Session 249 — 2026-10-07 — Combat round 3 resume: shared repairs, Studio gate closed
+**Local:** staff merge `06a4ebe`   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** Luau 1,537/1,537; Python 32/32
+
+### Done
+- Verified the actual pending staff merge and preserved all partial work; completed it locally without restarting or aborting. Only new Codex read-only workers were used; author worktrees and the owner checkout were untouched.
+- Implemented proper left-hand rotations for x/z/y/xz, actual baked UpperArm/LowerArm/Hand continuity with wrapped axial-step penalties, wrist-primary default, bounded both-hand/contact/clearance refit, actual clamped welded-weapon floor evaluation and final assembly after the last offsets.
+- Endpoint blending checks only its affected boundary window and stays inside attack Startup/Recovery; far endpoints remain intact. Added independent mirror, scalar/batch geometry, baked continuity, final assembly and endpoint regressions. Repaired infeasible old synthetic spear probes for the current 2.3-stud hand separation without weakening assertions.
+- Final generator completed: 20 unchanged locomotion clips plus 55 fixture clips. Strict current XML: **14/55 fixtures, 1/19 attacks pass**. JSON records source/clip hashes and post-blend Active-window wrist/forearm/blade motion. Twelve current offline attack, hand and carry sheets are complete and linked in ROUND3_VALIDATION.md.
+- Luau, Python, StyLua twice/check, grip drift and final Rojo build pass. Source Selene: 0 errors, 23 warnings, 0 parse errors. Linting the generated standalone test harness separately is not clean (92 errors/197 warnings); no unrelated lint cleanup performed. Remote CI and owner Studio acceptance have not run.
+- Parked staff draft solved separately (18 specs, memory only); `round3_staff_draft_probe.json` preserves its **pre-final-floor-repair/pre-blend** snapshot, not current acceptance. Draft timings/roles were not promoted.
+
+### Decisions made
+- No checker thresholds relaxed. Studio gate remains CLOSED: author waivers are proposals and no owner waiver was granted.
+- Refitting preserves blade direction, authored roll ranges and push caps. Infeasible authored poses remain failures; diagnostics are evidence, not proof of wrist-led visual quality.
+
+### Stopped at
+Shared corrective iteration is implemented and current strict failures are measured. Current offline sheets, strict report and conditional owner checklist are complete; corrective changes are retained locally on the task branch. Round 3 remains incomplete; no push, PR or main merge is authorized.
+
+### Next
+1. Owner reviews current offline sheets/report; choose sword 2H high guard/grip/release approach, unfinished staff live moveset, and required greatsword slam variant before further authoring.
+2. Resolve remaining current attack failures without per-clip concealment, regenerate/check actual XML, then open the conditional `TESTING.md` Test U gate only on strict attack success or explicit owner waivers.
+3. Preserve movement baseline; remote CI and Studio acceptance remain necessary before replacement cleanup or integration.
+
+### Leftovers
+Keep `tools/stance_specs.py`, `stance_poses.py`, `stance_fit.py`, demo specs, historical author/stance sheets and parked `_staff_draft.py`. Old-named bakes are replaced in place and retained in Git history. Remove nothing until replacement CI and owner Studio acceptance; no deletion is approved.
+## Session 248 — 2026-10-07 — Combat round 3 Codex takeover, stopped for handoff
+**Merged:** sword locally (`f89d1a9`); staff merge pending   **Branch:** claude/luckbound-combat-weapon-foundation-b80071
+
+### Done
+- Read INDEX, the updated `C:/Dev/branch/.orchestration/r3-handoff.md`, checkpoint and relevant contracts. Used Codex subagents only.
+- Merged sword after clean clip generation. Reconciled staff source conflicts, including round-shaft auto-roll, into the same anatomical wrist model; staff generation also completed successfully. Staff merge is still uncommitted and its three conflict paths remain unmerged in Git's index despite clean source text.
+- Updated stale Luau/Python assertions and added anatomical wrist tests. Luau 1,537/1,537, StyLua twice plus check, grip table and initial Rojo build passed. Earlier Python run was 23/25 (two demo forearm failures); subsequently added mirror tests await an unimplemented solver helper and have not run.
+- Updated pipeline/contract/Studio checklist and index notes provisionally. No corrective solver pass or fresh preview sheets produced. No push, PR, main merge, or worker termination.
+
+### Decisions made
+- One wrist decomposition: `Ry(twist) * Rz(flex) * Rx(dev)`, twist on LowerArm. Strict checker measures actual axial twist and authored contacts, distinguishes chain starts from idle endpoints, and checks carry masks/sprint direction.
+- Draft staff timings and attack roles differ from live content; do not promote automatically. Author-proposed waivers require owner acceptance.
+
+### Stopped at
+Owner explicitly stopped implementation and requested a Codex handoff. Exact state, evidence and remaining steps are in
+`C:/Dev/branch/.orchestration/r3-codex-handoff.md`. Studio gate remains closed. A critical left-mirror reflection bug,
+arm continuity/contact refit and final clearance assembly are identified but not repaired.
+
+### Next
+1. Resume only on owner instruction, read the new handoff and inspect the pending merge/dirty worktree; preserve all work.
+2. Complete staff merge locally, then implement the documented shared corrective pass and resolve pending test helper.
+3. Re-run required checks, capture fresh strict results, finalize docs/index and produce current offline sheets before the Studio gate.
+
+### Leftovers
+Keep legacy stance fitter/spec/pose files, historical sheets, demos and parked staff draft until replacement clips pass CI and owner Studio acceptance. Nothing is approved for deletion.
+
+## Session 247 — 2026-10-06 — Combat round 3: animation pipeline overhaul (infrastructure)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,537 passing (+24 pipeline tests)
+
+### Done
+- Owner's second Studio test rejected the animations (spear thrusts clip the torso, flat sword slash, weak carries, sword edges wrong, sword must run blade-behind). Owner decisions: attack clips full-body (no leg-changing stances), spear needs real substance, sword light 1 a diagonal down-cut, greatsword chop chain + wide cleave/slam, sprint carries behind/over shoulder, jump/dash/rolling attacks DRAFT only, offline preview first.
+- Round 3 (Claude subagents only): three deep research specs written to `docs/design/combat_motion/` (sword+greatsword, spear+staff, timing/transitions/feel), each sourced from Souls frame data and HEMA/spear/staff sources; a pipeline implementer and a Luau integration implementer, reviewed and merged.
+- Pipeline: exact R15 body (`r15_body.py`), wrist/hip/leg-capable masks (upper/carry/full), a spec-driven two-bone IK solver with chain lag, short-way twist, body clearance and `chain_from` momentum inheritance, an offline 3D preview that renders the BAKED clip XML with real body boxes and a visible blade, and an automated clip checker. Baseline audit of the 53 current clips: 37 have clipping frames (1038 of 1765), spear thrusts clip the torso/pelvis up to 0.68 stud, left hand 1-4 studs off the weapon in 38 clips. Grip roll (`Rotation.Y`) set: sword 105 / 75 two-hand, greatsword 75.
+- Luau: combat suppression of the procedural lean/waist/head-look while attacking, chained-attack crossfade, per-attack fade data, short cancel fade, airborne-attack gate (AllowAirborneAttacks=false).
+- Integration by the lead: the solver is wired into `gen_player_anims.py` (non-demo specs in `tools/motion_specs/` replace same-named old clips); the four fixture weapons are split into one content file each (`Content/Weapons/Sword|Greatsword|Spear|Staff.luau`).
+
+### Decisions made
+- Wrist swing in the demo cut is 100-170 degrees (R15 grips out of the thumb side); content authors must hold the wrist to human-plausible limits and share twist with the elbow/shoulder.
+
+### Stopped at
+Infrastructure merged and green; NO new weapon content authored yet (the clips and fixtures are still the round-2 ones). Content pass (re-author every carry and attack from the research specs through the solver, check with `clip_check.py`, review with `preview_render.py`) is next. Not pushed, no PR.
+
+### Next
+1. Content pass: four per-weapon author agents (disjoint files), then a reviewer, then your Studio test.
+2. Weapon-aware locomotion beyond carries (start/stop/turn/landing settle) and the draft jump/dash/rolling attacks stay specs.
+
+### Leftovers
+Old `stance_*` fitter pipeline and the 53 round-2 clips remain until the content pass replaces them and Studio accepts the result.
+
+---
+
+## Session 246 — 2026-10-06 — Combat round 2: grips, aim, input, animation rework
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071   **Tests:** 1,508 passing
+
+### Done
+- Owner Studio test of Session 245 found: sword held like a dagger / wrong way, arm extended at rest, only left-click attacks, attacks aimed by walk direction in shift lock, single attacks per weapon, spear in the floor, staff held like an RPG, greatsword like a knife. Re-orchestrated in Mode C (Claude subagents only; the owner asked): three read-only design investigations (grip geometry with the Studio MCP, input/aim/grip toggle, animation set), synthesized, then two implementers in separate worktrees (code, animation), reviewed and merged.
+- Root cause of the dagger hold: `Grip.Rotation X=-90` stacked on the hand's `RightGripAttachment` (-90), pointing the weapon down the forearm; `Grip.Offset` was also applied in the wrong frame and the staff orb / spear head offsets were authored wrong. New semantics: `Offset` = weapon-local fist point, `C1 = T(g) * R^-1`, root part at the origin (Schema-enforced); correct hold is blade out of the thumb side, tilted by `Rotation.X`.
+- Aim: shift lock aims at the camera's flat look (`CombatCore.resolveAim`, one additive `LocomotionController.shoulderCameraActive`); lock-on at the target; free at held direction/facing. Server aim bound widened to a sanity check (180).
+- Input: `GameConfig.Combat.Inputs` through ContextActionService (LMB light, RMB heavy with click-vs-drag in free camera, Z grip). Grip mode: `GripId` / `AltGrips` data, server-authoritative, new remote `Equipment_RequestGrip` (spec section 4), every grip change bumps the revision and retires combat. Dev: `/grip`, `/griptune` (live grip tuning that prints the paste-ready `Grip = {...}`).
+- Animation/content rework: real grip FK and a numeric pose fitter; all four fixtures re-authored (53 clips): sword one-hand 3-hit chain + heavy and a new two-handed sword grip, greatsword chop chain + slam, spear jabs + lunge + slash heavy, staff cast + planted hold and a melee quarterstaff grip; wider sweeps (95 to -75 degrees for the sword); floor clearance verified on every baked frame; reference sheets re-rendered from the true grip transform.
+
+### Decisions made
+- Heavy = right mouse; grip key = Z, to be revisited when weapon abilities arrive (owner). Scope was fix-foundation-and-fixtures; the four real weapons are a world-themed brainstorm only (staff not Ethereal Scape, sword not Astral Reach, greatsword not Emberfall, spear not Sky Citadel).
+- Spear left hand is the REAR hand (a lead hand cannot follow a thrust); staff caster-grip rotation X is 30 (60 twisted the arm).
+
+### Stopped at
+Merged and validated locally; NOT pushed, no PR. Owner Studio gate (`TESTING.md` Test U incl. section F) pending. The thumb-side grip orientation is verified analytically against a live rig's attachment but not yet seen in play; use `/griptune` if the grip is off. Left-hand finger posing / IK is not modelled (R15 hands have no fingers).
+
+### Next
+1. Owner reruns Test U (esp. F); iterate on grips with `/griptune`.
+2. Author the four real basic weapons (world-themed, Common tier) on this foundation; then Enemy AI V1.
+
+### Leftovers
+Old `LightInput`/`HeavyInput` config and the old grip data are gone. `STANCE_ATK_THRUST_L2` was deleted. Fixture weapons/clips remain placeholders. Worktrees `C:/Dev/branch/combat-r2-code` and `combat-r2-anim` (branches `agent/combat-r2-code`, `agent/combat-r2-anim`) are merged and can be removed.
+
+---
+
+## Session 245 — 2026-10-05 — Combat + weapon foundation (build spec §7.9)
+**Merged:** none   **Branch:** claude/luckbound-combat-weapon-foundation-b80071 (from main `34f6c1e`, Movement V2 present)   **Tests:** 1,454 passing
+
+### Done
+- Orchestrated (Mode A, Codex read-only workers for audit/contract research and two reviews; a Codex write worker for the clips failed on a sandbox Python denial, so the lead authored the clips). Five investigations were synthesized into one contract, `docs/COMBAT_FOUNDATION.md`, then attacked by a four-class adversarial review (6 blockers, all folded in) before any code.
+- New pure cores: `CombatCore` (lifecycle, combo, buffer, cancels, validation), `HitDeliveryCore` (sweep / thrust / projectile geometry), `DamageCore` (one event, ledger, resolver, modifier seam), `EquipmentCore` (equip rules, single effective-stat resolution point); stance resolution in `AnimationCore`.
+- Server `EquipmentSystem` (state, model, grip, replication) and `CombatSystem` (requests, the same timeline on its own clock, one Heartbeat for attacks and projectiles, target registry, damage); client `EquipmentController`, `CombatController` (input, prediction, movement lock, cancel wiring, damage numbers, cosmetic projectiles); `CharacterAnimator.setStance / playCombatAction / stopCombatAction / playEquipmentAction`.
+- Content: `Content/Weapons` (four fixtures: sweep, heavy, thrust, cast), `Content/Animations/Stances`; `Schema.validateWeapons` at boot; `GameConfig.Combat`; four remotes (`Net` + §4 rows); dev commands `/equipweapon`, `/unequipweapon`, `/combatdummies`.
+- Movement V2 touched only through additive, inert-when-unused hooks (lock `AllowAirDash`, `FaceX/FaceZ`, step fields; `setLockPermissions`, `setActionListener`, `trySpendStamina`, `lockTargetPosition`; `MaxLockStepSpeed`). Baseline suite unchanged and green.
+- 33 masked upper-body stance/attack clips (`tools/stance_clips.py`, generator mask path) and 9 pose-reference sheets (`docs/design/stance_refs/`). A final code review found 8 defects: 2-8 fixed with regression tests (rejection by RequestId, symmetric cancel tolerance, combo admission before ending the predecessor, vertical projectile interval, SlotOverrides wired, animation cache identity/disposal, early-end melee flush).
+- 1,454 tests (155 new); StyLua clean; Selene clean on new files; Rojo build ok.
+
+### Decisions made
+- Stamina stays client-owned (Movement V2's accepted contract); the server bounds attack cadence by the authored timeline. Known limitation, owner to accept (`RESERVED.md`).
+- Timeline seconds are the baked marker offsets; the server never trusts client markers. `Mode` (GROUND/AIR) is client-reported and only selects between a weapon's own entries.
+- Equipment is session-only; nothing weapon-related is saved. Inventory, loot, Fate modifiers, enemy AI, parry/block and the player as a damage target are NOT built.
+
+### Stopped at
+Implementation complete and locally committed; NOT pushed, NO PR. Owner Studio gate (`docs/TESTING.md` Test U) pending. Nothing has run in Studio yet (grip rotation, stance feel, hit timing are unverified).
+
+### Next
+1. Owner runs Test U; iterate on what it finds (expect grip rotation and clip timing tweaks).
+2. Author the four real playtest weapons as data on this foundation; then Enemy AI V1 (consumes `CombatSystem.registerTarget` / `receive`).
+
+### Leftovers
+Failed-worker worktree `C:/Dev/branch/combat-stance-clips` (branch `agent/combat-foundation-stance-clips`) held nothing and was removed. The fixture weapons, stances and `STANCE_*` clips are placeholders to be replaced by real content, not deleted before then. Probe scripts (`probe_stance.py`, `probe_attacks.py`) are dev tools for fitting grips.
 
 ## Session 246 — 2026-10-08 — Emberfall final pre-PR preservation review
 **Branch:** integration/emberfall-production   **Merged:** none; local cleanup checkpoint only.

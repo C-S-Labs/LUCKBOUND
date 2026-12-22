@@ -1,0 +1,86 @@
+[
+  {
+    "name": "STANCE_CASTER_IDLE",
+    "frames": 61,
+    "matrix_error": 2.4586915969848633e-07,
+    "position_error": 3.4240261593687705e-07
+  },
+  {
+    "name": "STANCE_CASTER_WALK",
+    "frames": 37,
+    "matrix_error": 2.4586915969848633e-07,
+    "position_error": 3.371747880871523e-07
+  },
+  {
+    "name": "STANCE_CASTER_RUN",
+    "frames": 21,
+    "matrix_error": 2.4586915969848633e-07,
+    "position_error": 3.5762786865234375e-07
+  },
+  {
+    "name": "STANCE_CASTER_SPRINT",
+    "frames": 17,
+    "matrix_error": 2.4586915969848633e-07,
+    "position_error": 3.4240261593687705e-07
+  },
+  {
+    "name": "STANCE_CASTER_LOCKON",
+    "frames": 61,
+    "matrix_error": 2.4586915969848633e-07,
+    "position_error": 3.4240261593687705e-07
+  },
+  {
+    "name": "STANCE_CASTER_EQUIP",
+    "frames": 61,
+    "matrix_error": 5.364418029785156e-07,
+    "position_error": 5.462855929083633e-07
+  },
+  {
+    "name": "STANCE_CASTER_UNEQUIP",
+    "frames": 61,
+    "matrix_error": 5.364418029785156e-07,
+    "position_error": 5.331201499700045e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_IDLE",
+    "frames": 61,
+    "matrix_error": 2.980232238769531e-07,
+    "position_error": 2.4027400458748785e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_WALK",
+    "frames": 37,
+    "matrix_error": 2.980232238769531e-07,
+    "position_error": 2.682209014892578e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_RUN",
+    "frames": 21,
+    "matrix_error": 2.980232238769531e-07,
+    "position_error": 2.682209014892578e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_SPRINT",
+    "frames": 17,
+    "matrix_error": 2.980232238769531e-07,
+    "position_error": 2.682209014892578e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_LOCKON",
+    "frames": 61,
+    "matrix_error": 2.980232238769531e-07,
+    "position_error": 2.4027400458748785e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_EQUIP",
+    "frames": 61,
+    "matrix_error": 5.364418029785156e-07,
+    "position_error": 3.816559456248789e-07
+  },
+  {
+    "name": "STANCE_CASTMELEE_UNEQUIP",
+    "frames": 61,
+    "matrix_error": 4.76837158203125e-07,
+    "position_error": 5.908080220699015e-07
+  }
+]

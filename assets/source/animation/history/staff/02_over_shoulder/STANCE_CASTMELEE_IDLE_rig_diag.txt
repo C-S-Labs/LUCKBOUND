@@ -1,0 +1,124 @@
+0.000  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.033  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.067  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.100  R: shTw    45 elev   55 pron    14 wrist   61/  41 step    1  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.133  R: shTw    44 elev   56 pron    16 wrist   61/  41 step    1  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.167  R: shTw    42 elev   57 pron    18 wrist   61/  41 step    2  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+0.200  R: shTw    39 elev   59 pron    20 wrist   61/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+0.233  R: shTw    37 elev   60 pron    22 wrist   60/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+0.267  R: shTw    34 elev   62 pron    24 wrist   60/  42 step    3  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.300  R: shTw    31 elev   65 pron    23 wrist   61/  45 step    5  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.333  R: shTw    30 elev   65 pron    25 wrist   61/  45 step    2  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.367  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    1  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.400  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.433  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.467  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.500  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.533  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.567  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.600  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+0.633  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.667  R: shTw    30 elev   65 pron    25 wrist   61/  45 step    1  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.700  R: shTw    32 elev   64 pron    24 wrist   61/  44 step    2  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.733  R: shTw    35 elev   61 pron    23 wrist   60/  42 step    4  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+0.767  R: shTw    39 elev   59 pron    20 wrist   61/  41 step    4  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+0.800  R: shTw    42 elev   57 pron    17 wrist   61/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+0.833  R: shTw    44 elev   56 pron    15 wrist   61/  41 step    2  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.867  R: shTw    45 elev   56 pron    14 wrist   61/  41 step    2  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.900  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    1  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.933  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.967  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.000  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.033  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.067  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.100  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.133  R: shTw    45 elev   56 pron    14 wrist   61/  41 step    1  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.167  R: shTw    44 elev   56 pron    15 wrist   61/  41 step    2  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.200  R: shTw    42 elev   57 pron    17 wrist   61/  41 step    2  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+1.233  R: shTw    39 elev   59 pron    20 wrist   61/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+1.267  R: shTw    35 elev   61 pron    23 wrist   60/  42 step    4  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.300  R: shTw    32 elev   64 pron    24 wrist   61/  44 step    4  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.333  R: shTw    30 elev   65 pron    25 wrist   61/  45 step    2  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.367  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    1  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.400  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.433  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.467  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.500  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.533  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.567  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.600  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    35 wrist   31/  31 step    0
+1.633  R: shTw    29 elev   65 pron    26 wrist   61/  44 step    0  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.667  R: shTw    30 elev   65 pron    25 wrist   61/  45 step    1  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.700  R: shTw    31 elev   65 pron    23 wrist   61/  45 step    2  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.733  R: shTw    34 elev   62 pron    24 wrist   60/  42 step    5  L: shTw   -64 elev   54 pron    36 wrist   31/  31 step    0
+1.767  R: shTw    37 elev   60 pron    22 wrist   60/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+1.800  R: shTw    39 elev   59 pron    20 wrist   61/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+1.833  R: shTw    42 elev   57 pron    18 wrist   61/  41 step    3  L: shTw   -64 elev   55 pron    36 wrist   31/  31 step    0
+1.867  R: shTw    44 elev   56 pron    16 wrist   61/  41 step    2  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.900  R: shTw    45 elev   55 pron    14 wrist   61/  41 step    1  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.933  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    1  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+1.967  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+2.000  R: shTw    46 elev   55 pron    14 wrist   61/  41 step    0  L: shTw   -64 elev   55 pron    36 wrist   31/  30 step    0
+0.000  turn     0  clearance +0.09 RightForearm
+0.033  turn     0  clearance +0.09 RightForearm
+0.067  turn     0  clearance +0.09 RightForearm
+0.100  turn     0  clearance +0.09 RightForearm
+0.133  turn     0  clearance +0.09 RightForearm
+0.167  turn     0  clearance +0.09 RightForearm
+0.200  turn     0  clearance +0.09 RightForearm
+0.233  turn     0  clearance +0.09 RightForearm
+0.267  turn     0  clearance +0.09 RightForearm
+0.300  turn     0  clearance +0.09 RightForearm
+0.333  turn     0  clearance +0.09 RightForearm
+0.367  turn     0  clearance +0.09 RightForearm
+0.400  turn     0  clearance +0.09 RightForearm
+0.433  turn     0  clearance +0.09 RightForearm
+0.467  turn     0  clearance +0.09 RightForearm
+0.500  turn     0  clearance +0.09 RightForearm
+0.533  turn     0  clearance +0.09 RightForearm
+0.567  turn     0  clearance +0.09 RightForearm
+0.600  turn     0  clearance +0.09 RightForearm
+0.633  turn     0  clearance +0.09 RightForearm
+0.667  turn     0  clearance +0.09 RightForearm
+0.700  turn     0  clearance +0.09 RightForearm
+0.733  turn     0  clearance +0.09 RightForearm
+0.767  turn     0  clearance +0.09 RightForearm
+0.800  turn     0  clearance +0.09 RightForearm
+0.833  turn     0  clearance +0.09 RightForearm
+0.867  turn     0  clearance +0.09 RightForearm
+0.900  turn     0  clearance +0.09 RightForearm
+0.933  turn     0  clearance +0.09 RightForearm
+0.967  turn     0  clearance +0.09 RightForearm
+1.000  turn     0  clearance +0.09 RightForearm
+1.033  turn     0  clearance +0.09 RightForearm
+1.067  turn     0  clearance +0.09 RightForearm
+1.100  turn     0  clearance +0.09 RightForearm
+1.133  turn     0  clearance +0.09 RightForearm
+1.167  turn     0  clearance +0.09 RightForearm
+1.200  turn     0  clearance +0.09 RightForearm
+1.233  turn     0  clearance +0.09 RightForearm
+1.267  turn     0  clearance +0.09 RightForearm
+1.300  turn     0  clearance +0.09 RightForearm
+1.333  turn     0  clearance +0.09 RightForearm
+1.367  turn     0  clearance +0.09 RightForearm
+1.400  turn     0  clearance +0.09 RightForearm
+1.433  turn     0  clearance +0.09 RightForearm
+1.467  turn     0  clearance +0.09 RightForearm
+1.500  turn     0  clearance +0.09 RightForearm
+1.533  turn     0  clearance +0.09 RightForearm
+1.567  turn     0  clearance +0.09 RightForearm
+1.600  turn     0  clearance +0.09 RightForearm
+1.633  turn     0  clearance +0.09 RightForearm
+1.667  turn     0  clearance +0.09 RightForearm
+1.700  turn     0  clearance +0.09 RightForearm
+1.733  turn     0  clearance +0.09 RightForearm
+1.767  turn     0  clearance +0.09 RightForearm
+1.800  turn     0  clearance +0.09 RightForearm
+1.833  turn     0  clearance +0.09 RightForearm
+1.867  turn     0  clearance +0.09 RightForearm
+1.900  turn     0  clearance +0.09 RightForearm
+1.933  turn     0  clearance +0.09 RightForearm
+1.967  turn     0  clearance +0.09 RightForearm
+2.000  turn     0  clearance +0.09 RightForearm
+build\staff_shoulder\final\clips\STANCE_CASTMELEE_IDLE.rbxmx hilt clearance -0.01 at 0.00s (LeftForearm)
+build\staff_shoulder\final\clips\STANCE_CASTMELEE_IDLE.rbxmx arm step max   4.6  >25:  0  >15:  0  blade stutters 0

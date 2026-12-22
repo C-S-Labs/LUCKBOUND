@@ -1,0 +1,402 @@
+{
+  "actions.json": {
+    "bytes": 1562,
+    "sha256": "8a4839b1a5e7192951b00030e5a607836d6349fdcb0a3e6716005422f283328f"
+  },
+  "anatomy_peak_frames.json": {
+    "bytes": 1995,
+    "sha256": "9640e1f1031978aec894404eed0bb8f3b724a7a1ea156ad8def5ff134f28b9ca"
+  },
+  "authored_keys.py": {
+    "bytes": 4207,
+    "sha256": "a45234bf3e2ca85efc6e3d40d37fced8ebf9e3fae5e7e3d0323e67768f1f586c"
+  },
+  "authored_setup_before_build.json": {
+    "bytes": 416443,
+    "sha256": "04504f2c9f0259caa64d7a6da82d886dec607721014cbd413a2b29c13eec5322"
+  },
+  "carry_contact_closeup.png": {
+    "bytes": 69017,
+    "sha256": "e83b2c96010de1b17d6b0d7e3ee34953d040a1a415fd1f0172b696a727d52e74"
+  },
+  "carry_contact_preflight.json": {
+    "bytes": 7175,
+    "sha256": "3d1dfc97651cffe77620c5739d5ca7b4be84960062aa182da5fd167c56b59e96"
+  },
+  "carry_preflight.json": {
+    "bytes": 38709,
+    "sha256": "f4b4dd240b1010ba672b9d58b5af00bc51e667a3ddba241250b08a376b9ce78a"
+  },
+  "chronological_shoulder_review.png": {
+    "bytes": 598317,
+    "sha256": "0041b58b5fb8a0cf409fd1c95526ea8f09f90802b9acdbb260dc85f69d600c26"
+  },
+  "clip_check.log": {
+    "bytes": 1810,
+    "sha256": "54cb12312c9ef75a1cd410fefa6fb720d1446629a76740e5dc590e1f397f5f69"
+  },
+  "contact_0_0.png": {
+    "bytes": 21549,
+    "sha256": "b1cc3c28430ce1800aed7e3537d14c6c40adf97233a858907717b7ee8b165d96"
+  },
+  "contact_0_1.png": {
+    "bytes": 42149,
+    "sha256": "4386aac9f3bb748df2362530a8c3d4d49d28edcbad82482e7fc563618216d948"
+  },
+  "contact_0_2.png": {
+    "bytes": 42686,
+    "sha256": "828dc44b79cd117d8401da8face81c0faac188242da7d3227d412784b41f7834"
+  },
+  "contact_0_3.png": {
+    "bytes": 42704,
+    "sha256": "459ebc3d82c4c12c6fefeb243789262e8ef6c02405d760038a4f94bc54b6e60b"
+  },
+  "contact_0_4.png": {
+    "bytes": 42003,
+    "sha256": "589cabb84c78abb3bafbca276caa95de315d7467f341d7453ccbdf4729c55f13"
+  },
+  "contact_0_5.png": {
+    "bytes": 40202,
+    "sha256": "5d769ade5eb273866f8e04f81b3cc6ca289485a1f2c941263eaf2574bb8d1b09"
+  },
+  "contact_0_6.png": {
+    "bytes": 42501,
+    "sha256": "905e7ffafd9d912352e4662bccaf6953d87963546dc08d24ef362e5e10f4e5b2"
+  },
+  "contact_0_7.png": {
+    "bytes": 43627,
+    "sha256": "56e0db97f4f545673428a3f6c2d1b1fa514b361451c98fbdb151fa87e24a8742"
+  },
+  "contact_1_0.png": {
+    "bytes": 43698,
+    "sha256": "b58426e4f1f0bdad86546fc7df2d6bd403514c8c5cc0c2a91e4da3a018ec9167"
+  },
+  "contact_1_1.png": {
+    "bytes": 40984,
+    "sha256": "4d792a9ed3a1d5189c275648fa92c6df1119726decd6becd7de98d96f5f578d2"
+  },
+  "contact_1_2.png": {
+    "bytes": 42800,
+    "sha256": "b48932d0ccce88e32d7809ed7b8ccd921f4bad242f35e3c45b26bcc4215d47a6"
+  },
+  "contact_1_3.png": {
+    "bytes": 41549,
+    "sha256": "d815dccf5ef5e99881df8b241fdd39de2c8b0a8b6c8a9ce1e7ca880f9e3d500c"
+  },
+  "contact_1_4.png": {
+    "bytes": 41102,
+    "sha256": "808291f905cbb62466ec1d84819df32298f4c281fada642b8ceb4a64a056425f"
+  },
+  "contact_1_5.png": {
+    "bytes": 40997,
+    "sha256": "69fdb35b7b42becff18bbe6eef10fc409366dc898f94fe9fa46add4d2bdab741"
+  },
+  "contact_1_6.png": {
+    "bytes": 42111,
+    "sha256": "91a2fc6fafd884472def030c9daebae17f6b938d75947420aecef69f87a39938"
+  },
+  "contact_1_7.png": {
+    "bytes": 21612,
+    "sha256": "e39b5f44edd2baba6bdccf1a851deaaf7f74afbece123e425a84a18c8ae4ce04"
+  },
+  "contact_preflight.py": {
+    "bytes": 1980,
+    "sha256": "7b28b86c0f412aecfabb7e871453c435569caa30d5d1263715c3ac115cf2fe9b"
+  },
+  "diagnostics.json": {
+    "bytes": 14495,
+    "sha256": "c5ea8493574690333658cbab60d50f314c4b73abf3075ee1ebe55a32a8b6059c"
+  },
+  "diagnostics.log": {
+    "bytes": 2864,
+    "sha256": "a3fc997e06993a1305ecb745658f40b43b2d5b6086dcde2976c9b26b07398f8d"
+  },
+  "diagonal_preflight.py": {
+    "bytes": 824,
+    "sha256": "e509d5471c46088717c800b464941edf30d1d25d77768db6b486a94983750256"
+  },
+  "export_notes.md": {
+    "bytes": 454,
+    "sha256": "c86c471898c5278b86f51cbfc206b9af7d349c2c665f7c9dabc7d7b86857e2f6"
+  },
+  "geometry.log": {
+    "bytes": 1625,
+    "sha256": "7e3a1923c6fc5f432efeac9cc8e8b8dede9f5fff75d344f34bd1a7d318e6114a"
+  },
+  "geometry.py": {
+    "bytes": 2536,
+    "sha256": "3d39efa499214c50f538c2d041068a91ead8e0174877a92e867d9b97f145c07b"
+  },
+  "gif_chronological_review.png": {
+    "bytes": 349290,
+    "sha256": "e2492a9a723644e3e9b236fddf7f1ffbf0bb44b1ab2f2efc47a89bb647d26024"
+  },
+  "Greatsword.luau": {
+    "bytes": 5305,
+    "sha256": "91c69782e8f8eed6ddbd027e87c0d8ce3fd1a85096e4446aafbd59ced4f88d32"
+  },
+  "greatsword_shoulder_carry_contact_pass02.png": {
+    "bytes": 69017,
+    "sha256": "e83b2c96010de1b17d6b0d7e3ee34953d040a1a415fd1f0172b696a727d52e74"
+  },
+  "greatsword_shoulder_contact_pass02.png": {
+    "bytes": 598317,
+    "sha256": "0041b58b5fb8a0cf409fd1c95526ea8f09f90802b9acdbb260dc85f69d600c26"
+  },
+  "greatsword_shoulder_endpoints_pass02.gif": {
+    "bytes": 477600,
+    "sha256": "039b2fd78c5dbd9fff8b343084b24920d51d3c3eff4cb8193fa18d689b734e5e"
+  },
+  "greatsword_shoulder_endpoints_pass02.mp4": {
+    "bytes": 114046,
+    "sha256": "9d80d38573c88f623c880f70e40449a6941ce4ea472d95440160db88a2c3f053"
+  },
+  "greatsword_shoulder_endpoints_pass02_slow2x.mp4": {
+    "bytes": 150109,
+    "sha256": "635b94f0445a0542f5c75a0a663b4e837f8f5d7ae9aeae2e3b22ed8fc1e1ac89"
+  },
+  "greatsword_shoulder_gait_pass02.gif": {
+    "bytes": 630306,
+    "sha256": "580398ca147b97e009e8a5db38aedff2883ff5b073c182ec58934e2ccdfa1459"
+  },
+  "greatsword_shoulder_gait_pass02.mp4": {
+    "bytes": 174020,
+    "sha256": "dc2628143fae121a75f26135eb4b38e86689d23170228b3edda82ce05aabbe89"
+  },
+  "greatsword_shoulder_gait_pass02_slow2x.mp4": {
+    "bytes": 225130,
+    "sha256": "4390d1b4125fccc911b04e4fb1a04efeafc0bb6c55c992e22a549b1bead08827"
+  },
+  "greatsword_shoulder_pass02.gif": {
+    "bytes": 859234,
+    "sha256": "dc60159f0c73c7eaa1bbf93158dd60bcc1532509963aeb868ab243094bdfe95a"
+  },
+  "greatsword_shoulder_pass02.mp4": {
+    "bytes": 236481,
+    "sha256": "e830a42ad342f426a9740834a0abc8e642973d1fddf4ba4660102b7c861d1b29"
+  },
+  "holster.json": {
+    "bytes": 267,
+    "sha256": "fec78c5fcca4110d140e057ac733d8c2cf626086590db8c822e0333079e93a01"
+  },
+  "preflight.py": {
+    "bytes": 2058,
+    "sha256": "1a467bcddf697a1b33c3fe68373d7e6f11dd043667e01c54bc945165b6820d19"
+  },
+  "previews.log": {
+    "bytes": 1533,
+    "sha256": "bfa4d94ff53c0e561bb6917355c1d209e1adab5344b51097c46f5ba39254c04f"
+  },
+  "previews.py": {
+    "bytes": 6054,
+    "sha256": "eab6b1be20cca9560b30692a1c95321335eece9c2f7f287c1d8040949a32ac8c"
+  },
+  "render_endpoints.log": {
+    "bytes": 1111,
+    "sha256": "cc39e0f42b0929efe7c4d9069e26fd056a248831149aaf401bcd473792f12f31"
+  },
+  "render_endpoints.py": {
+    "bytes": 468,
+    "sha256": "3ae5158a572003743c356c54c3f4172e742a80e438cb9fdc3b011a256fce8fae"
+  },
+  "review.py": {
+    "bytes": 1631,
+    "sha256": "1f673cb7463baa69a351d776130d07988b037787d0d5f7f9bcb1ed6e50089162"
+  },
+  "rig_diag.log": {
+    "bytes": 56643,
+    "sha256": "521b807cc348f7d4a17cabb585aba424c49b6c6983389b98ff6cccb572d4d206"
+  },
+  "rig_setup.json": {
+    "bytes": 179660,
+    "sha256": "7aea14dc8753b8809db64d8d5e1f94288cb65ac563a536458e48c50692656ff2"
+  },
+  "route_preflight.json": {
+    "bytes": 41172,
+    "sha256": "aaa86e3535889daa0f7aac7db7b16d188aa642216a2fe659fd58a492141ad726"
+  },
+  "route_preflight.py": {
+    "bytes": 1116,
+    "sha256": "35bf0865907619b8d02336e7ee390d935cee3ad8d171aafc16750c1ca44463a2"
+  },
+  "seat_back_diagonal_preflight.json": {
+    "bytes": 27721,
+    "sha256": "5b33137bd17a0a71d209180e7e869dbbf33f5898656a1c56687244dc7d774161"
+  },
+  "seat_feasible_preflight.json": {
+    "bytes": 25531,
+    "sha256": "d7377e22e7bc9a596609d016b3cd6ff29b2720a4a4b96bdfbdb75b269997bbc3"
+  },
+  "seat_preflight.json": {
+    "bytes": 79149,
+    "sha256": "67ef4aa2cf83d9d3d49d1e9ffc4d6933a9097e81a107fd113a0c16508f6dff61"
+  },
+  "shoulder_geometry.json": {
+    "bytes": 212457,
+    "sha256": "898b7467300ec7a72e0aa643124ea0f89627b38708f2136c07db351fb2a4f67e"
+  },
+  "source_consistency.json": {
+    "bytes": 376,
+    "sha256": "c0daa0aca3a169f1ef78c73627f070d8c21d57620c8a2ca8f0335d977444ece4"
+  },
+  "source_hash_before_build.json": {
+    "bytes": 137,
+    "sha256": "8460a541ee363ce6eec4c7f8bac3f8f867ab591790f89e4add8e5c26e6dbd9b3"
+  },
+  "STANCE_HEAVY_EQUIP.anchors.json": {
+    "bytes": 1278,
+    "sha256": "fe31e2fe9734717cc6e4f3528c21ad9ae52160444a122f2e95f2b1d6275d2b2c"
+  },
+  "STANCE_HEAVY_EQUIP.arms.json": {
+    "bytes": 62714,
+    "sha256": "779cca5a81edf5d95e8cad2d2889ab910a1050a2edcfe5c3e13d98b2d71a3b36"
+  },
+  "STANCE_HEAVY_EQUIP.dump.json": {
+    "bytes": 188200,
+    "sha256": "3f04ffa75c7dd55d884c3af4d7f8b3bc60c9c2aeb7ee24e7fb14e7ceaf7d6825"
+  },
+  "STANCE_HEAVY_EQUIP.hands.json": {
+    "bytes": 15154,
+    "sha256": "bbbcf0f827c9d0938b2355b256289bb6bfbcbe5f0b8f80ed8eb2a4b2396a9bf9"
+  },
+  "STANCE_HEAVY_EQUIP.rbxmx": {
+    "bytes": 350802,
+    "sha256": "846fd736142e6b9f0b5420fcb940a90256bbad06c52a57e22fb03bd7c15e156a"
+  },
+  "STANCE_HEAVY_IDLE.anchors.json": {
+    "bytes": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "STANCE_HEAVY_IDLE.arms.json": {
+    "bytes": 77715,
+    "sha256": "6ee2355fa97dfbb59b6903de82f96ed20f6a8a034db349e2e6cafdb3dabf3480"
+  },
+  "STANCE_HEAVY_IDLE.dump.json": {
+    "bytes": 255902,
+    "sha256": "f8b9df61d200367b41bcd948b8346181bc7c67ff16366b9c5b988fa28282d3d3"
+  },
+  "STANCE_HEAVY_IDLE.hands.json": {
+    "bytes": 19182,
+    "sha256": "c3fca01f1c15390c77117d85d6965d21808749968007c672d8329090b0b578d6"
+  },
+  "STANCE_HEAVY_IDLE.rbxmx": {
+    "bytes": 463567,
+    "sha256": "35552cdb3957514bbc572be064f2fab714f916fda962f02191a86b980e0fd6ec"
+  },
+  "STANCE_HEAVY_LOCKON.anchors.json": {
+    "bytes": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "STANCE_HEAVY_LOCKON.arms.json": {
+    "bytes": 77715,
+    "sha256": "6ee2355fa97dfbb59b6903de82f96ed20f6a8a034db349e2e6cafdb3dabf3480"
+  },
+  "STANCE_HEAVY_LOCKON.dump.json": {
+    "bytes": 255902,
+    "sha256": "f8b9df61d200367b41bcd948b8346181bc7c67ff16366b9c5b988fa28282d3d3"
+  },
+  "STANCE_HEAVY_LOCKON.hands.json": {
+    "bytes": 19182,
+    "sha256": "c3fca01f1c15390c77117d85d6965d21808749968007c672d8329090b0b578d6"
+  },
+  "STANCE_HEAVY_LOCKON.rbxmx": {
+    "bytes": 438868,
+    "sha256": "a546a02f52b90f75c8751c7da98b25f50a62861814b52bb62d63427192548ca9"
+  },
+  "STANCE_HEAVY_RUN.anchors.json": {
+    "bytes": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "STANCE_HEAVY_RUN.arms.json": {
+    "bytes": 26703,
+    "sha256": "7e7bb7876a85ed17fda7c6779fb4e3346854771df8f4da7c244dc11734114b96"
+  },
+  "STANCE_HEAVY_RUN.dump.json": {
+    "bytes": 90366,
+    "sha256": "b6371d6ad4a813a34ed186d3311157e61f5840384b9b345f2a69b8386526b817"
+  },
+  "STANCE_HEAVY_RUN.hands.json": {
+    "bytes": 7002,
+    "sha256": "dee4db303d813d283d38b414a70ade2d5121fa34537c93857c009122468690d5"
+  },
+  "STANCE_HEAVY_RUN.rbxmx": {
+    "bytes": 151333,
+    "sha256": "b6cea1e0291ab6f1b8413e13c988c355f3c122028aa259685689931257756d67"
+  },
+  "STANCE_HEAVY_SPRINT.anchors.json": {
+    "bytes": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "STANCE_HEAVY_SPRINT.arms.json": {
+    "bytes": 21631,
+    "sha256": "a279b8fa23d7c238f77ad2470dd3bc32f3b5441ee2af47b20440a004489209f4"
+  },
+  "STANCE_HEAVY_SPRINT.dump.json": {
+    "bytes": 73774,
+    "sha256": "ac1e064bbfc9838ccea4fce78cbf17b967f125d2842298d564cb00548ce25de6"
+  },
+  "STANCE_HEAVY_SPRINT.hands.json": {
+    "bytes": 5674,
+    "sha256": "ff03a78c56da115366bba0768a1ebb5aa918ce000aadd5ad22572e4aae74b42c"
+  },
+  "STANCE_HEAVY_SPRINT.rbxmx": {
+    "bytes": 122538,
+    "sha256": "09338e0beac0462e2e99341fd3943fe0a3e4550b1b628ab9c6b6bf3f4885a501"
+  },
+  "STANCE_HEAVY_UNEQUIP.anchors.json": {
+    "bytes": 1277,
+    "sha256": "3dd8c65bda2b805abe168d33736ab5bd6b7924df1509bbfaecf2b12879727224"
+  },
+  "STANCE_HEAVY_UNEQUIP.arms.json": {
+    "bytes": 62616,
+    "sha256": "e436bab41e983c72adf846d0885ee5582fc0c7f9f0f35fe3a8b1b3cdd59bc54f"
+  },
+  "STANCE_HEAVY_UNEQUIP.dump.json": {
+    "bytes": 194806,
+    "sha256": "30593d48af96515e28af701f1f84f99d86ee60697a30b12fe3fce607979adc6c"
+  },
+  "STANCE_HEAVY_UNEQUIP.hands.json": {
+    "bytes": 14947,
+    "sha256": "4fa66f393278ac4234fd3240bcabc10f33242b52c6fe8c6c9e5a3d15063a945e"
+  },
+  "STANCE_HEAVY_UNEQUIP.rbxmx": {
+    "bytes": 350341,
+    "sha256": "0cdad8ef11b9da06205f535336b5ad20d92656a5464ed528bca6d6989873751d"
+  },
+  "STANCE_HEAVY_WALK.anchors.json": {
+    "bytes": 2,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "STANCE_HEAVY_WALK.arms.json": {
+    "bytes": 47052,
+    "sha256": "703692f26d7311a49bcd6a932647f2e19a29230c20f9eb79d252db7c64a0c56f"
+  },
+  "STANCE_HEAVY_WALK.dump.json": {
+    "bytes": 156852,
+    "sha256": "49033b7774bdd9ef86da44b299f8d9144c8497702339c3e24d8808d1e45aa470"
+  },
+  "STANCE_HEAVY_WALK.hands.json": {
+    "bytes": 12235,
+    "sha256": "e1070e1567ba489f1190e5e1ada43b60740ece57d1cea918a298fab485ad9cae"
+  },
+  "STANCE_HEAVY_WALK.rbxmx": {
+    "bytes": 266184,
+    "sha256": "88e1cc4ad3d8057c5cb456f793c67cddd2af5e64e254f4c39f1e4eb6bd0d5763"
+  },
+  "visible_diagnostics.json": {
+    "bytes": 832,
+    "sha256": "8e0556101ec0dbf1b6c0b26269ff8466cdd6e92bb14b95bf6ae8024085d207cf"
+  },
+  "visible_exact.log": {
+    "bytes": 2497,
+    "sha256": "66e2a1bed24632685f5f1c82b462a3c92d94fbf0a5aa20a6dd029752f38c6a7c"
+  },
+  "visible_exact.py": {
+    "bytes": 1713,
+    "sha256": "4e12c81319753c51b0d030474eae558f9d48a99fbe16e3bfdb3a1fa295799c5f"
+  },
+  "visible_exact_geometry.json": {
+    "bytes": 45210,
+    "sha256": "3016afdd92a1112ca63a5d72c7fc4819da2028ac9b2dc68bf0a1c6f2e3acf81b"
+  }
+}

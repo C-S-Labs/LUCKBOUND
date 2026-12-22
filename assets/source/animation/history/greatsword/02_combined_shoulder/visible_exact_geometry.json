@@ -1,0 +1,1950 @@
+{
+  "STANCE_HEAVY_EQUIP": {
+    "samples": [
+      {
+        "t": 0.0,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 2.410781436726092
+      },
+      {
+        "t": 0.0333333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 2.3699435787406644
+      },
+      {
+        "t": 0.0666667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 2.2295814944236594
+      },
+      {
+        "t": 0.1,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 1.958492295553913
+      },
+      {
+        "t": 0.133333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 1.5605344801347707
+      },
+      {
+        "t": 0.166667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.05069045457733734,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 1.0922155864291159
+      },
+      {
+        "t": 0.2,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.1026587706707307,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.6513361714460454
+      },
+      {
+        "t": 0.233333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.2776538394954915,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.2826377001571838
+      },
+      {
+        "t": 0.266667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.24018616252525715,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.07456015481470134
+      },
+      {
+        "t": 0.3,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.26870201306806824,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.025805277426195896
+      },
+      {
+        "t": 0.333333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.3273395651587127,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.11542391145588425
+      },
+      {
+        "t": 0.366667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.33964968601303064,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.1451556817774642
+      },
+      {
+        "t": 0.4,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2060754698251815,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48635384862056075,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.021296341482064385,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.04000006472386458
+      },
+      {
+        "t": 0.433333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.21529917981226643,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.5112162978307121,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.03282885278152947,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.04166779474522416
+      },
+      {
+        "t": 0.466667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2069248879982727,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.48627057305815446,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.01795829552026551,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.04035340425537187
+      },
+      {
+        "t": 0.5,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.16651928326539567,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.4349953152185674,
+            "UpperTorso"
+          ],
+          "Blade": [
+            0.021229974551727704,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.08084567779096893
+      },
+      {
+        "t": 0.533333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.0678340216894322,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.3753810820761607,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.09346543682242359,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.23908164974252
+      },
+      {
+        "t": 0.566667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15120063343687645,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.592988015257458,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.13461532034064894,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.3661294113529398
+      },
+      {
+        "t": 0.6,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.16803373703476954,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6221007507564118,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16088545589139136,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.386781785517384
+      },
+      {
+        "t": 0.633333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14894960768246912,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6221693693163229,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16529139618206445,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.3884724221024618
+      },
+      {
+        "t": 0.666667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1228379048761139,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6710985140877017,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.20704745249074863,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.39006745037926543
+      },
+      {
+        "t": 0.7,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.0902529167133419,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4869772037569876,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.06656876620559415,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.39289838145023476
+      },
+      {
+        "t": 0.733333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.014316845046675852,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.2801454541602174,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.04280711223023537,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.412075858628528
+      },
+      {
+        "t": 0.766667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.07443312626685517,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.21575739367123858,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.10901085544578559,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.45955324869449643
+      },
+      {
+        "t": 0.8,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.11927445587656976,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.17165437127954664,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.14232383289302275,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.5245869193523818
+      },
+      {
+        "t": 0.833333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15462019210123212,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.14509204042387147,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.1427438272438356,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.5841978433566799
+      },
+      {
+        "t": 0.866667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15863718771812524,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.16061584998055745,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.1331976132676761,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.6208085865566375
+      },
+      {
+        "t": 0.9,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1387824933734066,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.17660011586351643,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.1297153718072137,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.6710590921200952
+      },
+      {
+        "t": 0.933333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.12587085273294696,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.2134500520261453,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.11599108262521374,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.758953608609328
+      },
+      {
+        "t": 0.966667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15040265112691964,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.31974010538846764,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.09733567276211263,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.891070476173736
+      },
+      {
+        "t": 1.0,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15981008480889203,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.45653543527756646,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.05552394495927215,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.0625937668900964
+      },
+      {
+        "t": 1.03333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.19128405648925084,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.5415730453424147,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.007744926712867306,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.2484629262233968
+      },
+      {
+        "t": 1.06667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14252238183091936,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.6375753223058716,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.09274545481199081,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.4142830257008039
+      },
+      {
+        "t": 1.1,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1328566100521511,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6689320310483273,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1335448964952155,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.5349495088298972
+      },
+      {
+        "t": 1.13333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.13362438585837588,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6583620869697964,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14313393748167924,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.6029474443167995
+      },
+      {
+        "t": 1.16667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.13690311683758943,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6555531653078709,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14388308741966238,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.6278281406041744
+      },
+      {
+        "t": 1.2,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14129120256983918,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6598254354266406,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15159154708564743,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.6599876714448256
+      },
+      {
+        "t": 1.23333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14780179608266675,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6744822036497434,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17014766040349982,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.703570404376423
+      },
+      {
+        "t": 1.26667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15641988446706012,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.686050780275439,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1982165069809365,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.7534459404212315
+      },
+      {
+        "t": 1.3,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.16693925056628378,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6868172480102661,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.20324356364670343,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.8050923384823265
+      },
+      {
+        "t": 1.33333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.17898818986470622,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6881764561861968,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1761121468661654,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.8550931320887152
+      },
+      {
+        "t": 1.36667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.19205337679790374,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6911018397809119,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.15164803534372157,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.9011810932670272
+      },
+      {
+        "t": 1.4,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1772729774920212,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6673714190362118,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.05890410102090665,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.9420053488451643
+      },
+      {
+        "t": 1.43333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.19187593080078014,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.687767409717296,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.027889987723516196,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.976839629792917
+      },
+      {
+        "t": 1.46667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.20508621067905686,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6734228535702849,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.0015050291966922646,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.0053537149985776
+      },
+      {
+        "t": 1.5,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.21611383422426222,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6722099065402013,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.007899296068869743,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.027487477750762
+      },
+      {
+        "t": 1.53333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.22438981786482265,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6730085918862215,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.01271811993199945,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.0433266251146525
+      },
+      {
+        "t": 1.56667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2295573109289396,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6738866243296936,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.01522538737439283,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.052961510544558
+      },
+      {
+        "t": 1.6,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2313493717137945,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6742595607590735,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.016008396310441375,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.056270824419559
+      }
+    ],
+    "minima": {
+      "Handle": [
+        -0.33964968601303064,
+        "RightLowerArm",
+        0.366667,
+        true
+      ],
+      "Guard": [
+        -0.6911018397809119,
+        "RightUpperArm",
+        1.36667,
+        false
+      ],
+      "Blade": [
+        -0.20704745249074863,
+        "RightUpperArm",
+        0.666667,
+        false
+      ]
+    },
+    "swap_contact": {
+      "t": 0.4,
+      "holstered": false,
+      "parts": {
+        "Handle": [
+          -0.2060754698251815,
+          "RightLowerArm"
+        ],
+        "Guard": [
+          -0.48635384862056075,
+          "UpperTorso"
+        ],
+        "Blade": [
+          -0.021296341482064385,
+          "UpperTorso"
+        ]
+      },
+      "seat_palm_gap": 0.04000006472386458
+    }
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "samples": [
+      {
+        "t": 0.0,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2313493717137945,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6742595607590735,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.016008396310441375,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.056270824419559
+      },
+      {
+        "t": 0.0333333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2282776372049531,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6735051330111058,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.01484508776219784,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.0507572584797837
+      },
+      {
+        "t": 0.0666667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.21958406130552627,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6719606512418527,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.010788453609243631,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.034788474359028
+      },
+      {
+        "t": 0.1,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.20605851162721078,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6712428538032356,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.0021816899202312667,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 2.008588237269591
+      },
+      {
+        "t": 0.133333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.18886697881184805,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6854261091040333,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.030224754370521745,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.9720977860009747
+      },
+      {
+        "t": 0.166667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.16968604908138551,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6474839375240534,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.07031429245908544,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.9255642854527222
+      },
+      {
+        "t": 0.2,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1814784043797636,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6789203762846205,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16877185444177734,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.8699656552047976
+      },
+      {
+        "t": 0.233333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.16583327114656654,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6754468231401133,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.20185107009264802,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.8074837324739994
+      },
+      {
+        "t": 0.266667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15275635456520154,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.674542436412918,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.19773478463762262,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.7422697480071234
+      },
+      {
+        "t": 0.3,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14290972903651583,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6705967086277691,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16295135896700108,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.6811759374279627
+      },
+      {
+        "t": 0.333333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.13651957443701757,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6553179537442463,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14344068131084797,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.6336196771154323
+      },
+      {
+        "t": 0.366667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.13337841909798226,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6568432188589963,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.14166209076008052,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.6081384276947754
+      },
+      {
+        "t": 0.4,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.13175579329891934,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6630189873495591,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.13383660980122591,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.5572429484723338
+      },
+      {
+        "t": 0.433333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1027340941812207,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.6271618984986853,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.09198202892677765,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.454760857551793
+      },
+      {
+        "t": 0.466667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.19079995084381252,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.58083908581307,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.044142307398030156,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.3039468755607477
+      },
+      {
+        "t": 0.5,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1810254855011062,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.4896148958197556,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.02557211832123274,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 1.1246141389383095
+      },
+      {
+        "t": 0.533333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15418791847903934,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.3389389283587967,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.07881207714654392,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.9497891930302806
+      },
+      {
+        "t": 0.566667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1376701650842267,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.22338191123828144,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.10810596026265806,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.8084740217208999
+      },
+      {
+        "t": 0.6,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.12681099462287054,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.17337193704242093,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.13622136340465052,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.7106170933591779
+      },
+      {
+        "t": 0.633333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14640564599135863,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.1550764505151715,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.14275338503898183,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.650851726006785
+      },
+      {
+        "t": 0.666667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1373020268236289,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.14557312633788144,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.15128579442153134,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.6149086620447061
+      },
+      {
+        "t": 0.7,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.11066912639979376,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.16219805113365204,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.1487769058810844,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.5548694179392105
+      },
+      {
+        "t": 0.733333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.06851054910779353,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.20114041688360884,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.12431600622342165,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.48235921381933855
+      },
+      {
+        "t": 0.766667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.029017828493950404,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.25468164015397277,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.06999148836741242,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.4236393999281438
+      },
+      {
+        "t": 0.8,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1089428407527645,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4818789089722699,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.04111311442294563,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.3961664980047703
+      },
+      {
+        "t": 0.833333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14979822130805526,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.680997458090309,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.19829286328410012,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.3905964018001438
+      },
+      {
+        "t": 0.866667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14656521982138482,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.620975760445032,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16444968891427103,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.388606829927189
+      },
+      {
+        "t": 0.9,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14913801692336437,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6249787286672357,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.17249253093820538,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.38678148436708176
+      },
+      {
+        "t": 0.933333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.14841444852229368,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.6214860935436737,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.1710250933369054,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.3825986445985734
+      },
+      {
+        "t": 0.966667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.15932426676661565,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.623383355779826,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            -0.16164284665765272,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.3538375393856437
+      },
+      {
+        "t": 1.0,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.04792651490383265,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4437909498273591,
+            "RightUpperArm"
+          ],
+          "Blade": [
+            0.01745573033353165,
+            "RightUpperArm"
+          ]
+        },
+        "seat_palm_gap": 0.2813262288266046
+      },
+      {
+        "t": 1.03333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.1323403536214236,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.3392077605461894,
+            "UpperTorso"
+          ],
+          "Blade": [
+            0.11783430710063558,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.17937827422305647
+      },
+      {
+        "t": 1.06667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.16198041113590805,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4219987721848548,
+            "UpperTorso"
+          ],
+          "Blade": [
+            0.043092647932013506,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.09014331692201248
+      },
+      {
+        "t": 1.1,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.19300373505599722,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.47114258347167304,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.0018740744144372101,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.04752930980826809
+      },
+      {
+        "t": 1.13333,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.2084866221446922,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.4877137158067578,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.01640373845537857,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.040117247599727
+      },
+      {
+        "t": 1.16667,
+        "holstered": false,
+        "parts": {
+          "Handle": [
+            -0.21588281681899824,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.5119300684361938,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.030863653059370444,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.041667312810496016
+      },
+      {
+        "t": 1.2,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.24060379190168885,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.04000010903653096
+      },
+      {
+        "t": 1.23333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.33893699976475833,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.14515582256459852
+      },
+      {
+        "t": 1.26667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.32609261936674705,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.11542453535018983
+      },
+      {
+        "t": 1.3,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.2687022432690952,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.025804705764102313
+      },
+      {
+        "t": 1.33333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.24018437372574503,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.07456072480902394
+      },
+      {
+        "t": 1.36667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.2776525085384992,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.2826373621485723
+      },
+      {
+        "t": 1.4,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.10265581441005378,
+            "RightLowerArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 0.6513366695277739
+      },
+      {
+        "t": 1.43333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.05068934214836085,
+            "RightUpperArm"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 1.0922154003473776
+      },
+      {
+        "t": 1.46667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 1.560533685308754
+      },
+      {
+        "t": 1.5,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 1.9584922528914923
+      },
+      {
+        "t": 1.53333,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 2.2295821154276982
+      },
+      {
+        "t": 1.56667,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 2.3699434717633943
+      },
+      {
+        "t": 1.6,
+        "holstered": true,
+        "parts": {
+          "Handle": [
+            -0.00022762092177774917,
+            "UpperTorso"
+          ],
+          "Guard": [
+            -0.48814677471557766,
+            "UpperTorso"
+          ],
+          "Blade": [
+            -0.016768995844805845,
+            "UpperTorso"
+          ]
+        },
+        "seat_palm_gap": 2.410781436726092
+      }
+    ],
+    "minima": {
+      "Handle": [
+        -0.33893699976475833,
+        "RightLowerArm",
+        1.23333,
+        true
+      ],
+      "Guard": [
+        -0.6854261091040333,
+        "RightUpperArm",
+        0.133333,
+        false
+      ],
+      "Blade": [
+        -0.20185107009264802,
+        "RightUpperArm",
+        0.233333,
+        false
+      ]
+    },
+    "swap_contact": {
+      "t": 1.2,
+      "holstered": true,
+      "parts": {
+        "Handle": [
+          -0.24060379190168885,
+          "RightLowerArm"
+        ],
+        "Guard": [
+          -0.48814677471557766,
+          "UpperTorso"
+        ],
+        "Blade": [
+          -0.016768995844805845,
+          "UpperTorso"
+        ]
+      },
+      "seat_palm_gap": 0.04000010903653096
+    }
+  }
+}

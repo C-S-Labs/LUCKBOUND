@@ -46,13 +46,13 @@
 | `assets/source/portals/` | the expedition rifts (spec §7.8): `build_expedition_portals.py`, `.blend`, previews; FBX in `assets/export/portals/`; flow texture in `assets/textures/` | — |
 | `assets/rbxm/maps/` | prebuilt whole maps (`ES_ENVIRONMENT_FULL` = Ethereal Scape) | `ServerStorage.LuckboundMaps` |
 | `assets/rbxm/bosses/` | imported boss rigs for `/showboss` (`WingedSentinel`) | `ServerStorage.LuckboundBosses` |
-| `assets/rbxm/animations/` | 20 generated player clips including forward Sprint (KeyframeSequences, from `tools/gen_player_anims.py`); Studio plays them unuploaded | `ReplicatedStorage.LuckboundAnimations` |
+| `assets/rbxm/animations/` | 20 baseline player clips plus 55 current fixture PreviewKeys (KeyframeSequences, from `tools/gen_player_anims.py`); solved attacks use full body, carries preserve locomotion legs; Studio plays them unuploaded | `ReplicatedStorage.LuckboundAnimations` |
 | `assets/source/` | Blender sources + headless Python generators (never loaded by the game) | â€” |
 | `assets/export/` | FBX outputs from the generators, which get uploaded or imported into Studio | â€” |
 | `assets/textures/` | source images uploaded as Roblox textures (`lightning_strip.png` â†’ id in `LightningRigs`) | â€” |
 | `docs/` | design, spec, status, worklog, briefs | â€” |
 | `tests/` | `cases.luau` (the tests), `build_suite.py` (assembles `generated_suite.luau`, git-ignored), `run.sh` | â€” |
-| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips), shared Blender launcher and VV import/collision checks | — |
+| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips, plus the masked weapon-stance fixture clips from `stance_clips.py`; `stance_specs/stance_fit/stance_poses/grip_fk/grip_table.py` fit and verify them against the real grip transform, `motion_solver.py` + `motion_specs/*.py` (spec-driven IK solver; non-demo specs are solved by `gen_player_anims.py` and replace old-pipeline clips of the same name), `r15_body.py` (exact R15 body), `preview_render.py` (offline 3D preview of baked clips), `clip_check.py` (automated clip checks), `test_motion_pipeline.py`, `render_stance_refs.py` draws their pose references to `docs/design/stance_refs/`), shared Blender launcher and VV import/collision checks | — |
 | `rokit.toml` | pinned local CLI tools: Rojo, StyLua, Selene and Luau | — |
 | `.claude/skills/orchestrate*/`, `.agents/skills/orchestrate*/` | thin, explicit-only entry points for the orchestration protocol: `/orchestrate`, `/orchestrate-resume` (Claude Code) and `$orchestrate`, `$orchestrate-resume` (Codex). Not read by plain Claude or Codex sessions | — |
 | `.github/workflows/` | `ci.yml` (syntax, forbidden names, tests, index check), `index.yml` (regenerate index on `main`) | â€” |
@@ -90,12 +90,38 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/ART_DIRECTION.md` | the look, scale, palette rules |
 | `docs/WEAPONS.md` | weapon design and rarity rules |
 | `docs/PLAYER_ANIMATION_BRIEF.md` | what to animate for the player: every clip slot, its spec, the order to make them, and the `/animslot` try-it loop |
+| `docs/design/combat_motion/` | combat motion research specs per weapon (`SWORD_GREATSWORD`, `SPEAR_STAFF`, `TIMING_TRANSITIONS_FEEL`), the motion pipeline (`PIPELINE.md`), the baseline clip audit and the weapon file conventions |
+| `docs/design/combat_motion/MOTION_WARPING_PLAN.md` | **planned, high priority:** motion warping, authored + procedural lower body (foot planting, leg IK), mid-swing retargeting; must land before the combat framework is final |
+| `docs/design/combat_motion/history/` | **read first when animating any class**: per-class iteration logs (`SWORD_ONEHAND.md`) with the owner's verdicts and the rules learned; archived clips + motion videos per pass in `assets/source/animation/history/<class>/` |
+| `docs/design/combat_motion/EXTERNAL_FEEDBACK.md` | external viewer feedback on shared previews, with diagnoses; baselines for blind A/B in `assets/source/animation/baseline/` |
+| `tools/preview_motion.py` | real-time GIF + MP4 motion previews of baked clips (side-by-side `--compare` with a baseline); required each animation pass |
+| `docs/design/combat_motion/FIXTURE_HANDOFF.md` | **start here to author the greatsword, spear and staff**: the sword-proven rig pipeline, rules, data contract, per-class checklist, references (Elden Ring frame studies per class), pitfalls; `tools/rig_diag.py` per-frame checks |
+| `docs/design/combat_motion/RIG_PIPELINE.md` | **current** combat animation pipeline: Blender control rig (`tools/combat_rig.py`, `combat_rig_blender.py`), retarget + anatomical arm model (`mocap_retarget.py`, `arm_model.py`), rig-owned clips list `assets/source/animation/rig_clips.json`, previews in `previews/rig_proof/` |
+| `docs/design/locomotion/LOCOMOTION_V3.md` | **player locomotion from motion capture** (Mixamo, raw files outside the repo): `tools/mocap_locomotion.py` (stride warp + leg IK, mirror, facing, measured speeds/contacts), start/stop/pivot transitions (`AnimationCore.transition`), the R15 speed constraint; Elden Ring reference `ELDEN_RING_LOCOMOTION_STUDY.md` |
+| `docs/design/combat_motion/ROUND3_VALIDATION.md` | current strict baked-XML results and owner gates; `round3_validation.json` records source/clip hashes and actual Active-window motion; current attack/hand/carry sheets in `previews/round3/`; `round3_staff_draft_probe.json` is a separate pre-final-repair, non-promoted draft snapshot |
+| `docs/design/combat_motion/STAFF_DRAFT_REVIEW.md` | owner review of live versus parked hybrid staff roles/timings; magic-only staffs need no melee alternate; separate draft-only previews/evidence are not runtime acceptance |
+| `docs/COMBAT_FOUNDATION.md` | **combat + weapon foundation contract** (build spec §7.9): ownership (movement / stance / combat / equipment), WeaponDefinition, Attack, Moveset, StanceSet, lifecycle, hit delivery, damage, network, equipment API, inventory/loot seams, how to add a weapon |
+| `docs/COMBAT_DEFENSE.md` | owner-directed primary-weapon parry/block contract, projectile/physical eligibility and future boss/offhand seams; shared stamina authority prerequisite and implementation gates |
 | `docs/PLAYER_UI.md` / `docs/PLAYER_ABILITIES.md` / `docs/EVENTS.md` | hub UI / player movement, stamina, lock-on and the weapon-movement contract / live events |
 | `docs/TOOLCHAIN_ACCESS.md` / `docs/PARTNER_SETUP.md` | Rojo, Studio, Blender setup / testing on your own place |
 | `docs/ADDENDUM_ASSET_PIPELINE.md` | future asset and procgen architecture (target, not built) |
 | `docs/BLUEPRINT_RECONCILIATION.md` | how the Biome Blueprint merged |
 | `docs/*_BLENDER_PROMPT.md` | build briefs: Crossroads, Fate Engine, Sky Citadel weapons |
 | `docs/design/LUCKBOUND_MGD_Original_v0.1.pdf` | original vision, authoritative on intent (a binary; don't read it unless asked) |
+
+### Current fixture refinement references
+
+| Path | Purpose |
+|---|---|
+| `tools/rig_clips/` | Per-weapon control-rig clip modules; one shared content-driven core, approved sword preserved |
+| `docs/design/combat_motion/fixture_foundation_validation.json` | Generic rig tool and sword-preservation evidence |
+| `docs/design/combat_motion/fixture_mixed_grip_validation.json` | Per-clip grip-binding and part-center seat proofs |
+| `docs/design/combat_motion/arm_continuity_validation.json` | Opt-in actual-joint continuity proof and default sword preservation |
+| `docs/design/combat_motion/exact_join_validation.json` | Opt-in full-pose attack join and default export preservation evidence |
+| `docs/design/combat_motion/support_grip_validation.json` | Opt-in coupled supporting-hand grip/arm planning proof; repeat with tools/test_arm_model.py |
+| `docs/design/combat_motion/combined_review_install.json` | Combined original-checkout installed clip hashes and rollback provenance |
+| `docs/design/combat_motion/REFINEMENT_HANDOFF.md` | Owner-requested Claude handoff: current checkout, failures, next steps and review rules |
+| `docs/design/combat_motion/history/GREATSWORD.md` / `SPEAR.md` / `STAFF.md` | Fixture draft passes, owner verdicts and exact failed measurements |
 
 ## 4. "I need toâ€¦" â†’ where
 
@@ -121,6 +147,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | player movement (own controller, profiles, stamina, jump, roll, weapon lock) | `Core/LocomotionCore.luau` (rules), `client/Controllers/LocomotionController.luau` (ControllerManager), `GameConfig.Locomotion`; doc `docs/PLAYER_ABILITIES.md` Â§1â€“Â§2.5, Â§6 |
 | lock-on and its camera | `Core/LockOnCore.luau`, `client/Controllers/LockOnController.luau`, `GameConfig.LockOn`, tag `Constants.NAMES.LOCK_ON_TAG`; doc `PLAYER_ABILITIES.md` Â§2.6 |
 | health and stamina bars (later charge) | `client/UI/Vitals.luau` |
+| **weapons, combat, stances, equipment** (what a weapon/attack/stance IS; how to add a weapon) | `docs/COMBAT_FOUNDATION.md` (contract); content `Content/Weapons/*`, `Content/Animations/Stances/*`; pure `Core/CombatCore`, `HitDeliveryCore`, `DamageCore`, `EquipmentCore`, stance resolution in `Core/AnimationCore`; server `Systems/CombatSystem`, `EquipmentSystem`; client `Controllers/CombatController`, `EquipmentController`, `WeaponDissolveController` (H: the weapon evaporates, §7.10 DISSOLVE), `CharacterAnimator.setStance/playCombatAction`; config `GameConfig.Combat`; validation `Schema.validateWeapons`; spec §7.9; Studio test `docs/TESTING.md` Test U |
 | player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` Â§2.7 |
 | rolling (Fate) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
 | expedition rifts (entrance/exit) | `Core/RiftCore.luau` (motion), `Util/RiftRig.luau` (build, seal/open), `client/Controllers/RiftController.luau`, `Core/ExpeditionCore.luau` (`payoutFor`), `GameConfig.Rift`; spec §7.8 |
@@ -134,6 +161,9 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | pick up the Ascendant or any Ethereal Scape enemy | `assets/source/enemies/ethereal_scape/CODEX_HANDOFF.md` |
 | animate / add VFX to a boss, or find a boss's construction work order | `docs/BOSS_ANIMATION_VFX.md` §9 |
 | design or change enemy behaviour / difficulty | docs/ENEMY_AI.md (build order in Â§12) |
+| the standard player body (every avatar on the default R15 body + scales, keeping accessories/clothing) | `src/shared/Util/AvatarStandard.luau`, `GameConfig.Avatar`; used by `server/init.server.luau` (Player_Ready spawn) and `/respawn` |
+| attack checks (exact part-box clearance, true head box, floor, off hand, steps) | `tools/attack_metrics.py`, `tools/part_clearance.py` |
+| attack authoring brief (greatsword / spear / staff attacks, charged heavy, Codex prompt) | `docs/design/combat_motion/ATTACK_HANDOFF.md`, `CODEX_ATTACKS_PROMPT.md` |
 | weapon lightning / charge | `src/shared/Util/WeaponFX.luau`, `Content/LightningRigs.luau` (generated by `ws_lance.py`), `client/Controllers/LightningController.luau` |
 | procedural generation asset preparation | `Util/AssetPreparation`, `ChunkAssetCore`, `GenerationAnchors`; `GameConfig.Expedition`; `docs/GENERATION_MIGRATION.md`; temporary Studio verification in `tools/verify_generation_*`, preserved JSON in `docs/benchmarks/generation_migration_*` |
 | tests | `tests/cases.luau`; CI runs them (a local `luau` CLI is optional) |

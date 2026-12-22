@@ -1,0 +1,44 @@
+{
+  "STANCE_HEAVY_EQUIP": {
+    "min_shoulder_blade_sat": -0.20704745249074863,
+    "min_lower_edge_gap": -0.14569316346131522,
+    "max_edge_down_error": 83.69832419627124,
+    "max_left_seat_gap": 4.9466084654135365
+  },
+  "STANCE_HEAVY_IDLE": {
+    "min_shoulder_blade_sat": 0.014729822848815077,
+    "min_lower_edge_gap": 0.038676303029640535,
+    "max_edge_down_error": 0.08016392154176483,
+    "max_left_seat_gap": 3.1302390412062845e-06
+  },
+  "STANCE_HEAVY_LOCKON": {
+    "min_shoulder_blade_sat": 0.014729822848814189,
+    "min_lower_edge_gap": 0.0386763030296402,
+    "max_edge_down_error": 0.08016392154176483,
+    "max_left_seat_gap": 3.1302390410630474e-06
+  },
+  "STANCE_HEAVY_RUN": {
+    "min_shoulder_blade_sat": -0.0005299734001963374,
+    "min_lower_edge_gap": 0.021862686818075128,
+    "max_edge_down_error": 0.0646448232904086,
+    "max_left_seat_gap": 2.6491531233448105e-06
+  },
+  "STANCE_HEAVY_SPRINT": {
+    "min_shoulder_blade_sat": -0.0006492758252601982,
+    "min_lower_edge_gap": 0.021946509988449603,
+    "max_edge_down_error": 0.08268996700143484,
+    "max_left_seat_gap": 2.9188547473728584e-06
+  },
+  "STANCE_HEAVY_UNEQUIP": {
+    "min_shoulder_blade_sat": -0.20185107009264802,
+    "min_lower_edge_gap": -0.14411267441864084,
+    "max_edge_down_error": 83.69786799363867,
+    "max_left_seat_gap": 4.913665176974081
+  },
+  "STANCE_HEAVY_WALK": {
+    "min_shoulder_blade_sat": -0.0009079678464500862,
+    "min_lower_edge_gap": 0.021401084472026932,
+    "max_edge_down_error": 0.0936920530179282,
+    "max_left_seat_gap": 2.7094115184692926e-06
+  }
+}

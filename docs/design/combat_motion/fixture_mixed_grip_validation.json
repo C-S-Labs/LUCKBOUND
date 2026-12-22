@@ -1,0 +1,704 @@
+{
+  "sword_preservation": {
+    "expected": 32,
+    "found": 32,
+    "committed_numerical_exact": 19,
+    "committed_max_delta": 1.0000000000287557e-06,
+    "pre_repair_numerical_exact": 32,
+    "pre_repair_max_delta": 0.0,
+    "rows": [
+      {
+        "name": "STANCE_ATK_SWEEP2H_H1",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_H2",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_JH",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_JL",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_JS",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_L1",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_L2",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP2H_L3",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_H1",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 81
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_H2",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 104
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_JH",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 77
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_JL",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 66
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_JS",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L1",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 55
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L1R",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 51
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L2",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 48
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L3",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 71
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ATK_SWEEP_L4",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 93
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_EQUIP",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_IDLE",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 156
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_LOCKON",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 110
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_RUN",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_SPRINT",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 26
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_UNEQUIP",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_ONEHAND_WALK",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 1.0000000000287557e-06,
+          "numerical_exact": false,
+          "different_numbers": 64
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_EQUIP",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_IDLE",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_LOCKON",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_RUN",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_SPRINT",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_UNEQUIP",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      },
+      {
+        "name": "STANCE_SWORD2H_WALK",
+        "committed": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        },
+        "pre_repair": {
+          "structure_equal": true,
+          "max_abs_delta": 0.0,
+          "numerical_exact": true,
+          "different_numbers": 0
+        }
+      }
+    ]
+  },
+  "staff_control_binding": [
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "control_palm_error": 5.65459309846469e-07,
+      "control_root_error": 3.371747880871523e-07,
+      "control_axis_departure": 0.0518697372866407
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "control_palm_error": 4.5000519962732493e-07,
+      "control_root_error": 3.2098083538618706e-07,
+      "control_axis_departure": 0.04994796406332061
+    },
+    {
+      "name": "STANCE_CASTMELEE_EQUIP",
+      "control_palm_error": 4.3901562281418546e-07,
+      "control_root_error": 2.9351883535969567e-07,
+      "control_axis_departure": 0.05440143960426275
+    },
+    {
+      "name": "STANCE_CASTMELEE_UNEQUIP",
+      "control_palm_error": 4.6932744228910274e-07,
+      "control_root_error": 2.9200193199910854e-07,
+      "control_axis_departure": 0.055071708544973876
+    }
+  ],
+  "staff_baked_alignment": [
+    {
+      "name": "STANCE_CASTER_IDLE",
+      "axis_departure": 0.06846236728799879,
+      "axis_normalized": 7.869551775057868e-05,
+      "right_palm_target_error": 0.6641347433747877,
+      "palm_start_error": 0.6641347433747877,
+      "palm_end_error": 0.6641347433747875,
+      "authored_target_reach_max": 1.6571267302170947,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTER_WALK",
+      "axis_departure": 0.038486764593103774,
+      "axis_normalized": 7.25255460652878e-05,
+      "right_palm_target_error": 0.6664795277504787,
+      "palm_start_error": 0.6634389293282786,
+      "palm_end_error": 0.6634389293282784,
+      "authored_target_reach_max": 1.667272570125483,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTER_RUN",
+      "axis_departure": 0.07654431350868424,
+      "axis_normalized": 7.70196583662735e-05,
+      "right_palm_target_error": 0.6717203015759468,
+      "palm_start_error": 0.6650637827516794,
+      "palm_end_error": 0.6644371210323845,
+      "authored_target_reach_max": 1.649747456830434,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTER_SPRINT",
+      "axis_departure": 0.08053893190662029,
+      "axis_normalized": 5.8544224500260925e-05,
+      "right_palm_target_error": 0.6766326049197865,
+      "palm_start_error": 0.6668366005423518,
+      "palm_end_error": 0.6668366005423516,
+      "authored_target_reach_max": 1.6445317812156126,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTER_LOCKON",
+      "axis_departure": 0.06846236728799879,
+      "axis_normalized": 7.869551775057868e-05,
+      "right_palm_target_error": 0.6641347433747877,
+      "palm_start_error": 0.6641347433747877,
+      "palm_end_error": 0.6641347433747875,
+      "authored_target_reach_max": 1.6571267302170947,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTER_EQUIP",
+      "axis_departure": 0.09085720724303357,
+      "axis_normalized": 6.90765669957291e-05,
+      "right_palm_target_error": 0.17730342598228552,
+      "palm_start_error": 3.4580493141469625e-07,
+      "palm_end_error": 1.181409233671881e-06,
+      "authored_target_reach_max": 1.8402285184182967,
+      "frames_target_over_1_82": 2
+    },
+    {
+      "name": "STANCE_CASTER_UNEQUIP",
+      "axis_departure": 0.07264529316455424,
+      "axis_normalized": 6.693280460508051e-05,
+      "right_palm_target_error": 0.17772180086515707,
+      "palm_start_error": 1.18140923370849e-06,
+      "palm_end_error": 3.4580493134497104e-07,
+      "authored_target_reach_max": 1.8402285184182967,
+      "frames_target_over_1_82": 2
+    },
+    {
+      "name": "STANCE_CASTMELEE_IDLE",
+      "axis_departure": 0.08968273514731047,
+      "axis_normalized": 7.217796547960354e-05,
+      "right_palm_target_error": 1.580083428553963e-06,
+      "palm_start_error": 7.172731455653162e-07,
+      "palm_end_error": 7.172731455965979e-07,
+      "authored_target_reach_max": 1.5715816873455861,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTMELEE_WALK",
+      "axis_departure": 0.0,
+      "axis_normalized": 7.526778593907925e-05,
+      "right_palm_target_error": 1.7096448988351863e-06,
+      "palm_start_error": 2.8104932295322046e-07,
+      "palm_end_error": 2.810493227480721e-07,
+      "authored_target_reach_max": 1.5811024367717277,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTMELEE_RUN",
+      "axis_departure": 0.08493397021898827,
+      "axis_normalized": 6.166704860328081e-05,
+      "right_palm_target_error": 0.001287718626226999,
+      "palm_start_error": 3.995393445031975e-07,
+      "palm_end_error": 0.001287718626226999,
+      "authored_target_reach_max": 1.558560902569022,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTMELEE_SPRINT",
+      "axis_departure": 0.08823818109183605,
+      "axis_normalized": 8.144928989651906e-05,
+      "right_palm_target_error": 1.3346890412980703e-06,
+      "palm_start_error": 4.818986809897159e-07,
+      "palm_end_error": 4.818986807858945e-07,
+      "authored_target_reach_max": 1.5506963177068436,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTMELEE_LOCKON",
+      "axis_departure": 0.08968273514731047,
+      "axis_normalized": 7.217796547960354e-05,
+      "right_palm_target_error": 1.580083428553963e-06,
+      "palm_start_error": 7.172731455653162e-07,
+      "palm_end_error": 7.172731455965979e-07,
+      "authored_target_reach_max": 1.5715816873455861,
+      "frames_target_over_1_82": 0
+    },
+    {
+      "name": "STANCE_CASTMELEE_EQUIP",
+      "axis_departure": 0.07256176212321819,
+      "axis_normalized": 8.92101542167258e-05,
+      "right_palm_target_error": 0.3506782624310029,
+      "palm_start_error": 3.264602719716574e-07,
+      "palm_end_error": 8.12173633674714e-07,
+      "authored_target_reach_max": 1.8402285184182967,
+      "frames_target_over_1_82": 1
+    },
+    {
+      "name": "STANCE_CASTMELEE_UNEQUIP",
+      "axis_departure": 0.08650075096398095,
+      "axis_normalized": 0.00010376072385315799,
+      "right_palm_target_error": 0.35044176217631545,
+      "palm_start_error": 8.12173633501952e-07,
+      "palm_end_error": 3.2646027188145235e-07,
+      "authored_target_reach_max": 1.8402285184182963,
+      "frames_target_over_1_82": 1
+    }
+  ],
+  "carry_binding_probe": {
+    "name": "PROBE_CASTER_CARRY",
+    "frames": 61,
+    "max_palm_target_error": 1.306902360433929e-06,
+    "max_axis_normalized": 7.798837887338396e-05,
+    "binding": {
+      "r_rel": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.49999999999999994,
+          0.8660254037844387
+        ],
+        [
+          0.0,
+          -0.8660254037844387,
+          0.49999999999999994
+        ]
+      ],
+      "g": [
+        0,
+        -0.9,
+        0
+      ]
+    }
+  },
+  "seat_and_source_probe": {
+    "centered_minus_joint": [
+      0.0,
+      0.19999999999999996,
+      0.0
+    ],
+    "expected_part_center": [
+      0.0,
+      0.2,
+      0.0
+    ],
+    "all32_source_setup_unchanged": true
+  },
+  "lead_independent_sword_comparison": "32/32 numerical exact against pre-repair export; structure equal excluding XML referent IDs"
+}

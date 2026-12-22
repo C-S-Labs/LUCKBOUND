@@ -676,6 +676,30 @@ CLIPS = {
     "AirDashRight": {"keys": mirror(AIRDASH_LEFT), "length": 0.2, "loop": False},
 }
 
+# Weapon stance fixtures (build spec 7.9): masked upper-body clips, defined in
+# tools/stance_clips.py. They are not baseline slots and never grounded.
+import stance_clips  # noqa: E402  (tools/ is on sys.path when this runs as a script)
+
+
+
+def motion_spec_ids():
+    """The ids of every non-demo spec in tools/motion_specs (read without solving), so the old fitter
+    pipeline can skip the clips a spec now owns."""
+    directory = os.path.join(ROOT, "tools", "motion_specs")
+    ids = set()
+    if os.path.isdir(directory):
+        for name in sorted(os.listdir(directory)):
+            if name.endswith(".py") and not name.startswith(("demo_", "_")):
+                ns = {}
+                with open(os.path.join(directory, name), encoding="utf-8") as f:
+                    exec(compile(f.read(), name, "exec"), ns)
+                for spec in ns["SPECS"] if "SPECS" in ns else [ns["SPEC"]]:
+                    ids.add(spec["id"])
+    return ids
+
+
+CLIPS.update(stance_clips.clips(motion_spec_ids()))
+
 
 # === XML =====================================================================
 
@@ -704,25 +728,69 @@ class Refs:
         return f"RBX{self.n:08X}"
 
 
-def pose_xml(part, frame_values, refs, indent):
-    values = NEUTRAL if part == "HumanoidRootPart" else frame_values[part]
+# MASK PRESETS (a clip's "mask" field). A string names a preset, a list/tuple is an explicit parts list
+# (the existing stance clips use one), and a dict {"preset": ..., "add": [...], "remove": [...]} edits a
+# preset. A part outside the mask is written at Weight 0, so the running gait keeps it.
+#   upper / carry : UpperTorso, both arm chains and both wrists (legs and pelvis stay with the gait)
+#   full          : every joint except HumanoidRootPart (LowerTorso, legs, feet, head, wrists included)
+MASK_UPPER = (
+    "UpperTorso",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+)
+# carry_main: a one-handed carry drives only the chest and the weapon arm; the free arm stays with the gait's own
+# swing (owner 2026-10-13: the keyed off arm read stiff next to the unarmed run).
+MASK_CARRY_MAIN = ("UpperTorso", "RightUpperArm", "RightLowerArm", "RightHand")
+MASK_PRESETS = {"upper": MASK_UPPER, "carry": MASK_UPPER, "carry_main": MASK_CARRY_MAIN, "full": tuple(PARTS)}
+
+
+def resolve_mask(mask):
+    """None (drive everything, the baseline clips) or a tuple of driven part names."""
+    if mask is None:
+        return None
+    if isinstance(mask, str):
+        if mask not in MASK_PRESETS:
+            raise ValueError(f"unknown mask preset {mask!r}")
+        return MASK_PRESETS[mask]
+    if isinstance(mask, dict):
+        parts = list(MASK_PRESETS[mask["preset"]]) if "preset" in mask else list(mask.get("parts", ()))
+        parts += [p for p in mask.get("add", ()) if p not in parts]
+        return tuple(p for p in parts if p not in mask.get("remove", ()))
+    return tuple(mask)
+
+
+def pose_xml(part, frame_values, refs, indent, mask=None):
+    """One Pose and its children. A MASKED clip (weapon stances) drives only the
+    parts in `mask`: every other part is written at Weight 0 with an identity
+    pose, so Roblox blends nothing from it and the running legs / root keep
+    their own animation. Structural ancestors of a masked part (LowerTorso)
+    are weight 0 too; they only exist to nest the Pose tree."""
+    driven = mask is None or part in mask
+    values = NEUTRAL if (part == "HumanoidRootPart" or not driven) else frame_values[part]
+    weight = 1 if driven else 0
     pad = "\t" * indent
-    children = "".join(pose_xml(c, frame_values, refs, indent + 1) for c in TREE[part])
+    children = "".join(pose_xml(c, frame_values, refs, indent + 1, mask) for c in TREE[part])
     return (
         f'{pad}<Item class="Pose" referent="{refs.next()}"><Properties>'
         f'<string name="Name">{part}</string>{cframe_xml(values)}'
         f'<token name="EasingDirection">0</token><token name="EasingStyle">0</token>'
-        f'<float name="Weight">1</float></Properties>\n{children}{pad}</Item>\n'
+        f'<float name="Weight">{weight}</float></Properties>\n{children}{pad}</Item>\n'
     )
 
 
 def build(name, clip):
     refs = Refs()
+    mask = resolve_mask(clip.get("mask"))
     frames = max(2, round(clip["length"] * FPS) + 1)
     body = []
-    for f in range(frames):
-        u = f / (frames - 1)
-        values = {p: sample(clip["keys"], p, u, clip["loop"]) for p in PARTS}
+    fractions = [k["t"] for k in clip["keys"]] if clip.get("preserve_keys") else [f / (frames - 1) for f in range(frames)]
+    for f, u in enumerate(fractions):
+        # Exact rig joins retain their local-pose keys; normal clips keep the existing Catmull-Rom resampling.
+        values = {p: channel(clip["keys"][f], p) for p in PARTS} if clip.get("preserve_keys") else {p: sample(clip["keys"], p, u, clip["loop"]) for p in PARTS}
         if clip.get("grounded"):
             values = ground(values)
         if clip.get("air"):
@@ -732,7 +800,7 @@ def build(name, clip):
         body.append(
             f'\t<Item class="Keyframe" referent="{refs.next()}"><Properties>'
             f'<string name="Name">Keyframe</string><float name="Time">{fmt(time)}</float>'
-            f"</Properties>\n{pose_xml('HumanoidRootPart', values, refs, 2)}\t</Item>\n"
+            f"</Properties>\n{pose_xml('HumanoidRootPart', values, refs, 2, mask)}\t</Item>\n"
         )
     return (
         '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" '
@@ -766,18 +834,78 @@ def check(name, clip):
     if clip["loop"] and keys[0]["pose"] != keys[-1]["pose"]:
         errors.append("a loop's last key must equal its first")
     start, end = sample(keys, "LowerTorso", 0), sample(keys, "LowerTorso", 1)
-    for c in range(3):
+    free_root = clip.get("free_root")  # a chained attack starts mid-motion and ends at rest
+    for c in range(0 if free_root else 3):
         if abs(((end[c] - start[c]) + 180) % 360 - 180) > 1e-6:
             errors.append("the root must end upright (a whole number of turns)")
             break
     for c in range(3, 6):
-        if not clip.get("grounded") and abs(end[c] - start[c]) > 1e-6:
+        if not clip.get("grounded") and not free_root and abs(end[c] - start[c]) > 1e-6:
             errors.append("the root must end where it began (no drift)")
             break
     return [f"{name}: {e}" for e in errors]
 
 
-def main():
+def write_clips(clips, directory):
+    """Writes the given {name: clip} to `directory` as .rbxmx (scratch sets for the preview and checker)."""
+    os.makedirs(directory, exist_ok=True)
+    for name, clip in clips.items():
+        errors = check(name, clip)
+        if errors:
+            raise ValueError("; ".join(errors))
+        with open(os.path.join(directory, f"{name}.rbxmx"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(build(name, clip))
+
+
+def load_motion_clips():
+    """SOLVED clips: every tools/motion_specs/*.py spec file whose name does not start with demo_ or _ is solved
+    by tools/motion_solver.py (files in name order, specs in file order, so chain_from resolves against
+    earlier specs) and its clips REPLACE any old-pipeline clip of the same name."""
+    directory = os.path.join(ROOT, "tools", "motion_specs")
+    if not os.path.isdir(directory):
+        return {}
+    import motion_solver
+
+    specs = []
+    for name in sorted(os.listdir(directory)):
+        if name.endswith(".py") and not name.startswith(("demo_", "_")):
+            specs.extend(motion_solver.load_spec(os.path.join(directory, name)))
+    if not specs:
+        return {}
+    return {k: v[0] for k, v in motion_solver.solve_specs(specs).items()}
+
+
+def rig_owned():
+    """Clip names authored on the Blender control rig (tools/combat_rig.py --install writes the list). The
+    generator neither writes nor removes these: the rig's baked .rbxmx files are the source of truth."""
+    path = os.path.join(ROOT, "assets", "source", "animation", "rig_clips.json")
+    if not os.path.isfile(path):
+        return set()
+    import json
+
+    with open(path, encoding="utf-8") as f:
+        return set(json.load(f))
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    solved = load_motion_clips()
+    CLIPS.update(solved)
+    rig = rig_owned()
+    for name in rig:
+        CLIPS.pop(name, None)
+    import grip_table
+
+    # Every STANCE_* clip (old fit, solved or rig-made) must match a PreviewKey in the game data and vice versa.
+    grip_table.check_clip_names({n for n in set(CLIPS) | rig if n.startswith("STANCE_")})  # rig also owns the mocap gait clips
+    if "--scratch" in argv:
+        # python tools/gen_player_anims.py --scratch DIR [--only NAME,NAME]: bake clips into DIR and touch
+        # nothing under assets/ (no GroundSpeeds, no stale cleanup).
+        directory = argv[argv.index("--scratch") + 1]
+        only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(CLIPS)
+        write_clips({n: CLIPS[n] for n in only}, directory)
+        print(f"wrote {len(only)} clips to {directory}")
+        return
     errors = [e for name, clip in CLIPS.items() for e in check(name, clip)]
     if errors:
         print("\n".join(errors))
@@ -788,6 +916,12 @@ def main():
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(build(name, clip))
         print(f"wrote {os.path.relpath(path, ROOT)}")
+
+    # Stance clips this run no longer produces are stale: remove them.
+    for stale in sorted(os.listdir(OUT_DIR)):
+        if stale.startswith("STANCE_") and stale.endswith(".rbxmx") and stale[:-6] not in CLIPS and stale[:-6] not in rig:
+            os.remove(os.path.join(OUT_DIR, stale))
+            print(f"removed stale {stale}")
 
     # The measured ground speed of every looping gait clip, for playback.
     lines = [
@@ -800,14 +934,43 @@ def main():
         "",
         "return {",
     ]
+    # Gait clips made from motion capture (tools/mocap_locomotion.py) carry their own measured speeds and foot
+    # contacts; they replace the generated clip of the same name.
+    loco = {"speeds": {}, "contacts": {}}
+    loco_path = os.path.join(ROOT, "assets", "source", "animation", "locomotion_speeds.json")
+    if os.path.isfile(loco_path):
+        import json
+
+        with open(loco_path, encoding="utf-8") as f:
+            loco = json.load(f)
+    measured = {}
     for name, clip in CLIPS.items():
         if clip["loop"] and clip.get("grounded") and name != "Idle":
-            lines.append(f"\t{name} = {ground_speed(clip):.2f},")
+            measured[name] = ground_speed(clip)
+    measured.update(loco.get("speeds", {}))
+    for name, value in measured.items():
+        lines.append(f"\t{name} = {value:.2f},")
     lines.append("}")
     speeds = os.path.join(ROOT, "src", "shared", "Content", "Animations", "GroundSpeeds.luau")
     with open(speeds, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     print(f"wrote {os.path.relpath(speeds, ROOT)}")
+    contacts = [
+        "--!strict",
+        "-- GENERATED by tools/gen_player_anims.py from tools/mocap_locomotion.py's measurements -- do not edit.",
+        "--",
+        "-- Where each gait loop's LEFT foot strikes the ground, as a fraction of its cycle. CharacterAnimator",
+        "-- reads the gait's phase from it to start a stop clip on the foot that is down (AnimationCore.plantedFoot).",
+        "",
+        "local contacts: { [string]: number } = {",
+    ]
+    for name, value in sorted(loco.get("contacts", {}).items()):
+        contacts.append(f"\t{name} = {value:.3f},")
+    contacts += ["}", "", "return contacts"]
+    path = os.path.join(ROOT, "src", "shared", "Content", "Animations", "GaitContacts.luau")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(contacts) + "\n")
+    print(f"wrote {os.path.relpath(path, ROOT)}")
 
 
 if __name__ == "__main__":

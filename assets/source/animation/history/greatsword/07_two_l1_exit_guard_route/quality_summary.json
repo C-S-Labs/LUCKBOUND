@@ -1,0 +1,15 @@
+{
+  "normalized_retained_node_max": {
+    "frame": 2,
+    "t": 0.0624805,
+    "deg": 24.999989545973378,
+    "joint": "RightUpperArm"
+  },
+  "actual30hz_max": {
+    "t": 0.13333333333333333,
+    "joint": [
+      25.244104029128362,
+      "RightLowerArm"
+    ]
+  }
+}

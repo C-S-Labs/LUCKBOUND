@@ -1,0 +1,29 @@
+LUCKBOUND Blender profile check passed
+00:00.469  blend            | Read blend: "C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\correction1\greatsword_lights.blend"
+combat_rig: STANCE_ATK_HEAVY_L1 60 frames
+combat_rig: STANCE_ATK_HEAVY_L2 63 frames
+combat_rig: STANCE_ATK_HEAVY_L3 52 frames
+combat_rig: STANCE_HEAVY1H_EQUIP 31 frames
+combat_rig: STANCE_HEAVY1H_IDLE 61 frames
+combat_rig: STANCE_HEAVY1H_LOCKON 61 frames
+combat_rig: STANCE_HEAVY1H_RUN 21 frames
+combat_rig: STANCE_HEAVY1H_SPRINT 17 frames
+combat_rig: STANCE_HEAVY1H_UNEQUIP 31 frames
+combat_rig: STANCE_HEAVY1H_WALK 37 frames
+combat_rig: STANCE_HEAVY_EQUIP 31 frames
+combat_rig: STANCE_HEAVY_IDLE 61 frames
+combat_rig: STANCE_HEAVY_LOCKON 61 frames
+combat_rig: STANCE_HEAVY_RUN 21 frames
+combat_rig: STANCE_HEAVY_SPRINT 17 frames
+combat_rig: STANCE_HEAVY_UNEQUIP 31 frames
+combat_rig: STANCE_HEAVY_WALK 37 frames
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 185, 'sh': 110, 'fl': 74, 'dv': 180, 'continuity_limit_feasible': True}, 'Left': {'p': 94, 'sh': 106, 'fl': 42, 'dv': 47, 'continuity_limit_feasible': True}}
+mocap_retarget: 60 frames, 1.84s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\correction1\clips\STANCE_ATK_HEAVY_L1.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 107, 'sh': 110, 'fl': 41, 'dv': 67, 'continuity_limit_feasible': False, 'minimum_peak_joint_step': 25.389164079115535}, 'Left': {'p': 185, 'sh': 174, 'fl': 42, 'dv': 137, 'continuity_limit_feasible': True}}
+mocap_retarget: 63 frames, 1.94s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\correction1\clips\STANCE_ATK_HEAVY_L2.rbxmx
+arm_model worst (pronation p, shoulder twist sh, wrist flex fl / dev dv): {'Right': {'p': 119, 'sh': 141, 'fl': 67, 'dv': 67, 'continuity_limit_feasible': True}, 'Left': {'p': 106, 'sh': 113, 'fl': 40, 'dv': 126, 'continuity_limit_feasible': False, 'minimum_peak_joint_step': 27.583714410804397}}
+mocap_retarget: 52 frames, 1.59s, hip scale 1.00 -> C:\Dev\luckbound\.claude\worktrees\luckbound-combat-weapon-foundation-b80071\build\greatsword_attacks\correction1\clips\STANCE_ATK_HEAVY_L3.rbxmx

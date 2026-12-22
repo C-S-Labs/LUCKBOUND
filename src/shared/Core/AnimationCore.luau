@@ -41,6 +41,59 @@ function AnimationCore.smoothAlpha(dt: number, seconds: number): number
 	return 1 - math.exp(-dt / seconds)
 end
 
+--- Fade selection for an attack clip. `presentation` may carry the optional
+--- per-attack FadeInSeconds / FadeOutSeconds / ChainFadeInSeconds (they win over
+--- the global tunables). Returns (fadeIn, fadeOut, previousFadeOut): the new
+--- clip's fade-in, its own eventual fade-out, and how long the PREVIOUS attack
+--- clip takes to leave. A chained start crossfades: the previous clip leaves
+--- over the same time the new one arrives; an entry start keeps the plain fade.
+function AnimationCore.combatFades(
+	presentation: any,
+	chained: boolean,
+	config: any
+): (number, number, number)
+	local tune = config.CharacterAnimation
+	local p = if type(presentation) == "table" then presentation else {}
+	local fadeOut = p.FadeOutSeconds or tune.CombatFadeOutSeconds
+	if chained then
+		local fadeIn = p.ChainFadeInSeconds or tune.CombatChainFadeInSeconds
+		return fadeIn, fadeOut, fadeIn
+	end
+	return p.FadeInSeconds or tune.CombatFadeInSeconds, fadeOut, tune.CombatFadeOutSeconds
+end
+
+--- Moves the combat-suppression factor (0..1) toward 1 while an attack track
+--- plays and toward 0 otherwise, linearly over `inSeconds` / `outSeconds`.
+function AnimationCore.suppressStep(
+	factor: number,
+	active: boolean,
+	dt: number,
+	inSeconds: number,
+	outSeconds: number
+): number
+	if active then
+		if inSeconds <= 0 then
+			return 1
+		end
+		return math.min(1, factor + dt / inSeconds)
+	end
+	if outSeconds <= 0 then
+		return 0
+	end
+	return math.max(0, factor - dt / outSeconds)
+end
+
+--- Multiplier for one procedural component at suppression `factor`: 1 with no
+--- attack, `residual` (0 = removed, 1 = untouched) at full suppression.
+function AnimationCore.suppressScale(factor: number, residual: number): number
+	return 1 - math.clamp(factor, 0, 1) * (1 - residual)
+end
+
+--- Whether an attack may START now. An attack already running is never asked.
+function AnimationCore.canStartAttack(grounded: boolean, allowAirborne: boolean): boolean
+	return grounded or allowAirborne
+end
+
 --- A velocity split along the character's facing: (forward, right), in the
 --- velocity's units. Facing is a flat direction (x, z), not necessarily unit.
 function AnimationCore.localVelocity(
@@ -158,7 +211,9 @@ end
 --- for anything behind the head, so the head never snaps round.
 function AnimationCore.headLook(x: number, y: number, z: number, config: any): (number, number)
 	local tuning = config.CharacterAnimation
-	if -z <= 0.05 then
+	-- Looking behind: the head holds over the nearer shoulder (clamped below) and only centres when the look is
+	-- almost straight back, where left and right are ambiguous.
+	if z >= tuning.HeadLookBehindCentre then
 		return 0, 0
 	end
 	local yaw = math.atan2(-x, -z)
@@ -167,6 +222,29 @@ function AnimationCore.headLook(x: number, y: number, z: number, config: any): (
 	local maxYaw = math.rad(tuning.MaxHeadYawDegrees)
 	local maxPitch = math.rad(tuning.MaxHeadPitchDegrees)
 	return clamp(yaw, -maxYaw, maxYaw), clamp(pitch, -maxPitch, maxPitch)
+end
+
+--- CARRY SYNC: a weapon carry clip rides on a gait clip of a different length. Returns the carry's playback rate
+--- (so both cover their cycle in the same time) and, when the carry has drifted more than `tolerance` seconds
+--- from the gait's phase (+ `offset`, a fraction of the cycle), the TimePosition to snap it to (else nil).
+function AnimationCore.carrySync(
+	gaitTime: number,
+	gaitLength: number,
+	gaitSpeed: number,
+	carryTime: number,
+	carryLength: number,
+	offset: number,
+	tolerance: number
+): (number?, number?)
+	if gaitLength <= 0 or carryLength <= 0 then
+		return nil, nil
+	end
+	local rate = gaitSpeed * carryLength / gaitLength
+	local phase = (gaitTime / gaitLength + offset) % 1
+	local want = phase * carryLength
+	local drift = math.abs(carryTime - want)
+	drift = math.min(drift, carryLength - drift)
+	return rate, if drift > tolerance then want else nil
 end
 
 --- LANDING: "NONE", "SOFT" or "HARD", from the downward speed at impact.
@@ -259,6 +337,38 @@ function AnimationCore.turnInPlace(speed: number, yawRate: number, config: any):
 	return tuning.TurnInPlaceWeight
 end
 
+--- LOCOMOTION TRANSITIONS (owner, 2026-10-09: Elden Ring-style starts, stops and pivots between the gait loops).
+--- Which one-shot, if any, begins this frame. `m` = {
+---   Speed (studs/s, horizontal, now), PeakSpeed (the highest speed over the last StopLookbackSeconds),
+---   Held (is movement input held), Reversal (degrees between the held direction and the current velocity),
+---   Grounded, Busy (a roll, an attack or a transition already owns the body), Sprinting }.
+--- Returns "Stop" / "Pivot" / "Start" with the gait tier ("Walk" / "Run"), or nil.
+function AnimationCore.transition(m: any, config: any): (string?, string?)
+	local tuning = config.CharacterAnimation
+	if not m.Grounded or m.Busy then
+		return nil, nil
+	end
+	local tier = if m.PeakSpeed >= tuning.TransitionRunSpeed or m.Sprinting then "Run" else "Walk"
+	if not m.Held and m.PeakSpeed >= tuning.StopMinSpeed and m.Speed < m.PeakSpeed then
+		return "Stop", tier
+	end
+	if m.Held and m.Speed >= tuning.PivotMinSpeed and m.Reversal >= tuning.PivotMinDegrees then
+		-- One pivot (the braking plant) at any pace: the body's turn is the controller's.
+		return "Pivot", "Run"
+	end
+	if m.Held and m.PeakSpeed < tuning.IdleSpeed and m.Speed >= tuning.IdleSpeed then
+		return "Start", "Walk"
+	end
+	return nil, nil
+end
+
+--- Which foot is PLANTED at `phase` (0..1) of a gait loop whose left foot strikes the ground at `leftContact`:
+--- the left foot is down for the half cycle after its strike. A stop clip that begins on that foot is chosen.
+function AnimationCore.plantedFoot(phase: number, leftContact: number): string
+	local since = (phase - leftContact) % 1
+	return if since < 0.5 then "Left" else "Right"
+end
+
 --- The running sound's playback rate at this speed: normal at
 --- RunningSoundSpeed, faster with speed, capped.
 function AnimationCore.runningSoundRate(speed: number, config: any): number
@@ -322,6 +432,14 @@ AnimationCore.SLOTS = {
 	"AirDashRight",
 	"TurnLeft",
 	"TurnRight",
+	-- Locomotion transitions (AnimationCore.transition): starting off, stopping on the planted foot, the 180 pivot.
+	"WalkStart",
+	"WalkStopLeft",
+	"WalkStopRight",
+	"RunStopLeft",
+	"RunStopRight",
+	"WalkPivot",
+	"RunPivot",
 }
 
 function AnimationCore.validateSet(set: any): (boolean, { string })
@@ -345,6 +463,180 @@ function AnimationCore.validateSet(set: any): (boolean, { string })
 		end
 	end
 	return #errors == 0, errors
+end
+
+-- === WEAPON STANCES (docs/COMBAT_FOUNDATION.md section 7) ====================
+-- A stance is an upper-body overlay on the SHARED locomotion: its clips play
+-- at Action priority over the baseline gait, weighted by the same gait weights,
+-- so the legs keep running underneath. Every slot is optional; a missing one
+-- falls back along the chain below and, at the end of it, to NO overlay (the
+-- baseline shows through). Unarmed is simply no stance.
+
+--- The stance slots CharacterAnimator reads. Declared slots outside this list
+--- are a content error, so nothing is declared that nothing plays.
+AnimationCore.STANCE_SLOTS = {
+	"Idle",
+	"Walk",
+	"Run",
+	"Sprint",
+	"CombatReady",
+	"LockOn",
+	"Rise",
+	"Fall",
+	"Equip",
+	"Unequip",
+}
+
+local STANCE_FALLBACK: { [string]: { string } } = {
+	Idle = { "Idle" },
+	Walk = { "Walk", "Idle" },
+	Run = { "Run", "Walk", "Idle" },
+	Sprint = { "Sprint", "Run", "Walk", "Idle" },
+	CombatReady = { "CombatReady", "Idle" },
+	LockOn = { "LockOn", "CombatReady", "Idle" },
+	Rise = { "Rise", "Idle" },
+	Fall = { "Fall", "Idle" },
+	Equip = { "Equip" },
+	Unequip = { "Unequip" },
+}
+
+--- A clip { AnimationId?, PreviewKey? } to a playable id: a published id wins;
+--- otherwise the Studio preview registered for its key (`previewIds`).
+function AnimationCore.clipId(clip: any, previewIds: { [string]: string }?): string?
+	if type(clip) ~= "table" then
+		return nil
+	end
+	local id = clip.AnimationId
+	if type(id) == "string" and id ~= "" then
+		return id
+	end
+	local key = clip.PreviewKey
+	if type(key) == "string" and previewIds and previewIds[key] then
+		return previewIds[key]
+	end
+	return nil
+end
+
+--- Which stance slot actually provides `name` (following the fallback
+--- chain), or nil for "no overlay". Pure, so every class's fallbacks are tested.
+function AnimationCore.stanceSlot(
+	stance: any,
+	name: string,
+	previewIds: { [string]: string }?
+): string?
+	if not stance or not stance.Slots then
+		return nil
+	end
+	local chain = STANCE_FALLBACK[name]
+	if not chain then
+		return nil
+	end
+	for _, slotName in chain do
+		if AnimationCore.clipId(stance.Slots[slotName], previewIds) then
+			return slotName
+		end
+	end
+	return nil
+end
+
+--- A BASELINE slot after the stance's whole-slot overrides: the stance's
+--- clip when it overrides `name`, else the shipped baseline id.
+function AnimationCore.resolveBaseSlot(
+	baseline: { [string]: string },
+	stance: any,
+	name: string,
+	previewIds: { [string]: string }?
+): string?
+	if stance and stance.SlotOverrides then
+		local id = AnimationCore.clipId(stance.SlotOverrides[name], previewIds)
+		if id then
+			return id
+		end
+	end
+	return AnimationCore.slot(baseline, name)
+end
+
+--- THE RESOLUTION. Given the gait weights the animator already computed
+--- (`gait` = { Idle, Walk, Run, Sprint, Rise, Fall }, 0..1) and whether the
+--- body is locked on / combat-ready, returns how strongly each stance slot
+--- should play: { [slotName] = weight }. Empty for unarmed or when nothing
+--- resolves. At rest a lock-on shows LockOn, combat-ready shows CombatReady
+--- (each falling back to Idle); moving gaits keep the same gait weights as the
+--- baseline, so the stance never changes how fast or where the body goes.
+function AnimationCore.stanceWeights(
+	stance: any,
+	gait: { [string]: number },
+	flags: any,
+	previewIds: { [string]: string }?
+): { [string]: number }
+	local out: { [string]: number } = {}
+	if not stance then
+		return out
+	end
+	for key, weight in gait do
+		if weight > 0 then
+			local name = key
+			if key == "Idle" then
+				name = if flags.LookAt
+					then "LockOn"
+					elseif flags.CombatReady then "CombatReady"
+					else "Idle"
+			end
+			local slotName = AnimationCore.stanceSlot(stance, name, previewIds)
+			if slotName then
+				out[slotName] = (out[slotName] or 0) + weight
+			end
+		end
+	end
+	return out
+end
+
+--- Boot-time check of one stance (Schema.validateWeapons).
+function AnimationCore.validateStance(stance: any, label: string): { string }
+	local errors: { string } = {}
+	local function bad(message: string)
+		table.insert(errors, `{label}: {message}`)
+	end
+	if type(stance) ~= "table" or type(stance.Id) ~= "string" then
+		bad("a stance needs a string Id")
+		return errors
+	end
+	local function checkClip(where: string, clip: any)
+		if type(clip) ~= "table" then
+			bad(`{where} must be a clip table`)
+			return
+		end
+		local hasId = type(clip.AnimationId) == "string" and clip.AnimationId ~= ""
+		local hasKey = type(clip.PreviewKey) == "string" and clip.PreviewKey ~= ""
+		if not hasId and not hasKey then
+			bad(`{where} needs an AnimationId or a PreviewKey`)
+		end
+		if hasId and not string.match(clip.AnimationId, "^rbxassetid://%d+$") then
+			bad(`{where} AnimationId is not an rbxassetid:// id`)
+		end
+		if hasKey and not string.match(clip.PreviewKey, "^STANCE_[A-Z0-9_]+$") then
+			bad(`{where} PreviewKey must look like STANCE_<NAME>`)
+		end
+	end
+	if stance.Slots ~= nil then
+		for name, clip in stance.Slots do
+			if not table.find(AnimationCore.STANCE_SLOTS, name) then
+				bad(`unknown stance slot '{tostring(name)}'`)
+			else
+				checkClip(`Slots.{name}`, clip)
+			end
+		end
+	end
+	if stance.SlotOverrides ~= nil then
+		for name, clip in stance.SlotOverrides do
+			if not table.find(AnimationCore.SLOTS, name) then
+				bad(`unknown baseline slot '{tostring(name)}' in SlotOverrides`)
+			else
+				checkClip(`SlotOverrides.{name}`, clip)
+			end
+		end
+	end
+	return errors
 end
 
 return AnimationCore

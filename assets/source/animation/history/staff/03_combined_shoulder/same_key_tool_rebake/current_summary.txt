@@ -1,0 +1,4 @@
+STANCE_CASTER_EQUIP clear -0.703 hilt -0.627 elev 165.6 reach 1.745 turn 35.5 step 25.0
+STANCE_CASTER_UNEQUIP clear -0.703 hilt -0.627 elev 164.1 reach 1.745 turn 35.5 step 24.9
+STANCE_CASTMELEE_EQUIP clear -0.542 hilt -0.451 elev 167.2 reach 1.707 turn 35.5 step 32.5
+STANCE_CASTMELEE_UNEQUIP clear -0.542 hilt -0.451 elev 166.9 reach 1.707 turn 35.5 step 32.0
