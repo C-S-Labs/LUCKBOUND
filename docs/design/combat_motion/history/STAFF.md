@@ -1,5 +1,8 @@
 # Staff fixture rig history
 
+**Owner direction (2026-12-22, after trying the fixture in Studio; not started):** the cast fixture needs major work. Some of the positioning is good; ask
+which before replacing a carry.
+
 Rules and every owner verdict: see SWORD_ONEHAND.md. Retain current 7.5-stud fixture length and existing fixed shaft seats; head-up caster and upright melee were first-pass targets. No mid-clip regrips.
 
 | Pass | Commit | Change | Verdict | Owner notes | Lesson |

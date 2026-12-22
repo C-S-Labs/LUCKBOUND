@@ -1,5 +1,8 @@
 # Spear â€” iteration log
 
+**Owner direction (2026-12-22, after trying the fixture in Studio; not started):** the thrust attack system needs an ENTIRE rework. Some positioning may be
+kept; ask which before replacing a carry.
+
 Read the rules and every owner verdict in `SWORD_ONEHAND.md`; `FIXTURE_HANDOFF.md` owns this pass contract.
 
 | Pass | Commit | Change | Verdict | Owner notes | Lesson |

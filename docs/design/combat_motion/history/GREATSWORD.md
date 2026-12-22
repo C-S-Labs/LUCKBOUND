@@ -1,5 +1,8 @@
 # Greatsword — iteration log
 
+**Owner direction (2026-12-22, after trying the fixture in Studio; not started):** KEEP how the weapon is held (the held position, `STANCE_HEAVY_*`; which
+of idle, walk and lock-on is not yet specified). Everything else may be majorly reworked, attacks included.
+
 Rules: follow [SWORD_ONEHAND.md](SWORD_ONEHAND.md), [FIXTURE_HANDOFF.md](../FIXTURE_HANDOFF.md) and
 [GREATSWORD_FRAME_STUDY.md](../GREATSWORD_FRAME_STUDY.md). Rig keys only; keep fixed two-hand seats,
 shoulder direction across carries, actual gait phase, head level, anatomical reaches and per-frame clearance.
