@@ -36,6 +36,35 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 288 — 2026-12-22 — Sword: heavier wind-up, draw into the resting hand, new run and sprint
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,559 passing
+
+### Done
+- **Wind-up inertia** (owner: starts slow, gets faster, comes down quickly): `tools/windup.py` re-times the lift of SWEEP_L1, L1R
+  and H1. Poses, blade path and edge unchanged; L1 gains 0.11 s, L1R 0.05 s, H1 none; Sword.luau timings moved to match.
+  Entry fades 0.12 s so a swing out of a run or a turn does not snap. `combat_rig.py export` applies the same re-timing.
+- **Draw**: the sword forms in the hand where the arm hangs (`StanceSet.RelaxedIdle`, `DrawSwapSeconds = 0`, `DrawSeconds` 0.6).
+  The ready carry rises for an attack or a lock-on and lowers afterwards (`AnimationCore.carryReadiness`, `CarryRelaxSeconds`).
+- **Run and sprint** (owner: stiff, bouncing, a gallop with no stride): `tools/run_gait.py` replaces the captured RunForward and
+  Sprint and the one-hand run / sprint carries. Even 50/50 steps, feet land about 1 stud ahead (was 0.4), blade steady and forward.
+- Combat lifecycle tests read L1's timings from the content instead of typed-in seconds.
+
+### Decisions made
+- The sprint's cross-body tuck (2026-10-08) is replaced: the owner rejected any run with the blade trailing back.
+- The legs are shared, so the unarmed run and sprint change too.
+
+### Stopped at
+Not played in Studio. Two-hand sword keeps its old wind-ups and always-ready carry.
+
+### Next
+1. Owner Studio check: first swing, draw / put away, run, sprint, roll.
+2. Owner choice on attack variety (running attack, attack out of a roll), then the two-hand sword's wind-ups.
+
+### Leftovers
+Replaced clips are archived in `assets/source/animation/history/sword_onehand/19_windup_stride_draw/before/`. windup.py reads three
+of them: keep those. The other four can go once the owner accepts the new run and sprint in Studio.
+
+---
 ## Session 287 — 2026-12-22 — Roll: short dive, 20 studs, soft dust; joined with the combat branch
 **Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,556 passing
 

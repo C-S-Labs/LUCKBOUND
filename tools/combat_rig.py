@@ -810,6 +810,11 @@ def main():
             elif c["mask"] == "full":  # owner 2026-10-09: attacks play slightly faster than authored
                 args += ["--speed", str(ATTACK_SPEED)]
             mocap_retarget.main(args)
+            import windup
+
+            if name in windup.SPECS:  # the lift builds momentum (owner 2026-12-22); arms and chains stay as solved
+                baked = os.path.join(out_dir, f"{name}.rbxmx")
+                windup.apply(baked, baked, name)
             with open(arms_out, encoding="utf-8") as fh:
                 arms[name] = json.load(fh)
         actions = list(actions.values())

@@ -37,6 +37,11 @@ need to see a point. Commits are on `claude/luckbound-combat-weapon-foundation-b
     (relative to the torso) at or below ~95 deg except briefly at a wind-up peak, and never jerk an arm 30+ deg per
     frame. The solver now penalises elevation above 95 (strongly above 110) (pass 12).
 
+16. **A wind-up is ONE movement with inertia**: slow start, building speed, a short hang at the top, then the fast cut. Never let
+    each wind-up key ease to a stop (the tip lurches). `tools/windup.py` does this without touching the poses (pass 19).
+17. **Out of a fight the arm hangs**; the ready carry belongs to combat and the moments after a swing (pass 19).
+18. **A run strides**: even steps, the foot landing well ahead of the body, the blade steady and never trailing (pass 19).
+
 ## Passes
 
 | # | Commit | Pass | Verdict | Owner notes (essence) | Lesson |

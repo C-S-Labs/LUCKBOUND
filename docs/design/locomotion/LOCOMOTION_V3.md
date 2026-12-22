@@ -122,6 +122,12 @@ Five candidate XMLs and before/after measurements live in `build/idle_stop_owner
 only those five after review. Keep existing production clips and before snapshots until owner Studio accepts
 this replacement; disposable scratch outputs can then be removed once the evidence is retained.
 
+## Iteration 8 (owner, 2026-12-22): RunForward and Sprint re-authored
+
+Owner: the run is stiff, bouncy and gallops with no stride. Measured: steps 54/46, front foot 0.4 studs ahead and 1.4 behind. Both
+loops now come from `tools/run_gait.py` (one ankle path, two-bone IK, half a cycle apart): feet about 1.0 ahead, 11.76 and 18.93
+studs/s, 3.3 steps/s at the hub run (was 3.8). `mocap_locomotion.py` skips these two slots. The other gaits are unchanged.
+
 ## Not yet done
 
 - Turn on the spot (slots `TurnLeft/Right` exist but are never played; procedural) and pivot body-turn sync with the

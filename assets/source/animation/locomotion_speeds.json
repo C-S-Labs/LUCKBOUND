@@ -12,10 +12,10 @@
  },
  "speeds": {
   "RunBackward": 5.97,
-  "RunForward": 8.51,
+  "RunForward": 11.76,
   "RunLeft": 6.48,
   "RunRight": 6.17,
-  "Sprint": 15.89,
+  "Sprint": 18.93,
   "WalkBackward": 2.31,
   "WalkForward": 2.4,
   "WalkLeft": 2.74,

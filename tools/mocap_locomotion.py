@@ -736,8 +736,12 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
     out_dir = argv[argv.index("--out") + 1] if "--out" in argv else OUT
-    clips = build_set()
-    speeds, contacts = {}, {}
+    import run_gait
+
+    clips = {slot: clip for slot, clip in build_set().items() if slot not in run_gait.GAITS}  # run_gait.py owns those
+    with open(SPEEDS, encoding="utf-8") as fh:
+        kept = json.load(fh)
+    speeds, contacts = ({slot: kept[key][slot] for slot in run_gait.GAITS} for key in ("speeds", "contacts"))
     for slot, (frames, loop) in clips.items():
         if only and slot not in only:
             continue

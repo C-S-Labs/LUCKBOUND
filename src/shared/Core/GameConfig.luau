@@ -1942,6 +1942,10 @@ local GameConfig = {
 		-- After an attack the body stays combat-ready (the CombatReady carry,
 		-- where a stance has one) this long before settling to Idle.
 		CombatReadySeconds = 2.5,
+		-- A stance with RelaxedIdle: the arm lowers from the ready carry this slowly once the fight is over, and
+		-- comes up this fast for a lock-on or an attack (seconds).
+		CarryRelaxSeconds = 0.55,
+		CarryReadySeconds = 0.14,
 		-- A weapon carry's arm swing is locked to the gait clip's phase; it is re-snapped when it drifts further than
 		-- this (seconds). CarryPhaseOffset (fraction of a cycle per carry slot) aligns the swing with the legs:
 		-- 0 = the carry's phase 0 (sword arm forward) on the gait's phase 0.

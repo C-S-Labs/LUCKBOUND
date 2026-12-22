@@ -92,6 +92,8 @@ local combatInSeconds = 0
 local combatOutSeconds = 0
 local combatSuppress = 0
 local combatReadyUntil = 0
+-- How far the ready carry is raised at rest (AnimationCore.carryReadiness).
+local carryReady = 0
 -- One-shot tracks loaded for the current rig, by action id.
 local actionTracks: { [string]: AnimationTrack } = {}
 
@@ -968,6 +970,9 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 			LookAt = ctx.LookAt ~= nil and not ctx.Sprinting,
 			CombatReady = now < combatReadyUntil,
 		}
+		-- Out of a fight a relaxed stance leaves the arm where it hangs, the weapon in the hand.
+		carryReady = AnimationCore.carryReadiness(carryReady, stance, flags, dt, GameConfig)
+		gait.Idle *= carryReady * carryReady * (3 - 2 * carryReady)
 		local wanted = AnimationCore.stanceWeights(stance, gait, flags, generatedIds())
 		local stanceAlpha = if airborne then airBlend else blend
 		for slotName, layer in stanceLayers do
@@ -1192,6 +1197,7 @@ function CharacterAnimator.setStance(newStance: any): ()
 	local old = stance
 	stance = newStance
 	combatReadyUntil = 0
+	carryReady = 0
 	local r = rig
 	-- A stance that overrides baseline slots (either side of the swap) needs
 	-- the baseline tracks rebuilt: bind() does that (a visible re-seat, only
@@ -1286,6 +1292,11 @@ function CharacterAnimator.playEquipmentAction(slot: string): boolean
 	local r = rig
 	local current = stance
 	if not r or not current or not current.Slots or not current.Slots[slot] then
+		return false
+	end
+	-- A relaxed stance draws into the hand where it hangs, so there is no pose to reach; it puts away from there too,
+	-- unless the arm is still up from a fight (then the clip lowers it).
+	if current.RelaxedIdle and (slot == "Equip" or carryReady < 0.5) then
 		return false
 	end
 	local track = actionTrack(

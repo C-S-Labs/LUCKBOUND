@@ -12385,6 +12385,10 @@ do
 	group("Combat lifecycle (CombatCore)")
 	do
 		local ms = moveset("FIXTURE_SWEEP")
+		-- Read from the content, so re-timing the swing never breaks the lifecycle's own rules.
+		local line = ms.Attacks.SWEEP_L1.Timeline
+		local inActive = 10 + line.StartupSeconds + line.ActiveSeconds / 2
+		local inRecovery = 10 + line.StartupSeconds + line.ActiveSeconds + line.RecoverySeconds / 2
 		local s0 = CombatCore.newState(1)
 		local s1, r, fx = CombatCore.request(s0, ms, req(1, "LIGHT"), 10, CC, AlwaysSpend)
 		check(
@@ -12396,15 +12400,15 @@ do
 		check(
 			"phase is derived from the clock",
 			CombatCore.phase(s1, ms, 10.05) == "STARTUP"
-				and CombatCore.phase(s1, ms, 10.45) == "ACTIVE"
-				and CombatCore.phase(s1, ms, 10.7) == "RECOVERY"
+				and CombatCore.phase(s1, ms, inActive) == "ACTIVE"
+				and CombatCore.phase(s1, ms, inRecovery) == "RECOVERY"
 		)
 
-		local s2, fx2 = CombatCore.step(s1, ms, 10.45, CC, AlwaysSpend)
+		local s2, fx2 = CombatCore.step(s1, ms, inActive, CC, AlwaysSpend)
 		check("crossing StartupSeconds opens ACTIVE once", kinds(fx2) == "ActiveOpened")
-		local _, fx2b = CombatCore.step(s2, ms, 10.46, CC, AlwaysSpend)
+		local _, fx2b = CombatCore.step(s2, ms, inActive + 0.01, CC, AlwaysSpend)
 		check("a second step inside ACTIVE emits nothing", #fx2b == 0)
-		local s3, fx3 = CombatCore.step(s2, ms, 10.7, CC, AlwaysSpend)
+		local s3, fx3 = CombatCore.step(s2, ms, inRecovery, CC, AlwaysSpend)
 		check("leaving the active window closes it", kinds(fx3) == "ActiveClosed")
 		local s4, fx4 = CombatCore.step(s3, ms, 11.1, CC, AlwaysSpend)
 		check(
@@ -12442,6 +12446,7 @@ do
 	group("Combat stamina, buffer and combos")
 	do
 		local ms = moveset("FIXTURE_SWEEP")
+		local combo = ms.Attacks.SWEEP_L1.Combo
 		local spent = {}
 		local ctx = {
 			Mode = "GROUND",
@@ -12470,19 +12475,20 @@ do
 		local _, early = CombatCore.request(s1, ms, req(2, "LIGHT"), 0.1, CC, ctx)
 		check("mashing through the combo opening is refused", early.ok == false)
 
-		local s2, buffered = CombatCore.request(s1, ms, req(3, "LIGHT"), 0.45, CC, ctx)
+		local s2, buffered =
+			CombatCore.request(s1, ms, req(3, "LIGHT"), combo.OpenAt + 0.02, CC, ctx)
 		check(
 			"a press after OpenAt is buffered",
 			buffered.ok and buffered.value.Outcome == "BUFFERED" and s2.Buffered ~= nil
 		)
 		check("buffering spends nothing", #spent == 1)
 
-		local s3, fx3 = CombatCore.step(s2, ms, 0.5, CC, ctx)
+		local s3, fx3 = CombatCore.step(s2, ms, combo.TransitionAt - 0.05, CC, ctx)
 		check(
 			"the successor does NOT start before TransitionAt",
 			started(fx3) == 0 and s3.AttackId == "SWEEP_L1"
 		)
-		local s4, fx4 = CombatCore.step(s3, ms, 0.65, CC, ctx)
+		local s4, fx4 = CombatCore.step(s3, ms, combo.TransitionAt + 0.01, CC, ctx)
 		check(
 			"at TransitionAt the buffered intent chains, once",
 			started(fx4) == 1 and s4.AttackId == "SWEEP_L2" and s4.Buffered == nil
@@ -12585,14 +12591,16 @@ do
 		local ms = moveset("FIXTURE_SWEEP")
 		local s0 =
 			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
-		-- The ROLL window is 0.5 - 0.78: tolerance widens BOTH edges, never shifts it.
+		local roll = ms.Attacks.SWEEP_L1.Cancels.ROLL
+		local combo = ms.Attacks.SWEEP_L1.Combo
+		-- Tolerance widens BOTH edges of the window, never shifts it.
 		check(
 			"a cancel just inside the window opens as authored",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.51, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", roll.From + 0.01, 0.12) == true
 		)
 		check(
 			"a cancel a hair EARLY is absorbed by the tolerance",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.42, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", roll.From - 0.08, 0.12) == true
 		)
 		check(
 			"a cancel well before the window is still refused",
@@ -12600,16 +12608,16 @@ do
 		)
 		check(
 			"a cancel a hair LATE is absorbed by the tolerance",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.86, 0.12) == true
+			CombatCore.canCancel(s0, ms, "ROLL", roll.To + 0.06, 0.12) == true
 		)
 		check(
 			"a cancel far too late is refused",
-			CombatCore.canCancel(s0, ms, "ROLL", 1.1, 0.12) == false
+			CombatCore.canCancel(s0, ms, "ROLL", roll.To + 0.3, 0.12) == false
 		)
 		check(
 			"with no tolerance the window is exact",
-			CombatCore.canCancel(s0, ms, "ROLL", 0.49, 0) == false
-				and CombatCore.canCancel(s0, ms, "ROLL", 0.8, 0) == false
+			CombatCore.canCancel(s0, ms, "ROLL", roll.From - 0.01, 0) == false
+				and CombatCore.canCancel(s0, ms, "ROLL", roll.To + 0.01, 0) == false
 		)
 
 		-- A combo successor that cannot be paid for must not cost the old attack its recovery.
@@ -12621,8 +12629,9 @@ do
 		}
 		local first =
 			CombatCore.request(CombatCore.newState(1), ms, req(1, "LIGHT"), 0, CC, AlwaysSpend)
-		local withIntent = CombatCore.request(first, ms, req(2, "LIGHT"), 0.45, CC, AlwaysSpend)
-		local after, fx = CombatCore.step(withIntent, ms, 0.65, CC, broke)
+		local withIntent =
+			CombatCore.request(first, ms, req(2, "LIGHT"), combo.OpenAt + 0.02, CC, AlwaysSpend)
+		local after, fx = CombatCore.step(withIntent, ms, combo.TransitionAt + 0.05, CC, broke)
 		check(
 			"an unaffordable chain keeps the current attack running",
 			after.AttackId == "SWEEP_L1" and started(fx) == 0
@@ -13157,6 +13166,27 @@ do
 			previews
 		)
 		check("combat-ready with no CombatReady clip falls back to Idle", ready.Idle == 1)
+		local relaxed = StancesRegistry.FIXTURE_ONEHAND
+		local up = AnimationCore.carryReadiness(0, relaxed, { CombatReady = true }, 1, GameConfig)
+		local down = AnimationCore.carryReadiness(1, relaxed, {}, 0.1, GameConfig)
+		check(
+			"a relaxed sword arm comes up for a fight and lowers gradually after",
+			up == 1 and down > 0.5 and down < 1
+		)
+		check(
+			"...and stays down when nothing is happening",
+			AnimationCore.carryReadiness(0, relaxed, {}, 1, GameConfig) == 0
+		)
+		check(
+			"a stance that is not relaxed always holds its carry",
+			AnimationCore.carryReadiness(
+				0,
+				StancesRegistry.FIXTURE_TWOHAND_SWORD,
+				{},
+				0.1,
+				GameConfig
+			) == 1
+		)
 		local moving = AnimationCore.stanceWeights(
 			StancesRegistry.FIXTURE_ONEHAND,
 			{ Run = 1 },

@@ -500,6 +500,8 @@ export type StanceSet = {
 	Id: string,
 	Slots: { [string]: StanceClip }?,
 	SlotOverrides: { [string]: StanceClip }?,
+	-- At rest the arm hangs as it does unarmed, the weapon in the hand; the ready carry shows only around a fight.
+	RelaxedIdle: boolean?,
 }
 
 export type WeaponModelPart = {

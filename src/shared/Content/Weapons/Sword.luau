@@ -80,8 +80,8 @@ return {
 		Holster = {
 			Style = "DISSOLVE",
 			SheatheSwapSeconds = 0.6,
-			DrawSwapSeconds = 0.35,
-			DrawSeconds = 0.9,
+			DrawSwapSeconds = 0, -- forms in the hand where it hangs (owner 2026-12-22)
+			DrawSeconds = 0.6, -- = Combat.DissolveSeconds: whole before it can swing
 		},
 		Moveset = {
 			Entry = {
@@ -97,14 +97,14 @@ return {
 					Presentation = {
 						Slot = "Attack",
 						PreviewKey = "STANCE_ATK_SWEEP_L1",
-						FadeInSeconds = 0.05,
+						FadeInSeconds = 0.12, -- eases in from a run or a turn; the lift starts slow anyway
 						-- The string loops (L3 -> L1): a longer blend out of L3's follow-through.
 						ChainFadeInSeconds = 0.12,
 						FadeOutSeconds = 0.2,
-						ClipSeconds = 0.937,
+						ClipSeconds = 1.047,
 					},
 					Timeline = {
-						StartupSeconds = 0.43,
+						StartupSeconds = 0.54,
 						ActiveSeconds = 0.08,
 						RecoverySeconds = 0.29,
 					},
@@ -124,11 +124,11 @@ return {
 						Face = true,
 						StepSpeed = 7.63,
 						StepSeconds = 0.131,
-						StepStartAt = 0.337,
+						StepStartAt = 0.447,
 					},
 					Next = { LIGHT = "SWEEP_L2" },
-					Combo = { OpenAt = 0.33, TransitionAt = 0.581 },
-					Cancels = { ROLL = { From = 0.5, To = 0.8 } },
+					Combo = { OpenAt = 0.36, TransitionAt = 0.691 },
+					Cancels = { ROLL = { From = 0.61, To = 0.91 } },
 					Impact = { StaggerWeight = 1 },
 				},
 				-- L2: the opposite-side return, a rising cut launched from L1's low-left finish.
@@ -250,11 +250,11 @@ return {
 						Slot = "Attack",
 						PreviewKey = "STANCE_ATK_SWEEP_L1R",
 						FadeOutSeconds = 0.2,
-						ClipSeconds = 0.619,
+						ClipSeconds = 0.669,
 						ChainFadeInSeconds = 0.05,
 					},
 					Timeline = {
-						StartupSeconds = 0.1,
+						StartupSeconds = 0.15,
 						ActiveSeconds = 0.1,
 						RecoverySeconds = 0.33,
 					},
@@ -273,11 +273,11 @@ return {
 						Face = true,
 						StepSpeed = 7.63,
 						StepSeconds = 0.131,
-						StepStartAt = 0.019,
+						StepStartAt = 0.069,
 					},
 					Next = { LIGHT = "SWEEP_L2" },
-					Combo = { OpenAt = 0.1, TransitionAt = 0.262 },
-					Cancels = { ROLL = { From = 0.2, To = 0.53 } },
+					Combo = { OpenAt = 0.15, TransitionAt = 0.312 },
+					Cancels = { ROLL = { From = 0.25, To = 0.58 } },
 					Impact = { StaggerWeight = 1 },
 				},
 				-- Heavy: a VERTICAL overhead chop on the right-shoulder line (owner asked to compare it with a horizontal heavy
@@ -287,7 +287,7 @@ return {
 					Presentation = {
 						Slot = "Attack",
 						PreviewKey = "STANCE_ATK_SWEEP_H1",
-						FadeInSeconds = 0.07,
+						FadeInSeconds = 0.12,
 						FadeOutSeconds = 0.2,
 						ClipSeconds = 1.312,
 					},

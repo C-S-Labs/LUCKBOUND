@@ -22,7 +22,7 @@ local function carry(prefix: string, sheathes: boolean?)
 end
 
 return {
-	{ Id = "FIXTURE_ONEHAND", Slots = carry("ONEHAND", true) },
+	{ Id = "FIXTURE_ONEHAND", Slots = carry("ONEHAND", true), RelaxedIdle = true },
 	{ Id = "FIXTURE_TWOHAND_SWORD", Slots = carry("SWORD2H", true) },
 	{ Id = "FIXTURE_TWOHAND_HEAVY", Slots = carry("HEAVY", true) },
 	{ Id = "FIXTURE_ONEHAND_HEAVY", Slots = carry("HEAVY1H", true) },

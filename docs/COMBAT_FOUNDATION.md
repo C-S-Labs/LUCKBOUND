@@ -275,6 +275,10 @@ combat (clear state/buffer/ledgers/projectiles, bump `Revision`) → destroy old
 before commit keeps the old weapon; character teardown always cleans. Async callbacks check `Revision` + character identity.
 Dev `/equipweapon <id>`, `/unequipweapon`, `/grip [ONE|TWO]` call these same functions (`/griptune` is the live tuning override); there is no `/giveweapon` (nothing persists).
 
+**Relaxed carry (owner 2026-12-22).** A stance with `RelaxedIdle = true` (the one-hand sword) rests with the arm as it hangs
+unarmed; drawing plays no arm clip and the weapon forms in that hand. The `Idle` carry rises for an attack or lock-on and lowers
+over `CharacterAnimation.CarryRelaxSeconds` once `CombatReadySeconds` has passed. Put away from rest, no clip plays either.
+
 **Sheathing (build spec §7.10, 2026-10-09).** `setSheathed(player, sheathed)` (Result) holsters or draws the held weapon; refused
 when unarmed, holster-less (`Weapon.Holster` absent), dead or attacking. The same `LuckboundGrip` Motor6D is re-seated on the
 holster's body part `Holster.SheatheSwapSeconds` into the sheathe (back to the hand `DrawSwapSeconds` into the draw); a respawn

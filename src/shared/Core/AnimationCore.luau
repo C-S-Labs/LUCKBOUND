@@ -591,6 +591,26 @@ function AnimationCore.stanceWeights(
 	return out
 end
 
+--- How far the ready carry is up at rest, 0 (the arm hangs, the weapon in the
+--- hand) to 1. Only a RelaxedIdle stance ever lowers it: up fast for a fight
+--- (an attack just made, a lock-on), down slowly afterwards.
+function AnimationCore.carryReadiness(
+	current: number,
+	stance: any,
+	flags: any,
+	dt: number,
+	config: any
+): number
+	if not stance or stance.RelaxedIdle ~= true then
+		return 1
+	end
+	local tuning = config.CharacterAnimation
+	local target = if flags.LookAt or flags.CombatReady then 1 else 0
+	local seconds = if target > current then tuning.CarryReadySeconds else tuning.CarryRelaxSeconds
+	local step = dt / math.max(seconds, 1e-3)
+	return current + clamp(target - current, -step, step)
+end
+
 --- Boot-time check of one stance (Schema.validateWeapons).
 function AnimationCore.validateStance(stance: any, label: string): { string }
 	local errors: { string } = {}
@@ -617,6 +637,9 @@ function AnimationCore.validateStance(stance: any, label: string): { string }
 		if hasKey and not string.match(clip.PreviewKey, "^STANCE_[A-Z0-9_]+$") then
 			bad(`{where} PreviewKey must look like STANCE_<NAME>`)
 		end
+	end
+	if stance.RelaxedIdle ~= nil and type(stance.RelaxedIdle) ~= "boolean" then
+		bad("RelaxedIdle must be true or false")
 	end
 	if stance.Slots ~= nil then
 		for name, clip in stance.Slots do
