@@ -17,6 +17,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Owner acceptance and green PR CI remain required before actual main merge.
 
 
+- **Roll adjusted on request (owner 2026-12-22, awaiting Studio check):** 20 studs (was 18), a short dive before the tuck, soft dust
+  at push-off and rise. The rest of the frozen movement baseline is unchanged. Suite: 1,299 passing.
 - **Movement accepted/frozen (owner 2026-10-05, `agent/player-movement-refinement`):** direct free trajectory and smooth visual facing; hub24/38.64, expedition15/23.85 studs/s; roll18 studs/0.52s; air dash70 studs/s/0.32s with immediate jump-dash and clean exit. Stamina, backstep and lock-on contracts retained. Grounded directional Run and forward Sprint clips include coordinated arm/chest drive. Owner says movement feels good and authorizes PR; further visual polish is deferred. Combat consumes PLAYER_ABILITIES.md §6 and preserves the Test K2 behavior baseline. Current-main validation and PR CI recorded in the latest WORKLOG. Not merged/published.
 
 - **Crossroads V2 refinement (2026-10-05, branch `claude/crossroads-v2-refinement-4f3234`, PR pending owner OK):** bridge-junction clips fixed in source, boat flyers and their meshes removed, a 10-creature sky ecosystem (+ whale) built and tuned over six owner Studio rounds: class-profile flight (`FlightCore`), obstacle pathfinding, one colossal at a time, spine locomotion, self-clip limits, `/colossal` dev command. 1,293 tests pass, Rojo build ok. Not merged. Owner must re-import `crossroads_hub.fbx` if the hub is not yet imported on the target place. See WORKLOG.

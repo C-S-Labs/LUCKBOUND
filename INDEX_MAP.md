@@ -24,7 +24,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### (root)
 
-- `.stylua.toml` (3) · 2026-09-15
+- `.stylua.toml` (3) · 2026-09-25
 - `AGENTS.md` (235) - LUCKBOUND — Instructions for AI Agents · 2026-09-30
   - `AGENTS.md`: STEP 0 — read `INDEX.md` before anything else (mandatory):9, Keeping INDEX.md current:26, STEP 1 — then read these three, in this order:32, Blender launch policy:34, Token discipline (owner priority):80, BEFORE YOU FINISH — update the handoff:88, Rapid iteration and testing (owner priority):119, Scope discipline:158, The prime directive:168, Hard rules:176, Boot order:187, Style:191, Git workflow — implementation vs integration:198, Verify before you merge:213, When you are unsure:233
 - `CLAUDE.md` (6) - CLAUDE.md · 2026-09-25
@@ -107,31 +107,31 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### assets/rbxm
 
-- `assets/rbxm/bosses/README.md` (4) - Boss models for /showboss · 2026-09-24
-- `assets/rbxm/maps/README.md` (118) - Prebuilt maps · 2026-09-17
+- `assets/rbxm/bosses/README.md` (4) - Boss models for /showboss · 2026-09-25
+- `assets/rbxm/maps/README.md` (118) - Prebuilt maps · 2026-09-25
   - `README.md`: The two ways a world gets a map:11, The contract with the modeller:26, Measured on arrival:64, Why this world is prebuilt:90, Still to do on this file:111
-- `assets/rbxm/prefabs/FATE_ENGINE_DESIGN.txt` (164) · 2026-09-17
-- `assets/rbxm/prefabs/README.md` (409) - Hub prefabs · 2026-09-18
+- `assets/rbxm/prefabs/FATE_ENGINE_DESIGN.txt` (164) · 2026-09-25
+- `assets/rbxm/prefabs/README.md` (409) - Hub prefabs · 2026-09-25
   - `README.md`: What the loader does for you:10, Scale:44, What the artist added beyond the spec:59, What is animated:79, Still to do:93, Scale — 2.0, and it is exact:118, The compass was 180° out, and that is the exporter, not the :136, Registration — by part name, not by pivot:146, Where the delivery differs from the brief:163, Collision — why so little of it is on:180, What the first walk changed — 2026-09-18:204, `CollisionFidelity` is baked into the file, not set at runti:229, Paint coverage:252, The Expedition Gate is gone entirely:263, The Fate Engine sits flush on it:280, Where players arrive:296, Still to do:310, It is built as a ring of clones, not placed whole:349
-- `assets/rbxm/props/README.md` (12) - Ambient-scenery prop libraries · 2026-09-23
+- `assets/rbxm/props/README.md` (12) - Ambient-scenery prop libraries · 2026-09-25
 
 ### assets/source
 
-- `assets/source/enemies/README.md` (16) - Enemies (source) · 2026-09-24
-- `assets/source/enemies/_framework/EnemyDef.template.luau` (56) - EnemyDef template (STAGED: not wired into src/ until the owner approves the Studio integration). · 2026-09-24
+- `assets/source/enemies/README.md` (16) - Enemies (source) · 2026-09-25
+- `assets/source/enemies/_framework/EnemyDef.template.luau` (56) - EnemyDef template (STAGED: not wired into src/ until the owner approves the Studio integration). · 2026-09-25
 - `assets/source/enemies/_framework/anim_core.py` (155) - Animation core shared by every enemy action. An action file (<world>/anims/<enemy_id>/<Action>.py) only describes · 2026-09-29
   - `anim_core.py`: reset_pose:21, rot:30, move_root:34, begin:37, key:42, _key_all:54, reset_keep_action:71, mark:80, _fcurves:82, end:84, _upd:114, rot_dir:115, reach:122, aim_weapon:129, world:135, _lerp:138, param_keys:141
-- `assets/source/enemies/_framework/bodies/_TEMPLATE.py` (25) - Body profile TEMPLATE: copy to <biome>/bodies/<name>.py (biome-specific) or _framework/bodies/<name>.py (shared), · 2026-09-24
+- `assets/source/enemies/_framework/bodies/_TEMPLATE.py` (25) - Body profile TEMPLATE: copy to <biome>/bodies/<name>.py (biome-specific) or _framework/bodies/<name>.py (shared), · 2026-09-25
   - `_TEMPLATE.py`: joint_report:11, fix_clip:21
-- `assets/source/enemies/_framework/bodies/creature.py` (8) - Body profile: generic creature (custom bone chains: wisps, drones, crawlers, eels, whales...). · 2026-09-24
+- `assets/source/enemies/_framework/bodies/creature.py` (8) - Body profile: generic creature (custom bone chains: wisps, drones, crawlers, eels, whales...). · 2026-09-25
   - `creature.py`: joint_report:7, fix_clip:8
-- `assets/source/enemies/_framework/bodies/humanoid.py` (7) - Body profile: humanoid (R15 names; two arms with hinge elbows, two legs with hinge knees, five-finger hands). · 2026-09-24
+- `assets/source/enemies/_framework/bodies/humanoid.py` (7) - Body profile: humanoid (R15 names; two arms with hinge elbows, two legs with hinge knees, five-finger hands). · 2026-09-25
   - `humanoid.py`: fix_clip:6
-- `assets/source/enemies/_framework/character_kit.py` (129) - Character kit: reusable HUMANOID dressing for basic enemies (and anything built with humanoid.py). · 2026-09-24
+- `assets/source/enemies/_framework/character_kit.py` (129) - Character kit: reusable HUMANOID dressing for basic enemies (and anything built with humanoid.py). · 2026-09-25
   - `character_kit.py`: body_bvh:10, on_surface_in:21, flow_line_in:28, on_surface:34, flow_line:42, shaped_limbs:51, layered_pauldron:64, gorget:74, faulds:79, cape:95, bracer:101, knee_cop:110, greave:117, chest_emblem:124
 - `assets/source/enemies/_framework/cloth_core.py` (344) - CLOTH_CHAINS core (framework): free-hanging cloth -- robes, skirts, capes, scarves, tassels -- for ANY enemy. · 2026-09-28
   - `cloth_core.py`: _pfx:28, _obj:31, _islands:34, _wco:46, _seg_closest:49, _seg_seg:53, _bone_radius:70, _set_weights:85, _chain_weights:97, _add_bones:112, _skirt:125, _strips:171, build_cloth:223, _anchor_target:238, cloth_bake:241, _lerp_mat:318, _key_chains:322
-- `assets/source/enemies/_framework/enemy_kit.py` (260) - Shared LUCKBOUND enemy-building kit (lofts, plates, blades, gems, cloth, skinning into PIECES). · 2026-09-24
+- `assets/source/enemies/_framework/enemy_kit.py` (260) - Shared LUCKBOUND enemy-building kit (lofts, plates, blades, gems, cloth, skinning into PIECES). · 2026-09-25
   - `enemy_kit.py`: mat:7, scale_about:19, add_bone:24, _mesh_of:28, _add:44, TR:77, _ring:80, loft:90, arc_band:117, _frame:132, tube:143, blade:147, box:153, sph:166, gem:177, cloth:186, assemble:217
 - `assets/source/enemies/_framework/export.py` (98) - FBX export for Roblox Studio (one static mesh+rig file, then one file per action). · 2026-09-25
   - `export.py`: _select:5, bake_vertex_colors:9, skin_bone_parented:26, pin_anchor_bones:39, export_static:80, export_action:89
@@ -141,14 +141,14 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `humanoid.py`: make_humanoid:4
 - `assets/source/enemies/_framework/joints_core.py` (84) - JOINTS core (framework): extra deformation joints for humanoid bodies, so limbs and the torso bend smoothly. · 2026-09-29
   - `joints_core.py`: _smooth:14, _rewt:17, add_joints:27, distribute_joints:70
-- `assets/source/enemies/_framework/lineup.py` (28) - Build every enemy of a tier into ONE review .blend, side by side (each in its own collection, rigged). · 2026-09-24
-- `assets/source/enemies/_framework/pose_common.py` (32) - Body-agnostic pose helpers (every body type): collision counts between pieces and grounding. · 2026-09-24
+- `assets/source/enemies/_framework/lineup.py` (28) - Build every enemy of a tier into ONE review .blend, side by side (each in its own collection, rigged). · 2026-09-25
+- `assets/source/enemies/_framework/pose_common.py` (32) - Body-agnostic pose helpers (every body type): collision counts between pieces and grounding. · 2026-09-25
   - `pose_common.py`: _upd:10, _tree:11, hits:17, ground:23
 - `assets/source/enemies/_framework/pose_fix.py` (330) - HUMANOID BODY PROFILE (loaded only for manifest body="humanoid"; see bodies/). Joint + grip rules for R15 figures: · 2026-09-29
   - `pose_fix.py`: _upd:18, _rest_rot:19, haft:21, _dax:24, _palm:27, seat_point:34, grip_lance:37, _curl:44, wrap:64, _oppose:77, setup_hinges:98, hinge_errors:106, _ik:117, _bake:127, orient_hand:136, hand_on:146, clear_arm:193, _dir:201, joint_report:202, wield:225, abduction_penalty:251, joint_penalty:258, _wield_once:261, arm_to:284, _wield_once:310
-- `assets/source/enemies/_framework/preview.py` (11) - Render chosen frames of the current action (for review). Env FRAMES="1,8,12,15,19,26,44" (default: every key). · 2026-09-24
+- `assets/source/enemies/_framework/preview.py` (11) - Render chosen frames of the current action (for review). Env FRAMES="1,8,12,15,19,26,44" (default: every key). · 2026-09-25
   - `preview.py`: preview:5
-- `assets/source/enemies/_framework/render.py` (41) - Standard review renders for any enemy (EEVEE, AgX, 3-point light, pedestal, 2 m player reference block). · 2026-09-24
+- `assets/source/enemies/_framework/render.py` (41) - Standard review renders for any enemy (EEVEE, AgX, 3-point light, pedestal, 2 m player reference block). · 2026-09-25
   - `render.py`: _look:18
 - `assets/source/enemies/_framework/run.py` (74) - LUCKBOUND enemy framework - single headless entry point for EVERY enemy in EVERY biome. · 2026-09-28
   - `run.py`: _body_profile:42, _run:48
@@ -203,34 +203,34 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `ROSTER.md`: Basic (10):7, Minibosses (3):30, Bosses (3):33, Shared scene:58, Build status (2026-09-26):64
 - `assets/source/enemies/sky_citadel/WS_MOVESET.md` (132) - The Winged Sentinel: moveset (v5 duelist) · 2026-09-30
   - `WS_MOVESET.md`: Phase 1 (armoured, lance closed): about 60% of HP:12, Transition (P2_Transition, 60 f): invulnerable, no damage:30, Phase 2 (unarmoured, plasma lance, wings spread): last 40% o:35, Fairness rules (apply to every boss):52, Animations to build (Studio actions, all on the existing rig:60, VFX plan (Roblox Studio):68, Work order 2026-09-30: animation and VFX construction (owner:91
-- `assets/source/enemies/sky_citadel/anims/winged_sentinel/Idle_Guard.py` (3) - Idle loop (120 f). Legacy script pair kept as-is; see ws_anim_idle.py. · 2026-09-24
-- `assets/source/enemies/sky_citadel/anims/winged_sentinel/P1_Lunge.py` (36) - P1_Lunge (WS_MOVESET P1 #1 "Dash Lunge"): 12 f tell, 6 f active, 24 f recovery. 44 f @ 30 fps. · 2026-09-24
+- `assets/source/enemies/sky_citadel/anims/winged_sentinel/Idle_Guard.py` (3) - Idle loop (120 f). Legacy script pair kept as-is; see ws_anim_idle.py. · 2026-09-25
+- `assets/source/enemies/sky_citadel/anims/winged_sentinel/P1_Lunge.py` (36) - P1_Lunge (WS_MOVESET P1 #1 "Dash Lunge"): 12 f tell, 6 f active, 24 f recovery. 44 f @ 30 fps. · 2026-09-25
   - `P1_Lunge.py`: pose:14, P_:24
-- `assets/source/enemies/sky_citadel/anims/winged_sentinel/P2_Transition.py` (5) - Phase-2 transition (60 f, markers ArmourBreak / LanceIgnite / P2Start). See ws_anim_p2.py. · 2026-09-24
-- `assets/source/enemies/sky_citadel/archive_scribe.py` (84) - LUCKBOUND - Sky Citadel BASIC enemy: Archive Scribe (long range / support; Archive + Reliquary). · 2026-09-24
-- `assets/source/enemies/sky_citadel/armory_warden.py` (85) - LUCKBOUND - Sky Citadel MINIBOSS: Armory Warden (Armory). An empty suit of ceremonial plate animated by aether. · 2026-09-24
-- `assets/source/enemies/sky_citadel/aviary_harrier.py` (126) - LUCKBOUND - Sky Citadel BASIC enemy: Aviary Harrier (close range, flyer; comes from the Aviary). · 2026-09-24
-- `assets/source/enemies/sky_citadel/beacon_keeper.py` (78) - LUCKBOUND - Sky Citadel MINIBOSS: Beacon Keeper (Lighthouse Point). A tall keeper whose head IS a lighthouse lamp. · 2026-09-24
+- `assets/source/enemies/sky_citadel/anims/winged_sentinel/P2_Transition.py` (5) - Phase-2 transition (60 f, markers ArmourBreak / LanceIgnite / P2Start). See ws_anim_p2.py. · 2026-09-25
+- `assets/source/enemies/sky_citadel/archive_scribe.py` (84) - LUCKBOUND - Sky Citadel BASIC enemy: Archive Scribe (long range / support; Archive + Reliquary). · 2026-09-25
+- `assets/source/enemies/sky_citadel/armory_warden.py` (85) - LUCKBOUND - Sky Citadel MINIBOSS: Armory Warden (Armory). An empty suit of ceremonial plate animated by aether. · 2026-09-25
+- `assets/source/enemies/sky_citadel/aviary_harrier.py` (126) - LUCKBOUND - Sky Citadel BASIC enemy: Aviary Harrier (close range, flyer; comes from the Aviary). · 2026-09-25
+- `assets/source/enemies/sky_citadel/beacon_keeper.py` (78) - LUCKBOUND - Sky Citadel MINIBOSS: Beacon Keeper (Lighthouse Point). A tall keeper whose head IS a lighthouse lamp. · 2026-09-25
 - `assets/source/enemies/sky_citadel/citadel_bulwark.py` (113) - LUCKBOUND - Sky Citadel BASIC enemy: Citadel Bulwark (close range, tank; Citadel walls + gatehouses). · 2026-09-26
-- `assets/source/enemies/sky_citadel/cloud_skirmisher.py` (88) - LUCKBOUND - Sky Citadel BASIC enemy: Cloud Skirmisher (long range). Throws cloud-javelins, then must RELOAD · 2026-09-24
-- `assets/source/enemies/sky_citadel/gale_leviathan.py` (397) - LUCKBOUND - Sky Citadel BOSS: The Gale Leviathan (Skyport / Dockside) - v2 high-detail rebuild. · 2026-09-24
+- `assets/source/enemies/sky_citadel/cloud_skirmisher.py` (88) - LUCKBOUND - Sky Citadel BASIC enemy: Cloud Skirmisher (long range). Throws cloud-javelins, then must RELOAD · 2026-09-25
+- `assets/source/enemies/sky_citadel/gale_leviathan.py` (397) - LUCKBOUND - Sky Citadel BOSS: The Gale Leviathan (Skyport / Dockside) - v2 high-detail rebuild. · 2026-09-25
   - `gale_leviathan.py`: sp:22, rad:24, frame_at:29, surf:34, normal_at:44, weights:59, band:71, skin:77, mouth_strip:120, mrow:137
-- `assets/source/enemies/sky_citadel/gilded_sentinel_basic.py` (111) - LUCKBOUND - Sky Citadel BASIC: Gilded Sentinel (v2 redesign, 2026-09-24). The citadel's line guard: a disciplined · 2026-09-24
-- `assets/source/enemies/sky_citadel/lantern_wisp.py` (134) - LUCKBOUND - Sky Citadel BASIC enemy: Lantern Wisp (close range, low hover at chest height). · 2026-09-24
+- `assets/source/enemies/sky_citadel/gilded_sentinel_basic.py` (111) - LUCKBOUND - Sky Citadel BASIC: Gilded Sentinel (v2 redesign, 2026-09-24). The citadel's line guard: a disciplined · 2026-09-25
+- `assets/source/enemies/sky_citadel/lantern_wisp.py` (134) - LUCKBOUND - Sky Citadel BASIC enemy: Lantern Wisp (close range, low hover at chest height). · 2026-09-25
 - `assets/source/enemies/sky_citadel/manifest.py` (31) - Sky Citadel enemy manifest: the ONE place that lists this biome's enemies for the framework runner. · 2026-09-26
-- `assets/source/enemies/sky_citadel/orrery_engine.py` (98) - LUCKBOUND - Sky Citadel MINIBOSS: Orrery Engine (Observatory). A floating astronomical machine. · 2026-09-24
-- `assets/source/enemies/sky_citadel/prism_crawler.py` (139) - LUCKBOUND - Sky Citadel BASIC enemy: Prism Crawler (Prism Arena). Six-legged crystal crawler. · 2026-09-24
-- `assets/source/enemies/sky_citadel/render_ws.py` (45) · 2026-09-24
+- `assets/source/enemies/sky_citadel/orrery_engine.py` (98) - LUCKBOUND - Sky Citadel MINIBOSS: Orrery Engine (Observatory). A floating astronomical machine. · 2026-09-25
+- `assets/source/enemies/sky_citadel/prism_crawler.py` (139) - LUCKBOUND - Sky Citadel BASIC enemy: Prism Crawler (Prism Arena). Six-legged crystal crawler. · 2026-09-25
+- `assets/source/enemies/sky_citadel/render_ws.py` (45) · 2026-09-25
 - `assets/source/enemies/sky_citadel/skyport_hauler.py` (97) - LUCKBOUND - Sky Citadel BASIC enemy: Skyport Hauler (close range, tank; Skyport + Dockside). · 2026-09-26
   - `skyport_hauler.py`: piston:24, shell:29
-- `assets/source/enemies/sky_citadel/spire_regent.py` (233) - LUCKBOUND - Sky Citadel BOSS: The Spire Regent (Boss Clearing) - v2 high-detail rebuild. · 2026-09-24
+- `assets/source/enemies/sky_citadel/spire_regent.py` (233) - LUCKBOUND - Sky Citadel BOSS: The Spire Regent (Boss Clearing) - v2 high-detail rebuild. · 2026-09-25
   - `spire_regent.py`: on_torso:55, torus:108, robe_r:170
-- `assets/source/enemies/sky_citadel/spring_eel.py` (106) - LUCKBOUND - Sky Citadel BASIC enemy: Spring Eel (medium range; Aether Springs). · 2026-09-24
+- `assets/source/enemies/sky_citadel/spring_eel.py` (106) - LUCKBOUND - Sky Citadel BASIC enemy: Spring Eel (medium range; Aether Springs). · 2026-09-25
   - `spring_eel.py`: spine:18, fang:56
-- `assets/source/enemies/sky_citadel/turbine_drone.py` (171) - LUCKBOUND - Sky Citadel BASIC enemy: Turbine Drone (Turbine Hall). Flies between perches, then CLAMPS to the · 2026-09-24
+- `assets/source/enemies/sky_citadel/turbine_drone.py` (171) - LUCKBOUND - Sky Citadel BASIC enemy: Turbine Drone (Turbine Hall). Flies between perches, then CLAMPS to the · 2026-09-25
 - `assets/source/enemies/sky_citadel/winged_sentinel.py` (431) - LUCKBOUND - Sky Citadel BOSS 3: The Winged Sentinel (FAST duelist; wing-assisted dash-lunges). 2 phases: · 2026-09-25
   - `winged_sentinel.py`: mat:14, patina_mat:26, add_bone:87, scale_about:97, _mesh_of:103, _add:119, TR:151, _ring:154, loft:164, arc_band:191, _frame:206, tube:217, blade:221, box:227, sph:240, gem:251, cloth:260, _split_glow:334, _chunk:358, wings_open:389, _look:413
-- `assets/source/enemies/sky_citadel/ws5_geometry.py` (355) - ===================================================================================== · 2026-09-24
+- `assets/source/enemies/sky_citadel/ws5_geometry.py` (355) - ===================================================================================== · 2026-09-25
   - `ws5_geometry.py`: on_body:22, channel:60, core_window:93, on_armour:100, flow:103, vwarp5:144, hs:147, beakwarp:149, curved_blade:160, cheekwarp:193, ring:209, fauld5:276
 - `assets/source/enemies/sky_citadel/ws_anim_idle.py` (25) - IDLE loop (120 f @ 30 fps = 4 s, loops): guarding the platform. Run after ws_pose_idle.py. · 2026-09-25
   - `ws_anim_idle.py`: pose_at:9
@@ -238,13 +238,13 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `ws_anim_p2.py`: reset:13, to_euler:18, key:21, r:24, add:26, wrot:28, wings_out:32
 - `assets/source/enemies/sky_citadel/ws_lance.py` (324) - LUCKBOUND - Winged Sentinel's unique weapon: the Aether Lance. · 2026-10-05
   - `ws_lance.py`: LM:21, bolt:27, _open_local:161, hp:172, _bone_axes:286, lance_open:290
-- `assets/source/enemies/sky_citadel/ws_pose.py` (30) - duelist ready stance: low, leaning in, guard arm up, sword arm drawn back, wings raised for a dash-lunge · 2026-09-24
+- `assets/source/enemies/sky_citadel/ws_pose.py` (30) - duelist ready stance: low, leaning in, guard arm up, sword arm drawn back, wings raised for a dash-lunge · 2026-09-25
   - `ws_pose.py`: r:3
-- `assets/source/enemies/sky_citadel/ws_pose_guard2h.py` (33) - TWO-HANDED COMBAT GUARD: low wide stance, lance levelled diagonally across the body toward the player, · 2026-09-24
+- `assets/source/enemies/sky_citadel/ws_pose_guard2h.py` (33) - TWO-HANDED COMBAT GUARD: low wide stance, lance levelled diagonally across the body toward the player, · 2026-09-25
   - `ws_pose_guard2h.py`: r:5, ik:14, aim_hand:20
-- `assets/source/enemies/sky_citadel/ws_pose_idle.py` (45) - IDLE / GUARD-THE-PLATFORM pose: lance planted upright (butt on the ground) in front, both hands stacked on the · 2026-09-24
+- `assets/source/enemies/sky_citadel/ws_pose_idle.py` (45) - IDLE / GUARD-THE-PLATFORM pose: lance planted upright (butt on the ground) in front, both hands stacked on the · 2026-09-25
   - `ws_pose_idle.py`: r:5, ik:11, aim_hand:17, _lance_minz:30
-- `assets/source/enemies/sky_citadel/ws_pose_p2.py` (10) - PHASE 2 pose: the phase-1 duelist stance (lance levelled, fingers gripping), armour shed, wings fanned wide, lance opened. · 2026-09-24
+- `assets/source/enemies/sky_citadel/ws_pose_p2.py` (10) - PHASE 2 pose: the phase-1 duelist stance (lance levelled, fingers gripping), armour shed, wings fanned wide, lance opened. · 2026-09-25
 - `assets/source/enemies/verdant_valley/ROSTER.md` (11) - Verdant Valley enemy roster - STAGING, biome not built yet · 2026-09-26
   - `ROSTER.md`: Basic:7
 - `assets/source/enemies/verdant_valley/manifest.py` (14) - Verdant Valley enemy manifest: the ONE place that lists this biome's enemies for the framework runner. · 2026-09-26
@@ -281,25 +281,25 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `build_small.py`: part:63, prism:69, inset:86, feather:91, gem:109, paint:122, mirror:132, bbox:136, leg_chain:144, build_skyfinch:160, moth_wing:217, build_lumen_moth:227, build_cinderkite:278, darter_wing:358, build_prism_darter:383, finish:451, build_all:474, main:510, render:525
 - `assets/source/hub/crossroads/creatures/small/pose_preview.py` (147) - Pose preview for the SMALL group: poses every part with the SAME maths as the game client. · 2026-10-05
   - `pose_preview.py`: to_o:31, hinge_about:35, pose:41, apply:79, main:90
-- `assets/source/hub/crossroads/make_layout_luau.py` (80) - crossroads_layout.json -> src/shared/Content/Hub/CrossroadsV2.luau · 2026-09-24
+- `assets/source/hub/crossroads/make_layout_luau.py` (80) - crossroads_layout.json -> src/shared/Content/Hub/CrossroadsV2.luau · 2026-09-25
   - `make_layout_luau.py`: v3:17, main:21
-- `assets/source/hub/crossroads/render_crossroads.py` (188) - Review renders for the Crossroads. Called by build_crossroads_hub.py --render. · 2026-09-24
+- `assets/source/hub/crossroads/render_crossroads.py` (188) - Review renders for the Crossroads. Called by build_crossroads_hub.py --render. · 2026-09-25
   - `render_crossroads.py`: setup_world:15, append_engine:45, person:64, shot:76, lineup:96, render_all:106
-- `assets/source/items/weapons/sky_citadel/WEAPONS_MANIFEST.md` (44) - Sky Citadel weapons — manifest · 2026-09-23
+- `assets/source/items/weapons/sky_citadel/WEAPONS_MANIFEST.md` (44) - Sky Citadel weapons — manifest · 2026-09-25
   - `WEAPONS_MANIFEST.md`: Exports:35, Warnings:42
-- `assets/source/items/weapons/sky_citadel/build_sky_citadel_weapons.py` (1928) - Sky Citadel weapons -- generator. · 2026-09-23
+- `assets/source/items/weapons/sky_citadel/build_sky_citadel_weapons.py` (1928) - Sky Citadel weapons -- generator. · 2026-09-25
   - `build_sky_citadel_weapons.py`: srgb_to_linear:108, ensure_materials:113, bone_allowed:163, is_fx:167, is_animatable:171, xf:181, Weapon:186, box:259, frustum:267, torus:283, torus_arc:298, crystal:316, orb:329, _angles:342, loft:348, tube:374, hex_section:400, single_section:406, blade:412, lathe:417, inlay:428, weapon:444, sword_bones:451, ring_bone:466, sword_wardline:481, sword_parapet:509, sword_gilded:538, sword_chevron:567, sword_turbine:596, sword_spireward:640, greatsword_bastion:693, greatsword_merlon:722, greatsword_lintel:750, greatsword_keel:780, greatsword_aethervane:809, greatsword_orrery:851, dagger_sentry:908, dagger_spike:929, dagger_talon:947, dagger_kris:973, ... +30 more
 - `assets/source/portals/README.md` (57) - Expedition rifts (build spec §7.8) · 2026-10-05
   - `README.md`: Contract (names are exact):21, Studio import (owner step, not done yet):34, Import correction (2026-09-30):50
 - `assets/source/portals/build_expedition_portals.py` (454) - THE EXPEDITION RIFTS (build spec §7.8): the ENTRANCE and the EXIT. · 2026-09-30
   - `build_expedition_portals.py`: Mesh:87, material:182, half_width_at:197, build:202, make_scene:318, validate:331, verify_fbx:378, main:410
-- `assets/source/worlds/_framework/geometry_checks.py` (491) - Checks on a piece's REAL geometry, not its registered shapes. · 2026-09-23
+- `assets/source/worlds/_framework/geometry_checks.py` (491) - Checks on a piece's REAL geometry, not its registered shapes. · 2026-09-25
   - `geometry_checks.py`: caller_tag:35, _shells:46, _bvh:79, _near:85, _face_normal:89, _samples:95, _close:113, _touching:124, _enclosed:137, analyse:150, gap_to_rest:228, _inside_shape:255, drop_faces:314, _lift:331, _islet:347, _deck_centres:361, _pin:369, settle:374, unclip:428, bad_clips:459, geometry_faults:482
-- `assets/source/worlds/_framework/prop_detail.py` (162) - The detail pass: every prop mesh finished before it is exported. · 2026-09-23
+- `assets/source/worlds/_framework/prop_detail.py` (162) - The detail pass: every prop mesh finished before it is exported. · 2026-09-25
   - `prop_detail.py`: _dtris:45, _dstyle:49, _to_bm:61, _from_bm:80, _bm_shells:90, _bevel:109, _subdivide:117, detail:128
-- `assets/source/worlds/_framework/refinish.py` (61) - Semi-mid-poly FINISH pass for chunk pieces (owner-approved 2026-09-24, Sky Citadel first). · 2026-09-24
+- `assets/source/worlds/_framework/refinish.py` (61) - Semi-mid-poly FINISH pass for chunk pieces (owner-approved 2026-09-24, Sky Citadel first). · 2026-09-25
   - `refinish.py`: refinish_piece:11
-- `assets/source/worlds/_framework/scatter_core.py` (232) - The prop scatter -- Python twin of src/shared/Core/ScatterCore.luau. · 2026-09-23
+- `assets/source/worlds/_framework/scatter_core.py` (232) - The prop scatter -- Python twin of src/shared/Core/ScatterCore.luau. · 2026-09-25
   - `scatter_core.py`: imul:38, fnv:46, Rng:54, encode_point:76, encode_air:84, decode_points:88, decode_air:98, rule_ok:108, scatter:122
 - `assets/source/worlds/emberfall/ARCHITECTURE_REVIEW.md` (216) - Emberfall — seam, scenery and persistent-elevation prototype · 2026-10-08
   - `ARCHITECTURE_REVIEW.md`: Open and review:14, What was preserved and rebuilt:29, Actual Blender readback:45, Seam implementation and findings:96, Persistent vertical chain:127, Exact runtime limitations and smallest generic follow-ups:149, Review gate and retained cleanup:194, Reproduce this study:209
@@ -591,17 +591,17 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `live_scene_delivery.py`: lua:17, deliver:30
 - `assets/source/worlds/ethereal_scape/live_scene_polish.py` (2005) - Helpers for an owner-edited live scene. Call on Blender's main thread only. · 2026-10-01
   - `live_scene_polish.py`: DetailMesh:11, sanctum_curved_chair:103, chunk_floor_accents:222, chunk_structure_accents:337, sanctum_throne_filigree:472, soften_chunk:511, soften_island_sides:583, sanctum_windows:610, sanctum_chandelier:654, sanctum_door_reliefs:684, sanctum_throne_presence:733, sanctum_floor_inlay:777, sanctum_throne_definition:820, restore_throne_colours:872, sanctum_facade_reliefs:902, sanctum_inner_entry_reliefs:938, components:968, detail_chunk:996, clear_floor_trim_collisions:1117, clear_window_trim_collisions:1149, fit_path_bridge_transitions:1178, garden_stair_rebuild:1280, garden_bridge_joint:1338, shrine_portal_and_room:1381, shrine_room_props:1531, garden_stair_landing:1631, enlarge_shrine_miniboss_room:1637, separate_animation_props:1701, chunk_safety_boundaries:1769, refine_connector_profiles_and_boundaries:1872, connector_undersides:1956
-- `assets/source/worlds/sky_citadel/IMPORT_STEPS.md` (34) - Sky Citadel refinish (2026-09-24): re-import steps · 2026-09-24
+- `assets/source/worlds/sky_citadel/IMPORT_STEPS.md` (34) - Sky Citadel refinish (2026-09-24): re-import steps · 2026-09-25
   - `IMPORT_STEPS.md`: 1. Chunks (structure):10, 2. Props:20, 3. Recolours (scenario variants):26, 4. Walk it:32
-- `assets/source/worlds/sky_citadel/build_sky_citadel_atmosphere_props.py` (442) - Sky Citadel ATMOSPHERE PROPS -- the things each scenario atmosphere's · 2026-09-23
+- `assets/source/worlds/sky_citadel/build_sky_citadel_atmosphere_props.py` (442) - Sky Citadel ATMOSPHERE PROPS -- the things each scenario atmosphere's · 2026-09-25
   - `build_sky_citadel_atmosphere_props.py`: lump:55, atm_security_probe:86, atm_dome_pylon:100, _hull:115, atm_burning_wreck:124, atm_wreck_stern:135, atm_storm_conductor:147, atm_stormhawk:162, atm_ice_floe:179, atm_seed_pod:192, atm_aurora_prism:206, atm_falling_masonry:226, atm_broken_ring:237, atm_alarm_beacon:256, atm_signal_fire:267, atm_lightning_rod:280, atm_frost_lantern:288, atm_glow_bloom:297, atm_aether_node:310, atm_stabilizer_beacon:320, atm_raider_glider:335, atm_ice_wisp:346, atm_moth:355, atm_aether_wisp:363, atm_repair_drone:372, build:388, main:411
-- `assets/source/worlds/sky_citadel/build_sky_citadel_kit.py` (4464) - Sky Citadel chunk kit -- generator. · 2026-09-24
+- `assets/source/worlds/sky_citadel/build_sky_citadel_kit.py` (4464) - Sky Citadel chunk kit -- generator. · 2026-09-25
   - `build_sky_citadel_kit.py`: srgb_to_linear:104, ensure_materials:109, xf:137, Piece:142, oriented:216, _slice:277, as_prop:292, as_attached:312, as_fixture:325, fixture_part:337, box:351, box_span:359, frustum:363, torus:400, crystal:415, tube:428, poly_radius:471, face_dist:479, piece_bvh:489, hang_clear:493, path_clear:503, slab:523, spine:535, keel:544, standard_keel:584, ngon:597, _xy_extent:612, _z:619, shapes_clash:623, shape_over_slab:637, shape_fits_tile:670, free_for_float:676, spire:691, tower:726, gate:781, railing:813, parapet:825, parapet_ring:842, border_band:854, lamp:869, ... +167 more
-- `assets/source/worlds/sky_citadel/build_sky_citadel_recolors.py` (122) - Sky Citadel RECOLOURS -- the 36 base pieces in each scenario atmosphere's · 2026-09-23
+- `assets/source/worlds/sky_citadel/build_sky_citadel_recolors.py` (122) - Sky Citadel RECOLOURS -- the 36 base pieces in each scenario atmosphere's · 2026-09-25
   - `build_sky_citadel_recolors.py`: normal_z:61, recolour:67, main:87
-- `assets/source/worlds/sky_citadel/refinish_test.py` (125) - Sky Citadel chunk REFINISH test (owner request 2026-09-24): does a finish pass close the style gap between the · 2026-09-24
+- `assets/source/worlds/sky_citadel/refinish_test.py` (125) - Sky Citadel chunk REFINISH test (owner request 2026-09-24): does a finish pass close the style gap between the · 2026-09-25
   - `refinish_test.py`: glossy:24, refinish:32, tris:62, load_boss:67, deck_point:81, look:105
-- `assets/source/worlds/sky_citadel/render_review.py` (196) - Review renders for the Sky Citadel kit. Writes JPEGs to ./renders/. · 2026-09-22
+- `assets/source/worlds/sky_citadel/render_review.py` (196) - Review renders for the Sky Citadel kit. Writes JPEGs to ./renders/. · 2026-09-25
   - `render_review.py`: setup_world:38, camera:70, look_at:81, render:87, _preview:92, build_chain:113, build_corner:138, main:150
 - `assets/source/worlds/verdant_valley/COMPOSITION_REVIEW.md` (133) - Verdant Valley — composition review (2026-09-29) · 2026-09-30
   - `COMPOSITION_REVIEW.md`: Current distribution revision:7, Cliff Passage final zoning revision — 2026-09-30:9, Per-chunk record:52, Review and inexpensive verification:94, Tool operation:114, Cleanup recommendation:124
@@ -639,7 +639,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `export_verdant_valley_kit.py`: args:160, material_rgb:172, build_piece:185, measure:216, socket_line:252, luau_list:259, write_content:263, export_fbx:338, prop_mesh_size:352, export_props:360, verify_fbx:419, split_causeway:442, split_remaining_piece:509, write_split_chunk_candidate:604, export_joined_scene:634, main:819, prepare_production_colors:892, export_production_scene:939
 - `assets/source/worlds/verdant_valley/fit_cliff_passage_top.py` (883) - Rebuild only Cliff Passage's two long grass/rock seams in the current scene. · 2026-09-30
   - `fit_cliff_passage_top.py`: object_hash:25, profile:38, split_polygon:46, main:58, repair_owner_seams:209, restore_cliff_faces:319, remove_stray_seam_edges:366, correct_terrain_materials:390, detail_exposed_cliff_faces:433, rework_cliff_structure:491, refine_cliff_hierarchy:600, selectively_reduce_cliff_repetition:677, reconstruct_continuous_cliff_faces:721
-- `assets/source/worlds/verdant_valley/generated/kit_report.json` (1427) · 2026-09-24
+- `assets/source/worlds/verdant_valley/generated/kit_report.json` (1427) · 2026-09-25
 - `assets/source/worlds/verdant_valley/organize_scene_collections.py` (89) - Organize the owner's saved Verdant Valley scene using the tested collision FBXs. · 2026-09-29
 - `assets/source/worlds/verdant_valley/pilot_scenery_separation.py` (168) - Separate three representative Verdant Valley chunks in the saved Blender scene. · 2026-09-29
   - `pilot_scenery_separation.py`: components:32, classify:60, subset:96
@@ -689,7 +689,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/ADDENDUM_ASSET_PIPELINE.md
 
-- `docs/ADDENDUM_ASSET_PIPELINE.md` (61) - LUCKBOUND — Addendum: Asset Pipeline & Procedural Generation Architecture · 2026-09-15
+- `docs/ADDENDUM_ASSET_PIPELINE.md` (61) - LUCKBOUND — Addendum: Asset Pipeline & Procedural Generation Architecture · 2026-09-25
   - `ADDENDUM_ASSET_PIPELINE.md`: A1. Model & Asset Import Pipeline:7, A2. Asset Storage Location:23, A3. Terrain Strategy:29, A4. Procedural Variation — Target Design (Post-Skeleton):38, A5. Sequencing Note:59
 
 ### docs/ART_DIRECTION.md
@@ -723,7 +723,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
 
-- `docs/CROSSROADS_BLENDER_PROMPT.md` (383) - The Crossroads — Blender build brief · 2026-09-18
+- `docs/CROSSROADS_BLENDER_PROMPT.md` (383) - The Crossroads — Blender build brief · 2026-09-25
   - `CROSSROADS_BLENDER_PROMPT.md`: Note for us, not for the modeller:21, How to work:53, Scale law — read this first:74, Style law — low poly, flat shaded, no textures:87, Orientation and the floor plan:107, Build these objects:132, The floor:137, The Fate Engine's reserved footprint:147, The four walkways:161, The four district platforms:181, Scenery:201, Materials — flat colour, no textures:210, Light the scene like the hub:230, Hierarchy:238, Polygon budget:263, Export:276, Before you say you are done, verify:286, After the FBX exists:316, What actually arrived — 2026-09-18:334
 
 ### docs/DEVELOPMENT_PLAN.md
@@ -748,12 +748,12 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/EVENTS.md
 
-- `docs/EVENTS.md` (422) - LUCKBOUND — Live Events & Rifts · 2026-09-20
+- `docs/EVENTS.md` (422) - LUCKBOUND — Live Events & Rifts · 2026-09-25
   - `EVENTS.md`: 1. What an event is:14, The three scopes:24, 2. How an event is triggered:44, Scheduled events need no coordination at all:56, Ledger-capped is the expensive one, and it is already done:73, 3. What is built today:83, 4. The event catalogue — a proposal:97, 4.0 Three tiers of loudness:102, 4.1 Global — the game-wide ones:127, 4.2 Server — the ones a room shares:137, 4.3 Biome — the ones that open doors:147, 5. Rifts — event-gated dungeons:162, 5.1 Where the portal appears:171, 5.2 The rules that keep it honest:184, 5.3 Difficulty:200, 5.4 The rewards — DECIDED:217, 5.4b Getting to the biome in the first place — a conflict wo:250, 5.5 Who gets what — the Star and the event are separate thin:286, 5.6 Recurrence — seasonal and periodic events:309, 5.7 Announcing outside the game (Discord):329, 5.5 What a rift needs that does not exist yet:357, 6. Decisions — answered 2026-09-20:378, Still open:398, 7. What to build in what order:408
 
 ### docs/FATE_ENGINE_BLENDER_PROMPT.md
 
-- `docs/FATE_ENGINE_BLENDER_PROMPT.md` (402) - The Fate Engine — Blender build prompt · 2026-09-17
+- `docs/FATE_ENGINE_BLENDER_PROMPT.md` (402) - The Fate Engine — Blender build prompt · 2026-09-25
   - `FATE_ENGINE_BLENDER_PROMPT.md`: How to run this:20, The contract, for reference:35, How to work:75, Scale law — read this first:101, Style law — low poly, flat shaded:115, Orientation:139, Origins — the rule that makes animation work:150, Build these objects:164, The dais:169, The portal rig:180, The rune ring:205, The crystal shards:221, The spotlight anchor:237, Materials — flat colour, no textures:246, `Tint_White` is not laziness, it is the contract:265, Light the scene like the hub, not like a studio:281, Hierarchy:289, Polygon budget:316, Export:341, Before you say you are done, verify:354, After the FBX exists:389
 
 ### docs/GENERATION_MIGRATION.md
@@ -788,8 +788,8 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_ABILITIES.md
 
-- `docs/PLAYER_ABILITIES.md` (480) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-05
-  - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:172, Adding real animations: where and how:219, 2.55 Built: the shoulder camera (our shift lock):253, 2.6 Built: lock-on (optional):262, 3. Planned: the Fate Tree:296, FORTUNE — what the roll can reach:312, ENDURANCE — how long you last out there:325, DISCOVERY — what a world yields:336, CRAFT — what your gear becomes:348, Node shapes worth having:358, 4. Planned: movement abilities beyond the two:369, 5. Where these would live:390, 6. How fighting drives movement (the weapon contract):405, 6.1 Weapon stances: how holding a weapon changes the body (d:431, 7. Planned: player combat, the next major system (owner, 202:463
+- `docs/PLAYER_ABILITIES.md` (483) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-05
+  - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:175, Adding real animations: where and how:222, 2.55 Built: the shoulder camera (our shift lock):256, 2.6 Built: lock-on (optional):265, 3. Planned: the Fate Tree:299, FORTUNE — what the roll can reach:315, ENDURANCE — how long you last out there:328, DISCOVERY — what a world yields:339, CRAFT — what your gear becomes:351, Node shapes worth having:361, 4. Planned: movement abilities beyond the two:372, 5. Where these would live:393, 6. How fighting drives movement (the weapon contract):408, 6.1 Weapon stances: how holding a weapon changes the body (d:434, 7. Planned: player combat, the next major system (owner, 202:466
 
 ### docs/PLAYER_ANIMATION_BRIEF.md
 
@@ -813,13 +813,13 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/SKY_CITADEL_WEAPONS_BLENDER_PROMPT.md
 
-- `docs/SKY_CITADEL_WEAPONS_BLENDER_PROMPT.md` (275) - Sky Citadel weapons — Blender build prompt · 2026-09-23
+- `docs/SKY_CITADEL_WEAPONS_BLENDER_PROMPT.md` (275) - Sky Citadel weapons — Blender build prompt · 2026-09-25
   - `SKY_CITADEL_WEAPONS_BLENDER_PROMPT.md`: How to run this:21, 0. Read these first. They are the rules, not background:38, 1. What to build:63, The creative brief:73, 2. Hard rules:114, 3. The rig — modular, named, ready to animate later:134, 4. How to work:167, 5. Layout for review, and export:190, 6. Validation — the script refuses to export on any failure:214, 7. What you must NOT do:244, 8. Checkpoints:255
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (508) - LUCKBOUND — Project Status · 2026-10-08
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:84, 3. Decisions locked in:406, Why true RNG matters downstream:432, 4. Open items (one line each; details are in the archive und:445, 5. Environment:490, Startup:498
+- `docs/STATUS.md` (510) - LUCKBOUND — Project Status · 2026-10-08
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:86, 3. Decisions locked in:408, Why true RNG matters downstream:434, 4. Open items (one line each; details are in the archive und:447, 5. Environment:492, Startup:500
 
 ### docs/TESTING.md
 
@@ -908,8 +908,8 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9232) - LUCKBOUND — Work Log · 2026-10-08
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:39, Done:43, Decisions made:50, Stopped at:54, Next:57, Leftovers:60, Session 245 — 2026-10-08 — Emberfall preservation-first prod:65, Done:69, Decisions made:75, Stopped at:79, Next:82, Leftovers:85, Session 244 — 2026-10-05 — Accept movement baseline and prep:90, Done:93, Decisions made:98, Stopped at:102, Next:105, Leftovers:109, Session 243 — 2026-10-05 — Give running a coordinated should:114, Done:117, Decisions made:122, Stopped at:126, Next:129, Leftovers:133, Session 242 — 2026-10-05 — First movement walk: immediate da:138, Done:141, Decisions made:149, Stopped at:153, Next:156, Leftovers:160, Session 241 — 2026-10-05 — Player movement refinement (orche:165, Done:168, Decisions made:177, Stopped at:182, ... +1244 more
+- `docs/WORKLOG.md` (9259) - LUCKBOUND — Work Log · 2026-10-08
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 247 — 2026-12-22 — Roll: short dive, 20 studs, soft :39, Done:42, Decisions made:48, Stopped at:54, Next:57, Leftovers:61, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:66, Done:70, Decisions made:77, Stopped at:81, Next:84, Leftovers:87, Session 245 — 2026-10-08 — Emberfall preservation-first prod:92, Done:96, Decisions made:102, Stopped at:106, Next:109, Leftovers:112, Session 244 — 2026-10-05 — Accept movement baseline and prep:117, Done:120, Decisions made:125, Stopped at:129, Next:132, Leftovers:136, Session 243 — 2026-10-05 — Give running a coordinated should:141, Done:144, Decisions made:149, Stopped at:153, Next:156, Leftovers:160, Session 242 — 2026-10-05 — First movement walk: immediate da:165, Done:168, Decisions made:176, Stopped at:180, ... +1250 more
 
 ### docs/archive
 
@@ -981,7 +981,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 - `emberfall-scale-test.project.json` (51) · 2026-10-08
 - `emberfall-walkthrough.project.json` (39) · 2026-10-08
 - `rokit.toml` (5) · 2026-09-28
-- `selene.toml` (1) · 2026-09-15
+- `selene.toml` (1) · 2026-09-25
 
 ### src/client
 
@@ -989,15 +989,15 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `AmbienceController.luau`: quality:72, make:79, setAsideScene:89, buildScene:98, buildCloudSea:148, buildMotes:232, step:269, AmbienceController.enter:338, AmbienceController.leave:360
 - `src/client/Controllers/AtmosphereEffects.luau` (1264) - The scenario atmospheres' effects (Content/Atmospheres), drawn round the · 2026-10-01
   - `AtmosphereEffects.luau`: LOCKDOWN:36, SIEGE:48, STORMHAWK:58, RIME:68, RECLAIMED:80, AETHER_SURGE:92, UNMOORING:102, num:123, col:126, vec:129, part:133, prop:149, readMap:179, randomIn:259, band:270, buildLights:278, lightLevel:311, newMover:337, buildGraph:359, route:399, hover:422, newRoute:427, stepMover:443, buildFlyers:474, bolt:516, buildWeather:572, buildDome:622, buildPlumes:672, beam:712, anchorAt:726, buildAurora:738, buildRibbons:832, buildDebris:939, buildCanopy:990, applyTint:1011, AtmosphereEffects.enter:1040, AtmosphereEffects.updateAnchors:1220, AtmosphereEffects.leave:1229, AtmosphereEffects.setTint:1256
-- `src/client/Controllers/CharacterAnimator.luau` (862) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-05
-  - `CharacterAnimator.luau`: bend:114, findJoint:118, makeSound:127, loadTrack:137, stockId:159, CharacterAnimator.bind:202, CharacterAnimator.unbind:370, playOneShot:403, CharacterAnimator.onJump:425, CharacterAnimator.onLand:434, slotDirection:452, CharacterAnimator.onRoll:461, windPart:501, setWeight:566, CharacterAnimator.update:585, CharacterAnimator.overrideSlot:815, CharacterAnimator.describeSlots:849
+- `src/client/Controllers/CharacterAnimator.luau` (923) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-10-05
+  - `CharacterAnimator.luau`: bend:114, findJoint:118, makeSound:127, loadTrack:137, stockId:159, CharacterAnimator.bind:202, CharacterAnimator.unbind:370, playOneShot:403, CharacterAnimator.onJump:425, CharacterAnimator.onLand:434, slotDirection:452, CharacterAnimator.onRoll:462, windPart:516, setWeight:627, CharacterAnimator.update:646, CharacterAnimator.overrideSlot:876, CharacterAnimator.describeSlots:910
 - `src/client/Controllers/DebugCommands.luau` (939) - Developer commands, client half. Testing tooling, not a feature. · 2026-10-05
   - `DebugCommands.luau`: DebugCommands.onOutput:49, emit:53, say:67, fail:71, stopFlying:82, startFlying:98, toggleFly:172, setSpeed:185, teleport:227, currentStage:271, currentChunks:300, toggleNoclip:332, setOverlay:376, setStats:438, setProps:489, sorted:512, DebugCommands.sources:606, DebugCommands.describeChunk:611, onOff:622, DebugCommands.bindPanel:630, locomotion:644, DebugCommands.run:852, DebugCommands.runLine:879, DebugCommands.init:886
-- `src/client/Controllers/EventController.luau` (167) - The client's mirror of what is happening to the world. Build spec §4.1. · 2026-09-20
+- `src/client/Controllers/EventController.luau` (167) - The client's mirror of what is happening to the world. Build spec §4.1. · 2026-09-25
   - `EventController.luau`: list:40, notify:51, EventController.active:59, EventController.dominant:66, EventController.onChanged:70, apply:81, EventController.init:135
 - `src/client/Controllers/ExpeditionController.luau` (245) - Client side of an expedition: lighting, the local countdown, and the Gate's · 2026-10-01
   - `ExpeditionController.luau`: snapshotHubLighting:45, restoreHubLighting:51, notify:59, ExpeditionController.onChanged:67, ExpeditionController.get:78, ExpeditionController.remaining:84, labelGateFor:94, mapCentre:111, ExpeditionController.init:118, ExpeditionController.onEnded:243
-- `src/client/Controllers/FixtureController.luau` (153) - The client half of fixtures (build spec §7.5, CHUNK_AUTHORING.md · 2026-09-23
+- `src/client/Controllers/FixtureController.luau` (153) - The client half of fixtures (build spec §7.5, CHUNK_AUTHORING.md · 2026-09-25
   - `FixtureController.luau`: partPose:43, animate:52, track:98, FixtureController.init:116
 - `src/client/Controllers/HubEffects.luau` (548) - Drives every animated element in the Crossroads. Biome Blueprint §2.2. · 2026-10-05
   - `HubEffects.luau`: smoothstep:46, stepYaw:53, lockYawToSlot:81, hashName:98, findRigs:106, HubEffects.spinUpForRoll:118, HubEffects.settle:134, cycleFeaturedRarity:152, HubEffects.init:177
@@ -1007,7 +1007,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `LockOnController.luau`: pivotOf:45, centreOf:54, aimPoint:64, playerRoot:72, cameraIgnore:82, visible:90, showMarker:100, release:152, measure:179, lockOnto:211, acquire:232, LockOnController.switch:245, toggle:279, easeBack:294, update:311, LockOnController.init:384
 - `src/client/Controllers/LocomotionController.luau` (619) - PLAYER MOVEMENT: walk, sprint, jump, roll and backstep, on our own · 2026-10-05
   - `LocomotionController.luau`: moveDirection:103, launchJump:119, facingHeld:134, beginRoll:138, onJumpPressed:167, onRollPressed:176, insideStage:195, refreshProfile:216, bindCharacter:232, step:319, LocomotionController.init:517, LocomotionController.get:574, LocomotionController.mode:580, LocomotionController.lock:587, LocomotionController.unlock:592, LocomotionController.forceProfile:598, LocomotionController.setStamina:604, LocomotionController.profile:609, LocomotionController.setLockTarget:615
-- `src/client/Controllers/PartyController.luau` (135) - The client's picture of its party. Build spec §7.2. · 2026-09-22
+- `src/client/Controllers/PartyController.luau` (135) - The client's picture of its party. Build spec §7.2. · 2026-09-25
   - `PartyController.luau`: PartyController.get:39, PartyController.onChanged:45, PartyController.nameOf:56, PartyController.request:63, announceInvite:67, PartyController.init:102
 - `src/client/Controllers/PropController.luau` (456) - Dresses a generated map with its world's ambient scenery (CHUNK_AUTHORING.md · 2026-10-01
   - `PropController.luau`: rawPose:56, pose:108, quality:123, library:130, swayConfig:135, step:162, PropController.enter:218, PropController.leave:435
@@ -1017,7 +1017,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `RiftController.luau`: indexOf:76, info:80, track:94, setTransparency:220, shifted:228, animate:232, RiftController.init:355
 - `src/client/Controllers/SettingsController.luau` (158) - SETTINGS, APPLIED. The half that makes the Settings panel mean something. · 2026-09-25
   - `SettingsController.luau`: SettingsController.musicGroup:48, SettingsController.effectsGroup:53, SettingsController.screenShake:58, SettingsController.showsOthersRolls:63, buildSoundGroups:67, isOurs:90, scaleFor:95, applyScale:107, adopt:118, applyVolumes:129, SettingsController.init:137
-- `src/client/Controllers/SkyController.luau` (263) - THE SKY, WHEN SOMETHING IS HAPPENING TO THE WORLD. · 2026-09-21
+- `src/client/Controllers/SkyController.luau` (263) - THE SKY, WHEN SOMETHING IS HAPPENING TO THE WORLD. · 2026-09-25
   - `SkyController.luau`: definitionFor:52, captureBaseline:66, tweenLighting:73, buildEffects:84, clearEffects:151, revert:159, apply:168, evaluate:192, SkyController.current:232, SkyController.init:236
 - `src/client/Controllers/SkyTraffic.luau` (776) - THE SKY TRAFFIC round the Crossroads: a thin client driver over Core/FlightCore. · 2026-10-05
   - `SkyTraffic.luau`: blocked:97, findPerch:104, hingeAbout:143, SkyTraffic.init:150
@@ -1031,7 +1031,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `ChatPanel.luau`: hex:34, wake:40, fade:45, addLine:49, onMessage:84, send:105, notifyOpened:123, setShown:131, build:142, ChatPanel.onOpened:230, ChatPanel.init:234
 - `src/client/UI/DevPanel.luau` (730) - THE DEVELOPER PANEL. Testing tooling, not a feature: it exists only when · 2026-09-27
   - `DevPanel.luau`: chip:64, grid:72, scroller:87, log:102, clearLog:129, runLine:139, runCommand:155, hideSuggestions:165, drawSuggestions:171, refreshSuggestions:216, accept:227, valueLabel:239, buildCard:249, paintTabs:384, showCategory:392, toggle:412, build:421, DevPanel.init:717
-- `src/client/UI/ExpeditionHud.luau` (206) - The expedition banner: where you are, how long is left, and what happened · 2026-09-23
+- `src/client/UI/ExpeditionHud.luau` (206) - The expedition banner: where you are, how long is left, and what happened · 2026-09-25
   - `ExpeditionHud.luau`: build:35, showToast:121, ExpeditionHud.init:139
 - `src/client/UI/FateEngineMenu.luau` (799) - THE FATE ENGINE MENU (SIGIL): the main menu. Opens anywhere in the · 2026-09-29
   - `FateEngineMenu.luau`: tw:64, text:80, square:97, open:117, FateEngineMenu.close:683, FateEngineMenu.init:694
@@ -1039,7 +1039,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `FateHud.luau`: FateHud.init:19
 - `src/client/UI/FateRoll.luau` (360) - The roll: prompt, build-up, reveal, result card. Build spec T-115. · 2026-09-25
   - `FateRoll.luau`: setRolling:46, corner:55, stroke:59, build:63, playBuildup:209, showCard:243, hideAll:273, onRollResult:292, FateRoll.onRollingChanged:337, FateRoll.init:348
-- `src/client/UI/GlobalAnnouncements.luau` (245) - Server-wide banners and live-event display. Build spec T-116 and §4.1. · 2026-09-22
+- `src/client/UI/GlobalAnnouncements.luau` (245) - Server-wide banners and live-event display. Build spec T-116 and §4.1. · 2026-09-25
   - `GlobalAnnouncements.luau`: build:35, isSuppressed:126, showBanner:136, setActiveEvent:199, GlobalAnnouncements.init:224
 - `src/client/UI/HubMenu.luau` (1013) - THE HUB MENU: the side rail, its panels, and the arrow that hides it. · 2026-09-29
   - `HubMenu.luau`: say:79, travelTo:108, clearBody:133, section:141, paragraph:148, buildTravel:158, buildCodes:190, buildSettings:245, partyRow:281, buildParty:316, buildPreview:434, SHOP:456, SKILLS:461, REBIRTH:466, buildPanelBody:473, railRestingPosition:501, panelRestingPosition:511, refreshRailSelection:517, applyPanelVisibility:528, applyState:549, dispatch:571, refreshVisibility:586, setVisible:596, buildRail:606, buildArrow:682, buildPanel:704, build:758, keyCodeNamed:803, bindHotkeys:816, HubMenu.init:861, HubMenu.travelTo:954, HubMenu.openIn:960, HubMenu.release:977, HubMenu.open:992, HubMenu.follow:1000, HubMenu.collapse:1005
@@ -1063,7 +1063,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### src/server
 
-- `src/server/Systems/ChunkAutoKit.luau` (274) - Drop-in chunk kits, the Roblox half. At boot, every world folder under · 2026-09-24
+- `src/server/Systems/ChunkAutoKit.luau` (274) - Drop-in chunk kits, the Roblox half. At boot, every world folder under · 2026-09-25
   - `ChunkAutoKit.luau`: median:49, probe:65, pieceName:172, ChunkAutoKit.load:181
 - `src/server/Systems/DebugSystem.luau` (701) - Server-authoritative developer commands. Testing tooling, not a feature. · 2026-10-05
   - `DebugSystem.luau`: mayCommand:47, reply:62, nearestArena:105, groundBelow:121, parseChance:447, humanoidOf:555, DebugSystem.handle:601, DebugSystem.init:635, DebugSystem.registryProblems:678
@@ -1079,7 +1079,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `HubUISystem.luau`: allow:46, groundedLanding:71, placeCharacter:107, refuseTravel:126, HubUISystem.travel:134, HubUISystem.redeem:174, HubUISystem.updateSetting:208, HubUISystem.init:231
 - `src/server/Systems/HubV2.luau` (776) - THE CROSSROADS v2 (2026-09-23), built around the untouched Fate Engine. · 2026-10-05
   - `HubV2.luau`: template:44, walkable:54, place:74, addLight:106, HubV2.build:129, HubV2.buildSky:214, HubV2.setColossal:529, still:562, HubV2.buildBeyond:571
-- `src/server/Systems/LedgerSystem.luau` (159) - THE GLOBAL LEDGER: the only thing in the game that knows how many of a · 2026-09-20
+- `src/server/Systems/LedgerSystem.luau` (159) - THE GLOBAL LEDGER: the only thing in the game that knows how many of a · 2026-09-25
   - `LedgerSystem.luau`: keyFor:35, LedgerSystem.claim:50, LedgerSystem.summary:116, LedgerSystem.isAvailable:133, LedgerSystem.init:137
 - `src/server/Systems/LootSystem.luau` (534) - Loot, fixtures and vault keys on an expedition map. Build spec §7.5. · 2026-10-05
   - `LootSystem.luau`: library:60, presentMembers:64, grantDrops:79, tell:92, rollFor:99, keysOf:121, buildFixture:132, standingNear:197, markOpened:209, openChest:219, openVault:230, bossDefeated:264, watchArena:301, LootSystem.attach:341, LootSystem.setKeyChanceOverride:465, LootSystem.keyChanceOverride:469, LootSystem.triggerBoss:475, LootSystem.keyDefinitions:489, LootSystem.giveKey:500, LootSystem.takeKeys:513, LootSystem.keysOf:523, LootSystem.init:527
@@ -1098,9 +1098,9 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Content/Animations/Player.luau` (67) - THE PLAYER'S ANIMATION SET: one slot per thing a character's body does. · 2026-09-28
 - `src/shared/Content/AssetManifest.luau` (3308) - Logical asset name → Roblox asset id. Addendum §A1. · 2026-10-01
   - `AssetManifest.luau`: ES_CHUNK_BACKDROP_DRIFT_ISLES_FLOOR_TRIM_01:35, ES_CHUNK_BACKDROP_DRIFT_ISLES_STRUCTURE_TRIM_01:40, ES_CHUNK_CAP_BROKEN_BRIDGE_CONNECTOR_KEEL_01:45, ES_CHUNK_CAP_BROKEN_BRIDGE_FLOOR_TRIM_01:50, ES_CHUNK_CAP_FALLS_LEDGE_CONNECTOR_KEEL_01:55, ES_CHUNK_CAP_FALLS_LEDGE_FLOOR_TRIM_01:60, ES_CHUNK_CAP_FALLS_LEDGE_STRUCTURE_TRIM_01:65, ES_CHUNK_CAP_OVERLOOK_CONNECTOR_KEEL_01:70, ES_CHUNK_CAP_OVERLOOK_FLOOR_TRIM_01:75, ES_CHUNK_CAP_SEALED_SHRINE_CONNECTOR_KEEL_01:80, ES_CHUNK_CAP_SEALED_SHRINE_FLOOR_TRIM_01:85, ES_CHUNK_CONVERGENCE_CONNECTOR_KEEL_01:90, ES_CHUNK_CONVERGENCE_FLOOR_TRIM_01:95, ES_CHUNK_CONVERGENCE_STRUCTURE_TRIM_01:100, ES_CHUNK_CRYSTAL_HOLLOW_CONNECTOR_KEEL_01:105, ES_CHUNK_CRYSTAL_HOLLOW_FLOOR_TRIM_01:110, ES_CHUNK_ENTRY_CONNECTOR_KEEL_01:115, ES_CHUNK_ENTRY_PORTAL_DEBRIS:120, ES_CHUNK_ENTRY_PORTAL_EDGE1:125, ES_CHUNK_ENTRY_PORTAL_EDGE10:130, ES_CHUNK_ENTRY_PORTAL_EDGE11:135, ES_CHUNK_ENTRY_PORTAL_EDGE12:140, ES_CHUNK_ENTRY_PORTAL_EDGE2:145, ES_CHUNK_ENTRY_PORTAL_EDGE3:150, ES_CHUNK_ENTRY_PORTAL_EDGE4:155, ES_CHUNK_ENTRY_PORTAL_EDGE5:160, ES_CHUNK_ENTRY_PORTAL_EDGE6:165, ES_CHUNK_ENTRY_PORTAL_EDGE7:170, ES_CHUNK_ENTRY_PORTAL_EDGE8:175, ES_CHUNK_ENTRY_PORTAL_EDGE9:180, ES_CHUNK_ENTRY_PORTAL_FRAGGEM1:185, ES_CHUNK_ENTRY_PORTAL_FRAGGEM2:190, ES_CHUNK_ENTRY_PORTAL_FRAGGEM3:195, ES_CHUNK_ENTRY_PORTAL_FRAGGEM4:200, ES_CHUNK_ENTRY_PORTAL_FRAGGEM5:205, ES_CHUNK_ENTRY_PORTAL_FRAGGEM6:210, ES_CHUNK_ENTRY_PORTAL_FRAGGEM7:215, ES_CHUNK_ENTRY_PORTAL_FRAGROCK1:220, ES_CHUNK_ENTRY_PORTAL_FRAGROCK2:225, ES_CHUNK_ENTRY_PORTAL_FRAGROCK3:230, ... +85 more
-- `src/shared/Content/Atmospheres/SkyCitadel.luau` (947) - GENERATED by assets/source/worlds/sky_citadel/sky_citadel_atmospheres.py. · 2026-09-23
+- `src/shared/Content/Atmospheres/SkyCitadel.luau` (947) - GENERATED by assets/source/worlds/sky_citadel/sky_citadel_atmospheres.py. · 2026-09-25
   - `SkyCitadel.luau`: UNMOORING:13, SIEGE:138, LOCKDOWN:297, STORMHAWK:415, RIME:559, RECLAIMED:681, AETHER_SURGE:802
-- `src/shared/Content/Atmospheres/init.luau` (16) - Scenario atmospheres per world, keyed by world Id. Each module holds a · 2026-09-23
+- `src/shared/Content/Atmospheres/init.luau` (16) - Scenario atmospheres per world, keyed by world Id. Each module holds a · 2026-09-25
 - `src/shared/Content/BossPreviews.luau` (37) - Boss PREVIEWS for /showboss (debug only): look at a boss in its arena, in its idle pose/animation, to judge · 2026-09-25
 - `src/shared/Content/Chunks/EtherealScape.luau` (758) - GENERATED by assets/source/worlds/ethereal_scape/build_ethereal_scape_kit.py -- do not edit by hand. · 2026-10-01
   - `EtherealScape.luau`: socket:17
@@ -1108,43 +1108,43 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `SkyCitadel.luau`: socket:45
 - `src/shared/Content/Chunks/VerdantValley.luau` (570) - GENERATED by assets/source/worlds/verdant_valley/export_verdant_valley_kit.py · 2026-09-30
   - `VerdantValley.luau`: socket:17
-- `src/shared/Content/Chunks/init.luau` (19) - Chunk registry. Each module returns a LIST of chunks -- one file per world's · 2026-09-16
-- `src/shared/Content/Codes.luau` (41) - REDEEMABLE CODES, AS DATA. Adding one is one row; no System changes. · 2026-09-20
+- `src/shared/Content/Chunks/init.luau` (19) - Chunk registry. Each module returns a LIST of chunks -- one file per world's · 2026-09-25
+- `src/shared/Content/Codes.luau` (41) - REDEEMABLE CODES, AS DATA. Adding one is one row; no System changes. · 2026-09-25
   - `Codes.luau`: LAUNCH:18, FIRSTROLL:25, TESTER:32
 - `src/shared/Content/DevCommands.luau` (465) - THE DEVELOPER COMMAND REGISTRY. Testing tooling, not a feature. · 2026-10-05
-- `src/shared/Content/Events/AuroraVeil.luau` (47) - AURORA VEIL -- weather, and nothing but weather. · 2026-09-20
-- `src/shared/Content/Events/CatalystStar.luau` (62) - THE CATALYST STAR — one of ten that will ever exist. · 2026-09-20
-- `src/shared/Content/Events/Starfall.luau` (55) - STARFALL — the Fatebreak sky. Master Spec §12. · 2026-09-20
-- `src/shared/Content/Events/init.luau` (21) - Live-event registry. Adding an event = adding one file in this folder. · 2026-09-20
+- `src/shared/Content/Events/AuroraVeil.luau` (47) - AURORA VEIL -- weather, and nothing but weather. · 2026-09-25
+- `src/shared/Content/Events/CatalystStar.luau` (62) - THE CATALYST STAR — one of ten that will ever exist. · 2026-09-25
+- `src/shared/Content/Events/Starfall.luau` (55) - STARFALL — the Fatebreak sky. Master Spec §12. · 2026-09-25
+- `src/shared/Content/Events/init.luau` (21) - Live-event registry. Adding an event = adding one file in this folder. · 2026-09-25
 - `src/shared/Content/Fixtures/EtherealScape.luau` (50) - Reuse the installed chest props; keep the pavilion entrance clear. · 2026-10-01
 - `src/shared/Content/Fixtures/SkyCitadel.luau` (47) - GENERATED by assets/source/worlds/sky_citadel/build_sky_citadel_kit.py. · 2026-09-25
-- `src/shared/Content/Fixtures/init.luau` (16) - Fixture registry: one module per world, keyed by the world's Id. Each · 2026-09-23
-- `src/shared/Content/Hub/Cinematics.luau` (103) - THE LOADING SCREEN'S CAMERA TOUR, AS DATA. · 2026-09-21
+- `src/shared/Content/Fixtures/init.luau` (16) - Fixture registry: one module per world, keyed by the world's Id. Each · 2026-09-25
+- `src/shared/Content/Hub/Cinematics.luau` (103) - THE LOADING SCREEN'S CAMERA TOUR, AS DATA. · 2026-09-25
 - `src/shared/Content/Hub/Crossroads.luau` (1504) - The Crossroads, described as DATA. Biome Blueprint §2. · 2026-10-05
 - `src/shared/Content/Hub/CrossroadsV2.luau` (191) - GENERATED by assets/source/hub/crossroads/make_layout_luau.py from · 2026-10-05
 - `src/shared/Content/Hub/Menu.luau` (192) - THE HUB MENU, AS DATA. Build spec §2.2 -- Systems are reusable, content is · 2026-09-25
-- `src/shared/Content/Hub/Palettes.luau` (115) - WHAT THE UI LOOKS LIKE RIGHT NOW, AS DATA. · 2026-09-20
+- `src/shared/Content/Hub/Palettes.luau` (115) - WHAT THE UI LOOKS LIKE RIGHT NOW, AS DATA. · 2026-09-25
   - `Palettes.luau`: districtColor:32
 - `src/shared/Content/Hub/SkyCreatures.luau` (3116) - GENERATED by tools/gen_sky_creatures.py from the creature sidecars · 2026-10-05
   - `SkyCreatures.luau`: AETHER_MANTA:18, AETHER_NAUTILUS:228, ASHEN_ROC:395, CANOPY_DRAKE:696, CINDER_WYRM:1136, CINDERKITE:1415, CITADEL_FALCON:1702, ELDER_GREATTURTLE:1977, LUMEN_MOTH:2149, PRISM_DARTER:2410, SKY_WHALE:2691, SKYFINCH:2747, STARWEAVER:2945
 - `src/shared/Content/LightningRigs.luau` (76) - GENERATED by assets/source/enemies/sky_citadel/ws_lance.py - do not edit by hand. · 2026-10-05
 - `src/shared/Content/LootPools/EtherealScape.luau` (7) - Drop contents remain deferred, matching Sky Citadel and build spec §7.5. · 2026-10-01
-- `src/shared/Content/LootPools/SkyCitadel.luau` (32) - Sky Citadel's loot pools (build spec §7.5). · 2026-09-23
-- `src/shared/Content/LootPools/init.luau` (16) - Loot pool registry, keyed by pool Id (build spec §7.5). Each module returns · 2026-09-23
+- `src/shared/Content/LootPools/SkyCitadel.luau` (32) - Sky Citadel's loot pools (build spec §7.5). · 2026-09-25
+- `src/shared/Content/LootPools/init.luau` (16) - Loot pool registry, keyed by pool Id (build spec §7.5). Each module returns · 2026-09-25
 - `src/shared/Content/Portals/init.luau` (17) - Optional portal placements, one data module per world (build spec §7.8). · 2026-09-30
 - `src/shared/Content/Props/EtherealScape.luau` (723) - GENERATED by assets/source/worlds/ethereal_scape/build_ethereal_scape_kit.py -- do not edit by hand. · 2026-10-01
 - `src/shared/Content/Props/SkyCitadel.luau` (660) - GENERATED by assets/source/worlds/sky_citadel/build_sky_citadel_kit.py. · 2026-09-25
 - `src/shared/Content/Props/VerdantValley.luau` (8300) - GENERATED by tools/wire_vv_imports.py from verified Studio imports. · 2026-09-30
 - `src/shared/Content/Props/VerdantValley.meta.json` (7) · 2026-09-30
-- `src/shared/Content/Props/init.luau` (16) - Ambient-scenery registry: one module per world, keyed by the world's Id. · 2026-09-23
-- `src/shared/Content/Scenarios/init.luau` (139) - SCENARIO LIBRARY -- what can HAPPEN in a chunk, as opposed to what a chunk · 2026-09-22
-- `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-15
-- `src/shared/Content/Worlds/Emberfall.luau` (30) - Biome Blueprint §4.3: darker than Verdant Valley -- lava provides · 2026-09-15
+- `src/shared/Content/Props/init.luau` (16) - Ambient-scenery registry: one module per world, keyed by the world's Id. · 2026-09-25
+- `src/shared/Content/Scenarios/init.luau` (139) - SCENARIO LIBRARY -- what can HAPPEN in a chunk, as opposed to what a chunk · 2026-09-25
+- `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-25
+- `src/shared/Content/Worlds/Emberfall.luau` (30) - Biome Blueprint §4.3: darker than Verdant Valley -- lava provides · 2026-09-25
 - `src/shared/Content/Worlds/EtherealScape.luau` (184) - Ethereal Scape. The Uncommon tier. · 2026-10-01
 - `src/shared/Content/Worlds/SkyCitadel.luau` (182) - Epic tier. Added so onboarding can peak on an Epic rather than handing every · 2026-10-01
-- `src/shared/Content/Worlds/TheUnknown.luau` (31) - Phase 3. Present so the roll pool, Discovery Book and UI are written against · 2026-09-15
-- `src/shared/Content/Worlds/VerdantValley.luau` (42) - Biome Blueprint §3.3: soft midday, dappled canopy light. · 2026-09-15
-- `src/shared/Content/Worlds/init.luau` (17) - World registry. Adding a world = adding one file here and one line below. · 2026-09-15
+- `src/shared/Content/Worlds/TheUnknown.luau` (31) - Phase 3. Present so the roll pool, Discovery Book and UI are written against · 2026-09-25
+- `src/shared/Content/Worlds/VerdantValley.luau` (42) - Biome Blueprint §3.3: soft midday, dappled canopy light. · 2026-09-25
+- `src/shared/Content/Worlds/init.luau` (17) - World registry. Adding a world = adding one file here and one line below. · 2026-09-25
 - `src/shared/Core/AmbienceCore.luau` (503) - The pure half of a world's ambience: how much of it to draw on this device, · 2026-10-01
   - `AmbienceCore.luau`: AmbienceCore.qualityScale:18, AmbienceCore.scaledCount:27, AmbienceCore.ribbonOpacity:32, AmbienceCore.wrap:50, pickStyle:70, AmbienceCore.layoutClouds:106, checkRange:285, AmbienceCore.validate:295, AmbienceCore.overlay:455, AmbienceCore.pickAtmosphere:482
 - `src/shared/Core/AnimationCore.luau` (350) - HOW THE BODY READS: the maths behind the character's animation, with no · 2026-09-28
@@ -1159,23 +1159,23 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `CreatureMotionCore.luau`: clamp:90, CreatureMotionCore.flapShape:97, CreatureMotionCore.flapSlope:106, CreatureMotionCore.burstShape:116, CreatureMotionCore.noise:126, CreatureMotionCore.follow:132, CreatureMotionCore.softLimit:141, CreatureMotionCore.torque:163, CreatureMotionCore.newBody:184, CreatureMotionCore.newPart:211, CreatureMotionCore.updateBody:270, CreatureMotionCore.stepPart:323, CreatureMotionCore.newSpine:492, CreatureMotionCore.seedTrail:548, CreatureMotionCore.pushTrail:570, unit:603, CreatureMotionCore.solveSpine:620
 - `src/shared/Core/DevCore.luau` (268) - The pure half of the developer tools: parsing a command line, checking the · 2026-10-05
   - `DevCore.luau`: DevCore.parse:37, DevCore.index:52, DevCore.usage:61, DevCore.options:70, DevCore.check:90, startsWith:116, DevCore.complete:124, DevCore.validate:206
-- `src/shared/Core/EventCore.luau` (257) - Pure live-event state. Build spec §4.1. · 2026-09-20
+- `src/shared/Core/EventCore.luau` (257) - Pure live-event state. Build spec §4.1. · 2026-09-25
   - `EventCore.luau`: EventCore.trackedLighting:73, EventCore.formatAnnouncement:84, EventCore.newState:91, EventCore.expire:97, EventCore.startEvent:111, EventCore.isValidScope:128, EventCore.dominant:149, EventCore.pushAnnouncement:191, EventCore.snapshot:219
 - `src/shared/Core/ExpeditionCore.luau` (469) - Pure expedition logic. No Roblox globals, no Instances, no side effects -- · 2026-09-30
   - `ExpeditionCore.luau`: ExpeditionCore.canUsePortal:14, ExpeditionCore.destinationFrom:55, ExpeditionCore.hasKit:67, ExpeditionCore.hasPrebuiltMap:84, ExpeditionCore.hasMap:90, ExpeditionCore.worldsWithoutMaps:99, ExpeditionCore.pathLengthFor:120, ExpeditionCore.durationFor:124, ExpeditionCore.seedFor:138, ExpeditionCore.streamFor:150, ExpeditionCore.remaining:164, ExpeditionCore.freeSlot:170, ExpeditionCore.stageOffset:181, ExpeditionCore.entryChunk:187, ExpeditionCore.evaluateEntry:201, ExpeditionCore.refusalMessage:270, ExpeditionCore.outcomeFor:302, ExpeditionCore.payoutFor:314, ExpeditionCore.instanceMode:332, ExpeditionCore.isExpeditionServer:346, ExpeditionCore.placeFor:355, ExpeditionCore.isTestDestination:360, ExpeditionCore.buildManifest:378, ExpeditionCore.validateManifest:407, ExpeditionCore.isManifestMember:453, ExpeditionCore.arrivalOffset:461
-- `src/shared/Core/FateCore.luau` (114) - Pure roll logic. No Roblox globals, no player objects, no side effects -- · 2026-09-15
+- `src/shared/Core/FateCore.luau` (114) - Pure roll logic. No Roblox globals, no player objects, no side effects -- · 2026-09-25
   - `FateCore.luau`: FateCore.buildPool:20, FateCore.effectiveWeight:40, FateCore.scriptedWorldId:63, FateCore.isOnboarding:72, FateCore.roll:77, FateCore.expeditionDuration:107
-- `src/shared/Core/FixtureCore.luau` (55) - The pure half of fixtures (CHUNK_AUTHORING.md convention 7, build spec · 2026-09-23
+- `src/shared/Core/FixtureCore.luau` (55) - The pure half of fixtures (CHUNK_AUTHORING.md convention 7, build spec · 2026-09-25
   - `FixtureCore.luau`: CHEST:15, VAULT:16, FORCEFIELD:17, smooth:23, FixtureCore.lidAngle:31, FixtureCore.doorSpin:38, FixtureCore.doorRecess:44, FixtureCore.fieldTransparency:50
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
-- `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-22
-- `src/shared/Core/GameConfig.luau` (2151) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-05
+- `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-25
+- `src/shared/Core/GameConfig.luau` (2160) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-10-05
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
   - `HubMenuCore.luau`: HubMenuCore.panels:20, HubMenuCore.panelById:31, HubMenuCore.destinations:41, HubMenuCore.destinationById:52, HubMenuCore.landingPoint:64, HubMenuCore.isVisible:71, HubMenuCore.newState:80, HubMenuCore.reduce:98, HubMenuCore.canTravel:149, HubMenuCore.travelTiming:180
-- `src/shared/Core/KeyCore.luau` (58) - The pure half of vault keys (build spec §7.5). Owner-directed 2026-09-23: · 2026-09-23
+- `src/shared/Core/KeyCore.luau` (58) - The pure half of vault keys (build spec §7.5). Owner-directed 2026-09-23: · 2026-09-25
   - `KeyCore.luau`: KeyCore.dropChance:24, KeyCore.count:33, KeyCore.grant:39, KeyCore.spend:49
-- `src/shared/Core/LedgerCore.luau` (131) - GLOBAL SCARCITY, DECIDED. Pure, so the one rule that can never be wrong is · 2026-09-20
+- `src/shared/Core/LedgerCore.luau` (131) - GLOBAL SCARCITY, DECIDED. Pure, so the one rule that can never be wrong is · 2026-09-25
   - `LedgerCore.luau`: LedgerCore.newLedger:36, LedgerCore.sanitise:45, LedgerCore.issued:69, LedgerCore.remaining:73, LedgerCore.claim:86, LedgerCore.summary:121
 - `src/shared/Core/LockOnCore.luau` (108) - LOCK-ON RULES: which target a press picks, and when a lock drops. No · 2026-09-28
   - `LockOnCore.luau`: LockOnCore.pick:18, LockOnCore.switch:45, LockOnCore.flick:62, LockOnCore.shouldBreak:73, LockOnCore.aimHeight:95, LockOnCore.smoothAlpha:101
@@ -1185,7 +1185,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `LootCore.luau`: LootCore.roll:35, LootCore.rollForAll:61
 - `src/shared/Core/Net.luau` (114) - The ONLY place RemoteEvents are created or looked up. Build spec §4. · 2026-10-01
   - `Net.luau`: root:67, Net.buildRemotes:74, Net.get:97
-- `src/shared/Core/PartyCore.luau` (485) - PARTY RULES. Pure: no Roblox globals, no Instances, no remotes -- so every · 2026-09-22
+- `src/shared/Core/PartyCore.luau` (485) - PARTY RULES. Pure: no Roblox globals, no Instances, no remotes -- so every · 2026-09-25
   - `PartyCore.luau`: PartyCore.newState:67, PartyCore.partyOf:71, PartyCore.isLeader:76, disband:81, removeMember:88, PartyCore.parseRequest:98, PartyCore.invite:124, PartyCore.accept:165, PartyCore.decline:216, PartyCore.leave:227, PartyCore.kick:260, PartyCore.promote:274, PartyCore.removePlayer:291, PartyCore.pruneInvites:313, PartyCore.invitesFor:334, PartyCore.expeditionGroup:365, PartyCore.reunite:399, PartyCore.snapshotFor:473
 - `src/shared/Core/ProfileSchema.luau` (122) - Default profile shape and migrations. Pure, so both SaveSystem and the · 2026-09-25
   - `ProfileSchema.luau`: ProfileSchema.default:16, ProfileSchema.migrate:75, ProfileSchema.prune:109
@@ -1193,15 +1193,15 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `ProgressionCore.luau`: ProgressionCore.pointsForLevel:11, ProgressionCore.levelForPoints:19, ProgressionCore.levelProgress:31, ProgressionCore.award:46, ProgressionCore.grant:61
 - `src/shared/Core/PropCore.luau` (203) - The pure half of a world's ambient scenery (CHUNK_AUTHORING.md convention · 2026-10-05
   - `PropCore.luau`: PropCore.tierShown:49, PropCore.phase:56, PropCore.motion:72, PropCore.birdHeading:171, PropCore.wingAngle:181, PropCore.glideHeading:186
-- `src/shared/Core/Result.luau` (14) - Expected-failure convention. Reserve error() for programmer mistakes. · 2026-09-15
+- `src/shared/Core/Result.luau` (14) - Expected-failure convention. Reserve error() for programmer mistakes. · 2026-09-25
   - `Result.luau`: Result.err:10
 - `src/shared/Core/RiftCore.luau` (122) - The pure half of the expedition rifts (build spec §7.8): how a rift moves. · 2026-10-05
   - `RiftCore.luau`: RiftCore.ease:29, RiftCore.window:35, RiftCore.phaseFor:46, RiftCore.materialise:61, RiftCore.breath:80, RiftCore.fragmentOffset:88, RiftCore.fragmentTumble:99, RiftCore.gatherOffset:107, RiftCore.lightBrightness:113, RiftCore.shellTransparency:118
-- `src/shared/Core/SettingsCore.luau` (166) - PLAYER SETTINGS: the schema, the defaults, and the validator. · 2026-09-20
+- `src/shared/Core/SettingsCore.luau` (166) - PLAYER SETTINGS: the schema, the defaults, and the validator. · 2026-09-25
   - `SettingsCore.luau`: specById:88, SettingsCore.ordered:100, SettingsCore.defaults:111, SettingsCore.validate:120, SettingsCore.sanitise:152
 - `src/shared/Core/SkyLayout.luau` (138) - WHERE THE ISLANDS ROUND THE HUB GO: the pure layout behind HubV2.buildSky's · 2026-10-05
   - `SkyLayout.luau`: clamp:33, SkyLayout.scaleAt:38, SkyLayout.cylinder:44, laneDistance:52, SkyLayout.lanes:64, SkyLayout.backdrop:78
-- `src/shared/Core/ThemeCore.luau` (267) - WHAT COLOUR IS THE MENU RIGHT NOW? Pure, so the answer is testable for · 2026-09-20
+- `src/shared/Core/ThemeCore.luau` (267) - WHAT COLOUR IS THE MENU RIGHT NOW? Pure, so the answer is testable for · 2026-09-25
   - `ThemeCore.luau`: channelLuminance:42, ThemeCore.luminance:52, ThemeCore.contrast:59, toLinear:67, toGamma:71, mix:80, tintPreservingLuminance:101, lerp:133, findDistrict:140, findEvent:152, ThemeCore.base:166, ThemeCore.resolve:184, ThemeCore.enforceContrast:217, ThemeCore.districtAt:243
 - `src/shared/Core/Types.luau` (517) - LUCKBOUND canonical type definitions. · 2026-10-01
 - `src/shared/Core/UITheme.luau` (166) - Shared GUI design system. Biome Blueprint §1.4. · 2026-09-29
@@ -1212,7 +1212,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `ChunkAssetCore.luau`: ChunkAssetCore.role:9, ChunkAssetCore.key:15, ChunkAssetCore.requests:22
 - `src/shared/Util/ChunkCore.luau` (1023) - Seeded assembly of a map from a chunk library. Addendum §A4. · 2026-09-27
   - `ChunkCore.luau`: rotate:21, ChunkCore.yawRadians:41, norm:45, ChunkCore.libraryFor:50, socketById:69, ChunkCore.worldSocket:79, ChunkCore.placeAgainst:94, ChunkCore.arrivalSocket:121, ChunkCore.overlaps:133, ChunkCore.assemble:203, ChunkCore.assembleTest:847, ChunkCore.assembleWithRetry:950, ChunkCore.footprint:971, ChunkCore.validateLayout:987
-- `src/shared/Util/ChunkKitCore.luau` (362) - Drop-in chunk kits: turns what the server MEASURED on a world's meshes into · 2026-09-24
+- `src/shared/Util/ChunkKitCore.luau` (362) - Drop-in chunk kits: turns what the server MEASURED on a world's meshes into · 2026-09-25
   - `ChunkKitCore.luau`: PATH:53, COMBAT:54, SIDE:55, ChunkKitCore.worldIdFor:78, ChunkKitCore.isVariant:88, ChunkKitCore.baseName:93, ChunkKitCore.roleFor:99, ChunkKitCore.chunkId:118, ChunkKitCore.assetKey:126, ChunkKitCore.parseFacings:131, parseList:142, socketFor:150, gateOpening:165, ChunkKitCore.build:194
 - `src/shared/Util/ChunkLoader.luau` (851) - Turns a ChunkCore Layout into Roblox geometry. Addendum §A4, step 5. · 2026-10-01
   - `ChunkLoader.luau`: attachWalkCollision:39, part:96, billboard:108, tryMesh:134, setMeshFrame:195, tryChunkMesh:203, calibrateYaw:267, buildBlockout:379, buildSolidProps:433, kindColor:501, buildSocketMarkers:512, buildBoundaries:545, ChunkLoader.prepare:576, ChunkLoader.build:583, ChunkLoader.applyEnvironment:832
@@ -1224,7 +1224,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `PortalRig.luau`: makePart:37, buildRing:51, PortalRig.build:89, rampBoost:239, PortalRig.attachEffects:274, neon:326, paint:333, PortalRig.setRarity:342, PortalRig.playSpinUp:394, PortalRig.setActive:431, PortalRig.setIdle:448, PortalRig.animate:477
 - `src/shared/Util/PrebuiltLoader.luau` (164) - Clones a hand-authored map into an expedition stage. The other half of · 2026-09-25
   - `PrebuiltLoader.luau`: PrebuiltLoader.source:37, anchorAll:52, anchorPart:65, PrebuiltLoader.build:85
-- `src/shared/Util/PrefabLoader.luau` (394) - Drops an authored .rbxmx into a hub slot. The hub's counterpart to · 2026-09-18
+- `src/shared/Util/PrefabLoader.luau` (394) - Drops an authored .rbxmx into a hub slot. The hub's counterpart to · 2026-09-25
   - `PrefabLoader.luau`: PrefabLoader.source:77, styleFor:85, regroup:99, extendInward:136, PrefabLoader.build:202
 - `src/shared/Util/RiftRig.luau` (422) - The expedition rifts (build spec §7.8): the ENTRANCE (the way home, always · 2026-09-30
   - `RiftRig.luau`: isTinted:53, neon:62, RiftRig.colorFor:69, restTransparency:77, styles:93, blockPart:120, buildBlockout:136, paint:188, RiftRig.setColor:208, RiftRig.attachEffects:214, RiftRig.build:329, RiftRig.seal:390, RiftRig.open:404, RiftRig.isOpen:418
@@ -1234,7 +1234,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `Schema.luau`: field:18, validateOne:48, Schema.validateWorlds:89, Schema.validateConfig:148, Schema.validateHub:258, Schema.validateChunks:345, Schema.validateScenarios:623, Schema.validateMaps:677, Schema.validateHubMenu:742, Schema.validateCodes:845, Schema.validateCinematics:890, Schema.validatePalettes:942, Schema.validateEvents:1010, Schema.validateProps:1168, Schema.validateFixtures:1240, Schema.validateLoot:1324, Schema.validatePortals:1391, finite:1523, Schema.validateSkyCreatures:1530, Schema.validateAll:1987
 - `src/shared/Util/WeaponFX.luau` (160) - WeaponFX: live lightning + charge state for rigged weapons (first user: the Aether Lance - the Winged Sentinel's · 2026-09-25
   - `WeaponFX.luau`: bones:27, studsPerMetre:38, makeBeam:47, WeaponFX.apply:84, WeaponFX.applySlide:113, WeaponFX.setCharged:142
-- `src/shared/Util/WeightedRandom.luau` (72) - Weighted selection over a pool. Build spec T-106. · 2026-09-15
+- `src/shared/Util/WeightedRandom.luau` (72) - Weighted selection over a pool. Build spec T-106. · 2026-09-25
 
 ### tests/asset_preparation_studio.luau
 
@@ -1252,7 +1252,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tests/cases.luau
 
-- `tests/cases.luau` (12273) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-10-05
+- `tests/cases.luau` (12277) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-10-05
   - `cases.luau`: group:52, check:57, throws:70, lcg:76, profile:87, cfg:95
 
 ### tests/check_chunk_loader.py
@@ -1286,7 +1286,7 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tests/run.sh
 
-- `tests/run.sh` (14) · 2026-09-15
+- `tests/run.sh` (14) · 2026-09-25
 
 ### tests/validate_ethereal_exports.py
 
@@ -1318,8 +1318,8 @@ _712 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/gen_player_anims.py
 
-- `tools/gen_player_anims.py` (772) - Generates the player's hand-authored animation clips as Roblox KeyframeSequences. · 2026-10-05
-  - `gen_player_anims.py`: rot_x:76, rot_y:81, rot_z:86, matmul:91, euler_xyz:95, catmull_rom:100, matvec:173, lowest_point:177, foot_tips:201, ground_speed:222, ground:250, channel:271, sample:280, time_reversed:304, shift_phase:309, mirror:317, tuck:333, ready:350, with_root:365, run_step:420, strafe_step:467, fmt:644, cframe_xml:648, Refs:659, pose_xml:668, build:680, check:711, main:738
+- `tools/gen_player_anims.py` (814) - Generates the player's hand-authored animation clips as Roblox KeyframeSequences. · 2026-10-05
+  - `gen_player_anims.py`: rot_x:76, rot_y:81, rot_z:86, matmul:91, euler_xyz:95, catmull_rom:100, matvec:173, lowest_point:177, foot_tips:201, ground_speed:222, ground:250, air_height:266, channel:281, sample:290, time_reversed:314, shift_phase:319, mirror:327, tuck:343, ready:360, with_root:375, dive:381, run_step:453, strafe_step:500, fmt:683, cframe_xml:687, Refs:698, pose_xml:707, build:719, check:753, main:780
 
 ### tools/gen_sky_creatures.py
 

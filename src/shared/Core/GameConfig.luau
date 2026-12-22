@@ -1773,11 +1773,11 @@ local GameConfig = {
 		-- the invulnerable window is DECLARED here and read by the combat
 		-- layer when it opens (RESERVED, docs/RESERVED.md).
 		-- Faster execution for the 2026-10-05 movement refinement, retaining
-		-- the 18-stud distance, recovery and declared invulnerable window.
+		-- the distance, recovery and declared invulnerable window.
 		RollDurationSeconds = 0.52,
 		-- How far a roll travels, in studs; its speed follows the roll's shape
 		-- (LocomotionCore.rollSpeedShape) and is worked out from this.
-		RollDistanceStuds = 18, -- owner-tuned 2026-09-28
+		RollDistanceStuds = 20, -- owner, 2026-12-22: "a small amount" past 18
 		RollRecoverySeconds = 0.12, -- after the roll, before the next action
 		-- The body blends out of a roll clip into standing or running over
 		-- this long, instead of dropping out of it (owner, 2026-09-28).
@@ -1799,7 +1799,7 @@ local GameConfig = {
 		-- then waits for the feet instead of becoming an air dash.
 		AirDashMinAirSeconds = 0.12,
 		AirDashSpeed = 70, -- studs/s
-		AirDashDurationSeconds = 0.32, -- 22.4 studs, farther than the 18-stud roll
+		AirDashDurationSeconds = 0.32, -- 22.4 studs, farther than the 20-stud roll
 
 		-- === ROLL LOOK ===
 		-- A discrete burst of wind, not afterimages (owner, 2026-09-28): short
@@ -1812,6 +1812,15 @@ local GameConfig = {
 		RollWindStreaks = 5,
 		RollWindStreakLengthStuds = 7,
 		RollWindStreakThickness = 0.12,
+		-- Soft dust off the floor (owner, 2026-12-22): a puff where the feet
+		-- push off and a smaller one where the body comes up. Ground moves
+		-- only, never the air dash. Counts of 0 turn a puff off.
+		RollDustPushCount = 9,
+		RollDustLandCount = 6,
+		RollDustLandProgress = 0.72, -- how far through the roll it comes up
+		RollDustSeconds = 0.45,
+		RollDustSizeStuds = 1.5,
+		RollDustTransparency = 0.55,
 		-- The procedural roll while there is no clip for that direction: the
 		-- body tumbles forward, backward or sideways, relative to facing,
 		-- dipping this far at its lowest. Drawn locally; other players see

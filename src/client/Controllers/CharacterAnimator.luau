@@ -454,6 +454,7 @@ local function slotDirection(relative: string): string
 end
 
 local burstWind: (BasePart, Vector3) -> ()
+local puffDust: (BasePart, Vector3, number) -> ()
 
 --- A roll, backstep or air dash starting. `kind` is "ROLL" / "BACKSTEP" /
 --- "AIRDASH"; `relative` its direction against facing; `worldDirection`
@@ -483,6 +484,19 @@ function CharacterAnimator.onRoll(
 	if r and GameConfig.Locomotion.RollWind then
 		burstWind(r.Root, worldDirection)
 	end
+	if r and kind ~= "AIRDASH" then
+		local tune = GameConfig.Locomotion
+		local root = r.Root
+		puffDust(root, worldDirection, tune.RollDustPushCount)
+		if kind == "ROLL" then
+			task.delay(duration * tune.RollDustLandProgress, function()
+				-- Only if this same roll is still the one playing.
+				if rig == r and root.Parent and rollStartedAt == now then
+					puffDust(root, worldDirection, tune.RollDustLandCount)
+				end
+			end)
+		end
+	end
 
 	local camera = Workspace.CurrentCamera
 	local kick = GameConfig.Locomotion.RollFovKickDegrees
@@ -496,6 +510,7 @@ end
 
 -- A pale, faintly blue white: air, not light. Kept apart from gold, which
 -- the game uses for things to press.
+local DUST_FLOOR_REACH = 6 -- studs below the body's centre that still count as its floor
 local WIND_COLOR = Color3.fromRGB(226, 238, 255)
 
 local function windPart(size: Vector3, cf: CFrame, transparency: number): Part
@@ -558,6 +573,52 @@ burstWind = function(root: BasePart, worldDirection: Vector3)
 	folder.Parent = Workspace
 	task.delay(seconds + 0.1, function()
 		folder:Destroy()
+	end)
+end
+
+local DUST_COLOR = Color3.fromRGB(214, 206, 190)
+
+--- A SOFT PUFF OF DUST at the feet, kicked back against the way the move
+--- goes. Finds the floor below the body; over a drop there is no floor to
+--- kick up, so there is no dust.
+puffDust = function(root: BasePart, worldDirection: Vector3, count: number)
+	if count <= 0 then
+		return
+	end
+	local tune = GameConfig.Locomotion
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root.Parent :: Instance }
+	local hit = Workspace:Raycast(root.Position, Vector3.new(0, -DUST_FLOOR_REACH, 0), params)
+	if not hit then
+		return
+	end
+	local flat = Vector3.new(worldDirection.X, 0, worldDirection.Z)
+	local dir = if flat.Magnitude > 1e-3 then flat.Unit else root.CFrame.LookVector
+
+	local holder =
+		windPart(Vector3.new(1.6, 0.1, 1.2), CFrame.lookAt(hit.Position, hit.Position + dir), 1)
+	holder.Name = "LuckboundRollDust"
+	local dust = Instance.new("ParticleEmitter")
+	dust.Enabled = false
+	dust.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	dust.Color = ColorSequence.new(DUST_COLOR)
+	dust.LightInfluence = 1
+	dust.EmissionDirection = Enum.NormalId.Back
+	dust.Speed = NumberRange.new(3, 7)
+	dust.SpreadAngle = Vector2.new(35, 35)
+	dust.Drag = 5
+	dust.Acceleration = Vector3.new(0, 2, 0)
+	dust.Rotation = NumberRange.new(0, 360)
+	dust.RotSpeed = NumberRange.new(-60, 60)
+	dust.Lifetime = NumberRange.new(tune.RollDustSeconds * 0.7, tune.RollDustSeconds)
+	dust.Size = NumberSequence.new(tune.RollDustSizeStuds * 0.4, tune.RollDustSizeStuds)
+	dust.Transparency = NumberSequence.new(tune.RollDustTransparency, 1)
+	dust.Parent = holder
+	holder.Parent = Workspace
+	dust:Emit(count)
+	task.delay(tune.RollDustSeconds + 0.1, function()
+		holder:Destroy()
 	end)
 end
 

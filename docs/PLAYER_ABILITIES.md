@@ -132,7 +132,7 @@ edge, and a 0.12s buffer so a press just before landing fires on landing.
 
 | | Roll (a direction held) | Backstep (no direction) |
 |---|---|---|
-| Movement | **18 studs** over 0.52s; speed follows the clip (gentle start, full through the tumble, easing out), the held direction; the clip blends out over 0.22s into standing or running (steering was tried and removed at the owner's call) | 26 studs/s for 0.32s ≈ 8 studs, away from facing |
+| Movement | **20 studs** over 0.52s; speed follows the clip (gentle start, full through the tumble, easing out), the held direction; the clip blends out over 0.22s into standing or running (steering was tried and removed at the owner's call) | 26 studs/s for 0.32s ≈ 8 studs, away from facing |
 | Cost | the profile's roll cost | 60% of it |
 | Recovery | 0.12s standstill after | same |
 | Invulnerable window | 0.05–0.44s in | 0.02–0.16s in |
@@ -150,6 +150,9 @@ edge, and a 0.12s buffer so a press just before landing fires on landing.
   within 0.32s. The ground ring was removed after the owner's walk ("too much"). There's also a 3° camera widen and, for a direction with no
   clip yet, a procedural tumble (forward, backward, or over the shoulder to either
   side). Settings: `RollWind*`, `RollTumble*`, `RollFovKickDegrees`.
+- **Dive and dust** (owner, 2026-12-22): the forward roll stretches out into a short dive (about 0.45 studs off the
+  floor) before it tucks, and ground rolls kick up soft dust at the push-off and as the body comes up. No ring, no
+  afterimages. Settings: `RollDust*`; the dive is `ROLL_FORWARD` / `ROLL_FORWARD_AIR` in `tools/gen_player_anims.py`.
 - **Air dash (the jump dash, owner 2026-09-28):** roll pressed **in the air** gives a
   horizontal burst (70 studs/s for 0.32s = 22.4 nominal studs, farther than the ground roll):
   - it goes the held way, or forward with no direction held;

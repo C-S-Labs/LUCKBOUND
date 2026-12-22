@@ -36,6 +36,33 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 247 — 2026-12-22 — Roll: short dive, 20 studs, soft dust
+**Branch:** claude/create-branch-workflow-jsh534   **Merged:** none   **Tests:** 1,299 passing
+
+### Done
+- Forward roll stretches into a short dive (about 0.45 studs of air) before the tuck: `dive()`, `ROLL_FORWARD`,
+  `ROLL_FORWARD_AIR` and the new optional `air` clip field in `tools/gen_player_anims.py`. Only `RollForward.rbxmx` changed.
+- `RollDistanceStuds` 18 -> 20 (owner: "a small amount"). Duration, recovery, cost and invulnerable window unchanged.
+- Soft dust at the push-off and as the body comes up (`RollDust*`, `puffDust` in CharacterAnimator); never on the air dash.
+
+### Decisions made
+- Owner-directed change to the movement baseline frozen on 2026-10-05; nothing else in it moved.
+- Still no ground ring and no afterimages (owner, 2026-09-28).
+- Sword (preview only, not in the repo): the owner's October FIXTURE_SWEEP swings are the base, keeping their paths and
+  timing with the arm stutter smoothed out. The run must carry the blade forward, not trailing behind.
+
+### Stopped at
+Not walked in Studio. The dust is drawn on the roller's own client only, like the wind streaks.
+
+### Next
+1. Owner Studio check of the roll (distance, dive, dust strength).
+2. Get the combat branch onto GitHub, then apply the smoothed swings and forward run there.
+
+### Leftovers
+None: the old roll keys were replaced in place.
+
+---
+
 ## Session 246 — 2026-10-08 — Emberfall final pre-PR preservation review
 **Branch:** integration/emberfall-production   **Merged:** none; local cleanup checkpoint only.
 **Reviewed Head:** f78c90e   **Tests:** existing1299 units/4280 loader comparisons/four Rojo builds reused; targeted preservation/index/AST gates pass.

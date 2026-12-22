@@ -263,6 +263,16 @@ def ground(values):
     return values
 
 
+def air_height(points, u):
+    """Height above the floor at fraction u, eased between (u, studs) points;
+    for a grounded clip that briefly leaves the floor, like a dive."""
+    for (u0, h0), (u1, h1) in zip(points, points[1:]):
+        if u0 <= u <= u1:
+            t = (u - u0) / (u1 - u0)
+            return h0 + (h1 - h0) * t * t * (3 - 2 * t)
+    return 0.0
+
+
 # === clips ===================================================================
 
 NEUTRAL = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)  # rx, ry, rz (deg), tx, ty, tz (studs)
@@ -368,18 +378,41 @@ def with_root(pose, rx=0.0, rz=0.0, ty=0.0, tz=0.0, ry=0.0):
     return p
 
 
-# ROLL FORWARD: gather low, dive and tuck over one shoulder through a full turn,
+def dive():
+    """Stretched out mid-dive: hands reaching for the floor, legs trailing."""
+    return {
+        "UpperTorso": (-6,),
+        "Head": (12,),
+        "LeftUpperArm": (152, 0, -8),
+        "RightUpperArm": (144, 0, 8),
+        "LeftLowerArm": (14,),
+        "RightLowerArm": (20,),
+        "LeftUpperLeg": (-14, 0, -4),
+        "RightUpperLeg": (8, 0, 4),
+        "LeftLowerLeg": (-16,),
+        "RightLowerLeg": (-34,),
+        "LeftFoot": (-30,),
+        "RightFoot": (-30,),
+    }
+
+
+# ROLL FORWARD: gather low, DIVE out long (owner, 2026-12-22: "dive a little
+# further instead of just rolling"), then tuck over one shoulder through a full turn,
 # come up already leaning into the run. Slight yaw so it reads as a shoulder
 # roll rather than a gymnast's forward roll.
 ROLL_FORWARD = [
     {"t": 0.00, "pose": with_root(ready(-8))},
-    {"t": 0.12, "pose": with_root(tuck(60, -80, 55, 40, -28, -15), rx=-28, ty=-0.9, ry=6)},
-    {"t": 0.30, "pose": with_root(tuck(), rx=-125, ty=-1.45, tz=-0.3, ry=12)},
-    {"t": 0.50, "pose": with_root(tuck(115, -135), rx=-225, ty=-1.6, ry=12)},
+    {"t": 0.08, "pose": with_root(tuck(48, -66, 70, 30, -24, -10), rx=-20, ry=4)},
+    {"t": 0.22, "pose": with_root(dive(), rx=-68, tz=-0.35, ry=8)},
+    {"t": 0.38, "pose": with_root(tuck(), rx=-140, tz=-0.3, ry=12)},
+    {"t": 0.54, "pose": with_root(tuck(115, -135), rx=-232, ry=12)},
     {"t": 0.70, "pose": with_root(tuck(100, -120, 80, 70), rx=-318, ty=-1.25, ry=6)},
     {"t": 0.86, "pose": with_root(tuck(65, -90, 45, 45, -24, -8), rx=-352, ty=-0.65)},
     {"t": 1.00, "pose": with_root(ready(-12), rx=-360)},
 ]
+
+# How far the dive clears the floor, in studs, at fractions of the clip.
+ROLL_FORWARD_AIR = [(0.10, 0.0), (0.22, 0.45), (0.36, 0.0)]
 
 # ROLL BACKWARD: sit back, roll over the back with hands by the ears to push,
 # land on the feet facing forward. Low and quick, not a backflip.
@@ -614,7 +647,13 @@ AIRDASH_LEFT = [
 CLIPS = {
     # "grounded": the ground-contact solver sets the root height every frame,
     # so the keys' own root heights are only hints.
-    "RollForward": {"keys": ROLL_FORWARD, "length": 0.65, "loop": False, "grounded": True},
+    "RollForward": {
+        "keys": ROLL_FORWARD,
+        "length": 0.65,
+        "loop": False,
+        "grounded": True,
+        "air": ROLL_FORWARD_AIR,
+    },
     "RollBackward": {"keys": ROLL_BACKWARD, "length": 0.65, "loop": False, "grounded": True},
     "RollLeft": {"keys": ROLL_LEFT, "length": 0.65, "loop": False, "grounded": True},
     "RollRight": {"keys": mirror(ROLL_LEFT), "length": 0.65, "loop": False, "grounded": True},
@@ -686,6 +725,9 @@ def build(name, clip):
         values = {p: sample(clip["keys"], p, u, clip["loop"]) for p in PARTS}
         if clip.get("grounded"):
             values = ground(values)
+        if clip.get("air"):
+            rx, ry, rz, tx, ty, tz = values["LowerTorso"]
+            values["LowerTorso"] = (rx, ry, rz, tx, ty + air_height(clip["air"], u), tz)
         time = u * clip["length"]
         body.append(
             f'\t<Item class="Keyframe" referent="{refs.next()}"><Properties>'

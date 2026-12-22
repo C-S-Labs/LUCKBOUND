@@ -6457,7 +6457,11 @@ do
 	)
 	check(
 		"the roll look stays subtle",
-		L.RollWindTransparency >= 0.2 and L.RollWindSeconds <= 0.45 and L.RollFovKickDegrees <= 5
+		L.RollWindTransparency >= 0.2
+			and L.RollWindSeconds <= 0.45
+			and L.RollFovKickDegrees <= 5
+			and L.RollDustTransparency >= 0.4
+			and L.RollDustSeconds <= 0.6
 	)
 
 	-- === turn in place ==============================================
