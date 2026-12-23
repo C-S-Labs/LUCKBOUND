@@ -18,3 +18,5 @@ __pycache__/
 
 # packed by tools/build_world.py for the world review place
 tools/studio/world/data/
+tools/studio/world/land/
+tools/studio/world/props/
