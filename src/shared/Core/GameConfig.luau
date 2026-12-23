@@ -1208,6 +1208,9 @@ local GameConfig = {
 		EdgeRise = 0.5,
 		WallThickness = 8,
 		WallHeight = 46,
+		-- Stair entrances: how far the cross leg climbs or drops, and one step.
+		StairRise = 24,
+		StepRise = 1,
 		OutcropStuds = 14,
 		OutcropHeight = 58,
 		FloorThickness = 2,

@@ -12392,6 +12392,110 @@ do
 		)
 	end
 
+	-- Stairs, up and down, at every facing.
+	do
+		local open, steep, off, stepsOff, holes = 0, 0, 0, 0, 0
+		for _, site in WorldSites do
+			if not site.Yaw then
+				continue
+			end
+			for _, rise in { cfg.StairRise, -cfg.StairRise } do
+				local p = EntranceCore.passage(site.Yaw, cfg, { Rise = rise, ExitWidth = 40 })
+				open += EntranceCore.openSightlines(p, cfg)
+				if math.abs(rise) / (p.Flight.To - p.Flight.From) > math.tan(math.rad(35)) then
+					steep += 1
+				end
+				-- Along the whole walk: the highest solid top at or below head height
+				-- must be the floor height the module reports.
+				for i = 1, #p.Centre - 1 do
+					local a, b = p.Centre[i], p.Centre[i + 1]
+					for step = 0, 40 do
+						local k = 0.005 + 0.99 * step / 40
+						for _, across in { -8, 0, 8 } do
+							local dx, dz = b.X - a.X, b.Z - a.Z
+							local len = math.sqrt(dx * dx + dz * dz)
+							local x = a.X + dx * k - dz / len * across
+							local z = a.Z + dz * k + dx / len * across
+							if EntranceCore.outside(p, x, z) > 0 then
+								continue
+							end
+							local want = EntranceCore.height(p, x, z, cfg)
+							local highest = -math.huge
+							for _, block in p.Blocks do
+								if block.Kind == "FLOOR" or block.Kind == "RAMP" then
+									local c, s = math.cos(block.Yaw), math.sin(block.Yaw)
+									local lx = (x - block.X) * c - (z - block.Z) * s
+									local lz = (x - block.X) * s + (z - block.Z) * c
+									local reach = block.SZ / 2 * math.cos(block.Pitch) + 0.1
+									if
+										math.abs(lx) <= block.SX / 2 + 0.1
+										and math.abs(lz) <= reach
+									then
+										local y = block.Y
+											+ block.SY / 2 / math.cos(block.Pitch)
+											- lz * math.tan(block.Pitch)
+										highest = math.max(highest, y)
+									end
+								end
+							end
+							if highest == -math.huge then
+								holes += 1
+							elseif math.abs(highest - want) > 0.15 then
+								off += 1
+							end
+						end
+					end
+				end
+				for _, block in p.Blocks do
+					if block.Kind == "STEP" then
+						local at = EntranceCore.height(p, block.X, 0, cfg)
+						if math.abs(block.Y + block.SY / 2 - at) > 0.01 then
+							stepsOff += 1
+						end
+					end
+				end
+			end
+		end
+		check("entrances: stairs open no sightline, any site", open == 0, tostring(open))
+		check("entrances: no flight is steeper than 35 degrees", steep == 0, tostring(steep))
+		check("entrances: no hole in a stair passage's floor", holes == 0, tostring(holes))
+		check("entrances: the floor is where height() says", off == 0, tostring(off))
+		check("entrances: steps follow the ramp", stepsOff == 0, tostring(stepsOff))
+
+		for _, rise in { cfg.StairRise, -cfg.StairRise } do
+			local p = EntranceCore.passage(0.46, cfg, { Rise = rise })
+			local mid = p.Side * cfg.CrossStuds / 2
+			local past, before = mid + p.Side * 3, mid - p.Side * 3
+			check(
+				`entrances: the seam works halfway along a flight of {rise}`,
+				EntranceCore.crossing(
+					p,
+					false,
+					past,
+					EntranceCore.height(p, past, 0, cfg) + 3,
+					0,
+					cfg
+				)
+						== "ENTER"
+					and EntranceCore.crossing(
+							p,
+							true,
+							before,
+							EntranceCore.height(p, before, 0, cfg) + 3,
+							0,
+							cfg
+						)
+						== "LEAVE"
+			)
+		end
+		check(
+			"entrances: Sky Citadel climbs, the Druid Temple goes down, Verdant is level",
+			EntranceCore.riseFor(Entrances.SKY_CITADEL, cfg) == cfg.StairRise
+				and EntranceCore.riseFor(Entrances.FORGOTTEN_DRUID_TEMPLE, cfg) == -cfg.StairRise
+				and EntranceCore.riseFor(Entrances.VERDANT_VALLEY, cfg) == 0
+		)
+	end
+
 	-- Rock stands right behind every wall, and never on the path.
 	do
 		local onPath, gaps = 0, 0
@@ -12426,19 +12530,29 @@ do
 		check("entrances: no open pocket behind the walls, any site", gaps == 0, tostring(gaps))
 	end
 
-	-- Real Verdant layouts on each test site: joined, clear of the passage, unchanged.
+	-- Real layouts on each test site: joined, clear of the passage, unchanged.
 	local built, mismatched, clashes, moved = 0, 0, 0, 0
-	for _, siteId in { "V0", "V1", "V3" } do
-		local passage = EntranceCore.passage(WorldSites[siteId].Yaw, cfg)
+	local up, down = cfg.StairRise, -cfg.StairRise
+	for _, case in
+		{
+			{ Site = "V0", World = "VERDANT_VALLEY", Kind = "PATH" },
+			{ Site = "V1", World = "VERDANT_VALLEY", Kind = "PATH" },
+			{ Site = "V3", World = "VERDANT_VALLEY", Kind = "PATH" },
+			{ Site = "V4", World = "VERDANT_VALLEY", Kind = "PATH", Rise = down },
+			{ Site = "S2", World = "SKY_CITADEL", Kind = "SKYWAY", Rise = up, ExitWidth = 40 },
+			{ Site = "S4", World = "SKY_CITADEL", Kind = "SKYWAY", Rise = up, ExitWidth = 40 },
+		} :: { any }
+	do
+		local passage = EntranceCore.passage(WorldSites[case.Site].Yaw, cfg, case)
 		local ex, ez = EntranceCore.toWorld(passage, passage.Exit.X, passage.Exit.Z)
 		for seed = 1, 60 do
 			local ok, layout = ChunkCore.assembleWithRetry(Chunks, {
-				WorldId = "VERDANT_VALLEY",
-				PathLength = ExpeditionCore.pathLengthFor(Worlds.VERDANT_VALLEY, GameConfig),
+				WorldId = case.World,
+				PathLength = ExpeditionCore.pathLengthFor(Worlds[case.World], GameConfig),
 				IncludeSide = GameConfig.Expedition.IncludeSide,
 				BranchLength = GameConfig.Expedition.BranchLength,
 				MaxRepeats = GameConfig.Expedition.MaxRepeats,
-				Generation = Worlds.VERDANT_VALLEY.Generation,
+				Generation = Worlds[case.World].Generation,
 			}, function(attempt)
 				return ExpeditionCore.streamFor(seed, attempt)
 			end, GameConfig.Expedition.AssemblyAttempts)
@@ -12458,9 +12572,9 @@ do
 					if
 						math.abs(w.X - ex) < 0.01
 						and math.abs(w.Z - ez) < 0.01
-						and math.abs(w.Y) < 0.01
+						and math.abs(w.Y - passage.Rise) < 0.01
 						and w.Facing == (passage.Quarter + 180) % 360
-						and w.Kind == "PATH"
+						and w.Kind == case.Kind
 					then
 						joined += 1
 					end
@@ -12486,13 +12600,9 @@ do
 			end
 		end
 	end
+	check("entrances: 360 layouts re-home onto the six test sites", built == 360, tostring(built))
 	check(
-		"entrances: 180 Verdant layouts re-home onto the three test sites",
-		built == 180,
-		tostring(built)
-	)
-	check(
-		"entrances: each meets the passage at exactly one PATH mouth",
+		"entrances: each meets the passage at exactly one mouth",
 		mismatched == 0,
 		tostring(mismatched)
 	)

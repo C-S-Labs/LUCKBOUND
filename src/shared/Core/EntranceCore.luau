@@ -21,6 +21,7 @@ export type Block = {
 	Y: number,
 	Z: number,
 	Yaw: number, -- radians, for CFrame.Angles(0, Yaw, 0)
+	Pitch: number, -- then CFrame.Angles(Pitch, 0, 0); 0 but for a stair flight
 	SX: number,
 	SY: number,
 	SZ: number,
@@ -57,9 +58,30 @@ local function direction(a: Point, b: Point): (number, number, number)
 	return dx / length, dz / length, length
 end
 
+--- How far a catalogue entry's passage climbs (positive) or drops.
+function EntranceCore.riseFor(entry: any, cfg: any): number
+	if entry.Family ~= "STAIR" then
+		return 0
+	end
+	return if entry.Climb == "UP" then cfg.StairRise else -cfg.StairRise
+end
+
 --- The passage for one site facing. `cfg` is GameConfig.WorldEntrance.
-function EntranceCore.passage(yaw: number, cfg: any): any
+--- `Rise` puts a flight of stairs in the cross leg, so the seam is halfway up
+--- it; `ExitWidth` matches the kit's own opening. Both are optional.
+function EntranceCore.passage(
+	yaw: number,
+	cfg: any,
+	options: { Rise: number?, ExitWidth: number? }?
+): any
 	local quarter, residual = EntranceCore.heading(yaw)
+	local rise = if options and options.Rise then options.Rise else 0
+	local exitWidth = if options and options.ExitWidth then options.ExitWidth else cfg.ExitWidth
+	-- Floor height at each centre point: level, one flight, level.
+	local level = { 0, 0, rise, rise, rise }
+	-- Every wall reaches the same top, so none is lower than a camera on the
+	-- high side and the plan view still decides every sightline.
+	local top = math.max(0, rise) + cfg.WallHeight - cfg.FloorThickness
 	-- Bend toward the side that makes the first turn 90 degrees or MORE. A
 	-- shallower turn would open a sightline from the seam to the outside.
 	local side = if residual < 0 then -1 else 1
@@ -79,7 +101,7 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 		cfg.PathWidth / 2,
 		cfg.PathWidth / 2,
 		cfg.PathWidth / 2,
-		cfg.ExitWidth / 2,
+		exitWidth / 2,
 	}
 
 	-- Mitred edges. Side -1 is the walker's left, +1 the walker's right.
@@ -109,15 +131,16 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 	local blocks: { Block } = {}
 	local walls: { { A: Point, B: Point } } = {}
 	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
-	local thick, height = cfg.WallThickness, cfg.WallHeight
+	local thick = cfg.WallThickness
 
-	local function box(kind, x, y, z, turn, sx, sy, sz, solid)
+	local function box(kind, x, y, z, turn, sx, sy, sz, solid, pitch: number?)
 		table.insert(blocks, {
 			Kind = kind,
 			X = x,
 			Y = y,
 			Z = z,
 			Yaw = turn,
+			Pitch = pitch or 0,
 			SX = sx,
 			SY = sy,
 			SZ = sz,
@@ -141,28 +164,31 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 			local along = (length + after - before) / 2
 			local ox, oz = -dz * hand, dx * hand -- outward
 			local turn = math.atan2(-dx, -dz)
+			local base = math.min(level[i], level[i + 1]) - cfg.FloorThickness
 			box(
 				"WALL",
 				a.X + dx * along + ox * thick / 2,
-				height / 2 - cfg.FloorThickness,
+				(base + top) / 2,
 				a.Z + dz * along + oz * thick / 2,
 				turn,
 				thick,
-				height,
+				top - base,
 				length + before + after,
 				true
 			)
-			box(
-				"EDGE",
-				a.X + dx * length / 2 - ox * cfg.EdgeWidth / 2,
-				cfg.EdgeRise / 2,
-				a.Z + dz * length / 2 - oz * cfg.EdgeWidth / 2,
-				turn,
-				cfg.EdgeWidth,
-				cfg.EdgeRise,
-				length,
-				false
-			)
+			if level[i] == level[i + 1] then
+				box(
+					"EDGE",
+					a.X + dx * length / 2 - ox * cfg.EdgeWidth / 2,
+					level[i] + cfg.EdgeRise / 2,
+					a.Z + dz * length / 2 - oz * cfg.EdgeWidth / 2,
+					turn,
+					cfg.EdgeWidth,
+					cfg.EdgeRise,
+					length,
+					false
+				)
+			end
 		end
 		for _, point in line do
 			minX, maxX = math.min(minX, point.X), math.max(maxX, point.X)
@@ -173,17 +199,19 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 	for i = 1, #centre - 1 do
 		local a, b = centre[i], centre[i + 1]
 		local dx, dz, length = direction(a, b)
-		box(
-			"TREAD",
-			a.X + dx * length / 2,
-			0.03 + i * 0.01, -- stacked a hair apart so corners do not z-fight
-			a.Z + dz * length / 2,
-			math.atan2(-dx, -dz),
-			cfg.TreadWidth,
-			0.1,
-			length + cfg.TreadWidth * 0.8,
-			false
-		)
+		if level[i] == level[i + 1] then
+			box(
+				"TREAD",
+				a.X + dx * length / 2,
+				level[i] + 0.03 + i * 0.01, -- stacked a hair apart so corners do not z-fight
+				a.Z + dz * length / 2,
+				math.atan2(-dx, -dz),
+				cfg.TreadWidth,
+				0.1,
+				length + cfg.TreadWidth * 0.8,
+				false
+			)
+		end
 		-- The outcrop inside each bend is what hides the world behind it.
 		if i > 1 and math.abs(turns[i]) > 0.5 then
 			local hand = if turns[i] > 0 then 1 else -1
@@ -191,14 +219,16 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 			local ox, oz, _ = direction(a, corner)
 			local span = cfg.OutcropStuds / 2
 			local depth = span / math.tan((math.pi - math.abs(turns[i])) / 2) + span
+			local base = level[i] - cfg.FloorThickness
+			local peak = top + cfg.OutcropHeight - cfg.WallHeight
 			box(
 				"OUTCROP",
 				corner.X + ox * depth,
-				cfg.OutcropHeight / 2 - cfg.FloorThickness,
+				(base + peak) / 2,
 				corner.Z + oz * depth,
 				math.atan2(-ox, -oz),
 				cfg.OutcropStuds,
-				cfg.OutcropHeight,
+				peak - base,
 				cfg.OutcropStuds,
 				true
 			)
@@ -209,22 +239,98 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 	-- It stops flush at both mouths and runs under the walls everywhere else.
 	minX -= thick
 	maxX += thick
-	box(
-		"FLOOR",
-		(minX + maxX) / 2,
-		-cfg.FloorThickness / 2,
-		(minZ + maxZ) / 2,
-		0,
-		maxX - minX,
-		cfg.FloorThickness,
-		maxZ - minZ,
-		true
-	)
+	local cosine, tangent = math.cos(residual), math.abs(math.tan(residual))
+	-- The flight starts clear of the lead leg, however sharply that comes in.
+	local flight = {
+		From = cfg.MouthWidth / 2 / cosine + cfg.PathWidth / 2 * tangent,
+		To = cfg.CrossStuds - cfg.PathWidth / 2,
+	}
+	if rise == 0 then
+		box(
+			"FLOOR",
+			(minX + maxX) / 2,
+			-cfg.FloorThickness / 2,
+			(minZ + maxZ) / 2,
+			0,
+			maxX - minX,
+			cfg.FloorThickness,
+			maxZ - minZ,
+			true
+		)
+	else
+		-- Stairs: level floors at each end and ONE ramp between them. The seam is
+		-- on the ramp, so it too is crossed on a single surface.
+		local function slab(x0, x1, z0, z1, y)
+			box(
+				"FLOOR",
+				side * (x0 + x1) / 2,
+				y - cfg.FloorThickness / 2,
+				(z0 + z1) / 2,
+				0,
+				x1 - x0,
+				cfg.FloorThickness,
+				z1 - z0,
+				true
+			)
+		end
+		local half2, cross = cfg.PathWidth / 2, cfg.CrossStuds
+		box(
+			"FLOOR",
+			contact.X / 2,
+			-cfg.FloorThickness / 2,
+			contact.Z / 2,
+			residual,
+			cfg.MouthWidth,
+			cfg.FloorThickness,
+			cfg.LeadStuds,
+			true
+		)
+		slab(-(half2 / cosine + half2 * tangent), flight.From, -half2, half2, 0)
+		slab(cross - half2, cross + half2, -cfg.FlareStuds, half2, rise)
+		slab(cross - exitWidth / 2, cross + exitWidth / 2, -cfg.ExitStuds, -cfg.FlareStuds, rise)
+
+		local run = flight.To - flight.From
+		local pitch = math.atan2(rise, run)
+		local turn = math.atan2(-side, 0)
+		box(
+			"RAMP",
+			side * ((flight.From + flight.To) / 2 + math.sin(pitch) * cfg.FloorThickness / 2),
+			rise / 2 - math.cos(pitch) * cfg.FloorThickness / 2,
+			0,
+			turn,
+			cfg.PathWidth,
+			cfg.FloorThickness,
+			math.sqrt(run * run + rise * rise),
+			true,
+			pitch
+		)
+		-- Steps are looks only. Feet follow the ramp through their middles.
+		local count = math.max(1, math.floor(math.abs(rise) / cfg.StepRise + 0.5))
+		for step = 1, count do
+			local k = (step - 0.5) / count
+			box(
+				"STEP",
+				side * (flight.From + run * k),
+				rise * k - cfg.FloorThickness / 2,
+				0,
+				turn,
+				cfg.PathWidth,
+				cfg.FloorThickness,
+				run / count,
+				false
+			)
+		end
+	end
 
 	return {
 		Quarter = quarter,
 		Residual = residual,
 		Side = side,
+		Rise = rise,
+		Top = top,
+		Flight = flight,
+		ExitWidth = exitWidth,
+		Level = level,
 		Centre = centre,
 		Edges = edges,
 		Walls = walls,
@@ -233,6 +339,21 @@ function EntranceCore.passage(yaw: number, cfg: any): any
 		Exit = centre[#centre],
 		Bounds = { MinX = minX, MaxX = maxX, MinZ = minZ, MaxZ = maxZ },
 	}
+end
+
+--- Floor height at a local point, studs above the mouth. Beyond the corridor
+--- it is the height of the part of the passage alongside.
+function EntranceCore.height(passage: any, x: number, z: number, cfg: any): number
+	if passage.Rise == 0 or z > cfg.PathWidth / 2 then
+		return 0
+	end
+	local along = x * passage.Side
+	local last = passage.Flight.To
+	if z < -cfg.PathWidth / 2 then
+		last = math.min(last, cfg.CrossStuds - passage.ExitWidth / 2)
+	end
+	local k = (along - passage.Flight.From) / (last - passage.Flight.From)
+	return passage.Rise * math.clamp(k, 0, 1)
 end
 
 --- Local passage point -> offset from the passage's world origin.
@@ -255,10 +376,11 @@ function EntranceCore.seam(
 	cfg: any
 ): (number, boolean)
 	local along = x * passage.Side - cfg.CrossStuds / 2
+	local above = y - EntranceCore.height(passage, x, z, cfg)
 	local inside = math.abs(along) <= cfg.SeamReach
 		and math.abs(z) <= cfg.PathWidth / 2 + 2
-		and y > -8
-		and y < cfg.WallHeight
+		and above > -8
+		and above < cfg.WallHeight
 	return along, inside
 end
 
@@ -293,7 +415,8 @@ end
 
 --- Sightlines from anywhere the camera can sit during a slide to either mouth.
 --- Returns how many are open; a passage may only ship at 0. The walls are far
---- taller than CameraReach, so the plan view decides it.
+--- taller than CameraReach, so the plan view decides it, and a camera that could
+--- see over them counts as open.
 function EntranceCore.openSightlines(passage: any, cfg: any): number
 	local open = 0
 	local mouths = {
@@ -307,6 +430,9 @@ function EntranceCore.openSightlines(passage: any, cfg: any): number
 				X = passage.Side * (cfg.CrossStuds / 2 + reach * s / 10),
 				Z = (cfg.PathWidth / 2 - 0.5) * w / 4,
 			}
+			if EntranceCore.height(passage, eye.X, eye.Z, cfg) + reach > passage.Top then
+				open += 1
+			end
 			for _, mouth in mouths do
 				for t = 0, 10 do
 					-- a hair inside the edge, so a ray never grazes a wall end
@@ -367,7 +493,7 @@ function EntranceCore.rebase(
 		if placed ~= entry then
 			local row = table.clone(placed)
 			local x, z = EntranceCore.rotate(placed.X - mouth.X, placed.Z - mouth.Z, turn)
-			row.X, row.Y, row.Z = x + exitX, placed.Y - mouth.Y, z + exitZ
+			row.X, row.Y, row.Z = x + exitX, placed.Y - mouth.Y + passage.Rise, z + exitZ
 			row.Yaw = norm(placed.Yaw + turn)
 			table.insert(rebased.Chunks, row)
 		end
@@ -411,7 +537,8 @@ function EntranceCore.ground(passage: any, x: number, z: number, natural: number
 	local away = EntranceCore.outside(passage, x, z)
 	if away < cfg.WallThickness - 1 then
 		-- Under the slab. The walls stand on it and hide this edge.
-		return math.min(natural, -cfg.FloorThickness - 1)
+		local floor = EntranceCore.height(passage, x, z, cfg)
+		return math.min(natural, floor - cfg.FloorThickness - 1)
 	end
 	local fade = 1 - math.min(1, away / cfg.ShoulderStuds)
 	-- No shoulder in front of the mouth: the trail has to reach it.
@@ -422,7 +549,8 @@ function EntranceCore.ground(passage: any, x: number, z: number, natural: number
 		fade *= math.clamp((across - cfg.MouthWidth / 2 - 4) / 40, 0, 1)
 	end
 	local smooth = fade * fade * (3 - 2 * fade)
-	return natural + math.max(0, cfg.ShoulderHeight - natural) * smooth
+	local shoulder = cfg.ShoulderHeight + math.max(0, passage.Rise)
+	return natural + math.max(0, shoulder - natural) * smooth
 end
 
 --- Content check for the dungeon catalogue against the surveyed sites.
@@ -439,6 +567,9 @@ function EntranceCore.validate(
 			if type(entry[field]) ~= "string" or entry[field] == "" then
 				table.insert(errors, `{id} is missing {field}`)
 			end
+		end
+		if (entry.Family == "STAIR") ~= (entry.Climb == "UP" or entry.Climb == "DOWN") then
+			table.insert(errors, `{id} must say UP or DOWN exactly when it is a STAIR`)
 		end
 		for _, siteId in entry.Candidates do
 			local site = sites[siteId]
