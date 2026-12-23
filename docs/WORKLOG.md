@@ -36,6 +36,32 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 248 — 2026-12-23 — The continent in Studio, and terrain versus mesh land
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- Stair passages in `EntranceCore` (geometry and tests only).
+- The whole surveyed continent builds in an isolated place: `tools/build_world.py`, `tools/studio/world/`.
+- Owner found the terrain's distant detail poor. Added ledges, gullies, dunes and strata, then compared that with the same
+  heights as flat-shaded mesh from one viewpoint. Mesh was clearly better. Figures: `docs/world/OPEN_WORLD.md`.
+
+### Decisions made
+- Owner: open-world work goes before the January 31, 2027 alpha. The alpha's entry method is still undecided.
+- Recommended, awaiting the owner: Blender mesh tiles for visible land, hidden terrain for footing and water, Terrain
+  Editor only for final touch-ups.
+
+### Stopped at
+The mesh comparison was a temporary Studio test and is not in the repo. `WorldBuilder` still makes visible terrain; its
+Frostveil rock bands look blotchy up close. No phone, streaming or mesh-land performance test yet.
+
+### Next
+1. On approval: a Blender generator for the 188 tiles, `WorldBuilder` writing terrain to their faces as the floor, one
+   biome uploaded and walked before the rest.
+2. Then towns, landmarks and entrances set into it.
+
+**Leftovers:** once mesh land passes a Studio walk, remove the terrain colour slots and strata from `WorldBuilder`. Keep
+them until then.
+
 ## Session 247 — 2026-12-23 — Open-world handoff and the first dungeon entrances
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,321 passing
 

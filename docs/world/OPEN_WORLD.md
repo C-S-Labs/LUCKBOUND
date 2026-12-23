@@ -59,7 +59,7 @@ No land dungeon loses all three of its candidates. E4 also serves the Astral fra
 | Family | Entries | Prototype |
 |---|---|---|
 | WALK | 28 | **drafted**, Verdant cliff path |
-| STAIR | 14 | next: the same seam with a slope. Sky Citadel is the reference case |
+| STAIR | 14 | geometry and tests only (`EntranceCore.passage` with `Rise`); not yet seen in Studio |
 | RIDE | 8 | not started: lifts, gondolas, trams, punts. The seam sits inside the closed shaft |
 | FOLD | 12 | not started: Astral openings and The Unknown. Needs a visual study, not just an occluder |
 | WATER | 6 | not started: Azure Coast, by skiff, bell or swim. No swimming or boats exist yet |
@@ -75,12 +75,42 @@ rojo build entrance-review.project.json -o entrance-review.rbxl
 Open the file and press Play. Follow the trail into the rocks. The sign at each start goes to the next site
 (V0, V1, V3). Checklist: `docs/TESTING.md`, Test EW1.
 
+## The continent
+
+Isolated in its own Studio place; the live game does not load it. `tools/build_world.py` packs the survey, then
+`rojo build world-review.project.json -o world-review.rbxl`. Open the file and, in Edit mode, run
+`require(game.ServerStorage.WorldBuilder).run()` in the command bar (about 80 seconds), then save. A later Rojo build
+replaces the built map. In Play: `/go <place>`, `/fast`, `/walk`.
+
+**How the land should be made (tested 2026-12-23; the switch awaits the owner's go-ahead):**
+
+- **Terrain alone fails.** Past roughly 1,000 studs Roblox simplifies it into smooth blobs, at the highest quality level
+  too, and adding ledges in the generator did not fix it. It is also grainy and smooth-shaded, against `ART_DIRECTION`
+  ("Flat shading is not optional", "No built-in Roblox materials"), so it cannot match the Blender chunk kits.
+- **Flat-shaded mesh wins.** The same heights as 1,024-stud mesh tiles, one flat colour per face, stayed crisp to the
+  furthest ridge from the same viewpoint. Whole continent: 188 tiles with land, 8,192 triangles each at 16-stud
+  cells (cap 10,000), 1.54 million in all.
+- **Terrain stays underneath as the floor and the water.** Mesh collision is poor on big tiles (Precise: 2,954 of 4,004
+  walkable points over 1 stud out at 1,024 studs; 38 of 326 at 256; 0 of 98 at 128). Terrain written to the
+  mesh faces, after removing a constant offset of about 2 studs, stays within about half a stud across 5,680 walkable
+  points. The tiles are therefore non-solid.
+- **Terrain Editor:** last touch-ups only. A rebuild erases hand edits.
+- Dungeon entrances, landmarks and hero cliffs are Blender meshes set into this land. Roads, towns and entrance
+  approaches keep the surveyed height (`Freedom` grid) so authored pieces have a known floor.
+
+Not measured: frame rate or memory of the mesh land, streaming, SLIM (needs a place saved to Roblox), phones, or walking
+on the hidden floor in Play. The unshaped terrain-only map ran at 60 fps over a 2,400-stud road walk on this PC, with
+about 615 MB of client terrain memory in Studio.
+
 ## Remaining scope, in order
 
-1. Owner walks EW1 and accepts or corrects the feel. Nothing below starts on the strength of the greybox alone.
+The owner chose on 2026-12-23 to do open-world work **before** the January 31, 2027 alpha. That does not decide whether
+the alpha enters dungeons this way or by roll-then-enter.
+
+1. Continent land as mesh tiles over hidden terrain (above); owner walks EW1 for the entrance feel.
 2. STAIR prototype, then RIDE, WATER and FOLD.
 3. Resolve the 14 MOVE sites and re-screen each site with its own family's footprint.
-4. World foundation in engine: terrain import and streaming, then towns, roads, roaming enemies, boss space, materials,
+4. The rest of the world foundation: towns, landmarks, roaming enemies, boss space, materials,
    and phone frame-time tests before adding motion. The study's open-ground samples are the combat greybox sites; start
    with Frostveil and Azure Coast, which have the least room.
 5. Astral Realm scene, fracture event and Astral Reach.

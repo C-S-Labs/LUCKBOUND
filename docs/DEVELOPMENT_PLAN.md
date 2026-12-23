@@ -66,6 +66,9 @@ directly.
 
 ## 3. The critical path to a playtest
 
+> **Owner, 2026-12-23:** open-world work goes before the January 31, 2027 alpha (`docs/world/OPEN_WORLD.md`). The phases
+> below are otherwise unchanged, and whether the alpha uses open-world entry is undecided.
+
 > **2026-09-30 (owner): player combat is the next major system**, after the four starter weapons (sword, greatsword, staff, spear) are drafted and player movement is lightly refined. Parry and boss stagger are built into it per weapon. Details: `PLAYER_ABILITIES.md` §7, `ENEMY_AI.md` §10.1.
 
 Five phases. **Each has an exit gate, and the gate is a thing you can check,

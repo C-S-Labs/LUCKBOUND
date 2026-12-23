@@ -46,6 +46,8 @@
 | `src/shared/Content/Entrances/`, `src/shared/Content/WorldSites/` | generated dungeon-entrance catalogue (68) and surveyed sites (60 surface + 7 Astral Realm); spec §7.9 | `ReplicatedStorage.Luckbound.Content` |
 | `assets/source/world/entrances/` | open-world handoff data: `connections.csv` (authority for approaches), `sites.json`, `ground.npz` (continent heights), `progress.json` (hand-edited tracker state) | — |
 | `entrance-review.project.json`, `tools/studio/entrance_review/` | isolated Studio place testing discoverable entrances at three Verdant sites | — |
+| `assets/source/world/continent/`, `tools/build_world.py` | continent survey (biome, cover, lava, roads, towns, landmarks) and the packer that feeds the Studio builder | — |
+| `world-review.project.json`, `tools/studio/world/` | isolated Studio place for the whole continent: `WorldBuilder` (run once in Edit mode), `WorldReview` (walk commands); `docs/world/OPEN_WORLD.md`, "The continent" | — |
 | `assets/source/portals/` | the expedition rifts (spec §7.8): `build_expedition_portals.py`, `.blend`, previews; FBX in `assets/export/portals/`; flow texture in `assets/textures/` | — |
 | `assets/rbxm/maps/` | prebuilt whole maps (`ES_ENVIRONMENT_FULL` = Ethereal Scape) | `ServerStorage.LuckboundMaps` |
 | `assets/rbxm/bosses/` | imported boss rigs for `/showboss` (`WingedSentinel`) | `ServerStorage.LuckboundBosses` |

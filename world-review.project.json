@@ -1,0 +1,31 @@
+{
+  "name": "LUCKBOUND World Review",
+  "servePort": 34877,
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 256,
+        "StreamingTargetRadius": 2048,
+        "FallenPartsDestroyHeight": -2000
+      },
+      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true, "GrassLength": 0.4 } }
+    },
+    "Players": { "$className": "Players", "$properties": { "CharacterAutoLoads": false } },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Luckbound": { "$path": "src/shared" }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "WorldBuilder": { "$path": "tools/studio/world/WorldBuilder.luau" },
+      "WorldData": { "$path": "tools/studio/world/data" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "WorldReview": { "$path": "tools/studio/world/WorldReview.server.luau" }
+    }
+  }
+}
