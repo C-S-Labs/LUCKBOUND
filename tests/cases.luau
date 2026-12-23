@@ -12254,6 +12254,252 @@ do
 	end
 end
 
+-- === Discoverable entrances, build spec §7.9 ============================
+do
+	local EntranceCore = __require("EntranceCore")
+	local Entrances = __require("Entrances")
+	local WorldSites = __require("WorldSites")
+	local cfg = GameConfig.WorldEntrance
+
+	local entryCount, placementCount, siteCount = 0, 0, 0
+	for _, entry in Entrances do
+		entryCount += 1
+		placementCount += #entry.Candidates
+	end
+	for _ in WorldSites do
+		siteCount += 1
+	end
+	check(
+		"entrances: 68 catalogue entries, 204 placements",
+		entryCount == 68 and placementCount == 204
+	)
+	check("entrances: 60 surface sites and 7 realm regions", siteCount == 67)
+	local valid, problems = EntranceCore.validate(Entrances, WorldSites)
+	check("entrances: every entry is fully described at known sites", valid, problems[1])
+	check(
+		"entrances: Astral Reach is reached only from inside the realm",
+		Entrances.ASTRAL_REACH.Access == "ASTRAL_REALM"
+			and Entrances.ASTRAL_REALM.Access == "SURFACE"
+	)
+	check(
+		"entrances: the cliff path supersedes the millrace",
+		string.find(Entrances.VERDANT_VALLEY.Approach, "cliff path", 1, true) ~= nil
+	)
+
+	-- Every surface facing in the survey, not just the Verdant ones.
+	local leaks, wrongHeading, tooBig, intrusions = 0, 0, 0, 0
+	for _, site in WorldSites do
+		if site.Yaw then
+			local passage = EntranceCore.passage(site.Yaw, cfg)
+			leaks += EntranceCore.openSightlines(passage, cfg)
+			-- walking from the mouth to the bend must follow the site's facing
+			local dx, dz = EntranceCore.toWorld(passage, -passage.Contact.X, -passage.Contact.Z)
+			local dot = (dx * -math.sin(site.Yaw) + dz * -math.cos(site.Yaw)) / cfg.LeadStuds
+			if math.abs(dot - 1) > 1e-3 then
+				wrongHeading += 1
+			end
+			-- inside the space the ENTRY piece used to hold, so it cannot hit a neighbour
+			local b, exit = passage.Bounds, passage.Exit
+			if
+				b.MinX < exit.X - 128
+				or b.MaxX > exit.X + 128
+				or b.MinZ < exit.Z - 0.01
+				or b.MaxZ > exit.Z + 256
+			then
+				tooBig += 1
+			end
+			-- no solid rock on the walking line
+			for i = 1, #passage.Centre - 1 do
+				local p, q = passage.Centre[i], passage.Centre[i + 1]
+				for step = 0, 20 do
+					local x = p.X + (q.X - p.X) * step / 20
+					local z = p.Z + (q.Z - p.Z) * step / 20
+					for _, block in passage.Blocks do
+						if block.Solid and block.Kind ~= "FLOOR" then
+							local c, s = math.cos(block.Yaw), math.sin(block.Yaw)
+							local lx = (x - block.X) * c - (z - block.Z) * s
+							local lz = (x - block.X) * s + (z - block.Z) * c
+							if
+								math.abs(lx) < block.SX / 2 + 4
+								and math.abs(lz) < block.SZ / 2 + 4
+							then
+								intrusions += 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	check(
+		"entrances: no sightline from the seam to either mouth, any site",
+		leaks == 0,
+		tostring(leaks)
+	)
+	check(
+		"entrances: the lead leg follows every site's facing",
+		wrongHeading == 0,
+		tostring(wrongHeading)
+	)
+	check(
+		"entrances: the passage fits the space the ENTRY piece held",
+		tooBig == 0,
+		tostring(tooBig)
+	)
+	check(
+		"entrances: nothing solid within 4 studs of the walking line",
+		intrusions == 0,
+		tostring(intrusions)
+	)
+	do
+		local short = table.clone(cfg)
+		short.CrossStuds = 40
+		check(
+			"entrances: the sightline test catches a passage that is too short",
+			EntranceCore.openSightlines(EntranceCore.passage(0, short), short) > 0
+		)
+	end
+
+	do
+		local p = EntranceCore.passage(math.pi / 2, cfg)
+		local mid = p.Side * cfg.CrossStuds / 2
+		local past, before = mid + p.Side * 3, mid - p.Side * 3
+		check(
+			"entrances: walking in slides once",
+			EntranceCore.crossing(p, false, past, 3, 0, cfg) == "ENTER"
+		)
+		check(
+			"entrances: and does not slide straight back",
+			EntranceCore.crossing(p, true, past, 3, 0, cfg) == nil
+		)
+		check(
+			"entrances: walking out slides back",
+			EntranceCore.crossing(p, true, before, 3, 0, cfg) == "LEAVE"
+		)
+		check(
+			"entrances: standing on the seam does nothing either way",
+			EntranceCore.crossing(p, true, mid, 3, 0, cfg) == nil
+				and EntranceCore.crossing(p, false, mid, 3, 0, cfg) == nil
+		)
+		check(
+			"entrances: outside the cross leg does nothing",
+			EntranceCore.crossing(p, false, past, 3, 60, cfg) == nil
+				and EntranceCore.crossing(p, false, past, 90, 0, cfg) == nil
+		)
+		check(
+			"entrances: ground is cut under the floor and untouched far away",
+			EntranceCore.ground(p, 0, 0, 5, cfg) < 0 and EntranceCore.ground(p, 900, 0, 5, cfg) == 5
+		)
+	end
+
+	-- Rock stands right behind every wall, and never on the path.
+	do
+		local onPath, gaps = 0, 0
+		for _, site in WorldSites do
+			if site.Yaw then
+				local p = EntranceCore.passage(site.Yaw, cfg)
+				for i = 1, #p.Centre - 1 do
+					local a, b = p.Centre[i], p.Centre[i + 1]
+					for step = 0, 10 do
+						local k = 0.02 + 0.96 * step / 10 -- the mouth line itself is open ground
+						local x, z = a.X + (b.X - a.X) * k, a.Z + (b.Z - a.Z) * k
+						if EntranceCore.ground(p, x, z, 5, cfg) >= -cfg.FloorThickness then
+							onPath += 1
+						end
+					end
+				end
+				-- beside the lead leg, both hands: a rectangular cut left a pocket here
+				for _, hand in { -1, 1 } do
+					local cx, cz = p.Contact.X * 0.85, p.Contact.Z * 0.85
+					local ox, oz = p.Contact.Z / cfg.LeadStuds, -p.Contact.X / cfg.LeadStuds
+					local reach = 27 * hand
+					if
+						EntranceCore.ground(p, cx + ox * reach, cz + oz * reach, 0, cfg)
+						< cfg.ShoulderHeight * 0.8
+					then
+						gaps += 1
+					end
+				end
+			end
+		end
+		check("entrances: no terrain on the walking line, any site", onPath == 0, tostring(onPath))
+		check("entrances: no open pocket behind the walls, any site", gaps == 0, tostring(gaps))
+	end
+
+	-- Real Verdant layouts on each test site: joined, clear of the passage, unchanged.
+	local built, mismatched, clashes, moved = 0, 0, 0, 0
+	for _, siteId in { "V0", "V1", "V3" } do
+		local passage = EntranceCore.passage(WorldSites[siteId].Yaw, cfg)
+		local ex, ez = EntranceCore.toWorld(passage, passage.Exit.X, passage.Exit.Z)
+		for seed = 1, 60 do
+			local ok, layout = ChunkCore.assembleWithRetry(Chunks, {
+				WorldId = "VERDANT_VALLEY",
+				PathLength = ExpeditionCore.pathLengthFor(Worlds.VERDANT_VALLEY, GameConfig),
+				IncludeSide = GameConfig.Expedition.IncludeSide,
+				BranchLength = GameConfig.Expedition.BranchLength,
+				MaxRepeats = GameConfig.Expedition.MaxRepeats,
+				Generation = Worlds.VERDANT_VALLEY.Generation,
+			}, function(attempt)
+				return ExpeditionCore.streamFor(seed, attempt)
+			end, GameConfig.Expedition.AssemblyAttempts)
+			local out = ok and EntranceCore.rebase(layout, Chunks, passage, ChunkCore.worldSocket)
+			if not out then
+				continue
+			end
+			built += 1
+			if #out.Chunks ~= #layout.Chunks - 1 then
+				moved += 1
+			end
+			local joined = 0
+			for _, placed in out.Chunks do
+				local chunk = Chunks[placed.ChunkId]
+				for _, s in chunk.Sockets do
+					local w = ChunkCore.worldSocket(placed, chunk, s)
+					if
+						math.abs(w.X - ex) < 0.01
+						and math.abs(w.Z - ez) < 0.01
+						and math.abs(w.Y) < 0.01
+						and w.Facing == (passage.Quarter + 180) % 360
+						and w.Kind == "PATH"
+					then
+						joined += 1
+					end
+				end
+				-- passage bounds against the piece, in passage space
+				local lx, lz = EntranceCore.toLocal(passage, placed.X, placed.Z)
+				local sx, sz = chunk.SizeX, chunk.SizeZ
+				if (placed.Yaw - passage.Quarter) % 180 ~= 0 then
+					sx, sz = sz, sx
+				end
+				local b = passage.Bounds
+				if
+					lx + sx / 2 > b.MinX + 1
+					and lx - sx / 2 < b.MaxX - 1
+					and lz + sz / 2 > b.MinZ + 1
+					and lz - sz / 2 < b.MaxZ - 1
+				then
+					clashes += 1
+				end
+			end
+			if joined ~= 1 then
+				mismatched += 1
+			end
+		end
+	end
+	check(
+		"entrances: 180 Verdant layouts re-home onto the three test sites",
+		built == 180,
+		tostring(built)
+	)
+	check(
+		"entrances: each meets the passage at exactly one PATH mouth",
+		mismatched == 0,
+		tostring(mismatched)
+	)
+	check("entrances: no piece overlaps the passage", clashes == 0, tostring(clashes))
+	check("entrances: only the ENTRY piece is dropped", moved == 0, tostring(moved))
+end
+
 print(
 	string.format(
 		"\n%s\n%d passed, %d failed, %d total",

@@ -1028,3 +1028,20 @@ preserves completed results. `verify_generation_contracts.py --invariants-only`
 retains its completed catalogue. Temporary source hooks are restored afterward;
 no publish/save. Set LUCKBOUND_STUDIO_ID for another connected Studio instance.
 `tools/summarize_generation_migration.py` consolidates existing raw data only.
+
+## Test EW1 — discoverable entrances (isolated place, build spec §7.9)
+
+Build and open: `rojo build entrance-review.project.json -o entrance-review.rbxl`, then Play. It never touches the live
+game or saves. Art is greybox on purpose; judge the movement, not the rocks.
+
+1. **V0:** follow the trail into the rocks and through to the first meadow or path piece. Can you tell where you moved?
+2. Turn round just after the first bend, with the camera zoomed out as far as it goes. Does anything look wrong?
+3. Stand on the middle of the cross leg and shuffle back and forth. No flicker, no tug.
+4. Jump, and sprint through at an angle.
+5. Walk back out. You should be on the same hill.
+6. Go far from the entrance for about 15 seconds, or use the sign, then come back: the dungeon should be a different map.
+7. Reach the arena and use the sign there to return.
+8. Repeat at **V1** and **V3** (V3 arrives at an angle).
+9. With two players: one inside, one outside. The dungeon must stay up for the one inside.
+
+Report: site, what you saw, and whether the camera, light, ground or speed gave it away.

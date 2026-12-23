@@ -1,6 +1,6 @@
 # LUCKBOUND — Project Status
 
-**Last updated:** 2026-09-30 · slimmed for token use. The full previous version, with every closed item and walk
+**Last updated:** 2026-12-23 · slimmed for token use. The full previous version, with every closed item and walk
 report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an item below points to it.
 
 > **New conversation?** Read `INDEX.md` → `AGENTS.md` → the top entry of `docs/WORKLOG.md` → this file.
@@ -8,6 +8,13 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 ---
 
 ## 1. Where the project stands
+
+- **Open world and dungeon entrances, first draft (2026-12-23, `claude/luckbound-world-dungeon-integration-bb1c45`, isolated):** the owner's
+  handoff is in the repo as data (68 dungeons, 204 placements, 60 surface sites, continent heights). One reusable
+  walk-through passage works at three Verdant sites with fresh procedural dungeons, in its own Studio place; the live
+  game is unchanged. 57 land sites screened: 17 fit, 18 need shaping, 8 need turning, 14 need moving (V2 included).
+  1,321 tests pass. **Awaiting owner walk (Test EW1).** Four of five transition families, the engine continent and the
+  Astral Realm are not started. See `docs/world/OPEN_WORLD.md`; undecided: alpha order, V2 replacement, Crossroads lobby.
 
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,
   pinned main34f6c1e. Newer main runtime remains authoritative;167 scoped donor paths,

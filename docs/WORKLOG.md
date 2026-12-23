@@ -36,6 +36,40 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 247 — 2026-12-23 — Open-world handoff and the first dungeon entrances
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,321 passing
+
+### Done
+- Brought the owner's handoff in as data: `assets/source/world/entrances/`, `Content/Entrances`, `Content/WorldSites`,
+  `docs/world/ENTRANCE_TRACKER.csv`, all from `tools/build_entrances.py`.
+- `EntranceCore`: one passage for any site facing, with a hidden seam and a sightline proof over all 60 surface sites.
+- `entrance-review.project.json`: V0, V1 and V3 on real continent ground, a fresh Verdant dungeon behind each.
+- Screened 57 land sites against the terrain: 17 FITS, 18 SHAPE, 8 TURN, 14 MOVE.
+- Studio smoke run: V0 and V3 walked in and out, 12 of 12 repeat laps clean at V0, each slide one frame with no camera
+  change; a real fall and a skipped seam both returned the player to the surface. V1 was built but not walked.
+
+### Decisions made
+- Entrances run only in their own place until the owner settles open world against the alpha's roll-then-enter.
+- The passage replaces the ENTRY piece (its one mouth faces inward).
+- V3 stands in for V2, which fails facing all three ways. The owner has not confirmed the swap.
+
+### Gotchas
+- The server sees a slide as smoothed in-between points. Judging on the first one sent players home at random, both on
+  the way in and on the way out. Hence `SettleSeconds`.
+- Blender leaves `matrix_world` stale for objects in a scene that is not active; use `matrix_basis`.
+
+### Stopped at
+Greybox ready for the owner's walk. Not tested: two players, phone, sprint and jump through the seam, V1 on foot.
+
+### Next
+1. Owner: Test EW1 in `docs/TESTING.md`.
+2. Then the STAIR family (Sky Citadel is its reference), RIDE, WATER, FOLD; resolve the 14 MOVE sites.
+
+### Leftovers
+Nothing replaced. The rifts and roll-then-enter stay until the owner decides otherwise.
+
+---
+
 ## Session 246 — 2026-10-08 — Emberfall final pre-PR preservation review
 **Branch:** integration/emberfall-production   **Merged:** none; local cleanup checkpoint only.
 **Reviewed Head:** f78c90e   **Tests:** existing1299 units/4280 loader comparisons/four Rojo builds reused; targeted preservation/index/AST gates pass.

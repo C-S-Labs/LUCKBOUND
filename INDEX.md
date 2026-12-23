@@ -43,6 +43,9 @@
 | `assets/rbxm/props/` | prop libraries used by client ambience and server solid scenery (`SC_PROP_LIBRARY`, `HUB_ORBITERS`, parked `SC_ATMOSPHERE_PROPS`) | `ReplicatedStorage.LuckboundProps` |
 | `assets/rbxm/prefabs/` | hub art (`HUB_*`) and `EXPEDITION_ENTRANCE/EXIT` rifts; V1 and V2 are both still referenced by code | `ServerStorage.LuckboundPrefabs` |
 | `src/shared/Content/Portals/` | optional per-world chunk-local entrance/exit positions; validated before boot (spec §7.8) | `ReplicatedStorage.Luckbound.Content.Portals` |
+| `src/shared/Content/Entrances/`, `src/shared/Content/WorldSites/` | generated dungeon-entrance catalogue (68) and surveyed sites (60 surface + 7 Astral Realm); spec §7.9 | `ReplicatedStorage.Luckbound.Content` |
+| `assets/source/world/entrances/` | open-world handoff data: `connections.csv` (authority for approaches), `sites.json`, `ground.npz` (continent heights), `progress.json` (hand-edited tracker state) | — |
+| `entrance-review.project.json`, `tools/studio/entrance_review/` | isolated Studio place testing discoverable entrances at three Verdant sites | — |
 | `assets/source/portals/` | the expedition rifts (spec §7.8): `build_expedition_portals.py`, `.blend`, previews; FBX in `assets/export/portals/`; flow texture in `assets/textures/` | — |
 | `assets/rbxm/maps/` | prebuilt whole maps (`ES_ENVIRONMENT_FULL` = Ethereal Scape) | `ServerStorage.LuckboundMaps` |
 | `assets/rbxm/bosses/` | imported boss rigs for `/showboss` (`WingedSentinel`) | `ServerStorage.LuckboundBosses` |
@@ -74,6 +77,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/PROTOTYPE_BUILD_SPEC.md` | **architecture**: schemas, remotes (Â§4), boot (Â§1.2), Phase 1 exclusions and amendments (Â§7.x) |
 | `docs/DEVELOPMENT_PLAN.md` | what to build next and in what order |
 | `docs/STATUS.md` / `docs/WORKLOG.md` | current state / session history (top entry only) |
+| `docs/world/OPEN_WORLD.md` | **open world**: fixed continent, Astral Realm, how every biome reaches its dungeons, site screen, remaining scope; per-placement state in `docs/world/ENTRANCE_TRACKER.csv` (generated) |
 | `docs/ORCHESTRATION.md` | opt-in, provider-neutral orchestration protocol: a lead agent (Claude or Codex) drives worker agents in isolated worktrees; checkpoint and resume rules |
 | `docs/GIT_WORKFLOW.md` | branch/PR/merge procedure: implementation vs integration agents, parallel WORKLOG numbering |
 | `docs/RESERVED.md` | deliberately unread declarations (an unread field not listed there is a defect) |
@@ -124,6 +128,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` Â§2.7 |
 | rolling (Fate) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
 | expedition rifts (entrance/exit) | `Core/RiftCore.luau` (motion), `Util/RiftRig.luau` (build, seal/open), `client/Controllers/RiftController.luau`, `Core/ExpeditionCore.luau` (`payoutFor`), `GameConfig.Rift`; spec §7.8 |
+| discoverable dungeon entrances | `Core/EntranceCore.luau` (passage, seam, sightlines, layout re-homing), `GameConfig.WorldEntrance`, `tools/build_entrances.py` (content, tracker, review terrain); spec §7.9, `docs/world/OPEN_WORLD.md` |
 | parties / teleport | `Core/PartyCore.luau`, `server/Systems/PartySystem.luau`, `client/Controllers/PartyController.luau` |
 | save data | `Core/ProfileSchema.luau`, `server/Systems/SaveSystem.luau` |
 | hub build and art | `server/Systems/HubV2.luau` (+ `HubBuilder.luau`), `Content/Hub/CrossroadsV2.luau`, `assets/source/hub/crossroads/` |

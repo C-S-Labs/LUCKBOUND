@@ -104,3 +104,11 @@ loot pools are constructed").
 
 The boat flyers are fully removed (2026-10-05): docking config and code, the ship generators, their exported meshes, the imported
 `HUB_ORBITERS` ship meshes and the ship `OrbiterParts` rows. Nothing about them remains outside git history.
+
+## Discoverable entrances — build spec §7.9
+
+| Declaration | Status | Consumer |
+|---|---|---|
+| `Content/Entrances` | RESERVED | The live entrance system, once the owner approves replacing roll-then-enter. Read today only by the tests. |
+| `Content/WorldSites` `Road`, `ApproachStuds`, `Screen`, `Name` | RESERVED | Same. Position and `Yaw` are read by the entrance-review place. |
+| `GameConfig.WorldEntrance` | RESERVED in the live game | Read by `EntranceCore`, its tests and the entrance-review place. |
