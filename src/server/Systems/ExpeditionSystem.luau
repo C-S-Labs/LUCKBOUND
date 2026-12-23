@@ -738,6 +738,22 @@ local function dropGroup(group: Group)
 	group.Stage:Destroy()
 end
 
+--- newGroup, for a stage nobody owns yet: if it errors, the stage goes with it,
+--- so the slot its caller releases really is empty ground.
+local function newGroupOrDestroy(stage: Model, ...: any): Group
+	local ok, result = pcall(newGroup, ...)
+	if ok then
+		return result
+	end
+	for _, group in table.clone(groups) do
+		if group.Stage == stage then
+			dropGroup(group)
+		end
+	end
+	stage:Destroy()
+	error(result, 0)
+end
+
 --- Puts one player on the group's map and starts their expedition. Party
 --- members stand on a small ring around the entry point.
 local function placeMember(player: Player, group: Group): boolean
@@ -1251,32 +1267,49 @@ local function enterGuarded(locked: { [number]: boolean }, player: Player, ...: 
 		warn("[ExpeditionSystem] could not open an instance; building in place instead")
 	end
 
-	local slot = ExpeditionCore.freeSlot(occupiedSlots, GameConfig.Expedition.MaxConcurrent)
-	if not slot then
-		return -- SERVER_FULL, silently, as before
-	end
-	local dx, dy, dz = ExpeditionCore.stageOffset(slot, GameConfig.Expedition.StageSpacing)
-	local origin = GameConfig.Expedition.StageOrigin + Vector3.new(dx, dy, dz)
-
-	local built = buildStage(worldId, seed, origin, `{worldId}_{player.UserId}`, testMode)
-	if not built then
-		return
-	end
-	-- Claimed only once the stage actually exists, so a refused build above
-	-- does not leak a slot for the life of the server.
-	occupiedSlots[slot] = true
-	testDestinations[player.UserId] = nil
-	local stageGroup = newGroup(worldId, seed, built, slot, player.UserId, #travellers)
-
-	for _, traveller in travellers do
-		if not placeMember(traveller, stageGroup) and traveller ~= player then
-			tell(traveller, worldId, "Your party went through the portal without you.")
+	-- Held from before the build, which yields while meshes load: another
+	-- leader entering meanwhile must get a different slot. A refused or failed
+	-- build gives it back; from here on the group owns it (dropGroup).
+	local stageGroup = ExpeditionCore.withSlot(
+		occupiedSlots,
+		GameConfig.Expedition.MaxConcurrent,
+		function(slot: number): Group?
+			local dx, dy, dz = ExpeditionCore.stageOffset(slot, GameConfig.Expedition.StageSpacing)
+			local origin = GameConfig.Expedition.StageOrigin + Vector3.new(dx, dy, dz)
+			local built = buildStage(worldId, seed, origin, `{worldId}_{player.UserId}`, testMode)
+			if not built then
+				return nil
+			end
+			testDestinations[player.UserId] = nil
+			return newGroupOrDestroy(
+				built.Stage,
+				worldId,
+				seed,
+				built,
+				slot,
+				player.UserId,
+				#travellers
+			)
 		end
+	)
+	if not stageGroup then
+		return -- SERVER_FULL or a refused build, silently, as before
 	end
+
+	local placedOk, placeErr = pcall(function()
+		for _, traveller in travellers do
+			if not placeMember(traveller, stageGroup) and traveller ~= player then
+				tell(traveller, worldId, "Your party went through the portal without you.")
+			end
+		end
+	end)
 
 	if next(stageGroup.Members) == nil then
 		-- Nobody could be moved: tear the stage down rather than leaking it.
 		dropGroup(stageGroup)
+	end
+	if not placedOk then
+		error(placeErr, 0)
 	end
 end
 

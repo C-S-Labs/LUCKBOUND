@@ -36,6 +36,34 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 247 — 2026-12-23 — Expedition stage slot reserved before the build
+**Branch:** claude/lucid-noether-8f9edf   **Merged:** see the PR for this branch.   **Tests:** 1,305 passing
+
+### Done
+- Fixed a race in the in-place entry path. The slot was picked, then `buildStage` yielded while meshes loaded, and only
+  afterwards was the slot marked taken, so two leaders entering together could build maps at the same origin.
+- `ExpeditionCore.withSlot` claims the slot before the build and gives it back if the build returns nil or errors.
+  `ExpeditionSystem` builds the stage and its group inside it.
+- Two later failures also leaked: an error in `newGroup` now destroys the stage before the slot is released, and an
+  error in `placeMember` with nobody on the map now drops the group.
+- Six tests with overlapping entries (coroutines suspended inside the build): distinct slots, full server, release after
+  a refused build, release after an error, reuse.
+
+### Decisions made
+- Slots still being built count toward `MaxConcurrent`, so a leader arriving when the rest are loading is refused as
+  SERVER_FULL. `/enter` (`forceEnter`) uses the same path through `requestEnter`; host servers use no slot.
+
+### Stopped at
+Found by code review, never reproduced at runtime, and the fix is not walked in Studio.
+
+### Next
+1. Optional Studio check: two players enter in place at the same moment and land on separate maps.
+
+### Leftovers
+None: the old path was edited in place.
+
+---
+
 ## Session 246 — 2026-10-08 — Emberfall final pre-PR preservation review
 **Branch:** integration/emberfall-production   **Merged:** none; local cleanup checkpoint only.
 **Reviewed Head:** f78c90e   **Tests:** existing1299 units/4280 loader comparisons/four Rojo builds reused; targeted preservation/index/AST gates pass.
