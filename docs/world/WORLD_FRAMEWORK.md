@@ -99,6 +99,25 @@ with a throne, stairs to a gallery, and a spire in floating pieces above. Round 
 mounts and skiffs, armoury, barracks) inside their own inner wall and gate. The way in passes the moat, outer wall, city, inner wall and stair.
 The outline's moat lies on the ground; the real one is cut into the land.
 
+**Proposed new layout for Wayhaven (2026-12-24, waiting for the owner; not built).** The owner on the current outline: "just a town encompassed by
+a wall with another wall into the castle. it has no layers. it doesnt read as a kingdom. it needs a proper path and protection for the castle."
+
+![Layers](images/wayhaven_layers.jpg)
+![Walk](images/wayhaven_walk.jpg)
+
+- **Move the castle to the hill southeast of the plaza**, middle about (-60, 1300). It is empty, gentle, and up to 37 studs above the plaza. No road or
+  landmark is within 600 studs of its top.
+- **Seven layers, each higher and better defended:** lower city, upper city, parade ground, bridge fort, outer ward, inner ward, citadel.
+- **One way in, never straight:** 3 castle gates, none in line with the next, and a half turn round each ward under the wall above. Plaza to throne:
+  about 1,480 studs, 62 seconds walking, 131 studs of climb. The outer ward's gate is reached only over two bridges of light.
+- **The moat is a chasm** round the castle rock only, about 50 studs wide. It no longer rings the whole city.
+- **Each layer looks different:** light barrier, grey wall, pale wall, white wall. From the plaza all of them show at once, with the spire above.
+- **Smaller:** about 730,000 square studs against 1,196,000 for the current outline with its moat. 177 buildings in joined rows.
+- **From research:** in a concentric castle the outer wall is lower than the inner, so it can be defended from it; Himeji's way in winds through gates
+  that do not open straight on; Krak des Chevaliers has a turning entrance ramp.
+- **To solve when built:** the rise from the parade ground to the bridge fort is steep and needs a stair; a short way in for people who come often;
+  dungeon spot V2 is about 195 studs from the chasm, nearer than the 250 aimed for, so use V3 instead; the hill needs terraces in `grounds.py`.
+
 **Castles can be entered (owner).** This is a modelling rule, not an extra: every castle, keep and landmark is built with its rooms, doors,
 stairs and floors from the first mesh. Walls, roofs, doors and furniture are separate pieces, so a roof can fade and a room can change.
 Rooms leave the camera space: at least 16 studs to the ceiling and 24 across in any room a player fights or talks in. The outlines

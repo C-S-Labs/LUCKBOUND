@@ -49,6 +49,8 @@ The owner answered "what is the roll for" with a new model. **Dungeons are event
 4. A clear visual sign and a chain of effects go with its appearance.
 5. It **ends**, and the world restores itself. Fate does it, perhaps looking like a weapon dissolving when it is put away.
 6. "Fate now determines a player's encounters through the world." How this ties to stats is for later.
+7. **Only Fate rolls. Players do not** (2026-12-24). The owner doubts a player rolling system belongs in the game at all and may make fate an
+   influence on something else. The live game keeps its roll until this replaces it; do not remove or extend it meanwhile.
 
 **Unchanged:** the continent is fixed; breaches are temporary layers on it. One dungeon per spot at a time. No rings, climbs or runs. The Astral
 Realm fracture and Sky Citadel's ascent stay. Rules already answered in `EVENTS.md` §5 and §6 still hold: open to everyone, a failed run does not
@@ -68,7 +70,7 @@ close it, a run in progress is not cut off, difficulty is fixed.
   It must be rebuilt for large pieces and measured on a phone.
 - *Name:* **breach**. "Rift" already means three things (`EVENTS.md`).
 
-**Open, owner decides:** whether players still roll themselves, and what their roll does to the next breach; one shared run or one per party; whether
+**Open, owner decides:** what a player's fate influences instead of a roll, and what then happens to the Fate Engine and the roll screens; one shared run or one per party; whether
 Sky Citadel's gate and the Astral fracture also open only by event; whether breaches replace the harder event dungeons of `EVENTS.md` §5; and how stats
 connect, since D-8 says no player state ever changes the odds.
 

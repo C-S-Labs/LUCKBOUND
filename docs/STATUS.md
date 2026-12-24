@@ -21,7 +21,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   14 have none yet. Picking and swapping dungeons is not built. No town is rebuilt before the walk. Known faults: 46 of
   98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
-  direction, 2026-12-24; nothing built; same file).** Undecided: whether players still roll themselves, alpha entry method, where players start, V2, Crossroads lobby. The king with
+  direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven gets a new layered layout, proposed in
+  `WORLD_FRAMEWORK.md` and not built. Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
   quests and the second, dark kingdom are ideas only.
 
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,

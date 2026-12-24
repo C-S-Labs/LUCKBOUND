@@ -105,7 +105,7 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 
 **Open, owner decides**
 
-- Do players still roll themselves, and what does their roll do to the next breach? How do stats connect, given D-8?
+- Only Fate rolls, not players (owner, 2026-12-24). What does a player's fate influence instead, given D-8, and what becomes of the roll systems?
 - How does the alpha enter dungeons: by roll or on foot?
 - Where do players start, the Crossroads or Wayhaven? Is the Crossroads a separate lobby?
 - Is a breach one shared run, or one run per party?

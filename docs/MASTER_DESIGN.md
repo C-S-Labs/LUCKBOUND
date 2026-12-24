@@ -39,7 +39,7 @@ lead.
 > **Changing (owner, 2026-12-23).** The loop below is the live game today. The decided direction is one fixed continent
 > with eight surface biomes, where dungeons open as timed world events, **breaches**, that Fate rolls before they appear
 > (owner, 2026-12-24). Walking in replaces the roll-and-fade entry, and each dungeon is still generated. The work comes before the 31 January 2027 alpha and is not in the live game yet.
-> **Open, owner decides:** whether players still roll themselves, and what their roll does to the next breach; whether the alpha enters dungeons by roll or on foot; whether players start at the Crossroads or in
+> **Open, owner decides:** what a player's fate influences, now that only Fate rolls and players do not (owner, 2026-12-24); whether the alpha enters dungeons by roll or on foot; whether players start at the Crossroads or in
 > Wayhaven. See §3 and `world/OPEN_WORLD.md`.
 
 ### The loop (live game today)

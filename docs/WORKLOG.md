@@ -45,14 +45,17 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 ### Decisions made
 - Owner: a dungeon is a timed event. Fate rolls it before it appears; it has a cause and an effect on the land; it is open for a set time; then
   the world restores itself, perhaps like a weapon dissolving. Stats connect later.
+- Owner: only Fate rolls, players do not. A player rolling system may not belong in the game.
+- Owner: Wayhaven's outline does not read as a kingdom. Agree a layered layout before building. Proposal: `WORLD_FRAMEWORK.md` section 2.
 
 ### Stopped at
 Proposals and open questions are listed in the same section. Nothing is built.
 
 ### Next
-1. Owner answers the open breach questions.
-2. One full breach in the review place at V0, start to mend, before any others.
-3. Owner still walks the town outlines.
+1. Owner agrees the new Wayhaven layout; then the outline is rebuilt to it.
+2. Owner answers the open breach questions.
+3. One full breach in the review place at V0, start to mend, before any others.
+4. Owner still walks the other town outlines.
 
 **Leftovers:** none.
 
