@@ -31,12 +31,12 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 - `GEMINI.md` (3) - GEMINI.md · 2026-09-25
 - `INDEX.md` (405) - LUCKBOUND — Repository Index · 2026-12-24
   - `INDEX.md`: 1. Read order for a new session:22, 2. Top-level layout and where it lands in Roblox (`default.p:32, 3. Docs: what each one owns:67, 4. "I need to…" → where:110, 5. Asset pipelines (Blender 5.2, headless):153, 6. Conventions and workflow (quick reference; full rules in :355, 7. Exact locations: `INDEX_MAP.md`:379, Emberfall consolidated production workspace (2026-10-08):398
-- `README.md` (90) - LUCKBOUND · 2026-09-27
+- `README.md` (90) - LUCKBOUND · 2026-12-24
   - `README.md`: Read these first:21, Quick start:45, Two rules that shape everything:58, What's built:70
 
 ### assets/README.md
 
-- `assets/README.md` (312) - LUCKBOUND — Assets · 2026-09-25
+- `assets/README.md` (312) - LUCKBOUND — Assets · 2026-12-24
   - `README.md`: The constraint that shapes this folder:7, Layout:27, Adding a mesh — the short version:63, One authored scene: split it, or ship it whole?:84, The question to ask first:100, If it is a kit: one file per piece:122, If it is a map: one file, one entry:151, Scale: check it, do not assume it:161, Uploading a mesh to Roblox:189, 1. Export from Blender:191, 2. Import into Studio:208, 3. Read the asset id:228, 4. Record it in the manifest:233, The scriptable alternative:250, Publishing the PLACE (a different thing entirely):258, The `rbxm/` folder:278, Repository size:295, Modular map pieces:305
 
 ### assets/export
@@ -108,7 +108,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 ### assets/rbxm
 
 - `assets/rbxm/bosses/README.md` (4) - Boss models for /showboss · 2026-09-24
-- `assets/rbxm/maps/README.md` (120) - Prebuilt maps · 2026-09-17
+- `assets/rbxm/maps/README.md` (120) - Prebuilt maps · 2026-12-24
   - `README.md`: The two ways a world gets a map:11, The contract with the modeller:26, Measured on arrival:64, Why this world was prebuilt:90, Still to do on this file:113
 - `assets/rbxm/prefabs/FATE_ENGINE_DESIGN.txt` (164) · 2026-09-17
 - `assets/rbxm/prefabs/README.md` (409) - Hub prefabs · 2026-09-18
@@ -295,30 +295,30 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `build_expedition_portals.py`: Mesh:87, material:182, half_width_at:197, build:202, make_scene:318, validate:331, verify_fbx:378, main:410
 - `assets/source/world/continent/biomes/azure_coast.py` (136) - Azure Coast: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
   - `azure_coast.py`: headland:35, cliff_top:43, scar:47, pavement:52, riser:57, sea_cliff:62, relief:67, paint:113
-- `assets/source/world/continent/biomes/emberfall.py` (302) - Emberfall: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
+- `assets/source/world/continent/biomes/emberfall.py` (302) - Emberfall: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-24
   - `emberfall.py`: survey:44, _skirts:51, chance:76, cells:82, polar:101, across:109, skirt:114, flows:127, gorge:147, stand:154, hills:172, drain:177, fields:183, burn:194, columned:204, relief:210, pick:247, paint:254, slope_at:300
-- `assets/source/world/continent/biomes/ethereal_scape.py` (161) - Ethereal Scape: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
+- `assets/source/world/continent/biomes/ethereal_scape.py` (161) - Ethereal Scape: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-24
   - `ethereal_scape.py`: columns:27, puffs:51, pools:69, soft:74, steps:79, bend:85, pillars:90, relief:100, survey:127, paint:135
-- `assets/source/world/continent/biomes/frostveil.py` (271) - Frostveil: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
+- `assets/source/world/continent/biomes/frostveil.py` (271) - Frostveil: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-24
   - `frostveil.py`: _soften:78, sample:88, ranges:95, flow:114, lake:133, shelter:139, relief:144, massif:176, bank:201, lie:206, settle:216, paint:240
 - `assets/source/world/continent/biomes/hollowfen.py` (131) - Hollowfen: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
   - `hollowfen.py`: cells:27, wet:37, cut:42, channels:52, mire:57, hollows:62, hummocks:71, knuckles:80, relief:94, paint:111
-- `assets/source/world/continent/biomes/stormreach.py` (232) - Stormreach: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
+- `assets/source/world/continent/biomes/stormreach.py` (232) - Stormreach: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-24
   - `stormreach.py`: survey:39, along:47, pick:52, slabs:59, gentle:87, clear:92, moor:97, beds:119, find_fans:126, scree:150, ascent:164, relief:186, paint:204
-- `assets/source/world/continent/biomes/sunscar.py` (221) - Sunscar: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
+- `assets/source/world/continent/biomes/sunscar.py` (221) - Sunscar: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-24
   - `sunscar.py`: pick:61, scatter:68, sand:79, wash:84, shelf:89, bend:94, dunes:99, yardangs:113, knobs:123, ground:133, outlines:141, relief:153, paint:187
 - `assets/source/world/continent/biomes/verdant_valley.py` (91) - Verdant Valley: how its land is shaped and coloured. Read by build_land.py; tools are in land_tools.py. · 2026-12-23
   - `verdant_valley.py`: hills:20, scars:25, track:32, terrace:43, relief:54, paint:75
 - `assets/source/world/continent/build_land.py` (670) - Model the continent's visible land as flat-shaded mesh tiles, one biome at a time. · 2026-12-24
   - `build_land.py`: straighten:47, blur:57, Survey:66, shape:219, seam:248, border:254, inside:267, build_tile:281, tree_normals:372, neighbours:378, tidy:388, paint:429, add_mesh:496, material:537, export:553, render_views:567, main:602
-- `assets/source/world/continent/grounds.py` (190) - The continent's ground as built: the survey (entrances/ground.npz) plus the changes in docs/world/WORLD_FRAMEWORK.md. · new
+- `assets/source/world/continent/grounds.py` (190) - The continent's ground as built: the survey (entrances/ground.npz) plus the changes in docs/world/WORLD_FRAMEWORK.md. · 2026-12-24
   - `grounds.py`: ramp:32, soft:37, survey:43, _pushed:48, warp:61, sample:73, config:81, _passage:87, passage:92, past:110, _roads:117, level_entrances:126, _shaped:164, load:178, hold:183, turns:188
 - `assets/source/world/continent/land_tools.py` (93) - Shared shape tools for the continent land. Used by build_land.py and every file in biomes/. All arrays, Roblox axes. · 2026-12-23
   - `land_tools.py`: noise:6, ramp:21, crest:26, strata:31, roll:36, drift:41, ledges:47, Spot:54, rock:66, rgb:73, Faces:77, layers:84, paint:89
 - `assets/source/world/continent/places.json` (1) · 2026-12-23
-- `assets/source/world/continent/plots.json` (434) · 2026-12-23
+- `assets/source/world/continent/plots.json` (434) · 2026-12-24
 - `assets/source/world/continent/towns.json` (10) · 2026-12-23
-- `assets/source/world/entrances/progress.json` (5) · 2026-12-23
+- `assets/source/world/entrances/progress.json` (5) · 2026-12-24
 - `assets/source/world/entrances/sites.json` (1) · 2026-12-23
 - `assets/source/world/props/bridges.py` (1279) - Every bridge on the continent's roads, built along the surveyed road in its biome's style. · 2026-12-24
   - `bridges.py`: Land:43, Path:67, strip:133, bar:141, deck:148, posts:179, through:192, guard:201, rail_timber:207, hang:233, rail_rope:239, rail_baluster:254, rail_iron:279, rail_basalt:294, rail_sandstone:310, spans:333, wings:342, frame_timber:371, bent:395, soffit:430, frame_stone:456, pier_stone:496, frame_iron:522, pier_slate:554, frame_basalt:572, pier_basalt:601, reef:623, ice_drops:640, cable_bridge:647, cable_tower:681, bunting:716, shingles:727, roofed:738, shelter:769, gate_post:809, awning:928, crossings:963, Builder:992, solids:1172, network:1182, ... +3 more
@@ -328,13 +328,13 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `check_world.py`: land:24, main:49
 - `assets/source/world/props/cover_azure_coast.py` (263) - Azure Coast's trees, rocks and grass: leaning palms by the water, umbrella pines above, sea-worn limestone in beds. Scatter: cover_tools.py. · 2026-12-23
   - `cover_azure_coast.py`: shore:12, clump:17, plume:28, knots:44, crag:142, foot:175, sward:229
-- `assets/source/world/props/cover_emberfall.py` (205) - Emberfall's trees and rocks: a countryside on fire. Green survivors on the outer edge, then dry and half-burned trees, then · 2026-12-23
+- `assets/source/world/props/cover_emberfall.py` (205) - Emberfall's trees and rocks: a countryside on fire. Green survivors on the outer edge, then dry and half-burned trees, then · 2026-12-24
   - `cover_emberfall.py`: burnt:14, stage:19, roots:24, twigs:30, crusted:42, stones:134, ground_cover:173
 - `assets/source/world/props/cover_ethereal_scape.py` (198) - Ethereal Scape's trees, rocks and grass: gem-cut crowns in deep teal and indigo hung with bellflowers, cloudstone, sky · 2026-12-23
   - `cover_ethereal_scape.py`: limb:16, roots:35, crown:44, outcrop:116, bend:161, clump:170
 - `assets/source/world/props/cover_frostveil.py` (224) - Frostveil's trees, rocks and frozen grass: snow-loaded firs, bare larches, fallen giants. Shapes and scatter: cover_tools.py. · 2026-12-23
   - `cover_frostveil.py`: way:13, lens:17, bough:25, fir:36, limb:56, roots:70, pad:77, grass:82, meshes:95, main:216
-- `assets/source/world/props/cover_hollowfen.py` (263) - Hollowfen's trees, rocks and sedge: drowned trunks, stilt-rooted mangroves, hanging moss, reeds. Shapes and scatter: cover_tools.py. · 2026-12-23
+- `assets/source/world/props/cover_hollowfen.py` (263) - Hollowfen's trees, rocks and sedge: drowned trunks, stilt-rooted mangroves, hanging moss, reeds. Shapes and scatter: cover_tools.py. · 2026-12-24
   - `cover_hollowfen.py`: beard:15, canopy:30, roots:41, shelf:51, mossed:58, trees:67, bulrush:115, plants:123, rocks:149, giant:169, shrub:196, carpets:204, grasses:223, meshes:249, main:255
 - `assets/source/world/props/cover_stormreach.py` (244) - Stormreach's trees and rocks: pines combed over by one wind, heather, split slate. Shapes and scatter: cover_tools.py. · 2026-12-23
   - `cover_stormreach.py`: stem:16, roots:38, snag:47, pad:54, bent:111, clump:119, sprig:141, chips:186, leaf:194
@@ -348,11 +348,11 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `docks.py`: planks:28, pile:43, head_deck:51, head_frame:63, bollard:112, crate:123, barrel:142, cargo:149, nets:164, net:175, crane:192, hook:222, boat:238, rowboat:268, sloop:284, sail:328, bell_frame:349, harbour_bell:365, mast:377, dock:392, main:473
 - `assets/source/world/props/flow_emberfall.py` (374) - Emberfall's moving fire: the lava on the volcano, and the grass burning along the edge of the fire (docs/biomes/EMBERFALL.md, 5.3, · 2026-12-23
   - `flow_emberfall.py`: Flow:28, lava:39, joined:57, sheet:71, outline:110, raft:126, volcano:153, stalks:194, bed:208, clump:213, bush:225, fence:243, line_of_fire:257, rank:267, keep_out:272, fronts:286, main:335
-- `assets/source/world/props/landmark_blueglass_window.py` (256) - Blueglass Window, Frostveil: a natural arch of old ice with leaded blue glass still standing in its frame. · 2026-12-23
+- `assets/source/world/props/landmark_blueglass_window.py` (256) - Blueglass Window, Frostveil: a natural arch of old ice with leaded blue glass still standing in its frame. · 2026-12-24
   - `landmark_blueglass_window.py`: frame_point:19, along:26, girth:33, arch:37, arch_snow:63, icicles:77, feet:87, glass:110, sill:140, cairn:169, boulder:191, meshes:207, main:234
 - `assets/source/world/props/landmark_far_lantern.py` (367) - Far Lantern, Azure Coast: a banded lighthouse whose head is one enormous hand lantern, ring handle and all. · 2026-12-23
   - `landmark_far_lantern.py`: out:22, width:27, tower:31, lantern:106, lens:154, light:179, vents:186, cottage:194, boat:228, lamp_post:240, lookout:254, scope:278, dry_wall:288, flagpole:302, main:320
-- `assets/source/world/props/landmark_foxglove_mill.py` (413) - Foxglove Mill, Verdant Valley: a tower mill capped with a giant foxglove bloom, on its own hill above the trail. · 2026-12-23
+- `assets/source/world/props/landmark_foxglove_mill.py` (413) - Foxglove Mill, Verdant Valley: a tower mill capped with a giant foxglove bloom, on its own hill above the trail. · 2026-12-24
   - `landmark_foxglove_mill.py`: ring:20, loft:29, out:47, wall:53, mill:58, fantail:127, cap:138, store:161, sails:203, foxglove:229, boundary:256, settle:275, gatepost:291, gate_lamp:302, yard:311, butterflies:337, meshes:349, main:377
 - `assets/source/world/props/landmark_hanging_bells.py` (437) - Hanging Bells, Ethereal Scape: three great bronze bells hung under crossed ivory horns, the tallest framing the pass. · 2026-12-23
   - `landmark_hanging_bells.py`: mix:19, ring:23, loft:27, frames:46, tube:59, pavers:65, horns:79, bell:136, clapper:168, dais:178, striker:198, chime:227, fallen:247, lantern:278, ribbon:295, hover_stone:304, nook:323, motes:344, main:354
@@ -360,7 +360,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `landmark_heron_pool.py`: smooth:20, shell:33, scale:54, plume:61, moss:74, limb:84, heron:88, heron_neck:135, heron_wing:171, shore:196, pool:207, ripples:217, willow:225, small_heron:257, hide:272, shutter:331, spyglass:344, perch:352, stair:367, make:414, main:441
 - `assets/source/world/props/landmark_meridian_point.py` (460) - Meridian Point, Stormreach: a brass armillary taller than a keep, on a slate terrace ringed by hour stones. · 2026-12-24
   - `landmark_meridian_point.py`: ring:20, loft:24, tube:43, hoop:57, want:81, axle:86, sky_rings:110, wanderer:140, ball:160, slabs:165, coursed:176, terrace:194, pedestal:228, bank_stones:255, beads:265, sun:274, hour_stone:286, hour_light:313, sighter:317, sight_tube:335, orrery:353, orrery_arm:368, marker:383, main:393
-- `assets/source/world/props/landmark_the_glassworks.py` (371) - The Glassworks, Emberfall: a giant bottle kiln split open, its last melt frozen where it poured, ringed by basalt columns. · 2026-12-23
+- `assets/source/world/props/landmark_the_glassworks.py` (371) - The Glassworks, Emberfall: a giant bottle kiln split open, its last melt frozen where it poured, ringed by basalt columns. · 2026-12-24
   - `landmark_the_glassworks.py`: ring:20, loft:24, tube:43, radius:57, crack:61, out:67, kiln:72, rubble:129, lanes:153, melt:177, veins:192, columns:212, globe:232, mix:241, stand:245, bench:259, main:308
 - `assets/source/world/props/landmark_the_three_wells.py` (363) - The Three Wells, Sunscar: three great jars tipped over their wells on sandstone pillars, two still pouring. · 2026-12-23
   - `landmark_the_three_wells.py`: great_jar:25, lying:66, pillar:71, pour:121, foam:140, surface:154, well:160, buried:194, shade:211, cloth:247, oasis:253, Renamed:268, low:281, main:287
@@ -784,12 +784,12 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/ADDENDUM_ASSET_PIPELINE.md
 
-- `docs/ADDENDUM_ASSET_PIPELINE.md` (70) - LUCKBOUND — Addendum: Asset Pipeline & Procedural Generation Architecture · 2026-09-15
+- `docs/ADDENDUM_ASSET_PIPELINE.md` (70) - LUCKBOUND — Addendum: Asset Pipeline & Procedural Generation Architecture · 2026-12-24
   - `ADDENDUM_ASSET_PIPELINE.md`: A1. Model & Asset Import Pipeline:16, A2. Asset Storage Location:32, A3. Terrain Strategy:38, A4. Procedural Variation — Target Design (Post-Skeleton):47, A5. Sequencing Note:68
 
 ### docs/ART_DIRECTION.md
 
-- `docs/ART_DIRECTION.md` (691) - LUCKBOUND — Art Direction Brief · 2026-10-08
+- `docs/ART_DIRECTION.md` (691) - LUCKBOUND — Art Direction Brief · 2026-12-24
   - `ART_DIRECTION.md`: The approach:34, The mesh seam:52, What exists now:78, The PortalRig:107, What to describe:129, 1. Hub lighting (tuned 2026-09-24; kept for the questions):133, 2. The reveal moment ⭐⭐ (the whole game, per §25):142, 3. The Fate Engine:154, 4. Placeholder text:163, 5. Biomes:168, The house style — low poly, one palette:183, Natural things grow in patches, never in geometry — universa:292, No built-in Roblox materials:312, Colour is applied in code, not baked in:335, Collision is part of the paint table, and it is the dangerou:356, The hub palette — the thematic cycle:401, Towns and cities — advanced and abnormal, never plain mediev:454, Current defaults:485, Rarity colours — do not deviate:505, How a description becomes code:523, Hub scale vs. the player — measured and APPLIED 2026-09-21:534, What the number would be:556, It was applied on 2026-09-21:569, Why it was not changed in the pass before:599, Replacing the Crossroads later — the drop-in contract:624, What the new delivery has to keep:639, And the one thing to do differently:651, ES/SC cloud and wind review — 2026-10-01:660, ES twilight revision — 2026-10-01:668, ES upper-air ribbons — 2026-10-01:676, ES readability tuning — 2026-10-01:686
 
 ### docs/BLENDER_DIRECTORY_EVIDENCE.json
@@ -798,7 +798,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/BLUEPRINT_RECONCILIATION.md
 
-- `docs/BLUEPRINT_RECONCILIATION.md` (301) - Biome Blueprint v0.1 — Reconciliation Record · 2026-09-25
+- `docs/BLUEPRINT_RECONCILIATION.md` (301) - Biome Blueprint v0.1 — Reconciliation Record · 2026-12-24
   - `BLUEPRINT_RECONCILIATION.md`: Adopted verbatim:15, ⚠️ Needs sign-off:31, 1. §1.1's Usage column contradicts §4.4 and §5.4:33, 2. Rarity ordering:44, 3. UNCOMMON has no blueprint colour — ⚠️ now urgent, was the:55, 4. §4.1's own open flag:77, Deliberate deviations:85, CSG tori → segmented rings:87, Training dummies are geometry only:98, Hub layout lives in GameConfig, visuals in Content:106, The Global Observatory was cut entirely:114, A world may ship one authored map instead of a chunk kit:147, §2.3's hub lighting was brightened — key light, not exposure:180, Portal spin-up runs client-side:201, Axis mapping — confirmed and locked (§7.3):209, Later additions, after the blueprint merge:235, §6 cross-biome checklist status:269, Lighting bleed — closed, and the reason matters:285
 
 ### docs/BOSS_ANIMATION_VFX.md
@@ -808,12 +808,12 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/CHUNK_AUTHORING.md
 
-- `docs/CHUNK_AUTHORING.md` (471) - LUCKBOUND — Chunk authoring conventions · 2026-10-08
+- `docs/CHUNK_AUTHORING.md` (471) - LUCKBOUND — Chunk authoring conventions · 2026-12-24
   - `CHUNK_AUTHORING.md`: Emberfall frozen production contracts — 2026-10-08:3, The eight conventions:36, 1. One metre is one stud:46, 2. The origin goes at the centre of the tile, on the ground:54, 3. Connections need level ground at the opening:68, 4. A piece stands alone:100, 5. Every piece is its own object, named for what it is:107, 6. Structure and ambient scenery are separate — every kit, e:138, 7. Interactive things are fixtures — chests, doors, forcefie:247, 8. Solid decoration:278, What a piece can support:301, Export settings:320, Unit scale — this one has already bitten us:350, Lay the kit out so it can be seen:373, Before you send it — one hand pass:392, What happens on our side:414, If something here fights the art:429, Client scenery motion and shared cloud banks — 2026-10-01:434, Optional upper-air ribbons:447, Future collision / enemy marker pilot - proposal, 2026-10-01:457
 
 ### docs/CHUNK_DROP_IN.md
 
-- `docs/CHUNK_DROP_IN.md` (99) - Drop-in chunk kits · 2026-10-08
+- `docs/CHUNK_DROP_IN.md` (99) - Drop-in chunk kits · 2026-12-24
   - `CHUNK_DROP_IN.md`: Emberfall integration boundary — 2026-10-08:3, Steps:20, Naming rules (the only convention):41, What is measured, and what you can override:59, Hand-written kits always win:82, Limits:92
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
@@ -823,7 +823,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/DEVELOPMENT_PLAN.md
 
-- `docs/DEVELOPMENT_PLAN.md` (380) - LUCKBOUND — Development Plan · 2026-12-23
+- `docs/DEVELOPMENT_PLAN.md` (380) - LUCKBOUND — Development Plan · 2026-12-24
   - `DEVELOPMENT_PLAN.md`: 1. The decision that shapes everything:22, 2. Where we actually are:53, 3. The critical path to a playtest:73, Open-world phase — before the alpha · **L**:83, Phase 0 — Clear the deck · **S**:145, Phase 1 — Every roll leads somewhere · **M**:160, Phase 1b — The procedural loop proves itself · **S/M**:205, Phase 2 — Something to do in a world · **M/L**:230, Phase 3 — Make it feel like a game · **M**:245, Phase 4 — The playtest itself · **S** (process, not code):261, Phase 5 — Act on what it says · **?**:276, 4. After the playtest — the long game:284, 5. What we are deliberately NOT doing yet:322, 6. How to work, so we stop jumping around:339, 7. The risks worth naming:359, 8. If you only do four things:371
 
 ### docs/DEV_TOOLS.md
@@ -833,7 +833,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/ENEMY_AI.md
 
-- `docs/ENEMY_AI.md` (306) - Enemy AI: how every enemy, miniboss and boss thinks, adapts and is tuned · 2026-09-30
+- `docs/ENEMY_AI.md` (306) - Enemy AI: how every enemy, miniboss and boss thinks, adapts and is tuned · 2026-12-24
   - `ENEMY_AI.md`: 1. Goals:19, 2. Governing rules:28, 3. Architecture:47, 4. The combat language (shared by items and enemies):67, 4.1 Weapons carry their own moves:83, 5. The map contract:97, 6. World effect palettes:116, 7. Archetypes:127, 8. The decision model (utility AI):146, Fairness guardrails (hard rules, tested):156, 9. Difficulty and rewards:165, The personal adjustment:172, Rewards:183, Win-rate targets:192, 10. Bosses:203, Universal evolution:211, Raid-ready, not raids:222, 10.1 Parry and stagger (owner design, 2026-09-30; not built):227, 11. Tuning and telemetry:255, 12. Order of operations (mandatory):265, Rules for agents:292, 13. Open questions:300
 
 ### docs/ENEMY_FRAMEWORK.md
@@ -843,7 +843,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/EVENTS.md
 
-- `docs/EVENTS.md` (431) - LUCKBOUND — Live Events & Rifts · 2026-09-20
+- `docs/EVENTS.md` (431) - LUCKBOUND — Live Events & Rifts · 2026-12-24
   - `EVENTS.md`: 1. What an event is:24, The three scopes:34, 2. How an event is triggered:54, Scheduled events need no coordination at all:66, Ledger-capped is the expensive one, and it is already done:83, 3. What is built today:93, 4. The event catalogue — a proposal:107, 4.0 Three tiers of loudness:112, 4.1 Global — the game-wide ones:137, 4.2 Server — the ones a room shares:147, 4.3 Biome — the ones that open doors:157, 5. Rifts — event-gated dungeons:172, 5.1 Where the portal appears:181, 5.2 The rules that keep it honest:194, 5.3 Difficulty:210, 5.4 The rewards — DECIDED:227, 5.4b Getting to the biome in the first place — a conflict wo:260, 5.5 Who gets what — the Star and the event are separate thin:296, 5.6 Recurrence — seasonal and periodic events:319, 5.7 Announcing outside the game (Discord):339, 5.8 What a rift needs that does not exist yet:367, 6. Decisions — answered 2026-09-20:387, Still open:407, 7. What to build in what order:417
 
 ### docs/FATE_ENGINE_BLENDER_PROMPT.md
@@ -863,12 +863,12 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/MASTER_DESIGN.md
 
-- `docs/MASTER_DESIGN.md` (274) - LUCKBOUND — Master design · 2026-09-25
+- `docs/MASTER_DESIGN.md` (274) - LUCKBOUND — Master design · 2026-12-24
   - `MASTER_DESIGN.md`: 1. The game:26, The loop (live game today):46, 2. Fate:57, 3. Worlds:81, The live game today:83, The open world (decided, not in the live game):102, Two routes to a map:118, 4. Procedural generation:134, Chunks:157, Scenarios:171, What is not built:186, 5. Systems:194, 6. Phases:232, Next, in order:251, 7. The rules that protect this:262
 
 ### docs/MODULAR_MAPS.md
 
-- `docs/MODULAR_MAPS.md` (611) - LUCKBOUND — Modular Map System · 2026-10-08
+- `docs/MODULAR_MAPS.md` (611) - LUCKBOUND — Modular Map System · 2026-12-24
   - `MODULAR_MAPS.md`: Emberfall frozen production contracts — 2026-10-08:3, Owner requirement — safety boundaries (2026-09-30):22, The idea:42, Status:67, The blockout is informative, not pretty:97, How a piece is defined:110, Socket `Kind` is the whole design — and it is PER-WORLD:148, Three worlds, three vocabularies, one rule:188, Exits, side pockets and caps — changed 2026-09-22, extended :229, Carrying this to another world — nothing here is Sky Citadel:252, Assembly:276, Expedition size:293, The layer above: what happens in a room:368, Production materialization - 2026-10-01:390, The geometry contract:406, 1. The origin is the middle-most point of the chunk:478, 2. Every chunk is independent:492, 3. Chunks do not join on any side — only at sockets, only by:499, 4. Openings need level ground; the rest of the perimeter doe:514, Authoring a kit — checklist:533, Known limits, named rather than discovered later:577, What is deliberately not built yet:589, Adding a new world's kit:602
 
 ### docs/ORCHESTRATION.md
@@ -878,7 +878,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PARTNER_SETUP.md
 
-- `docs/PARTNER_SETUP.md` (102) - Testing a world on your own Studio place · 2026-09-25
+- `docs/PARTNER_SETUP.md` (102) - Testing a world on your own Studio place · 2026-12-24
   - `PARTNER_SETUP.md`: Why you need your own uploads:7, One-time setup:15, Adding your Verdant Valley pieces:27, What goes where:57, Animation and other account-scoped ids:71, Sending changes back:98
 
 ### docs/PLAYER_ABILITIES.md
@@ -893,17 +893,17 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_UI.md
 
-- `docs/PLAYER_UI.md` (290) - LUCKBOUND — Player UI · 2026-09-27
+- `docs/PLAYER_UI.md` (290) - LUCKBOUND — Player UI · 2026-12-24
   - `PLAYER_UI.md`: 1. The shape of it:25, 2. The loading screen:55, 3. The hub menu:90, It is only in the Crossroads:92, The arrow (retired with the rail):104, The panels:115, Travel, precisely:132, 3.5 The live tint:152, How it reaches the screen:185, Events:195, 3.6 What each setting actually does:209, 3.7 Leaderboard and chat:228, 4. The design system:260, 5. Known gaps:278
 
 ### docs/PROTOTYPE_BUILD_SPEC.md
 
-- `docs/PROTOTYPE_BUILD_SPEC.md` (1427) - LUCKBOUND — Prototype Build Specification · 2026-12-23
+- `docs/PROTOTYPE_BUILD_SPEC.md` (1427) - LUCKBOUND — Prototype Build Specification · 2026-12-24
   - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:133, 2. Type & Data Schemas:192, 2.1 Rarity (Constants):196, 2.2 WorldDefinition:212, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:275, 2.4 PlayerProfile — save schema v1:286, 3. The Fate Roll — full specification:308, 3.1 Weights:312, 3.2 First-roll rule:352, 3.3 TRUE RNG — the roll is never weighted by the player:356, 3.3.1 Scripted onboarding — the first 15 rolls:371, 3.4 Server authority and anti-exploit:406, 3.5 Roll sequence (canonical):417, 4. Network Contract:441, Live remotes — this is the complete list:447, Reserved — declared now, implemented in Phase 2/3:510, 4.1 Late joiners — the rule that is easy to get wrong:516, 4.2 Event scope and precedence — added 2026-09-20:526, Universal remote rules:562, 5. Phase 1 Task List — AI-executable:571, 6. Tunables Requiring Your Sign-Off:604, 6.1 Bugs Found Building Phase 1:624, 7. What Phase 1 Deliberately Excludes:653, Amendment index — claim a number here, in the same change:655, 7.1 Amendment: expedition entry, opened 2026-09-16:696, What was opened, and what was not:704, Why it was opened now:718, The switch:727, What it added:733, Anti-exploit, same standard as §3.4:744, The gap this exposes:759, 7.2 Amendment: parties, and expeditions as their own server :773, What was opened:781, The rules:791, How the instance works:805, ... +44 more
 
 ### docs/RESERVED.md
 
-- `docs/RESERVED.md` (114) - Reserved and unconsumed declarations · 2026-12-23
+- `docs/RESERVED.md` (114) - Reserved and unconsumed declarations · 2026-12-24
   - `RESERVED.md`: World definition — `Core/Types.WorldDefinition`:28, Chunk definition — `Core/Types.ChunkDefinition`:40, Remotes — `Core/Net`, build spec §4:49, Generation options:59, Loot, fixtures and vault keys — build spec §7.5:67, Movement hooks for weapons and upgrades:80, Expedition rifts — build spec §7.8:90, The living sky — `Content/Hub/SkyCreatures`, `GameConfig.Hub:98, Discoverable entrances — build spec §7.12:108
 
 ### docs/SKY_CITADEL_WEAPONS_BLENDER_PROMPT.md
@@ -1044,19 +1044,19 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/biomes
 
-- `docs/biomes/ASTRAL_REACH.md` (634) - Astral Reach — locked design scheme · 2026-10-01
+- `docs/biomes/ASTRAL_REACH.md` (634) - Astral Reach — locked design scheme · 2026-12-24
   - `ASTRAL_REACH.md`: 1. The world:29, World overview (from the sheet):36, Key features:42, Mood and atmosphere:51, Locations on the sheet:55, Environmental details (from the sheet):63, Environmental interaction (from the sheet):71, Look, as painted:79, Build notes (interpretation, not on the sheet):89, 2. Boss: The Astral Seraph:102, Key features:116, Moveset and attacks:123, Additional detail close-ups:134, Look, as painted:143, Build notes (interpretation, not on the sheet):161, 3. Boss: The Celestial Dancer:173, Key features:187, Moveset and attacks:195, Additional detail close-ups:208, Look, as painted:217, Build notes (interpretation, not on the sheet):235, 4. Structure of a run (owner plan, 2026-09-29):250, 4.1 Exterior: small kit, random path to the palace:258, 4.2 Palace exterior: one giant set piece:270, 4.3 Palace interior: all-interior, generated on entry, massi:281, 4.4 Two fixed boss platforms:304, 4.5 Which boss spawns:313, 4.6 Budgets:321, 4.7 Boss room moving parts (brainstorm, not locked):336, 4.8 Enemies:348, 5. The pair:355, 5A. Boss design refinement (owner, 2026-09-29):364, 5A.1 Weapon palettes and phases (locked):372, 5A.2 The Astral Seraph, refined:394, 5A.3 The Celestial Dancer, refined:446, 5A.4 The contrast (from the refinement):506, 5A.5 Final movesets by phase (owner, 2026-09-29: locked):524, 6. Open questions (to settle before building, not decided he:599, 7. When it is built:615, Universal safety boundaries:622
 - `docs/biomes/EMBERFALL.md` (871) - Emberfall — world design direction · 2026-10-08
   - `EMBERFALL.md`: Current production authority — 2026-10-08:3, 0. Quick summary:31, 1. Design lock:50, 1.1 Locked world identity:52, 1.2 Intentionally unresolved:69, 2. Reference hierarchy:89, 2.1 Primary visual target — Area I:91, 2.2 Reference priority rule:110, 2.3 Later references:125, 3. World narrative expressed through environment:138, 4. World progression — current high-level plan:158, 4.1 Area I — Burned Plains:160, 4.2 Area II — settlement inside the outer wall:170, 4.3 Selected complete castle finale:179, 4.4 Catastrophe and session pacing:188, 5. Area I — Burned Plains:197, 5.1 Area fantasy:199, 5.2 Visual balance:213, 5.3 Burn-state language:234, 5.4 Fire-front rule:273, 5.5 Terrain language:289, 5.6 Meso-scale terrain detail:317, 5.7 Countryside remnants:337, 5.8 Tree language:358, 5.9 Flora language:375, 5.10 Fire, embers, and molten material:400, 5.11 Smoke and atmosphere:425, 5.12 Landmark strategy:439, 5.13 Verticality:458, 5.14 Route guidance:476, 5.15 Area I escalation:498, 6. Grounded-world and scenery rules:527, 6.1 Continuous land:529, 6.2 Scenery should tell the same burn story:546, 7. Terrain and collision production rules:562, 7.1 Visual terrain versus traversal surface:564, 7.2 Invisible safety boundaries — inherited owner requiremen:575, 7.3 Socket and modular-layout preservation:585, 8. Later-area fire / fissure escalation:600, 9. Civilization progression:627, ... +14 more
 - `docs/biomes/EMBERFALL_AREA_II_PRODUCTION_PLAN.md` (528) - Emberfall Area II — modular-production plan · 2026-10-08
   - `EMBERFALL_AREA_II_PRODUCTION_PLAN.md`: 1. Authority, accepted state and discrepancies:7, 2. Spatial architecture and conversion boundaries:67, 3. Streets, sockets and shared wall/castle interfaces:114, 4. Building-family inventory and placement:183, 5. Street and encounter composition:238, 6. Collision, safety and packaging ownership:280, 7. Burn progression, variety and repetition:312, 8. Evidence, initial budgets and risks:359, 9. Bounded first-production-proof sequence and GO/HOLD gates:426, 10. Owner decisions still needed:487, 11. Checkpoint, evidence retention and stop:511
-- `docs/biomes/ETHEREAL_SCAPE.md` (507) - Ethereal Scape — biome design schema · 2026-10-01
+- `docs/biomes/ETHEREAL_SCAPE.md` (507) - Ethereal Scape — biome design schema · 2026-12-24
   - `ETHEREAL_SCAPE.md`: Living scenery revision — 2026-10-01:5, BASE atmosphere — 2026-10-01:16, Live delivery and runtime — 2026-09-30:29, Animation separation and safety walls — 2026-09-30:70, Live shrine / loot review — 2026-09-30:101, Direction: the hybrid (owner pick, 2026-09-27):200, The look — and how it differs from Sky Citadel:218, The palette — the original's real values:230, The connection vocabulary:251, Piece size:264, The kit — 41 pieces:274, Generation — build spec §7.7:289, The Sanctum — a structure that houses the boss:297, The atmosphere (props, `CHUNK_AUTHORING.md` convention 6):320, Validation — what `build_ethereal_scape_kit.py` refuses to e:355, Enemy roster:384, Next:389, Generation tuning (2026-09-27 walk):397, First polish pass — 2026-09-30:404, Studio delivery staged — 2026-09-30:430, Studio repair pass — 2026-09-30:439, ES twilight revision — 2026-10-01:484, ES upper-air ribbons — 2026-10-01:492, ES readability tuning — 2026-10-01:502
-- `docs/biomes/README.md` (128) - Biome design schemas · 2026-09-29
+- `docs/biomes/README.md` (128) - Biome design schemas · 2026-12-24
   - `README.md`: What a biome schema covers:24, Ambience — a world's mood is data:54, Status:90, How this fits the open world:104
-- `docs/biomes/SKY_CITADEL.md` (617) - Sky Citadel — biome design schema · 2026-10-01
+- `docs/biomes/SKY_CITADEL.md` (617) - Sky Citadel — biome design schema · 2026-12-24
   - `SKY_CITADEL.md`: The look:34, It must not look like Ethereal Scape:55, The palette:69, The set-dressing vocabulary:98, Lighting and ambience — sunrise above the cloud sea:197, The connection vocabulary:232, The kit — 36 pieces (22 delivered + a 14-piece expansion):257, Variety: five axes, mixed differently on every piece:351, The shape of a run: turns, one intersection, no dead ends:397, No opening onto nothing: the caps:421, Axes:465, How to change it:472, Hand pass:499, 2026-09-22 — the caps:501, 2026-09-22 — variety, turns, the intersection, and four more:510, 2026-09-22 — the kit expansion:521, 2026-09-22 — the first four:535, Risks before upload — read before importing to Studio:550, Render headless:592, Next:602
-- `docs/biomes/VERDANT_VALLEY.md` (435) - Verdant Valley — biome design schema · 2026-09-30
+- `docs/biomes/VERDANT_VALLEY.md` (435) - Verdant Valley — biome design schema · 2026-12-24
   - `VERDANT_VALLEY.md`: 1. Palette and light:14, 2. The kinds of place:36, 3. How pieces connect:119, The consequence worth understanding:160, 4. Inhabitants:178, 5. Piece size and count:198, 6. What each piece can support:217, 7. Settled, and what is still open:247, Settled 2026-09-22, when the first kit was delivered (histor:249, Still open:263, 8. The 30-piece base kit (2026-09-24):272, 9. Composition review (2026-09-29):306
 
 ### docs/design
@@ -1192,7 +1192,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `ProgressionSystem.luau`: ProgressionSystem.init:17, ProgressionSystem.award:22, ProgressionSystem.grant:50, ProgressionSystem.recordRoll:76, ProgressionSystem.snapshot:99
 - `src/server/Systems/SaveSystem.luau` (239) - Profile persistence with session locking. Build spec T-109. · 2026-09-25
   - `SaveSystem.luau`: keyFor:29, SaveSystem.load:48, SaveSystem.get:119, SaveSystem.markDirty:123, SaveSystem.save:128, SaveSystem.handOff:172, SaveSystem.release:180, SaveSystem.isVolatile:190, SaveSystem.init:194
-- `src/server/init.server.luau` (285) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-10-05
+- `src/server/init.server.luau` (285) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-12-24
   - `init.server.luau`: step:49, applyMovement:179, loadingFocus:216, onPlayerAdded:235
 
 ### src/shared
@@ -1207,7 +1207,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Content/BossPreviews.luau` (37) - Boss PREVIEWS for /showboss (debug only): look at a boss in its arena, in its idle pose/animation, to judge · 2026-09-25
 - `src/shared/Content/Chunks/EtherealScape.luau` (758) - GENERATED by assets/source/worlds/ethereal_scape/build_ethereal_scape_kit.py -- do not edit by hand. · 2026-10-01
   - `EtherealScape.luau`: socket:17
-- `src/shared/Content/Chunks/SkyCitadel.luau` (510) - Sky Citadel chunk kit. docs/biomes/SKY_CITADEL.md is the art direction; the pieces · 2026-09-25
+- `src/shared/Content/Chunks/SkyCitadel.luau` (510) - Sky Citadel chunk kit. docs/biomes/SKY_CITADEL.md is the art direction; the pieces · 2026-12-24
   - `SkyCitadel.luau`: socket:45
 - `src/shared/Content/Chunks/VerdantValley.luau` (570) - GENERATED by assets/source/worlds/verdant_valley/export_verdant_valley_kit.py · 2026-09-30
   - `VerdantValley.luau`: socket:17
@@ -1243,11 +1243,11 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Content/Props/VerdantValley.meta.json` (7) · 2026-09-30
 - `src/shared/Content/Props/init.luau` (16) - Ambient-scenery registry: one module per world, keyed by the world's Id. · 2026-09-23
 - `src/shared/Content/Scenarios/init.luau` (139) - SCENARIO LIBRARY -- what can HAPPEN in a chunk, as opposed to what a chunk · 2026-09-22
-- `src/shared/Content/WorldSites/Surveyed.luau` (796) - GENERATED by tools/build_entrances.py. Do not edit by hand. · 2026-12-23
+- `src/shared/Content/WorldSites/Surveyed.luau` (796) - GENERATED by tools/build_entrances.py. Do not edit by hand. · 2026-12-24
 - `src/shared/Content/WorldSites/init.luau` (13) - Surveyed entrance sites by Id (build spec §7.12). Generated by tools/build_entrances.py. · 2026-12-23
 - `src/shared/Content/Worlds/AstralReach.luau` (30) - Biome Blueprint §5.3: no fog in the traditional sense -- void-black · 2026-09-15
 - `src/shared/Content/Worlds/Emberfall.luau` (30) - Biome Blueprint §4.3: darker than Verdant Valley -- lava provides · 2026-09-15
-- `src/shared/Content/Worlds/EtherealScape.luau` (184) - Ethereal Scape. The Uncommon tier. · 2026-10-01
+- `src/shared/Content/Worlds/EtherealScape.luau` (184) - Ethereal Scape. The Uncommon tier. · 2026-12-24
 - `src/shared/Content/Worlds/SkyCitadel.luau` (182) - Epic tier. Added so onboarding can peak on an Epic rather than handing every · 2026-10-01
 - `src/shared/Content/Worlds/TheUnknown.luau` (31) - Phase 3. Present so the roll pool, Discovery Book and UI are written against · 2026-09-15
 - `src/shared/Content/Worlds/VerdantValley.luau` (42) - Biome Blueprint §3.3: soft midday, dappled canopy light. · 2026-09-15
@@ -1270,7 +1270,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `EntranceCore.luau`: norm:31, EntranceCore.rotate:37, EntranceCore.heading:50, direction:55, EntranceCore.riseFor:62, EntranceCore.passage:72, EntranceCore.height:346, EntranceCore.toWorld:360, EntranceCore.toLocal:365, EntranceCore.seam:371, EntranceCore.crossing:389, crosses:409, EntranceCore.openSightlines:420, EntranceCore.rebase:466, EntranceCore.outside:506, EntranceCore.ground:536, EntranceCore.validate:557
 - `src/shared/Core/EventCore.luau` (257) - Pure live-event state. Build spec §4.1. · 2026-09-20
   - `EventCore.luau`: EventCore.trackedLighting:73, EventCore.formatAnnouncement:84, EventCore.newState:91, EventCore.expire:97, EventCore.startEvent:111, EventCore.isValidScope:128, EventCore.dominant:149, EventCore.pushAnnouncement:191, EventCore.snapshot:219
-- `src/shared/Core/ExpeditionCore.luau` (469) - Pure expedition logic. No Roblox globals, no Instances, no side effects -- · 2026-09-30
+- `src/shared/Core/ExpeditionCore.luau` (469) - Pure expedition logic. No Roblox globals, no Instances, no side effects -- · 2026-12-24
   - `ExpeditionCore.luau`: ExpeditionCore.canUsePortal:14, ExpeditionCore.destinationFrom:55, ExpeditionCore.hasKit:67, ExpeditionCore.hasPrebuiltMap:84, ExpeditionCore.hasMap:90, ExpeditionCore.worldsWithoutMaps:99, ExpeditionCore.pathLengthFor:120, ExpeditionCore.durationFor:124, ExpeditionCore.seedFor:138, ExpeditionCore.streamFor:150, ExpeditionCore.remaining:164, ExpeditionCore.freeSlot:170, ExpeditionCore.stageOffset:181, ExpeditionCore.entryChunk:187, ExpeditionCore.evaluateEntry:201, ExpeditionCore.refusalMessage:270, ExpeditionCore.outcomeFor:302, ExpeditionCore.payoutFor:314, ExpeditionCore.instanceMode:332, ExpeditionCore.isExpeditionServer:346, ExpeditionCore.placeFor:355, ExpeditionCore.isTestDestination:360, ExpeditionCore.buildManifest:378, ExpeditionCore.validateManifest:407, ExpeditionCore.isManifestMember:453, ExpeditionCore.arrivalOffset:461
 - `src/shared/Core/FateCore.luau` (114) - Pure roll logic. No Roblox globals, no player objects, no side effects -- · 2026-09-15
   - `FateCore.luau`: FateCore.buildPool:20, FateCore.effectiveWeight:40, FateCore.scriptedWorldId:63, FateCore.isOnboarding:72, FateCore.roll:77, FateCore.expeditionDuration:107
@@ -1279,7 +1279,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-22
-- `src/shared/Core/GameConfig.luau` (2194) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-23
+- `src/shared/Core/GameConfig.luau` (2194) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-24
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
   - `HubMenuCore.luau`: HubMenuCore.panels:20, HubMenuCore.panelById:31, HubMenuCore.destinations:41, HubMenuCore.destinationById:52, HubMenuCore.landingPoint:64, HubMenuCore.isVisible:71, HubMenuCore.newState:80, HubMenuCore.reduce:98, HubMenuCore.canTravel:149, HubMenuCore.travelTiming:180
 - `src/shared/Core/KeyCore.luau` (58) - The pure half of vault keys (build spec §7.5). Owner-directed 2026-09-23: · 2026-09-23
@@ -1331,7 +1331,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `GenerationAnchors.luau`: GenerationAnchors.new:6
 - `src/shared/Util/PortalRig.luau` (554) - The shared Expedition Gate component. Biome Blueprint §1.3. · 2026-09-25
   - `PortalRig.luau`: makePart:37, buildRing:51, PortalRig.build:89, rampBoost:239, PortalRig.attachEffects:274, neon:326, paint:333, PortalRig.setRarity:342, PortalRig.playSpinUp:394, PortalRig.setActive:431, PortalRig.setIdle:448, PortalRig.animate:477
-- `src/shared/Util/PrebuiltLoader.luau` (165) - Clones a hand-authored map into an expedition stage. The other half of · 2026-09-25
+- `src/shared/Util/PrebuiltLoader.luau` (165) - Clones a hand-authored map into an expedition stage. The other half of · 2026-12-24
   - `PrebuiltLoader.luau`: PrebuiltLoader.source:38, anchorAll:53, anchorPart:66, PrebuiltLoader.build:86
 - `src/shared/Util/PrefabLoader.luau` (394) - Drops an authored .rbxmx into a hub slot. The hub's counterpart to · 2026-09-18
   - `PrefabLoader.luau`: PrefabLoader.source:77, styleFor:85, regroup:99, extendInward:136, PrefabLoader.build:202
@@ -1361,7 +1361,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tests/cases.luau
 
-- `tests/cases.luau` (12629) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-23
+- `tests/cases.luau` (12629) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-24
   - `cases.luau`: group:52, check:57, throws:70, lcg:76, profile:87, cfg:95
 
 ### tests/check_chunk_loader.py
@@ -1417,7 +1417,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/build_entrances.py
 
-- `tools/build_entrances.py` (195) - Build dungeon-entrance content, the placement tracker and the review terrain from the world handoff. · 2026-12-23
+- `tools/build_entrances.py` (195) - Build dungeon-entrance content, the placement tracker and the review terrain from the world handoff. · 2026-12-24
   - `build_entrances.py`: family:36, key:40, lua:44, module:54, screen:64, facing:102, main:111
 
 ### tools/build_world.py
@@ -1427,7 +1427,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tools/build_world_plan.py
 
-- `tools/build_world_plan.py` (577) - Plain full-size outlines of the towns, outposts and dungeon mouths proposed in docs/world/WORLD_FRAMEWORK.md. · new
+- `tools/build_world_plan.py` (577) - Plain full-size outlines of the towns, outposts and dungeon mouths proposed in docs/world/WORLD_FRAMEWORK.md. · 2026-12-24
   - `build_world_plan.py`: facing:56, Plan:61, make:535, picture:550
 
 ### tools/export_world.py
@@ -1525,7 +1525,7 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
   - `EntranceReview.server.luau`: FLOOR:31, TREAD:32, EDGE:33, WALL:34, OUTCROP:35, PLUG:36, part:50, buildPassage:73, buildGround:104, send:201, prompt:221, sign:231, goHome:256, buildDungeon:260, dropDungeon:325, onCharacter:398, onPlayer:416
 - `tools/studio/entrance_review/EntranceSlide.client.luau` (80) - Client half of the entrance test (build spec §7.12): slides the local player across the seam in one frame. · 2026-12-23
   - `EntranceSlide.client.luau`: add:27
-- `tools/studio/entrance_review/ReviewTerrain.luau` (288) - GENERATED by tools/build_entrances.py. Do not edit by hand. · 2026-12-23
+- `tools/studio/entrance_review/ReviewTerrain.luau` (288) - GENERATED by tools/build_entrances.py. Do not edit by hand. · 2026-12-24
 - `tools/studio/world/WorldBuilder.luau` (764) - Builds the continent once, in Studio's edit mode, for owner review. Not part of the live game; nothing is uploaded. · 2026-12-24
   - `WorldBuilder.luau`: rgb:46, breathe:57, setMatt:68, group:93, buildLand:102, vector:154, setMoving:159, setSlots:173, buildProps:186, buildGrass:297, sea:337, buildSea:351, floorAt:450, buildDecks:459, buildPlan:520, buildMarkers:566, WorldBuilder.light:625, WorldBuilder.strays:647, WorldBuilder.run:708
 - `tools/studio/world/WorldCamera.client.luau` (32) - Keeps the camera above the land in the world review place. Roblox's own camera ignores unseen parts, and the walking · 2026-12-23
