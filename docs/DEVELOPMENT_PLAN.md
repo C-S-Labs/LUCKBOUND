@@ -92,7 +92,7 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
   it, stays open for a set time, then the world restores itself. This replaces the roll-and-fade entry. See `world/OPEN_WORLD.md`.
 - Each spot has a list of possible dungeons, one at a time.
 - The Astral Realm is reached through a surface fracture. Sky Citadel keeps its mountain ascent.
-- Wayhaven (Verdant Valley) is the main kingdom and the largest, with a grand citadel, a moat and inner walls. Cities are
+- Wayhaven (Verdant Valley) is the main kingdom and the largest, with a grand citadel behind seven layers (`world/WORLD_FRAMEWORK.md`). Cities are
   advanced and abnormal, not medieval. Castles can be entered.
 - Towns leave room for a later autonomous NPC system. No event rings, climbs or runs.
 - Dungeon kits are modelled Blender meshes. Build it, do not upload it.

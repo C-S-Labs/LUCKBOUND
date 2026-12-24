@@ -16,31 +16,32 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTINENT = ROOT / "assets/source/world/continent"
 sys.path[:0] = [str(CONTINENT), str(ROOT / "tools")]
+import castle_hill as hill  # noqa: E402
 import grounds  # noqa: E402
 
 COLORS = {
     "wall": 0x6B6F78, "gate": 0xE8703A, "landmark": 0x8E6BD8, "shop": 0xF2C14E, "counter": 0xFFF3C4, "home": 0xE9E4DA, "craft": 0xB07A4A,
     "guard": 0xC94F4F, "faith": 0x7FC4E8, "store": 0x9AA08C, "water": 0x3F8FC4, "deck": 0xB99A6B, "path": 0xD8C38F, "mouth": 0x4FE0C0,
-    "inn": 0xE58FB0, "door": 0x3A2A22, "floor": 0xC9BFD8, "throne": 0xFFD84A, "garden": 0x5FA65A,
+    "inn": 0xE58FB0, "door": 0x3A2A22, "floor": 0xC9BFD8, "throne": 0xFFD84A, "guild": 0x8FA8F0, "roof": 0x5B4FC0, "pale": 0xAAA4C0, "white": 0xE6E1F2, "lift": 0x9FF7FF, "garden": 0x5FA65A,
     "field": 0x6FE3FF, "core": 0x3FB4FF, "ring": 0xFFC94A, "beam": 0x5FCBFF,
 }
-GLOW = {"field": 0.55, "core": 0.0, "beam": 0.45, "throne": 0.0}  # these shine; the number is how see-through they are
+GLOW = {"field": 0.55, "core": 0.0, "beam": 0.45, "throne": 0.0, "lift": 0.2}  # these shine; the number is how see-through they are
 # Studs wide, high and deep.
-SIZES = {"home": (28, 24, 24), "shop": (28, 20, 22), "craft": (38, 24, 30), "guard": (28, 30, 26), "faith": (34, 46, 42), "store": (36, 20, 26), "noble": (44, 36, 36), "inn": (40, 30, 32)}
+SIZES = {"home": (28, 24, 24), "shop": (28, 20, 22), "craft": (38, 24, 30), "guard": (28, 30, 26), "faith": (34, 46, 42), "store": (36, 20, 26), "noble": (44, 40, 36), "guild": (40, 46, 36), "inn": (40, 30, 32)}
 USES = {
     "shop": ["Weapons", "Armour", "Potions", "Food", "Maps", "Trinkets", "General goods", "Clothes"],
     "craft": ["Smith", "Carpenter", "Mason", "Tanner", "Potter", "Weaver"],
     "guard": ["Guard house", "Barracks", "Armoury"], "faith": ["Shrine"], "store": ["Storehouse", "Stables", "Granary"],
-    "inn": ["Inn", "Tavern", "Bath house", "School"],
+    "inn": ["Inn", "Tavern", "Bath house", "School"], "guild": ["Council hall", "Explorers' guild", "Merchants' guild", "Mages' guild", "Hunters' guild", "Library", "Bank", "Healers' guild"],
 }
 # For the people who will live here: beds in a home, workers in each other kind. A town must house everyone who works in it.
 BEDS = {"home": 4, "noble": 4, "inn": 2, "guard": 4}
-WORKERS = {"shop": 1, "craft": 2, "guard": 4, "faith": 1, "store": 1, "inn": 2}
+WORKERS = {"shop": 1, "craft": 2, "guard": 4, "faith": 1, "store": 1, "inn": 2, "guild": 3}
 CLEAR_FRONT = 26  # nothing stands this far in front of a counter
 
 # What each town is. Radius and landmark height are the framework's table; mix is how many of each building to aim for.
 TOWNS = {
-    "Wayhaven": dict(radius=560, clear=640, landmark=("Citadel", 340, 260), layout="rings", mix=dict(inn=5, noble=16, shop=24, craft=24, guard=9, faith=3, store=16, home=104)),
+    "Wayhaven": dict(radius=400, clear=470, landmark=("Citadel", 340, 260), layout="layers", mix={}),
     "Bellmeadow": dict(radius=240, landmark=("Bell tower", 80, 26), layout="green", mix=dict(inn=1, shop=5, craft=3, faith=1, store=3, home=18)),
     "Reedwick": dict(radius=280, landmark=("Heron lantern", 90, 30), layout="islands", mix=dict(inn=1, shop=6, craft=5, guard=1, faith=1, store=4, home=20)),
     "Tideharbor": dict(radius=300, landmark=("Lighthouse", 110, 36), layout="terraces", mix=dict(inn=2, shop=8, craft=6, guard=2, faith=1, store=7, home=24)),
@@ -152,110 +153,291 @@ class Plan:
             put("floor", right, start + back * (k + 0.5) * run, up, (wide, height * (k + 1) / count, run))
         return count * run
 
-    def citadel(self, name, height, x, z):
-        """Wayhaven's citadel, a small walled city of its own on a stepped base, facing the plaza at (x, z). Players can walk from
-        the plaza up the grand stair, through the gate and court, into the great hall, and up to the gallery over the throne."""
-        wide, deep, best, ward = 250, 236, None, 212
-        for far in range(ward + 60, 340, 6):
-            for a in np.arange(0, 2 * math.pi, 0.05):
-                u, v = x + math.cos(a) * far, z + math.sin(a) * far
-                rim = [(u + math.cos(b) * (ward + 10), v + math.sin(b) * (ward + 10)) for b in np.arange(0, 2 * math.pi, 0.2)]
-                if min(self.off_road(*m) for m in rim) < 4 or far + ward > 526:
+    # ------------------------------------------------------------ Wayhaven, the layered city
+    def spire(self, x, z, yaw, bottom, wide, height):
+        """A tower whose top hangs clear of it on a band of light."""
+        self.add("landmark", x, z, (wide, height * 0.62, wide), yaw, bottom)
+        self.add("core", x, z, (wide * 0.4, height * 0.08, wide * 0.4), yaw + 45, bottom + height * 0.65)
+        self.add("landmark", x, z, (wide * 0.86, height * 0.1, wide * 0.86), yaw, bottom + height * 0.76)
+        self.add("landmark", x, z, (wide * 0.5, height * 0.08, wide * 0.5), yaw + 45, bottom + height * 0.86)
+        self.add("landmark", x, z, (wide * 0.22, height * 0.1, wide * 0.22), yaw, bottom + height * 0.94)
+
+    def run_wall(self, points, height, thick, kind="wall", level=None, foot=4, gaps=(), towers=0, tall=0, stone="wall"):
+        """A wall along these points with a line of light on it, open for 40 studs at each gap. On the land unless level is given;
+        foot is how far it reaches below. Kind "field" is a low wall with a barrier of light standing on it."""
+        count = 0
+        for p, q in zip(points[:-1], points[1:]):
+            run, count = float(np.hypot(*(q - p))), count + 1
+            parts = max(1, round(run / 14))
+            for k in range(parts):
+                m = p + (q - p) * (k + 0.5) / parts
+                if any(np.hypot(*(m - g)) < 25 for g in gaps):
                     continue
-                yaw = facing(x - u, z - v)
-                c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-                levels = [self.y(u + p * c + q * s, v - p * s + q * c) for p in np.linspace(-wide / 2, wide / 2, 9) for q in np.linspace(-deep / 2 - 40, deep / 2, 9)]
-                cost = max(levels) - min(levels) + far * 0.05
-                if best is None or cost < best[0]:
-                    best = cost, u, v, yaw, min(levels), max(levels)
-        if best is None:
-            raise SystemExit("no room for the citadel")
-        _, u, v, yaw, low, high = best
-        put, base = self.frame(u, v, yaw), high + 14
-        front = -deep / 2
-        put("wall", 0, 0, low - 2, (wide, base - low + 1, deep))
-        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-        foot = self.y(u + (front - 44) * s, v + (front - 44) * c)
-        # The grand stair, rising to the gate.
-        climb = base - foot
-        count = math.ceil(climb / 1.25)
+                around = [self.y(*(m + (q - p) / run * d)) for d in (-run / parts / 2, 0, run / parts / 2)] if level is None else [level]
+                if min(around) < 8:
+                    continue
+                yaw, long, low = facing(q[1] - p[1], p[0] - q[0]), run / parts + 1, min(around) - foot
+                solid = height * 0.35 if kind == "field" else height
+                self.add(stone, *m, (long, max(around) + solid - low, thick), yaw, low)
+                self.add("field", *m, (long, height - solid, 2) if kind == "field" else (long, 2.4, thick + 1.4), yaw, max(around) + (solid if kind == "field" else height - 8))
+                self.taken.append((*m, 9))
+            if towers and count % towers == 0 and not any(np.hypot(*(p - g)) < 60 for g in gaps):
+                low = (self.y(*p) if level is None else level) - foot
+                self.spire(*p, facing(q[1] - p[1], p[0] - q[0]), low, thick + 11, tall + foot)
+                self.taken.append((*p, 16))
+
+    def gatehouse(self, at, out, y, height, wide=40, name="Gate"):
+        """Two towers and a floating keystone; out is the direction the gate looks."""
+        out = np.array(out) / np.hypot(*out)
+        yaw, along = facing(*out), np.array([-out[1], out[0]])
+        for side in (-1, 1):
+            p = at + along * side * (wide / 2 + 10)
+            self.spire(*p, yaw, min(self.y(*p), y) - 4, 22, height * 1.7)
+            self.taken.append((*p, 17))
+        self.add("gate", *at, (wide + 6, 9, 16), yaw, y + height * 0.72, name, 700)
+
+    def way(self, points, wide, level):
+        """A paved way along these points, on ground level at this height."""
+        for p, q in zip(points[:-1], points[1:]):
+            run = float(np.hypot(*(q - p)))
+            parts = max(1, round(run / 12))
+            for k in range(parts):
+                m = p + (q - p) * (k + 0.5) / parts
+                self.add("path", *m, (wide, 3, run / parts + 4), facing(*(q - p)), level - 2.4)
+                self.taken.append((*m, wide / 2 + 2))
+
+    def climb(self, start, end, low, high, wide, kind="floor", solid=0.0, name=""):
+        """A straight stair from start to end. solid is how far down its steps reach; 0 makes thin steps that float."""
+        count, run = math.ceil((high - low) / 1.25), float(np.hypot(*(end - start)))
+        yaw = facing(*(end - start))
         for k in range(count):
-            put("floor", 0, front - (count - k - 0.5) * 2.5, foot - 6, (56, 6 + climb * (k + 1) / count, 2.5))
-        # Outer wall, gate house, corner towers with spires.
+            m, top = start + (end - start) * (k + 0.5) / count, low + (high - low) * (k + 1) / count
+            bottom = solid or top - 1.6
+            self.add(kind, *m, (wide, top - bottom, run / count + 0.2), yaw, bottom, name if k == count // 2 else "", 700 if name else 0)
+
+    def terrace(self, middle, radius, kinds, outward, keep, spread=17):
+        """Houses joined into a curved row round middle, with an alley after every sixth. kinds is (kind, width) in turn."""
+        a, k, last, count = 0.0, 0, 0, self.people.setdefault(self.group, [0, 0])
+        while a < 2 * math.pi:
+            kind, wide = kinds[k % len(kinds)]
+            tall, deep = SIZES[kind][1] + (k * 7 % 5 - 2) * 3, 24
+            turn = wide / (radius - deep / 2 * (not outward))
+            out = np.array([math.cos(a + turn / 2), math.sin(a + turn / 2)])
+            here, front = middle + out * radius, out * (1 if outward else -1)
+            along = np.array([-out[1], out[0]])
+            marks = [here + along * u * wide / 2 + front * v * deep / 2 for u in (-1, 0, 1) for v in (-1, 0, 1, 2)]
+            levels = [self.y(*m) for m in marks]
+            fits = min(levels) > 8 and max(levels) - min(levels) < spread and min(self.off_road(*m) for m in marks) > 5 and all(keep(m) for m in marks) \
+                and all(math.hypot(m[0] - p, m[1] - q) > r + 1 for m in marks for p, q, r in self.solid(here))
+            if not fits:
+                a, last = a + 3 / radius, 0
+                continue
+            count[0] += BEDS.get(kind, 0)
+            count[1] += WORKERS.get(kind, 0)
+            n = self.uses[kind] = self.uses.get(kind, 0) + 1
+            name = {"home": "Home", "noble": "Noble house"}.get(kind) or USES[kind][(n - 1) % len(USES[kind])]
+            yaw, low = facing(*front), min(levels) - 1
+            self.add("home" if kind == "noble" else kind, *here, (wide, tall + max(levels) - low, deep), yaw, low, name, 70)
+            self.add("field", *here, (wide * 0.86, 2.4, deep * 0.86), yaw, max(levels) + tall)  # the roof hovers over a band of light
+            self.add("roof", *here, (wide + 1, 3.4, deep + 4), yaw, max(levels) + tall + 2.4)
+            at = here + front * (deep / 2 + (1.5 if kind == "shop" else 0.3))
+            self.add("counter" if kind == "shop" else "door", *at, (wide * 0.7, 4, 3) if kind == "shop" else (8, 12, 1), yaw, self.y(*at))
+            k, last = k + 1, last + 1
+            a += turn + (16 / radius if last % 6 == 0 else 0)
+        return k
+
+    def solid(self, at):
+        return [t for t in self.taken if math.hypot(t[0] - at[0], t[1] - at[1]) < t[2] + 60]
+
+    def hall(self, name, height):
+        """The great hall on the crown of the castle, its throne and gallery, and the spire hanging over it."""
+        (u, v), base, yaw = hill.CROWN, hill.CROWN_Y, facing(*-hill.UP)
+        put, c, s = self.frame(u, v, yaw), math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        self.room(put, 0, 8, base, (100, 80, 100), (24, 32), 8, name="Great hall", see=300)
         for side in (-1, 1):
-            put("wall", side * (wide / 2 - 6), 0, base, (12, 46, deep))
-            put("wall", side * (wide / 4 + 14), front + 6, base, (wide / 2 - 28, 46, 12))
-            put("landmark", side * 30, front + 8, base, (28, 92, 34))
-            put("core", side * 30, front + 8, base + 100, (10, 24, 10), turn=45)
-            for end in (-1, 1):
-                put("landmark", side * (wide / 2 - 12), end * (deep / 2 - 12), base, (38, 110, 38))
-                put("core", side * (wide / 2 - 12), end * (deep / 2 - 12), base + 116, (12, 16, 12), turn=45)
-                put("landmark", side * (wide / 2 - 12), end * (deep / 2 - 12), base + 138, (24, 40, 24))
-        put("wall", 0, deep / 2 - 6, base, (wide, 46, 12))
-        put("gate", 0, front + 8, base + 34, (32, 24, 26), "Citadel gate", 700)
-        # Court with a fountain; a range of rooms down each side.
-        put("water", 0, front + 62, base, (26, 5, 26), "Court: gathering place", 160)
-        for side, rooms in ((-1, ("Royal guard", "Kitchens")), (1, ("Council", "Archive"))):
-            for k, label in enumerate(rooms):
-                turned = self.frame(u + side * 88 * c + (front + 62 + k * 74) * s, v - side * 88 * s + (front + 62 + k * 74) * c, yaw + side * 90)
-                self.room(turned, 0, 0, base, (62, 40, 44), (12, 16), 5, "landmark", label, 160)
-        # The great hall: pillars, a throne on a dais, stairs both sides to a gallery.
-        hall = 44
-        self.room(put, 0, hall, base, (118, 84, 128), (24, 32), 8, name="Great hall", see=300)
+            for k in range(3):
+                put("wall", side * 21, -25 + k * 22, base, (6, 80, 6))
+            self.stairs(put, side * 35, -28, base, 28, 12)
+            put("floor", side * 35, 40, base + 26, (12, 2, 22))
+        put("floor", 0, 42, base + 26, (60, 2, 16), "Gallery", 120)
+        put("floor", 0, 30, base, (40, 3, 26))
+        put("throne", 0, 38, base + 3, (12, 18, 7), "Throne", 160)
+        put("landmark", 0, 8, base + 85, (72, 34, 72))
+        put("core", 0, 8, base + 127, (24, 44, 24), turn=45)
+        put("landmark", 0, 8, base + 179, (54, 56, 54), turn=15)
+        put("core", 0, 8, base + 239, (12, 14, 12), turn=45)
+        put("landmark", 0, 8, base + 257, (32, 40, 32), turn=30)
+        put("landmark", 0, 8, base + 303, (13, height - 303, 13), f"{name}, {height} studs", 6000)
+        sx, sz = u + 8 * s, v + 8 * c
+        self.halo(sx, sz, 64, base + 147, 6, 36)
+        self.halo(sx, sz, 46, base + 245, 5, 28)
+        for right, back in ((-66, 22), (66, 22), (-56, -48), (56, -48)):
+            self.spire(u + right * c + back * s, v - right * s + back * c, yaw, base, 22, 128)
+        return np.array([sx, base + 150, sz])
+
+    def castle(self, name, height):
+        """Bridge fort, outer ward, inner ward and citadel, each on its own level of castle_hill.cut()."""
+        at, H = hill.spot, hill.HILL
+
+        def circle(middle, radius, step):
+            return [at(middle, radius, a) for a in np.arange(0, 360.1, step)]
+        # The water in the chasm, and two stairs out of it that lead outside the city.
+        for r, wide in ((248, 26), (272, 26)):
+            for k in range(72):
+                self.add("water", *at(H, r, k * 5), (2 * math.pi * r / 72 + 3, 1, wide), facing(*(at(H, r, k * 5) - H)), hill.WATER - 1)
+        for k in range(24):
+            p = hill.FORT + (at(np.zeros(2), 1, k * 15)) * 56
+            if np.hypot(*(p - H)) > 280:
+                self.add("water", *p, (17, 1, 34), facing(*(p - hill.FORT)), hill.WATER - 1)
         for side in (-1, 1):
-            for k in range(4):
-                put("wall", side * 26, hall - 42 + k * 26, base, (7, 84, 7))
-            self.stairs(put, side * 44, hall - 34, base, 34, 14)
-            put("floor", side * 44, hall + 46, base + 32, (14, 2, 24))
-        put("floor", 0, hall + 50, base + 32, (74, 2, 16), "Gallery", 120)
-        put("floor", 0, hall + 40, base, (44, 3, 32))
-        put("throne", 0, hall + 50, base + 3, (12, 18, 8), "Throne", 160)
-        # Over the hall the spire hangs in pieces round a core of Fate light, with gold rings, and never touches the roof.
-        put("landmark", 0, hall + 14, base + 87, (78, 34, 78))
-        put("core", 0, hall + 14, base + 129, (24, 44, 24), turn=45)
-        put("landmark", 0, hall + 14, base + 181, (56, 56, 56), turn=15)
-        put("core", 0, hall + 14, base + 241, (12, 14, 12), turn=45)
-        put("landmark", 0, hall + 14, base + 259, (32, 40, 32), turn=30)
-        put("landmark", 0, hall + 14, base + 305, (13, height - 305, 13), f"{name}, {height} studs", 6000)
-        sx, sz = u + (hall + 14) * s, v + (hall + 14) * c
-        self.halo(sx, sz, 64, base + 149, 6, 36)
-        self.halo(sx, sz, 46, base + 247, 5, 28)
+            top = at(H, 296, side * 86)
+            foot, y = at(H, 268, side * 72), self.y(*top) + 0.5
+            self.climb(foot, at(H, 272, side * 84), hill.BED, y, 14, solid=hill.BED - 4)
+            self.add("floor", *at(H, 281, side * 86), (18, 4, 34), facing(*(top - H)), y - 4, "Stair out of the chasm", 200)
+        # The bridge fort: in over one bridge of light, a turn, and out over the next.
+        F, e = hill.FORT, hill.ENTRY
+        toward, gate = (H - F) / np.hypot(*(H - F)), at(H, 214, hill.FORT_AT)
+        bank, foot = F + e * 84, hill.STAIR
+        ground = self.y(*foot)
+        self.climb(foot, bank, ground, 290, 34, solid=min(ground, self.y(*bank)) - 12)
+        self.add("floor", *(F + e * 79), (34, 290 - hill.BED, 12), facing(*e), hill.BED)
+        self.climb(F + e * 74, F + e * 29, 290, hill.FORT_Y, 24, "field", name="Light bridge: can be switched off")
+        self.climb(F + toward * 29, at(H, 219, hill.FORT_AT), hill.FORT_Y, hill.OUTER_Y, 24, "field", name="Light bridge: can be switched off")
+        ring = [F + 30 * np.array([math.cos(a), math.sin(a)]) for a in np.linspace(0, 2 * math.pi, 25)]
+        for p, q in zip(ring[:-1], ring[1:]):
+            d = ((p + q) / 2 - F) / 30
+            if max(d @ e, d @ toward) < 0.84:
+                self.add("wall", *((p + q) / 2), (9, 14, 5), facing(*d), hill.FORT_Y)
+        for way in (e, toward):
+            side = np.array([-way[1], way[0]])
+            for k in (-1, 1):
+                self.spire(*(F + way * 24 + side * k * 20), facing(*way), hill.FORT_Y - 4, 11, 74)
+        self.add("gate", *(F + e * 26), (32, 8, 10), facing(*e), hill.FORT_Y + 30, "Bridge fort", 700)
+        # Three rings of wall. Each upper one also holds up the ground it stands on.
+        self.run_wall(circle(H, 214, 7.5), 44, 12, level=hill.OUTER_Y, foot=8, gaps=[gate], towers=6, tall=100, stone="pale")
+        self.gatehouse(gate, gate - H, hill.OUTER_Y, 48, 32, "Castle gate")
+        way_in = 138
+        inner = at(hill.INNER, hill.INNER_R, way_in)
+        lift = hill.INNER_Y - hill.OUTER_Y
+        self.run_wall(circle(hill.INNER, hill.INNER_R, 7.5), 40, 16, level=hill.INNER_Y, foot=lift + 6, gaps=[inner], towers=8, tall=112, stone="white")
+        self.gatehouse(inner, inner - hill.INNER, hill.INNER_Y, 46, 28, "Inner gate")
+        self.add("floor", *at(hill.INNER, hill.INNER_R + 5, way_in), (40, lift + 6, 44), facing(*(inner - hill.INNER)), hill.OUTER_Y - 6)
+        rise = hill.CROWN_Y - hill.INNER_Y
+        front = at(hill.CROWN, hill.CROWN_R, 0)
+        self.run_wall([at(hill.CROWN, hill.CROWN_R, a) for a in range(0, 361, 15)], 3, 14, level=hill.CROWN_Y, foot=rise + 6, gaps=[front], stone="white")
+        # The ramp that climbs round under the inner wall to its gate, then the last stair to the hall.
+        turns = np.linspace(88, 131, 29)
+        for k, (a, b) in enumerate(zip(turns[:-1], turns[1:])):
+            p, q = at(hill.INNER, 163, a), at(hill.INNER, 163, b)
+            self.add("floor", *((p + q) / 2), (18, lift * (k + 1) / 28 + 4, float(np.hypot(*(q - p))) + 1), facing(*(q - p)), hill.OUTER_Y - 4)
+        self.climb(at(hill.CROWN, 134, 0), at(hill.CROWN, 81, 0), hill.INNER_Y, hill.CROWN_Y, 44, solid=hill.INNER_Y - 4)
         for side in (-1, 1):
-            put("landmark", side * 48, hall + 14, base + 96, (24, 70, 24))
-            put("landmark", side * 48, hall + 14, base + 174, (13, 44, 13))
-        # Power runs from the core to the pylons of the outer wall, high over the streets.
-        for k in range(6):
-            a = k * math.pi / 3 + 0.35
-            ex, ez = x + math.cos(a) * 548, z + math.sin(a) * 548
-            top, end = np.array([sx, base + 150, sz]), np.array([ex, self.y(ex, ez) + 74, ez])
-            self.pylon(ex, ez, facing(math.cos(a), math.sin(a)), self.y(ex, ez) - 4, 60, 26)
-            for q in range(12):  # hung in short level steps, drawn as links
-                p0, p1 = (top + (end - top) * w for w in (q / 12, (q + 1) / 12))
+            self.spire(*(at(hill.CROWN, 98, 0) + hill.SIDE * side * 31), facing(*-hill.UP), hill.INNER_Y - 2, 12, 78)
+        # What stands on each ward. Doors face the way in.
+        for middle, angle, r, y, kind, label, size in (
+                (H, 62, 194, hill.OUTER_Y, "guard", "Barracks", (52, 30, 24)), (H, 80, 194, hill.OUTER_Y, "guard", "Wardens' hall", (46, 34, 24)),
+                (H, -34, 194, hill.OUTER_Y, "craft", "Royal armoury", (46, 26, 24)), (H, -52, 194, hill.OUTER_Y, "craft", "Royal smith", (46, 26, 24)),
+                (H, -72, 194, hill.OUTER_Y, "store", "Mounts and skiffs", (56, 24, 24)), (H, -91, 194, hill.OUTER_Y, "store", "Storehouse", (46, 24, 24)), (H, -110, 194, hill.OUTER_Y, "store", "Granary", (46, 26, 24)),
+                (hill.INNER, -52, 122, hill.INNER_Y, "faith", "Fate shrine", (40, 54, 26)), (hill.INNER, -82, 124, hill.INNER_Y, "home", "Royal rooms", (52, 36, 24)), (hill.INNER, -110, 124, hill.INNER_Y, "home", "Guest rooms", (46, 32, 24))):
+            p = at(middle, r, angle)
+            d = (middle - p) / np.hypot(*(middle - p))
+            self.add(kind, *p, size, facing(*d), y - 1, label, 160)
+            self.add("field", *p, (size[0] * 0.86, 2.4, size[2] * 0.86), facing(*d), y - 1 + size[1])
+            self.add("roof", *p, (size[0] + 1, 3.6, size[2] + 4), facing(*d), y + 1.4 + size[1])
+            self.add("door", *(p + d * (size[2] / 2 + 0.3)), (10, 14, 1), facing(*d), y)
+        self.add("path", *at(H, 162, -8), (76, 1.4, 48), facing(*(at(H, 1, -8) - H)), hill.OUTER_Y - 0.6, "Training yard", 260)
+        for k in range(5):
+            self.add("store", *at(H, 162, -18 + k * 5), (3, 9, 3), 0, hill.OUTER_Y)
+        for angle in (28, 46, 64, 82, 100):
+            p = at(hill.INNER, 129, angle)
+            self.add("garden", *p, (26, 7, 9), facing(*(p - hill.INNER)), hill.INNER_Y, "Royal gardens" if angle == 64 else "", 260)
+        self.way([at(H, 200, 30), at(H, 172, 44), at(H, 163, 60), at(hill.INNER, 163, 80), at(hill.INNER, 163, 88)], 22, hill.OUTER_Y)
+        self.way([at(hill.INNER, 130, way_in)] + [at(hill.INNER, 114, a) for a in range(136, 10, -12)] + [at(hill.CROWN, 142, 0)], 20, hill.INNER_Y)
+        core = self.hall(name, height)
+        for k in range(6):  # power runs from the spire's core to the outer wall, high over the wards
+            top = at(H, 214, k * 60 + 5)
+            end = np.array([top[0], hill.OUTER_Y + 76, top[1]])
+            for q in range(10):
+                p0, p1 = (core + (end - core) * w for w in (q / 10, (q + 1) / 10))
                 mid, run = (p0 + p1) / 2, math.hypot(p1[0] - p0[0], p1[2] - p0[2])
                 self.add("beam", mid[0], mid[2], (2, 2, run * 0.7), facing(p1[0] - p0[0], p1[2] - p0[2]), mid[1])
-        # The inner wall with its own gate, and the castle grounds between it and the citadel.
-        to_plaza = math.atan2(z - v, x - u)
-        self.wall(u, v, ward, 40, 12, (math.degrees(to_plaza) + 180, 360), (math.degrees(to_plaza),), "field", [to_plaza], 5)
+        self.solid_disc(H, 226)
+        self.solid_disc(F, 40)
 
-        def ground(right, back):
-            return self.y(u + right * c + back * s, v - right * s + back * c)
-        put("path", -164, 0, ground(-164, 0) - 3, (52, 4.5, 110), "Training yard", 260)
-        for k in range(5):
-            put("store", -164, -40 + k * 20, ground(-164, -40 + k * 20), (3, 9, 3))
-        put("path", 164, 0, ground(164, 0) - 3, (52, 4.5, 130), "Royal gardens", 260)
-        put("water", 164, 0, ground(164, 0), (16, 4, 16))
-        for k in (-52, -30, 30, 52):
-            put("garden", 164, k, ground(164, 0), (40, 7, 10))
-        for kind, label, right, back, size, turn in (("faith", "Fate shrine", 0, 158, (44, 56, 40), 180), ("store", "Mounts and skiffs", -78, 152, (46, 22, 28), 180),
-                                                     ("craft", "Royal armoury", 78, 152, (46, 26, 28), 180), ("guard", "Barracks", -88, -146, (44, 28, 26), 0), ("guard", "Wardens' hall", 88, -146, (44, 32, 26), 0)):
-            level = min(ground(right + p * size[0] / 2, back + q * size[2] / 2) for p in (-1, 1) for q in (-1, 1))
-            put(kind, right, back, level - 1, size, label, 160, turn)
-            way = 1 if turn else -1
-            put("door", right, back + way * (size[2] / 2 + 0.3), ground(right, back + way * size[2] / 2), (10, 14, 1))
-        for far in range(0, ward + 15, 25):  # nothing of the town stands inside
+    def solid_disc(self, middle, radius):
+        for far in range(0, radius, 25):
             for a in np.arange(0, 2 * math.pi, 25 / max(far, 4)):
-                self.taken.append((u + math.cos(a) * far, v + math.sin(a) * far, 20))
-        print(f"  citadel at {u:.0f}, {v:.0f}, base {base:.0f}, ground {low:.0f} to {high:.0f}, stair {count} steps")
+                self.taken.append((middle[0] + math.cos(a) * far, middle[1] + math.sin(a) * far, 20))
+
+    def layered(self, label, tall):
+        """Wayhaven: lower city, upper city, parade ground, bridge fort, outer ward, inner ward, citadel."""
+        P, H, at, self.uses = hill.PLAZA, hill.HILL, hill.spot, {}
+        middle = P - hill.UP * 60
+
+        def rim(a):  # an uneven outline, a little wider on some sides
+            return 345 + 34 * math.sin(math.radians(2 * a + 40)) + 22 * math.sin(math.radians(3 * a))
+
+        def lower(a):
+            return middle + (hill.UP * math.cos(math.radians(a)) + hill.SIDE * math.sin(math.radians(a))) * rim(a)
+
+        def inside(m):
+            d = m - middle
+            return np.hypot(*d) < rim(math.degrees(math.atan2(d @ hill.SIDE, d @ hill.UP))) - 22 and np.hypot(*(m - H)) > 470
+        main = hill.GATE
+        edge = [lower(a) for a in np.arange(0, 361, 3) if np.hypot(*(lower(a) - H)) > 440]
+        # The lower wall is open towards the hill, so its points run from one end of the upper wall round to the other.
+        cut = int(np.argmax([np.hypot(*(b - a)) for a, b in zip(edge, edge[1:] + edge[:1])])) + 1
+        edge = edge[cut:] + edge[:cut]
+        doors = []
+        for p, _ in self.lines:
+            for a, b in zip(p[:-1], p[1:]):
+                for c, d in zip(edge[:-1], edge[1:]):
+                    m = np.array([b - a, c - d]).T
+                    if abs(np.linalg.det(m)) > 1e-6:
+                        s, t = np.linalg.solve(m, c - a)
+                        if 0 <= s < 1 and 0 <= t < 1 and all(np.hypot(*(a + (b - a) * s - g[0])) > 60 for g in doors):
+                            out = b - a if (a + (b - a) * 2 - middle) @ (b - a) > 0 else a - b
+                            doors.append((a + (b - a) * s, out))
+        self.run_wall(edge, 34, 10, "field", gaps=[g for g, _ in doors], towers=13, tall=74)
+        for g, out in doors:
+            self.gatehouse(g, out, self.y(*g), 40, 44)
+        upper = [at(H, r, -62) for r in (290, 330, 370, 410)] + [at(H, 446, a) for a in np.arange(-62, 62.1, 4)] + [at(H, r, 62) for r in (410, 370, 330, 290)]
+        self.run_wall(upper, 46, 12, gaps=[main], towers=5, tall=92)
+        self.gatehouse(main, main - H, self.y(*main), 54, 44, "Upper gate")
+        self.castle(label, tall)
+        # The King's road and the parade ground are paved in the land itself; the outline only keeps them clear.
+        for p, q in zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:]):
+            for t in np.arange(0, 1, 0.1):
+                self.taken.append((*(p + (q - p) * t), hill.ROAD_HALF + 2))
+        for right in (-48, 0, 48):
+            self.taken.append((*(hill.PARADE + hill.SIDE * right), 46))
+        self.add("core", *(hill.PARADE - hill.UP * 34), (5, 16, 5), 0, self.y(*(hill.PARADE - hill.UP * 34)), "Parade ground", 400)
+        # The plaza: a fountain under a floating crystal.
+        self.taken.append((*P, 74))
+        self.add("water", *P, (26, 4, 26), 45, self.y(*P))
+        self.add("core", *P, (7, 22, 7), 0, self.y(*P) + 14)
+        self.halo(*P, 16, self.y(*P) + 22, 2, 16)
+
+        def low(m):
+            return inside(m)
+
+        def high(m):
+            d = m - H
+            r, a = np.hypot(*d), math.degrees(math.atan2(d @ hill.SIDE, -d @ hill.UP))
+            return 296 < r < 436 and abs(a) < 59 - 400 / r and not (r < 396 and -20 < a < 48)
+        made = 0
+        homes, trade = [("home", 28), ("home", 25), ("home", 32), ("home", 27)], [("craft", 34), ("store", 32), ("home", 28), ("home", 26), ("craft", 36), ("home", 30)]
+        market = [("shop", 28), ("shop", 26), ("inn", 38), ("shop", 28), ("shop", 27), ("shop", 28)]
+        for radius, kinds, outward in ((102, market, False), (130, trade, True), (184, [("home", 28), ("craft", 34), ("home", 26), ("store", 32)], False),
+                                       (212, homes, True), (266, [*homes, ("guard", 28), ("home", 26)], False), (294, [*homes, ("store", 32), ("faith", 34)], True)):
+            made += self.terrace(middle, radius, kinds, outward, low)
+        for radius, kinds, outward in ((420, [("noble", 42), ("guild", 40), ("noble", 40), ("noble", 44), ("guild", 40), ("faith", 34)], False),
+                                       (362, [("noble", 38), ("guild", 40), ("noble", 34)], True), (334, [("noble", 34), ("noble", 38), ("faith", 32)], False)):
+            made += self.terrace(H, radius, kinds, outward, high, 26)
+        # Two pads that move people between them, for those who have already walked the way in once.
+        for name, p, y in (("Light lift: castle", at(H, 384, 28), None), ("Light lift: city", at(hill.INNER, 122, 14), hill.INNER_Y)):
+            self.add("lift", *p, (14, 1.6, 14), 45, self.y(*p) if y is None else y, name, 300)
+        return made, {}, (len(doors), len(doors))
 
     def tower(self, name, height, wide, x, z, yaw=0.0):
         """The landmark: a broad foot, a body and a spire, at its full height. Tries spots near the one asked for."""
@@ -280,12 +462,6 @@ class Plan:
                     return u, v
         raise SystemExit(f"no room for {name}")
 
-    def pylon(self, x, z, yaw, bottom, height, wide):
-        """A leaning-in post that stops short of the crystal it holds up."""
-        self.add("landmark", x, z, (wide, height * 0.55, wide), yaw, bottom)
-        self.add("landmark", x, z, (wide * 0.62, height * 0.45, wide * 0.62), yaw, bottom + height * 0.55)
-        self.add("core", x, z, (wide * 0.34, wide * 0.8, wide * 0.34), yaw + 45, bottom + height + 7)
-
     def halo(self, x, z, radius, up, thick=5, count=28, gap=()):
         """A gold ring hanging level in the air."""
         for k in range(count):
@@ -293,31 +469,6 @@ class Plan:
                 continue
             a = 2 * math.pi * k / count
             self.add("ring", x + math.cos(a) * radius, z + math.sin(a) * radius, (2 * math.pi * radius / count + 1, thick, thick), facing(math.cos(a), math.sin(a)), up)
-
-    def moat(self, x, z, radius, wide, main):
-        """Water all the way round, with a bridge at every road. The one nearest the main gate is a drawbridge. The outline lies on
-        the ground; the real one is cut into the land."""
-        step = 2 * math.pi / round(2 * math.pi * radius / 26)
-        for k in range(round(2 * math.pi / step)):
-            u, v = x + math.cos(k * step) * radius, z + math.sin(k * step) * radius
-            if self.off_road(u, v) > 16:
-                low = min(self.y(x + math.cos(k * step) * r, z + math.sin(k * step) * r) for r in (radius - wide / 2, radius, radius + wide / 2))
-                high = max(self.y(x + math.cos(k * step) * r, z + math.sin(k * step) * r) for r in (radius - wide / 2, radius, radius + wide / 2))
-                self.add("water", u, v, (30, high - low + 1, wide), facing(math.cos(k * step), math.sin(k * step)), low - 0.4)
-            self.taken.append((u, v, wide / 2 + 4))
-        holes = self.crossings(x, z, radius)
-        drawn = min(holes, key=lambda h: abs((h - math.radians(main) + math.pi) % (2 * math.pi) - math.pi))
-        for a in holes:
-            u, v = x + math.cos(a) * radius, z + math.sin(a) * radius
-            near = self.roads[np.hypot(self.roads[:, 0] - u, self.roads[:, 1] - v).argsort()[:6], :2]
-            dx, dz = near[np.hypot(*(near - near[0]).T).argmax()] - near[0]
-            put, y = self.frame(near[0][0], near[0][1], facing(dx, dz)), self.y(u, v)
-            for side in (-1, 1):
-                put("gate" if a == drawn else "deck", side * 24, 0, y - 6, (4, 12, wide + 22))
-                for end in (-1, 1):
-                    put("gate" if a == drawn else "deck", side * 24, end * (wide / 2 + 9), y - 6, (8, 34 if a == drawn else 18, 8))
-            if a == drawn:
-                put("field", 0, 0, y - 0.6, (44, 1.2, wide + 6), "Light bridge: can be switched off", 700)
 
     def crossings(self, x, z, radius):
         """Angles at which a road crosses this circle."""
@@ -330,11 +481,11 @@ class Plan:
                     out.append(a)
         return out
 
-    def wall(self, x, z, radius, height, thick, arc=(0.0, 360.0), gates=(), kind="wall", holes=None, towers=0):
+    def wall(self, x, z, radius, height, thick, arc=(0.0, 360.0), gates=(), kind="wall"):
         """A wall round part of a circle, standing on the land. Roads pass through: at a gate house where gates says so."""
         half = math.radians(arc[1]) / 2
         step = 2 * half / round(2 * half * radius / 26)
-        middle, count, holes = math.radians(arc[0]), round(half / step), self.crossings(x, z, radius) if holes is None else holes
+        middle, count, holes = math.radians(arc[0]), round(half / step), self.crossings(x, z, radius)
 
         def off(a, b):
             return abs((a - b + math.pi) % (2 * math.pi) - math.pi)
@@ -346,14 +497,8 @@ class Plan:
             spots = [self.y(x + math.cos(a + d) * radius, z + math.sin(a + d) * radius) for d in (-step / 2, 0, step / 2)]
             if min(spots) < 6:
                 continue
-            solid = height * 0.35 if kind == "field" else height
-            self.add("wall" if kind == "field" else kind, u, v, (28, solid + max(spots) - min(spots) + 4, thick), facing(math.cos(a), math.sin(a)), min(spots) - 4)
-            if kind == "field":  # a low wall with a barrier of light standing on it
-                self.add("field", u, v, (28, height - solid, 2), facing(math.cos(a), math.sin(a)), max(spots) + solid)
+            self.add(kind, u, v, (28, height + max(spots) - min(spots) + 4, thick), facing(math.cos(a), math.sin(a)), min(spots) - 4)
             self.taken.append((u, v, 14))
-            if towers and k % towers == 0:
-                self.pylon(u, v, facing(math.cos(a), math.sin(a)), min(spots) - 4, height * 1.3 + max(spots) - min(spots), 26)
-                self.taken.append((u, v, 22))
         made = 0
         for a in sorted(holes, key=lambda h: min((off(h, math.radians(g)) for g in gates), default=9)):
             if off(a, middle) > half + 0.1 or made >= len(gates):
@@ -424,14 +569,9 @@ class Plan:
         rng, ring, walls = np.random.default_rng(sum(map(ord, name))), self.ring, None
         self.taken.append((x, z, 34))  # the open middle, where people arrive
         label, tall, wide = t["landmark"]
-        if layout == "rings":  # a palace, then rings of nobles, market, homes and trades, all inside one wall
-            walls = self.wall(x, z, r - 12, 44, 14, gates=(-20, 145, 218), kind="field", towers=8)
-            self.moat(x, z, r + 34, 46, -20)
-            self.citadel(label, tall, x, z)
-            spots = self.along_roads(x, z, 60, 330, ["inn", "shop"]) + ring(x, z, 118, ["noble", "faith"]) + ring(x, z, 215, ["noble", "guard"]) + ring(x, z, 262, ["noble", "faith"], True)
-            spots += ring(x, z, 322, ["shop", "home"]) + ring(x, z, 372, ["home"], True) + ring(x, z, 424, ["home"])
-            spots += ring(x, z, 470, ["craft", "store"], True, 11, True) + ring(x, z, 516, ["guard", "store", "home"], False, 11, True)
-        elif layout == "green":  # loose cottages round a green, with no wall at all
+        if layout == "layers":  # the kingdom: see layered()
+            return self.layered(label, tall)
+        if layout == "green":  # loose cottages round a green, with no wall at all
             self.tower(label, tall, wide, x + 70, z)
             spots = ring(x, z, 92, ["inn", "shop", "faith"], step=40)
             for _ in range(900):
@@ -544,6 +684,7 @@ def make(height):
         notes.append(f"outpost {where[0]}: {made} buildings" + (f", no room for {short}" if short else ""))
     towns = [dict(name=n, at=list(plan.towns[n]), radius=t.get("clear", t["radius"])) for n, t in TOWNS.items()]
     towns += [dict(name=f"Outpost {r}", at=[x, z], radius=120) for r, x, z in OUTPOSTS]
+    towns.append(dict(name="Wayhaven", at=list(hill.HILL), radius=470))  # its castle and upper city
     return dict(glow=GLOW, colors={k: f"{v:06X}" for k, v in COLORS.items()}, towns=towns, items=plan.items), notes
 
 

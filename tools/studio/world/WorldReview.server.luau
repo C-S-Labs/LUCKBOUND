@@ -165,6 +165,25 @@ command("plan", function(_, text)
 	end
 end)
 
+-- The two light lifts of Wayhaven's outline: hold the prompt on one to arrive at the other.
+local lifts: { BasePart } = {}
+local wayhaven = plan and plan:FindFirstChild("Wayhaven")
+for _, name in if wayhaven then { "Light lift: castle", "Light lift: city" } else {} do
+	table.insert(lifts, wayhaven[name])
+end
+for index, lift in lifts do
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText, prompt.ObjectText = "Travel", lift.Name
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = lift
+	prompt.Triggered:Connect(function(player)
+		local character = player.Character
+		if character then
+			character:PivotTo(lifts[3 - index].CFrame + Vector3.yAxis * 6)
+		end
+	end)
+end
+
 local function onPlayer(player: Player)
 	player.CharacterAdded:Connect(function(character)
 		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?

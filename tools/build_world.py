@@ -15,6 +15,7 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets/source/world"
 sys.path.insert(0, str(SRC / "continent"))
+import castle_hill  # noqa: E402
 import grounds  # noqa: E402
 
 WORLD = ROOT / "tools/studio/world"
@@ -142,6 +143,7 @@ def grass(places, height, color, up, built):
     for road in places["roads"].values():
         for p in road["points"]:
             blot(good, axis, p[0] * SCALE, -p[1] * SCALE, road["width"] / 2 + 3)
+    good &= ~castle_hill.paved(axis[None, :], axis[:, None])
     towns = SRC / "continent/towns.json"
     for town in json.loads(towns.read_text(encoding="utf-8")) if towns.exists() else []:
         for street in town["streets"]:

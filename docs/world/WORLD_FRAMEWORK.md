@@ -14,7 +14,7 @@ things are built.
 - Layouts should differ: there is a gate on every path today. A town may have protective walls, or none at all.
 - The main kingdoms are the largest.
 - **Cities are advanced and shaped by abnormality, not medieval.** The world is about abnormality.
-- Wayhaven is the main kingdom: a grand citadel, a moat, inner walls round the castle.
+- Wayhaven is the main kingdom: a grand citadel, a moat, inner walls round the castle. It must read as a kingdom: layers, a proper path, protection.
 - Every shop must be open to view, every building needs a purpose, and nothing may clip or look out of place.
 
 ## What was measured
@@ -67,7 +67,7 @@ Grandeur grows by height, material, light and landmark more than by number of ho
 
 | Order | Town | Kind | Radius now → proposed | Landmark height | Layout | Defence |
 |---|---|---|---|---|---|---|
-| 1 | Wayhaven | **Kingdom** | 366 → 560 | **340** | Citadel facing the plaza, noble ring, market streets, homes, trades by the wall | Moat with bridges, a barrier of light on a low wall, three gates, an inner wall round the citadel |
+| 1 | Wayhaven | **Kingdom** | 366 → 400, and the castle hill | **340** | Seven layers climbing from the plaza to the throne (below) | Barrier of light, dark wall, chasm with a bridge fort, pale wall, white wall |
 | 2 | Bellmeadow | Village | 291 → 240 | 80 | Loose cottages round a green | None. No gates |
 | 3 | Reedwick | Village | 361 → 280 | 90 | Boardwalk islands on stilts | Water. One drawbridge |
 | 4 | Tideharbor | Town | 282 → 300 | 110 | Terraces stepping down to the harbour | Sea wall on the water side only |
@@ -93,30 +93,33 @@ are light on a low base, bridges switch off, power runs overhead. Each town bend
 
 The table is a proposal. Flat colour and simple shapes stay as in `ART_DIRECTION.md`.
 
-**The citadel (owner: "more grand").** The tallest building on the continent and a small walled city of its own, 250 by 236 studs: a grand
-stair from the plaza, a gate, corner towers, a court with a fountain, four side ranges (royal guard, kitchens, council, archive), a great hall
-with a throne, stairs to a gallery, and a spire in floating pieces above. Round it lie the castle grounds (training yard, gardens, Fate shrine,
-mounts and skiffs, armoury, barracks) inside their own inner wall and gate. The way in passes the moat, outer wall, city, inner wall and stair.
-The outline's moat lies on the ground; the real one is cut into the land.
-
-**Proposed new layout for Wayhaven (2026-12-24, waiting for the owner; not built).** The owner on the current outline: "just a town encompassed by
-a wall with another wall into the castle. it has no layers. it doesnt read as a kingdom. it needs a proper path and protection for the castle."
+**The layered city (owner agreed 2026-12-24; built as a plain outline).** The owner on the outline before it: "just a town encompassed by a wall
+with another wall into the castle. it has no layers. it doesnt read as a kingdom. it needs a proper path and protection for the castle." So the
+castle moved to the empty hill southeast of the plaza, middle (-60, 1300), and the land is cut for it: `continent/castle_hill.py` holds every
+level, radius and angle, and both the land and the outline read them from there.
 
 ![Layers](images/wayhaven_layers.jpg)
-![Walk](images/wayhaven_walk.jpg)
 
-- **Move the castle to the hill southeast of the plaza**, middle about (-60, 1300). It is empty, gentle, and up to 37 studs above the plaza. No road or
-  landmark is within 600 studs of its top.
-- **Seven layers, each higher and better defended:** lower city, upper city, parade ground, bridge fort, outer ward, inner ward, citadel.
-- **One way in, never straight:** 3 castle gates, none in line with the next, and a half turn round each ward under the wall above. Plaza to throne:
-  about 1,480 studs, 62 seconds walking, 131 studs of climb. The outer ward's gate is reached only over two bridges of light.
-- **The moat is a chasm** round the castle rock only, about 50 studs wide. It no longer rings the whole city.
-- **Each layer looks different:** light barrier, grey wall, pale wall, white wall. From the plaza all of them show at once, with the spire above.
-- **Smaller:** about 730,000 square studs against 1,196,000 for the current outline with its moat. 177 buildings in joined rows.
+| Layer | Height | What it is | Its protection |
+|---|---|---|---|
+| 1 Lower city | 260 | Plaza, market, trades and homes in joined rows | A barrier of light on a low wall, a gate for each of 5 roads |
+| 2 Upper city | 262 to 300 | Guilds, nobles, council | Dark stone wall, one gate |
+| 3 Parade ground | 265 | Open on purpose | Nowhere to hide |
+| 4 Bridge fort | 296 | Its own rock in the chasm, with a turn inside | Two bridges of light that can switch off |
+| 5 Outer ward | 312 | Barracks, wardens, armoury, smith, mounts, stores, training yard | Pale wall on the castle rock, over a chasm with water |
+| 6 Inner ward | 346 | Fate shrine, royal rooms, gardens | White wall. Its gate is round the back, up a ramp under that wall |
+| 7 Citadel | 372 | Great hall, throne, gallery, spire in floating pieces 340 high | The last stair |
+
+- **The way in:** plaza to throne is 61 seconds walking (measured in play), 112 studs of climb, three gates out of line with each other.
+- **Two light lifts** join the parade ground and the inner ward for people who come often. In the real game they should open only after a
+  first visit on foot (proposal).
+- **The chasm:** two stairs lead out of the water, both outside the city. Its castle side cannot be climbed. Its outer bank can in places, and
+  that lets someone into the upper city past the gate: the real mesh needs a sheer edge there.
+- **Size:** about 730,000 square studs against 1,196,000 before. 152 buildings outside the castle, beds for 454 and work for 83, before the castle's own.
 - **From research:** in a concentric castle the outer wall is lower than the inner, so it can be defended from it; Himeji's way in winds through gates
   that do not open straight on; Krak des Chevaliers has a turning entrance ramp.
-- **To solve when built:** the rise from the parade ground to the bridge fort is steep and needs a stair; a short way in for people who come often;
-  dungeon spot V2 is about 195 studs from the chasm, nearer than the 250 aimed for, so use V3 instead; the hill needs terraces in `grounds.py`.
+- **Still open:** dungeon spot V2 is about 195 studs from the chasm, nearer than the 250 aimed for, so V3 is the better one to use. The upper city's
+  far side is thin because the hill is steep there.
 
 **Castles can be entered (owner).** This is a modelling rule, not an extra: every castle, keep and landmark is built with its rooms, doors,
 stairs and floors from the first mesh. Walls, roofs, doors and furniture are separate pieces, so a roof can fade and a room can change.

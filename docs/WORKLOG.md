@@ -36,6 +36,29 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- `continent/castle_hill.py` cuts the castle rock, its three levels, the chasm, the bridge fort's rock and the King's road into the land.
+- `tools/build_world_plan.py`: Wayhaven is now lower city, upper city, parade ground, bridge fort, outer ward, inner ward and citadel. The old
+  flat ring layout, its citadel and its ground-level moat are gone. Houses stand in joined rows. `WorldReview` works the two light lifts.
+- Walked in play: plaza to throne in 61 seconds and up to the gallery, 60 fps, both water stairs and both lifts work.
+
+### Decisions made
+- Owner: build this layout.
+
+### Stopped at
+The outline waits for the owner's walk, in `build/wayhaven-review.rbxl`. No phone test. No real meshes.
+
+### Next
+1. Owner walks Wayhaven and says what to change.
+2. Then real castle and city meshes, in the abnormal style, with rooms.
+3. Owner answers the open breach questions; one full breach near Wayhaven.
+
+**Leftovers:** today's Wayhaven town meshes (`town_wayhaven.py`), shown only by `/plan off`: three of its houses stand by the fort's chasm. Remove
+them once the real city replaces them. `build/world-review.rbxl` is the version before this one.
+
 ## Session 251 — 2026-12-24 — Dungeons become world events (design only)
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing (docs only since)
 

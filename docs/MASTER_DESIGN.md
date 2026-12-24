@@ -102,7 +102,7 @@ one is a file under `Content/Worlds/` and changes no System.
 
 - **One fixed continent, eight surface biomes.** Verdant Valley, Ethereal Scape, Hollowfen, Azure Coast, Sunscar,
   Emberfall, Stormreach and Frostveil, in order of difficulty. The order follows the dungeons' existing difficulty.
-- **Wayhaven, in Verdant Valley, is the main kingdom** and the largest town: a grand citadel, a moat and inner walls.
+- **Wayhaven, in Verdant Valley, is the main kingdom** and the largest town: seven layers climbing from the plaza to a grand citadel.
   Cities are advanced and abnormal, never plain medieval, and castles can be entered (`ART_DIRECTION.md`).
 - **Breaches:** a dungeon is an event. Fate rolls it, it breaks into the land at one of the spots that can hold it, stays
   open for a set time, and then the world restores itself. One per spot at a time (`world/OPEN_WORLD.md`).

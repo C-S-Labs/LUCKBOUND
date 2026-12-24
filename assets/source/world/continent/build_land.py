@@ -26,6 +26,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
 sys.dont_write_bytecode = True
+import castle_hill  # noqa: E402
 import grounds  # noqa: E402
 from build_world import freedom  # noqa: E402  the ground that must keep its surveyed height
 from land_tools import Faces, Spot, noise, ramp, rgb  # noqa: E402
@@ -241,7 +242,7 @@ def shape(s, x, z):
     land = land + (s.bilinear(s.eased, x, z) - land) * s.bilinear(s.town, x, z)  # a town's hill is an even one
     land, built = s.settle(x, z, land)
     past, level = s.road(x, z)
-    return level + (land - level) * ramp(past / (22 - 14 * built))
+    return castle_hill.cut(x, z, level + (land - level) * ramp(past / (22 - 14 * built)))
 
 
 # ---------------------------------------------------------------- tiles
@@ -307,6 +308,7 @@ def build_tile(s, tx, tz, close=2):
             n = [max(2, round(2 * k / 11)) for k in (w, d)]
             edge = [(-w + 2 * w * k / n[0], e) for k in range(n[0]) for e in (-d, d)] + [(e, -d + 2 * d * k / n[1]) for k in range(n[1]) for e in (-w, w)]
             lines += [(p["x"] + u * math.cos(a) + v * math.sin(a), p["z"] - u * math.sin(a) + v * math.cos(a)) for u, v in edge]
+    lines += [p for p in castle_hill.edges() if abs(p[0] / TILE - tx - 0.5) < 0.6 and abs(p[1] / TILE - tz - 0.5) < 0.6]
     chosen = [ring, fine[start]]
     if lines:
         lines = np.array(lines)
@@ -470,6 +472,7 @@ def paint(s, pts, y, tri):
     pale *= ~snowy & (past >= 0) & (h > 30)
     grown = np.stack([rgb(b.PALETTE[1]) for b in LAND])[kind]
     col = col + (grown - col) * (0.72 * pale)[:, None]
+    col = castle_hill.tint(x, z, steep, col)
     # Open ground is never near black: hollows and wet peat stay dark but readable.
     open_ground = ramp((steep - 0.62) / 0.12)
     col = col * (1 + open_ground * (np.maximum(0.27 / np.maximum(col @ light, 0.05), 1) - 1))[:, None]

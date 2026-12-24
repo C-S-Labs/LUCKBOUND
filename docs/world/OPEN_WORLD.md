@@ -157,6 +157,8 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 - **Read the ground from `continent/grounds.py`, never from `ground.npz`.** The survey file stays as it was. `grounds.py` adds the
   framework's changes (Frostveil's mountains moved back, level ground for an entrance at every land spot), and the land, the biomes and
   `build_entrances.py` all read the result.
+- **Wayhaven's castle hill** is cut by `continent/castle_hill.py`, last of all, so nothing else moves it. After a change there, rebuild only its four
+  tiles: `build_land.py -- --tiles 7,8 8,8 7,9 8,9` (8 seconds), then `town_wayhaven.py`, `cover_verdant_valley.py` and `build_world.py`.
 - **The outlines** of the proposed towns come from `tools/build_world_plan.py` and show at the start of play. `/plan off` brings back
   today's towns and the trees inside the new limits.
 - **The floor is wedges, not meshes,** for the same reason: it was 30,000 unseen mesh patches. Anything that needs the ground should ask
