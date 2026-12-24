@@ -93,7 +93,8 @@ are light on a low base, bridges switch off, power runs overhead. Each town bend
 
 The table is a proposal. Flat colour and simple shapes stay as in `ART_DIRECTION.md`.
 
-**The layered city (owner agreed 2026-12-24; built as a plain outline).** The owner on the outline before it: "just a town encompassed by a wall
+**The layered city (owner agreed 2026-12-24, walked it the same day: "Yes, keep it").** The bridge fort, its bridges, the castle gate and the
+outer wall are modelled (`props/city_wayhaven.py`) as a style sample for the owner to judge. The rest is a plain outline. The owner on the outline before it: "just a town encompassed by a wall
 with another wall into the castle. it has no layers. it doesnt read as a kingdom. it needs a proper path and protection for the castle." So the
 castle moved to the empty hill southeast of the plaza, middle (-60, 1300), and the land is cut for it: `continent/castle_hill.py` holds every
 level, radius and angle, and both the land and the outline read them from there.
@@ -197,5 +198,5 @@ spec's §7 still excludes.
 
 1. ~~Land pass~~ built: `continent/grounds.py`.
 2. ~~Plain outlines at true size~~ built: `tools/build_world_plan.py`, shown in the review place. `/plan off` brings back today's towns.
-3. The owner walks them and changes what is wrong.
+3. The owner walks them and changes what is wrong. Wayhaven is approved; seven to go.
 4. Then towns, one at a time, starting with Wayhaven, each passing section 7.

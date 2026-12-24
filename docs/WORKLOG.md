@@ -36,6 +36,27 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and bridge fort modelled
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- `props/city_wayhaven.py`: grand stair, bridge fort, two bridges of light, castle gate, and the outer wall with eight towers. 39 meshes, 260
+  pieces, 78,000 triangles. Crystals, rings, hanging roofs, banners and lights are separate meshes. Picture: `docs/world/images/wayhaven_gate.jpg`.
+- The outline no longer draws those parts. `WorldReview` shows `city_*` sets with the outlines and hides them with `/plan off`.
+- In play: plaza to the inner gate in 42 seconds at 60 fps. The castle gate is the only opening in the outer wall and is 26 studs wide.
+
+### Decisions made
+- Owner, on whether the outline reads as a kingdom: "Yes, keep it."
+
+### Stopped at
+The look is a sample and waits for the owner's yes. No phone test.
+
+### Next
+1. The rest of the castle and the city in the same style, as separate `city_*` sets.
+2. Remove each outline part when its model replaces it.
+
+**Leftovers:** as in Session 252.
+
 ## Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

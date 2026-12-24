@@ -27,11 +27,14 @@ end
 -- What makes way for the outlines: today's towns, and trees and rocks inside the new town limits.
 local plan = world:FindFirstChild("Plan")
 local swapped: { [Instance]: Instance } = {}
+local modelled: { Instance } = {} -- finished parts of the proposed towns, shown with the outlines
 if plan then
 	local towns = HttpService:JSONDecode(plan:GetAttribute("Towns"))
 	for _, model in world.Props:GetChildren() do
 		if string.sub(model.Name, 1, 5) == "town_" then
 			swapped[model] = world.Props
+		elseif string.sub(model.Name, 1, 5) == "city_" then
+			table.insert(modelled, model)
 		elseif string.sub(model.Name, 1, 6) == "cover_" then
 			for _, part in model:GetChildren() do
 				local at = (part :: BasePart).Position
@@ -52,6 +55,9 @@ local function showPlan(on: boolean)
 		plan.Parent = if on then world else ServerStorage
 		for item, home in swapped do
 			item.Parent = if on then ServerStorage else home
+		end
+		for _, model in modelled do
+			model.Parent = if on then world.Props else ServerStorage
 		end
 	end
 end

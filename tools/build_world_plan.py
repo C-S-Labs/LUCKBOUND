@@ -1,6 +1,6 @@
 """Plain full-size outlines of the towns, outposts and dungeon mouths proposed in docs/world/WORLD_FRAMEWORK.md.
 
-They are for walking: judging size, layout, walls and sight lines before anything is modelled. tools/build_world.py packs them
+What is modelled for real is left out here. They are for walking: judging size, layout, walls and sight lines before anything is modelled. tools/build_world.py packs them
 with the rest of the review place, where "/plan off" shows today's towns instead. Delete this file once every town is rebuilt.
 
 python tools/build_world_plan.py      draws build/world_plan.png and reports each town (needs the exported land)
@@ -276,7 +276,7 @@ class Plan:
         return np.array([sx, base + 150, sz])
 
     def castle(self, name, height):
-        """Bridge fort, outer ward, inner ward and citadel, each on its own level of castle_hill.cut()."""
+        """Outer ward, inner ward and citadel, each on its own level of castle_hill.cut()."""
         at, H = hill.spot, hill.HILL
 
         def circle(middle, radius, step):
@@ -294,28 +294,8 @@ class Plan:
             foot, y = at(H, 268, side * 72), self.y(*top) + 0.5
             self.climb(foot, at(H, 272, side * 84), hill.BED, y, 14, solid=hill.BED - 4)
             self.add("floor", *at(H, 281, side * 86), (18, 4, 34), facing(*(top - H)), y - 4, "Stair out of the chasm", 200)
-        # The bridge fort: in over one bridge of light, a turn, and out over the next.
-        F, e = hill.FORT, hill.ENTRY
-        toward, gate = (H - F) / np.hypot(*(H - F)), at(H, 214, hill.FORT_AT)
-        bank, foot = F + e * 84, hill.STAIR
-        ground = self.y(*foot)
-        self.climb(foot, bank, ground, 290, 34, solid=min(ground, self.y(*bank)) - 12)
-        self.add("floor", *(F + e * 79), (34, 290 - hill.BED, 12), facing(*e), hill.BED)
-        self.climb(F + e * 74, F + e * 29, 290, hill.FORT_Y, 24, "field", name="Light bridge: can be switched off")
-        self.climb(F + toward * 29, at(H, 219, hill.FORT_AT), hill.FORT_Y, hill.OUTER_Y, 24, "field", name="Light bridge: can be switched off")
-        ring = [F + 30 * np.array([math.cos(a), math.sin(a)]) for a in np.linspace(0, 2 * math.pi, 25)]
-        for p, q in zip(ring[:-1], ring[1:]):
-            d = ((p + q) / 2 - F) / 30
-            if max(d @ e, d @ toward) < 0.84:
-                self.add("wall", *((p + q) / 2), (9, 14, 5), facing(*d), hill.FORT_Y)
-        for way in (e, toward):
-            side = np.array([-way[1], way[0]])
-            for k in (-1, 1):
-                self.spire(*(F + way * 24 + side * k * 20), facing(*way), hill.FORT_Y - 4, 11, 74)
-        self.add("gate", *(F + e * 26), (32, 8, 10), facing(*e), hill.FORT_Y + 30, "Bridge fort", 700)
-        # Three rings of wall. Each upper one also holds up the ground it stands on.
-        self.run_wall(circle(H, 214, 7.5), 44, 12, level=hill.OUTER_Y, foot=8, gaps=[gate], towers=6, tall=100, stone="pale")
-        self.gatehouse(gate, gate - H, hill.OUTER_Y, 48, 32, "Castle gate")
+        # Modelled for real, so not outlined: the grand stair, bridge fort, bridges and outer wall (props/city_wayhaven.py).
+        # Two more rings of wall. Each also holds up the ground it stands on.
         way_in = 138
         inner = at(hill.INNER, hill.INNER_R, way_in)
         lift = hill.INNER_Y - hill.OUTER_Y
@@ -354,15 +334,15 @@ class Plan:
         self.way([at(H, 200, 30), at(H, 172, 44), at(H, 163, 60), at(hill.INNER, 163, 80), at(hill.INNER, 163, 88)], 22, hill.OUTER_Y)
         self.way([at(hill.INNER, 130, way_in)] + [at(hill.INNER, 114, a) for a in range(136, 10, -12)] + [at(hill.CROWN, 142, 0)], 20, hill.INNER_Y)
         core = self.hall(name, height)
-        for k in range(6):  # power runs from the spire's core to the outer wall, high over the wards
-            top = at(H, 214, k * 60 + 5)
-            end = np.array([top[0], hill.OUTER_Y + 76, top[1]])
+        for k in range(8):  # power runs from the spire's core to the outer wall, high over the wards
+            top = at(H, 214, k * 45)
+            end = np.array([top[0], hill.OUTER_Y + 69, top[1]])
             for q in range(10):
                 p0, p1 = (core + (end - core) * w for w in (q / 10, (q + 1) / 10))
                 mid, run = (p0 + p1) / 2, math.hypot(p1[0] - p0[0], p1[2] - p0[2])
                 self.add("beam", mid[0], mid[2], (2, 2, run * 0.7), facing(p1[0] - p0[0], p1[2] - p0[2]), mid[1])
         self.solid_disc(H, 226)
-        self.solid_disc(F, 40)
+        self.solid_disc(hill.FORT, 40)
 
     def solid_disc(self, middle, radius):
         for far in range(0, radius, 25):

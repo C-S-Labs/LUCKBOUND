@@ -161,6 +161,8 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
   tiles: `build_land.py -- --tiles 7,8 8,8 7,9 8,9` (8 seconds), then `town_wayhaven.py`, `cover_verdant_valley.py` and `build_world.py`.
 - **The outlines** of the proposed towns come from `tools/build_world_plan.py` and show at the start of play. `/plan off` brings back
   today's towns and the trees inside the new limits.
+- **Finished parts of a proposed town are sets named `city_*`**, shown with the outlines and hidden with them. What a set replaces is taken out of
+  `build_world_plan.py` in the same change. `city_wayhaven.py` reads every position from `castle_hill.py`.
 - **The floor is wedges, not meshes,** for the same reason: it was 30,000 unseen mesh patches. Anything that needs the ground should ask
   `WorldFloor.height(x, z)` rather than cast a ray: only the ground near players exists as parts.
 - **Collision that fills in.** Studio closes long curved or tilted shapes. Railings are therefore not solid; `guard()` in

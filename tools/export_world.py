@@ -46,7 +46,7 @@ def scripts(*patterns: str) -> list[tuple[str, ...]]:
 STEPS = {
     "plots": lambda: blender(f"{PROPS}/plots.py"),
     "land": lambda: together([("assets/source/world/continent/build_land.py", "--all", "--part", f"{k}/4") for k in range(4)]),
-    "props": lambda: together(scripts("town_*.py", "landmark_*.py", "bridges.py", "docks.py", "flow_*.py", "road_furniture.py")),
+    "props": lambda: together(scripts("town_*.py", "city_*.py", "landmark_*.py", "bridges.py", "docks.py", "flow_*.py", "road_furniture.py")),
     "cover": lambda: together(scripts("cover_*.py")),
     "check": lambda: blender(f"{PROPS}/check_world.py"),
 }

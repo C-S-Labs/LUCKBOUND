@@ -16,13 +16,15 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   and tests only; three families and the Astral Realm are not started. **Continent (2026-12-24):** land, eight towns, landmarks, bridges
   and planting are modelled in Blender and build in their own place in about 5 minutes, with nothing uploaded. Everything draws in play in
   Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Framework approved 2026-12-24**
-  (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built and wait for the owner's walk. Every one of
+  (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built; Wayhaven's is approved, the other seven wait for the owner's walk. Every one of
   the 57 land entrance spots passes the terrain screen (43 as surveyed, 14 turned a quarter); 35 have 3 to 7 dungeons to choose from, 8 have one,
   14 have none yet. Picking and swapping dungeons is not built. No town is rebuilt before the walk. Known faults: 46 of
   98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
   direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle now stands on its own hill behind
-  seven layers (agreed 2026-12-24; outline and land built, `build/wayhaven-review.rbxl`, waits for the owner's walk). Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
+  seven layers (owner walked it 2026-12-24: keep it). The first real models, `props/city_wayhaven.py` (grand stair, bridge fort, both light
+  bridges, castle gate and outer wall), are a **style sample waiting for the owner's yes** in `build/wayhaven-review.rbxl`; the rest is outline.
+  Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
   quests and the second, dark kingdom are ideas only.
 
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,
