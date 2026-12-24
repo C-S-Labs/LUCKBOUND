@@ -43,11 +43,12 @@
 | `assets/rbxm/props/` | prop libraries used by client ambience and server solid scenery (`SC_PROP_LIBRARY`, `HUB_ORBITERS`, parked `SC_ATMOSPHERE_PROPS`) | `ReplicatedStorage.LuckboundProps` |
 | `assets/rbxm/prefabs/` | hub art (`HUB_*`) and `EXPEDITION_ENTRANCE/EXIT` rifts; V1 and V2 are both still referenced by code | `ServerStorage.LuckboundPrefabs` |
 | `src/shared/Content/Portals/` | optional per-world chunk-local entrance/exit positions; validated before boot (spec §7.8) | `ReplicatedStorage.Luckbound.Content.Portals` |
-| `src/shared/Content/Entrances/`, `src/shared/Content/WorldSites/` | generated dungeon-entrance catalogue (68) and surveyed sites (60 surface + 7 Astral Realm); spec §7.9 | `ReplicatedStorage.Luckbound.Content` |
+| `src/shared/Content/Entrances/`, `src/shared/Content/WorldSites/` | generated dungeon-entrance catalogue (68) and surveyed sites (60 surface + 7 Astral Realm); spec §7.12 | `ReplicatedStorage.Luckbound.Content` |
 | `assets/source/world/entrances/` | open-world handoff data: `connections.csv` (authority for approaches), `sites.json`, `ground.npz` (continent heights), `progress.json` (hand-edited tracker state) | — |
 | `entrance-review.project.json`, `tools/studio/entrance_review/` | isolated Studio place testing discoverable entrances at three Verdant sites | — |
-| `assets/source/world/continent/`, `tools/build_world.py` | continent survey (biome, cover, lava, roads, towns, landmarks) and the packer that feeds the Studio builder | — |
-| `world-review.project.json`, `tools/studio/world/` | isolated Studio place for the whole continent: `WorldBuilder` (run once in Edit mode), `WorldReview` (walk commands); `docs/world/OPEN_WORLD.md`, "The continent" | — |
+| `assets/source/world/continent/`, `tools/build_world.py`, `tools/export_world.py` (rebuilds every open-world model in order; exports are not in git) | continent survey (`surface.npz`, `places.json`), the Blender land generator (`build_land.py`, shapes and colours in `land_tools.py`, one file per biome in `biomes/`) and the packer that feeds the Studio builder; how to rebuild: `docs/world/OPEN_WORLD.md`, "How the land is made" | `assets/export/world/land/` |
+| `assets/source/world/props/` | open-world models: `town_*`, `landmark_*`, `bridges`, `docks`, `road_furniture`, `cover_*` (trees, plants, grass). Shared builder `prop_tools.py` (separate moving parts: `anim`, `effect`, `fit()`), plant scatter `cover_tools.py`, town streets and lots `town_plan.py`, action spots `arena_plan.py` and `arena_*`, building footings `plots.py`, whole-map check `check_world.py` | `assets/export/world/props/<set>/` |
+| `world-review.project.json`, `tools/studio/world/` | isolated Studio place for the whole continent: `WorldBuilder` (run once in Edit mode), `WorldReview` (walk commands), `WorldProps` (motion and effects), `WorldGrass` (grass round the player), `WorldCamera`; `docs/world/OPEN_WORLD.md`, "The continent" | — |
 | `assets/source/portals/` | the expedition rifts (spec §7.8): `build_expedition_portals.py`, `.blend`, previews; FBX in `assets/export/portals/`; flow texture in `assets/textures/` | — |
 | `assets/rbxm/maps/` | prebuilt whole maps (`ES_ENVIRONMENT_FULL` = Ethereal Scape) | `ServerStorage.LuckboundMaps` |
 | `assets/rbxm/bosses/` | imported boss rigs for `/showboss` (`WingedSentinel`) | `ServerStorage.LuckboundBosses` |
@@ -130,7 +131,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` Â§2.7 |
 | rolling (Fate) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
 | expedition rifts (entrance/exit) | `Core/RiftCore.luau` (motion), `Util/RiftRig.luau` (build, seal/open), `client/Controllers/RiftController.luau`, `Core/ExpeditionCore.luau` (`payoutFor`), `GameConfig.Rift`; spec §7.8 |
-| discoverable dungeon entrances | `Core/EntranceCore.luau` (passage, seam, sightlines, layout re-homing), `GameConfig.WorldEntrance`, `tools/build_entrances.py` (content, tracker, review terrain); spec §7.9, `docs/world/OPEN_WORLD.md` |
+| discoverable dungeon entrances | `Core/EntranceCore.luau` (passage, seam, sightlines, layout re-homing), `GameConfig.WorldEntrance`, `tools/build_entrances.py` (content, tracker, review terrain); spec §7.12, `docs/world/OPEN_WORLD.md` |
 | parties / teleport | `Core/PartyCore.luau`, `server/Systems/PartySystem.luau`, `client/Controllers/PartyController.luau` |
 | save data | `Core/ProfileSchema.luau`, `server/Systems/SaveSystem.luau` |
 | hub build and art | `server/Systems/HubV2.luau` (+ `HubBuilder.luau`), `Content/Hub/CrossroadsV2.luau`, `assets/source/hub/crossroads/` |

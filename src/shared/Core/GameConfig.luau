@@ -1192,7 +1192,7 @@ local GameConfig = {
 		},
 	},
 
-	-- Discoverable dungeon entrances, build spec §7.9. Read by EntranceCore and
+	-- Discoverable dungeon entrances, build spec §7.12. Read by EntranceCore and
 	-- the isolated entrance-review place; nothing in the live game uses it yet.
 	WorldEntrance = {
 		-- Passage shape, studs. Openness is tested: see openSightlines.

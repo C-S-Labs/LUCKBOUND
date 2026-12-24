@@ -649,7 +649,7 @@ Four lessons worth keeping:
 | **§7.6** | Enemy AI and combat — number reserved, nothing opened yet | 2026-09-26 |
 | **§7.7** | Universal map generation: blueprints, filled junctions, miniboss arenas, backdrop | 2026-09-27 |
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
-| **§7.9** | Discoverable dungeon entrances: shared passages on a fixed continent (isolated test only) | 2026-12-23 |
+| **§7.12** | Discoverable dungeon entrances: shared passages on a fixed continent (isolated test only) | 2026-12-23 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
 the collision was caught by hand during a merge. An amendment number is
@@ -1359,7 +1359,7 @@ it). Step 3b waits on the owner's Studio import; step 7 continues.*
 
 ---
 
-## 7.9 Amendment: discoverable dungeon entrances, opened 2026-12-23
+## 7.12 Amendment: discoverable dungeon entrances, opened 2026-12-23
 
 **Owner-directed**, from the open-world handoff. Design, scope and open decisions: `docs/world/OPEN_WORLD.md`.
 

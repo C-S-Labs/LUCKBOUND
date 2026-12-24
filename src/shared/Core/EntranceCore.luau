@@ -1,5 +1,5 @@
 --!strict
--- Pure geometry for discoverable dungeon entrances. Build spec §7.9.
+-- Pure geometry for discoverable dungeon entrances. Build spec §7.12.
 --
 -- One PASSAGE is built twice from the same numbers: once on the continent and
 -- once at the head of a generated dungeon. A player who walks round its first

@@ -12254,7 +12254,7 @@ do
 	end
 end
 
--- === Discoverable entrances, build spec §7.9 ============================
+-- === Discoverable entrances, build spec §7.12 ============================
 do
 	local EntranceCore = __require("EntranceCore")
 	local Entrances = __require("Entrances")

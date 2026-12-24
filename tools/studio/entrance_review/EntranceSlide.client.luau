@@ -1,5 +1,5 @@
 --!strict
--- Client half of the entrance test (build spec §7.9): slides the local player across the seam in one frame.
+-- Client half of the entrance test (build spec §7.12): slides the local player across the seam in one frame.
 --
 -- Done here rather than on the server because the server sees the player a few studs late; moving them from there
 -- would tug them backwards. The server still decides when a dungeon is ready and checks every arrival.

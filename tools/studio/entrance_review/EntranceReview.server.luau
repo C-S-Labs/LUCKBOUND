@@ -1,5 +1,5 @@
 --!strict
--- Isolated owner test of discoverable entrances (build spec §7.9). Not part of the live game.
+-- Isolated owner test of discoverable entrances (build spec §7.12). Not part of the live game.
 --
 -- Real continent ground round three Verdant sites, one cliff-path passage at each, and a fresh procedural Verdant
 -- dungeon behind it every time a player approaches. The client slides itself across the seam (EntranceSlide); this
@@ -509,7 +509,14 @@ RunService.Heartbeat:Connect(function()
 			site.EmptySince = nil
 			if near[site.Id] and not site.Stage and not site.Building then
 				site.Building = true
-				task.spawn(buildDungeon, site)
+				task.spawn(function()
+					local ok, err = pcall(buildDungeon, site)
+					if not ok then
+						warn(`[EntranceReview] {site.Id} failed to build: {err}`)
+						dropDungeon(site)
+						site.Building = false
+					end
+				end)
 			end
 		elseif site.Stage then
 			site.EmptySince = site.EmptySince or os.clock()

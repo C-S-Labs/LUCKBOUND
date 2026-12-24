@@ -105,7 +105,7 @@ loot pools are constructed").
 The boat flyers are fully removed (2026-10-05): docking config and code, the ship generators, their exported meshes, the imported
 `HUB_ORBITERS` ship meshes and the ship `OrbiterParts` rows. Nothing about them remains outside git history.
 
-## Discoverable entrances — build spec §7.9
+## Discoverable entrances — build spec §7.12
 
 | Declaration | Status | Consumer |
 |---|---|---|

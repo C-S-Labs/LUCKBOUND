@@ -1029,7 +1029,7 @@ retains its completed catalogue. Temporary source hooks are restored afterward;
 no publish/save. Set LUCKBOUND_STUDIO_ID for another connected Studio instance.
 `tools/summarize_generation_migration.py` consolidates existing raw data only.
 
-## Test EW1 — discoverable entrances (isolated place, build spec §7.9)
+## Test EW1 — discoverable entrances (isolated place, build spec §7.12)
 
 Build and open: `rojo build entrance-review.project.json -o entrance-review.rbxl`, then Play. It never touches the live
 game or saves. Art is greybox on purpose; judge the movement, not the rocks.

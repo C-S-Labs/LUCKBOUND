@@ -9,19 +9,33 @@
         "StreamingEnabled": true,
         "StreamingMinRadius": 256,
         "StreamingTargetRadius": 2048,
+        "StreamingIntegrityMode": "MinimumRadiusPause",
         "FallenPartsDestroyHeight": -2000
       },
-      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true, "GrassLength": 0.4 } }
+      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": false } }
     },
     "Players": { "$className": "Players", "$properties": { "CharacterAutoLoads": false } },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Luckbound": { "$path": "src/shared" }
     },
+    "TextChatService": {
+      "$className": "TextChatService",
+      "$properties": { "ChatVersion": "TextChatService" }
+    },
     "ServerStorage": {
       "$className": "ServerStorage",
       "WorldBuilder": { "$path": "tools/studio/world/WorldBuilder.luau" },
       "WorldData": { "$path": "tools/studio/world/data" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "WorldCamera": { "$path": "tools/studio/world/WorldCamera.client.luau" },
+        "WorldGrass": { "$path": "tools/studio/world/WorldGrass.client.luau" },
+        "WorldProps": { "$path": "tools/studio/world/WorldProps.client.luau" }
+      }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",

@@ -11,6 +11,24 @@ A set is one script in this folder. It makes a Set, adds meshes built from Shape
     kit.place("RF_HUT", x, z, yaw=30)            # stands on the finished land there
     kit.finish()
 
+Anything that will ever move, glow, burn, flow or change colour is its OWN mesh, never baked into the building:
+
+    kit.mesh("RF_PIT", pit)
+    kit.mesh("RF_PIT_FIRE_GLOW", flames, solid=False, anim="Flicker", effect="Fire")   # _GLOW makes it Neon
+    kit.mesh("FM_SAILS", sails, solid=False, anim="Roll")                              # turns about its own Z, at pivot
+    kit.fit("RF_PIT", "RF_PIT_FIRE_GLOW", at=(0, 1.5, 0))    # before place(): goes along with every RF_PIT placed
+
+anim is one of the game's own motions (PropCore.ANIMS, src/shared/Core/PropCore.luau). pivot is the point it turns or rocks
+about, in the mesh's own axes (default: its origin). effect names what plays on it (EFFECTS below), at the point `emit`
+(default: the middle of the mesh). placements.json carries all of it; the game reads it and no model has to change.
+
+Shops and anything else that shows goods are kept in pieces too: frame, counter, awning, sign, shelves and pedestals apart,
+and each spot where an item can stand marked with show(), holding a plain stand-in until real items exist:
+
+    kit.show("WH_STALL", "SHELF_1", at=(-2, 4, 0), size=(1.6, 1.6, 1.4), stand_in="STAND_IN_BOX")
+
+The land is levelled under each building and banked against its walls: see plots.py for seat="plot" and seat="free".
+
 Run: python tools/run_blender.py -b --factory-startup --python assets/source/world/props/<set>.py -- [--render FOLDER] [--no-export]
 
 Everything here is in Roblox axes and studs: X, Y up, Z. Yaw is in degrees, as CFrame.Angles(0, yaw, 0). A shape's origin is
@@ -18,24 +36,78 @@ the middle of its footprint at ground level. Colours are per face; there are no 
 Writes assets/export/world/props/<set>/*.fbx and placements.json, assets/source/world/props/<set>.blend, and plain meshes in
 tools/studio/world/props/<set>/ (not committed) for the Studio preview. Nothing is uploaded.
 """
-import argparse, json, math, pathlib, sys
+import argparse, json, math, pathlib, re, sys
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT / "assets/source/world/continent")]
-_survey = None
+_survey = _ground = None
+ANIMS = set(re.findall(r"^\t(\w+) = true", (ROOT / "src/shared/Core/PropCore.luau").read_text(encoding="utf-8"), re.M))
+EFFECTS = {
+    "Fire": "flames and a warm flickering light", "Embers": "sparks drifting up", "Smoke": "a slow grey column",
+    "Steam": "short white puffs", "Lamp": "a steady light, brighter at night", "Glow": "brightness rises and falls",
+    "Water": "a still surface that shimmers", "Flow": "running water", "Fall": "falling water with spray at the foot",
+    "Mist": "low drifting haze", "Motes": "fireflies, pollen or magic dust", "Snow": "powder blown off an edge",
+    "Lightning": "a rare arc or flash",
+}
+
+
+LAND_TILES = ROOT / "tools/studio/world/land"
+
+
+class Ground:
+    """The finished land as players see it, read from the exported tiles."""
+
+    def __init__(self):
+        self.trees = {}
+
+    def tree(self, tx, tz):
+        if (tx, tz) not in self.trees:
+            f = LAND_TILES / f"land_x{tx + 8:02}_z{tz + 8:02}.npz"
+            d = np.load(f) if f.exists() else None
+            self.trees[tx, tz] = BVHTree.FromPolygons(d["vertices"].tolist(), d["faces"].tolist(), all_triangles=True) if d else None
+        return self.trees[tx, tz]
+
+    def height(self, x, z):
+        tx, tz, best = int(x // 1024), int(z // 1024), None
+        for a in {0, -1 if x % 1024 < 80 else 0, 1 if x % 1024 > 944 else 0}:  # tile borders wander
+            for b in {0, -1 if z % 1024 < 80 else 0, 1 if z % 1024 > 944 else 0}:
+                tree = self.tree(tx + a, tz + b)
+                hit = tree.ray_cast(Vector((x, 4000, z)), Vector((0, -1, 0)))[0] if tree else None
+                if hit is not None and (best is None or hit.y > best):
+                    best = hit.y
+        return best
 
 
 def ground(x, z):
-    """Finished land height at one point (the mesh may differ by about a stud)."""
-    global _survey
+    """Land height at one point, on the exported land itself, so what stands there touches it. Under water, or before the land
+    is built, it comes from the formula, which is about a stud off and slow. Export props after the land, never before."""
+    global _survey, _ground
     import build_land
     _survey = _survey or build_land.Survey()
+    _ground = _ground or Ground()
+    found = _ground.height(float(x), float(z))
+    if found is not None:
+        return found
     return float(build_land.shape(_survey, np.array([float(x)]), np.array([float(z)]))[0])
+
+
+def lots(town):
+    """The building lots of one town, nearest the middle first: x, z, yaw, wide, deep, from_middle. A lot's +Z side faces its
+    street. Made by town_plan.py."""
+    plans = json.loads((ROOT / "assets/source/world/continent/towns.json").read_text(encoding="utf-8"))
+    return next(t["lots"] for t in plans if t["name"].lower().replace(" ", "_") == town)
+
+
+def arenas(biome):
+    """This biome's three action spots, made by arena_plan.py: x, z, level, half and kind (ring, climb, run)."""
+    rows = json.loads((ROOT / "assets/source/world/continent/arenas.json").read_text(encoding="utf-8"))
+    return [{**r, "kind": r["mesh"]} for r in rows if r["biome"] == biome]
 
 
 def turn(p, yaw):
@@ -133,11 +205,14 @@ class Set:
         ap.add_argument("--render")
         ap.add_argument("--no-export", action="store_true")
         self.args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-        self.name, self.meshes, self.placements, self.views = name, {}, [], {}
+        self.name, self.meshes, self.placements, self.views, self.fitted = name, {}, [], {}, {}
         bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    def mesh(self, name, shape, solid=True):
-        """solid is False for leaves, cloth and other things players pass through."""
+    def mesh(self, name, shape, solid=True, anim=None, effect=None, pivot=(0, 0, 0), emit=None, seat=None):
+        """solid is False for leaves, cloth and other things players pass through. The rest: see the top of this file."""
+        assert anim is None or anim in ANIMS, (name, anim, sorted(ANIMS))
+        assert effect is None or effect in EFFECTS, (name, effect, sorted(EFFECTS))
+        assert np.isfinite(np.array(shape.verts, float)).all(), (name, "a corner has no position")
         me = bpy.data.meshes.new(name)
         me.from_pydata([(x, -z, y) for x, y, z in shape.verts], [], shape.faces)
         layer = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
@@ -153,17 +228,68 @@ class Set:
         count = len(me.loop_triangles)
         assert 0 < count < 10000, (name, count)
         self.meshes[name] = {"object": obj, "solid": solid, "triangles": count}
+        if seat:
+            assert seat in ("plot", "free"), (name, seat)
+            self.meshes[name]["seat"] = seat
+        if anim and anim != "Static":
+            self.meshes[name].update(anim=anim, pivot=[round(float(v), 3) for v in pivot])
+        if effect:
+            low, high = np.min(shape.verts, 0), np.max(shape.verts, 0)
+            self.meshes[name].update(effect=effect, emit=[round(float(v), 3) for v in ((low + high) / 2 if emit is None else emit)])
         return obj
 
+    def fit(self, host, mesh, at=(0, 0, 0), yaw=0, scale=1.0):
+        """Every host placed from now on carries this mesh too, at a point in the host's own axes."""
+        assert mesh in self.meshes and not any(p["mesh"] == host for p in self.placements), (host, mesh)
+        self.fitted.setdefault(host, []).append((mesh, at, yaw, scale))
+
+    def free(self, *names):
+        """These meshes are meant to hang, fly, float on water or stand on something else, so check_world.py leaves them alone."""
+        for name in names:
+            self.meshes[name]["seat"] = "free"
+
     def place(self, mesh, x, z, yaw=0, y=None, sink=0.0, scale=1.0):
-        """y defaults to the finished land. sink buries it a little so no edge floats on a slope."""
-        at = [round(float(x), 2), round((ground(x, z) if y is None else float(y)) - sink, 2), round(float(z), 2)]
+        """y defaults to the finished land. sink buries it a little so no edge floats on a slope; a small piece on a bank is
+        let further in, up to a third of its height, until no side hangs more than 1.5 studs."""
+        if y is None:
+            me = self.meshes[mesh]["object"].data
+            v = np.empty(len(me.vertices) * 3, np.float32)
+            me.vertices.foreach_get("co", v)
+            v = v.reshape(-1, 3) * scale
+            wide, high = np.hypot(v[:, 0], v[:, 1]).max(), np.ptp(v[:, 2])
+            if wide < 12:
+                low = v[v[:, 2] < v[:, 2].min() + 0.6]
+                a = math.radians(yaw)
+                px, pz = low[:, 0] * math.cos(a) - low[:, 1] * math.sin(a) + x, -low[:, 0] * math.sin(a) - low[:, 1] * math.cos(a) + z
+                gap = ground(x, z) + v[:, 2].min() - min(ground(p, q) for p, q in zip(px[:: max(1, len(px) // 12)], pz[:: max(1, len(pz) // 12)]))
+                sink = max(sink, min(gap - 1.5, high / 3))
+        at = [round(float(x), 2), round(float(ground(x, z) if y is None else y) - float(sink), 2), round(float(z), 2)]
         self.placements.append({"mesh": mesh, "at": at, "yaw": round(float(yaw) % 360, 2), "scale": scale})
         src = self.meshes[mesh]["object"]
         o = bpy.data.objects.new(f"{mesh}_at_{len(self.placements)}", src.data)
         o.location, o.rotation_euler, o.scale = (at[0], -at[2], at[1]), (0, 0, math.radians(yaw)), (scale,) * 3
         bpy.context.scene.collection.objects.link(o)
+        host = len(self.placements) - 1
+        for part, offset, turned, size, *slot in self.fitted.get(mesh, ()):
+            p = turn(np.array(offset, float) * scale, yaw) + np.array(at)
+            first = len(self.placements)
+            self.place(part, p[0], p[2], yaw + turned, y=p[1], scale=round(scale * size, 4))
+            self.placements[first]["of"] = host  # the placement it belongs to
+            if slot:
+                self.placements[first]["slot"] = slot[0]
         return at
+
+    def show(self, host, slot, at, size, stand_in=None, yaw=0, kind="goods"):
+        """A place on a host where the game will display something that can be swapped: a shelf space, a pedestal top, a hook,
+        a weapon rack arm. at is the middle of the bottom of the space and size the room there (width, height, depth), in the
+        host's own axes. stand_in is a simple mesh standing there until real items exist. Call before place()."""
+        rows = self.meshes[host].setdefault("slots", {})
+        assert slot not in rows and not any(p["mesh"] == host for p in self.placements), (host, slot)
+        rows[slot] = {"at": [round(float(v), 3) for v in at], "yaw": yaw, "size": list(size), "kind": kind}
+        if stand_in:
+            self.meshes[stand_in]["stand_in"] = True
+            self.fit(host, stand_in, at, yaw)
+            self.fitted[host][-1] += (slot,)
 
     def view(self, name, camera, target):
         """Review picture, Roblox axes."""
@@ -185,6 +311,7 @@ class Set:
     def finish(self):
         print("SET", self.name, len(self.meshes), "meshes", len(self.placements), "placements",
               sum(self.meshes[p["mesh"]]["triangles"] for p in self.placements), "triangles placed", flush=True)
+        print("MOVING", self.name, {k: "/".join(m[w] for w in ("anim", "effect") if w in m) for k, m in self.meshes.items() if "anim" in m or "effect" in m}, flush=True)
         if not self.args.no_export:
             self._export()
         if self.args.render:
@@ -208,7 +335,7 @@ class Set:
             col = me.color_attributes["Col"].data
             np.savez_compressed(cache / f"{name}.npz", vertices=v, faces=np.array([t.vertices for t in me.loop_triangles], np.int32),
                                 colors=np.array([[round(c * 255) for c in col[t.loops[0]].color_srgb[:3]] for t in me.loop_triangles], np.uint8))
-        table = {"meshes": {k: {"solid": m["solid"], "triangles": m["triangles"]} for k, m in self.meshes.items()}, "placements": self.placements}
+        table = {"meshes": {k: {w: v for w, v in m.items() if w != "object"} for k, m in self.meshes.items()}, "placements": self.placements}
         (out / "placements.json").write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8", newline="\n")
         bpy.ops.wm.save_as_mainfile(filepath=str(HERE / f"{self.name}.blend"), compress=True)
 
@@ -218,7 +345,7 @@ class Set:
         # Real land under the set, so a picture shows what a player would see.
         if self.placements:
             at = np.array([p["at"] for p in self.placements])
-            tiles = {(int(x // 1024), int(z // 1024)) for x, _, z in at}
+            tiles = {(int((x + a) // 1024), int((z + b) // 1024)) for x, _, z in at for a in (-350, 350) for b in (-350, 350)}
             s = _survey or build_land.Survey()
             for tx, tz in sorted(tiles)[:12]:
                 pts, y, tri, rim, _ = build_land.build_tile(s, tx, tz)

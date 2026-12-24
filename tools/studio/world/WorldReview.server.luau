@@ -1,6 +1,7 @@
 --!strict
 -- Isolated owner walk of the continent. Not part of the live game: no saves, no rolls, no dungeons.
--- Players start at Wayhaven. Chat "/go <place>" moves to a town or landmark, "/fast" and "/walk" change speed.
+-- Players start at Wayhaven. Chat "/go <place>" moves to a town or landmark, "/fast" and "/walk" change speed. "/props off",
+-- "/props on", "/grass off" and "/grass on" switch the moving parts and the grass for everyone.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,7 +11,7 @@ local Workspace = game:GetService("Workspace")
 local GameConfig = require(ReplicatedStorage.Luckbound.Core.GameConfig) :: any
 local HOME = "Wayhaven"
 
-local world = Workspace:FindFirstChild("World")
+local world = Workspace:FindFirstChild("World") :: any
 if not world then
 	warn(
 		"[WorldReview] The continent has not been built in this file. See docs/world/OPEN_WORLD.md."
@@ -28,22 +29,45 @@ local function find(text: string): BasePart?
 	return nil
 end
 
+-- Open ground near a marker: straight down onto the land with no building over it or beside it.
+local function clearSpot(marker: BasePart): Vector3
+	local props = world:FindFirstChild("Props")
+	local down = RaycastParams.new()
+	down.FilterType = Enum.RaycastFilterType.Include
+	down.FilterDescendantsInstances = { world.Floor, Workspace.Terrain, props }
+	local near = OverlapParams.new()
+	near.FilterType = Enum.RaycastFilterType.Include
+	near.FilterDescendantsInstances = { props }
+	for radius = 14, 134, 12 do
+		for turn = 0, 330, 30 do
+			local angle = math.rad(turn)
+			local from = marker.Position
+				+ Vector3.new(math.cos(angle) * radius, 400, math.sin(angle) * radius)
+			local hit = Workspace:Raycast(from, Vector3.new(0, -900, 0), down)
+			if
+				hit
+				and hit.Instance:IsDescendantOf(world.Floor)
+				and hit.Normal.Y > 0.9
+				and #Workspace:GetPartBoundsInRadius(hit.Position, 7, near) == 0
+			then
+				return hit.Position
+			end
+		end
+	end
+	return marker.Position
+end
+
 local function go(player: Player, marker: BasePart)
 	local character = player.Character
 	if not character then
 		return
 	end
-	local from = marker.Position + Vector3.new(14, 200, 14)
+	local spot = clearSpot(marker)
 	pcall(function()
-		player:RequestStreamAroundAsync(marker.Position, 8)
+		player:RequestStreamAroundAsync(spot, 8)
 	end)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { Workspace.Terrain }
-	local hit = Workspace:Raycast(from, Vector3.new(0, -600, 0), params)
-	character:PivotTo(
-		CFrame.new((if hit then hit.Position else marker.Position) + Vector3.new(0, 5, 0))
-	)
+	local to = Vector3.new(marker.Position.X, spot.Y, marker.Position.Z)
+	character:PivotTo(CFrame.lookAt(spot, to) + Vector3.new(0, 5, 0))
 end
 
 local function command(name: string, action: (Player, string) -> ())
@@ -76,6 +100,11 @@ end)
 command("walk", function(player)
 	speed(player, GameConfig.Scale.WalkSpeed)
 end)
+for _, name in { "Props", "Grass" } do
+	command(string.lower(name), function(_, text)
+		Workspace:SetAttribute(name, string.lower(text) ~= "off")
+	end)
+end
 
 local function onPlayer(player: Player)
 	player.CharacterAdded:Connect(function(character)
