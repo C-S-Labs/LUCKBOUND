@@ -3,6 +3,7 @@
 -- Players start at Wayhaven. Chat "/go <place>" moves to a town or landmark, "/fast" and "/walk" change speed. "/props off",
 -- "/props on", "/grass off" and "/grass on" switch the moving parts and the grass for everyone. "/plan off" shows today's
 -- towns; "/plan on" shows the plain outlines of the proposed ones (docs/world/WORLD_FRAMEWORK.md), which is how it starts.
+-- "/looks" is WorldLooks.server.luau: two buildings with other surfaces, glass, light and motion.
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")

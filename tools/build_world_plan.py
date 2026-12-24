@@ -39,7 +39,7 @@ BEDS = {"home": 4, "noble": 4, "inn": 2, "guard": 4}
 WORKERS = {"shop": 1, "craft": 2, "guard": 4, "faith": 1, "store": 1, "inn": 2, "guild": 3}
 # Parts of Wayhaven whose real models stand in props/city_*.py: planned as before, so nothing else moves, but not drawn. The parts are "lower wall",
 # "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall" and "power".
-MODELLED = set()
+MODELLED = {"lower wall", "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall", "power"}
 CLEAR_FRONT = 26  # nothing stands this far in front of a counter
 
 # What each town is. Radius and landmark height are the framework's table; mix is how many of each building to aim for.
@@ -230,11 +230,13 @@ class Plan:
 
     def terrace(self, middle, radius, kinds, outward, keep, spread=17):
         """Houses joined into a curved row round middle, with an alley after every sixth. kinds is (kind, width) in turn."""
-        a, k, last, count = 0.0, 0, 0, self.people.setdefault(self.group, [0, 0])
+        a, k, last, first, count = 0.0, 0, 0, None, self.people.setdefault(self.group, [0, 0])
         while a < 2 * math.pi:
             kind, wide = kinds[k % len(kinds)]
             tall, deep = SIZES[kind][1] + (k * 7 % 5 - 2) * 3, 24
             turn = wide / (radius - deep / 2 * (not outward))
+            if first is not None and a + turn > first + 2 * math.pi:
+                break  # round again to the first house
             out = np.array([math.cos(a + turn / 2), math.sin(a + turn / 2)])
             here, front = middle + out * radius, out * (1 if outward else -1)
             along = np.array([-out[1], out[0]])
@@ -245,6 +247,7 @@ class Plan:
             if not fits:
                 a, last = a + 3 / radius, 0
                 continue
+            first = a if first is None else first
             count[0] += BEDS.get(kind, 0)
             count[1] += WORKERS.get(kind, 0)
             n = self.uses[kind] = self.uses.get(kind, 0) + 1
@@ -334,11 +337,11 @@ class Plan:
         for side in (-1, 1):
             self.spire(*(at(hill.CROWN, 98, 0) + hill.SIDE * side * 31), facing(*-hill.UP), hill.INNER_Y - 2, 12, 78)
         self.part = "wards"
-        # What stands on each ward. Doors face the way in.
+        # What stands on each ward. Doors face the way in. The angles keep each building between two towers of the outer wall.
         for middle, angle, r, y, kind, label, size in (
-                (H, 62, 194, hill.OUTER_Y, "guard", "Barracks", (52, 30, 24)), (H, 80, 194, hill.OUTER_Y, "guard", "Wardens' hall", (46, 34, 24)),
-                (H, -34, 194, hill.OUTER_Y, "craft", "Royal armoury", (46, 26, 24)), (H, -52, 194, hill.OUTER_Y, "craft", "Royal smith", (46, 26, 24)),
-                (H, -72, 194, hill.OUTER_Y, "store", "Mounts and skiffs", (56, 24, 24)), (H, -91, 194, hill.OUTER_Y, "store", "Storehouse", (46, 24, 24)), (H, -110, 194, hill.OUTER_Y, "store", "Granary", (46, 26, 24)),
+                (H, 62, 194, hill.OUTER_Y, "guard", "Barracks", (52, 30, 24)), (H, 77.5, 194, hill.OUTER_Y, "guard", "Wardens' hall", (46, 34, 24)),
+                (H, -32.5, 194, hill.OUTER_Y, "craft", "Royal armoury", (46, 26, 24)), (H, -55.5, 194, hill.OUTER_Y, "craft", "Royal smith", (46, 26, 24)),
+                (H, -72, 194, hill.OUTER_Y, "store", "Mounts and skiffs", (56, 24, 24)), (H, -101, 194, hill.OUTER_Y, "store", "Storehouse", (46, 24, 24)), (H, -116, 194, hill.OUTER_Y, "store", "Granary", (46, 26, 24)),
                 (hill.INNER, -52, 122, hill.INNER_Y, "faith", "Fate shrine", (40, 54, 26)), (hill.INNER, -82, 124, hill.INNER_Y, "home", "Royal rooms", (52, 36, 24)), (hill.INNER, -110, 124, hill.INNER_Y, "home", "Guest rooms", (46, 32, 24))):
             p = at(middle, r, angle)
             d = (middle - p) / np.hypot(*(middle - p))
@@ -443,10 +446,9 @@ class Plan:
         for radius, kinds, outward in ((420, [("noble", 42), ("guild", 40), ("noble", 40), ("noble", 44), ("guild", 40), ("faith", 34)], False),
                                        (362, [("noble", 38), ("guild", 40), ("noble", 34)], True), (334, [("noble", 34), ("noble", 38), ("faith", 32)], False)):
             made += self.terrace(H, radius, kinds, outward, high, 26)
-        self.part = "wards"
-        # Two pads that move people between them, for those who have already walked the way in once.
-        for name, p, y in (("Light lift: castle", at(H, 384, 28), None), ("Light lift: city", at(hill.INNER, 122, 14), hill.INNER_Y)):
-            self.add("lift", *p, (14, 1.6, 14), 45, self.y(*p) if y is None else y, name, 300)
+        self.part = "lifts"  # always here: the review place's prompts hang on these, inside the pads of the real models
+        for name, p, y in (("Light lift: castle", at(H, 384, 28), None), ("Light lift: city", at(hill.INNER, 122, 17), hill.INNER_Y)):
+            self.add("lift", *p, (10, 0.6, 10), 45, self.y(*p) if y is None else y, name, 300)
         self.part = ""
         # What the real models in props/city_*.py read. A model's +Z faces the street, or away from what a wall protects.
         table = dict(rows=self.rows, walls=self.runs, towers=self.towers, gates=self.gates, wards=self.wards)

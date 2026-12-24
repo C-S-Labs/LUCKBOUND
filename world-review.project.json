@@ -38,12 +38,14 @@
         "WorldModels": { "$path": "tools/studio/world/WorldModels.client.luau" },
         "WorldGround": { "$path": "tools/studio/world/WorldGround.client.luau" },
         "WorldGrass": { "$path": "tools/studio/world/WorldGrass.client.luau" },
-        "WorldProps": { "$path": "tools/studio/world/WorldProps.client.luau" }
+        "WorldProps": { "$path": "tools/studio/world/WorldProps.client.luau" },
+        "WorldLooks": { "$path": "tools/studio/world/WorldLooks.client.luau" }
       }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "WorldReview": { "$path": "tools/studio/world/WorldReview.server.luau" }
+      "WorldReview": { "$path": "tools/studio/world/WorldReview.server.luau" },
+      "WorldLooks": { "$path": "tools/studio/world/WorldLooks.server.luau" }
     }
   }
 }
