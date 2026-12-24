@@ -17,7 +17,9 @@
     "Players": { "$className": "Players", "$properties": { "CharacterAutoLoads": false } },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Luckbound": { "$path": "src/shared" }
+      "Luckbound": { "$path": "src/shared" },
+      "WorldMesh": { "$path": "tools/studio/world/WorldMesh.luau" },
+      "WorldFloor": { "$path": "tools/studio/world/WorldFloor.luau" }
     },
     "TextChatService": {
       "$className": "TextChatService",
@@ -33,6 +35,8 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "WorldCamera": { "$path": "tools/studio/world/WorldCamera.client.luau" },
+        "WorldModels": { "$path": "tools/studio/world/WorldModels.client.luau" },
+        "WorldGround": { "$path": "tools/studio/world/WorldGround.client.luau" },
         "WorldGrass": { "$path": "tools/studio/world/WorldGrass.client.luau" },
         "WorldProps": { "$path": "tools/studio/world/WorldProps.client.luau" }
       }

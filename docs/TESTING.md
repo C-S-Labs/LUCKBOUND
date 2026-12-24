@@ -1045,3 +1045,14 @@ game or saves. Art is greybox on purpose; judge the movement, not the rocks.
 9. With two players: one inside, one outside. The dungeon must stay up for the one inside.
 
 Report: site, what you saw, and whether the camera, light, ground or speed gave it away.
+
+## Test EW2 — the continent (isolated place)
+
+Open `build/world-review.rbxl`, or make it as `docs/world/OPEN_WORLD.md` says, and press Play. Wait about 20 seconds for everything to appear.
+
+1. Chat `/go rimeford`, then the other towns. Each should fill in within a few seconds. Say if anything stays a shadow with no building.
+2. `/fast`, then cross two bridges and a dock. No unseen walls, no falling through.
+3. Walk from one land into the next. Does the ground feel right, and is there always something to walk towards?
+4. `/grass off` and `/props off` if it runs badly, and say which helped.
+
+Report: place name, what you saw, device.

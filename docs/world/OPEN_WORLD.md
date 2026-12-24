@@ -1,7 +1,7 @@
 # Open world and dungeon entrances
 
 Owns the fixed continent, the Astral Realm, and how every biome connects to its procedural dungeons. Architecture is
-build spec §7.12. Per-placement state is `ENTRANCE_TRACKER.csv` (204 rows, generated).
+build spec §7.12. Biome order, town size, defences and spacing: `WORLD_FRAMEWORK.md` (a proposal, not approved). Per-placement state is `ENTRANCE_TRACKER.csv` (204 rows, generated).
 
 **Source:** the owner's handoff of 2026-12-23, `Connections.zip` and `Luckbound-08.zip` (World Study 08). The parts the
 game needs are in `assets/source/world/entrances/`. The Blender study itself (28 MB, not committed) stays in the
@@ -79,7 +79,7 @@ Open the file and press Play. Follow the trail into the rocks. The sign at each 
 
 Isolated in its own Studio place; the live game does not load it. `tools/build_world.py` packs the survey, then
 `rojo build world-review.project.json -o world-review.rbxl`. Open the file and, in Edit mode, run
-`require(game.ServerStorage.WorldBuilder).run()` in the command bar (about 12 minutes), then save. A later Rojo build
+`require(game.ServerStorage.WorldBuilder).run()` in the command bar (about 5 minutes), then save. A later Rojo build
 replaces the built map. In Play: `/go <place>`, `/fast`, `/walk`.
 
 ### How the land is made
@@ -91,17 +91,28 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 | Land | `assets/source/world/continent/build_land.py`, `land_tools.py`, one file per biome in `biomes/` | 188 tiles of 1,024 studs, flat shaded, one colour per face, each under 10,000 triangles |
 | Towns, landmarks, bridges, docks, roadside | `assets/source/world/props/<set>.py`, shared builder `prop_tools.py` | stand on the finished land, found for them at build time |
 | Trees, rocks, plants, grass clumps | `cover_<biome>.py`, shared scatter `cover_tools.py` | avoid roads, towns, landmarks, entrance sites and their paths |
-| Unseen floor | mesh patches of the same land, made by `tools/studio/world/WorldBuilder.luau` | what players stand on; every patch is tested to 0.75 stud and faces that still stray get wedges |
+| Unseen floor | `tools/studio/world/WorldFloor.luau`, from the same triangles kept in `ReplicatedStorage.WorldLand` | two unseen wedges under every land triangle within 128 studs of each player, laid as they move and reused. Run by `WorldGround.client.luau` for the player and `WorldReview.server.luau` for the server |
+| Shapes on the player's side | `WorldModels.client.luau`, shared mesh code `WorldMesh.luau` | builds each model again in play from the packed shapes kept in `ReplicatedStorage`, nearest first: about 5 seconds for what is near, 20 for the rest |
 | Sea and seabed | Roblox terrain, same script | water only |
 | Motion, effects, grass | `WorldProps.client.luau`, `WorldGrass.client.luau` in the same folder | grass is spread round each player, never placed; `/props off` and `/grass off` switch them off |
 
 - **Why not terrain alone:** past about 1,000 studs Roblox simplifies it into smooth blobs, and it cannot be flat shaded
   as `ART_DIRECTION` requires.
+- **Mesh content saved in a place does not reliably draw in play** (2026-12-24). Edit mode shows everything, but a player got only
+  the first few hundred shapes; the rest waited in `ContentProvider.RequestQueueSize` for ever and left shadows with no buildings.
+  Streaming off, sending slowly and freeing memory did not help. Baking the same shapes on the player's side does. Studio allows a
+  player eight unfinished `EditableMesh`es at once, so bake each one (`CreateDataModelContentAsync`), then destroy it. **Uploaded meshes
+  should not need any of this**: `WorldModels` and the packed shapes go when the meshes are uploaded.
+- **The floor is wedges, not meshes,** for the same reason: it was 30,000 unseen mesh patches. Anything that needs the ground should ask
+  `WorldFloor.height(x, z)` rather than cast a ray: only the ground near players exists as parts.
+- **Collision that fills in.** Studio closes long curved or tilted shapes. Railings are therefore not solid; `guard()` in
+  `bridges.py` lists plain walls that the builder lays along each deck. Run `WorldBuilder.strays()` in Edit mode before `run()`
+  to list solid models whose collision blocks open space. It overstates flat paving and rays that start inside a wall.
 - **What must not move:** roads, towns, landmarks and entrance sites keep their surveyed height (`freedom()` in
   `tools/build_world.py`). Rimeford is the exception: its ground is up to 17 studs off the survey 70 studs out.
 - **Walkable ground is kept gentle** (owner, 2026-12-23): where the survey is gentle, `shape()` irons out bumps under about
   200 studs and lowers small relief. Tall things (mesas, standing stones, walls) and steep country keep their shape.
-- **Order matters.** After any land change: `plots.py`, land, then towns, landmarks, action spots, bridges, docks and roadside, then
+- **Order matters.** After any land change: `plots.py`, land, then towns, landmarks, bridges, docks and roadside, then
   the eight `cover_*` sets. **`python tools/export_world.py`** does all of it in order (about ten minutes); name steps to run only
   those. The exports and the `.blend` files are not in git, so a fresh checkout starts with this command.
 - Models stand on the exported land mesh, not on the formula behind it, so nothing floats over a facet.
@@ -116,7 +127,7 @@ away at about 25 degrees and colours a worn collar round the base. Models show 0
 stones and drifts to break the edge. In towns every large solid piece gets a plot; `mesh(seat="plot")` or `seat="free"`
 overrides that. Order: export the town, run `plots.py`, rebuild the land, export the town again.
 
-### Towns, shops and action spots
+### Towns and shops
 
 Owner, 2026-12-23: towns "should be much larger", every item detailed; shops "interactive and interchangeable"; the map "more
 aggressive and action-minigame like" without giving up anything already decided.
@@ -128,10 +139,11 @@ aggressive and action-minigame like" without giving up anything already decided.
 - A shop is an assembly of separate meshes. `prop_tools.show()` marks each spot where goods, a keeper or a customer goes, with a
   plain stand-in for the goods. The spots are `slots` in the set's `placements.json`. In Studio each is an Attachment tagged
   `DisplaySpot` and each stand-in is tagged `StandIn`; nothing in the game reads them yet.
-- `props/arena_plan.py` picks three open spots per biome (`ring`, `climb`, `run`) and writes `continent/arenas.json`;
-  `arena_<biome>.py` builds on them. They are scenery ready for rules: no minigame exists or is approved.
+- **No event spots.** "Action-minigame like" is about style only. Rings, climbs and runs were built in every biome and taken out
+  again the same day (owner, 2026-12-23: climbs and runs "out of scope", no "sanctioned boss rings"). Enemies and bosses belong
+  in the open country, not in marked arenas.
 - `props/check_world.py` checks the finished map: floating, overhanging, swallowed and in-road pieces, plants inside buildings,
-  and spikes in the land. It says nothing useful unless land and props come from the same build. A mesh meant to hang, fly or
+  and spikes in the land. `props/check_shops.py` lists shops a player cannot see into and what is in the way. It says nothing useful unless land and props come from the same build. A mesh meant to hang, fly or
   stand on something else is named in the set's `free()` call and left alone.
 
 ### Moving parts
@@ -158,7 +170,7 @@ From Codex's static review of 2026-12-23, checked here against the code. None of
 - **Seam readiness.** The demo's `Ready` means the server has built the dungeon, not that this client has streamed its floor. Check the
   footing on the client before a crossing, both ways.
 - **Mouths in the continent.** The demo carves Roblox terrain. Continent land is mesh, so each mouth must be cut in
-  `build_land.py` with its floor patches, and V0, V1 and V3 re-proved on the final ground.
+  `build_land.py` (the floor follows it), and V0, V1 and V3 re-proved on the final ground.
 
 ## Remaining scope, in order
 

@@ -673,7 +673,7 @@ def spots(survey, land):
     decks = np.array([(p[0] * scale, -p[1] * scale) for p in decks])
 
     lots = [(q["x"], q["z"], math.hypot(q["wide"], q["deep"]) / 2 + 6) for town in survey.towns for q in town["lots"]]
-    lots = np.array(lots + [(a["x"], a["z"], 75) for a in survey.plots if a.get("set") == "arena"])
+    lots = np.array(lots)
 
     def built(x, z):
         """On a town's lot or in an action spot. Town streets are roads to the survey, so those are clear already."""

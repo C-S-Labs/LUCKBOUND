@@ -395,7 +395,8 @@ def main():
     for name, shape in (("MP_TERRACE", terrace), ("MP_PEDESTAL", pedestal), ("MP_ARMILLARY", axle)):
         kit.mesh(name, shape(), seat="plot" if name == "MP_TERRACE" else None)
     for name, (shape, axis, seconds, spins) in sky_rings().items():
-        kit.mesh("MP_RING_" + name, shape, anim="Spin" if spins else None)
+        # Studio fills a tilted ring in to a solid disc, so only the upright one, which meets the ground, is solid.
+        kit.mesh("MP_RING_" + name, shape, anim="Spin" if spins else None, solid=name == "MERIDIAN")
         if seconds:
             want(kit, "MP_RING_" + name, axis, seconds)
         kit.fit("MP_ARMILLARY", "MP_RING_" + name)

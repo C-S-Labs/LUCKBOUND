@@ -4,12 +4,12 @@ python tools/export_world.py [plots] [land] [props] [cover] [check]     (no name
 
 plots  measures the ground under each building (needs one earlier export of the towns)
 land   the 188 tiles, four runs side by side
-props  towns, landmarks, action spots, bridges, docks, lava and roadside pieces, which stand on the exported land
+props  towns, landmarks, bridges, docks, lava and roadside pieces, which stand on the exported land
 cover  trees, rocks, plants and grass clumps, which keep clear of everything exported before them
 check  looks for anything floating, hanging, buried or in a road
 
 Results go to assets/export/world and tools/studio/world, both ignored by git: they are large and come out the same each
-time. Logs go to build/export_world. Town and arena plans are never remade here, because that moves every lot.
+time. Logs go to build/export_world. The town plan is never remade here, because that moves every lot.
 """
 
 import pathlib
@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROPS = "assets/source/world/props"
 LOGS = ROOT / "build/export_world"
-TOOLS = {"cover_tools", "town_plan", "arena_plan"}  # match the names below but build nothing
+TOOLS = {"cover_tools", "town_plan"}  # match the names below but build nothing
 
 
 def blender(script: str, *args: str) -> bool:
@@ -46,7 +46,7 @@ def scripts(*patterns: str) -> list[tuple[str, ...]]:
 STEPS = {
     "plots": lambda: blender(f"{PROPS}/plots.py"),
     "land": lambda: together([("assets/source/world/continent/build_land.py", "--all", "--part", f"{k}/4") for k in range(4)]),
-    "props": lambda: together(scripts("town_*.py", "landmark_*.py", "arena_*.py", "bridges.py", "docks.py", "flow_*.py", "road_furniture.py")),
+    "props": lambda: together(scripts("town_*.py", "landmark_*.py", "bridges.py", "docks.py", "flow_*.py", "road_furniture.py")),
     "cover": lambda: together(scripts("cover_*.py")),
     "check": lambda: blender(f"{PROPS}/check_world.py"),
 }

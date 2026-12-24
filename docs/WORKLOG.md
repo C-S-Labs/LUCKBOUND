@@ -36,6 +36,33 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 249 — 2026-12-24 — The continent built and playable in Studio, and a world framework to approve
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- Mesh land, eight larger towns, landmarks, bridges, docks, roadside and planting for the whole continent, all from Blender scripts.
+  `python tools/export_world.py` rebuilds every model in order.
+- Play in Studio: buildings outside Wayhaven never drew. `WorldModels` now builds the shapes on the player's side and `WorldFloor` lays
+  the floor under each player. The build fell from 16 minutes to 4. Cause and rules: `docs/world/OPEN_WORLD.md`, "How the land is made".
+- Railings no longer block decks: 708 stretches of bridge and dock swept clear. `WorldBuilder.strays()` lists collision that fills in.
+- Walked in Studio: Rimeford, Bellmeadow and the lower citadel trail (to the first switchback). Highwatch stopped at (2117, -3491).
+- `check_shops.py`: 46 of 98 shops are hard to see into. Not fixed, on purpose (below).
+
+### Decisions made
+- Owner: no event spots. Climbs, runs and boss rings were built, then removed.
+- Owner: settle the map before polishing towns. Layouts and defences should differ; the main kingdoms are the largest.
+- Agent's proposal, **not approved**: `docs/world/WORLD_FRAMEWORK.md`.
+
+### Stopped at
+The framework waits for the owner. Not tested: phones, the upper citadel trail, and the entrance demo after its last fix.
+
+### Next
+1. Owner's answers on the framework: biome order, town table, outposts, second kingdom.
+2. Land pass and plain block-outs at true size, then towns one at a time, Wayhaven first.
+
+**Leftovers:** `WorldModels.client.luau`, `WorldMesh.luau`'s use in play and the packed shapes go once meshes are uploaded and seen in play. Until
+then keep them. The old floor patches and the event spots are already gone.
+
 ## Session 248 — 2026-12-23 — The continent in Studio, and terrain versus mesh land
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

@@ -99,8 +99,6 @@ class Survey:
                 self.easy *= ramp((np.hypot(at[None, :] - x, at[:, None] - z) - r) / 250)
         plots = HERE / "plots.json"  # made by props/plots.py
         self.plots = json.loads(plots.read_text(encoding="utf-8")) if plots.exists() else []
-        arenas = HERE / "arenas.json"  # made by props/arena_plan.py
-        self.plots += json.loads(arenas.read_text(encoding="utf-8")) if arenas.exists() else []
         towns = HERE / "towns.json"  # made by props/town_plan.py
         self.towns = json.loads(towns.read_text(encoding="utf-8")) if towns.exists() else []
         self.town = self.streets(at)

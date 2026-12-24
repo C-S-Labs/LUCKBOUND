@@ -5,9 +5,11 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TextChatService = game:GetService("TextChatService")
 local Workspace = game:GetService("Workspace")
 
+local WorldFloor = require(ReplicatedStorage.WorldFloor) :: any
 local GameConfig = require(ReplicatedStorage.Luckbound.Core.GameConfig) :: any
 local HOME = "Wayhaven"
 
@@ -31,26 +33,20 @@ end
 
 -- Open ground near a marker: straight down onto the land with no building over it or beside it.
 local function clearSpot(marker: BasePart): Vector3
-	local props = world:FindFirstChild("Props")
-	local down = RaycastParams.new()
-	down.FilterType = Enum.RaycastFilterType.Include
-	down.FilterDescendantsInstances = { world.Floor, Workspace.Terrain, props }
-	local near = OverlapParams.new()
-	near.FilterType = Enum.RaycastFilterType.Include
-	near.FilterDescendantsInstances = { props }
+	local props = OverlapParams.new()
+	props.FilterType = Enum.RaycastFilterType.Include
+	props.FilterDescendantsInstances = { world:FindFirstChild("Props") }
 	for radius = 14, 134, 12 do
 		for turn = 0, 330, 30 do
 			local angle = math.rad(turn)
-			local from = marker.Position
-				+ Vector3.new(math.cos(angle) * radius, 400, math.sin(angle) * radius)
-			local hit = Workspace:Raycast(from, Vector3.new(0, -900, 0), down)
-			if
-				hit
-				and hit.Instance:IsDescendantOf(world.Floor)
-				and hit.Normal.Y > 0.9
-				and #Workspace:GetPartBoundsInRadius(hit.Position, 7, near) == 0
-			then
-				return hit.Position
+			local x = marker.Position.X + math.cos(angle) * radius
+			local z = marker.Position.Z + math.sin(angle) * radius
+			local height, normal = WorldFloor.height(x, z)
+			if height and height > 2 and normal.Y > 0.9 then
+				local above = CFrame.new(x, height + 100, z)
+				if #Workspace:GetPartBoundsInBox(above, Vector3.new(12, 199, 12), props) == 0 then
+					return Vector3.new(x, height, z)
+				end
 			end
 		end
 	end
@@ -131,3 +127,19 @@ for _, player in Players:GetPlayers() do
 	task.spawn(onPlayer, player)
 end
 print("[WorldReview] continent ready")
+
+-- The server needs ground under characters too, until their players take them over. A Camera's children stay on the server.
+local hidden = Instance.new("Camera")
+hidden.Name = "ServerFloor"
+hidden.Parent = Workspace
+local update = WorldFloor.follow(hidden)
+RunService.PreSimulation:Connect(function()
+	local places = {}
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			table.insert(places, (root :: BasePart).Position)
+		end
+	end
+	update(places)
+end)

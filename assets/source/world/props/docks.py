@@ -405,7 +405,7 @@ def dock(kit, build, land, name, line, biome):
         bridges.frame_timber(sh, path, look, a, b, piers)
         bridges.wings(sh, path, LOOK[biome], land, a, b, open_end=True)
         build.put(f"DK_{name}_DECK_{k + 1}", sh, path)
-        build.put(f"DK_{name}_RAIL_{k + 1}", bridges.rail_timber(path, look, a, b), path)
+        build.put(f"DK_{name}_RAIL_{k + 1}", bridges.rail_timber(path, look, a, b), path, bridges.guard(path, a, b))
         a = b
     for s in piers:
         build.pier("DK_BENT", lambda w, h: bridges.bent(look, w, h), path, s, -5, HALF * 2, "DK")

@@ -139,15 +139,13 @@ def grass(places, height, color, up, built):
     for road in places["roads"].values():
         for p in road["points"]:
             blot(good, axis, p[0] * SCALE, -p[1] * SCALE, road["width"] / 2 + 3)
-    towns, arenas = SRC / "continent/towns.json", SRC / "continent/arenas.json"
+    towns = SRC / "continent/towns.json"
     for town in json.loads(towns.read_text(encoding="utf-8")) if towns.exists() else []:
         for street in town["streets"]:
             points = np.array(street["points"], float).reshape(-1, 2)
             for p, q in zip(points, points[1:]):
                 for t in np.arange(0, 1, 8 / max(np.hypot(*(q - p)), 8)):
                     blot(good, axis, *(p + (q - p) * t), street["half"] + 3)
-    for spot in json.loads(arenas.read_text(encoding="utf-8")) if arenas.exists() else []:
-        blot(good, axis, spot["x"], spot["z"], max(spot["half"]))  # clear ground to fight and run on
     plots = SRC / "continent/plots.json"  # ground levelled for buildings
     if plots.exists():
         for p in json.loads(plots.read_text(encoding="utf-8")):

@@ -198,6 +198,12 @@ def through(path, a, b, gap, inset):
             yield side, stops, run[0][1]
 
 
+def guard(path, a, b):
+    """What stops a player at the edge, as plain walls (from, to) in world positions. Studio's own collision for a long
+    curved rail fills in the bend and blocks the deck, so rails themselves are not solid."""
+    return [(path.at(s, u(s)), path.at(nxt, u(nxt))) for _, s, _, u, nxt in posts(path, a, b, 10.5, 1.2) if nxt]
+
+
 def rail_timber(path, look, a, b, crooked=0.0):
     sh, wood, r, gap = Shape(), look["wood"], np.random.default_rng(int(a) + 5), 10.5
     for side, stops, u in through(path, a, b, gap, 1.2):
@@ -987,12 +993,16 @@ class Builder:
     def __init__(self, kit, land):
         self.kit, self.land = kit, land
 
-    def put(self, name, shape, path, **how):
+    def put(self, name, shape, path, walls=None, **how):
         """A mesh made in world positions: stored round its own centre, so nothing is far from its origin."""
         v = np.array(shape.verts)
         o = np.round([(v[:, 0].min() + v[:, 0].max()) / 2, v[:, 1].min(), (v[:, 2].min() + v[:, 2].max()) / 2])
         shape.verts = [tuple(p) for p in v - o]
+        if walls:
+            how["solid"] = False
         self.kit.mesh(name, shape, seat="free", **how)
+        if walls:
+            self.kit.meshes[name]["walls"] = [np.round([*(p - o), *(q - o)], 2).tolist() for p, q in walls]
         self.kit.place(name, o[0], o[2], y=o[1])
 
     def shared(self, name, make, x, z, y, yaw, **how):
@@ -1060,7 +1070,7 @@ class Builder:
                 frame_stone(sh, path, look, a, b, piers, RISE[kind], 9, kind, look["trim"] if kind != "stepped" else look["stone"][2])
             wings(sh, path, look, self.land, a, b)
             self.put(f"BR_{name}_DECK_{k + 1}", sh, path)
-            self.put(f"BR_{name}_RAIL_{k + 1}", rail(path, look, a, b), path)
+            self.put(f"BR_{name}_RAIL_{k + 1}", rail(path, look, a, b), path, guard(path, a, b))
             a = b
         stood = []
         for k, s in enumerate(piers):

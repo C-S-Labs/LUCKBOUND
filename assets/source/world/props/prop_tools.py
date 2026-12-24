@@ -104,12 +104,6 @@ def lots(town):
     return next(t["lots"] for t in plans if t["name"].lower().replace(" ", "_") == town)
 
 
-def arenas(biome):
-    """This biome's three action spots, made by arena_plan.py: x, z, level, half and kind (ring, climb, run)."""
-    rows = json.loads((ROOT / "assets/source/world/continent/arenas.json").read_text(encoding="utf-8"))
-    return [{**r, "kind": r["mesh"]} for r in rows if r["biome"] == biome]
-
-
 def turn(p, yaw):
     a = math.radians(yaw)
     return np.array([p[0] * math.cos(a) + p[2] * math.sin(a), p[1], -p[0] * math.sin(a) + p[2] * math.cos(a)])

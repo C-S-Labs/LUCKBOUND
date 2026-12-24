@@ -22,6 +22,7 @@ local SWAY_DISTANCE = 45 -- clumps nearer than this move in the wind; 0 for none
 local HALF, PLOT = 8192, 8 -- as in tools/build_world.py
 
 local Core = ReplicatedStorage:WaitForChild("Luckbound"):WaitForChild("Core")
+local WorldFloor = require(ReplicatedStorage:WaitForChild("WorldFloor")) :: any
 local PropCore = require(Core:WaitForChild("PropCore")) :: any
 local cfg = (require(Core:WaitForChild("GameConfig")) :: any).Ambience.Props
 
@@ -42,6 +43,9 @@ local any = false
 for number = 1, 8 do
 	local list = {}
 	for _, part in all(tostring(number)) do
+		while not part:GetAttribute("Drawn") do -- WorldModels gives it its shape
+			task.wait()
+		end
 		table.insert(list, part :: MeshPart)
 	end
 	table.sort(list, function(a, b)
@@ -125,9 +129,6 @@ end
 
 local moved: { BasePart } = {}
 local frames: { CFrame } = {}
-local ray = RaycastParams.new()
-ray.FilterType = Enum.RaycastFilterType.Include
-ray.FilterDescendantsInstances = { Workspace:WaitForChild("World"):WaitForChild("Floor") }
 
 local function drop(key: number)
 	local clump = clumps[key]
@@ -139,7 +140,7 @@ local function drop(key: number)
 	end
 end
 
-local function plant(i: number, j: number, level: number): boolean
+local function plant(i: number, j: number): boolean
 	local x = (i + chance(i, j, 2)) * SPACING
 	local z = (j + chance(i, j, 3)) * SPACING
 	local list = kinds[growsAt(x, z)]
@@ -148,11 +149,8 @@ local function plant(i: number, j: number, level: number): boolean
 		clumps[key] = false
 		return false
 	end
-	local hit = Workspace:Raycast(Vector3.new(x, level + 150, z), Vector3.new(0, -400, 0), ray)
-	if not hit then
-		return true -- the ground has not streamed in yet: look again later
-	end
-	if hit.Normal.Y < FLAT then
+	local height, normal = WorldFloor.height(x, z)
+	if not height or normal.Y < FLAT then
 		clumps[key] = false
 		return true
 	end
@@ -171,8 +169,8 @@ local function plant(i: number, j: number, level: number): boolean
 	-- Stands on the slope, turned any way round.
 	local yaw = chance(i, j, 6) * math.pi * 2
 	local ahead = Vector3.new(math.cos(yaw), 0, math.sin(yaw))
-	local right = ahead:Cross(hit.Normal).Unit
-	local rest = CFrame.fromMatrix(hit.Position - hit.Normal * SINK, right, hit.Normal)
+	local right = ahead:Cross(normal).Unit
+	local rest = CFrame.fromMatrix(Vector3.new(x, height, z) - normal * SINK, right, normal)
 		* CFrame.new(middle)
 	clumps[key] = {
 		part = part,
@@ -228,7 +226,7 @@ RunService.Heartbeat:Connect(function()
 		local i, j = i0 + step[1], j0 + step[2]
 		if clumps[keyOf(i, j)] == nil and step[3] <= reachOf(i, j) then
 			left -= 1
-			plant(i, j, at.Y)
+			plant(i, j)
 			unfinished = unfinished or clumps[keyOf(i, j)] == nil
 		end
 		cursor += 1

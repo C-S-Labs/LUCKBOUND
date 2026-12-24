@@ -14,9 +14,12 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   walk-through passage works at three Verdant sites with fresh procedural dungeons, in its own Studio place; the live
   game is unchanged. 57 land sites screened: 17 fit, 18 need shaping, 8 need turning, 14 need moving (V2 included).
   1,329 tests pass. **Awaiting owner walk (Test EW1).** Stair passages have geometry
-  and tests only; three families and the Astral Realm are not started. **Continent:** builds in its own place from the survey.
-  Terrain alone was tested and rejected for its look; flat-shaded mesh land over hidden terrain won the comparison and awaits the
-  owner's go-ahead (188 mesh uploads). Open world comes before the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; undecided: alpha entry method, V2 replacement, Crossroads lobby.
+  and tests only; three families and the Astral Realm are not started. **Continent (2026-12-24):** land, eight towns, landmarks, bridges
+  and planting are modelled in Blender and build in their own place in about 5 minutes, with nothing uploaded. Everything draws in play in
+  Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Awaiting owner approval:**
+  `docs/world/WORLD_FRAMEWORK.md` (biome order, town sizes, defences, outposts). Towns are not to be polished before that. Known faults: 46 of
+  98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
+  the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; undecided: alpha entry method, V2 replacement, Crossroads lobby.
 
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,
   pinned main34f6c1e. Newer main runtime remains authoritative;167 scoped donor paths,

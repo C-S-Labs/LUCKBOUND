@@ -460,8 +460,9 @@ class Cover(Set):
         """Whether a mesh put there shows no gap under its foot and is not mostly under the land."""
         if mesh not in self.feet:
             v = np.array([(p.co.x, p.co.z, -p.co.y) for p in self.meshes[mesh]["object"].data.vertices])
-            foot, top = v[v[:, 1] < v[:, 1].min() + 0.6], v[v[:, 1] > v[:, 1].max() - 0.6]
-            self.feet[mesh] = [q[np.argsort(np.arctan2(q[:, 2], q[:, 0]))][:: max(1, len(q) // 10)] for q in (foot, top)]
+            high = np.ptp(v[:, 1])
+            foot, top = v[v[:, 1] <= v[:, 1].min() + max(0.12 * high, 0.6)], v[v[:, 1] >= v[:, 1].max() - 0.6]
+            self.feet[mesh] = [q[np.argsort(np.arctan2(q[:, 2], q[:, 0]))][:: max(1, len(q) // 16)] for q in (foot, top)]
         a = math.radians(yaw)
         for row, side, limit in zip(self.feet[mesh], (1, -1), (1.6, 0.3)):
             gaps = []

@@ -4,15 +4,14 @@
 --
 --     require(game.ServerStorage.WorldBuilder).run()
 --
--- Takes about eleven minutes; Workspace's WorldBuild attribute shows progress. The visible land and props are the Blender
+-- Takes about five minutes; Workspace's WorldBuild attribute shows progress. The visible land and props are the Blender
 -- meshes, made here from the packed data (tools/build_world.py) and kept in the saved place as DataModel content. Players
--- walk on unseen patches of the same mesh. Roblox terrain is only the sea and its floor: Roblox simplifies distant
+-- walk on wedges laid under them in play (WorldFloor.luau). Roblox terrain is only the sea and its floor: Roblox simplifies distant
 -- terrain, so terrain close under the mesh breaks through it from a few hundred studs away (seen 2026-12-23).
 -- 16,384 studs square, sea level at Y = 0.
 
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
-local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
 local Lighting = game:GetService("Lighting")
 local MaterialService = game:GetService("MaterialService")
@@ -21,6 +20,13 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local WorldSites = require(ReplicatedStorage.Luckbound.Content.WorldSites) :: any
+
+local WorldMesh = require(ReplicatedStorage.WorldMesh)
+
+local joined, unpackBytes = WorldMesh.joined, WorldMesh.unpackBytes
+local read, editable, partOf, make =
+	WorldMesh.read, WorldMesh.editable, WorldMesh.partOf, WorldMesh.make
+local MATT = WorldMesh.MATT
 
 local WorldBuilder = {}
 
@@ -32,14 +38,8 @@ local THICK = 64 -- solid ground kept under every surface: thinner terrain can v
 local DEEPEST = -160 -- open sea floor
 local HORIZON = 4096 -- plain sea past the surveyed square, so no edge shows from shore
 local SEABED_LOOK = { Enum.Material.Sand, 0xC9BE94 }
-local MATT = "Matt" -- SmoothPlastic with no shine
--- Walking patches: collision on a large mesh is coarse, so the land is cut into squares, and a square whose collision
--- strays from walkable ground is cut again.
-local PATCH, SMALLEST = 256, 32
-local STRAY = 0.75 -- studs, at the middle of any face; most are far closer
+local GUARD = 6 -- studs of unseen wall along a bridge or dock, one of them below the deck
 local AT_ONCE = 6 -- land tiles in work together
-local FOOTING = 1 -- studs of solid under a face that needs wedges
-local WALKABLE = 0.6 -- upward part of a face's normal
 local FAR = 90 -- props at least this big in any direction are never streamed out
 
 local function rgb(hex: number): Color3
@@ -51,20 +51,6 @@ local function rgb(hex: number): Color3
 end
 
 -- ------------------------------------------------------------------ packed data
-local function joined(folder: Instance): string
-	local parts = folder:GetChildren()
-	table.sort(parts, function(a, b)
-		return a.Name < b.Name
-	end)
-	local text = {}
-	for _, part in parts do
-		table.insert(text, (part :: StringValue).Value)
-	end
-	return table.concat(text)
-end
-local function unpackBytes(folder: Instance): buffer
-	return EncodingService:Base64Decode(buffer.fromstring(joined(folder)))
-end
 
 local clock = os.clock()
 local function breathe(note: string)
@@ -76,110 +62,6 @@ local function breathe(note: string)
 end
 
 -- ------------------------------------------------------------------ meshes
-type Shape = {
-	centre: Vector3, -- where the middle belongs in the mesh's own space
-	points: { Vector3 }, -- round that middle
-	faces: { { number } }, -- three point numbers, counter-clockwise from outside
-	colors: { Color3 }?,
-}
-
-local function read(folder: Instance): Shape
-	local data = unpackBytes(folder)
-	local function f32(i: number): number
-		return buffer.readf32(data, i * 4)
-	end
-	local centre, half, step =
-		Vector3.new(f32(0), f32(1), f32(2)), Vector3.new(f32(3), f32(4), f32(5)), f32(6)
-	local corners, count = buffer.readu32(data, 28), buffer.readu32(data, 32)
-	local at = 36
-	local points = table.create(corners)
-	for i = 1, corners do
-		points[i] = Vector3.new(
-			buffer.readu16(data, at),
-			buffer.readu16(data, at + 2),
-			buffer.readu16(data, at + 4)
-		) * step - half
-		at += 6
-	end
-	local faces, colors = table.create(count), table.create(count)
-	local paint = at + count * 6
-	for i = 1, count do
-		faces[i] = {
-			buffer.readu16(data, at) + 1,
-			buffer.readu16(data, at + 2) + 1,
-			buffer.readu16(data, at + 4) + 1,
-		}
-		at += 6
-		colors[i] = Color3.fromRGB(
-			buffer.readu8(data, paint),
-			buffer.readu8(data, paint + 1),
-			buffer.readu8(data, paint + 2)
-		)
-		paint += 3
-	end
-	return { centre = centre, points = points, faces = faces, colors = colors }
-end
-
-local function normalOf(shape: Shape, face: { number }): Vector3
-	local a, b, c = shape.points[face[1]], shape.points[face[2]], shape.points[face[3]]
-	local normal = (b - a):Cross(c - a)
-	return if normal.Magnitude > 0 then normal.Unit else Vector3.yAxis
-end
-
-local function editable(shape: Shape): EditableMesh
-	local mesh = AssetService:CreateEditableMesh()
-	local ids = mesh:BatchAdd(Enum.MeshAttribute.Vertex, shape.points)
-	local count = #shape.faces
-	local corners = table.create(count)
-	for i, face in shape.faces do
-		corners[i] = { ids[face[1]], ids[face[2]], ids[face[3]] }
-	end
-	local faceIds = mesh:BatchAdd(Enum.MeshAttribute.Face, corners)
-	if shape.colors then
-		-- Every corner of a face shares that face's own normal and colour: that is what makes it flat.
-		local normals = table.create(count)
-		for i, face in shape.faces do
-			normals[i] = normalOf(shape, face)
-		end
-		local normalIds = mesh:BatchAdd(Enum.MeshAttribute.Normal, normals)
-		local colorIds =
-			mesh:BatchAdd(Enum.MeshAttribute.Color, shape.colors, table.create(count, 1))
-		local flat, paint = table.create(count), table.create(count)
-		for i = 1, count do
-			flat[i] = { normalIds[i], normalIds[i], normalIds[i] }
-			paint[i] = { colorIds[i], colorIds[i], colorIds[i] }
-		end
-		mesh:BatchSetFaceAttributes(faceIds, flat)
-		mesh:BatchSetFaceAttributes(faceIds, paint)
-		mesh:RemoveUnused()
-	end
-	return mesh
-end
-
-local function partOf(content: Content, collision: Enum.CollisionFidelity): MeshPart
-	local part = AssetService:CreateMeshPartAsync(content, {
-		CollisionFidelity = collision,
-		RenderFidelity = Enum.RenderFidelity.Precise,
-	})
-	part.Anchored = true
-	part.CanTouch = false
-	part.Material = Enum.Material.SmoothPlastic
-	part.MaterialVariant = MATT
-	part.Color = Color3.new(1, 1, 1)
-	return part
-end
-
--- Converted content is saved inside the place file; the editable copy is not. Studio converts one mesh a frame, which is
--- most of the time a build takes.
-local function make(mesh: EditableMesh, collision: Enum.CollisionFidelity): MeshPart
-	local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(mesh))
-	mesh:Destroy()
-	if result ~= Enum.CreateContentResult.Success then
-		error(`mesh content: {result.Name}`)
-	end
-	return partOf(content, collision)
-end
-
 -- SmoothPlastic has a bright sun spot that Lighting cannot turn off. A plain white roughness map does: flat colour, no
 -- pattern, no shine. The live game needs the same map as one small uploaded image.
 local function setMatt()
@@ -216,172 +98,18 @@ local function group(name: string, stays: boolean): Model
 	return model
 end
 
--- An exact footing for one face: two unseen wedges whose upper sides are the face itself.
-local function footing(a: Vector3, b: Vector3, c: Vector3, parent: Instance)
-	-- The longest side is the base, so both halves are right-angled.
-	local ab, bc, ca = (b - a).Magnitude, (c - b).Magnitude, (a - c).Magnitude
-	if ab >= bc and ab >= ca then
-		a, b, c = c, a, b
-	elseif ca >= bc then
-		a, b, c = b, c, a
-	end
-	local across = (c - a):Cross(b - a)
-	if across.Magnitude < 0.01 then
-		return
-	end
-	local right = across.Unit
-	local down = if right.Y > 0 then -right else right
-	local back = (c - b).Unit
-	local up = back:Cross(right)
-	for side, edge in { b, c } do
-		local wedge = Instance.new("WedgePart")
-		local turn = if side == 1 then 1 else -1
-		wedge.Size = Vector3.new(
-			FOOTING,
-			math.max(math.abs((edge - a):Dot(up)), 0.05),
-			math.max(math.abs((edge - a):Dot(back)), 0.05)
-		)
-		wedge.CFrame = CFrame.fromMatrix((a + edge) / 2, right * turn, up, back * turn)
-			+ down * (FOOTING / 2)
-		wedge.Name = "Footing"
-		wedge.Anchored, wedge.CanTouch, wedge.CastShadow = true, false, false
-		wedge.Material = Enum.Material.SmoothPlastic
-		wedge.Transparency = 1
-		wedge.Parent = parent
-	end
-end
-
--- Unseen solid pieces of one land tile, each as large as its collision stays true. Also returns how many faces no patch
--- fitted, which stand on wedges instead.
-local function buildPatches(shape: Shape, name: string, parent: Instance): (number, number)
-	local middles, up = {}, {}
-	local all = {}
-	for i, face in shape.faces do
-		local normal = normalOf(shape, face)
-		if math.abs(normal.Y) > 1e-3 then -- the border skirts hang straight down
-			middles[i] = (shape.points[face[1]] + shape.points[face[2]] + shape.points[face[3]]) / 3
-			up[i] = normal.Y
-			table.insert(all, i)
-		end
-	end
-	local model = group(name, false)
-	model.Parent = parent
-	local running, made, wedged, failure = 0, 0, 0, nil :: string?
-	local solid = Enum.CollisionFidelity.PreciseConvexDecomposition
-	local cut: ({ number }, number) -> ()
-	-- Whether a patch's collision lies on its walkable faces.
-	local function fits(
-		mesh: EditableMesh,
-		list: { number },
-		low: Vector3,
-		high: Vector3,
-		middle: Vector3
-	): boolean
-		local ok, draft = pcall(partOf, Content.fromObject(mesh), solid)
-		if not ok then
-			return false -- too thin for Studio to make solid
-		end
-		draft.Position = shape.centre + middle
-		draft.Parent = model
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Include
-		params.FilterDescendantsInstances = { draft }
-		local good = true
-		for _, i in list do
-			if up[i] > WALKABLE then
-				local at = shape.centre + middles[i]
-				local from = Vector3.new(at.X, shape.centre.Y + high.Y + 10, at.Z)
-				local down = Vector3.new(0, low.Y - high.Y - 20, 0)
-				local hit = Workspace:Raycast(from, down, params)
-				if not hit or math.abs(hit.Position.Y - at.Y) > STRAY then
-					good = false
-					break
-				end
-			end
-		end
-		draft:Destroy()
-		return good
-	end
-	local function patch(list: { number }, size: number)
-		running += 1
-		task.spawn(function()
-			local ok, problem = pcall(function()
-				local number, points, faces = {}, {}, {}
-				local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-				for _, i in list do
-					local face = {}
-					for k, corner in shape.faces[i] do
-						if not number[corner] then
-							table.insert(points, shape.points[corner])
-							number[corner] = #points
-							low, high =
-								low:Min(shape.points[corner]), high:Max(shape.points[corner])
-						end
-						face[k] = number[corner]
-					end
-					table.insert(faces, face)
-				end
-				local middle = (low + high) / 2
-				for i, point in points do
-					points[i] = point - middle
-				end
-				local mesh = editable({ centre = middle, points = points, faces = faces })
-				if not fits(mesh, list, low, high, middle) then
-					mesh:Destroy()
-					if size > SMALLEST and #list > 1 then
-						cut(list, size / 2)
-						return
-					end
-					for _, i in list do
-						local corners = {}
-						for k, corner in shape.faces[i] do
-							corners[k] = shape.centre + shape.points[corner]
-						end
-						footing(corners[1], corners[2], corners[3], model)
-					end
-					wedged += #list
-					return
-				end
-				local part = make(mesh, solid)
-				part.Name = "Floor"
-				part.Transparency = 1
-				part.CastShadow = false
-				part.Position = shape.centre + middle
-				part.Parent = model
-				made += 1
-			end)
-			if not ok then
-				failure = tostring(problem)
-			end
-			running -= 1
-		end)
-	end
-	cut = function(list: { number }, size: number)
-		local squares: { [number]: { number } } = {}
-		for _, i in list do
-			local key = (middles[i].X // size) * 4096 + middles[i].Z // size
-			squares[key] = squares[key] or {}
-			table.insert(squares[key], i)
-		end
-		for _, square in squares do
-			patch(square, size)
-		end
-	end
-	cut(all, PATCH)
-	while running > 0 do
-		task.wait()
-	end
-	if failure then
-		error(failure)
-	end
-	return made, wedged
-end
-
-local function buildLand(world: Instance, source: Instance): (number, number, number)
+local function buildLand(world: Instance, source: Instance): number
 	local land, floor = group("Land", true), Instance.new("Folder")
-	floor.Name = "Floor"
+	floor.Name = "Floor" -- filled round each player in play, from the tiles kept in WorldLand (WorldFloor)
 	land.Parent, floor.Parent = world, world
-	local triangles, patches, footings = 0, 0, 0
+	local kept = ReplicatedStorage:FindFirstChild("WorldLand")
+	if kept then
+		kept:Destroy()
+	end
+	kept = Instance.new("Folder")
+	kept.Name = "WorldLand"
+	kept.Parent = ReplicatedStorage
+	local triangles = 0
 	local tiles = source:GetChildren()
 	local started, finished, failure = 0, 0, nil :: string?
 	for _, folder in tiles do
@@ -394,13 +122,14 @@ local function buildLand(world: Instance, source: Instance): (number, number, nu
 				local shape = read(folder)
 				local part = make(editable(shape), Enum.CollisionFidelity.Box)
 				part.Name = folder.Name
-				part.CanCollide, part.CanQuery = false, false -- players stand on the patches
+				part.CanCollide, part.CanQuery = false, false -- players stand on WorldFloor
 				part.Position = shape.centre
 				part.Parent = land
 				triangles += #shape.faces
-				local made, wedged = buildPatches(shape, folder.Name, floor)
-				patches += made
-				footings += wedged
+				local i, j = string.match(folder.Name, "^land_x(%d+)_z(%d+)$")
+				folder.Name = `{tonumber(i) :: number - 8}_{tonumber(j) :: number - 8}`
+				folder.Parent = kept
+				part:SetAttribute("Mesh", `WorldLand/{folder.Name}`)
 			end)
 			if not ok then
 				failure = `{folder.Name}: {problem}`
@@ -415,7 +144,7 @@ local function buildLand(world: Instance, source: Instance): (number, number, nu
 	if failure then
 		error(failure)
 	end
-	return triangles, patches, footings
+	return triangles
 end
 
 -- Motions that change a part's light and not its place (PropCore.ANIMS).
@@ -494,6 +223,7 @@ local function buildProps(
 						else Enum.CollisionFidelity.Box
 				)
 				part.Name = place.mesh
+				part:SetAttribute("Mesh", `WorldModels/{set.Name}/{place.mesh}`)
 				if string.sub(place.mesh, -5) == "_GLOW" then
 					part.Material, part.MaterialVariant = Enum.Material.Neon, ""
 				end
@@ -537,6 +267,17 @@ local function buildProps(
 				groups[key] = model
 			end
 			part.Parent = model
+			for _, wall in mesh.walls or {} do
+				local from = part.CFrame * (Vector3.new(wall[1], wall[2], wall[3]) - entry[2])
+				local to = part.CFrame * (Vector3.new(wall[4], wall[5], wall[6]) - entry[2])
+				local guard = Instance.new("Part")
+				guard.Name = "Guard"
+				guard.Anchored, guard.CanTouch, guard.CastShadow = true, false, false
+				guard.Transparency = 1
+				guard.Size = Vector3.new(1, GUARD, (to - from).Magnitude + 0.5)
+				guard.CFrame = CFrame.lookAt((from + to) / 2, to) * CFrame.new(0, GUARD / 2 - 1, 0)
+				guard.Parent = model
+			end
 			placed += 1
 			triangles += entry[3]
 			breathe(`props {set.Name} {placed}`)
@@ -576,6 +317,7 @@ local function buildGrass(
 				part.Name = name
 				part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
 				part:SetAttribute("Middle", shape.centre)
+				part:SetAttribute("Mesh", `WorldModels/{set.Name}/{name}`)
 				part.Position = Vector3.new(count * 10, -1500, 0)
 				part.Parent = folder
 				count += 1
@@ -842,6 +584,69 @@ function WorldBuilder.light()
 	air.Parent = Lighting
 end
 
+-- Review tool, run before run() while the packed data is still here: solid models whose collision, as Studio works it out,
+-- blocks open space a player would try to walk through. Level rays at walking height are compared with the real shape.
+function WorldBuilder.strays(): string
+	local random = Random.new(7)
+	local found, tested = {}, 0
+	for _, set in (ServerStorage :: any).WorldData.Props:GetChildren() do
+		local plan = HttpService:JSONDecode(joined(set.Placements))
+		for name, about in plan.meshes do
+			if not about.solid or about.blades or about.stand_in then
+				continue
+			end
+			local shape = read(set[name])
+			local mesh = editable(shape)
+			local part =
+				partOf(Content.fromObject(mesh), Enum.CollisionFidelity.PreciseConvexDecomposition)
+			part.Position = Vector3.new(0, 5000, 0)
+			part.Parent = Workspace
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Include
+			params.FilterDescendantsInstances = { part }
+			local size = part.Size
+			local hits, wrong, worst = 0, 0, 0
+			for _ = 1, math.clamp(math.floor(math.max(size.X, size.Z) * 2), 30, 240) do
+				local from = Vector3.new(
+					random:NextNumber(-0.5, 0.5) * size.X,
+					-size.Y / 2 + random:NextNumber(0.1, 0.9) * math.min(size.Y, 14),
+					random:NextNumber(-0.5, 0.5) * size.Z
+				)
+				local turn = random:NextNumber(0, 2 * math.pi)
+				local way = Vector3.new(math.cos(turn), 0, math.sin(turn)) * 80
+				local hit = Workspace:Raycast(part.Position + from, way, params)
+				if hit then
+					hits += 1
+					local _, at = mesh:RaycastLocal(from, way)
+					local seen = if at then (at - from).Magnitude else 80
+					if seen - hit.Distance > 2.5 then
+						wrong += 1
+						worst = math.max(worst, seen - hit.Distance)
+					end
+				end
+			end
+			part:Destroy()
+			mesh:Destroy()
+			tested += 1
+			if hits > 5 and wrong / hits > 0.15 then
+				table.insert(found, { name, wrong / hits, worst, math.max(size.X, size.Z) })
+			end
+			breathe(`strays {set.Name} {name}`)
+		end
+	end
+	table.sort(found, function(a, b)
+		return a[2] * a[4] > b[2] * b[4]
+	end)
+	local lines = { `{#found} of {tested} solid models` }
+	for _, row in found do
+		table.insert(
+			lines,
+			string.format("%s %.0f%% worst %.0f size %.0f", row[1], row[2] * 100, row[3], row[4])
+		)
+	end
+	return table.concat(lines, "\n")
+end
+
 function WorldBuilder.run(): string
 	local data = ServerStorage:FindFirstChild("WorldData") :: any
 	assert(data, "no packed data in this file: rebuild it (docs/world/OPEN_WORLD.md)")
@@ -856,7 +661,7 @@ function WorldBuilder.run(): string
 
 	setMatt()
 	buildSea(data.Seabed)
-	local landTriangles, patches, footings = buildLand(world, data.Land)
+	local landTriangles = buildLand(world, data.Land)
 	local placed, propTriangles, sets = 0, 0, {} :: { [string]: boolean }
 	local places = HttpService:JSONDecode(joined(data.Places))
 	local decks, clumps = 0, 0
@@ -869,14 +674,23 @@ function WorldBuilder.run(): string
 	end
 	buildMarkers(world, places)
 	WorldBuilder.light()
-	-- The packed copy has done its job, and the place opens and plays faster without it.
+	-- The shapes stay for WorldModels.client.luau; the rest of the packed copy has done its job.
+	local models = ReplicatedStorage:FindFirstChild("WorldModels")
+	if models then
+		models:Destroy()
+	end
+	if data:FindFirstChild("Props") then
+		for _, set in data.Props:GetChildren() do
+			set.Placements:Destroy()
+		end
+		data.Props.Name = "WorldModels"
+		data.WorldModels.Parent = ReplicatedStorage
+	end
 	data:Destroy()
 	local note = string.format(
-		"done in %.0fs: %d land triangles, %d floor patches, %d faces on wedges, %d props with %d triangles, %d kinds of grass, %d stand-in bridge parts",
+		"done in %.0fs: %d land triangles, %d props with %d triangles, %d kinds of grass, %d stand-in bridge parts",
 		os.clock() - started,
 		landTriangles,
-		patches,
-		footings,
 		placed,
 		propTriangles,
 		clumps,
