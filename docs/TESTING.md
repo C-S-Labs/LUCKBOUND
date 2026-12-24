@@ -82,7 +82,7 @@ Run movement/animation/lock-on Test K on that same integrated runtime.
 | Biome lighting | 15 | Per-world Brightness/Fog per Blueprint §3.3/§4.3/§5.3 |
 | Constants | 12 | Frozen, unique orders, sane reveal durations |
 | **Map assembly** | 33 | **Does a map actually build from the chunk pieces?** |
-| **Ethereal Scape** | 15 | **Is the prebuilt map's scale honest against the art?** |
+| **Ethereal Scape** | 15 | **Is the prebuilt map's scale honest against the art?** (it was prebuilt then; a 41-piece kit now) |
 | **Expedition entry** | 46 | **Who may enter, where do they go, can it be replayed?** |
 
 The table is historical coverage, not an exhaustive live inventory. Run
@@ -138,7 +138,7 @@ faithful enough to test them would be a reimplementation of Roblox.
 | Module | Coverage | What could break without a test noticing | Verified by |
 |---|---|---|---|
 | `Util/ChunkLoader` | indirect | A piece placed at the wrong height or rotation; a mesh stretched by a wrong `SizeY`; scenario attributes missing | Studio walk — **E** below |
-| `Util/PrebuiltLoader` | none | A scene cloned unanchored, at the wrong scale, or without its anchors | Studio walk — **D** |
+| `Util/PrebuiltLoader` | none | A scene cloned unanchored, at the wrong scale, or without its anchors | Nothing: no world uses it today |
 | `Util/PrefabLoader` | partial | A prefab registered from the wrong part; a lost `CollisionFidelity` bake | Studio walk — **B** |
 | `Util/PortalRig` | partial | A portal plane above head height, or a collision hull that blocks the walk-through | Studio walk — **B** |
 | `Core/Net` | none | A remote missing, misnamed, or created twice | Boot — the server errors on a missing remote |
@@ -196,7 +196,7 @@ where the `[Roll]` and `[Expedition]` lines already are.
 |---|---|---|
 | `/fly` | client | Toggle. WASD relative to camera, Space up, Shift down, 120 studs/s. Cancels on respawn. |
 | `/speed <n>` | client | Set walk speed, clamped 1–500. No argument prints the current value. |
-| `/tp <place>` | client | `engine` `gate` `hall` `archive` `training` `observatory` `spawn`. Arrives 20 studs up and drops, so it cannot land you inside a platform. |
+| `/tp <place>` | client | `engine` `gate` (the Shop) `hall` `archive` `training` `spawn`. Arrives 20 studs up and drops, so it cannot land you inside a platform. |
 | `/where` | client | Print your position. |
 | `/worlds` | client | List rollable world ids with their rarities. |
 | `/roll <WORLD_ID>` | **server** | Force your next destination. No argument lists the valid ids. |
@@ -219,10 +219,10 @@ where the `[Roll]` and `[Expedition]` lines already are.
 (`GameConfig.Debug.TestDurationSeconds = 3600`); normal instances retain their
 world duration. Run `/roll verdant_valley test`, then enter through
 the Fate Engine or `/enter`. The stage has `TestMode = true`; check its chunk folders
-against the current content catalogue (VV: 30, SC: 36, ES: 30). Every Id appears once.
+against the current content catalogue (VV: 30, SC: 36, ES: 41). Every Id appears once.
 The first entry remains the arrival and return location even with multiple entry
 variants, and its return offset follows its rotation. Test models use
-`ModelStreamingMode.Persistent`: all 30 folders should exist in **both server and
+`ModelStreamingMode.Persistent`: every folder should exist in **both server and
 client** Explorer, even when flying away from the entry. Straight pieces should
 face along the row; bends and one-socket dead ends cannot all form a continuous
 straight path without repeats. Matching sockets connect where they can stay on the line; incompatible
@@ -263,31 +263,33 @@ roll is not.
 
 ### Test A — the server boots (1 min)
 
-Press **Play**. Output should show every step:
+Press **Play**. Output should show every step (other lines appear between them):
 
 ```
-[LUCKBOUND] boot 1/11: validating content
-[LUCKBOUND] assets: 0 uploaded, 17 placeholder (placeholders render as primitives)
-[LUCKBOUND] 3 rollable world(s) have no chunk kit and cannot be entered: ASTRAL_REACH, EMBERFALL, SKY_CITADEL
+[LUCKBOUND] boot 1/15: drop-in chunk kits
+[LUCKBOUND] boot 2/15: validating content
+[LUCKBOUND] assets: N uploaded, N placeholder (placeholders render as primitives)
+[LUCKBOUND] 2 rollable world(s) have no map and cannot be entered: ASTRAL_REACH, EMBERFALL
+[LUCKBOUND] boot 3/15: building remotes
 ...
-[LUCKBOUND] boot 7/11: ExpeditionSystem
-[LUCKBOUND] boot 8/11: DebugSystem
-[LUCKBOUND] boot 9/11: building the Crossroads
-[HubBuilder] built Crossroads: 5 zones, 436 instances
-[LUCKBOUND] boot 10/11: binding players
-[LUCKBOUND] server ready -- phase 1, true RNG, 15-roll onboarding, expeditions ENABLED
+[LUCKBOUND] boot 11/15: ExpeditionSystem
+[LUCKBOUND] boot 12/15: HubUISystem
+[LUCKBOUND] boot 13/15: DebugSystem
+[LUCKBOUND] boot 14/15: building the Crossroads
+[LUCKBOUND] boot 15/15: binding players
+[LUCKBOUND] hub server ready -- phase 1, true RNG, 15-roll onboarding, expeditions ENABLED
 [LUCKBOUND] client ready
 ```
 
 **The boot numbers are the diagnostic.** If the server stops partway, the last
-`boot N/11` names the step that failed or hung. A stall with no error means a
+`boot N/15` names the step that failed or hung. A stall with no error means a
 yielding call inside that step, not a crash.
 
 You will also see a loud orange `[DebugSystem] DEVELOPER COMMANDS ARE ON`.
 That one is meant to be impossible to miss.
 
 Two of the other lines are **warnings that are meant to be there.** The asset count
-says how much of the art is still placeholder; the "no chunk kit" line is the
+says how much of the art is still placeholder; the "have no map" line is the
 gap between rollable and enterable, printed every boot so it cannot quietly
 grow. Neither is a failure.
 
@@ -336,76 +338,72 @@ Silence is deliberate — an error tells an exploiter where the boundary is.
 
 ### Test C2b — entering from the Fate Engine ⭐ NEW (3 min)
 
-The portal is enterable from the dais while its staircase is unmodelled, so
-the teleport and the biome scripts can be tested now.
+The portal is entered from the dais.
 
 1. **Walk onto the dais.** ✅ Pass: **two** prompts — `[E] ROLL` and
    `[F] ENTER`, stacked, both reachable, neither fighting the other for E.
-2. **Roll first**, so you have a destination. `/roll VERDANT_VALLEY` or
-   `ETHEREAL_SCAPE` if you want a specific one.
+2. **Roll first**, so you have a destination. `/roll VERDANT_VALLEY`,
+   `ETHEREAL_SCAPE` or `SKY_CITADEL` if you want a specific one.
 3. **Hold F.** ✅ Pass: you are teleported into the biome, its lighting
    applies, and the expedition banner and timer appear.
-4. **Return through the portal on the arrival chunk**, or `/leave`. ✅ Pass:
-   the hub's own lighting comes back exactly, Fate is awarded, and the menu
-   reappears.
-5. **Roll a world with no map** (Emberfall, Sky Citadel, Astral Reach) and
+4. **Return through the rift on the arrival chunk**, or `/leave`. ✅ Pass:
+   the hub's own lighting comes back exactly, a reduced Fate award is paid
+   (the boss was not cleared), and the menu reappears.
+5. **Roll a world with no map** (Emberfall or Astral Reach) and
    press F. ✅ Pass: refused politely, and you stay in the hub.
 
 ### Test C2 — the expedition, end to end ⭐ (6 min)
 
-**Passed 2026-09-16.** Kept as the regression pass — it is the test the whole
-§7.1 amendment exists for, and every future change to generation or entry
-should be walked through it again. Roll 5 hands you
+**Passed 2026-09-16** against the old prebuilt map; updated 2026-12-24 for the
+41-piece kit and entry at the Fate Engine, and not re-walked in this form. Kept as
+the regression pass — it is the test the whole §7.1 amendment exists for, and every
+future change to generation or entry should be walked through it again. Roll 5 hands you
 Ethereal Scape, so you can run it inside the first minute of a fresh profile.
 
 1. **Roll until you hold Ethereal Scape.** It is guaranteed at roll 5, and is
    15% of honest rolls after that. The reveal card names it.
-2. **Walk south to the Expedition Gate.** The largest portal in the hub. Or
-   `/tp gate` if you are testing something else and do not want the walk.
+2. **Stay at the Fate Engine.** Entry is there now. The old Expedition Gate in the
+   south is the Shop (§7.8).
 3. Look at the prompt before pressing anything. It should read
    **ENTER · Ethereal Scape** — that text is set *on your client only*, from
-   your last roll, so two players standing at the same gate see different
+   your last roll, so two players standing there see different
    destinations. Check that with a second player if you have one.
-4. **Hold E.** The server log prints one line with everything needed to rebuild
+4. **Hold F.** The server log prints one line with everything needed to rebuild
    the map:
 
 ```
-[Expedition] Player1 -> ETHEREAL_SCAPE  seed 1443871209  prebuilt ES_ENVIRONMENT_FULL  925 parts at 1.00 scale  derived arrival  300s
+[Expedition] Player1 -> ETHEREAL_SCAPE  seed N  N chunks (N mesh, 0 blockout)  scenarios ...  attempt 1  300s  (party of 1)
 ```
 
-That line says which route built the map. A kitted world prints
-`5 chunks (0 mesh, 5 blockout) attempt 1` instead — same slot, different
-summary. `derived arrival` means the scene has no `EntryAnchor` yet and the
-loader guessed; it will read `authored` once one is added.
+Any blockout in that line means a mesh failed to load.
 
 ✅ **Pass conditions, in order of what they tell you:**
 
 | | What it proves |
 |---|---|
-| You arrive standing on the authored islands, not a grey blockout platform | the prebuilt map cloned out of `ServerStorage.LuckboundMaps` |
-| A character reaches a doorway's handle-height, not its skirting | `PrebuiltMap.Scale` is right. v1 shipped ~10× oversized and `0.1` then read too small; v2 is authored at play scale and runs at `1.0` |
-| Nothing falls | the scene is anchored (v2 ships that way; the loader also anchors on clone) |
-| The walk to the temple takes about 70 seconds | the traverse budget. If it drags, `DurationSeconds` is the knob — not `Scale`, which would shrink the art |
-| The sky turns bright and near-white | per-client biome lighting applied |
+| You arrive standing on the authored islands, not a grey blockout platform | the kit's meshes loaded |
+| Nothing falls | the pieces are anchored |
+| The sky turns to orange and purple twilight | per-client biome lighting applied |
 | The banner top-centre counts down from 5:00 | the timer is live |
-| The pieces form a connected run, each labelled | generation produced a *place*, not a pile |
-| Neon posts of matching colour meet where pieces join | the socket grammar held |
-| **The piece before `ES_SKY_TEMPLE` is always `ES_WAYSTONE_RING`** | the reserved-Kind rule is working, on a kit it was not designed against |
+| The pieces form a connected run | generation produced a *place*, not a pile |
+| No road opens onto empty sky | junctions are filled and sealed (§7.4, §7.7) |
+| **The piece before `ES_SANCTUM` is always `ES_TEMPLE_GATE_A` or `_B`** | the reserved-Kind rule is working |
 
-5. **Walk the whole map to the temple.** It is 1152–2432 studs depending on
-   seed — 40–80 seconds at WalkSpeed 32. Time it. If it feels like a slog, the
+5. **Walk the whole map to the Sanctum.** Time it against the 5:00 timer. Players run
+   at 15 studs a second here and sprint at 23.85. If it feels like a slog, the
    world's `MapPathLength` is the knob, not the walk speed.
-6. **Return.** Walk back to the arrival shelf; a small green portal sits a
-   quarter of the way back from where you spawned. Hold E. (`/leave` does the
+6. **Return.** Entering the arena counts as clearing the boss for now, so the exit rift
+   opens there. Use it, or walk back to the entrance rift. (`/leave` does the
    same thing from anywhere.)
 
-✅ Pass: you are back at the Crossroads spawn, **the hub's dark purple lighting
-is exactly as it was**, and you gained +25 Fate.
+✅ Pass: you are back at the Crossroads, **the hub's purple dusk lighting
+is exactly as it was**, and you gained +25 Fate. Leaving before the boss is cleared
+pays half of that, rounded down.
 
 > Lighting not restoring is the bug to watch for here. If the hub stays bright
 > after you return, `ExpeditionController.TRACKED` is missing a property.
 
-7. **Roll Emberfall or Sky Citadel and try the Gate.** (`/roll EMBERFALL`.) ✅ Pass: *"That world has
+7. **Roll Emberfall or Astral Reach and try to enter.** (`/roll EMBERFALL`.) ✅ Pass: *"That world has
    no map yet."* and you stay in the hub. Those worlds have no kit — that is the
    honest current state, not a crash.
 8. **Fall off the edge.** ✅ Pass: the expedition ends, you respawn at the hub,
@@ -413,9 +411,9 @@ is exactly as it was**, and you gained +25 Fate.
 
 #### Determinism, if you want to check it
 
-The seed in that log line is derived from `(userId, TotalRolls, worldId)`, so
-re-entering on the same roll count rebuilds the identical map. Two different
-players never get the same one.
+Every entry mixes fresh randomness into the seed, so entering twice gives two maps.
+The seed is in that log line, and `/seed` shows it. `/enter <seed>` rebuilds the
+identical map.
 
 ### Test C2c — authored entrance and boss-gated exit (§7.8, 10 min)
 
@@ -450,23 +448,15 @@ An absent optional piece must fall back to the role centre; malformed world/chun
 
 ### Test C3 — the hub is walkable (3 min)
 
-**Sky docking check (2026-09-27).** Restart Play after sync and use medium or
-higher graphics (large ships and whales are Detail 2). Observe the galleon/carrier
-for several minutes: first berth attempt is after 30–90 seconds, travel and wide
-turns take additional time. They should approach a backdrop island with clear
-separation (hull 20 studs beyond the island's bounding face, including angled
-approaches), slow to a stationary hold for 12–25 seconds, face alongside, then
-depart. Watch whales at every spawned scale: they should keep wandering and
-never perform a berth hold. In server Explorer, `WanderCanDock` is true only on
-large ship bodies, false on whales/small ships. Headless tests verify those
-content assignments; live avoidance and mesh-clearance behavior require Studio.
+*(The sky docking check that stood here was removed: ships and docking were cut on 2026-10-05. The sky creatures that
+replaced them are in `design/SKY_ECOSYSTEM_CONTRACT.md`.)*
 
 Added after two playtests found geometry that tests could not see. Do this
 before anything else after a scale or layout change.
 
-1. **Stand anywhere on the plaza.** It is a disc 1150 studs across. If you are
+1. **Stand anywhere on the plaza.** It is a disc about 575 studs across. If you are
    on top of a wall or falling, `cylinder()` has regressed.
-2. **Walk all four spokes** — Hall (N), Archive (E), Gate (S), Training (W).
+2. **Walk all four spokes** — Hall (N), Archive (E), Shop (S), Training (W).
    ✅ Pass: no gap between walkway and platform, no step you have to jump.
 3. **Stand at the Fate Engine and turn a full circle.** ✅ Pass: nothing
    encircles it and nothing blocks the approach from any of the four spokes.
@@ -517,6 +507,10 @@ The first thing anyone sees.
 
 ### Test J — the hub menu (5 min) ⭐ NEW
 
+> **Partly replaced by the SIGIL overhaul (2026-09-29).** The side rail and its arrow are gone, so skip steps 1, 2 and 10.
+> Open panels from the Fate Engine menu (**G**) and the ring at top right, and Travel with its key, **T**. Panel, travel, code
+> and settings checks still apply. See `PLAYER_UI.md`.
+
 1. **The rail is there, on the left.** ✅ Pass: a Fate card, an arrow against
    its edge, and seven buttons in this order — **Travel, Party, Fate Tree,
    Rebirth, Shop, Codes, Settings**.
@@ -541,7 +535,7 @@ The first thing anyone sees.
    - **Interface size** — the whole UI grows and shrinks as you drag, live.
    - **Reduce motion** — panels snap rather than slide. **The roll reveal is
      unchanged**, deliberately.
-   - **Music / Effects** — nothing audible yet (the game has no sound), but
+   - **Music / Effects** — only movement makes a sound yet, and it is not routed through the sliders, but
      `SoundService.LuckboundMusic.Volume` should track the slider. Check it in
      the Explorer.
    - **Others' rolls** — needs a second player, or `/roll` from another client.
@@ -763,7 +757,7 @@ in the same server (`Expedition.InstanceMode = "AUTO"`) — **the party logic
 is identical to the live path**, only the hop is missing. Test > Clients and
 Servers > **3 players** > Start.
 
-1. **Player1: rail → Party (P).** ✅ Pass: "Your party", "You are not in a
+1. **Player1: open Party (P, or the Fate Engine menu).** ✅ Pass: "Your party", "You are not in a
    party", and Player2 and Player3 listed under *Players here* with INVITE.
 2. **Player1 invites Player2.** ✅ Pass: toast `Invited Player2.`; Player2
    gets a Roblox notification with **Accept / Decline** *even with the panel
@@ -781,7 +775,7 @@ Servers > **3 players** > Start.
    same map, a few studs apart, with the same banner and the same countdown.
    The server log has one `-> <WORLD> seed N ... (party of 2)` line **per
    player with the same seed**. Player3 stays in the hub.
-8. **Player2 uses the RETURN portal.** ✅ Pass: Player2 home with +25 Fate;
+8. **Player2 uses the RETURN rift.** ✅ Pass: Player2 home with +12 Fate (half, boss not cleared);
    Player1 still on the map, which is still there.
 9. **Player1 returns.** ✅ Pass: map destroyed (no `ExpeditionStage` child
    left), party still intact in both panels.
@@ -811,7 +805,7 @@ accounts in a live server.
    output says `could not acquire profile ... will not persist`, the save
    hand-off lost its race — report it.
 3. **RETURN.** ✅ Pass: teleported back **into the same hub server you
-   left**, again with no title card, +25 Fate.
+   left**, again with no title card, +12 Fate (+25 if the boss was cleared).
 4. **Party of two: A invites B, B accepts, both roll *different* worlds, A
    presses ENTER.** ✅ Pass: both land in the **same new server**, on **A's**
    world, same map. B's own roll is untouched and still waiting for them.
@@ -826,8 +820,8 @@ is the fallback working (the old one filled or closed) — note it, not a fail.
 
 ### Test Q — the Sky Citadel kit, in the world ⭐ NEW (8 min)
 
-The 22 pieces were uploaded on 2026-09-23 and **not one has been stood on**.
-Everything below is a claim the test suite cannot make: it checks numbers, and
+**Done:** the full 36-piece kit has been walked and verified (`STATUS.md`). Kept as the regression pass after any change
+to the kit. Everything below is a claim the test suite cannot make: it checks numbers, and
 these are all claims about what the meshes actually do.
 
 1. **Roll until you get Sky Citadel, enter, and read the output.** ✅ Pass:
@@ -1010,11 +1004,11 @@ Currently worth watching:
 - Does the Epic at roll 8 land as a peak, or pass unnoticed?
 - Does roll 16 — the first honest roll — feel like freedom or like a letdown?
 - Does the Uncommon at roll 5 read as a lift, or as "still not a Rare"?
-- **Is walking through the Gate a payoff, or an anticlimax?** The roll used to
+- **Is entering the portal a payoff, or an anticlimax?** The roll used to
   be the end of the sentence. It now has a destination attached, and whether
   that helps or dilutes it is the thing to watch.
-- Is 1200 studs and WalkSpeed 32 right, now that there is somewhere to walk to?
-  Both are one line in `GameConfig`.
+- Are the map length and the expedition speeds (15 running, 23.85 sprinting) right?
+  Both are in `GameConfig`.
 
 ## Production generation migration - 2026-10-01
 
@@ -1050,7 +1044,14 @@ Report: site, what you saw, and whether the camera, light, ground or speed gave 
 
 Open `build/world-review.rbxl`, or make it as `docs/world/OPEN_WORLD.md` says, and press Play. Wait about 20 seconds for everything to appear.
 
-1. Chat `/go rimeford`, then the other towns. Each should fill in within a few seconds. Say if anything stays a shadow with no building.
+Play starts with plain coloured outlines of the proposed towns: purple landmark, yellow shops with a pale counter in front, white homes, brown
+crafts, red guards, blue shrines, grey stores, orange gates, pink inns, dark doors, turquoise dungeon mouths, light blue barriers and power
+beams, gold rings, darker blue moat. Homes are solid; landmarks and the citadel have rooms to walk into. `/plan off` shows today's towns.
+
+0. In Wayhaven, cross the moat and walk to the castle: inner gate, grand stair, court, great hall, then the stairs to the gallery.
+   Walk each outline (`/go wayhaven` and so on, `/go outpost sunscar`, `/go site v1`). Is it the right size? Can you see every counter
+   from the street? Is anything in the wrong place?
+1. `/plan off`, then `/go rimeford` and the other towns. Each should fill in within a few seconds. Say if anything stays a shadow with no building.
 2. `/fast`, then cross two bridges and a dock. No unseen walls, no falling through.
 3. Walk from one land into the next. Does the ground feel right, and is there always something to walk towards?
 4. `/grass off` and `/props off` if it runs badly, and say which helped.

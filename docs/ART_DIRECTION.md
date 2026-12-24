@@ -39,7 +39,7 @@ Every visual lives in data:
 
 | File | Holds |
 |---|---|
-| `src/shared/Content/Hub/Crossroads.luau` | Theme palette, lighting, all five zones, Fate Engine, islands |
+| `src/shared/Content/Hub/Crossroads.luau` | Theme palette, lighting, the Fate Engine and four districts, islands |
 | `GameConfig.HubLayout` | Named position anchors and hub dimensions |
 | `GameConfig.Portal` | Every PortalRig tunable |
 | `src/shared/Core/UITheme.luau` | Fonts, colours, radii for every screen |
@@ -68,27 +68,28 @@ enforces that the seam exists on every swappable piece.
 `HubBuilder` also skips generation entirely if `Workspace` already contains a
 `Crossroads` — hand-authored geometry always wins over blockout.
 
-> Mesh uploading is covered in `ADDENDUM_ASSET_PIPELINE.md`, which is
-> **explicitly out of scope** until the gameplay loop is proven fun. It is
-> proven for the roll; it is not yet proven for the full loop.
+> Mesh uploading is covered in `ADDENDUM_ASSET_PIPELINE.md`. It was out of scope
+> when this was written; three world kits and the hub have been uploaded since.
+> The open-world continent has **not**: the owner's rule there is "build it,
+> don't upload" (`world/OPEN_WORLD.md`).
 
 ---
 
 ## What exists now
 
-Built to the Biome Blueprint §2. Current state: functional blockout, **very
-dark** — the first thing worth tuning.
+The Crossroads, laid out on the Biome Blueprint §2 compass. The authored hub (v2) is live: each district is a mesh
+prefab, and the blockout below is only the fallback. It was brightened on 2026-09-24. Positions are
+`GameConfig.HubLayout.Anchors`.
 
 | Zone | Position | What's there |
 |---|---|---|
-| Centre | (0,0,0) | Fate Engine: PortalRig @1.5×, 24-stud marble platform, radial rune inlay, 6 orbiting glass shards, gold spotlight |
-| North (−Z) | (0,0,−46) | Hall of Legends: 3-tier semicircular amphitheatre, 5 World-First obelisks, cool museum spotlights |
-| East (+X) | (46,0,0) | Discovery Archive: domed rotunda, 3 rings of orbiting shelves, teal + cosmic trim |
-| South (+Z) | (0,0,46) | Expedition Gate: PortalRig @2×, 12-stud processional, flanking torch pillars |
-| West (−X) | (−46,0,0) | Training Grounds: 30×30 yard, low fence, 3 dummies + boss dummy, warm torches |
+| Centre | (0,0,0) | The Fate Engine. Rolling and expedition entry both happen here |
+| North (−Z) | (0,0,−200) | Hall of Legends, shown as Hall of Champions |
+| East (+X) | (200,0,0) | Discovery Archive |
+| South (+Z) | (0,0,200) | The Shop. Its Id is still `EXPEDITION_GATE`; the old gate is gone (build spec §7.8) |
+| West (−X) | (−200,0,0) | Training Grounds |
 
-Plus 14 deterministic floating islands (seeded, so every server shows one
-skyline) and raised radial walkways.
+The fifth blueprint zone, the Global Observatory, was cut on 2026-09-17.
 
 **Sky traffic (2026-10-05).** The flying boats and ship docking are gone, replaced by the sky creatures: ten
 designs plus the whale, flown by class profile (`Core/FlightCore.luau`, `Controllers/SkyTraffic.luau`, data in
@@ -96,9 +97,8 @@ designs plus the whale, flown by class profile (`Core/FlightCore.luau`, `Control
 decision are in `docs/design/SKY_ECOSYSTEM_CONTRACT.md`. The earlier docking design (galleon/carrier berths on
 backdrop islands) is recorded only in git history.
 
-**Rescaled 2026-09-16.** The hub is 10× its original size; see `STATUS.md`. The
-old 436-instance count predates that and needs re-measuring on the next Studio
-boot — it prints on startup.
+**Rescaled twice.** The hub went to 10× its original size on 2026-09-16, then to half of that on 2026-09-21
+(`WORLD_SCALE = 0.5`). Instance counts in older notes predate both; the current one prints at boot.
 
 Scale is set in two places and they must move together: `GameConfig.HubLayout`
 (dimensions) and `GameConfig.Scale.WalkSpeed` (traversal). Changing one without
@@ -116,8 +116,9 @@ scale remains 1. Gameplay motion and deck seating still need TESTING Test C2c. T
 district; prototype expedition-gate geometry/behavior is removed from fallback builds.
 
 One shared component, instanced per use and reskinned by rarity colour only —
-never duplicated per biome. Fate Engine at 1.5×, Expedition Gate at 2×, and
-every future world portal from the same rig.
+never duplicated per biome. It is the Fate Engine's rig today, at
+`GameConfig.Portal.FateEngineScale`. The Expedition Gate that also used it is gone,
+and expedition doors use `RiftRig` instead (above).
 
 Carries the **2.5-second spin-up**, which Blueprint §1.3 calls the single most
 important UX beat. The reveal banner can never appear before it completes;
@@ -129,10 +130,10 @@ enforced by test.
 
 Plain prose is fine — no numbers or hex codes needed.
 
-### 1. Hub lighting ⭐ (cheapest, highest impact right now)
+### 1. Hub lighting (tuned 2026-09-24; kept for the questions)
 
-Currently a deep dusk: `ClockTime 22`, ambient `rgb(40,35,60)`, fog 150→500.
-It reads as atmospheric but is genuinely hard to see.
+It was a deep dusk that was hard to see. Now it is a readable purple dusk: `ClockTime 5.7`, brightness 3.1, fog
+700→4400. The values live in `Crossroads.Theme`.
 
 - Should it be **readable** (raise ambient) or stay **moody** (add local lights instead)?
 - Is the mood *sacred*, *abandoned*, *humming with machinery*?
@@ -152,7 +153,7 @@ is `RollBuildupSeconds` + the rarity's own reveal duration — 3.7 s for a Commo
 
 ### 3. The Fate Engine
 
-Currently the PortalRig at 1.5× — segmented gold outer ring, neon inner ring,
+The fallback rig is a PortalRig — segmented gold outer ring, neon inner ring,
 ForceField plane, 8 rune plates, floating crystal shards.
 
 - **Machine** (gears, pistons) or **artifact** (stone, runes) or both?
@@ -164,17 +165,18 @@ ForceField plane, 8 rune plates, floating crystal shards.
 Flavour lines, result-card copy, zone labels. All in data — world `Flavor`
 fields and `FateRoll.luau` strings.
 
-### 5. Biomes (Phase 2)
+### 5. Biomes
 
-Verdant Valley, Emberfall and Astral Reach have blueprint palettes and wired
-lighting already. Their *geometry* is Phase 2.
+Verdant Valley, Ethereal Scape and Sky Citadel have live kits. Emberfall and Astral Reach are designed and have wired
+lighting, but no kit in the game. Hollowfen, Azure Coast, Sunscar and Frostveil have land and towns in the open-world
+place only: **no schema and no dungeon kit**. Each world's look is in [`biomes/`](biomes/README.md).
 
 **Sky Citadel now has its section: [`biomes/SKY_CITADEL.md`](biomes/SKY_CITADEL.md)**
 (2026-09-22) — a white futurist castle on floating islands, its palette, its
-props, and a four-piece chunk kit. What follows is kept for the record: the
+props, and a chunk kit that is now 36 pieces. What follows is kept for the record: the
 Biome Blueprint never drafted it
-(§7.4 lists it as a reserved slot). Its lighting values are invented. It needs a
-real section before Phase 2 makes worlds enterable.
+(§7.4 lists it as a reserved slot), its lighting values were invented, and it
+needed a real section before worlds became enterable. It has one now.
 
 ---
 
@@ -449,21 +451,54 @@ in fights it.
 
 ---
 
+## Towns and cities — advanced and abnormal, never plain medieval
+
+**Owner, 2026-12-24:** *"the city should be somewhat advanced, not medieval. this is a world about abnormality as the repo
+describes."* This is the original vision's "stylized fantasy + cosmic mystery" applied to where people live.
+
+**The idea (proposed, shown in Wayhaven's outline): Fate holds the city up.** A town should look as if it could not stand by ordinary means.
+
+| Use | For |
+|---|---|
+| Floating pieces | towers, roofs, bridges and islands with a gap under them, held by a visible gold ring or crystal core |
+| Light barriers | gates, wards and railings of light, beside or instead of iron and timber |
+| Gold rings | the thing that lifts, turns or binds; slow motion, always a separate mesh |
+| Crystal cores | power: at the heart of a keep, a lamp, a lift, a workshop |
+| Runes | on what is powered or guarded, not as wallpaper |
+
+- **Do not** build a plain medieval town: timber frames, thatch, iron portcullises and bare stone keeps with nothing strange
+  about them. A wall, a moat or a keep is fine as a *shape*. How it is held, lit and opened is what must be abnormal.
+- **The style does not change.** It is still the flat-colour, flat-shaded low-poly house style above: no textures, one
+  palette. "Advanced" is shape, light and motion, not surface detail.
+- **Each biome says it differently.** The town takes its own biome's palette and trade. Wayhaven is the main kingdom, so
+  it is the largest and grandest: a grand citadel, a moat and inner walls. Sizes and defences: `world/WORLD_FRAMEWORK.md` §2.
+- **Castles are modelled with walkable interiors from the first mesh:** rooms, doors, stairs and floors. Walls, roofs, doors
+  and furniture are separate pieces. Leave camera room: 16 studs to the ceiling, and 24 across where players fight or talk.
+- **Leave room for people.** An autonomous NPC system comes later (not started). Doors open on free ground, streets connect,
+  and rooms have a use.
+- Anything that glows, turns, floats or opens is **its own mesh**, so it can be animated.
+
+The towns built before this decision are plainer than this and are not rebuilt yet.
+
+---
+
 ## Current defaults
+
+Read from `Content/Hub/Crossroads.luau` and `GameConfig` on 2026-12-24. The code wins if they differ.
 
 | Thing | Value |
 |---|---|
-| Ambient / Outdoor | `rgb(72,66,96)` / `rgb(96,88,128)` |
-| ColorShift_Top | `rgb(90,70,140)` |
-| Fog | `rgb(30,25,50)`, 700 → 4400 |
-| Brightness / ClockTime | 2.6 / 4.5 (brightness pass, 2026-09-16) |
+| Ambient / Outdoor | `rgb(104,96,132)` / `rgb(138,128,172)` |
+| ColorShift_Top | `rgb(214,184,236)` |
+| Fog | `rgb(96,80,128)`, 700 → 4400 |
+| Brightness / ClockTime | 3.1 / 5.7 (brightness pass, 2026-09-24) |
 | Marble / Gold accent | `rgb(226,221,234)` / `rgb(230,178,74)` |
-| Hub diameter (playable) | 1150 studs |
-| Visual extent (scenery) | 4000 studs |
-| Zone ring radius | 400 studs |
-| Zone platforms | 210–320 studs (four districts; the Observatory was cut) |
-| WalkSpeed | 32 (Roblox default is 16) |
-| Walkways | 44 studs wide, raised 6 (gate processional 72) |
+| Hub diameter (playable) | 575 studs (1150 × `WORLD_SCALE` 0.5) |
+| Visual extent (scenery) | 2000 studs |
+| Zone ring radius | 200 studs |
+| Zone platforms | 105–160 studs (four districts; the Observatory was cut) |
+| WalkSpeed | 24 in the hub (Roblox default is 16) |
+| Walkways | 22 studs wide, raised 0.75 (shop approach 36) |
 | Portal spin-up | 2.5 s |
 | Reveal total | Common 3.7 s → Mythic 6.7 s |
 

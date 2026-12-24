@@ -1,6 +1,6 @@
 # LUCKBOUND — Project Status
 
-**Last updated:** 2026-12-23 · slimmed for token use. The full previous version, with every closed item and walk
+**Last updated:** 2026-12-24 · slimmed for token use. The full previous version, with every closed item and walk
 report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an item below points to it.
 
 > **New conversation?** Read `INDEX.md` → `AGENTS.md` → the top entry of `docs/WORKLOG.md` → this file.
@@ -12,14 +12,16 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 - **Open world and dungeon entrances, first draft (2026-12-23, `claude/luckbound-world-dungeon-integration-bb1c45`, isolated):** the owner's
   handoff is in the repo as data (68 dungeons, 204 placements, 60 surface sites, continent heights). One reusable
   walk-through passage works at three Verdant sites with fresh procedural dungeons, in its own Studio place; the live
-  game is unchanged. 57 land sites screened: 17 fit, 18 need shaping, 8 need turning, 14 need moving (V2 included).
-  1,329 tests pass. **Awaiting owner walk (Test EW1).** Stair passages have geometry
+  game is unchanged. 1,329 tests pass. **Awaiting owner walk (Test EW1).** Stair passages have geometry
   and tests only; three families and the Astral Realm are not started. **Continent (2026-12-24):** land, eight towns, landmarks, bridges
   and planting are modelled in Blender and build in their own place in about 5 minutes, with nothing uploaded. Everything draws in play in
-  Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Awaiting owner approval:**
-  `docs/world/WORLD_FRAMEWORK.md` (biome order, town sizes, defences, outposts). Towns are not to be polished before that. Known faults: 46 of
+  Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Framework approved 2026-12-24**
+  (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built and wait for the owner's walk. Every one of
+  the 57 land entrance spots passes the terrain screen (43 as surveyed, 14 turned a quarter); 35 have 3 to 7 dungeons to choose from, 8 have one,
+  14 have none yet. Picking and swapping dungeons is not built. No town is rebuilt before the walk. Known faults: 46 of
   98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
-  the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; undecided: alpha entry method, V2 replacement, Crossroads lobby.
+  the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; undecided: what the roll is for, alpha entry method, where players start, V2, Crossroads lobby. The king with
+  quests and the second, dark kingdom are ideas only.
 
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,
   pinned main34f6c1e. Newer main runtime remains authoritative;167 scoped donor paths,

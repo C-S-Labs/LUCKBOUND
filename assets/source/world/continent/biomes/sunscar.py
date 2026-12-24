@@ -4,8 +4,8 @@ Canyon country. Every rock face, on canyon walls and mesas alike, steps at the s
 step it belongs to, so the strata line up across the whole desert. Between the rocks lie crescent dunes, hardpan cut by dry
 washes, and wind-carved ridges.
 """
-import pathlib
 import numpy as np
+import grounds
 from land_tools import crest, drift, noise, ramp, rgb
 
 # Open ground (sand), its second tone, rock, lighter rock layer.
@@ -46,7 +46,7 @@ CLIFF_ROAD = ((332, 3154), (609, 3378), (548, 3737), (450, 4131), (649, 4445), (
               (2397, 4170), (2404, 3806), (2304, 3376))
 
 # The survey, so paint() can tell how high a face stands above the open ground. Rows run north to south, 32 studs apart.
-GROUND = np.load(pathlib.Path(__file__).parents[2] / "entrances/ground.npz", allow_pickle=False)["height_cm"][::-1] * 0.16
+GROUND = grounds.load()
 
 # Review pictures: Roblox camera position, then target.
 VIEWS = {

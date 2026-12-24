@@ -3,19 +3,22 @@
     python tools/build_entrances.py
 
 Reads assets/source/world/entrances/ (connections.csv is the authority for every approach, sites.json for positions,
-ground.npz for the continent's heights, progress.json for what people have drafted, built, played or approved) and writes:
+progress.json for what people have drafted, built, played or approved) and the ground as built, from continent/grounds.py. Writes:
   src/shared/Content/Entrances/Catalogue.luau      68 catalogue entries
   src/shared/Content/WorldSites/Surveyed.luau      60 surface sites + 7 Astral Realm regions
   docs/world/ENTRANCE_TRACKER.csv                  one row per proposed placement (204)
   tools/studio/entrance_review/ReviewTerrain.luau  real ground round the test sites
 Needs numpy. Terrain results are a SCREEN of one passage footprint, never an approval.
 """
-import csv, json, math, pathlib, re
-import numpy as np
+import csv, json, math, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets/source/world/entrances"
+sys.path.insert(0, str(SRC.parent / "continent"))
+import grounds  # noqa: E402
+
 SCALE = 16  # studs per Blender unit; +Y north becomes -Z
+# V0, V1 and V3 are in the review place; V4, S2 and S4 wait there unread for the stair prototype.
 # Test sites and how much ground to show: cells each side of the contact, 32 studs a cell.
 REVIEW = {"V0": 26, "V1": 26, "V3": 26, "V4": 12, "S2": 12, "S4": 12}
 
@@ -58,34 +61,13 @@ def module(path, note, rows):
     path.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
-def config(name):
-    text = (ROOT / "src/shared/Core/GameConfig.luau").read_text(encoding="utf-8")
-    block = text[text.index("WorldEntrance = {"):]
-    return float(re.search(rf"\b{name} = ([\d.]+)", block).group(1))
-
-
 def screen(site_id, sites, ground, roads, turned=0.0):
     """Would one walk-through passage sit here? Heights in studs against the contact."""
     x0, y0, z0 = sites[site_id]["position"]
-    yaw = sites[site_id]["yaw"] + turned
-    quarters = math.floor(yaw / (math.pi / 2) + 0.5)
-    left = yaw - quarters * math.pi / 2
-    side = -1 if left < 0 else 1
-    lead, cross, end, wall = (config(k) for k in ("LeadStuds", "CrossStuds", "ExitStuds", "WallThickness"))
-    contact = (math.sin(left) * lead, math.cos(left) * lead)
-    pts = [(contact, config("MouthWidth") / 2), ((0, 0), config("PathWidth") / 2),
-           ((side * cross, 0), config("PathWidth") / 2), ((side * cross, -end), config("ExitWidth") / 2)]
-    lo = [min(p[i] - (w + wall) for p, w in pts) for i in (0, 1)]
-    hi = [max(p[i] + (w + wall) for p, w in pts) for i in (0, 1)]
-    lo[1], hi[1] = -end, max(contact[1], config("PathWidth") / 2 + wall)
-    turn = quarters * math.pi / 2
-
-    def local(px, py):  # Blender units -> passage studs
-        dx, dz = (px - x0) * SCALE, -(py - y0) * SCALE
-        return dx * math.cos(turn) - dz * math.sin(turn) + contact[0], dx * math.sin(turn) + dz * math.cos(turn) + contact[1]
+    lo, hi, contact, local = grounds.passage(sites[site_id]["yaw"] + turned)
 
     def inside(px, py, pad=0):
-        u, v = local(px, py)
+        u, v = local((px - x0) * SCALE, (py - y0) * SCALE)
         return lo[0] - pad <= u <= hi[0] + pad and lo[1] - pad <= v <= hi[1] + pad and math.hypot(u - contact[0], v - contact[1]) > 20
 
     heights = []
@@ -96,7 +78,7 @@ def screen(site_id, sites, ground, roads, turned=0.0):
                 heights.append(ground[int((py + 512) // 2), int((px + 512) // 2)])
     cut, fill = (max(heights) - z0) * SCALE, (z0 - min(heights)) * SCALE
     road = any(inside(p[0], p[1]) for line in roads.values() for p in line)
-    near = [k for k, s in sites.items() if k != site_id and inside(*s["position"][:2], pad=config("ShoulderStuds"))]
+    near = [k for k, s in sites.items() if k != site_id and inside(*s["position"][:2], pad=grounds.config("ShoulderStuds"))]
     why = []
     if min(heights) <= 0.5:
         why.append("water in footprint")
@@ -117,25 +99,19 @@ def screen(site_id, sites, ground, roads, turned=0.0):
     return verdict, "; ".join(why), round(cut, 1), round(fill, 1)
 
 
-def best_turn(site_id, sites, ground, roads):
-    """The surveyed facing if it is usable, else the better quarter turn at the same contact. Never back down the trail."""
-    rank = {"FITS": 0, "SHAPE": 1, "MOVE": 2}
-    options = [(turn, screen(site_id, sites, ground, roads, turn)) for turn in (0.0, math.pi / 2, -math.pi / 2)]
-    turn, fit = options[0]
-    if fit[0] != "MOVE":
-        return 0.0, fit
-    better = min(options[1:], key=lambda o: (rank[o[1][0]], o[1][3]))
-    if better[1][0] == "MOVE":
-        return 0.0, fit
-    side = "left" if better[0] > 0 else "right"
-    why = "; ".join(filter(None, [f"surveyed facing fails ({fit[1]}); usable turned {side}", better[1][1]]))
-    return better[0], ("TURN", why) + better[1][2:]
+def facing(site_id, sites, ground, roads, turn):
+    """The screen at the one facing the ground was levelled for (grounds.turns), so the data and the land always agree."""
+    fit = screen(site_id, sites, ground, roads, turn)
+    if not turn or fit[0] == "MOVE":
+        return fit
+    note = f"turned {'left' if turn > 0 else 'right'} of the surveyed facing"
+    return ("TURN" if fit[0] == "FITS" else fit[0], "; ".join(filter(None, [note, fit[1]]))) + fit[2:]
 
 
 def main():
     data = json.loads((SRC / "sites.json").read_text(encoding="utf-8"))
     sites, realm, roads = data["paths"], data["realm"], data["roads"]
-    ground = np.load(SRC / "ground.npz", allow_pickle=False)["height_cm"] / 100
+    ground = grounds.load()[::-1] / SCALE  # as built, south row first
     progress = json.loads((SRC / "progress.json").read_text(encoding="utf-8"))
     with open(SRC / "approaches.csv", encoding="utf-8-sig", newline="") as f:
         surveyed = {r["site"]: r for r in csv.DictReader(f)}
@@ -143,10 +119,9 @@ def main():
         rows = list(csv.DictReader(f))
     assert len(rows) == 204 and len(sites) == 60 and len(realm) == 7
 
-    fits, turns = {}, {}
-    for k in sites:
-        turns[k], fits[k] = (0.0, ("OTHER", "lake mooring; needs the water prototype", None, None)) if k[0] == "L" \
-            else best_turn(k, sites, ground, roads)
+    turns = {k: float(grounds.turns().get(k, 0)) for k in sites}
+    fits = {k: ("OTHER", "lake mooring; needs the water prototype", None, None) if k[0] == "L"
+            else facing(k, sites, ground, roads, turns[k]) for k in sites}
     out = []
     for k, s in sites.items():
         x, y, z = s["position"]

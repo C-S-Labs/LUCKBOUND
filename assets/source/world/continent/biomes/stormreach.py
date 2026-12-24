@@ -3,8 +3,8 @@
 One wind made this place. Everything leans down it: slate slabs with long backs and broken lee edges, the rock layers in
 the cliffs, the teeth on the ridges. Scree fans pile up below the walls, and one trail climbs the mountain to the Sky Citadel.
 """
-import pathlib
 import numpy as np
+import grounds
 from land_tools import crest, noise, ramp, rgb, roll
 
 # Open ground, its second tone, rock, darker rock layer.
@@ -32,7 +32,7 @@ VIEWS = {
     "above": ((3600, 3400, -1900), (3700, 300, -4200)),
 }
 
-GROUND = np.load(pathlib.Path(__file__).resolve().parents[2] / "entrances/ground.npz", allow_pickle=False)["height_cm"][::-1] * 0.16
+GROUND = grounds.load()
 DZ, DX = np.gradient(GROUND, 32)
 
 

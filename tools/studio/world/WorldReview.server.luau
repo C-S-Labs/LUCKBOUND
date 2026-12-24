@@ -1,11 +1,14 @@
 --!strict
 -- Isolated owner walk of the continent. Not part of the live game: no saves, no rolls, no dungeons.
 -- Players start at Wayhaven. Chat "/go <place>" moves to a town or landmark, "/fast" and "/walk" change speed. "/props off",
--- "/props on", "/grass off" and "/grass on" switch the moving parts and the grass for everyone.
+-- "/props on", "/grass off" and "/grass on" switch the moving parts and the grass for everyone. "/plan off" shows today's
+-- towns; "/plan on" shows the plain outlines of the proposed ones (docs/world/WORLD_FRAMEWORK.md), which is how it starts.
 
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 local TextChatService = game:GetService("TextChatService")
 local Workspace = game:GetService("Workspace")
 
@@ -21,11 +24,52 @@ if not world then
 	return
 end
 
+-- What makes way for the outlines: today's towns, and trees and rocks inside the new town limits.
+local plan = world:FindFirstChild("Plan")
+local swapped: { [Instance]: Instance } = {}
+if plan then
+	local towns = HttpService:JSONDecode(plan:GetAttribute("Towns"))
+	for _, model in world.Props:GetChildren() do
+		if string.sub(model.Name, 1, 5) == "town_" then
+			swapped[model] = world.Props
+		elseif string.sub(model.Name, 1, 6) == "cover_" then
+			for _, part in model:GetChildren() do
+				local at = (part :: BasePart).Position
+				for _, town in towns do
+					if
+						math.sqrt((at.X - town.at[1]) ^ 2 + (at.Z - town.at[2]) ^ 2) < town.radius
+					then
+						swapped[part] = model
+						break
+					end
+				end
+			end
+		end
+	end
+end
+local function showPlan(on: boolean)
+	if plan then
+		plan.Parent = if on then world else ServerStorage
+		for item, home in swapped do
+			item.Parent = if on then ServerStorage else home
+		end
+	end
+end
+showPlan(true)
+
 local function find(text: string): BasePart?
 	local wanted = string.lower(text)
 	for _, item in world:GetChildren() do
 		if item:IsA("BasePart") and string.find(string.lower(item.Name), wanted, 1, true) then
 			return item
+		end
+	end
+	if plan and plan.Parent == world then
+		for _, model in plan:GetChildren() do
+			local name = string.lower(model.Name)
+			if string.sub(name, 1, 7) == "outpost" and string.find(name, wanted, 1, true) then
+				return model:FindFirstChildWhichIsA("BasePart")
+			end
 		end
 	end
 	return nil
@@ -35,7 +79,8 @@ end
 local function clearSpot(marker: BasePart): Vector3
 	local props = OverlapParams.new()
 	props.FilterType = Enum.RaycastFilterType.Include
-	props.FilterDescendantsInstances = { world:FindFirstChild("Props") }
+	props.FilterDescendantsInstances =
+		{ world:FindFirstChild("Props"), world:FindFirstChild("Plan") }
 	for radius = 14, 134, 12 do
 		for turn = 0, 330, 30 do
 			local angle = math.rad(turn)
@@ -101,6 +146,24 @@ for _, name in { "Props", "Grass" } do
 		Workspace:SetAttribute(name, string.lower(text) ~= "off")
 	end)
 end
+
+command("plan", function(_, text)
+	showPlan(string.lower(text) ~= "off")
+	-- Whoever stands where a building has just appeared goes back to that town's middle.
+	for _, player in if plan then Players:GetPlayers() else {} do
+		local at = player.Character and player.Character:GetPivot().Position
+		for _, town in HttpService:JSONDecode((plan :: any):GetAttribute("Towns")) do
+			local marker = find(town.name)
+			if
+				at
+				and marker
+				and (Vector3.new(town.at[1], at.Y, town.at[2]) - at).Magnitude < town.radius
+			then
+				go(player, marker)
+			end
+		end
+	end
+end)
 
 local function onPlayer(player: Player)
 	player.CharacterAdded:Connect(function(character)

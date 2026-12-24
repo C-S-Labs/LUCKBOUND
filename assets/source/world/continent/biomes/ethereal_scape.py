@@ -3,8 +3,8 @@
 One shape makes the whole biome: puffs(), a pile of round domes that meet in sharp creases. Large puffs under the terraces
 give every rim a cloud's outline; small ones standing in a cliff become its fluted columns.
 """
-import pathlib
 import numpy as np
+import grounds
 from land_tools import noise, ramp, rgb
 
 # From the owner's palette in docs/biomes/ETHEREAL_SCAPE.md: AetherMintGrass, a lighter mint, Cloudstone, a darker Cloudstone.
@@ -119,7 +119,7 @@ def relief(g):
     return ground + (face - ground) * g.steep
 
 
-GROUND = np.load(pathlib.Path(__file__).resolve().parents[2] / "entrances/ground.npz", allow_pickle=False)["height_cm"][::-1] * 0.16
+GROUND = grounds.load()
 SLOPE = np.hypot(*np.gradient(GROUND, 32))
 NEAR = np.max([np.roll(SLOPE, (a, b), (0, 1)) for a in range(-2, 3) for b in range(-2, 3)], 0)  # steepest within about 70 studs
 

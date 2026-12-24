@@ -1,7 +1,7 @@
 # Open world and dungeon entrances
 
 Owns the fixed continent, the Astral Realm, and how every biome connects to its procedural dungeons. Architecture is
-build spec §7.12. Biome order, town size, defences and spacing: `WORLD_FRAMEWORK.md` (a proposal, not approved). Per-placement state is `ENTRANCE_TRACKER.csv` (204 rows, generated).
+build spec §7.12. Biome order, town size, defences and spacing: `WORLD_FRAMEWORK.md`. Per-placement state is `ENTRANCE_TRACKER.csv` (204 rows, generated).
 
 **Source:** the owner's handoff of 2026-12-23, `Connections.zip` and `Luckbound-08.zip` (World Study 08). The parts the
 game needs are in `assets/source/world/entrances/`. The Blender study itself (28 MB, not committed) stays in the
@@ -21,9 +21,24 @@ millrace text, which the cliff path supersedes.
 ## Open, owner decides
 
 - Whether the floating Crossroads becomes a separate preparation lobby. **No server split is approved.**
-- Whether this work lands before or after the 31 January 2027 alpha, which is built on roll-then-enter. Until that is
-  answered the live game is untouched: everything here runs in its own place.
-- V2 is a poor Verdant site (below). V3 is the proposed replacement.
+- **What the roll is for** once dungeons are found by walking. The original vision rests the game on it ("you roll for worlds"). Proposal: a
+  roll decides which dungeon of a spot's list opens, and its condition. Open with it: whose roll counts when parties differ, and what a
+  Mythic means if anyone can walk to the Astral Realm.
+- **How the alpha enters dungeons**: by walking in, or by roll-then-enter as the live game does now. Until that is answered the live game is
+  untouched: everything here runs in its own place.
+- **Where players start**: the Crossroads, or Wayhaven.
+- **Runs**: whether the expedition timer still ends one, and whether a second party joins a dungeon in use or gets its own.
+- When a spot changes its dungeon: on a timer, or after each run. Never with a party inside.
+- V2 failed on the survey's ground and fits since `grounds.py`. Keep V2, or use V3 as the test place does?
+
+- **Bigger snow and volcano lands, and ways up.** The owner finds both small beside the plains and sees no way to a peak (2026-12-24, an opinion, not
+  an order). Emberfall is about as large as Verdant Valley; its volcano is a small part of it. Only Stormreach's citadel trail climbs a mountain.
+- 32 rotation courts and 16 boss and anomaly reserves are still in `continent/places.json`, though event spots were dropped. Planting and
+  roadside keep clear of them. Drop them, or keep them as open ground for roaming enemies?
+
+**Needed, not written:** spec amendments for live entrances (selection, who owns a run, and changes to §3.5, §7.1, §7.2 and §7.8: a one-frame passage
+needs both copies on one server, while §7.2 sends each party to its own), for the continent in the live place (spawn, travel, towns) and for
+the NPC system. Use §7.13 or later: §7.9 to §7.11 are claimed on the unmerged combat branch.
 
 ## How an entrance works
 
@@ -42,17 +57,17 @@ held to 20 studs inside the passage.
 
 ## Terrain screen, 57 land sites
 
-One walk-through passage (about 130 by 150 studs) tested against the study's real ground. It is a filter, not a fit test:
+One walk-through passage (about 130 by 150 studs) tested against the ground as built (`continent/grounds.py`). It is a filter, not a fit test:
 trees, buildings and the other passage types are not in it.
 
 | Result | Sites | Meaning |
 |---|---|---|
-| FITS | 17 | V3 V4 V6 · E0 · F1 F5 · S2 S4 S6 · M0 M5 · D6 · C2 C3 · H3 H4 · N0 |
-| SHAPE | 18 | V0 V1 V5 · E1 E3 E6 · F3 F4 F6 · S1 · M2 · D1 D2 D4 · C0 C5 · H1 H2. Needs support or a cut |
-| TURN | 8 | F0 F2 · S0 S3 · M1 · D5 · H5 H6. Fails as surveyed, works turned left or right |
-| MOVE | 14 | V2 · E2 E4 E5 · S5 · M3 M4 M6 · D0 D3 · C1 C4 C6 · H0. Fails all three ways |
+| FITS | 43 | every land site not named below |
+| TURN | 14 | V4 · E1 E6 · F0 F3 F4 F5 F6 · S6 · M0 · D1 D6 · C3 · H1. Fits, a quarter turn from the surveyed facing |
+| SHAPE | 0 | Would need support or a cut |
+| MOVE | 0 | Before the ground was levelled for entrances, 14 failed all three ways |
 
-No land dungeon loses all three of its candidates. E4 also serves the Astral fracture, which needs its own test.
+E4 also serves the Astral fracture, which needs its own test.
 
 ## Transition families
 
@@ -102,7 +117,12 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
   the first few hundred shapes; the rest waited in `ContentProvider.RequestQueueSize` for ever and left shadows with no buildings.
   Streaming off, sending slowly and freeing memory did not help. Baking the same shapes on the player's side does. Studio allows a
   player eight unfinished `EditableMesh`es at once, so bake each one (`CreateDataModelContentAsync`), then destroy it. **Uploaded meshes
-  should not need any of this**: `WorldModels` and the packed shapes go when the meshes are uploaded.
+  should not need any of this**: `WorldModels` and the packed shapes go if the meshes are uploaded.
+- **Read the ground from `continent/grounds.py`, never from `ground.npz`.** The survey file stays as it was. `grounds.py` adds the
+  framework's changes (Frostveil's mountains moved back, level ground for an entrance at every land spot), and the land, the biomes and
+  `build_entrances.py` all read the result.
+- **The outlines** of the proposed towns come from `tools/build_world_plan.py` and show at the start of play. `/plan off` brings back
+  today's towns and the trees inside the new limits.
 - **The floor is wedges, not meshes,** for the same reason: it was 30,000 unseen mesh patches. Anything that needs the ground should ask
   `WorldFloor.height(x, z)` rather than cast a ray: only the ground near players exists as parts.
 - **Collision that fills in.** Studio closes long curved or tilted shapes. Railings are therefore not solid; `guard()` in
@@ -179,7 +199,7 @@ the alpha enters dungeons this way or by roll-then-enter.
 
 1. Owner walks the continent and EW1; then the decision on uploading the meshes.
 2. STAIR prototype, then RIDE, WATER and FOLD.
-3. Resolve the 14 MOVE sites and re-screen each site with its own family's footprint.
+3. Screen each site again with its own family's footprint: today's test is the walk-through one.
 4. The rest of the world foundation: roaming enemies, boss space, and phone frame-time tests. The study's open-ground samples are the combat greybox sites; start
    with Frostveil and Azure Coast, which have the least room.
 5. Astral Realm scene, fracture event and Astral Reach.

@@ -103,12 +103,15 @@ Every chunk gives the AI the same kinds of information, so any world gets smart 
   rooms. The exact names are fixed in step 0 and then added to `CHUNK_AUTHORING.md`.
 - **Derived in code where possible:** walkable area, ledge edges, open sky. Hand-placed markers carry design intent
   only ("a good sniper perch"), which keeps authoring light.
-- **Retrofit once:** the existing Sky Citadel and Verdant Valley kits get one marker pass. Ethereal Scape is an
-  authored map with no chunk kit, so it gets its markers placed on the map itself.
+- **Retrofit once:** the existing Sky Citadel, Verdant Valley and Ethereal Scape kits get one marker pass each.
+  *(Ethereal Scape was one authored map when this was written; it has been a chunk kit since 2026-09-26.)*
 - **Validator:** a test fails any kit piece missing a required marker, the same way the kit's `validate()` checks
   already work.
 - **Base kit only:** markers and the moves that use them must work on the base kit, never on scenario-only features
   (framework §4, "No map dependencies").
+- **Not covered: open ground.** This contract is for chunks. The continent (`world/OPEN_WORLD.md`) is one fixed map with no
+  chunks, and enemies are meant to roam it. That needs its own version of these markers and its own spec amendment.
+  **Not started, nothing designed.**
 
 ## 6. World effect palettes
 

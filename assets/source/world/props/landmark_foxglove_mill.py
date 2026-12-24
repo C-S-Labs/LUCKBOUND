@@ -9,7 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from prop_tools import Set, Shape, ground, turn  # noqa: E402
 from cover_tools import frond  # noqa: E402
 from cover_verdant_valley import clump  # noqa: E402
-from town_wayhaven import IRON, TURF, House, crate, dress, lamp_parts, lantern, leaf, sack, shade, shutter, wall_foot, wheel  # noqa: E402
+from town_wayhaven import IRON, TURF, House, crate, dress, lamp_parts, leaf, sack, shade, shutter, wall_foot, wheel  # noqa: E402
 
 X, Z, FACING, SIZE, HUB, REACH = -1728, 1408, -37, 1.15, 101, 43  # the hill's middle; the sails look over the trail and the Wayhaven road
 STONE, STONE2, PLASTER, PLASTER2, WOOD, DARK = 0x9A9384, 0x857E70, 0xDCCAA2, 0xD2BF95, 0x7A5232, 0x54382A

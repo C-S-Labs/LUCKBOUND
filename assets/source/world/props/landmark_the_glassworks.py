@@ -6,8 +6,8 @@ stands, the fires and the gather on the pipe are parts of their own too. Run as 
 import math, pathlib, sys
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from prop_tools import Set, Shape, ground, turn  # noqa: E402
-from town_cinder_quay import BASALT as FOOT, SOIL, Build, Quay, coals, flames, sparks  # noqa: E402
+from prop_tools import Set, ground, turn  # noqa: E402
+from town_cinder_quay import BASALT as FOOT, Build, Quay, flames, sparks  # noqa: E402
 
 X, Z, FACING, SIZE = 4526, 532, 130, 1.26  # the crack faces the trail, which arrives along Z = 672 from the west
 BRICK, BRICK2, BRICK3, SOOT, IRON, IRON2 = 0xA5513A, 0x934532, 0xB8644A, 0x6E4038, 0x5A5350, 0x746A64

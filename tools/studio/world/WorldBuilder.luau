@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local EntranceCatalogue = require(ReplicatedStorage.Luckbound.Content.Entrances) :: any
 local WorldSites = require(ReplicatedStorage.Luckbound.Content.WorldSites) :: any
 
 local WorldMesh = require(ReplicatedStorage.WorldMesh)
@@ -514,6 +515,54 @@ local function buildDecks(world: Instance, places: any): number
 	return count
 end
 
+-- Plain outlines of the towns proposed in docs/world/WORLD_FRAMEWORK.md (tools/build_world_plan.py). WorldReview swaps them
+-- with today's towns.
+local function buildPlan(world: Instance, plan: any)
+	local folder = Instance.new("Folder")
+	folder.Name = "Plan"
+	local groups: { [string]: Model } = {}
+	for _, item in plan.items do
+		local model = groups[item.g]
+		if not model then
+			model = group(item.g, false)
+			model.Parent = folder
+			groups[item.g] = model
+		end
+		local part = Instance.new("Part")
+		part.Name = if item.n ~= "" then item.n else item.k
+		part.Anchored, part.CanTouch = true, false
+		part.Size = Vector3.new(item.s[1], item.s[2], item.s[3])
+		part.CFrame = CFrame.new(item.at[1], item.at[2], item.at[3])
+			* CFrame.Angles(0, math.rad(item.yaw), 0)
+		part.Color = Color3.fromHex(plan.colors[item.k])
+		part.Material = Enum.Material.SmoothPlastic
+		local glow = plan.glow[item.k]
+		if glow then
+			part.Material, part.Transparency, part.CastShadow = Enum.Material.Neon, glow, false
+		end
+		part.CanCollide = item.k ~= "water" and item.k ~= "mouth" and item.k ~= "beam"
+		if item.see > 0 then
+			local gui = Instance.new("BillboardGui")
+			gui.Size = UDim2.fromOffset(150, 26)
+			gui.StudsOffsetWorldSpace = Vector3.new(0, item.s[2] / 2 + 5, 0)
+			gui.MaxDistance = item.see
+			gui.AlwaysOnTop = item.see > 500
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.fromScale(1, 1)
+			label.BackgroundTransparency = 1
+			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextStrokeTransparency = 0.2
+			label.TextScaled = true
+			label.Text = item.n
+			label.Parent = gui
+			gui.Parent = part
+		end
+		part.Parent = model
+	end
+	folder:SetAttribute("Towns", HttpService:JSONEncode(plan.towns))
+	folder.Parent = world
+end
+
 local function buildMarkers(world: Instance, places: any)
 	local function marker(kind: string, place: any, color: number, tall: number, seenFrom: number)
 		local x, y, z = place.at[1], place.at[2], place.at[3]
@@ -532,7 +581,7 @@ local function buildMarkers(world: Instance, places: any)
 		post.CastShadow = not modelled
 		post:SetAttribute("Kind", kind)
 		local gui = Instance.new("BillboardGui")
-		gui.Size = UDim2.fromOffset(200, 40)
+		gui.Size = if modelled then UDim2.fromOffset(200, 40) else UDim2.fromOffset(300, 70)
 		gui.StudsOffsetWorldSpace = Vector3.new(0, tall / 2 + 6, 0)
 		gui.MaxDistance = seenFrom
 		gui.AlwaysOnTop = true
@@ -556,7 +605,16 @@ local function buildMarkers(world: Instance, places: any)
 	-- Every surveyed entrance site. A marker is a proposal, not an approval.
 	for _, site in WorldSites do
 		if site.Scene == "SURFACE" then
-			local place = { name = `Site {site.Id}`, at = { site.X, site.Y, site.Z } }
+			local list = {}
+			for _, entrance in EntranceCatalogue do
+				if table.find(entrance.Candidates, site.Id) then
+					table.insert(list, entrance.Name)
+				end
+			end
+			local choices = if #list == 0
+				then "spare spot"
+				else `one of: {table.concat(list, ", ")}`
+			local place = { name = `Site {site.Id}: {choices}`, at = { site.X, site.Y, site.Z } }
 			marker("Entrance", place, 0xE4E4F4, 16, 600)
 		end
 	end
@@ -673,6 +731,9 @@ function WorldBuilder.run(): string
 		decks = buildDecks(world, places)
 	end
 	buildMarkers(world, places)
+	if data:FindFirstChild("Plan") then
+		buildPlan(world, HttpService:JSONDecode(joined(data.Plan)))
+	end
 	WorldBuilder.light()
 	-- The shapes stay for WorldModels.client.luau; the rest of the packed copy has done its job.
 	local models = ReplicatedStorage:FindFirstChild("WorldModels")

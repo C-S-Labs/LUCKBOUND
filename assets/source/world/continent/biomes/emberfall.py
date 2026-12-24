@@ -6,6 +6,7 @@ edges. Nothing out here glows: the burn is told by the ground alone.
 """
 import json, pathlib
 import numpy as np
+import grounds
 from land_tools import Spot, crest, noise, ramp, rgb, rock
 
 # Open ground, its second tone, rock, darker rock layer.
@@ -28,7 +29,7 @@ VIEWS = {
 
 # The survey, rows turned to run north to south (index order matches +Z), as build_land.Survey does.
 _HERE = pathlib.Path(__file__).resolve().parents[1]
-_H = np.load(_HERE.parent / "entrances/ground.npz", allow_pickle=False)["height_cm"][::-1] * 0.16
+_H = grounds.load()
 _LAVA = ((np.load(_HERE / "surface.npz", allow_pickle=False)["vol"][::-1] < 28) & (_H > 0)).astype(float)
 
 CX, CZ = 5030, -430   # middle of the crater

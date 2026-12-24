@@ -26,6 +26,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
 sys.dont_write_bytecode = True
+import grounds  # noqa: E402
 from build_world import freedom  # noqa: E402  the ground that must keep its surveyed height
 from land_tools import Faces, Spot, noise, ramp, rgb  # noqa: E402
 
@@ -33,7 +34,7 @@ SCALE, GRID, CELL, HALF = 16, 513, 32, 8192
 TILE, FINE, EDGE = 1024, 8, 16
 MAX_TRIS = 9000  # the project cap is 10,000 with the skirt
 SKIRT = 30       # border walls going down, so no gap shows if Roblox simplifies two tiles differently
-HILL_TOWNS = ("Bellmeadow", "Cinder Quay", "Saffron Wells", "Tideharbor")
+HILL_TOWNS = {"Bellmeadow": 330, "Cinder Quay": 390, "Saffron Wells": 390, "Tideharbor": 330}  # how far the hilltop reaches
 LEDGE, BANK = 6, 0.7  # level ground kept round a building's walls, and how far soil is banked against them
 DROP = -24       # faces wholly below this are left to the sea floor
 
@@ -64,13 +65,12 @@ def blur(grid, cells):
 
 class Survey:
     def __init__(self):
-        ground = np.load(HERE.parent / "entrances/ground.npz", allow_pickle=False)["height_cm"][::-1]
-        self.h = ground.astype(np.float64) * SCALE / 100
+        self.h = grounds.load()
         surface = np.load(HERE / "surface.npz", allow_pickle=False)
         biome = surface["biome"][::-1].copy()
         self.places = json.loads((HERE / "places.json").read_text(encoding="utf-8"))
         sites = json.loads((HERE.parent / "entrances/sites.json").read_text(encoding="utf-8"))
-        self.free = freedom(self.places, sites["paths"])[::-1] / 255
+        self.free = np.minimum(freedom(self.places, sites["paths"])[::-1] / 255, 1 - grounds.hold())
         # A town or landmark near a border stands on its own biome's ground, not half on its neighbour's.
         at = np.arange(GRID) * CELL - HALF
         for place, reach in [(p, 280) for p in self.places["towns"]] + [(p, 180) for p in self.places["landmarks"]]:
@@ -110,11 +110,11 @@ class Survey:
             if t["name"] not in HILL_TOWNS:
                 continue
             x, z = t["x"] * SCALE, -t["y"] * SCALE
-            i, j = np.nonzero(np.abs(at - x) < 480)[0], np.nonzero(np.abs(at - z) < 480)[0]
+            i, j = np.nonzero(np.abs(at - x) < 560)[0], np.nonzero(np.abs(at - z) < 560)[0]
             gx, gz = np.meshgrid(at[i], at[j])
             far, top = np.hypot(gx - x, gz - z), np.full(gx.shape, -1e9)
             for ax, az, ay, bx, bz, by, half in self.segs:
-                if min(math.hypot(ax - x, az - z), math.hypot(bx - x, bz - z)) > 420:
+                if min(math.hypot(ax - x, az - z), math.hypot(bx - x, bz - z)) > 480:
                     continue
                 dx, dz = bx - ax, bz - az
                 k = np.clip(((gx - ax) * dx + (gz - az) * dz) / max(dx * dx + dz * dz, 1e-6), 0, 1)
@@ -122,7 +122,7 @@ class Survey:
                 top = np.maximum(top, ay + k * (by - ay) - 0.2 * past)
             cells = np.ix_(j, i)
             old = self.h[cells]
-            much = ramp((far - 70) / 50) * (1 - ramp((far - 330 - 40 * noise(gx, gz, 170, 107.0)) / 80)) * ramp((old - 10) / 14)
+            much = ramp((far - 70) / 50) * (1 - ramp((far - HILL_TOWNS[t["name"]] - 40 * noise(gx, gz, 170, 107.0)) / 80)) * ramp((old - 10) / 14)
             self.h[cells] = old + (top - old) * much
 
     def streets(self, at):

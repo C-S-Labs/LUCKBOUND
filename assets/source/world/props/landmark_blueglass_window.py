@@ -7,7 +7,7 @@ import math, pathlib, sys
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from prop_tools import Set, Shape, ground, turn  # noqa: E402
-from town_rimeford import SNOW, SNOW_DEEP, SNOW_LOW, drift_, lantern, loft, mound, pipe, shade, timber  # noqa: E402
+from town_rimeford import SNOW, SNOW_DEEP, SNOW_LOW, lantern, loft, mound, pipe, shade, timber  # noqa: E402
 
 X, Z, FACING, SIZE = 192, -4416, 30, 1.2  # the frame faces the road to the south west and the snowfields to the north east
 ICE, ICE2, ICE3, DEEP = 0xA3C2D6, 0x8FB3CB, 0x779FBE, 0x5882A8

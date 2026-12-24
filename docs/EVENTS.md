@@ -1,8 +1,18 @@
 # LUCKBOUND — Live Events & Rifts
 
 **Status:** design. §1–§3 describe what is **built** (scope, precedence, the
-ledger, the menu tint). Everything from §4 on is a **proposal** — a catalogue
-to argue with, not a commitment. Nothing in §5–§7 is implemented.
+ledger, the menu tint, three events and the sky). Everything from §4 on is a
+**proposal** — a catalogue to argue with, not a commitment. Nothing in §5 is
+implemented.
+
+> **Three things are called "rift".** In this file a Rift is an **event dungeon**
+> (§5), not built. An **expedition rift** (build spec §7.8) is the door in and out
+> of a generated map, and is built. The **Astral Rift** (`world/OPEN_WORLD.md`) is
+> the fracture that leads to the Astral Realm, and is not started.
+>
+> **Open:** this file assumes players gather at the Crossroads and roll for a
+> world. The open world replaces roll-and-fade entry, so where an event's portal
+> appears, and what a `BIOME` event means on one continent, need an owner answer.
 
 **Owns:** what an event is, what events could exist, and the event-gated
 dungeons ("Rifts") that some of them open.
@@ -88,8 +98,8 @@ when the ledger is unreachable. See §3.
 | Client-side self-expiry | ✅ A lost message cannot strand an altered sky |
 | The menu tints to the dominant event | ✅ `ThemeCore`, contrast-floored |
 | Global scarcity ledger | ✅ `LedgerCore` (pure) + `LedgerSystem` (claims, fails closed) |
-| Events as content | 🔨 In progress — `Content/Events/` |
-| The sky actually changing | 🔨 In progress — per-client lighting + a sky layer |
+| Events as content | ✅ `Content/Events/` — Aurora Veil, Starfall, Catalyst Star |
+| The sky actually changing | ✅ `SkyController`, walked 2026-09-25 |
 | Rifts (§5) | ❌ Not started. Needs combat, which is Phase 2 |
 
 ---
@@ -175,11 +185,11 @@ Two map routes already exist, and the rift needs an answer for each:
 | Map kind | How the rift attaches |
 |---|---|
 | **Kit-assembled** (`ChunkCore`) | A new chunk `Role = "RIFT"`, placed like any other. The assembler already guarantees a non-overlapping, reachable layout, so the rift lands somewhere walkable for free |
-| **Prebuilt scene** (`PrebuiltLoader`) | A named part — `RiftAnchor` — exactly the trick `EntryAnchor` and `ReturnAnchor` already use. Two named parts is the entire contract with the modeller |
+| **Prebuilt scene** (`PrebuiltLoader`; no world uses it today) | A named part — `RiftAnchor` — exactly the trick `EntryAnchor` and `ReturnAnchor` already use. Two named parts is the entire contract with the modeller |
 
-**Whichever route, the portal is spawned by the same `PortalRig` the Fate
-Engine and the return portal use**, tinted to the event rather than to a
-rarity. Nothing new has to be authored to prototype it.
+**Whichever route, the portal can be prototyped with a rig that exists**, tinted
+to the event rather than to a rarity: `PortalRig` (the Fate Engine) or `RiftRig`
+(the expedition doors, build spec §7.8). Which one suits an event is undecided.
 
 ### 5.2 The rules that keep it honest
 
@@ -354,18 +364,17 @@ Rules for it, since it is the game's only outbound call:
 - **`HttpService` must be enabled**, which is a place-level setting and a
   deliberate one.
 
-### 5.5 What a rift needs that does not exist yet
+### 5.8 What a rift needs that does not exist yet
 
 Honest list, in dependency order:
 
 1. **Combat.** Build spec §7 excludes it. A rift without it is a walk.
 2. **Items and an inventory.** Also Phase 2. `Loot_Awarded` and
    `Inventory_Changed` are already reserved in §4.
-3. **An item attribute that expires** — for the charge. Small, once items
-   exist, but it decides the profile schema, so it wants deciding *with* the
-   item schema rather than after.
-4. **A rift map per tier.** Either a chunk kit or an authored scene; both
-   routes already work.
+3. ~~**An item attribute that expires**~~ — not needed. Q1 (§6) made the item
+   permanent.
+4. **A rift map per tier.** Either a chunk kit or an authored scene; the
+   loaders for both exist.
 5. **A clear/fail record on the profile**, for one-clear-per-event and for the
    trophy line.
 
@@ -407,8 +416,8 @@ has to be reopened with it.
 
 ## 7. What to build in what order
 
-1. **Finish the event content schema and the sky** — in progress. Unblocks
-   every "Rift? No" row in §4.
+1. ~~**Finish the event content schema and the sky**~~ — done. Every "Rift? No"
+   row in §4 is unblocked.
 2. **Scheduled events** (`EventCore.scheduledAt`) — cheapest class, no
    coordination, immediately gives Fate Tide and The Gilded Hour.
 3. **Threshold events** — a per-server counter; gives Rolling Thunder, Echo of

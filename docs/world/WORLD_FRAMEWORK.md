@@ -1,8 +1,9 @@
 # World framework
 
-**Status: PROPOSAL, 2026-12-24. Nothing here is approved or built.** The owner asked for the map to be settled before the towns are
-polished, so that "the towns naturally fit in and the detail level is suitable for them". Once approved, this file owns biome order,
-town size, defences and spacing. `OPEN_WORLD.md` keeps how things are built.
+**Status: direction approved by the owner, 2026-12-24** ("yes, base it on the current dungeon difficulty scope. remember we still need to
+account for dungeons in each of the biomes"). The land and plain outlines are built for the owner to walk. No town is rebuilt until they
+have been. Section 8 is still only an idea. This file owns biome order, town size, defences and spacing; `OPEN_WORLD.md` keeps how
+things are built.
 
 ![Map](images/world_framework.jpg)
 
@@ -12,13 +13,15 @@ town size, defences and spacing. `OPEN_WORLD.md` keeps how things are built.
 - "Towns should excel their grandeur based on their biomes intended difficulty."
 - Layouts should differ: there is a gate on every path today. A town may have protective walls, or none at all.
 - The main kingdoms are the largest.
+- **Cities are advanced and shaped by abnormality, not medieval.** The world is about abnormality.
+- Wayhaven is the main kingdom: a grand citadel, a moat, inner walls round the castle.
 - Every shop must be open to view, every building needs a purpose, and nothing may clip or look out of place.
 
 ## What was measured
 
-Sizes are studs. Walking is 16 studs a second, so 1,000 studs is about a minute.
+Sizes are studs. Walking is 24 studs a second (`GameConfig.Scale.WalkSpeed`), so 1,000 studs is about 42 seconds.
 
-| Land | Town | Town radius | Buildings | Share of walkable ground | Tallest piece | Land over 2.5 min from the town |
+| Land | Town | Town radius | Buildings | Share of walkable ground | Tallest piece | Land over 2,400 studs (1 min 40 s) from the town |
 |---|---|---|---|---|---|---|
 | Verdant Valley | Wayhaven | 366 | 69 | 3% | 137 | 24% |
 | Ethereal Scape | Bellmeadow | 291 | 54 | 3% | 129 | 54% |
@@ -37,21 +40,24 @@ Sizes are studs. Walking is 16 studs a second, so 1,000 studs is about a minute.
 
 ## Proposal
 
-### 1. One journey round a central kingdom
+### 1. One journey round a central kingdom, in the order of the dungeons
 
-Verdant Valley borders all seven other lands, so Wayhaven becomes the central kingdom and difficulty runs once round it. Powers in bold
-are `RecommendedPower` in the game's content already (Sky Citadel's stands for Stormreach); the others fill the gaps.
+Verdant Valley borders all seven other lands, so Wayhaven is the central kingdom and difficulty runs once round it. The order comes from
+the dungeons that already have a rarity and a `RecommendedPower`. A land's level is where its dungeons start, not a cap.
 
-| Order | Land | Power |
-|---|---|---|
-| 1 | Verdant Valley | **1** |
-| 2 | Ethereal Scape | **3** |
-| 3 | Hollowfen | 5 |
-| 4 | Azure Coast | 7 |
-| 5 | Sunscar | 9 |
-| 6 | Emberfall | **12** |
-| 7 | Stormreach | **20** |
-| 8 | Frostveil | 24 |
+| Order | Land | Dungeons | Rarity | Power | Where that comes from |
+|---|---|---|---|---|---|
+| 1 | Verdant Valley | 10 | Common | 1 | Verdant Valley. Ancient Ruins (Uncommon) is its harder one |
+| 2 | Ethereal Scape | 5 | Uncommon | 3 | Ethereal Scape |
+| 3 | Hollowfen | 5 | Uncommon to Rare | about 7 | none rated: placed between its neighbours |
+| 4 | Azure Coast | 6 | Rare | about 10 | Sunken Kingdom is Rare, as Emberfall is |
+| 5 | Sunscar | 5 | Rare | about 11 | none rated: between two Rare lands |
+| 6 | Emberfall | 11 | Rare | 12 | Emberfall and Inferno |
+| 7 | Stormreach | 8 | Epic | 20 | Sky Citadel |
+| 8 | Frostveil | 5 | Epic | about 24 | none rated: between Stormreach and the Astral Realm |
+| 9 | Astral Realm, by a fracture at N0, E4 or S1 | 11 | Mythic | 30 | Astral Reach and The Void |
+
+"About" marks a proposal. Those numbers are not in the game's content and need the owner's word before anyone writes them there.
 
 The loop closes with the hardest land beside the easiest two. Frostveil's mountains already form that border; its few passes need guards.
 
@@ -61,24 +67,84 @@ Grandeur grows by height, material, light and landmark more than by number of ho
 
 | Order | Town | Kind | Radius now → proposed | Landmark height | Layout | Defence |
 |---|---|---|---|---|---|---|
-| 1 | Wayhaven | **Kingdom** | 366 → 560 | 220 | Rings: palace on the rise, noble ring, market, trades by the wall | Full stone wall, three gatehouses |
+| 1 | Wayhaven | **Kingdom** | 366 → 560 | **340** | Citadel facing the plaza, noble ring, market streets, homes, trades by the wall | Moat with bridges, a barrier of light on a low wall, three gates, an inner wall round the citadel |
 | 2 | Bellmeadow | Village | 291 → 240 | 80 | Loose cottages round a green | None. No gates |
 | 3 | Reedwick | Village | 361 → 280 | 90 | Boardwalk islands on stilts | Water. One drawbridge |
 | 4 | Tideharbor | Town | 282 → 300 | 110 | Terraces stepping down to the harbour | Sea wall on the water side only |
 | 5 | Saffron Wells | City | 306 → 380 | 140 | Old walled quarter, open caravan camp outside | Half wall round the old quarter, one great gate |
 | 6 | Cinder Quay | City | 355 → 380 | 160 | One long working street from forge to quay | Basalt wall facing the volcano, to turn lava |
 | 7 | Highwatch | Fortress | 354 → 400 | 200 | Tiers climbing to a keep | Cliffs, and one gate in the pass |
-| 8 | Rimeford | Stronghold | 389 → 340 | 220 | Great halls close round one hearth | Timber palisade, one tusk gate |
+| 8 | Rimeford | Stronghold | 389 → 340 | 220 | Great halls close round one hearth | Palisade of ice and timber, one tusk gate |
+
+**The style: Fate-wrought, not medieval.** The original vision asks for "stylized fantasy + cosmic mystery" and people who bend reality through
+Fate. So a town is built by people who live with the abnormal and use it: spires hang in pieces round a crystal core, gold rings float, walls
+are light on a low base, bridges switch off, power runs overhead. Each town bends its own land's force, more strongly the harder the land:
+
+| Town | What is abnormal, and what people do with it |
+|---|---|
+| Wayhaven | Fate itself. Stone that floats, light that is solid, a core that feeds the whole city |
+| Bellmeadow | Sound. Bells that ring with no hand and hold the lamps and gardens up. The gentlest |
+| Reedwick | Still water that stands on edge as walls and windows; lanterns lit from below |
+| Tideharbor | Tides that stay where they are put: docks at three heights, a ship moored in the air |
+| Saffron Wells | Solid mirages and sun engines. Some buildings are only there at the right angle |
+| Cinder Quay | Magma run through pipes and caged machines; basalt that grows where it is told |
+| Highwatch | Lightning on tap. Pylons, hovering tiers, a keep that hums before each strike |
+| Rimeford | Time that has frozen: flames, waves and falling snow held still, one warm hearth moving |
+
+The table is a proposal. Flat colour and simple shapes stay as in `ART_DIRECTION.md`.
+
+**The citadel (owner: "more grand").** The tallest building on the continent and a small walled city of its own, 250 by 236 studs: a grand
+stair from the plaza, a gate, corner towers, a court with a fountain, four side ranges (royal guard, kitchens, council, archive), a great hall
+with a throne, stairs to a gallery, and a spire in floating pieces above. Round it lie the castle grounds (training yard, gardens, Fate shrine,
+mounts and skiffs, armoury, barracks) inside their own inner wall and gate. The way in passes the moat, outer wall, city, inner wall and stair.
+The outline's moat lies on the ground; the real one is cut into the land.
+
+**Castles can be entered (owner).** This is a modelling rule, not an extra: every castle, keep and landmark is built with its rooms, doors,
+stairs and floors from the first mesh. Walls, roofs, doors and furniture are separate pieces, so a roof can fade and a room can change.
+Rooms leave the camera space: at least 16 studs to the ceiling and 24 across in any room a player fights or talks in. The outlines
+already have doorways and rooms to walk through.
 
 ### 3. Fill the empty land, do not shrink the full land
 
-- **Six outposts** of five to eight buildings and one keeper, where a biome is emptiest: Ethereal Scape (-3456, -3456), Hollowfen (-5952, -288),
-  Azure Coast (-3520, 4704), Sunscar (1696, 5184), Emberfall (4736, 1152), Stormreach (5472, -4800). Land over 2.5 minutes from a
-  settlement drops to 0 to 22% in each. Positions are map X, Z and must still be checked against roads and entrances.
-- **Frostveil gets more floor:** walkable ground from 30% to about 45%, by widening its valleys. No coastline or border moves.
+- **Six outposts** of seven buildings, two of them shops, on level ground where a biome is emptiest: Ethereal Scape (-4832, -4576), Hollowfen
+  (-5088, -1152), Azure Coast (-3296, 4768), Sunscar (1728, 4064), Emberfall (6336, -256), Stormreach (5472, -4800). Land over 2,400
+  studs from a settlement drops from 40 to 63% down to 0 to 15% in each. None is on a road yet: each needs a track.
+- **Frostveil has more floor (built):** its northern mountains stand up to 650 studs further back and one round hill is lowered.
+  Walkable ground went from 30% to 39%, short of the 45% first aimed for. No coastline or border moved.
 - **Something every minute on a road:** a landmark, camp, shrine, view or dungeon entrance.
 
-### 4. Detail in bands
+### 4. Dungeons in every biome
+
+- **One spot, several possible dungeons (owner).** Each spot has a list of dungeons it can lead to. The game picks one from the list, puts
+  that dungeon's entrance there, and generates a new layout behind it as a party approaches. One at a time per spot.
+- **The lists today:** 35 of the 57 land spots have 3 to 7 choices, 8 have one and 14 have none yet.
+- **Every land spot has ground for any dungeon on its list (built).** `continent/grounds.py` levels a full passage footprint at all 57.
+  Before, 14 failed the terrain screen; now none does. 43 face as surveyed and 14 are turned a quarter, so their last stretch of trail must bend. This is room for an entrance, not approval of a location.
+- **At least three choices a spot (proposal).** Three spots are for The Unknown alone and one for the Astral Realm. Four Azure Coast spots (C0, C1, C2, C4) have only one, because four of its six dungeons are listed for
+  the lake alone. All six already have a coastal way in, so the lists can widen: a change to `connections.csv` for the owner to approve.
+- **Room round a mouth:** no town building within 24 studs of a passage, and spots lie about 250 studs or more outside a town.
+- **Not built:** the part that picks and swaps dungeons, the lake entrances, and when a spot changes (timer or after each run, never
+  with a party inside).
+
+### 5. Room for people
+
+The owner wants an autonomous NPC system later: people who live, work and move about on their own. It is **not started** and needs its own
+spec amendment. Towns are planned for it now, because this is what is expensive to add afterwards.
+
+| Towns provide | Rule |
+|---|---|
+| Homes and work | Every building has a use, workers and beds. A town has at least as many beds as jobs (`BEDS`, `WORKERS` in `build_world_plan.py`) |
+| Ways in | Each door is at least 8 studs wide and 12 high, opens on free ground and can be reached from a road |
+| Ways through | Streets keep 14 clear studs and lanes 8, with no dead end behind a counter |
+| Places to be | Each town has a gathering place and at least one inn. Work, sleep, sit, talk and watch places are named attachments on the meshes, like the stock slots today |
+| Interiors | Castles, inns, shrines and shops are modelled inside. Homes may keep a closed door that people come and go by |
+| Finding the way | Roads, streets and doors are kept as data, so people can walk a graph and not search the whole world. The server has ground only near players today (`WorldFloor`); far-off people need none if only their place on the graph is kept |
+
+Beds and jobs in the outlines: Wayhaven 506 and 133, Bellmeadow 74 and 16, Reedwick 86 and 27, Tideharbor 108 and 29, Saffron Wells 142 and
+55, Cinder Quay 124 and 77, Highwatch 172 and 96, Rimeford 108 and 55. These are places, not a promise of that many people at once: how
+many a phone can show is a test for the NPC work.
+
+### 6. Detail in bands
 
 | Band | From the town's edge | What belongs there |
 |---|---|---|
@@ -87,26 +153,27 @@ Grandeur grows by height, material, light and landmark more than by number of ho
 | Road | along roads | Lamps, signs, rest stops, bridges |
 | Wild | the rest | Nature first, with one strong shape to walk towards at any time |
 
-### 5. Rules every town must pass
+### 7. Rules every town must pass
 
-1. Each building has a use written in the town plan: shop, home, craft, guard, faith, storage or landmark. No use, no building.
+1. Each building has a use written in the town plan: shop, home, craft, guard, faith, storage, inn or landmark. No use, no building.
 2. Every shop shows at least 60% of its keeper and goods from the open ground in front of it (`check_shops.py`).
 3. No lamp, wall, well or planter within 14 studs in front of a counter.
 4. Shop floors stand clear of the ground, and awnings hang above the camera's line to the goods.
 5. No gate unless it closes a wall, a cliff or water.
 6. `check_world.py` finds nothing floating, buried or in a road.
 
-### 6. A second kingdom (idea, owner undecided)
+### 8. A second kingdom (idea, owner undecided)
 
-A kingdom gone dark on its own island off the north coast, where the journey ends: outer wall, inner city, giant palace, and a colder,
-future-like style. There is room about 2,700 studs offshore. "The Void" and "Void Cathedral" are already in the dungeon list and could belong there.
+A kingdom gone dark on its own island off the north coast, where the journey ends: outer wall, inner city, giant palace, and a colder
+style that has gone further than Wayhaven, abnormality used without care. There is room about 2,700 studs offshore. "The Void" and "Void Cathedral" are already in the dungeon list and could belong there.
 
 Recommendation: reserve the place and show it on the horizon, and build it only after the main continent has been played. A king with
 quests needs quests, dialogue and saved progress, none of which exist, and an enemy kingdom needs enemies and bosses, which the build
 spec's §7 still excludes.
 
-## Order of work once approved
+## Order of work
 
-1. Land pass: Frostveil's valleys, ground for Wayhaven's larger site, outpost sites.
-2. Plain block-outs of every wall, gate, landmark and town outline at true size, for the owner to walk.
-3. Then towns, one at a time, starting with Wayhaven, each passing section 5.
+1. ~~Land pass~~ built: `continent/grounds.py`.
+2. ~~Plain outlines at true size~~ built: `tools/build_world_plan.py`, shown in the review place. `/plan off` brings back today's towns.
+3. The owner walks them and changes what is wrong.
+4. Then towns, one at a time, starting with Wayhaven, each passing section 7.

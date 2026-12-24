@@ -1194,6 +1194,8 @@ local GameConfig = {
 
 	-- Discoverable dungeon entrances, build spec §7.12. Read by EntranceCore and
 	-- the isolated entrance-review place; nothing in the live game uses it yet.
+	-- continent/grounds.py and tools/build_entrances.py read the sizes from this
+	-- file by name: rename one there too, and rebuild the land after changing one.
 	WorldEntrance = {
 		-- Passage shape, studs. Openness is tested: see openSightlines.
 		LeadStuds = 64, -- mouth to first bend

@@ -5,7 +5,7 @@ gather at BOG_MYRTLE and at the giant stump's toadstools. Nothing runs on import
 import dataclasses, math, pathlib, sys
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from cover_tools import Cover, Item, Shape, blob, boulder, frond, mix, shade, solid, wall  # noqa: E402
+from cover_tools import Cover, Item, Shape, blob, boulder, frond, mix, solid, wall  # noqa: E402
 from cover_verdant_valley import clump, limb, spray, stalk, stub, verge, way  # noqa: E402
 
 BARK, BARK_LOW, LEAF, LEAF_TOP, LEAF_LOW, MOSS, MOSS2 = 0x5E5648, 0x413D36, 0x477652, 0x6A965C, 0x355A45, 0x86A062, 0x748E58

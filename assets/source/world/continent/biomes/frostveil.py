@@ -3,9 +3,10 @@
 Over the surveyed ground: RANGES are the summit ridges; bank() lays a soft snow bank at the foot of every wall; GLACIERS,
 FALLS, STREAMS and LAKE are the ice. The tables are Roblox X, Z, height. None may cross a road, town or site: build_land.py
 would put the surveyed height back and leave a cut in it.
+The tables hold the surveyed places of the northern mountains; grounds.warp() moves them all back together.
 """
-import pathlib
 import numpy as np
+import grounds
 from mathutils.kdtree import KDTree
 from land_tools import Spot, crest, drift, ledges, noise, ramp, rgb, roll
 from land_tools import paint as paint_standard
@@ -34,7 +35,6 @@ RANGES = [
      (-160, -5130, 1700), (-60, -5350, 1440), (-40, -5600, 1290), (80, -5870, 1510), (220, -6030, 1370), (350, -6180, 1610)],
     [(350, -6180, 1610), (520, -5900, 1290), (690, -5530, 1420), (730, -5340, 1220), (790, -5190, 1330), (820, -5110, 1120)],
     [(-1950, -5740, 1060), (-1990, -5400, 1100), (-2200, -5230, 1310), (-2330, -5150, 1240), (-2450, -5080, 1400), (-2600, -4960, 1240)],
-    [(-1420, -3560, 660), (-1380, -3420, 940), (-1330, -3290, 650)],
     [(-690, -3740, 830), (-700, -3560, 1130), (-740, -3400, 980), (-690, -3250, 830), (-560, -3180, 740), (-420, -3150, 800), (-180, -3110, 1020),
      (-20, -3080, 870), (150, -3060, 970), (310, -3020, 680), (420, -2930, 580), (510, -2840, 620), (610, -2780, 870), (710, -2740, 600)],
     # Side ridges: some join two ranges, the rest run down to the valley.
@@ -51,8 +51,6 @@ RANGES = [
     [(-1050, -4730, 1290), (-1160, -4570, 880), (-1200, -4490, 640)],
     [(-1050, -4730, 1290), (-920, -4610, 960), (-880, -4500, 690)],
     [(-650, -4990, 1430), (-600, -4800, 1080), (-610, -4650, 780)],
-    [(-1380, -3420, 940), (-1520, -3480, 640)],
-    [(-1380, -3420, 940), (-1260, -3440, 660)],
     [(-700, -3560, 1130), (-840, -3610, 820), (-900, -3700, 560)],
     [(-180, -3110, 1020), (-230, -2980, 720)],
 ]
@@ -74,7 +72,7 @@ STREAMS = [
 ]
 LAKE = (165, -3685, 346, 215, 108)  # X, Z, level, half length, half width
 
-_ground = np.load(pathlib.Path(__file__).resolve().parents[2] / "entrances/ground.npz", allow_pickle=False)["height_cm"][::-1] * 0.16
+_ground = grounds.load()
 
 
 def _soften(h, size):
@@ -96,6 +94,7 @@ def sample(grid, x, z, west=-8192, north=-8192, step=32):
 
 def ranges(x, z):
     """Height of the summit ridges, as roofs with folded sides, and the crest height each side falls from."""
+    z = grounds.warp(x, z)
     top, peak = np.full(x.shape, -1e4), np.zeros(x.shape)
     bx, bz = x + noise(x, z, 130, 51.0) * 46, z + noise(x, z, 130, 53.0) * 46
     fall = 2.75 + noise(x, z, 210, 55.0) * 0.8
@@ -114,6 +113,7 @@ def ranges(x, z):
 
 def flow(x, z, lines, wander=14):
     """Nearest ice line: distance from its middle over its half width, its half width, its height, and distance along it."""
+    z = grounds.warp(x, z)
     bx, bz = x + noise(x, z, 60, 61.0) * wander, z + noise(x, z, 60, 63.0) * wander
     out = [np.full(x.shape, 1e3), np.ones(x.shape), np.zeros(x.shape), np.zeros(x.shape)]
     for line in lines:

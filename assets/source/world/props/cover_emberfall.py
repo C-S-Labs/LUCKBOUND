@@ -3,7 +3,7 @@ black trunks and stubble towards the source (docs/biomes/EMBERFALL.md, 5.3 and 5
 Shapes and scatter: cover_tools.py."""
 import math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from cover_tools import Cover, Shape, blob, boulder, dapple, mix, np, patch, tube  # noqa: E402
+from cover_tools import Cover, Shape, boulder, dapple, mix, np, patch, tube  # noqa: E402
 from cover_verdant_valley import clump, limb, mass, stalk, stub, way  # noqa: E402
 
 BARK, BARK_LOW, CHAR, CHAR_LOW, ASHEN = 0x6B5340, 0x4A3B30, 0x352F2D, 0x262221, 0x6E6862

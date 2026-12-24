@@ -2585,7 +2585,7 @@ do
 			end
 		end
 		check("Sky Citadel declares 36 pieces", scIds == 36, tostring(scIds))
-		-- The 14 of 2026-09-23 build as blockout until the 36-piece upload.
+		-- All 36 are uploaded; a declared placeholder would build as blockout.
 		check(
 			"every Sky Citadel piece resolves to an uploaded mesh or a declared placeholder",
 			notUploaded == nil,
@@ -3175,7 +3175,7 @@ do
 end
 
 -- === 13. Ethereal Scape =============================================
-group("Ethereal Scape (30-piece chunk kit, amendment 2026-09-26)")
+group("Ethereal Scape (41-piece chunk kit, amendment 2026-09-26)")
 
 do
 	local es = Worlds.ETHEREAL_SCAPE

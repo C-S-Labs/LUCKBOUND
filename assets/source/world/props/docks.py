@@ -14,7 +14,7 @@ from prop_tools import Set, Shape  # noqa: E402
 import build_land  # noqa: E402
 import bridges  # noqa: E402
 from bridges import DEEP, LONGEST, OVER, Builder, Land, Path  # noqa: E402
-from road_furniture import LOOK, banner, chip, coil, lamp, lathe, light, pennant, sag, shade, sweep, tube, tusk  # noqa: E402
+from road_furniture import LOOK, banner, chip, coil, lamp, lathe, pennant, sag, shade, sweep, tube, tusk  # noqa: E402
 
 HALF = 11
 HEAD_W, HEAD_L, HEAD_Y = 76, 42, 10   # the platform at the end; HEAD_Y is the survey's last height

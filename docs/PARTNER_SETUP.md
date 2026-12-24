@@ -28,8 +28,8 @@ ServerScriptService, StarterPlayerScripts and ServerStorage from the repo.
 
 1. **Import** each chunk FBX with Studio's 3D Importer (Avatar tab). Use the
    settings in `assets/README.md` → *Uploading a mesh to Roblox*.
-   Keep every MeshPart's name as `chunk_<piece>`, e.g. `chunk_entry` or
-   `chunk_meadow_a`. **The name decides which manifest entry the id goes
+   Keep every MeshPart's name as `chunk_<piece>`, e.g.
+   `chunk_entry_dawn_meadow` or `chunk_shaded_grove`. **The name decides which manifest entry the id goes
    to.**
 2. **Save** each imported Model (right-click → *Save to File…*, `.rbxmx`) into
    `assets/rbxm/chunks/verdant_valley/`. Overwrite the existing files; they

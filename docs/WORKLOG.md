@@ -36,6 +36,36 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 250 — 2026-12-24 — Land shaped for the framework, and every proposed town outlined at full size
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- `continent/grounds.py`: the one place that changes the surveyed ground. Frostveil's mountains stand up to 650 studs further back
+  (walkable ground 30% to 39%), and all 57 land entrance spots have level ground for a whole passage. Before, 14 failed the screen.
+- Hilltops of Cinder Quay and Saffron Wells reach further, for their larger towns.
+- `tools/build_world_plan.py`: plain outlines of eight towns, six outposts and every dungeon mouth, each town with its own layout and
+  defences. Shown in the review place; `/plan off` brings back today's towns.
+- Repo audit in two halves (docs; code, data and index). What only the owner can settle is in `docs/world/OPEN_WORLD.md`, "Open, owner decides".
+- The audit found the ground levelled for one entrance facing and the data recording another at 13 spots. Both now use `grounds.turns()`.
+- Each entrance marker lists the dungeons that spot can lead to.
+
+### Decisions made
+- Owner: framework direction approved, with the order "based on the current dungeon difficulty scope" and room for dungeons in every biome.
+- Owner: several possible dungeons per spot, one at a time, generated on entry.
+- Owner: Wayhaven gets a moat, inner walls and castle grounds, and is advanced and abnormal, **not medieval**.
+- Owner: a grander citadel in the main kingdom; castles can be entered and are modelled that way from the start; towns leave room for a
+  later autonomous NPC system (framework sections 2 and 5).
+
+### Stopped at
+The outlines wait for the owner's walk. Selection and swapping of dungeons at a spot is not built.
+
+### Next
+1. Owner walks the outlines; change what is wrong.
+2. Owner's word on what the roll is for, and on: power for the lands without a rated dungeon, more dungeons for coast spots C0, C1, C2 and C4, when a spot changes, the island.
+3. Then towns, one at a time, Wayhaven first.
+
+**Leftovers:** `tools/build_world_plan.py` and `buildPlan` go once every town is rebuilt. Today's `town_*.py` stay until their replacement is walked.
+
 ## Session 249 — 2026-12-24 — The continent built and playable in Studio, and a world framework to approve
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

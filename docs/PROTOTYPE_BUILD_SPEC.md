@@ -85,16 +85,21 @@ src/server/          →  ServerScriptService/LuckboundServer
     ProgressionSystem.luau
     FateSystem.luau
     EventSystem.luau
+    LedgerSystem.luau       (global scarcity: claims that can only happen once)
     PartySystem.luau        (§7.2 -- parties; who goes through the portal)
+    LootSystem.luau         (§7.5 -- chests, fixtures, vault keys; test loot only)
     ExpeditionSystem.luau   (§7.1/§7.2 -- entry, generation, return, and the
                              expedition-server host. No combat)
+    HubUISystem.luau        (the menu's server half: travel, codes, settings)
+    ChunkAutoKit.luau       (drop-in chunk kits; CHUNK_DROP_IN.md)
     DebugSystem.luau        (developer commands; delete before launch)
     HubBuilder.luau
-    -- Phase 2: CombatSystem, LootSystem, InventorySystem, DiscoverySystem
+    -- Later: CombatSystem, InventorySystem, DiscoverySystem
 
 src/client/          →  StarterPlayer/StarterPlayerScripts/LuckboundClient
   init.client.luau        (bootstrap: the ONLY LocalScript)
   Controllers/
+    -- the main ones; INDEX_MAP.md lists every file
     ProximityController.luau
     StateController.luau    (single client-side mirror of server state)
     HubEffects.luau
@@ -104,6 +109,8 @@ src/client/          →  StarterPlayer/StarterPlayerScripts/LuckboundClient
     FateRoll.luau
     GlobalAnnouncements.luau
     ExpeditionHud.luau      (§7.1 -- destination banner and timer)
+    FateEngineMenu.luau     (the Fate Engine menu)
+    Sigil/                  (the shared SIGIL visual style)
     -- Phase 2: Inventory, DiscoveryBook
 ```
 
@@ -112,10 +119,10 @@ src/client/          →  StarterPlayer/StarterPlayerScripts/LuckboundClient
 ```
 Workspace/
   Crossroads/            -- hub blockout
-    FateEngine/            -- must contain a Part named "RollAnchor"
+    FateEngine/            -- must contain a Part named "RollAnchor"; entry is here too ("GateAnchor")
     HallOfLegends/
     DiscoveryArchive/
-    ExpeditionGate/        -- must contain a Part named "GateAnchor"
+    Zones/EXPEDITION_GATE/ -- the Shop district; the Id is kept (§7.8 rule 7)
     TrainingGrounds/
     SpawnLocation
   ExpeditionStage/       -- generated maps, one Model per live expedition (§7.1)
@@ -128,23 +135,28 @@ ServerStorage/
 `init.server.luau` must initialise in exactly this order. Systems declare dependencies but never require each other at module scope (circular requires are a hard error).
 
 ```
+0.  Server kind -> ReplicatedStorage.Luckbound:SetAttribute("ServerKind")  (§7.2)
+0b. ChunkAutoKit.load()       -- registers drop-in kits, so step 1 checks them too
 1.  Schema.validateAll()      -- fail fast on malformed content, before any player joins
 2.  Net.buildRemotes()        -- creates ReplicatedStorage/Luckbound/Net/*
 3.  SaveSystem.init()
 4.  ProgressionSystem.init(SaveSystem)
-5.  EventSystem.init()
-0.  Server kind -> ReplicatedStorage.Luckbound:SetAttribute("ServerKind")  (§7.2)
+4b. LedgerSystem.init()       -- before the events that claim from it
+5.  EventSystem.init(LedgerSystem)
 6.  FateSystem.init(SaveSystem, ProgressionSystem, EventSystem)
 6b. PartySystem.init()                                                   (§7.2)
 6c. LootSystem.init(SaveSystem)                                          (§7.5)
 7.  ExpeditionSystem.init(SaveSystem, ProgressionSystem, PartySystem, LootSystem)
-8.  DebugSystem.init(FateSystem, ExpeditionSystem, EventSystem, LedgerSystem, LootSystem)   -- developer commands
+7b. HubUISystem.init(SaveSystem, ProgressionSystem, ExpeditionSystem)
+8.  DebugSystem.init(FateSystem, ExpeditionSystem, EventSystem, LedgerSystem, LootSystem, HubBuilder)   -- developer commands
 9.  HubBuilder.build()        -- lighting always; geometry only if absent
 10. ExpeditionSystem.bindGatePrompt()  -- attaches to geometry step 9 creates
     -- or, on an expedition server, ExpeditionSystem.startHost() (§7.2)
 11. PlayerService binding     -- PlayerAdded/PlayerRemoving last, so no player can
                                  arrive before systems are ready
 ```
+
+The boot log counts these as 15 printed steps, so its numbers are not the ones above.
 
 `DebugSystem` is deliberately **last of the systems**: nothing above it may
 depend on it, so deleting the file before launch breaks nothing.
@@ -158,11 +170,11 @@ up by name exist regardless of who built the hub:
 | Part | Needed by |
 |---|---|
 | `Crossroads/FateEngine/RollAnchor` + `RollPrompt` | `FateSystem` — roll distance |
-| `Crossroads/Zones/EXPEDITION_GATE/GateAnchor` + `EnterPrompt` | `ExpeditionSystem` — entry distance |
+| `GateAnchor` + `EnterPrompt`, on the Fate Engine since entry moved there | `ExpeditionSystem` — entry distance. Found by name, and **no longer added** by `ensureContract`: without it, entry is remote-only and warns |
 | `Crossroads/SpawnLocation` | players arriving |
 
 Without that split, an artist modelling a hub and naming it `Crossroads` would
-silently switch off rolling and expedition entry. `ensureContract` adds
+silently switch off rolling and spawning. `ensureContract` adds
 anything missing and **warns loudly** naming what it had to add. Everything it
 adds is invisible and non-colliding, so it changes behaviour and never looks.
 
@@ -215,7 +227,7 @@ WorldDefinition = {
   Modifiers          : { string }  -- allowed ModifierDefinition Ids
   DurationSeconds    : number
   MapPathLength      : number?     -- chunks between arrival and the arena; nil = config default
-  PrebuiltMap        : { AssetKey : string, Scale : number }?   -- see below
+  PrebuiltMap        : { AssetKey : string, Scale : number }?   -- see below; no world uses it today
   RecommendedPower   : number
   Flavor             : string      -- shown on the reveal card
 }
@@ -234,7 +246,7 @@ Declaring **both is a boot error** (`Schema.validateMaps`). Two routes to one
 world's map is an ambiguity something downstream would have to resolve, and
 resolving it is the second competing architecture AGENTS.md rule 1 exists to
 prevent. Declaring **neither** is legal and means the world is rollable but not
-enterable — printed as a boot warning, refused politely at the Gate.
+enterable — printed as a boot warning, refused politely at the portal.
 
 `ExpeditionSystem` contains exactly one branch on this, and it reads
 `ExpeditionCore.hasPrebuiltMap(world)` — never a world id. Adding an authored
@@ -253,9 +265,8 @@ scene costs a data edit rather than a re-export and re-upload of every mesh.
 
 `MapPathLength` is **content, not config**, and the reason is a relationship
 rather than a preference: a world with a short expedition needs a short map or
-the whole expedition is the walk. A world running 300 seconds wants about 3
-connective chunks; one that inherited the default 5 at that duration would be
-40% traverse. The test suite asserts the relationship rather than either
+the whole expedition is the walk. Ethereal Scape runs 300 seconds and sets 5
+connective chunks; the config default is 8, written for a 720-second run. The test suite asserts the relationship rather than either
 number. It is meaningless on a prebuilt world, so setting both is also a boot
 error.
 
@@ -331,9 +342,12 @@ Verdant Valley (70 → 60) and Emberfall (20 → 15), **not** off Epic or Mythic
 those are the two rates a player forms an opinion about, and they are
 unchanged.
 
+> **Superseded 2026-09-22.** Sky Citadel has its own design (`biomes/SKY_CITADEL.md`) and a 36-piece kit. The paragraph
+> below is the state when it was added.
+
 Sky Citadel is **data only**: the Biome Blueprint drafts no Sky Citadel (its §7.4 lists it as a reserved slot), so its enemies, boss and loot tables are empty and its Environment values are invented rather than blueprint-sanctioned. Phase 1 never enters a world, so this suffices today. **It needs a real biome before Phase 2 makes worlds enterable.**
 
-> **Design decision requiring your sign-off (D-1):** at 5%, a tester doing 4 rolls has a 19% chance of ever seeing Astral Reach. If the point of the test is "does the rare roll make them react", 5% may be too rare to observe in a 10-minute session. Alternative: 65/25/10. I have gone with **75/20/5** as the default because a rare that is not rare does not produce the reaction either. Change `GameConfig.PrototypeWeights` to override.
+> **Resolved (D-1), kept as history: the live weights are the table above, 60/15/15/7/3.** The original question: at 5%, a tester doing 4 rolls has a 19% chance of ever seeing Astral Reach. If the point of the test is "does the rare roll make them react", 5% may be too rare to observe in a 10-minute session. Alternative: 65/25/10. I have gone with **75/20/5** as the default because a rare that is not rare does not produce the reaction either. Change `GameConfig.PrototypeWeights` to override.
 
 ### 3.2 First-roll rule
 
@@ -473,8 +487,9 @@ promoted names the spec already owned instead of inventing new ones.
 
 The five hub-menu rows were **added with the code that uses them**, in the same
 change, which is the rule this table exists to enforce. Note what is *not*
-there: the Shop, the Fate Tree, Party and Rebirth panels ship as designed
-screens over placeholder data and own **no remote at all**. A panel gets a
+there: the Shop, the Fate Tree and Rebirth panels ship as designed
+screens over placeholder data and own **no remote at all**. (Party was in that
+list until §7.2 made it live.) A panel gets a
 remote when it gets an implementation, not when it gets a button — otherwise
 the network contract fills up with names nothing sends.
 
@@ -593,9 +608,9 @@ These are design decisions I made to keep the spec executable. Each is a one-lin
 | # | Decision | Default | Why |
 |---|---|---|---|
 | ~~D-1~~ | ~~Phase 1 roll weights~~ | 75 / 20 / 5 | **Resolved** by scripted onboarding (§3.3.1) |
-| ~~D-2~~ | ~~First roll forced to tutorial~~ | — | **Superseded** by the 3-roll onboarding sequence |
+| ~~D-2~~ | ~~First roll forced to tutorial~~ | — | **Superseded** by the scripted onboarding sequence, 15 rolls (§3.3.1) |
 | D-8 | Fate never affects odds | `FateInfluencesOdds = false` | Owner-directed. §3.3 records the tension with Master Spec §4 |
-| D-9 | Onboarding length | 3 rolls / 100 s each | Fits ~5 min; shows the full rarity ladder once |
+| D-9 | Onboarding length | 15 scripted rolls; the first 3 run short, 100 s each | See §3.3.1. It was 3 rolls when this row was written |
 | D-3 | Roll cooldown | 3.0 s | Long enough to prevent spam, short enough not to annoy |
 | D-4 | Reveal duration scales with rarity | 2.5 s → 7.0 s | The anticipation mechanic; highest-leverage number |
 | ~~D-5~~ | ~~Fate weight bonus per level~~ | inert | **Disabled** by D-8; code retained, flag off |
@@ -655,6 +670,21 @@ Four lessons worth keeping:
 the collision was caught by hand during a merge. An amendment number is
 allocated by adding a row here in the same change that writes the amendment.
 
+**Also taken:** §7.9 (player combat, weapons and stances), §7.10 (jump attacks and sheathing) and §7.11 (charged heavy
+attacks) are claimed on the unmerged branch `claude/luckbound-combat-weapon-foundation-b80071`. Their rows arrive when it
+merges. **The next free number is §7.13.**
+
+**Needed, not written.** The owner has decided on an open world (`world/OPEN_WORLD.md`). Before any of it reaches the live
+game these need amendments. Nothing here is opened, and the exclusion list below is unchanged:
+
+| Needed for | It must settle |
+|---|---|
+| Live dungeon entrances | choosing and swapping dungeons, who owns a run, and what changes in §3.5, §7.1, §7.2 and §7.8 |
+| The continent in the live place | spawn, travel, and the towns |
+| An autonomous NPC system | everything; not started |
+| Roaming enemies and open-world bosses | belongs with §7.6, whose map contract covers chunks only |
+| Working town shops | needs items, which are excluded below |
+
 Listed so no agent "helpfully" adds them:
 
 Combat of any kind · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
@@ -665,6 +695,9 @@ If a task seems to require one of these, the task is wrong. Raise it; do not imp
 
 ## 7.1 Amendment: expedition entry, opened 2026-09-16
 
+> **Reading this now:** entry has moved to the Fate Engine and the Expedition Gate is gone (§7.8 rule 7). Where this
+> section says "the Gate", read the Fate Engine's ENTER prompt.
+
 **Owner-directed.** This is the one item lifted out of §7, and the amendment is
 recorded here rather than made quietly, per AGENTS.md rule 8.
 
@@ -672,7 +705,7 @@ recorded here rather than made quietly, per AGENTS.md rule 8.
 
 | | |
 |---|---|
-| ✅ Entering a rolled world through the Expedition Gate | the whole point |
+| ✅ Entering a rolled world through the Expedition Gate (at the Fate Engine since, §7.8 rule 7) | the whole point |
 | ✅ Seeded map generation from the chunk library | the thing being tested |
 | ✅ A per-player expedition timer and a way home | you cannot test a door you cannot come back through |
 | ✅ Per-client biome lighting | §6 checklist item, and free once entry exists |
@@ -719,11 +752,15 @@ the door, and nothing else changes. The amendment is one boolean wide.
 5. One expedition per player; stage slots are bounded by `MaxConcurrent`.
 6. Every refusal is **silent** except the two a legitimate player can actually
    hit (no destination; the world has no map kit). Same reasoning as §3.4.3.
-7. Every expedition is seeded from `(userId, rollNumber, worldId)` and the seed
-   is logged, so any map can be rebuilt exactly. The §3.4.6 argument about
+7. Every expedition is seeded from `(userId, rollNumber, worldId)`, mixed with fresh
+   randomness on each entry since 2026-09-23, and the seed is logged, so any map can be rebuilt exactly. The §3.4.6 argument about
    rigged rolls applies equally to rigged maps.
 
 ### The gap this exposes
+
+**Now (2026-12-24): two.** Emberfall and Astral Reach have no kit, 18% of honest
+rolls. Verdant Valley, Ethereal Scape and Sky Citadel are enterable. When this
+amendment was written it was three:
 
 Three rollable worlds have no chunk kit — **Emberfall, Sky Citadel, Astral
 Reach.** Rolling one and walking to the Gate now produces *"That world has no
@@ -931,7 +968,7 @@ Two rules are **hard**, not weighted, and the difference is load-bearing:
    declares. Not every chunk supports everything, deliberately: a traversal
    challenge in a flat meadow is not a challenge.
 
-### Measured
+### Measured (2026-09-22, the first 11-piece Verdant Valley kit)
 
 11 pieces × their supported scenarios → **50 distinct chunk/scenario rooms**,
 against 174 distinct layouts from 200 seeds. Bands land at roughly 51% ordinary,

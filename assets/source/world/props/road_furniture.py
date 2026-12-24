@@ -676,7 +676,7 @@ def spots(survey, land):
     lots = np.array(lots)
 
     def built(x, z):
-        """On a town's lot or in an action spot. Town streets are roads to the survey, so those are clear already."""
+        """On a town's lot. Town streets are roads to the survey, so those are clear already."""
         return (np.hypot(x[:, None] - lots[:, 0], z[:, None] - lots[:, 1]) < lots[:, 2]).any(1)
 
     def flat(x, z):

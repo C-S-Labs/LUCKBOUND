@@ -93,7 +93,7 @@ loot pools are constructed").
 |---|---|---|
 | `ExpeditionCore.Payout.Xp` (always 0) | RESERVED | The Fate engine rework, when an XP system exists. `payoutFor` is the one place it is filled. |
 | `GameConfig.Rift.FlowTexture` | **CONSUMED** | `RiftRig.attachEffects` sets it on every ribbon beam. Uploaded to the group 2026-10-05 (`rbxassetid://125599526173332`); it was an empty string until then. |
-| `GameConfig.Rift.EntrancePrefab` / `ExitPrefab` `Scale` (1.0) | RESERVED | Set to the imported scale after the owner's Studio import (`assets/source/portals/README.md`). Until the prefabs exist a blockout rift is drawn. |
+| `GameConfig.Rift.EntrancePrefab` / `ExitPrefab` `Scale` (1.0) | **CONSUMED** | Read by `RiftRig`. Both prefabs were delivered and measured on 2026-09-30 (build spec §7.8) and the scale stays 1.0. A blockout rift is drawn only if a prefab is missing. |
 
 ## The living sky — `Content/Hub/SkyCreatures`, `GameConfig.HubLayout.V2.SkyLife`
 
@@ -109,6 +109,6 @@ The boat flyers are fully removed (2026-10-05): docking config and code, the shi
 
 | Declaration | Status | Consumer |
 |---|---|---|
-| `Content/Entrances` | RESERVED | The live entrance system, once the owner approves replacing roll-then-enter. Read today only by the tests. |
-| `Content/WorldSites` `Road`, `ApproachStuds`, `Screen`, `Name` | RESERVED | Same. Position and `Yaw` are read by the entrance-review place. |
-| `GameConfig.WorldEntrance` | RESERVED in the live game | Read by `EntranceCore`, its tests and the entrance-review place. |
+| `Content/Entrances` | RESERVED | The live entrance system. The owner decided on 2026-12-23 that entrances replace roll-then-enter; it still needs its own spec amendment, and how the alpha enters dungeons is open. Read today by the tests and `WorldBuilder` (`Name`, `Candidates`). |
+| `Content/WorldSites` `Region`, `Road`, `ApproachStuds`, `Screen`, `Name` | RESERVED | Same. Position is read by `WorldBuilder` and the entrance-review place, `Yaw` by the entrance-review place. |
+| `GameConfig.WorldEntrance` | RESERVED in the live game | Read by `EntranceCore`, its tests and the entrance-review place; `grounds.py` and `build_entrances.py` read the sizes by name. |
