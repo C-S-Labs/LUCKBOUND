@@ -37,10 +37,9 @@ loot and grey blockout. Everything else exists to give the roll somewhere to
 lead.
 
 > **Changing (owner, 2026-12-23).** The loop below is the live game today. The decided direction is one fixed continent
-> with eight surface biomes, where players find dungeon entrances. Walking in replaces the roll-and-fade entry, and each
-> dungeon is still generated on entry. The work comes before the 31 January 2027 alpha and is not in the live game yet.
-> **Open, owner decides:** what the roll is for once entrances replace it; what world rarity means when a rare dungeon
-> can be walked to; whether the alpha enters dungeons by roll or on foot; whether players start at the Crossroads or in
+> with eight surface biomes, where dungeons open as timed world events, **breaches**, that Fate rolls before they appear
+> (owner, 2026-12-24). Walking in replaces the roll-and-fade entry, and each dungeon is still generated. The work comes before the 31 January 2027 alpha and is not in the live game yet.
+> **Open, owner decides:** whether players still roll themselves, and what their roll does to the next breach; whether the alpha enters dungeons by roll or on foot; whether players start at the Crossroads or in
 > Wayhaven. See §3 and `world/OPEN_WORLD.md`.
 
 ### The loop (live game today)
@@ -105,15 +104,15 @@ one is a file under `Content/Worlds/` and changes no System.
   Emberfall, Stormreach and Frostveil, in order of difficulty. The order follows the dungeons' existing difficulty.
 - **Wayhaven, in Verdant Valley, is the main kingdom** and the largest town: a grand citadel, a moat and inner walls.
   Cities are advanced and abnormal, never plain medieval, and castles can be entered (`ART_DIRECTION.md`).
-- **Entrances:** each spot on the land has a list of possible dungeons. One is there at a time, and its layout is
-  generated as they approach.
+- **Breaches:** a dungeon is an event. Fate rolls it, it breaks into the land at one of the spots that can hold it, stays
+  open for a set time, and then the world restores itself. One per spot at a time (`world/OPEN_WORLD.md`).
 - **The Astral Realm** is its own biome, reached through a fracture on the surface. Astral Reach is an optional dungeon
   inside it. **Sky Citadel** is Stormreach's dungeon and keeps its mountain ascent.
 - **Missing kits:** the catalogue lists 68 dungeons. Only Verdant Valley, Ethereal Scape and Sky Citadel have a kit in
   the game. Hollowfen, Azure Coast, Sunscar and Frostveil have no dungeon kit and no schema.
-- **Not started:** choosing and swapping dungeons, an autonomous NPC system, roaming enemies and open-world bosses.
-- **Open:** power levels for Hollowfen, Azure Coast, Sunscar and Frostveil; when a spot changes dungeon; whether a second
-  party joins a run or gets its own; a king who gives quests and more RPG direction; a dark kingdom on a second island.
+- **Not started:** breaches, an autonomous NPC system, roaming enemies and open-world bosses.
+- **Open:** power levels for Hollowfen, Azure Coast, Sunscar and Frostveil; whether a breach is one shared
+  run or one per party; a king who gives quests and more RPG direction; a dark kingdom on a second island.
 
 ### Two routes to a map
 

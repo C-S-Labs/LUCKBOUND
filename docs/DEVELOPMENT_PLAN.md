@@ -88,8 +88,9 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 
 - One fixed continent with eight surface biomes. Order follows the dungeons' existing difficulty: Verdant Valley, Ethereal
   Scape, Hollowfen, Azure Coast, Sunscar, Emberfall, Stormreach, Frostveil, then the Astral Realm.
-- Players find dungeon entrances. This replaces the roll-and-fade entry.
-- Each entrance spot has a list of possible dungeons, one at a time, generated as they approach.
+- Dungeons are timed events in the world, **breaches** (owner, 2026-12-24). Fate rolls the dungeon first, the breach changes the land around
+  it, stays open for a set time, then the world restores itself. This replaces the roll-and-fade entry. See `world/OPEN_WORLD.md`.
+- Each spot has a list of possible dungeons, one at a time.
 - The Astral Realm is reached through a surface fracture. Sky Citadel keeps its mountain ascent.
 - Wayhaven (Verdant Valley) is the main kingdom and the largest, with a grand citadel, a moat and inner walls. Cities are
   advanced and abnormal, not medieval. Castles can be entered.
@@ -104,17 +105,17 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 
 **Open, owner decides**
 
-- What is the roll for once entrances replace it, and what does world rarity mean when a rare dungeon can be walked to?
+- Do players still roll themselves, and what does their roll do to the next breach? How do stats connect, given D-8?
 - How does the alpha enter dungeons: by roll or on foot?
 - Where do players start, the Crossroads or Wayhaven? Is the Crossroads a separate lobby?
-- When does a spot change dungeon? Does a second party join a run or get its own?
+- Is a breach one shared run, or one run per party?
 - Does a walk-in run keep the timer, and does it still move to its own server as build spec §7.2 does today?
 - Power levels for Hollowfen, Azure Coast, Sunscar and Frostveil.
 - A king who gives quests and more RPG direction; a dark kingdom on a second island; texturing; uploading the meshes.
 
 **Not started**
 
-- Choosing and swapping dungeons; ride, fold and water entrances.
+- Breaches: rolling, placing, the effects on the land and the mend; ride, fold and water entrances.
 - NPCs, roaming enemies and open-world bosses.
 - Any phone performance test.
 

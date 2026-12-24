@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 251 — 2026-12-24 — Dungeons become world events (design only)
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing (docs only since)
+
+### Done
+- Recorded the owner's breach direction in `docs/world/OPEN_WORLD.md`, with pointers from the framework, plan, master design, events and status.
+
+### Decisions made
+- Owner: a dungeon is a timed event. Fate rolls it before it appears; it has a cause and an effect on the land; it is open for a set time; then
+  the world restores itself, perhaps like a weapon dissolving. Stats connect later.
+
+### Stopped at
+Proposals and open questions are listed in the same section. Nothing is built.
+
+### Next
+1. Owner answers the open breach questions.
+2. One full breach in the review place at V0, start to mend, before any others.
+3. Owner still walks the town outlines.
+
+**Leftovers:** none.
+
 ## Session 250 — 2026-12-24 — Land shaped for the framework, and every proposed town outlined at full size
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

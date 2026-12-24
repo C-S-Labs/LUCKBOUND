@@ -13,6 +13,9 @@ implemented.
 > **Open:** this file assumes players gather at the Crossroads and roll for a
 > world. The open world replaces roll-and-fade entry, so where an event's portal
 > appears, and what a `BIOME` event means on one continent, need an owner answer.
+>
+> **Owner direction, 2026-12-24:** every dungeon in the open world is now a timed event, a **breach**, rolled by Fate before it appears
+> (`world/OPEN_WORLD.md`, "Dungeon breaches"). Whether breaches replace the Rifts of §5 is open.
 
 **Owns:** what an event is, what events could exist, and the event-gated
 dungeons ("Rifts") that some of them open.

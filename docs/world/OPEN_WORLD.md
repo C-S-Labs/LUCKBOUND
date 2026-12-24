@@ -21,14 +21,11 @@ millrace text, which the cliff path supersedes.
 ## Open, owner decides
 
 - Whether the floating Crossroads becomes a separate preparation lobby. **No server split is approved.**
-- **What the roll is for** once dungeons are found by walking. The original vision rests the game on it ("you roll for worlds"). Proposal: a
-  roll decides which dungeon of a spot's list opens, and its condition. Open with it: whose roll counts when parties differ, and what a
-  Mythic means if anyone can walk to the Astral Realm.
+- **Dungeon breaches:** the questions at the end of the next section.
 - **How the alpha enters dungeons**: by walking in, or by roll-then-enter as the live game does now. Until that is answered the live game is
   untouched: everything here runs in its own place.
 - **Where players start**: the Crossroads, or Wayhaven.
 - **Runs**: whether the expedition timer still ends one, and whether a second party joins a dungeon in use or gets its own.
-- When a spot changes its dungeon: on a timer, or after each run. Never with a party inside.
 - V2 failed on the survey's ground and fits since `grounds.py`. Keep V2, or use V3 as the test place does?
 
 - **Bigger snow and volcano lands, and ways up.** The owner finds both small beside the plains and sees no way to a peak (2026-12-24, an opinion, not
@@ -39,6 +36,43 @@ millrace text, which the cliff path supersedes.
 **Needed, not written:** spec amendments for live entrances (selection, who owns a run, and changes to §3.5, §7.1, §7.2 and §7.8: a one-frame passage
 needs both copies on one server, while §7.2 sends each party to its own), for the continent in the live place (spawn, travel, towns) and for
 the NPC system. Use §7.13 or later: §7.9 to §7.11 are claimed on the unmerged combat branch.
+
+## Dungeon breaches (owner direction, 2026-12-24)
+
+The owner answered "what is the roll for" with a new model. **Dungeons are events in the world**, not doors that are always there.
+
+**Decided by the owner**
+
+1. Fate rolls the dungeon **before** it appears. The dungeon is then placed in the world.
+2. The event has a **start**: a cause, and an effect on the map, either new structures or damage to the land.
+3. It is open for a **set time**. Players enter the dungeon breach, which is already determined.
+4. A clear visual sign and a chain of effects go with its appearance.
+5. It **ends**, and the world restores itself. Fate does it, perhaps looking like a weapon dissolving when it is put away.
+6. "Fate now determines a player's encounters through the world." How this ties to stats is for later.
+
+**Unchanged:** the continent is fixed; breaches are temporary layers on it. One dungeon per spot at a time. No rings, climbs or runs. The Astral
+Realm fracture and Sky Citadel's ascent stay. Rules already answered in `EVENTS.md` §5 and §6 still hold: open to everyone, a failed run does not
+close it, a run in progress is not cut off, difficulty is fixed.
+
+**Proposals, not decided**
+
+- *Timeline:* sign (about 1 to 2 min, the layout generates meanwhile), break (about 15 s), open (about 12 min), last-minute warning, closed to
+  newcomers, then mend once the last party is out or its own timer ends.
+- *Sites:* the 57 levelled land spots. Each has about 130 by 150 clear studs. The 14 spots with no list can host any dungeon of their biome.
+- *Never empty:* one common breach open somewhere in each biome at most times; rarer ones come on top. Crossing the continent takes about 11 minutes
+  on foot, so a rare one stays open longer or is announced earlier.
+- *Effects:* one set per biome (sign, damage, structure, mend), plus one detail from the dungeon. Every catalogue row already has its clue in
+  `connections.csv` (`approach`, `shared_view`). Effects are pieces laid over the land, never edits to it, and never touch a town or road.
+- *Entrance:* the structure that rises can carry the walk-through passage, which may spare cutting mouths into the land. Needs a test.
+- *Mend:* the look of `WeaponDissolveController` (combat branch): a front sweeps from the edge to the breach, embers rise, the land shows behind it.
+  It must be rebuilt for large pieces and measured on a phone.
+- *Name:* **breach**. "Rift" already means three things (`EVENTS.md`).
+
+**Open, owner decides:** whether players still roll themselves, and what their roll does to the next breach; one shared run or one per party; whether
+Sky Citadel's gate and the Astral fracture also open only by event; whether breaches replace the harder event dungeons of `EVENTS.md` §5; and how stats
+connect, since D-8 says no player state ever changes the odds.
+
+Needs combat to be worth playing and a spec amendment (§7.13 or later) before the live game. Nothing is built.
 
 ## How an entrance works
 

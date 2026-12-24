@@ -115,16 +115,16 @@ already have doorways and rooms to walk through.
 
 ### 4. Dungeons in every biome
 
-- **One spot, several possible dungeons (owner).** Each spot has a list of dungeons it can lead to. The game picks one from the list, puts
-  that dungeon's entrance there, and generates a new layout behind it as a party approaches. One at a time per spot.
+- **One spot, several possible dungeons (owner).** Each spot has a list of dungeons it can lead to. One at a time per spot.
+- **Dungeons are events (owner, 2026-12-24).** Fate rolls one, it breaks into the land at a spot that can hold it, stays open for a set time,
+  then the world mends. Rules, proposals and open questions: `OPEN_WORLD.md`, "Dungeon breaches".
 - **The lists today:** 35 of the 57 land spots have 3 to 7 choices, 8 have one and 14 have none yet.
 - **Every land spot has ground for any dungeon on its list (built).** `continent/grounds.py` levels a full passage footprint at all 57.
   Before, 14 failed the terrain screen; now none does. 43 face as surveyed and 14 are turned a quarter, so their last stretch of trail must bend. This is room for an entrance, not approval of a location.
 - **At least three choices a spot (proposal).** Three spots are for The Unknown alone and one for the Astral Realm. Four Azure Coast spots (C0, C1, C2, C4) have only one, because four of its six dungeons are listed for
   the lake alone. All six already have a coastal way in, so the lists can widen: a change to `connections.csv` for the owner to approve.
 - **Room round a mouth:** no town building within 24 studs of a passage, and spots lie about 250 studs or more outside a town.
-- **Not built:** the part that picks and swaps dungeons, the lake entrances, and when a spot changes (timer or after each run, never
-  with a party inside).
+- **Not built:** breaches (rolling, placing, effects, mend) and the lake entrances.
 
 ### 5. Room for people
 

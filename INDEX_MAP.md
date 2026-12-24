@@ -823,8 +823,8 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/DEVELOPMENT_PLAN.md
 
-- `docs/DEVELOPMENT_PLAN.md` (380) - LUCKBOUND — Development Plan · 2026-12-24
-  - `DEVELOPMENT_PLAN.md`: 1. The decision that shapes everything:22, 2. Where we actually are:53, 3. The critical path to a playtest:73, Open-world phase — before the alpha · **L**:83, Phase 0 — Clear the deck · **S**:145, Phase 1 — Every roll leads somewhere · **M**:160, Phase 1b — The procedural loop proves itself · **S/M**:205, Phase 2 — Something to do in a world · **M/L**:230, Phase 3 — Make it feel like a game · **M**:245, Phase 4 — The playtest itself · **S** (process, not code):261, Phase 5 — Act on what it says · **?**:276, 4. After the playtest — the long game:284, 5. What we are deliberately NOT doing yet:322, 6. How to work, so we stop jumping around:339, 7. The risks worth naming:359, 8. If you only do four things:371
+- `docs/DEVELOPMENT_PLAN.md` (381) - LUCKBOUND — Development Plan · 2026-12-24
+  - `DEVELOPMENT_PLAN.md`: 1. The decision that shapes everything:22, 2. Where we actually are:53, 3. The critical path to a playtest:73, Open-world phase — before the alpha · **L**:83, Phase 0 — Clear the deck · **S**:146, Phase 1 — Every roll leads somewhere · **M**:161, Phase 1b — The procedural loop proves itself · **S/M**:206, Phase 2 — Something to do in a world · **M/L**:231, Phase 3 — Make it feel like a game · **M**:246, Phase 4 — The playtest itself · **S** (process, not code):262, Phase 5 — Act on what it says · **?**:277, 4. After the playtest — the long game:285, 5. What we are deliberately NOT doing yet:323, 6. How to work, so we stop jumping around:340, 7. The risks worth naming:360, 8. If you only do four things:372
 
 ### docs/DEV_TOOLS.md
 
@@ -843,8 +843,8 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/EVENTS.md
 
-- `docs/EVENTS.md` (431) - LUCKBOUND — Live Events & Rifts · 2026-12-24
-  - `EVENTS.md`: 1. What an event is:24, The three scopes:34, 2. How an event is triggered:54, Scheduled events need no coordination at all:66, Ledger-capped is the expensive one, and it is already done:83, 3. What is built today:93, 4. The event catalogue — a proposal:107, 4.0 Three tiers of loudness:112, 4.1 Global — the game-wide ones:137, 4.2 Server — the ones a room shares:147, 4.3 Biome — the ones that open doors:157, 5. Rifts — event-gated dungeons:172, 5.1 Where the portal appears:181, 5.2 The rules that keep it honest:194, 5.3 Difficulty:210, 5.4 The rewards — DECIDED:227, 5.4b Getting to the biome in the first place — a conflict wo:260, 5.5 Who gets what — the Star and the event are separate thin:296, 5.6 Recurrence — seasonal and periodic events:319, 5.7 Announcing outside the game (Discord):339, 5.8 What a rift needs that does not exist yet:367, 6. Decisions — answered 2026-09-20:387, Still open:407, 7. What to build in what order:417
+- `docs/EVENTS.md` (434) - LUCKBOUND — Live Events & Rifts · 2026-12-24
+  - `EVENTS.md`: 1. What an event is:27, The three scopes:37, 2. How an event is triggered:57, Scheduled events need no coordination at all:69, Ledger-capped is the expensive one, and it is already done:86, 3. What is built today:96, 4. The event catalogue — a proposal:110, 4.0 Three tiers of loudness:115, 4.1 Global — the game-wide ones:140, 4.2 Server — the ones a room shares:150, 4.3 Biome — the ones that open doors:160, 5. Rifts — event-gated dungeons:175, 5.1 Where the portal appears:184, 5.2 The rules that keep it honest:197, 5.3 Difficulty:213, 5.4 The rewards — DECIDED:230, 5.4b Getting to the biome in the first place — a conflict wo:263, 5.5 Who gets what — the Star and the event are separate thin:299, 5.6 Recurrence — seasonal and periodic events:322, 5.7 Announcing outside the game (Discord):342, 5.8 What a rift needs that does not exist yet:370, 6. Decisions — answered 2026-09-20:390, Still open:410, 7. What to build in what order:420
 
 ### docs/FATE_ENGINE_BLENDER_PROMPT.md
 
@@ -863,8 +863,8 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/MASTER_DESIGN.md
 
-- `docs/MASTER_DESIGN.md` (274) - LUCKBOUND — Master design · 2026-12-24
-  - `MASTER_DESIGN.md`: 1. The game:26, The loop (live game today):46, 2. Fate:57, 3. Worlds:81, The live game today:83, The open world (decided, not in the live game):102, Two routes to a map:118, 4. Procedural generation:134, Chunks:157, Scenarios:171, What is not built:186, 5. Systems:194, 6. Phases:232, Next, in order:251, 7. The rules that protect this:262
+- `docs/MASTER_DESIGN.md` (273) - LUCKBOUND — Master design · 2026-12-24
+  - `MASTER_DESIGN.md`: 1. The game:26, The loop (live game today):45, 2. Fate:56, 3. Worlds:80, The live game today:82, The open world (decided, not in the live game):101, Two routes to a map:117, 4. Procedural generation:133, Chunks:156, Scenarios:170, What is not built:185, 5. Systems:193, 6. Phases:231, Next, in order:250, 7. The rules that protect this:261
 
 ### docs/MODULAR_MAPS.md
 
@@ -913,8 +913,8 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (522) - LUCKBOUND — Project Status · 2026-12-24
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:98, 3. Decisions locked in:420, Why true RNG matters downstream:446, 4. Open items (one line each; details are in the archive und:459, 5. Environment:504, Startup:512
+- `docs/STATUS.md` (523) - LUCKBOUND — Project Status · 2026-12-24
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:99, 3. Decisions locked in:421, Why true RNG matters downstream:447, 4. Open items (one line each; details are in the archive und:460, 5. Environment:505, Startup:513
 
 ### docs/TESTING.md
 
@@ -1003,8 +1003,8 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9349) - LUCKBOUND — Work Log · 2026-12-24
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 250 — 2026-12-24 — Land shaped for the framework, an:39, Done:42, Decisions made:52, Stopped at:59, Next:62, Session 249 — 2026-12-24 — The continent built and playable :69, Done:72, Decisions made:81, Stopped at:86, Next:89, Session 248 — 2026-12-23 — The continent in Studio, and terr:96, Done:99, Decisions made:105, Stopped at:110, Next:114, Session 247 — 2026-12-23 — Open-world handoff and the first :122, Done:125, Decisions made:134, Gotchas:139, Stopped at:144, Next:147, Leftovers:151, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:156, Done:160, Decisions made:167, Stopped at:171, Next:174, Leftovers:177, Session 245 — 2026-10-08 — Emberfall preservation-first prod:182, Done:186, Decisions made:192, Stopped at:196, Next:199, Leftovers:202, ... +1266 more
+- `docs/WORKLOG.md` (9369) - LUCKBOUND — Work Log · 2026-12-24
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 251 — 2026-12-24 — Dungeons become world events (des:39, Done:42, Decisions made:45, Stopped at:49, Next:52, Session 250 — 2026-12-24 — Land shaped for the framework, an:59, Done:62, Decisions made:72, Stopped at:79, Next:82, Session 249 — 2026-12-24 — The continent built and playable :89, Done:92, Decisions made:101, Stopped at:106, Next:109, Session 248 — 2026-12-23 — The continent in Studio, and terr:116, Done:119, Decisions made:125, Stopped at:130, Next:134, Session 247 — 2026-12-23 — Open-world handoff and the first :142, Done:145, Decisions made:154, Gotchas:159, Stopped at:164, Next:167, Leftovers:171, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:176, Done:180, Decisions made:187, Stopped at:191, Next:194, Leftovers:197, Session 245 — 2026-10-08 — Emberfall preservation-first prod:202, ... +1271 more
 
 ### docs/archive
 
@@ -1072,8 +1072,8 @@ _787 text files, 1015 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/world
 
-- `docs/world/OPEN_WORLD.md` (210) - Open world and dungeon entrances · 2026-12-24
-  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, How an entrance works:43, Terrain screen, 57 land sites:58, Transition families:72, Testing it:84, The continent:93, How the land is made:100, Buildings on slopes:141, Towns and shops:150, Moving parts:169, Before entrances reach the live game:177, Remaining scope, in order:195, Updating the tracker:207
+- `docs/world/OPEN_WORLD.md` (244) - Open world and dungeon entrances · 2026-12-24
+  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:77, Terrain screen, 57 land sites:92, Transition families:106, Testing it:118, The continent:127, How the land is made:134, Buildings on slopes:175, Towns and shops:184, Moving parts:203, Before entrances reach the live game:211, Remaining scope, in order:229, Updating the tracker:241
 - `docs/world/WORLD_FRAMEWORK.md` (179) - World framework · 2026-12-24
   - `WORLD_FRAMEWORK.md`: What the owner has said:10, What was measured:20, Proposal:41, 1. One journey round a central kingdom, in the order of the :43, 2. Town size, grandeur and defences:64, 3. Fill the empty land, do not shrink the full land:107, 4. Dungeons in every biome:116, 5. Room for people:129, 6. Detail in bands:147, 7. Rules every town must pass:156, 8. A second kingdom (idea, owner undecided):165, Order of work:174
 
