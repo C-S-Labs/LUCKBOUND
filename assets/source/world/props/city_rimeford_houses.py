@@ -15,6 +15,7 @@ import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 from palettes import TOWNS, WARM
 from city_wayhaven import hoop
+from sculpt_tools import mix
 from city_wayhaven_trades import disc, draw_flask, draw_loaf, draw_map, draw_ring, draw_shield, draw_sword, plate, slab, stock
 from city_wayhaven_trades import good_sword
 import city_wayhaven_trades as wayhaven
@@ -23,8 +24,9 @@ from town_wayhaven import lathe, shade
 P = TOWNS["rimeford"]
 PALE, STONE, FOOT, METAL, DEEP, WOOD, LIGHT = (P[k] for k in ("PALE", "STONE", "FOOT", "METAL", "DEEP", "WOOD", "LIGHT"))
 WALLS, ROOFS, (RED, EMBER) = P["WALLS"], P["ROOFS"], P["ACCENT"]
+IRON = shade(FOOT, 1.3)
 WARMWOOD, HEARTHSTONE = 0x86604E, 0x9A8482  # walls and vaults on the inside: warmer than anything outdoors
-BONE = 0xDAD6CA  # tusk and whalebone: a little warmer than PALE, or it is lost against the snow
+BONE = mix(WOOD, STONE, 0.3)  # crucks, rafters and window frames: old timber, grey with frost
 SNOW, SHADOW = 0xE9F1F7, 0xB4C8DC  # snow, and its cut edges
 ICE, SMOKE, PANE, HIDE = 0x9CC4DC, 0xAFB9D0, 0xE0A04E, 0x8A6A52
 WIDE, WALL = 28.4, 12.5  # the shell over its eaves, and the top of its walls
@@ -99,10 +101,10 @@ def tube(s, points, n, color, sides=6, flat=1.0):
     return face(s, rings[-1], pick(n - 1, 0), way[-1])
 
 
-def tusk(s, points, n=8, sides=6, bands=(0.22,), color=BONE, tip=PALE):
-    """Ivory with a light tip, and metal where it is bound."""
+def tusk(s, points, n=8, sides=6, bands=(0.22,), color=BONE, tip=BONE):
+    """A bent timber, bound with iron."""
     marks = {round(b * n) for b in bands}
-    return tube(s, points, n, lambda i, k: METAL if i in marks else tip if i >= n - 1 else shade(color, 1 - 0.13 * (k % 2) - 0.05 * (i % 2)), sides)
+    return tube(s, points, n, lambda i, k: IRON if i in marks else tip if i >= n - 1 else shade(color, 1 - 0.13 * (k % 2) - 0.05 * (i % 2)), sides)
 
 
 def mirror(points, x=-1):
@@ -189,15 +191,15 @@ def shard(s, x, y, z, long, wide=0.5, color=LIGHT):
 
 
 def smoke(s, at, size=1.0, lean=1):
-    """A curl of smoke that stopped rising. It stands on a chimney."""
-    pts = [(0, 0, 0, 0.7), (0.2, 2, 0.1, 1.0), (1.4, 4.2, 0.4, 1.5), (1.0, 7, 0, 1.35), (2.6, 9.4, -0.3, 1.7), (5.2, 10.2, 0, 1.4), (6.6, 8.6, 0.2, 0.9), (5.4, 7.4, 0, 0.1)]
+    """Smoke that stopped as the wind took it. It stands on a chimney."""
+    pts = [(0, 0, 0, 0.6), (0.3, 1.6, 0.1, 0.9), (1.2, 3.4, 0.3, 1.25), (2.6, 5.2, 0.2, 1.3), (3.9, 7.4, -0.2, 1.45), (4.6, 9.8, 0.1, 1.2), (6, 12, 0.3, 0.85), (6.8, 14, 0, 0.1)]
     return tube(s, [(at[0] + x * size * lean, at[1] + y * size, at[2] + z * size, r * size) for x, y, z, r in pts], 8,
                 lambda i, k: shade(SMOKE, 1.12 - 0.09 * ((i + k) % 3) + 0.012 * i), 5)
 
 
 def chimney(s, x, y, z, high, lean=1, size=1.0):
     s.box((x, y + high / 2, z), (3.4, high, 3.4), STONE, top=0.82)
-    s.box((x, y + high * 0.45, z), (3.5, 0.7, 3.5), METAL)
+    s.box((x, y + high * 0.45, z), (3.5, 0.7, 3.5), shade(STONE, 0.8))
     s.box((x, y + high + 0.3, z), (3.6, 0.8, 3.6), FOOT)
     s.hull([(x + a, y + high + b, z + c) for a, c in ((-1.7, -1.7), (0.2, -1.7), (0.2, 1.7), (-1.7, 1.7)) for b in (0.68, 1.2)], SNOW)
     return smoke(s, (x, y + high + 0.5, z), size, lean)
@@ -392,9 +394,6 @@ def roof_prow(a, b, wall):
             f = (z1 if d > 0 else z0) + d * (0.3 + 0.2 * (k % 2))
             s.hull([(x + e, y, z) for e, t in zip((-w, w), tops) for y in (13.8, t) for z in (f, f - d * 0.6)], tone(wall, 0.09))
     slab(s, (-12.8, 12.8), (12.4, 13.7), (-1.9, 0.4), DEEP)
-    for k in range(8):  # teeth of bone along the beam
-        x = -11.2 + k * 3.2
-        s.hull([(x + e, y, z) for e, y, z in ((-1, 13.6, 0.3), (1, 13.6, 0.3), (0, 13.4, 0.95), (0, 12.4, 0.35))], BONE)
     for x in (-6.4, 6.4):
         pane(s, x, 14.4, 2.6, 3.7, 0.1, None)
     snow(s, hull[1], middle, -1.1, 2.3, 0.18, 0.62, 1.7, 3, 3)
@@ -429,7 +428,7 @@ def whale_at(t, v, q=1):
     return (x, y, -10.3 + q * (z0 + (z1 - z0) * k + 10.3) * (0.93 + 0.07 * f))
 
 
-def roof_whale(a, b, wall, tail=True):
+def roof_whale(a, b, wall):
     s = Shape()
 
     def middle(p):
@@ -453,20 +452,9 @@ def roof_whale(a, b, wall, tail=True):
     slab(s, (-12.8, 12.8), (12.4, 13.6), (-20.8, -19.6), DEEP)
     for k in range(8):  # a carved running wave
         x = -11.4 + k * 3.1
-        s.hull([(x + e, h, d) for e, h in ((-1.4, 12.5), (1.4, 12.5), (0.9, 13.5), (0.2, 13.5)) for d in (0.2, 0.7)], (BONE, METAL)[k % 2])
+        s.hull([(x + e, h, d) for e, h in ((-1.4, 12.5), (1.4, 12.5), (0.9, 13.5), (0.2, 13.5)) for d in (0.2, 0.7)], BONE)
     for q in (-1, 1):
         s.hull([(q * x, y, z) for x in (12.4, 13.3) for y, z in ((WALL - 0.3, -20.3), (WALL - 0.3, -0.3), (14, -4), (14, -16.6))], shade(wall, 0.8))
-    if tail:  # it dives at one end
-        x, y, z = whale_at(1, 0.12)
-        tube(s, [(x + 1, y - 1, z, 3.0), (x - 0.6, y + 3.4, z, 2.0), (x - 1.0, y + 7.4, z, 1.1), (x - 0.7, y + 10, z, 0.9)], 4, lambda i, k: shade(a, 0.95 + 0.1 * (k % 2)), 6)
-        for q in (-1, 1):
-            one = [(0, 9, 0.8), (q * 2.8, 10.4, 0.7), (q * 6.2, 13.6, 0.35), (q * 6.6, 12.4, 0.2), (q * 4.4, 11.9, 0.5), (0, 11.2, 0.6)]
-            s.hull([(x - 0.7 + e, y + h, z + d * m) for e, h, d in one for m in (-1, 1)], shade(a, 1.0 if q < 0 else 0.86))
-            s.hull([(x - 0.7 + e, y + h, z + m) for e, h in ((q * 2.6, 10.1), (q * 2.8, 10.7), (q * 6.8, 13.9), (q * 6.3, 13.4)) for m in (-0.9, 0.9)], PALE)
-    else:  # or bares three teeth
-        for v, r in ((0.2, 1.1), (0.4, 1.3), (0.6, 1.1)):
-            x, y, z = whale_at(1, v)
-            tusk(s, [(x, y - 1, z, r), (x + 0.6, y + 3.4, z, r * 0.8), (x + 0.2, y + 6.6, z, r * 0.5), (x - 1.8, y + 9, z, 0.05)], 5, 6, (0.2,))
     for x in (-7.1, 7.1):  # dormers
         s.hull([(x + e, y, z) for e, y in ((-2, 14), (2, 14), (-2, 17), (2, 17), (0, 19)) for z in (0.6, -5)], shade(wall, 0.85))
         pane(s, x, 14.4, 2.4, 3.8, 0.6, None)
@@ -533,8 +521,8 @@ def home_long(a, b, wall, cloth):
     pane(s, 0, 14.6, 2.2, 3.4, 8, PANE)
     entry(s, 7.9, cloth, hood=False)
     tube(s, [(*at(5, v, 1)[:2], at(5, v, 1)[2], 0.8) for v in np.linspace(0, 1, 6)], 6, DEEP, 4)
-    tusk(s, [(0, 18, 8.8, 1.3), (0, 23.5, 11.4, 1.2), (0, 28, 12.2, 1.0), (0, 31, 10.6, 0.75), (0, 30, 8.4, 0.5), (0, 28.3, 9.3, 0.1)], 9, 6, (0.2, 0.45))
-    tusk(s, [(0, 18, -10, 1.0), (0, 24, -11.6, 0.8), (0, 27.4, -10, 0.4), (0, 26.6, -8, 0.05)], 6, 5)
+    tusk(s, [(0, 18, 8.8, 1.2), (0, 22, 11.0, 1.1), (0, 25.4, 12.6, 0.85), (0, 28.4, 13.4, 0.5)], 6, 6, (0.35,))
+    tusk(s, [(0, 18, -10, 1.0), (0, 22, -11.4, 0.8), (0, 25, -12.2, 0.4)], 4, 5)
     snow(s, hull[1], middle, -0.35, 2.6, 0.14, 0.6, 1.6, 3, 3)
     snow(s, hull[1], middle, 3.2, 4.7, 0.2, 0.9, 1.1, 1, 3)
     snow(s, hull[-1], middle, 1.1, 4.6, 0.36, 0.9, 1.6, 3, 3)
@@ -597,7 +585,7 @@ def home_horn(a, b, wall, cloth):
                 one = Shape()
                 slab(one, (-2.3, 2.3), (0.7 + row * 3, 3.4 + row * 3), (-0.6, 0.35), tone(wall, 0.12))
                 s.add(one, (math.sin(t) * (r - 0.45), 0, -0.4 + math.cos(t) * (r - 0.45)), math.degrees(t))
-    axis = smooth([(0, 8, -0.4), (0, 14, -0.6), (0.6, 19, -0.6), (3, 23.6, 0), (7, 26.4, 0.8), (11, 26, 1.6)], 9)
+    axis = smooth([(0, 8, -0.4), (0, 14, -0.5), (0.5, 19, -0.5), (1.5, 24, -0.2), (3.1, 28.6, 0.2), (5.4, 32.6, 0.6)], 9)
     r = [13.0, 10.6, 8.5, 6.7, 5.1, 3.7, 2.7, 1.8, 1.0, 0.08]
     for i in range(9):  # each course laps the one below
         way = axis[i + 1] - axis[i]
@@ -613,7 +601,7 @@ def home_horn(a, b, wall, cloth):
             m = (k + 1) % 11
             face(s, (rings[0][k], rings[0][m], rings[1][m], rings[1][k]), tone((a, b, shade(a, 0.88))[(k + i) % 3], 0.06), rings[0][k] - axis[i])
         face(s, rings[0], shade(a, 0.55), -way)
-    twist = []  # a band of ivory winds up it to the tip
+    twist = []  # a rope of roots winds up it and holds the shingles
     for k in range(17):
         f = k / 16 * 8.6
         i = min(int(f), 8)
@@ -625,7 +613,7 @@ def home_horn(a, b, wall, cloth):
         u /= np.linalg.norm(u)
         w = np.cross(u, n)
         twist.append((*(c + (u * math.cos(t) + w * math.sin(t)) * q), max(0.72 - k * 0.032, 0.15)))
-    tube(s, twist, 24, lambda i, k: METAL if i % 8 == 4 else shade(BONE, 1 - 0.12 * (k % 2)), 4)
+    tube(s, twist, 24, lambda i, k: IRON if i % 8 == 4 else shade(BONE, 1 - 0.12 * (k % 2)), 4)
     s.hull([(q * x, y, z) for q in (-1, 1) for z in (6, 10) for x, y in ((9.6, -9), (9.6, 9), (8, 10.6), (0, 14.2))], shade(wall, 0.88))
     courses(s, (-9.5, 9.5), (-7, 10), 10, 2.8, 5, wall, 0.1, 0.4, lambda x, y: (abs(x) < 4.6 and y > -1) or (abs(abs(x) - 7.1) < 1.9 and 3.4 < y < 8.6))
     for q in (-1, 1):
@@ -639,7 +627,7 @@ def home_horn(a, b, wall, cloth):
 
 
 def home_wave(a, wall, cloth):
-    """A breaker caught as it fell. Someone put a house under it."""
+    """A snow slide that stopped in the air. Someone put a house under it."""
     s = Shape()
     slab(s, (-12.6, 12.6), (-24, 0.3), (-9.6, 8.4), FOOT)
     slab(s, (-12.2, 12.2), (0.2, 12), (-9, 8), shade(wall, 0.76))
@@ -654,7 +642,8 @@ def home_wave(a, wall, cloth):
     entry(s, 8.1, cloth, hood=False)
     outer = [(-10.4, -4), (-12, 5), (-11.4, 13), (-8.8, 20.5), (-3.6, 26.6), (2.6, 29.6), (8.6, 28.6), (12.4, 25), (12.6, 21.4)]
     inner = [(10.6, 23.6), (7.2, 25.4), (2.6, 24.6), (-2, 21), (-4.8, 16.6), (-6, 12.4), (-7, -4)]
-    bands = [DEEP, 0x35587E, 0x3F739A, 0x5590B4, 0x74AECB, 0x86B8D2, ICE, SNOW, SNOW] + [ICE, 0x74AECB, 0x4F8DB4, 0x3F739A, 0x35587E, DEEP]
+    dirt = shade(STONE, 0.8)
+    bands = [dirt, dirt, mix(dirt, SHADOW, 0.4), mix(dirt, SHADOW, 0.75), SHADOW, mix(SHADOW, SNOW, 0.5), SNOW, SNOW, SNOW] + [SHADOW, mix(SHADOW, STONE, 0.3), mix(SHADOW, STONE, 0.55), mix(SHADOW, dirt, 0.7), dirt, dirt]
     loop, xs = outer + inner, np.linspace(-13, 13, 8)
     size = [0.66, 0.84, 0.97, 1.03, 1.0, 0.9, 0.8, 0.6]
     rings = []
@@ -669,14 +658,14 @@ def home_wave(a, wall, cloth):
         for i in range(7):
             face(s, [rings[j][i], rings[j][i + 1], rings[j][14 - i if i < 6 else 9], rings[j][15 - i]], shade(bands[i], 0.95), (x, 0, 0))
         face(s, [rings[j][7], rings[j][8], rings[j][9]], SNOW, (x, 0, 0))
-    for k in range(13):  # the crest, all claws
+    for k in range(13):  # the front of it, all broken slabs
         f = k / 12 * 7
         j = min(int(f), 6)
         p = np.array(rings[j][8]) + (np.array(rings[j + 1][8]) - np.array(rings[j][8])) * (f - j)
-        w, long = 1.15, (3.4, 2.2, 4, 2.8)[k % 4]
-        s.hull([(p[0] + e, p[1] + h, p[2] + d) for e, h, d in ((-w, 1.6, 0.5), (w, 1.6, 0.5), (0, 1.8, -1.4), (0, 0.6, 1.2), (0.2, 0.8 - long, -0.5 - long * 0.3))], tone((SNOW, PALE)[k % 2], 0.02))
-    for x, y, z, w in ((-9, 27, 13, 1.2), (-5.4, 32, 10, 1.7), (-1.4, 30.4, 14, 1.2), (3.4, 32.4, 10, 1.5), (6.4, 27, 14.4, 1.2), (10, 27.6, 10, 1.3), (-3.4, 17.6, 12.4, 0.8), (4.6, 16.6, 12.8, 0.9)):  # spray
-        s.rock((x, y, z), (w, w * 1.2, w), (SNOW, ICE)[x > 0], int(x + 20), 8)
+        w = (1.7, 1.2, 2.1, 1.4)[k % 4]
+        s.rock((p[0], p[1] + 0.5 * (k % 3), p[2] + 0.5 * (k % 2)), (w * 1.3, w, w * 1.2), tone((SNOW, SHADOW)[k % 2], 0.03), 40 + k, 9)
+    for x, y, z, w in ((-7, 23, 14.6, 1.5), (1.6, 21.4, 15.2, 1.1), (7.6, 22.4, 14.8, 1.6), (-9, 27, 13, 1.2), (-5.4, 32, 10, 1.7), (-1.4, 30.4, 14, 1.2), (3.4, 32.4, 10, 1.5), (6.4, 27, 14.4, 1.2), (10, 27.6, 10, 1.3), (-3.4, 17.6, 12.4, 0.8), (4.6, 16.6, 12.8, 0.9)):  # spray
+        s.rock((x, y, z), (w, w * 1.2, w), tone((SNOW, SHADOW)[int(x) % 2]), int(x + 20), 9)
     snow_cap = [(q * 13, 13, z) for q in (-1, 1) for z in (3.5, 9.2)] + [(q * 12, 14.4, z) for q in (-1, 1) for z in (3.5, 8.2)]
     s.hull(snow_cap, SNOW)
     return s
@@ -750,7 +739,7 @@ def sign(draw):
     s.hull([(x * k, y * k, z) for x, y in disc(2.9, sides=12) for k, z in ((1, 0), (1, 0.4), (0.92, 0.6))], DEEP)
     for k in range(12):
         a, b = disc(2.9, sides=12)[k], disc(2.9, sides=12)[(k + 1) % 12]
-        s.hull([(x * q, y * q, z) for x, y in (a, b) for q in (0.96, 1.13) for z in (0.05, 0.85)], METAL if k % 2 else shade(METAL, 0.86))
+        s.hull([(x * q, y * q, z) for x, y in (a, b) for q in (0.96, 1.13) for z in (0.05, 0.85)], IRON if k % 2 else shade(IRON, 0.86))
     one = Shape()
     draw(one, 0.95)
     s.add(recolour(one), scale=0.68)
@@ -1307,13 +1296,13 @@ def main():
     for name, colors in (("BLUE", (ROOFS[0], ROOFS[2], WALLS[1])), ("PLUM", (ROOFS[1], ROOFS[3], WALLS[3]))):
         kit.mesh(f"FH_PROW_{name}", roof_prow(*colors), solid=False)
         kit.fit(f"FH_PROW_{name}", "FH_PROW_GLOW")
-    for name, colors, tail in (("SEA", (ROOFS[2], ROOFS[0], WALLS[0]), True), ("RUST", (ROOFS[3], ROOFS[1], WALLS[1]), False)):
-        kit.mesh(f"FH_WHALE_{name}", roof_whale(*colors, tail), solid=False)
+    for name, colors in (("SEA", (ROOFS[2], ROOFS[0], WALLS[0])), ("RUST", (ROOFS[3], ROOFS[1], WALLS[1]))):
+        kit.mesh(f"FH_WHALE_{name}", roof_whale(*colors), solid=False)
         kit.fit(f"FH_WHALE_{name}", "FH_PANES_GLOW", at=(0, 14.4, 0.65))
 
     homes = dict(LONG_SEA=(home_long(ROOFS[2], ROOFS[0], WALLS[3], RED), (4.8, 8.15)), LONG_PLUM=(home_long(ROOFS[1], shade(ROOFS[1], 1.2), WALLS[1], ROOFS[2]), (4.8, 8.15)),
-                 RIB_SLATE=(home_rib(ROOFS[0], shade(ROOFS[0], 1.18), WALLS[3], EMBER), (4.2, 9.85)), RIB_RUST=(home_rib(ROOFS[3], shade(ROOFS[3], 0.8), WALLS[0], ROOFS[2]), (4.2, 9.85)),
-                 HORN=(home_horn(ROOFS[1], ROOFS[0], WALLS[1], RED), (4.2, 10.15)), WAVE=(home_wave(ROOFS[2], WALLS[2], EMBER), (4.2, 8.15)))
+                 RIB_SLATE=(home_rib(ROOFS[0], shade(ROOFS[0], 1.18), WALLS[3], mix(WOOD, RED, 0.35)), (4.2, 9.85)), RIB_RUST=(home_rib(ROOFS[3], shade(ROOFS[3], 0.8), WALLS[0], ROOFS[2]), (4.2, 9.85)),
+                 HORN=(home_horn(ROOFS[1], ROOFS[0], WALLS[1], RED), (4.2, 10.15)), WAVE=(home_wave(ROOFS[2], WALLS[2], mix(ROOFS[2], WOOD, 0.4)), (4.2, 8.15)))
     for name, (shape, (y, z)) in homes.items():
         kit.mesh(f"FH_HOME_{name}", shape)
         kit.fit(f"FH_HOME_{name}", "FH_PANES_GLOW", at=(0, y, z))

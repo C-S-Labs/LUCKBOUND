@@ -18,7 +18,8 @@ T = TOWNS["cinder_quay"]
 PALE, FOOT, STONE, METAL, DEEP, WOOD, LIGHT = (T[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
 ASH, RUST, BONE, PLUM = T["WALLS"]
 SOOT, VERDE, OXIDE, UMBER = T["ROOFS"]
-FLAME, TEAL = T["ACCENT"]
+FLAME = T["ACCENT"][0]
+METAL = shade(METAL, 0.72)  # brass that has stood in soot: the full colour outshone the seams
 CROWD = 34  # the middle of the square stays open this far out
 PIPE_UP, REACH = 27, 23.1  # the middle of a pipe over the road, and how far a claw reaches to hold it there
 HEART_UP, HEART_FROM = 48, 41.5  # the heart over the square, and how far from its middle the horns stand
@@ -26,6 +27,7 @@ WALL_FOOT, WALK, RISE = 29, 22, 1.15  # RISE: the most the wall walk may step be
 HALL, DOOR, DOOR_HIGH, CEILING = 25, 10, 22, 34  # half the hall's width, half the doorway, and heights inside the forge
 BOWL = 92  # the crucible's middle above the forge's floor
 GALLERY = 14
+PATH = 2.01  # how wide the footprints' path is kept clear
 rng = np.random.default_rng(77)
 
 
@@ -224,10 +226,10 @@ def forge_floor():
     s = Shape()
     slab(s, (-28.4, 28.4), (-1.4, -0.3), (-30.4, 32.2), SOOT)
     slab(s, (-10.8, 10.8), (-0.4, 0.06), (26.9, 32), UMBER)
-    for i in range(7):  # plates of iron and basalt, laid like a chequer round the basin
+    for i in range(7):  # worn slabs, no two of one shade
         for j in range(8):
             x, z = -24.4 + i * 7 + 3.4, -26.6 + j * 6.7 + 3.3
-            slab(s, (x - 3.4, x + 3.4), (-0.4, 0), (z - 3.25, z + 3.25), tone((BONE, UMBER, ASH)[(i * 2 + j) % 3], 0.09))
+            slab(s, (x - 3.4, x + 3.4), (-0.4, 0), (z - 3.25, z + 3.25), tone(shade(ASH, 0.8), 0.1))
     return s
 
 
@@ -323,9 +325,9 @@ def forge_roof():
         z = -24 + k * 8
         slab(s, (-25.2, 25.2), (CEILING - 1, CEILING + 0.7), (z - 0.8, z + 0.8), METAL if k == 3 else UMBER)
     lathe(s, (0, 0, 0), [(6.2, CEILING - 1.9), (6.8, CEILING - 1.2), (6.8, CEILING + 0.7)], METAL, 12)
-    tier(s, (28, 28, 29.6, -29.4), (17, 17, 18, -18), 35.9, 43.5, (SOOT, VERDE, UMBER, SOOT), 8)
+    tier(s, (28, 28, 29.6, -29.4), (17, 17, 18, -18), 35.9, 43.5, (SOOT, UMBER, SOOT, UMBER), 8)
     slab(s, (-17.6, 17.6), (43.4, 44.6), (-18.6, 18.6), METAL)
-    tier(s, (16.6, 16.6, 17.6, -17.6), (8, 8, 8, -8), 44.6, 54, (VERDE, SOOT, OXIDE), 5)
+    tier(s, (16.6, 16.6, 17.6, -17.6), (8, 8, 8, -8), 44.6, 54, (shade(VERDE, 0.7), SOOT, UMBER), 5)
     lathe(s, (0, 0, 0), [(8, 53), (10.4, 54.6), (10.8, 57), (8.8, 59.4), (6, 59.6), (5, 55)], lambda i, k: (SOOT, METAL, UMBER, METAL, SOOT)[i], 12)
     return s
 
@@ -355,12 +357,12 @@ def crucible():
     """y = 0 is its axle."""
     s = Shape()
     rings = [(3, -24), (5.4, -22.6), (10, -20), (15.4, -12), (18.4, -2), (19, 5), (21.4, 8), (21.8, 11.6), (19, 12.6), (17.6, 9), (17, 6)]
-    lathe(s, (0, 0, 0), rings, lambda i, k: (METAL, SOOT, tone(UMBER), tone(SOOT, 0.1), tone(SOOT, 0.1), METAL, tone(UMBER), PALE, SOOT, DEEP)[i], 24)
+    lathe(s, (0, 0, 0), rings, lambda i, k: (METAL, SOOT, tone(UMBER), tone(SOOT, 0.1), tone(SOOT, 0.1), METAL, tone(UMBER), METAL, SOOT, DEEP)[i], 24)
     for k in range(8):
         one = Shape()
         for (y0, q0), (y1, q1) in itertools.pairwise(((-21, 10), (-11, 16.8), (-1, 19.6), (7, 21.6), (13.6, 23.4), (19 + 3 * (k % 2), 21.4))):
             w0, w1 = (1.3 if y < 13 else 1 if y < 15 else 0.2 for y in (y0, y1))
-            one.hull([(x * w, y, q + d) for x in (-1, 1) for y, q, w in ((y0, q0, w0), (y1, q1, w1)) for d in (-1.6, 0.5)], PALE if y1 > 14 else tone(METAL if k % 2 else VERDE))
+            one.hull([(x * w, y, q + d) for x in (-1, 1) for y, q, w in ((y0, q0, w0), (y1, q1, w1)) for d in (-1.6, 0.5)], SOOT if y1 > 14 else tone(METAL if k % 2 else UMBER))
         s.add(one, yaw=k * 45 + 22.5)
     for side in (-1, 1):
         tube(s, [(side * 17, 0, 0), (side * 23.8, 0, 0)], [3.4, 3.4], ASH, 8, (0, 1, 0))
@@ -403,7 +405,7 @@ def heart_pour():
 
 def basin():
     s = Shape()
-    lathe(s, (0, 0, 0), [(11.4, 0.05), (11.6, 1.1), (10.6, 1.4), (10.2, 3.4), (8.6, 3.4), (8.3, 0.6)], lambda i, k: (METAL, METAL, tone(STONE), PALE, SOOT)[i], 24)
+    lathe(s, (0, 0, 0), [(11.4, 0.05), (11.6, 1.1), (10.6, 1.4), (10.2, 3.4), (8.6, 3.4), (8.3, 0.6)], lambda i, k: (METAL, METAL, tone(STONE), ASH, SOOT)[i], 24)
     for k in range(6):  # stone fingers that hold the pour in its place
         one = Shape()
         bundle(one, [(0, 0, 9.8, 1.4), (0, 5, 10.8, 1.3), (0, 10, 10, 1), (0, 14.4, 6.6, 0.4)], 5, [(90, 0.7, 0.45, 0.6)], SOOT)
@@ -420,9 +422,9 @@ def chimney():
         slab(s, (a - 0.6, a + 0.6), (0.05, 9.2), (3, 6.2), METAL)
     s.hull([(x, y, z) for x, y in ((-3.4, 8.8), (3.4, 8.8), (-2, 11.2), (2, 11.2)) for z in (3, 6.5)], METAL)
     shaft = [(4.6, 35), (4.3, 60), (4, 84), (4.4, 108), (5.8, 116), (6, 119), (4.6, 121), (3.6, 118)]
-    lathe(s, (0, 0, 0), shaft, lambda i, k: tone((ASH, STONE, UMBER, SOOT, METAL, PALE, DEEP)[i], 0.1), 16)
+    lathe(s, (0, 0, 0), shaft, lambda i, k: tone((ASH, STONE, UMBER, SOOT, METAL, SOOT, DEEP)[i], 0.1), 16)
     for y, r in ((40, 4.7), (56, 4.5), (78, 4.3), (100, 4.5)):
-        band(s, (0, y, 0), (0, 1, 0), r + 0.3, 1.8, OXIDE if y in (56, 100) else METAL)
+        band(s, (0, y, 0), (0, 1, 0), r + 0.3, 1.8, METAL)
     for k in range(4):
         one = Shape()
         bundle(one, [(0, 30, 4.4, 1.5), (0, 46, 6.4, 1.4), (0, 62, 5.2, 0.5)], 4, [], SOOT)
@@ -481,7 +483,7 @@ def fittings():
         slab(one, (-4.4, 4.4), (0.05, 3), (-1.9, 1.9), UMBER)
         for a in (-3.4, 0, 3.4):
             slab(one, (a - 0.4, a + 0.4), (0.05, 3.2), (-2.15, 2.15), METAL)
-        slab(one, (-4.1, 4.1), (2.9, 3.3), (-1.5, 1.5), TEAL)
+        slab(one, (-4.1, 4.1), (2.9, 3.3), (-1.5, 1.5), shade(VERDE, 0.55))
         s.add(one, (x, 0, z), yaw)
 
     def bench(x, z, yaw):
@@ -523,7 +525,7 @@ def gallery():
     for k in range(9):
         x = -24.4 + k * 5.2
         slab(s, (x - 0.3, x + 0.3), (GALLERY, GALLERY + 2.7), (-17.25, -16.75), SOOT)
-        slab(s, (x + 0.8, x + 4.4), (GALLERY + 0.4, GALLERY + 2.2), (-17.1, -16.9), OXIDE if k % 2 else VERDE) if k < 8 else None
+        slab(s, (x + 0.8, x + 4.4), (GALLERY + 0.4, GALLERY + 2.2), (-17.1, -16.9), tone(UMBER, 0.1)) if k < 8 else None
     return s
 
 
@@ -598,9 +600,8 @@ def banner():
     for k, (a, b, w0, w1) in enumerate(((0, -4.6, 2.7, 2.6), (-4.6, -9.2, 2.6, 2.3), (-9.2, -12.4, 2.3, 1.7))):
         for x0, x1, c in ((-1, -0.62, SOOT), (-0.62, 0.62, OXIDE if k != 1 else shade(OXIDE, 1.14)), (0.62, 1, SOOT)):
             s.hull([(x * w, y, z + d) for x in (x0, x1) for y, w, z in ((a, w0, folds[k]), (b, w1, folds[k + 1])) for d in (0, 0.22)], c)
-    s.hull([(x, y, 0.45 + d) for x, y in ((-1.7, -12.4), (1.7, -12.4), (0.5, -15.6)) for d in (0, 0.22)], FLAME)
+    s.hull([(x, y, 0.45 + d) for x, y in ((-1.7, -12.4), (1.7, -12.4), (0.5, -15.6)) for d in (0, 0.22)], OXIDE)
     plate(s, [(-1.5, -4), (1.5, -4), (0.9, -6.4), (-0.9, -6.4)], (-0.14, 0.8), METAL)
-    plate(s, [(-0.4, -6.7), (0.4, -6.7), (0, -9)], (-0.14, 0.8), FLAME)
     return s
 
 
@@ -618,7 +619,7 @@ def pipe(s, light, points, r=2.2):
                 tube(s, [u, v], [r, r], lambda i, j: shade((SOOT, UMBER)[j % 2], 1.12), 12, across)
                 if v is q and k == parts - 1:
                     continue  # its holder is here
-                tube(s, [(u + v) / 2 - d * 0.5, (u + v) / 2 + d * 0.5], [r * 1.13, r * 1.13], OXIDE if (n + k) % 2 else VERDE, 12, across)
+                tube(s, [(u + v) / 2 - d * 0.5, (u + v) / 2 + d * 0.5], [r * 1.13, r * 1.13], shade(UMBER, 1.3), 12, across)
             for at in (g0, g1):
                 band(s, at, d, r * 1.24, 1.7, METAL, 12)
             tube(light, [g0, g1], [r * 0.8, r * 0.8], lambda i, j: shade(LIGHT, (1, 0.86, 1.12)[j % 3]), 9, across)
@@ -776,7 +777,7 @@ def crane():
     s.hull([(x, y, z) for x in (-2.2, 2.2) for y, z in ((25, -13), (25, -9.4), (31, -13.6), (31, -9))], OXIDE)
     slab(s, (-2.4, 2.4), (27.4, 28.6), (-13.8, -8.6), METAL)
     tube(s, [(-1.6, 32, JIB), (1.6, 32, JIB)], [1.5, 1.5], SOOT, 8, (0, 1, 0))
-    slab(s, (-2.6, 2.6), (13, 20), (-1.8, 3.4), VERDE)  # the driver's box
+    slab(s, (-2.6, 2.6), (13, 20), (-1.8, 3.4), UMBER)  # the driver's box
     slab(s, (-2.9, 2.9), (19.8, 20.8), (-2.2, 4), SOOT)
     slab(s, (-2, 2), (15.8, 18.8), (3.3, 3.6), DEEP)
     return s
@@ -794,14 +795,15 @@ def slag_pot():
 
 
 # ---------------------------------------------------------------- lamps and seats
-HOOK = [(0, -4, 0, 1.15), (0, 3, -0.4, 1.05), (0, 8, -0.6, 0.85), (0, 11.6, 0.8, 0.7), (0, 12, 3, 0.55), (0, 10.8, 4.4, 0.2)]
-
-
 def lamp():
+    """A post that gave a little under its load, an iron arm, and a cage on a chain."""
     s = Shape()
-    bundle(s, HOOK, 6, [(180, 0.8, 0.5, 0.45)], STONE)
+    bundle(s, [(0, -4, 0, 1.2), (0, 4, -0.1, 1.05), (0, 9, -0.35, 0.95), (0, 13.2, -0.7, 0.8)], 4, [(180, 0.8, 0.5, 0.6)], STONE, sharp=False, tip=ASH)
     column(s, 0.9, 0.9, 0.9, -4, 1.7, ASH, cut=False)
     column(s, -0.9, 0.7, 0.8, -4, 1, SOOT, cut=False)
+    s.beam((0, 12.2, -1.6), (0, 12.2, 4), 0.42, METAL).beam((0, 9.2, 0.2), (0, 12.1, 2.7), 0.3, METAL)
+    slab(s, (-1.05, 1.05), (11.6, 12.7), (-1.6, 0.35), METAL)
+    s.beam((0, 12.2, 3.2), (0, 10.7, 3.2), 0.22, SOOT)
     for y, r in ((10.4, 1.2), (7, 0.9)):
         lathe(s, (0, y, 3.2), [(r, 0), (r * 0.4, 0.5)], METAL, 6)
     for k in range(3):
@@ -947,20 +949,11 @@ def swept(s, points, n, color, sides=14, first=(1, 0, 0)):
     return tube(s, line[:, :3], [(max(q[3], 0.03), max(q[-1], 0.03)) for q in line], color, sides, first)
 
 
-def curl(s, a, b, r, turns, thick=0.13):
-    """A fine line of light that winds round something from a to b and thins out at both ends."""
-    a, b = np.array(a, float), np.array(b, float)
-    u, v = frames([a, (a + b) / 2, b], (1, 0, 0) if abs((b - a)[0]) < 0.8 * np.linalg.norm(b - a) else (0, 1, 0))[1]
-    n = max(6, round(turns * 9))
-    path = [a + (b - a) * k / n + r * (0.75 + 0.25 * math.sin(math.pi * k / n)) * (math.cos(t) * u + math.sin(t) * v) for k in range(n + 1) for t in [2 * math.pi * turns * k / n]]
-    return tube(s, path, [thick * (0.15 + 0.85 * math.sin(math.pi * k / n)) for k in range(n + 1)], FLAME, 4)
-
-
 def ball(s, at, r, color, sides=10):
     return lathe(s, at, [(0.05, -r), (r * 0.71, -r * 0.71), (r, 0), (r * 0.71, r * 0.71), (0.05, r)], color, sides)
 
 
-def stud(s, at, r, color=PALE):
+def stud(s, at, r, color=METAL):
     """A rivet: eight faces are enough for that."""
     p = [(r, 0, 0), (-r, 0, 0), (0, 0, r), (0, 0, -r), (0, r, 0), (0, -r, 0)]
     return s.poly([np.array(at, float) + q for q in p], [(0, 4, 2), (2, 4, 1), (1, 4, 3), (3, 4, 0), (0, 2, 5), (2, 1, 5), (1, 3, 5), (3, 0, 5)], [color, shade(color, 1.1), color, shade(color, 0.9)] * 2)
@@ -969,7 +962,7 @@ def stud(s, at, r, color=PALE):
 def great_anvil():
     """A sword nobody could lift, on an anvil to match, held by tongs that nobody holds. A smith's own anvil stands beside it."""
     s = Shape()
-    swept(s, [(0, -3, 0, 7, 5), (0, 0.8, 0, 6.8, 4.8), (0, 1.6, 0, 5.6, 4), (0, 3.4, 0, 3.6, 2.7), (0, 5, 0, 4.4, 2.9), (0, 5.8, 0, 6.4, 3.3)], 12, lambda i, k: shade(SOOT, 1.2 + 0.12 * ((k + i) % 3)), 18)
+    swept(s, [(0, -3, 0, 7, 5), (0, 0.8, 0, 6.8, 4.8), (0, 1.6, 0, 5.6, 4), (0, 3.4, 0, 3.6, 2.7), (0, 5, 0, 4.4, 2.9), (0, 5.8, 0, 6.4, 3.3)], 12, lambda i, k: shade(SOOT, 1.2 + 0.05 * (i % 3)), 18)
     s.hull([(x, y, z) for x, y, z in ((-7.6, 5.6, 2.9), (-7.6, 5.6, -2.9), (6.4, 5.6, 2.9), (6.4, 5.6, -2.9), (-8, 6, 3.2), (-8, 6, -3.2), (6.6, 6, 3.2), (6.6, 6, -3.2), (-8, 7.6, 3.2), (-8, 7.6, -3.2), (6.6, 7.6, 3.2), (6.6, 7.6, -3.2), (-7.7, 8, 2.9), (-7.7, 8, -2.9), (6.4, 8, 2.9), (6.4, 8, -2.9))], shade(UMBER, 1.25))
     swept(s, [(6, 6.5, 0, 2.8, 1.5), (9, 6.7, 0, 2.3, 1.3), (12.4, 7.3, 0, 1.4, 0.8), (15, 8.2, 0, 0.3, 0.2)], 7, shade(UMBER, 1.4), 16, (0, 0, 1))
     for x in (-4.5, 4.5):
@@ -996,9 +989,7 @@ def anvil_light():
     s = Shape()
     for x0, x1 in ((-9, -3), (-3, 3.2), (3.2, 9.4)):
         s.hull([(x, y, z * 2) for x in (x0, x1) for y, z in ((8.1, 0), (8.45, -1), (8.45, 1), (9, 0))], shade(LIGHT, 1.15 if x0 == -3 else 0.95))
-    curl(s, (4.6, 19.4, -1.3), (15.6, 23.8, -4.7), 1.9, 3, 0.16)
-    curl(s, (-6, 9.3, 0), (7, 9.5, 0), 2.9, 2, 0.14)
-    return curl(s, (-10.6, 8, 6.2), (-12, 1, 12.4), 1.7, 2, 0.1)
+    return s
 
 
 def maul():
@@ -1009,145 +1000,158 @@ def maul():
         band(s, (-0.8 + 1.6 * t, 10 * t, 0.8 - 1.6 * t), (0.16, 1, -0.16), 2.66, 0.9, METAL, 16)
     swept(s, [(-2.6, 4, 0.8, 0.8), (4, 6.6, -1.2, 0.75), (10, 9, -3, 0.8), (18, 12.2, -5.4, 1)], 9, lambda i, k: shade(WOOD, 1.3 + 0.12 * (k % 2)), 12)
     for t in (0.72, 0.8, 0.88):
-        band(s, (-2.6 + 20.6 * t, 4 + 8.2 * t, 0.8 - 6.2 * t), (1, 0.4, -0.3), 1.0, 0.5, OXIDE, 12)
+        band(s, (-2.6 + 20.6 * t, 4 + 8.2 * t, 0.8 - 6.2 * t), (1, 0.4, -0.3), 1.0, 0.5, METAL, 12)
     return ball(s, (18.4, 12.4, -5.5), 1.3, METAL, 12)
 
 
-def pet_volcano():
-    """Somebody keeps a volcano in a flower pot, on a chain, with a bowl of coal. It is doing well: it has had young."""
-    s = Shape()
-
-    def pot(at, k, high):
-        lathe(s, at, [(3.9 * k, -1.2 * k), (4.2 * k, 0.2 * k), (5.6 * k, 5.4 * k), (6.3 * k, 5.6 * k), (6.6 * k, 6.2 * k), (6.6 * k, 7.2 * k), (6.2 * k, 7.6 * k), (5.6 * k, 7.4 * k), (5.4 * k, 6.8 * k)], lambda i, j: shade(RUST, (1, 1, 0.94, 1.16, 1.22, 1.16, 1.05, 0.7)[i] * (1 + 0.05 * (j % 3))), 20)
-        rings = [(5.6 * k, 6.7 * k), (5 * k, 7.8 * k), (3.9 * k, 7.8 * k + high * 0.3), (2.7 * k, 7.8 * k + high * 0.68), (2 * k, 7.8 * k + high), (1.5 * k, 7.8 * k + high * 0.97), (1.2 * k, 7.8 * k + high * 0.85)]
-        lathe(s, at, rings, lambda i, j: tone((SOIL, UMBER, STONE, SOOT, ASH, DEEP)[i], 0.12), 16, step=0.9)
-    pot((0, 0, 0), 1, 8.6)
-    pot((8.4, 0, 3), 0.34, 4)
-    pot((6.6, 0, 6.4), 0.24, 2)
-    band(s, (0, 11.4, 0), (0, 1, 0), 4.2, 0.9, METAL, 18)
-    ball(s, (0, 11.2, 4.5), 0.55, METAL, 10)
-    links = spline([(0, 10.8, 4.6), (-2.4, 4.6, 7.6), (-5.4, 0.5, 8.2), (-8.6, 1.9, 7)], 13)
-    for k, (a, b) in enumerate(itertools.pairwise(links)):
-        s.beam(a, b, 0.62 if k % 2 else 0.34, ASH if k % 2 else SOOT, 6)
-    column(s, -8.8, 7, 0.8, -2, 2.8, STONE)
-    lathe(s, (-6.6, 0, 2.2), [(2, -0.4), (2.3, 0.2), (1.9, 1.2), (1.6, 1.1), (1.5, 0.6)], TEAL, 14)
-    for k in range(5):
-        s.rock((-6.6 + math.sin(k * 1.3) * 0.8, 1, 2.2 + math.cos(k * 1.3) * 0.8), (1.1, 1, 1.1), SOOT, k, 9)
+def chain(s, a, b, sag=0.0, size=0.6, link=1.7):
+    """Iron links from a to b, hanging by sag in the middle."""
+    a, b = np.array(a, float), np.array(b, float)
+    n = max(3, round(float(np.linalg.norm(b - a)) / link))
+    row = [a + (b - a) * k / n - (0, 4 * sag * k / n * (1 - k / n), 0) for k in range(n + 1)]
+    for k, (p, q) in enumerate(itertools.pairwise(row)):
+        s.beam(p, q, size if k % 2 else size * 0.55, SOOT if k % 2 else METAL)
     return s
 
 
-def volcano_light():
+FIGURE = (  # who was cast: lines of x, z, half width along the mould, feet first
+    [(-11.6, 1.5, 0.75), (-10.4, 1.3, 0.55), (-6, 1.35, 0.95), (-4.8, 1.3, 0.8), (0.4, 1, 1.35)],
+    [(-11.6, -1.7, 0.75), (-10.4, -1.4, 0.55), (-6, -1.45, 0.95), (-4.8, -1.3, 0.8), (0.4, -1, 1.35)],
+    [(-0.6, 0, 1.9), (2.6, 0, 1.6), (6, 0, 2.4), (7.8, 0, 2.5), (8.6, 0, 0.9)],
+    [(8.2, 0, 0.75), (9.4, 0, 0.8), (10.4, 0, 1.15), (11.4, 0, 1.0), (12, 0, 0.3)],
+    [(7.6, 2.4, 0.8), (4, 3.4, 0.66), (0.8, 3.7, 0.55), (-1.4, 3.6, 0.6), (-2.2, 3.5, 0.2)],
+    [(7.6, -2.4, 0.8), (4, -3.4, 0.66), (0.8, -3.9, 0.55), (-1.4, -4, 0.6), (-2.2, -4, 0.2)])
+
+
+def mould():
+    """A mould as long as three men. It was found open and empty one morning, with footprints leading away from it."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(1.7, 15.2), (1.4, 16.4), (0.1, 16.9)], shade(LIGHT, 1.1), 12)
-    lathe(s, (8.4, 0, 3), [(0.6, 6), (0.1, 6.8)], LIGHT, 8)
-    for a, drop in ((0.4, 9.2), (2.3, 11), (4.4, 8.6)):  # it dribbles
-        swept(s, [(math.sin(a + e) * q, y, math.cos(a + e) * q, w, 0.3) for e, q, y, w in ((0, 1.8, 16.4, 0.7), (0.1, 2.7, 13.6, 0.5), (0, 3.8, 10.6, 0.6), (0.12, 4.6, drop - 1, 0.75))], 7, LIGHT, 8)
-    for k, (x, y, z, r) in enumerate(((0.8, 19.4, 0.4, 0.6), (-1.7, 21.4, 0.6, 0.45), (1.5, 22.6, -1.2, 0.35), (-0.4, 24, -0.4, 0.28))):
-        ball(s, (x, y, z), r, shade(LIGHT, 1.1 if k % 2 else 0.95), 8)
-    return curl(s, (-7.2, 19.8, -5.4), (-11.4, 22.6, -8.6), 2.6, 1.8, 0.11)
-
-
-def watering_can():
-    """Tips itself over the volcano. y = 0 is the middle of its body; it pours towards +X."""
-    s = Shape()
-    up = np.array((0.5, 0.86, 0))
-    along = np.array((0.86, -0.5, 0))
-
-    def at(a, b, c=0.0):
-        return along * a + up * b + np.array((0, 0, c))
-    tube(s, [at(0, y) for y in (-2.6, -2.3, 0, 1.8, 2.2)], [2.1, 2.5, 2.35, 2.2, 1.9], lambda i, k: shade(TEAL, (0.8, 0.95, 1, 1.15)[i] * (1 + 0.05 * (k % 2))), 18, (0, 0, 1))
-    for y, r in ((-1.7, 2.55), (1.5, 2.4)):
-        band(s, at(0, y), up, r, 0.45, METAL, 18)
-    swept(s, [(*at(1.8, -1.6), 0.7), (*at(3.8, -0.6), 0.55), (*at(5.2, 1.6), 0.42), (*at(6.4, 2.4), 0.42)], 8, shade(TEAL, 0.9), 12, (0, 0, 1))
-    tube(s, [at(6.2, 2.3), at(6.9, 2.75), at(7.1, 2.9)], [0.5, 1.15, 1.05], METAL, 14, (0, 0, 1))
-    swept(s, [(*at(-1.9, -1.4), 0.3), (*at(-4.2, -0.4), 0.32), (*at(-3.6, 2.6), 0.32), (*at(-0.6, 3.4), 0.32), (*at(1.2, 2), 0.28)], 11, METAL, 10, (0, 0, 1))
-    for k in range(6):  # drops
-        p = at(7.3, 2.9) + np.array((0.4 + 0.22 * k, -0.9 * k - 0.5, 0.5 * math.sin(k * 2.1)))
-        ball(s, p, 0.24 - 0.02 * k, shade(TEAL, 1.35), 6)
-    return s
-
-
-SPINE = [(-3.4, 3.3, -0.8, 1.7, 1.4), (0, 4.4, 0.4, 2.7, 2.2), (4, 6.2, 1, 2.8, 2.3), (7.6, 7.4, 0.3, 2.3, 2.0), (10, 9.6, -0.6, 1.6, 1.6), (11.8, 12, -1, 1.7, 1.6), (13.6, 13.6, -1.4, 2.9, 2.1), (16.2, 13.5, -1.9, 2.7, 1.7), (18.8, 12.6, -2.4, 1.6, 1), (19.9, 12.2, -2.6, 0.2, 0.2)]
-
-
-def salamander():
-    """A casting that did not wait to be finished: it climbs out of its mould with its tail still molten."""
-    s = Shape()
-
-    def slab_of(pts, thick, c):  # one half of the mould, its edges worn round
-        for k, (grow, a, b) in enumerate(((0, 0, thick), (0.5, 0.35, thick - 0.35))):
-            s.hull([(x * (1 + grow / 12), y, z * (1 + grow / 7)) for x, z in pts for y in (a, b)], shade(c, 1.12 if k else 1))
-    outline = [(-13, -3), (-10, -6.4), (4, -6.8), (9, -4.4), (9.4, 3.6), (5, 6.6), (-9, 6.4), (-13, 3.4)]
-    slab_of(outline, 3, STONE)
-    for x, z in ((-11, 0), (-6, 5.2), (3, 5.4), (-5, -5.2), (4, -5.3)):
-        lathe(s, (x, 2.9, z), [(0.6, 0), (0.6, 0.5), (0.3, 0.7)], METAL, 8)
-    swept(s, [(-12.4, 3.02, 1.6, 0.5, 0.1), (-9, 3.02, 2.6, 1.9, 0.1), (-4, 3.02, 0, 2.9, 0.1), (2, 3.02, 0.4, 3.6, 0.1), (7, 3.02, 0, 2.4, 0.1)], 9, DEEP, 10, (0, 0, 1))
-    lid = Shape()  # the other half, thrown open against a stub of basalt
-    lid.hull([(x * k, y, z * k) for x, z in outline for y, k in ((0, 0.96), (0.4, 1), (2.6, 1), (3, 0.96))], shade(STONE, 1.08))
-    swept(lid, [(-12, 0, 1.6, 0.5, 0.14), (-9, 0, -2.6, 1.6, 0.14), (-4, 0, 0, 2.6, 0.14), (2, 0, -0.4, 3, 0.14), (7, 0, 0, 2, 0.14)], 9, DEEP, 10, (0, 0, 1))
-    for x, y, z in lid.verts:
-        s.verts.append((x, z * 0.92 - y * 0.38 + 6, -9.6 - y * 0.92 - z * 0.38))
-    n = len(s.verts) - len(lid.verts)
+    outline = [(-14, -3.6), (-11.6, -6.6), (10.4, -6.8), (14, -4), (14.4, 3.4), (11, 6.6), (-10.6, 6.4), (-14, 3.6)]
+    for k, (grow, a, b) in enumerate(((1, -2.5, 2.6), (0.97, 2.4, 3))):
+        s.hull([(x * grow, y, z * grow) for x, z in outline for y in (a, b)], shade(STONE, 1.1 if k else 0.95))
+    for x in (-9, 3, 10):  # its straps, let go
+        for side in (-1, 1):
+            slab(s, (x - 0.7, x + 0.7), (0.2, 3.25), (side * 6.75 - 0.35, side * 6.75 + 0.35), METAL)
+            slab(s, (x - 0.7, x + 0.7), (2.8, 3.3), (min(side * 5.4, side * 7), max(side * 5.4, side * 7)), METAL)
+    for line in FIGURE:
+        swept(s, [(x, 3.0, z, w, 0.09) for x, z, w in line], 8, DEEP, 10, (0, 0, 1))
+    lid = Shape()  # the other half, pushed off from inside and leaning on what it broke
+    lid.hull([(x * k, y, z * k) for x, z in outline for y, k in ((0, 0.97), (0.5, 1), (2.8, 1), (3.2, 0.97))], shade(STONE, 1.02))
+    for line in FIGURE:
+        swept(lid, [(x, 0, z, w, 0.12) for x, z, w in line], 8, DEEP, 10, (0, 0, 1))
+    n = len(s.verts)
+    s.verts += [(x + 1.6, z * 0.92 - y * 0.38 + 5.4, -9.8 - y * 0.92 - z * 0.38) for x, y, z in lid.verts]
     s.faces += [tuple(n + i for i in f) for f in lid.faces]
     s.colors += lid.colors
-    for k, x in enumerate((-7, -3.5, 1, 5)):
-        column(s, x, -13.6 - (k % 2), 1.7, -3, 4 + 2.4 * (k % 3), (STONE, ASH, SOOT)[k % 3], (0, -0.6))
-
-    def hide(i, k):
-        t = i / 26
-        top = math.sin(2 * math.pi * (k + 0.5) / 16)
-        return shade(FLAME, 0.8) if t < 0.07 else shade(OXIDE, 1.15) if t < 0.15 else shade(METAL, 0.8 + 0.18 * abs(top) + 0.05 * (i % 2))
-    swept(s, SPINE, 26, hide, 16, (0, 0, 1))
-    line = spline(SPINE, 26)
-    for i in range(3, 21, 2):  # a crest
-        x, y, z, _, r = line[i]
-        h = 1.4 - 0.05 * i
-        s.hull([(x - 0.6, y + r * 0.9, z), (x + 0.6, y + r * 0.9, z), (x, y + r * 0.9, z + 0.3), (x, y + r * 0.9, z - 0.3), (x - 0.8, y + r + h, z)], VERDE)
-    for side in (-1, 1):
-        lift = 2.4 if side > 0 else 0  # one hand is already waving at whoever passes
-        elbow = (11, 6.6 + lift, 4.6 * side)
-        hand = (12.2, 11, 5.6) if lift else (11.4, 0.5, -5.2)
-        swept(s, [(7.6, 7, 1.4 * side, 1.2), (*elbow, 0.85), (*hand, 0.7)], 6, shade(METAL, 0.92), 9)
-        swept(s, [(0.6, 4.4, 1.6 * side, 1.5), (2.4, 5.4, 4.6 * side, 1.1), (4.6, 3.5, 5.4 * side, 0.8)], 6, shade(METAL, 0.88), 9)
-        for tip, base in ((hand, lift), ((4.8, 3.3, 5.4 * side), 0)):
-            for a in (-0.7, 0, 0.7):
-                end = (tip[0] + (0.4 if base else 1.6 * math.cos(a)), tip[1] + (1.7 * math.cos(a) if base else 0), tip[2] + 1.6 * math.sin(a))
-                swept(s, [(*tip, 0.45), (*end, 0.3)], 2, METAL, 6)
-                ball(s, end, 0.45, shade(METAL, 1.12), 6)
-        ball(s, (14.6, 15.3, -1.6 + side * 1.75), 1.05, PALE, 10)
-        ball(s, (15.2, 15.6, -1.6 + side * 2.05), 0.6, DEEP, 8)
+    for k, x in enumerate((-9, -5.4, -1, 4, 8.6)):
+        column(s, x, -14.4 - (k % 2), 1.8, -3, 3.4 + 2.2 * (k % 3), (STONE, ASH, SOOT)[k % 3], (0, -0.8))
+    for k, (x, z, r) in enumerate(((-16, 5, 1.1), (15.8, 6.4, 0.9), (6, 9.4, 1.2), (-6.4, 9, 0.7), (16.4, -7.6, 1.5))):
+        s.rock((x, r * 0.3, z), (r * 2.4, r * 1.6, r * 2), (STONE, SOOT)[k % 2], k + 3, 12)
     return s
 
 
-def salamander_light():
+def mould_light():
+    """What stayed behind in the hollow is still hot along its edges."""
     s = Shape()
-    swept(s, [(-12.4, 3.3, 1.8, 0.15), (-10.6, 3.4, 2.8, 0.55), (-8, 3.4, 2, 0.95), (-5.4, 3.3, -0.4, 1.35), (-3.2, 3.35, -0.8, 1.62)], 10, lambda i, k: shade(LIGHT, (1, 1.12, 0.9)[(i + k) % 3]), 12, (0, 0, 1))
-    swept(s, [(19.2, 12.1, -2.5, 0.34, 0.14), (21.2, 12.2, -3, 0.3, 0.12), (22.6, 13.2, -3, 0.24, 0.1), (22.3, 14.3, -2.6, 0.05)], 7, LIGHT, 6, (0, 0, 1))
-    return curl(s, (12, 9.2, 5.5), (12.4, 15.4, 5.8), 1.8, 1.7, 0.1)
+    for x, z, w in ((-11.4, 1.5, 0.4), (-11.4, -1.7, 0.4), (-2, 3.55, 0.3), (-2, -4, 0.3)):
+        swept(s, [(x - 0.4, 3.05, z, 0.1, 0.08), (x + 0.3, 3.05, z, w, 0.08), (x + 1.7, 3.05, z, w * 0.5, 0.08), (x + 3, 3.05, z, 0.05)], 6, LIGHT, 8, (0, 0, 1))
+    return s
+
+
+def footprints(dark, light, start, end):
+    """Bare feet, longer than an arm, burnt into the ground from the mould towards the square. The last one still glows."""
+    run = float(np.hypot(*(end - start)))
+    d = (end - start) / run
+    n = np.array((-d[1], d[0]))
+    steps = int(run / 5.6)
+    for k in range(steps):
+        p, side = start + d * (k + 0.5) * 5.6, 1 if k % 2 else -1
+        for s, small, up, c in ((dark, 1, 0.24, DEEP), *(((light, 0.62, 0.34, shade(LIGHT, 0.9)),) if k >= steps - 2 else ())):
+            for ahead, long, wide in ((0.65, 1.35, 0.85), (-1.35, 0.75, 0.62)):
+                rim = [p + n * side * 1.7 + d * (ahead + math.cos(a) * long * small) + n * math.sin(a) * wide * small for a in (2 * math.pi * j / 9 for j in range(9))]
+                pts = [(q[0], float(ground(*q)) + h, q[1]) for h in (-0.2, up) for q in rim]
+                s.poly(pts, [(j, (j + 1) % 9, (j + 1) % 9 + 9, j + 9) for j in range(9)] + [tuple(range(9, 18))], c)
+
+
+def bound_stone():
+    """Basalt that did not stop when it was told. They have chained it, and one of the chains has already gone."""
+    s = Shape()
+    for k in range(13):
+        a, q = 2.4 * k, 0.95 * math.sqrt(k) * 1.15
+        x, z = math.sin(a) * q, math.cos(a) * q
+        column(s, x, z, 1.35, -5, 19.5 - 1.15 * k + rng.uniform(-1, 1), (SOOT, STONE, ASH)[k % 3], (x * 0.75 + 0.8, z * 0.75), 4)
+    for y, r in ((4.4, 5.6), (8, 6.2)):
+        lathe(s, (0.2, y, 0), [(r - 1.3, -0.8), (r, -0.7), (r, 0.7), (r - 1.3, 0.8)], METAL, 10)
+    for k in range(4):
+        a = math.pi * (k + 0.5) / 2
+        x, z = math.sin(a), math.cos(a)
+        foot = Shape()
+        foot.hull([(p * w, y, q * w) for p in (-1.3, 1.3) for q in (-1.3, 1.3) for y, w in ((-4, 1.2), (1.5, 1), (2, 0.8))], UMBER)
+        s.add(foot, (x * 9.6, 0, z * 9.6), 45 + 90 * k)
+        if k == 2:  # the one that went
+            chain(s, (x * 9.6, 1.9, z * 9.6), (x * 7.2 + 1.4, 0.35, z * 7.2 - 1.2), 0.2)
+            chain(s, (x * 6.1, 8, z * 6.1), (x * 6.6, 2.6, z * 6.6), 0)
+        else:
+            chain(s, (x * 6.1, 8, z * 6.1), (x * 9.6, 1.9, z * 9.6), 0.25)
+    for k in range(9):  # the paving it has lifted
+        a = 2 * math.pi * k / 9 + 0.2
+        one = Shape()
+        w, t = rng.uniform(1.1, 1.7), rng.uniform(0.5, 1.5)
+        one.hull([(x * w, y + (t if z < 0 else 0), z * 1.3) for x in (-1, 1) for z in (-1, 1) for y in (-0.5, 0.25)], tone(STONE, 0.14))
+        s.add(one, (math.sin(a) * 6.6, 0, math.cos(a) * 6.6), math.degrees(a))
+    return s
+
+
+def bound_light():
+    s = Shape()
+    for k in range(7):  # seams low down, where it is still coming up
+        a = 2 * math.pi * k / 7
+        x, z = math.sin(a), math.cos(a)
+        s.hull([(x * q + z * w, y, z * q - x * w) for q, y, w in ((4.7, -0.5, 0.35), (4.7, -0.5, -0.35), (5.6, 0.32, 0.3), (5.6, 0.32, -0.3), (4.4, 2.6 + (k % 3) * 0.5, 0))], LIGHT)
+    return s
+
+
+def hammer_row():
+    """One hammer stands here for every smith the forge has kept. They face the door, and somebody oils the handles."""
+    s = Shape()
+    slab(s, (-4.5, 4.5), (-2, 0.7), (-1.5, 1.5), STONE)
+    slab(s, (-4.2, 4.2), (0.6, 1.2), (-1.2, 1.2), ASH)
+    slab(s, (-4.4, 4.4), (3.3, 3.75), (-1.05, -0.65), METAL)
+    for x in (-4.1, 4.1):
+        slab(s, (x - 0.35, x + 0.35), (0.5, 4.2), (-1.2, -0.5), SOOT)
+    for k in range(7):
+        x, high = -3.3 + k * 1.1, 4.3 + 0.5 * math.sin(k * 2.3)
+        if k == 4:  # taken up again
+            continue
+        slab(s, (x - 0.36, x + 0.36), (1.15, 1.95), (-0.55, 0.85), tone((ASH, SOOT, STONE)[k % 3], 0.1))
+        s.beam((x, 1.8, 0.15), (x, high, -0.5), 0.26, shade(WOOD, 1.1 + 0.08 * (k % 3)), 6)
+    for k, x in enumerate((-5.4, 5.3)):
+        column(s, x, -0.4, 0.9, -3, 2.2 + 1.7 * k, (STONE, SOOT)[k], (0, -0.3))
+    return s
 
 
 def stop_hand():
-    """The land was told to keep the mountain out, and it did so in its own way: a hand of basalt, palm to the volcano (+Z)."""
+    """The land was told to keep the mountain out, and it did so in its own way: a hand of basalt, palm to the volcano (+Z). It has lost a finger."""
     s = Shape()
 
     def rock(i, k):
-        return tone((BONE, shade(BONE, 1.12), ASH)[(i // 2 + k // 3) % 3], 0.05)
-    swept(s, [(0, -34, -2, 11, 9), (0, -12, -1, 9, 7.4), (0, 2, 0, 7.4, 5.6), (0, 9, 0.2, 7.8, 5.2), (0, 18, 0.4, 10.6, 5), (0, 27, 0, 12, 4.4), (0, 32, -0.6, 11.4, 3.4), (0, 34.4, -0.8, 9, 2)], 18, rock, 18)
-    fingers = ((-9, 30, -13.4, 50, 2.7), (-3.2, 32.4, -4.6, 57.5, 2.9), (3, 32.4, 4.4, 55.5, 2.8), (8.8, 30.4, 13, 46.5, 2.4))
-    for x0, y0, x1, y1, r in fingers:
+        return tone((shade(ASH, 1.18), ASH, shade(ASH, 1.06))[(i // 2 + k) % 3], 0.05)
+    swept(s, [(0, -34, -2, 11, 9), (0, -12, -1, 9, 7.4), (0, 2, 0, 7.4, 5.6), (0, 9, 0.2, 7.8, 5.2), (0, 18, 0.4, 10.6, 5), (0, 27, 0, 12, 4.4), (0, 32, -0.6, 11.4, 3.4), (0, 34.4, -0.8, 9, 2)], 14, rock, 12)
+    fingers = ((-9, 30, -13.4, 50, 2.7, 1), (-3.2, 32.4, -4.6, 57.5, 2.9, 1), (3, 32.4, 4.4, 55.5, 2.8, 0.52), (8.8, 30.4, 13, 46.5, 2.4, 1))
+    for x0, y0, x1, y1, r, left in fingers:
         rows = []
-        for t, w, bend in ((0, 1.05, 0), (0.16, 0.98, 0.3), (0.36, 1.12, -0.6), (0.52, 0.92, 0), (0.7, 1.05, 0.5), (0.88, 0.9, 1.4), (0.97, 0.66, 2.1), (1, 0.12, 2.3)):  # knuckles swell
-            rows.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, -0.6 + bend, r * w, r * w * 0.95))
-        swept(s, rows, 13, rock, 12)
-        tip = np.array((x1 * 0.97 + x0 * 0.03, y0 + (y1 - y0) * 0.9, -0.6 + 1.4 - r * 0.8))
-        s.hull([tip + (a, b, c) for a, b, c in ((-r * 0.55, -1.6, 0.2), (r * 0.55, -1.6, 0.2), (-r * 0.45, 1.5, 0.5), (r * 0.45, 1.5, 0.5), (0, 0, -0.5), (0, -1.6, -0.35))], PALE)
-    swept(s, [(8.4, 12, 0.6, 3.6, 3.2), (13, 17, 1.6, 3.4, 3), (17, 23.4, 2.6, 2.9, 2.7), (19, 29.4, 3.4, 2.7, 2.4), (20, 34, 4.4, 1.9, 1.7), (20.2, 35.6, 4.8, 0.2, 0.2)], 11, rock, 12)
-    for y, r in ((-1, 7.9), (4.6, 7.6)):  # its cuffs
-        rows = [(y + h, k) for h, k in ((-1.2, 0.96), (-0.8, 1.06), (0.8, 1.06), (1.2, 0.96))]
-        tube(s, [(0, h, 0) for h, _ in rows], [(r * k, r * 0.78 * k) for _, k in rows], METAL, 20)
-        for k in range(10):
-            a = 2 * math.pi * (k + 0.5) / 10
-            stud(s, (math.cos(a) * r * 1.06, y, -math.sin(a) * r * 0.82), 0.8)
+        for t, w, bend in ((0, 1.08, 0), (0.18, 1.02, 0.3), (0.36, 1.1, -0.4), (0.52, 0.98, 0), (0.7, 1.0, 0.7), (0.88, 0.86, 2.2), (0.97, 0.66, 3.2), (1, 0.4, 3.6)):  # it bends its fingers forward
+            if t <= left:
+                rows.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, -0.6 + bend, r * w, r * w * 0.95))
+        swept(s, rows, 9 if left == 1 else 5, rock, 7)
+        if left < 1:  # broken: the stone inside is paler
+            x, y, z = rows[-1][:3]
+            s.hull([(x + math.sin(a) * r * 0.9, y - 0.4, z + math.cos(a) * r * 0.85) for a in (k * 1.05 for k in range(6))] + [(x - 1, y + 1.8, z - 0.6), (x + 0.9, y + 0.7, z + 0.9)], shade(BONE, 1.05))
+    swept(s, [(8.4, 12, 0.6, 3.6, 3.2), (13, 17, 1.6, 3.4, 3), (17, 23.4, 2.6, 2.9, 2.7), (19, 29.4, 3.4, 2.7, 2.4), (20, 34, 4.4, 1.9, 1.7), (20.2, 35.6, 4.8, 0.8, 0.8)], 9, rock, 7)
+    for a in (0.7, 2.5, 3.8, 5.6):  # they have chained it as well, to be sure
+        x, z = math.sin(a), math.cos(a)
+        chain(s, (x * 7.6, 3, z * 5.8), (x * 17, -16, z * 14), 1.5, 1.3, 2.6)
+    lathe(s, (0, 3, 0), [(7.9, -1.2), (8.6, -1), (8.6, 1), (7.9, 1.2)], METAL, 14)
     for k in range(12):
         a = 2 * math.pi * k / 12
         column(s, math.sin(a) * 10.4, math.cos(a) * 8.6 - 1, 2.1, -32, -7 + 5 * ((k * 5) % 12) / 12, (SOOT, STONE, UMBER)[k % 3], (math.sin(a), math.cos(a)), -20)
@@ -1161,36 +1165,6 @@ def hand_light():
     s = Shape()
     for x0, x1, y, w in ((-5.4, -8, 19, 1.2), (0.6, 1.4, 23, 1.7), (6.6, 8.6, 18, 1.1)):  # what is left of the wave runs off to the gutter
         swept(s, [(x0, y + 2, 6.6, w * 0.5, 0.5), (x0, y - 3, 8.1, w, 0.8), ((x0 + x1) / 2, y * 0.42, 8.2, w * 0.75, 0.7), (x1, -4, 9.2, w * 0.9, 0.7), (x1, -14, 10.4, w * 1.4, 0.8)], 10, lambda i, k: shade(LIGHT, (1, 1.14, 0.88)[(i + k) % 3]), 10)
-    curl(s, (0, 6, 0), (0, 13, 0), 11.6, 1.5, 0.2)
-    curl(s, (-4.6, 50, 0), (-4.8, 61, 1), 4.6, 2, 0.16)
-    return s
-
-
-def kettle():
-    """Someone's tea, on the open pipe over the street, where it never goes cold. y = 0 is the top of the pipe, which runs along X."""
-    s = Shape()
-    for x in (-2.8, 2.8):
-        for z in (-1, 1):
-            swept(s, [(x, 1.6, z * 1.2, 0.4), (x, 0.4, z * 2.2, 0.36), (x, -2.2, z * 2.9, 0.42)], 5, SOOT, 8)
-    lathe(s, (0, 1, 0), [(2.8, 0), (4.2, 0.4), (5, 1.8), (5, 3.4), (4.2, 5.2), (2.6, 6.3), (2.3, 6.4)], lambda i, k: shade(RUST if i < 2 else METAL, (0.9, 0.96, 1, 1.08, 1.14, 1)[i] * (1 + 0.05 * (k % 3 == 0))), 22)
-    lathe(s, (0, 1, 0), [(2.7, 6.3), (2.7, 6.8), (1.4, 7.5), (0.5, 7.8), (0.5, 8.2), (0.95, 8.7), (0.7, 9.4), (0.05, 9.6)], lambda i, k: (METAL, METAL, METAL, METAL, OXIDE, OXIDE, OXIDE)[i], 16)
-    swept(s, [(0, 3, 4.2, 1.3), (0, 4, 6.6, 0.95), (0, 6.4, 7.6, 0.7), (0, 7.6, 8.8, 0.6), (0, 7.8, 9.5, 0.75)], 10, shade(METAL, 0.94), 12)
-    swept(s, [(0, 6, -3.6, 0.45), (0, 10, -4.2, 0.45), (0, 12, 0, 0.62), (0, 10, 4.2, 0.45), (0, 6, 3.6, 0.45)], 14, lambda i, k: WOOD if 4 < i < 9 else SOOT, 10)
-    return s
-
-
-def boots():
-    """The master's boots, left at the door: far too big for anyone seen here, and still smoking."""
-    s = Shape()
-    for x, turned, fall in ((-2.8, -8, 0), (3, 12, 0)):
-        one = Shape()
-        swept(one, [(0, 0.35, -2.2, 1.7, 0.7), (0, 0.35, 0.4, 1.6, 0.7), (0, 0.35, 3.2, 2, 0.7), (0, 0.35, 5, 1.5, 0.6), (0, 0.4, 5.6, 0.4, 0.3)], 6, SOOT, 12)
-        swept(one, [(0, 1.8, 0.2, 1.7, 1.5), (0, 1.9, 2.4, 1.9, 1.3), (0, 1.8, 4.2, 1.7, 1.05), (0, 1.4, 5.4, 0.5, 0.4)], 6, shade(OXIDE, 0.95), 12)
-        swept(one, [(0, 0.8, -0.7, 1.8, 1.9), (0, 3.4, -0.7, 1.6, 1.75), (0, 6.4, -1, 1.9, 2), (0, 9.6, -1.2, 2.3, 2.4)], 5, lambda i, k: shade(WOOD, 1.2 + 0.1 * (i % 2)), 16)
-        lathe(one, (0, 9.4, -1.2), [(2.4, 0), (2.8, 0.3), (2.8, 1.3), (1.9, 1.4), (1.8, 0.2)], lambda i, k: (BONE, shade(BONE, 1.1), shade(BONE, 0.9), DEEP)[i], 14)
-        for y, z in ((3, 0.9), (6.2, 0.9)):
-            slab(one, (-1.9, 1.9), (y - 0.35, y + 0.35), (z - 1.4, z + 0.35), METAL)
-        s.add(one, (x, 0, 0), turned)
     return s
 
 
@@ -1219,25 +1193,22 @@ def wonders(kit, town, lines, at, ys, forge_y):
         kit.place(name, *p, yaw, y=y)
         if glow:
             light.add(glow, (p[0], y, p[1]), yaw)
-    kit.mesh("CW_GREAT_ANVIL", great_anvil())
-    kit.mesh("CW_GREAT_MAUL", maul(), solid=False, anim="Hover")
-    kit.mesh("CW_PET_VOLCANO", pet_volcano(), effect="Embers", emit=(0, 18, 0))
-    kit.mesh("CW_WATERING_CAN", watering_can(), solid=False, anim="Hover")
+    kit.mesh("CW_GREAT_ANVIL", great_anvil(), smooth=45)
+    kit.mesh("CW_GREAT_MAUL", maul(), solid=False, anim="Hover", smooth=45)
     kit.fit("CW_GREAT_ANVIL", "CW_GREAT_MAUL", (0, 12.6, 0))
-    kit.fit("CW_PET_VOLCANO", "CW_WATERING_CAN", (-8.6, 21.4, -6.6), yaw=-38)
-    kit.mesh("CW_SALAMANDER", salamander())
+    kit.mesh("CW_EMPTY_MOULD", mould())
+    kit.mesh("CW_BOUND_STONE", bound_stone(), effect="Steam", emit=(0, 1, 0))
+    kit.mesh("CW_HAMMER_ROW", hammer_row())
     kit.mesh("CW_STOP_HAND", stop_hand())
-    kit.mesh("CW_KETTLE", kettle(), solid=False, effect="Steam", emit=(0, 9, 10.4))
-    kit.mesh("CW_BOOTS", boots(), effect="Smoke", emit=(0, 11, -1))
     placed = {}
-    for name, glow, e, n, r, spin in (("CW_GREAT_ANVIL", anvil_light(), 58, -66, 17, 0), ("CW_SALAMANDER", salamander_light(), 56, 66, 15, 0), ("CW_PET_VOLCANO", volcano_light(), 0, 50, 9, 0)):
-        spot = find(e, n, r, 15 if name == "CW_PET_VOLCANO" else 6)
+    for name, glow, e, n, r, spin in (("CW_GREAT_ANVIL", anvil_light(), 58, -66, 17, 0), ("CW_EMPTY_MOULD", mould_light(), 56, 66, 16, 0), ("CW_BOUND_STONE", bound_light(), 96, 118, 10.6, 0)):
+        spot = find(e, n, r, 15 if name == "CW_BOUND_STONE" else 6)
         yaw = face(base - spot[0]) + spin if spot else 0
         stage(name, glow, spot, yaw)
         placed[name] = spot
     spot = find(town.long - town.forge["deep"] / 2 - 6, 29, 4.6) or find(town.long - 50, -29, 4.6)
-    stage("CW_BOOTS", None, spot, face(-town.axis) + 20)
-    placed["CW_BOOTS"] = spot
+    stage("CW_HAMMER_ROW", None, spot, face(-town.axis))
+    placed["CW_HAMMER_ROW"] = spot
     # The hand stands before the middle of the wall.
     mid = min((i for i in range(len(at)) if i % 5 == 4), key=lambda i: abs(i - len(at) / 2))  # halfway between two ploughs
     out, big = (at[mid] - base) / np.hypot(*(at[mid] - base)), 1.45
@@ -1245,14 +1216,16 @@ def wonders(kit, town, lines, at, ys, forge_y):
     kit.place("CW_STOP_HAND", *p, face(out), y=ys[mid] + 5, scale=big)
     light.add(hand_light(), (p[0], ys[mid] + 5, p[1]), face(out), big)
     placed["CW_STOP_HAND"] = (p, ys[mid])
-    # The kettle sits on an open length of a street's pipe, the third one out.
-    a, b = lines[-1][2], lines[-1][3]
-    d = b - a
-    m = (a + b) / 2 if np.linalg.norm(d) < 57 else a + d * 0.25
-    kit.place("CW_KETTLE", m[0], m[2], face((d[0], d[2])) + 90, y=m[1] + 2.4)
-    placed["CW_KETTLE"] = (m[[0, 2]], m[1])
-    light.add(curl(Shape(), (0, 6, 9.4), (0, 14, 12), 1.1, 2, 0.1), (m[0], m[1] + 2.4, m[2]), face((d[0], d[2])) + 90)
     middle = np.array((base[0], forge_y, base[1]))
+    if placed["CW_EMPTY_MOULD"]:
+        dark, p = Shape(), np.array(placed["CW_EMPTY_MOULD"][0])
+        d = (base - p) / np.hypot(*(base - p))
+        footprints(dark, light, p + d * 10, base + -d * (CROWD - 3))
+        for k in np.arange(12, np.hypot(*(base - p)) - CROWD, 4):  # nothing may stand in this path
+            town.take(p + d * k, PATH)
+        dark.verts = [tuple(np.array(v) - middle) for v in dark.verts]
+        kit.mesh("CW_FOOTPRINTS", dark, solid=False)
+        kit.place("CW_FOOTPRINTS", *base, 0, y=forge_y)
     light.verts = [tuple(np.array(v) - middle) for v in light.verts]
     kit.mesh("CW_WONDER_GLOW", light, solid=False, anim="Flicker")
     kit.place("CW_WONDER_GLOW", *base, 0, y=forge_y)
@@ -1289,16 +1262,15 @@ def banked(s, p, r, spread, high):
 
 
 def tuft(s, x, z, size, bloom):
-    """Ember grass: stiff ash-green blades, some with a hot red head."""
+    """Ember grass: stiff ash-coloured blades, a few with a scorched tip."""
     y, n = float(ground(x, z)) - 0.15, int(rng.integers(4, 7))
     for k in range(n):
         a, lean, h = 2 * math.pi * k / n + rng.uniform(-0.4, 0.4), rng.uniform(0.25, 0.9) * size, size * rng.uniform(1.1, 2)
         dx, dz, w = math.sin(a), math.cos(a), 0.17 * size
         root, tip = np.array((x + dx * 0.25 * size, y, z + dz * 0.25 * size)), np.array((x + dx * (0.25 * size + lean), y + h, z + dz * (0.25 * size + lean)))
         pts = [root + (dz * w, 0, -dx * w), root - (dz * w, 0, -dx * w), root + (dx * w, 0, dz * w), tip]
-        s.poly(pts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], tone((VERDE, shade(VERDE, 0.8), BONE)[k % 3], 0.1))
-        if bloom and k % 2 == 0:
-            s.poly([tip + d for d in ((0.3, 0, 0), (-0.3, 0, 0), (0, 0, 0.3), (0, 0, -0.3), (0, 0.75, 0), (0, -0.35, 0))], [(0, 4, 2), (2, 4, 1), (1, 4, 3), (3, 4, 0), (0, 2, 5), (2, 1, 5), (1, 3, 5), (3, 0, 5)], FLAME if k % 4 else shade(OXIDE, 1.3))
+        c = SOOT if bloom and k % 2 == 0 else (shade(BONE, 0.78), shade(UMBER, 1.35), shade(BONE, 0.62))[k % 3]
+        s.poly(pts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], tone(c, 0.1))
 
 
 def earth(kit, town, at, placed):
@@ -1349,6 +1321,8 @@ def earth(kit, town, at, placed):
         lay(name, s)
     s = Shape()
     for p, r in town.used:  # soil and stones at the foot of every claw, lamp, horn and seat
+        if r == PATH:
+            continue
         p = np.array(p)
         if r in (3.6, 6, 1.6) or r == 5:
             banked(s, p, r * 0.86, 1 + r * 0.35, 0.35 + r * 0.1)
@@ -1362,12 +1336,12 @@ def earth(kit, town, at, placed):
         p = town.at(e, n)
         if abs(n) < 15:
             flag(s, *p, rng.uniform(0.7, 1.9), (ASH, STONE, BONE, UMBER)[int(rng.integers(4))], 0.17)
-    for name in ("CW_GREAT_ANVIL", "CW_SALAMANDER", "CW_PET_VOLCANO"):
+    for name in ("CW_GREAT_ANVIL", "CW_EMPTY_MOULD", "CW_BOUND_STONE"):
         if placed.get(name):
             q = np.array(placed[name][0])
             start = town.centre + (q - town.centre) / np.hypot(*(q - town.centre)) * (CROWD + 1)
             run = float(np.hypot(*(q - start)))
-            for t in np.arange(0, max(run - 8, 1), 2.6):
+            for t in np.arange(0, max(run - 8, 1), 2.6) if name != "CW_EMPTY_MOULD" else ():  # there the footprints lead
                 p = start + (q - start) / run * t + rng.normal(0, 0.9, 2)
                 if not standing(p, 0) or np.hypot(*(p - q)) < 16:
                     flag(s, *p, rng.uniform(0.9, 1.6), (BONE, ASH, STONE)[int(rng.integers(3))], 0.2)
@@ -1405,10 +1379,10 @@ def raise_forge(kit, town):
     y = max(f["floor"], f["high"]) + 0.4
     deep = y - f["low"] + 7
     for name, shape, more in (("FOOT", forge_foot(deep), {}), ("FLOOR", forge_floor(), {}), ("SIDE", forge_side(), {}), ("BACK", forge_back(), {}), ("JAMB_LEFT", forge_jamb(-1), {}),
-                              ("JAMB_RIGHT", forge_jamb(1), {}), ("LINTEL", forge_lintel(), {}), ("ROOF", forge_roof(), {}), ("HORN", forge_horn(), {}), ("CRUCIBLE", crucible(), {}),
+                              ("JAMB_RIGHT", forge_jamb(1), {}), ("LINTEL", forge_lintel(), {}), ("ROOF", forge_roof(), {}), ("HORN", forge_horn(), {}), ("CRUCIBLE", crucible(), dict(smooth=32)),
                               ("CRUCIBLE_GLOW", crucible_light(), dict(solid=False, anim="Flicker", effect="Embers", emit=(0, 14, 0))),
-                              ("HEART_GLOW", heart_pour(), dict(solid=False, anim="Pulse", effect="Glow", emit=(0, 6, 0))), ("BASIN", basin(), {}),
-                              ("CHIMNEY", chimney(), dict(effect="Smoke", emit=(0, 122, 0))), ("DOOR", forge_door(), {}), ("FITTINGS", fittings(), {}),
+                              ("HEART_GLOW", heart_pour(), dict(solid=False, anim="Pulse", effect="Glow", emit=(0, 6, 0))), ("BASIN", basin(), dict(smooth=32)),
+                              ("CHIMNEY", chimney(), dict(smooth=32, effect="Smoke", emit=(0, 122, 0))), ("DOOR", forge_door(), {}), ("FITTINGS", fittings(), {}),
                               ("GALLERY", gallery(), {}), ("GALLERY_STAIR", gallery_stair(), {}), ("SEAMS_GLOW", seams(deep), dict(solid=False, effect="Glow", emit=(0, 20, 0)))):
         kit.mesh(f"CW_FORGE_{name}", shape, **more)
     kit.mesh("CW_HAMMER", hammer())
@@ -1492,7 +1466,7 @@ def raise_square(kit, town, forge_y):
     kit.mesh("CW_BED_GLOW", bed_light(), solid=False, anim="Flicker", effect="Embers")
     kit.fit("CW_BED", "CW_BED_GLOW")
     kit.mesh("CW_CRANE", crane())
-    kit.mesh("CW_CRANE_POT", slag_pot(), solid=False, anim="Sway")
+    kit.mesh("CW_CRANE_POT", slag_pot(), solid=False, anim="Sway", smooth=32)
     kit.fit("CW_CRANE", "CW_CRANE_POT", (0, 32, JIB))
     yaw, ends = face(town.axis), []
     for side in (-1, 1):
@@ -1522,7 +1496,7 @@ def alive(light, spine, foot, y, yaw, scale=1.0):
 def run_pipes(kit, town, heart, forge_y):
     """The forge feeds the heart, the heart feeds both streets, and each street's pipe ends at a wellhead."""
     kit.mesh("CW_CLAW", claw())
-    kit.mesh("CW_BANNER", banner(), solid=False, anim="Sway")
+    kit.mesh("CW_BANNER", banner(), solid=False, anim="Sway", smooth=32)
     kit.mesh("CW_WELLHEAD", wellhead(), effect="Steam", emit=(0, 16, 0))
     light, count = Shape(), 0
     for p, y, yaw in town.horns:
@@ -1573,7 +1547,7 @@ def run_pipes(kit, town, heart, forge_y):
             pipe(s, light, points)
             band(s, points[-2], (0, 1, 0), 2.9, 4.4, SOOT)  # the elbow over the wellhead
         s.verts = [tuple(np.array(v) - heart) for v in s.verts]
-        kit.mesh(name, s, solid=False)
+        kit.mesh(name, s, solid=False, smooth=32)
         kit.place(name, heart[0], heart[2], 0, y=heart[1])
     light.verts = [tuple(np.array(v) - heart) for v in light.verts]
     kit.mesh("CW_PIPE_GLOW", light, solid=False, anim="Pulse")
@@ -1659,21 +1633,17 @@ def views(kit, town, y, at, ys, lines, placed):
     kit.view("wall_in", eye(at[mid] - out * 70 + np.array((-out[1], out[0])) * 34, 8), (at[mid][0], ys[mid] + 14, at[mid][1]))
     walk = at[mid + 1] - out * 4
     kit.view("wall_walk", (walk[0], ys[mid] + WALK + 5.5, walk[1]), (at[mid + 4][0], ys[mid] + WALK + 3, at[mid + 4][1]))
-    for name, away, up, look in (("CW_GREAT_ANVIL", 30, 16, 9), ("CW_SALAMANDER", 27, 8, 7), ("CW_PET_VOLCANO", 25, 9, 10), ("CW_BOOTS", 17, 6, 5)):
+    for name, away, up, look in (("CW_GREAT_ANVIL", 30, 16, 9), ("CW_EMPTY_MOULD", 30, 11, 3), ("CW_BOUND_STONE", 27, 6, 8), ("CW_HAMMER_ROW", 13, 5.5, 3)):
         if placed.get(name):
             p, h = placed[name]
             d = (C - p) / np.hypot(*(C - p))
-            q = p + d * away + np.array((-d[1], d[0])) * away * 0.35
+            q = p + d * away + np.array((-d[1], d[0])) * away * (-0.35 if name == "CW_EMPTY_MOULD" else 0.35)
             kit.view(name[3:].lower(), (q[0], max(h, float(ground(*q))) + up, q[1]), (p[0], h + look, p[1]))
     p, h = placed["CW_STOP_HAND"]
     q = p + out * 34 + np.array((-out[1], out[0])) * 62
     kit.view("stop_hand", (q[0], max(h + 30, float(ground(*q)) + 8), q[1]), (p[0], h + 36, p[1]))
     q = C + (p - C) * 0.55
     kit.view("hand_from_town", (q[0], float(ground(*q)) + 6, q[1]), (p[0], h + 34, p[1]))
-    p, h = placed["CW_KETTLE"]
-    d = way(face(p - C) + 65)
-    q = p - d * 40
-    kit.view("kettle", (q[0], float(ground(*q)) + 14, q[1]), (p[0], h + 2, p[1]))
     kit.view("above", (C[0] - 260, base + 300, C[1] - 60), (C[0] + 110, base, C[1]))
     kit.view("whole", (S[0] + 260, y + 160, S[1] + 330), (C[0] + 40, base, C[1]))
 

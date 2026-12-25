@@ -36,6 +36,31 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 255 — 2026-12-25 — The seven other towns lose their cartoon look
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** no game code changed since 1,329 passing
+
+### Done
+- Restyled on the same lots, streets and shop slots: both sets of Tideharbor, Bellmeadow, Reedwick and Rimeford, Saffron Wells and Cinder
+  Quay, and Highwatch's houses. Highwatch's works already had the right tone.
+- What went: candy stripes, shells, ivory tusks, whale tails, sunbursts, checkered domes, curled lamps and smoke. What came: thick walls, dark
+  openings, old timber, slate, faded cloth, and one great strange thing at a time (a stopped wave, a stopped avalanche, held bells, still water).
+- Main colours of all towns: `props/palettes.py`. Saffron's two sets and Cinder Quay's houses fade theirs further, each at the head of
+  its own script.
+- A rebuild of the merged commit from a clean copy: every set exported without a failure, in 15 minutes.
+
+### Checked
+`city_*` sets against each other: eight kinds of small overlap are left, up to 3.4 studs and mostly steps into steps; none blocks a door. The float
+check lists hanging pieces and the raised roof of Highwatch's shrine. All seven towns and the garden were built in Studio (43,186 pieces, 19.9
+million triangles, 405 s), saved and looked at by day; Rimeford and the garden also at night. Not walked on foot, no phone test.
+
+### Seen, not changed
+The bright turquoise ground around Bellmeadow (Ethereal Scape) now looks more like a cartoon than any building. Owner's call.
+
+### Next
+As in Session 254, from item 1 (the docs session) on; its item 2 now only waits for the owner's walk.
+
+**Leftovers:** none new; those of Session 254 stand.
+
 ## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
 **Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

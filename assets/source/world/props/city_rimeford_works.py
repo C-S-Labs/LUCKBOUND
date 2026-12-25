@@ -353,7 +353,7 @@ def hall_windows():
 
 
 def hall_lintel():
-    """Over the way in: a jaw of ice, and the mark of the hearth between two great tusks."""
+    """Over the way in: a strapped beam hung with ice, and the mark of the hearth between two struts."""
     s = Shape()
     panel(s, (-1, 1), (24.5, EAVE + 0.4), (IN, OUT), DEEP)
     panel(s, (-1, 1), (23.2, 24.6), (IN - 0.5, OUT + 1.4), METAL)
@@ -361,11 +361,12 @@ def hall_lintel():
         a, b = -0.98 + k * 0.392, -0.98 + (k + 1) * 0.392
         panel(s, (a + 0.012, b - 0.012), (24.8, 30.5), (OUT - 0.4, OUT + 0.7), tone(SLATE, 0.1))
         panel(s, (a + 0.012, b - 0.012), (30.8, EAVE - 1.7), (OUT - 0.4, OUT + 0.5), tone(WALLS[0], 0.1))
-    for k in range(-3, 4):
-        limb(s, [(k * 2.55, 24, OUT + 0.7), (k * 2.55, 23, OUT + 0.9), (k * 2.4, 21.0 + abs(k) * -0.55, OUT + 1.6)], [1.2, 1.1, 0], lambda i, j: shade(PALE, (1, 0.86, 0.94, 0.9)[j]), 4)
-    for side in (-1, 1):
-        limb(s, [(side * 3.2, 25.5, OUT + 2.4), (side * 8.6, 26.5, OUT + 4.2), (side * 11.6, 33, OUT + 5.4), (side * 9.4, 41, OUT + 6.4), (side * 5.6, 46, OUT + 6.4)], [1.9, 2.0, 1.6, 1.1, 0], ice(FROST, PALE, 4), 6)
-        band(s, (side * 7.6, 26.3, OUT + 3.8), 2.5, 1.2, sides=6)
+    for k in range(15):  # icicles, no two alike
+        x, long = -8.6 + 1.23 * k + rng.uniform(-0.3, 0.3), (0.9, 2.0, 1.2, 0.7, 2.7, 1.0)[k * 5 % 6] * (1.4 if abs(k - 7) > 4 else 1)
+        limb(s, [(x, 23.6, OUT + 0.9), (x, 23.4 - long * 0.5, OUT + 0.95), (x + 0.1, 23.2 - long, OUT + 0.9)], [0.42, 0.26, 0], shade(FROST, rng.uniform(0.85, 1.05)), 5)
+    for side in (-1, 1):  # two struts carry the mark
+        limb(s, [(side * 8.8, 25.4, OUT + 1.2), (side * 7.6, 31, OUT + 1.7), (side * 4.6, 36.6, OUT + 1.4)], [1.1, 1.0, 0.8], WOOD, 6)
+        band(s, (side * 8.0, 29, OUT + 1.6), 1.4, 0.8, sides=6)
     s.cylinder((0, 32, OUT + 0.4), 5.2, 1.4, METAL, 10, pitch=90)
     s.cylinder((0, 32, OUT + 1.6), 4.3, 0.7, DEEP, 10, pitch=90)
     for k, (x, h, w) in enumerate(((0, 6.2, 1.5), (-1.9, 3.8, 1.1), (1.9, 4.2, 1.1))):  # one flame
@@ -641,7 +642,7 @@ def lay(s, corners, top, color, down=0.8):
 def ripples(middle):
     """The fall struck the ground too: its rings are still going out, in stone, warm in the middle and frosted at the edge."""
     s, base = Shape(), float(ground(*middle))
-    for r, w, count, top, cs in ((5.4, 3.4, 10, 0.2, (ACCENT[0], METAL)), (10.8, 1.7, 16, 0.26, (METAL, ROOFS[3])), (15.8, 2.6, 22, 0.2, (STONE, WALLS[3])), (21.6, 1.3, 32, 0.3, (PALE, FROST)), (26.8, 2.5, 34, 0.18, (SEA, STONE)), (32.4, 1.5, 44, 0.28, (PALE, FROST))):
+    for r, w, count, top, cs in ((5.4, 3.4, 10, 0.2, (mix(ACCENT[0], STONE, 0.6), STONE)), (10.8, 1.7, 16, 0.26, (STONE, WALLS[3])), (15.8, 2.6, 22, 0.2, (STONE, WALLS[3])), (21.6, 1.3, 32, 0.3, (WALLS[1], FROST)), (26.8, 2.5, 34, 0.18, (WALLS[2], STONE)), (32.4, 1.5, 44, 0.28, (PALE, FROST))):
         for k in range(count):
             t = [360 * (k + e) / count for e in (0.04, 0.96)]
             lay(s, [np.array(middle) + round_at(d, r + e, 0)[[0, 2]] for d in t for e in (-w / 2, w / 2)], top, tone(cs[k % 2], 0.07))

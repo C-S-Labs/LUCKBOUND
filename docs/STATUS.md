@@ -22,9 +22,9 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
   direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill behind
-  seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns have a **first
-  model, work in progress**: Tideharbor, Bellmeadow and Reedwick are being remade because they looked like a cartoon (owner: "Don't actually do the
-  bikini bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`. **To build it all from a
+  seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns are
+  **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
+  bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`. **To build it all from a
   fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout".**
   Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
   quests and the second, dark kingdom are ideas only.
