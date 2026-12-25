@@ -7,6 +7,9 @@ places. Where it and existing canon disagreed, this is what was done and why.
 **Four items still need the owner's sign-off** (§ below). Everything else is
 merged, tested and running.
 
+> This is a **record**, so older entries stay as written. Where the game has moved on, a dated note says so. For the
+> current state read `STATUS.md`, and for the open world `world/OPEN_WORLD.md`.
+
 ---
 
 ## Adopted verbatim
@@ -18,7 +21,7 @@ merged, tested and running.
 | §1.3 PortalRig | `Util/PortalRig.luau` — one rig, reskinned by rarity |
 | §1.4 UITheme | `Core/UITheme.luau` — new, per "add before any Phase 2 UI" |
 | §2.1 layout & anchors | `GameConfig.HubLayout.Anchors` |
-| §2.2 all five zones | `Content/Hub/Crossroads.luau` + `HubBuilder` |
+| §2.2 all five zones (four since 2026-09-17) | `Content/Hub/Crossroads.luau` + `HubBuilder` |
 | §2.3 hub sky & ambient | `Crossroads.Theme` |
 | §3.3 / §4.3 / §5.3 biome lighting | each world's `Environment` |
 | §3.5 ModifierOverrides | `VerdantValley.luau` NIGHT entry |
@@ -57,8 +60,8 @@ inverts which of the five future worlds is rarest.
 `UNCOMMON` was used only by `ANCIENT_RUINS`, a Phase 3 world nobody could roll.
 **Ethereal Scape is Uncommon, live at 15%, and guaranteed at onboarding roll 5**
 — so the unsanctioned green `#5FD97A` is now on screen for every player within
-a minute of joining: on the reveal card, on the Gate's ring, and on the portal
-home from the expedition.
+a minute of joining: on the reveal card, on the Fate Engine's ring, and on the
+rift home from the expedition.
 
 **Resolved as:** kept `#5FD97A`. **It is the one colour in `Constants` that is
 not blueprint-sanctioned, and it is now shipping.** Either bless it or give a
@@ -143,6 +146,9 @@ may reach into the Fate Engine's footprint.**
 
 ### A world may ship one authored map instead of a chunk kit
 
+> **Superseded for Ethereal Scape, 2026-09-26:** it is a chunk kit now, 41 pieces. **No world is prebuilt today.** The
+> route still exists.
+
 **Added 2026-09-17**, and it is an addition rather than a retreat: the chunk
 system is untouched and still builds Verdant Valley.
 
@@ -172,6 +178,8 @@ biome with no combat that is nothing; for a world players farm it would be a
 real loss, and the kit route stays the default for those.
 
 ### §2.3's hub lighting was brightened — key light, not exposure
+
+> Brightened again on 2026-09-24: `ClockTime` 5.7, `Brightness` 3.1. Current values: `ART_DIRECTION.md`.
 
 "Hub is very dark" was open from the first Studio session to the sixth.
 §2.3's values were authored against Roblox's default lighting; under `Future`
@@ -212,8 +220,9 @@ UP    = +Y   Global Observatory   (0, 140, 0)   <- cut 2026-09-17, see above
 ```
 
 *(The radii were 46 and 40 when this was written; the 10× world rescale on
-2026-09-16 moved them to 420 and 140. The axis mapping itself is unchanged —
-that is the part that was locked.)*
+2026-09-16 moved them to 420 and 140; they are **200** today, `400 × WORLD_SCALE`.
+The south district is the Shop now, with its old Id. The axis mapping itself is
+unchanged — that is the part that was locked.)*
 
 Note the blueprint's §2.1 ASCII has a parenthetical "NORTH (+Z... use +Y in
 Studio terms per your axis convention, confirm in-engine)". +Y is up in Roblox
@@ -230,7 +239,11 @@ rather than handing every new player a guaranteed Mythic. The blueprint reserves
 Epic `#B24BF3` for exactly this slot (§1.1) and lists Sky Citadel among the five
 undrafted worlds (§7.4).
 
-It is **data only**: no blueprint section exists for it, so its enemies, boss and
+> **Superseded 2026-09-22.** Sky Citadel now has a full design (`biomes/SKY_CITADEL.md`) and a 36-piece kit, and it is
+> enterable. **18%** of honest rolls still have no map: Emberfall (15%) and Astral Reach (3%). The rest of this section is
+> history.
+
+It was **data only**: no blueprint section exists for it, so its enemies, boss and
 loot tables are empty and its Environment values are invented rather than
 blueprint-sanctioned.
 
@@ -258,14 +271,14 @@ portal ring is Rare blue.
 | Item | Status |
 |---|---|
 | Portal/UI colour = rarity table, not biome palette | ✅ enforced by test |
-| Biome geometry under `assets/source/worlds/<world_id>/` | ✅ Ethereal Scape; others still empty |
+| Biome geometry under `assets/source/worlds/<world_id>/` | ✅ Verdant Valley, Ethereal Scape, Sky Citadel, and Emberfall's sources; Astral Reach is not started |
 | World data in `Content/Worlds/`, zero world logic in Systems | ✅ |
 | Lighting applied/reverted by ExpeditionSystem, never bleeding | ✅ **closed** — see below |
-| Boss arena a distinct shape per biome | ✅ Ethereal Scape's Sky Temple is authored and uploaded; Verdant Valley's is blockout |
-| One optional side-content pocket per biome | ✅ Verdant Valley's is a kit piece; Ethereal Scape's are its 14 satellite islands. Emberfall's is specified but unbuilt |
-| Mobile part/light budget vs Verdant Valley baseline | ⏳ blockout only, no mesh budget yet |
+| Boss arena a distinct shape per biome | ✅ all three live kits have an authored arena |
+| One optional side-content pocket per biome | ✅ all three live kits have `SIDE` pieces. Emberfall's is specified but unbuilt |
+| Mobile part/light budget vs Verdant Valley baseline | ⏳ under 10,000 triangles per mesh (`ART_DIRECTION.md`); **never measured on a phone** |
 
-**Hub baseline measured: 436 instances**, printed on boot. That is the number
+**Hub baseline measured: 436 instances** (before both rescales and the authored hub; read the boot log for today's). That is the number
 every biome's part budget should be compared against until a biome exists to set
 its own baseline.
 

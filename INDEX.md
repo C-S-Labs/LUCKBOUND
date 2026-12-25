@@ -1,4 +1,4 @@
-# LUCKBOUND â€” Repository Index
+# LUCKBOUND — Repository Index
 
 > **AI agents: read this file FIRST, before opening anything else** (rule: `AGENTS.md`, Step 0). It tells you where
 > everything is, so you open only the files and line ranges you need. Don't list directories or grep the whole
@@ -11,8 +11,8 @@
 
 **How this file is laid out**
 
-- Â§1â€“Â§6 are the **curated guide**, written by hand.
-- Â§7 points to **`INDEX_MAP.md`**, the generated file map: every tracked file with its description and the exact
+- §1–§6 are the **curated guide**, written by hand.
+- §7 points to **`INDEX_MAP.md`**, the generated file map: every tracked file with its description and the exact
   `symbol:line` of every function, content entry and doc heading.
   - Search that file (don't read it whole), then open only the file you need at that line, e.g.
     `Read(file, offset=line-5, limit=60)`.
@@ -27,35 +27,42 @@
 | 1 | `AGENTS.md` | all (short) | the rules; `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` point here |
 | 2 | `docs/WORKLOG.md` | **top entry only** | where the last session stopped |
 | 3 | `docs/STATUS.md` | all (short, ~2k tokens) | current state, next steps, locked decisions, open items; history is in `docs/archive/STATUS_HISTORY.md` (by section only) |
-| 4 | `docs/PROTOTYPE_BUILD_SPEC.md` | **on demand, one Â§ at a time**, never whole | canonical architecture |
+| 4 | `docs/PROTOTYPE_BUILD_SPEC.md` | **on demand, one § at a time**, never whole | canonical architecture |
 
 ## 2. Top-level layout and where it lands in Roblox (`default.project.json`)
 
 | Path | What it is | Rojo destination |
 |---|---|---|
 | `src/shared/` | Luau code and content shared by server and client | `ReplicatedStorage.Luckbound` |
-| `src/shared/Core/` | pure logic modules (`*Core`), `GameConfig` (every tunable), `Net` (every remote), `Types` | â€” |
-| `src/shared/Util/` | loaders and helpers: chunks, prefabs, schema validation, `WeaponFX` | â€” |
-| `src/shared/Content/` | **all content as data**: worlds, chunk kits, props, fixtures, loot pools, events, hub, `AssetManifest`, `BossPreviews`, `LightningRigs` | â€” |
+| `src/shared/Core/` | pure logic modules (`*Core`), `GameConfig` (every tunable), `Net` (every remote), `Types` | — |
+| `src/shared/Util/` | loaders and helpers: chunks, prefabs, schema validation, `WeaponFX` | — |
+| `src/shared/Content/` | **all content as data**: worlds, chunk kits, props, fixtures, loot pools, events, hub, `AssetManifest`, `BossPreviews`, `LightningRigs` | — |
 | `src/server/` | `init.server.luau` (fixed boot order) + `Systems/*System.luau` | `ServerScriptService.LuckboundServer` |
 | `src/client/` | `init.client.luau` + `Controllers/` (behaviour) + `UI/` (screens) | `StarterPlayerScripts.LuckboundClient` |
-| `assets/rbxm/chunks/` | chunk kit models: `sky_citadel/SC_STRUCTURE.rbxmx` (+ parked `SC_RECOLORS`), `verdant_valley/VV_STRUCTURE.rbxmx`, Stone Sentinels collision assets and `VV_COLLISION.rbxmx` for the other 29 chunks | `ServerStorage.LuckboundChunkKits` |
-| `assets/rbxm/props/` | prop libraries used by client ambience and server solid scenery (`SC_PROP_LIBRARY`, `HUB_ORBITERS`, parked `SC_ATMOSPHERE_PROPS`) | `ReplicatedStorage.LuckboundProps` |
+| `assets/rbxm/chunks/` | chunk kit models: `sky_citadel/SC_STRUCTURE.rbxmx` (+ parked `SC_RECOLORS`), `verdant_valley/VV_STRUCTURE.rbxmx`, `ethereal_scape/ES_STRUCTURE.rbxmx`, Stone Sentinels collision assets and `VV_COLLISION.rbxmx` for the other 29 chunks | `ServerStorage.LuckboundChunkKits` |
+| `assets/rbxm/props/` | prop libraries used by client ambience and server solid scenery (`SC_PROP_LIBRARY`, `VV_PROP_LIBRARY`, `ES_PROP_LIBRARY`, `HUB_ORBITERS`, `HUB_CREATURES_*`, `CLOUD_BANKS`, parked `SC_ATMOSPHERE_PROPS`) | `ReplicatedStorage.LuckboundProps` |
 | `assets/rbxm/prefabs/` | hub art (`HUB_*`) and `EXPEDITION_ENTRANCE/EXIT` rifts; V1 and V2 are both still referenced by code | `ServerStorage.LuckboundPrefabs` |
 | `src/shared/Content/Portals/` | optional per-world chunk-local entrance/exit positions; validated before boot (spec §7.8) | `ReplicatedStorage.Luckbound.Content.Portals` |
+| `src/shared/Content/Entrances/`, `src/shared/Content/WorldSites/` | generated dungeon-entrance catalogue (68) and surveyed sites (60 surface + 7 Astral Realm), both written by `tools/build_entrances.py`; read by the tests and the two review places, not by the live game; spec §7.12 | `ReplicatedStorage.Luckbound.Content` |
+| `assets/source/world/entrances/` | open-world handoff data: `connections.csv` (authority for approaches), `dungeons.csv` (the 68 dungeons as first written, with the coast and lake ways in; no script reads it), `approaches.csv` (survey lengths), `sites.json` (positions, facings, trails), `ground.npz` (the untouched height survey: read heights through `continent/grounds.py` instead), `progress.json` (hand-edited tracker state) | — |
+| `entrance-review.project.json`, `tools/studio/entrance_review/` | isolated Studio place testing discoverable entrances at three Verdant sites | — |
+| `assets/source/world/continent/`, `tools/build_world.py`, `tools/export_world.py` (rebuilds every open-world model in order; exports are not in git) | continent survey (`surface.npz`, `places.json`), the ground as built (`grounds.py`: the survey plus the framework's changes; read this, never `ground.npz`), Wayhaven's castle hill (`castle_hill.py`: levels, chasm and King's road, shared by the land and the outline), its houses, walls, towers and gates (`wayhaven.json`; every other town has its own `<town>.json`; all written by `tools/build_world_plan.py`), the Blender land generator (`build_land.py`, shapes and colours in `land_tools.py`, one file per biome in `biomes/`) and the packer that feeds the Studio builder; **to rebuild everything: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout"** | `assets/export/world/land/` |
+| `assets/source/world/props/` | open-world models: `town_*` (today's towns), `city_*` (the new towns: seven sets for Wayhaven, `_works` and `_houses` for each other town, and the detail sample `city_wayhaven_garden.py`), `landmark_*`, `bridges`, `docks`, `road_furniture`, `cover_*` (trees, plants, grass). Shared builder `prop_tools.py` (separate moving parts: `anim`, `effect`, `fit()`), town colours `palettes.py`, rounded shapes `sculpt_tools.py`, plant scatter `cover_tools.py`, town streets and lots `town_plan.py`, building footings `plots.py`, whole-map check `check_world.py`, shops hidden from view `check_shops.py` | `assets/export/world/props/<set>/` |
+| `world-review.project.json`, `tools/studio/world/` | isolated Studio place for the whole continent: `WorldBuilder` (run once in Edit mode), `WorldReview` (walk commands), `WorldProps` (motion and effects), `WorldGrass` (grass round the player), `WorldLooks` (the `/looks` surface sample), `WorldCamera`, `WorldFloor` and `WorldGround` (the floor under each player), `WorldMesh` and `WorldModels` (shapes built on the player's side, since saved mesh content does not draw in play); plain town outlines from `tools/build_world_plan.py`; `docs/world/OPEN_WORLD.md`, "The continent" | — |
 | `assets/source/portals/` | the expedition rifts (spec §7.8): `build_expedition_portals.py`, `.blend`, previews; FBX in `assets/export/portals/`; flow texture in `assets/textures/` | — |
-| `assets/rbxm/maps/` | prebuilt whole maps (`ES_ENVIRONMENT_FULL` = Ethereal Scape) | `ServerStorage.LuckboundMaps` |
+| `assets/rbxm/maps/` | prebuilt whole maps. No world uses this route now: `ES_ENVIRONMENT_FULL` is Ethereal Scape's old map, replaced by its chunk kit (2026-09-26) | `ServerStorage.LuckboundMaps` |
 | `assets/rbxm/bosses/` | imported boss rigs for `/showboss` (`WingedSentinel`) | `ServerStorage.LuckboundBosses` |
 | `assets/rbxm/animations/` | 20 generated player clips including forward Sprint (KeyframeSequences, from `tools/gen_player_anims.py`); Studio plays them unuploaded | `ReplicatedStorage.LuckboundAnimations` |
-| `assets/source/` | Blender sources + headless Python generators (never loaded by the game) | â€” |
-| `assets/export/` | FBX outputs from the generators, which get uploaded or imported into Studio | â€” |
-| `assets/textures/` | source images uploaded as Roblox textures (`lightning_strip.png` â†’ id in `LightningRigs`) | â€” |
-| `docs/` | design, spec, status, worklog, briefs | â€” |
-| `tests/` | `cases.luau` (the tests), `build_suite.py` (assembles `generated_suite.luau`, git-ignored), `run.sh` | â€” |
-| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips), shared Blender launcher and VV import/collision checks | — |
-| `rokit.toml` | pinned local CLI tools: Rojo, StyLua, Selene and Luau | — |
+| `assets/source/` | Blender sources + headless Python generators (never loaded by the game) | — |
+| `assets/export/` | FBX outputs from the generators, which get uploaded or imported into Studio | — |
+| `assets/textures/` | source images uploaded as Roblox textures (`lightning_strip.png` → id in `LightningRigs`) | — |
+| `docs/` | design, spec, status, worklog, briefs | — |
+| `tests/` | `cases.luau` (the tests), `build_suite.py` (assembles `generated_suite.luau`, git-ignored), `run.sh`; `check_*.py` and `chunk_loader_contract.luau` (loader and export checks); `*_studio.luau` (run by hand in Studio) | — |
+| `tools/` | `gen_index.py` (writes `INDEX_MAP.md`), `sync_asset_ids.py` (asset ids → `AssetManifest`), `gen_player_anims.py` (player animation clips), shared Blender launcher and its checks (`test_blender_runtime.py`), VV import/collision checks, generation-migration checks (`verify_generation_*`, `summarize_generation_migration.py`, using the Studio client `studio_mcp.py`) | — |
+| `rokit.toml`, `selene.toml` | pinned local CLI tools (Rojo, StyLua, Selene and Luau); lint settings | — |
 | `.claude/skills/orchestrate*/`, `.agents/skills/orchestrate*/` | thin, explicit-only entry points for the orchestration protocol: `/orchestrate`, `/orchestrate-resume` (Claude Code) and `$orchestrate`, `$orchestrate-resume` (Codex). Not read by plain Claude or Codex sessions | — |
-| `.github/workflows/` | `ci.yml` (syntax, forbidden names, tests, index check), `index.yml` (regenerate index on `main`) | â€” |
+| `cloud/` | optional Blender setup for cloud agents (`CLOUD_SETUP.md`, `setup_cloud.sh`) with two test generators and their exports; nothing in the game uses it | — |
+| `.github/workflows/` | `ci.yml` (syntax, forbidden names, tests, index check), `index.yml` (regenerate index on `main`) | — |
 
 ## 3. Docs: what each one owns
 
@@ -71,19 +78,22 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | Doc | Owns |
 |---|---|
 | `docs/MASTER_DESIGN.md` | **design source of truth**: the game, Fate, worlds, generation layers, built vs planned |
-| `docs/PROTOTYPE_BUILD_SPEC.md` | **architecture**: schemas, remotes (Â§4), boot (Â§1.2), Phase 1 exclusions and amendments (Â§7.x) |
+| `docs/PROTOTYPE_BUILD_SPEC.md` | **architecture**: schemas, remotes (§4), boot (§1.2), Phase 1 exclusions and amendments (§7.x) |
 | `docs/DEVELOPMENT_PLAN.md` | what to build next and in what order |
 | `docs/STATUS.md` / `docs/WORKLOG.md` | current state / session history (top entry only) |
+| `docs/world/WORLD_FRAMEWORK.md` | biome order and difficulty from the dungeons, town size, grandeur, defences and layout, outposts, how several dungeons share a spot, detail bands, rules every town must pass, second kingdom idea |
+| `docs/world/OPEN_WORLD.md` | **open world**: fixed continent, Astral Realm, how every biome reaches its dungeons, site screen, remaining scope; per-placement state in `docs/world/ENTRANCE_TRACKER.csv` (generated) |
 | `docs/ORCHESTRATION.md` | opt-in, provider-neutral orchestration protocol: a lead agent (Claude or Codex) drives worker agents in isolated worktrees; checkpoint and resume rules |
 | `docs/GIT_WORKFLOW.md` | branch/PR/merge procedure: implementation vs integration agents, parallel WORKLOG numbering |
 | `docs/RESERVED.md` | deliberately unread declarations (an unread field not listed there is a defect) |
-| `docs/TESTING.md` | unit tests + Studio manual passes (lettered tests Aâ€¦T) |
+| `docs/DEV_TOOLS.md` | developer commands and the F4 dev panel |
+| `docs/TESTING.md` | unit tests + Studio manual passes (lettered tests A…T; open world EW1 and EW2) |
 | `docs/GENERATION_MIGRATION.md` | production asset-cache migration, targeted evidence, owner acceptance and future collision/enemy contracts; original A-M evidence stays at commit `bb47f91` |
 | `docs/MODULAR_MAPS.md` | chunk system: how maps assemble from pieces |
-| `docs/VV_SOCKET_AUDIT.md` | complete 30-chunk socket/opening audit, root cause/repair, before/after reports and raw query/source evidence |
+| `docs/VV_SOCKET_AUDIT.md` | complete 30-chunk socket/opening audit, root cause/repair, before/after reports and raw query/source evidence (`docs/VV_SOCKET_*.json`: evidence only, never read whole) |
 | `docs/VV_SOCKET_WIDTH_REVIEW.md` | follow-up exact path/width audit: five gate reversals, Mushroom west exit, unchanged controls and new full-kit evidence |
 | `docs/CHUNK_AUTHORING.md` / `docs/CHUNK_DROP_IN.md` | engine contract for modelling a kit / dropping a kit in |
-| `docs/biomes/<WORLD>.md` | what a world is (pieces, kinds, inhabitants); `SKY_CITADEL`, `VERDANT_VALLEY`, `ASTRAL_REACH` (locked scheme, design only, with its concept sheet `docs/design/ASTRAL_REACH_SCHEME.webp`) |
+| `docs/biomes/<WORLD>.md` | what a world is (pieces, kinds, inhabitants); `SKY_CITADEL`, `VERDANT_VALLEY`, `ETHEREAL_SCAPE`, `EMBERFALL`, `ASTRAL_REACH` (locked scheme, design only, with its concept sheet `docs/design/ASTRAL_REACH_SCHEME.webp`) |
 | `docs/ENEMY_FRAMEWORK.md` | how every enemy, miniboss and boss is built, rigged, animated and exported |
 | `docs/BOSS_ANIMATION_VFX.md` | **boss animation and VFX contract** (all bosses): fairness minimums, markers, effect recipes, budgets, delivery order, acceptance; links the per-boss work orders (`ASCENDANT_MOVESET`, `WS_MOVESET`, `astral_reach/ROSTER.md`); source plans in `docs/design/boss_plans/` |
 | `docs/ENEMY_AI.md` | how enemies behave: utility AI, difficulty, boss evolution, weapon movesets, tuning, and the mandatory build order (design only; authoritative for behaviour) |
@@ -97,20 +107,21 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/*_BLENDER_PROMPT.md` | build briefs: Crossroads, Fate Engine, Sky Citadel weapons |
 | `docs/design/LUCKBOUND_MGD_Original_v0.1.pdf` | original vision, authoritative on intent (a binary; don't read it unless asked) |
 
-## 4. "I need toâ€¦" â†’ where
+## 4. "I need to…" → where
 
 | Task | Go to |
 |---|---|
 | change a tunable number | `src/shared/Core/GameConfig.luau` (never put numbers in a System) |
-| add or inspect a RemoteEvent | `src/shared/Core/Net.luau` + build spec Â§4 (spec first) |
+| add or inspect a RemoteEvent | `src/shared/Core/Net.luau` + build spec §4 (spec first) |
 | add a world / enemy / item / event | one file under `src/shared/Content/` (the prime directive in `AGENTS.md`) |
 | server boot order | `src/server/init.server.luau`; schema check `src/shared/Util/Schema.luau` (`validateAll`) |
 | chunk map generation | `src/shared/Util/ChunkCore.luau` (layout, `yawRadians`), `ChunkLoader.luau` (placement), `ChunkKitCore.luau`, `src/server/Systems/ExpeditionSystem.luau` |
-| a world's chunk pieces | `src/shared/Content/Chunks/SkyCitadel.luau`, `VerdantValley.luau` (ids `SC_*` / `VV_*`, `AssetKey = "<W>_CHUNK_*"`) |
+| a world's chunk pieces | `src/shared/Content/Chunks/SkyCitadel.luau`, `VerdantValley.luau`, `EtherealScape.luau` (ids `SC_*` / `VV_*` / `ES_*`, `AssetKey = "<W>_CHUNK_*"`) |
 | asset ids | `src/shared/Content/AssetManifest.luau` (`tools/sync_asset_ids.py` fills them in) |
 | canopy wind / Studio tuning | `Content/Props/VerdantValley.meta.json` Attributes, `PropController.luau`, `GameConfig.Ambience.Props.Sway`; `CHUNK_AUTHORING.md` convention 6 |
 | props: ambient / solid | `Content/Props/`, `Core/PropCore.luau`, `client/Controllers/PropController.luau` / `Util/ChunkLoader.luau` |
 | chests, vault, gates | `Content/Fixtures/`, `Core/FixtureCore.luau`, `client/Controllers/FixtureController.luau`, `server/Systems/LootSystem.luau` |
+| live events / what happens in a generated room | `Content/Events/` + `EventSystem` (`docs/EVENTS.md`) / `Content/Scenarios/` + `Util/ScenarioCore.luau` (spec §7.3) |
 | world sky / fog / atmospheres | `Content/Worlds/*.luau` (`Environment`), `Content/Atmospheres/`, `client/Controllers/AmbienceController.luau` |
 | shared Crossroads cloud banks for biome ambience | `tools/sync_cloud_banks.py` copies read-only HUB_SKY banks into `assets/rbxm/props/CLOUD_BANKS.rbxmx`; CloudLayer mesh/depth/wander contract in `docs/CHUNK_AUTHORING.md` |
 | upper-air ribbon scenery | optional `World.Environment.Ribbons`, rendered by `AtmosphereEffects`; budget in `GameConfig.Ambience.Ribbons`, contract in `CHUNK_AUTHORING.md` |
@@ -118,22 +129,23 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | SIGIL UI system (tokens, components, Fate-state retint) | `client/UI/Sigil/SigilStyle.luau`, `client/UI/Sigil/Sigil.luau`; dev board `Sigil/SigilShowcase.luau` (F8) |
 | Fate Engine menu (main menu, sub-sigils), universal menu, Fate level HUD | `client/UI/FateEngineMenu.luau`, `client/UI/UniversalMenu.luau`, `client/UI/FateHud.luau`; hotkey `GameConfig.HubMenu.FateEngineHotkey` |
 | studio ident (C&S Labs) on fresh join | `client/UI/CSIntro.luau`, `GameConfig.StudioIntro`, gate `LoadingScreen.isFinished/isReady` |
-| player movement (own controller, profiles, stamina, jump, roll, weapon lock) | `Core/LocomotionCore.luau` (rules), `client/Controllers/LocomotionController.luau` (ControllerManager), `GameConfig.Locomotion`; doc `docs/PLAYER_ABILITIES.md` Â§1â€“Â§2.5, Â§6 |
-| lock-on and its camera | `Core/LockOnCore.luau`, `client/Controllers/LockOnController.luau`, `GameConfig.LockOn`, tag `Constants.NAMES.LOCK_ON_TAG`; doc `PLAYER_ABILITIES.md` Â§2.6 |
+| player movement (own controller, profiles, stamina, jump, roll, weapon lock) | `Core/LocomotionCore.luau` (rules), `client/Controllers/LocomotionController.luau` (ControllerManager), `GameConfig.Locomotion`; doc `docs/PLAYER_ABILITIES.md` §1–§2.5, §6 |
+| lock-on and its camera | `Core/LockOnCore.luau`, `client/Controllers/LockOnController.luau`, `GameConfig.LockOn`, tag `Constants.NAMES.LOCK_ON_TAG`; doc `PLAYER_ABILITIES.md` §2.6 |
 | health and stamina bars (later charge) | `client/UI/Vitals.luau` |
-| player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` Â§2.7 |
+| player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` §2.7 |
 | rolling (Fate) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
 | expedition rifts (entrance/exit) | `Core/RiftCore.luau` (motion), `Util/RiftRig.luau` (build, seal/open), `client/Controllers/RiftController.luau`, `Core/ExpeditionCore.luau` (`payoutFor`), `GameConfig.Rift`; spec §7.8 |
+| discoverable dungeon entrances | `Core/EntranceCore.luau` (passage, seam, sightlines, layout re-homing), `GameConfig.WorldEntrance`, `tools/build_entrances.py` (content, tracker, review terrain); spec §7.12, `docs/world/OPEN_WORLD.md` |
 | parties / teleport | `Core/PartyCore.luau`, `server/Systems/PartySystem.luau`, `client/Controllers/PartyController.luau` |
 | save data | `Core/ProfileSchema.luau`, `server/Systems/SaveSystem.luau` |
 | hub build and art | `server/Systems/HubV2.luau` (+ `HubBuilder.luau`), `Content/Hub/CrossroadsV2.luau`, `assets/source/hub/crossroads/` |
 | sky creatures / air traffic (boats and docking removed) | `Core/FlightCore.luau` (pure flight), `client/Controllers/SkyTraffic.luau` (driver), `Content/Hub/SkyCreatures.luau` (generated by `tools/gen_sky_creatures.py` from `assets/export/hub/crossroads/creatures_*.json`), `GameConfig.HubLayout.V2.SkyLife` (class profiles), `Core/CreatureMotionCore.luau` (pure creature motion: strokes, inertia, spine locomotion), `Core/SkyLayout.luau` (island layout shared by server and tests), `tools/gen_part_limits.py` (Blender sweep writing per-part self-clip `limit`s into the sidecars), `HubV2.buildSky`; creature sources `assets/source/hub/crossroads/creatures/{small,mid,colossal}/`; contract `docs/design/SKY_ECOSYSTEM_CONTRACT.md` |
-| debug `/` commands | `server/Systems/DebugSystem.luau` + `client/Controllers/DebugCommands.luau` (`/showboss`, `/bossphase`, `/clearboss`, `/atmosphere`, â€¦) |
-| inspect every chunk once | `/roll <WORLD_ID> test`, then normal entry; `ChunkCore.assembleTest`, instance flag in `ExpeditionSystem` and its server manifest; `docs/TESTING.md` Â§2.5 |
+| debug `/` commands | `server/Systems/DebugSystem.luau` + `client/Controllers/DebugCommands.luau` (`/showboss`, `/bossphase`, `/clearboss`, `/atmosphere`, …) |
+| inspect every chunk once | `/roll <WORLD_ID> test`, then normal entry; `ChunkCore.assembleTest`, instance flag in `ExpeditionSystem` and its server manifest; `docs/TESTING.md` §2.5 |
 | boss preview rows | `src/shared/Content/BossPreviews.luau` |
 | pick up the Ascendant or any Ethereal Scape enemy | `assets/source/enemies/ethereal_scape/CODEX_HANDOFF.md` |
 | animate / add VFX to a boss, or find a boss's construction work order | `docs/BOSS_ANIMATION_VFX.md` §9 |
-| design or change enemy behaviour / difficulty | docs/ENEMY_AI.md (build order in Â§12) |
+| design or change enemy behaviour / difficulty | docs/ENEMY_AI.md (build order in §12) |
 | weapon lightning / charge | `src/shared/Util/WeaponFX.luau`, `Content/LightningRigs.luau` (generated by `ws_lance.py`), `client/Controllers/LightningController.luau` |
 | procedural generation asset preparation | `Util/AssetPreparation`, `ChunkAssetCore`, `GenerationAnchors`; `GameConfig.Expedition`; `docs/GENERATION_MIGRATION.md`; temporary Studio verification in `tools/verify_generation_*`, preserved JSON in `docs/benchmarks/generation_migration_*` |
 | tests | `tests/cases.luau`; CI runs them (a local `luau` CLI is optional) |
@@ -144,7 +156,7 @@ Blender: `python tools/run_blender.py -b --factory-startup --python <script> -- 
 The shared `tools/blender_runtime.py` validates the Windows profile before any job;
 restricted-token failures require a normal-token retry, never a direct executable
 launch. Interactive startup and current MCP dispatch use the same policy, installed
-by `tools/install_blender_runtime.py`. See `docs/TOOLCHAIN_ACCESS.md` Â§3.1 and the
+by `tools/install_blender_runtime.py`. See `docs/TOOLCHAIN_ACCESS.md` §3.1 and the
 preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
 
 **Chunk kits (world geometry)**
@@ -211,8 +223,8 @@ preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
   and exports adaptive walk-collider FBXs for the other 28 chunks, with
   per-chunk counts in `walk_collision_kit/KIT_COUNTS.md` and a seeded large-panel
   spot check in `walk_collision_kit/LARGE_PANEL_SAMPLE.md`. Stone Sentinels and
-  Cliff Passage are excluded. Boss Sanctuary uses its authored 384Ã—256 footprint;
-  the other included chunks use 256Ã—256. `tools/verify_vv_collision_rbxmx.py` checks the
+  Cliff Passage are excluded. Boss Sanctuary uses its authored 384×256 footprint;
+  the other included chunks use 256×256. `tools/verify_vv_collision_rbxmx.py` checks the
   current 29-model combined asset and the separate Stone template against the refreshed production manifest. Historical mutation flags are not part of integration validation. The
   RBXMX is saved; owner Studio walk testing is pending.
   The 202-piece Stone Sentinels rollback stays unchanged; its existing
@@ -242,7 +254,7 @@ preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
   `cliff_environment.py` adds linked-reference trees/props on upper and rear slopes,
   nonsolid yellow-strip pockets and five instances of one permitted reusable vine.
   It preserves owner tree removals and all existing objects; full prop bounds
-  exclude red local-Y Â±21, with nonsolid-only additions in yellow to Â±40.
+  exclude red local-Y ±21, with nonsolid-only additions in yellow to ±40.
   Its background `--review` renders overhead, passage, yellow, wall and exterior views.
   `scatter_sparse_chunks.py` spreads Temp-derived props across four chunks and
   adds a reusable detailed lantern, flowering tree, trail marker and split stump in the owner's
@@ -302,12 +314,12 @@ preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
   per-component `CanCollide = false`; all other meshes retain solid defaults. Reimport instructions
   and the owner-required Studio gate are in `docs/biomes/ETHEREAL_SCAPE.md`.
 - Naming convention:
-  - The kit file is `<W>_STRUCTURE.rbxmx`, with W = `SC` or `VV`.
+  - The kit file is `<W>_STRUCTURE.rbxmx`, with W = `SC`, `VV` or `ES`.
   - Pieces inside it are named `chunk_<name>`.
   - Code ids are `<W>_<NAME>` and asset keys are `<W>_CHUNK_<NAME>`.
 - Generated copies (`assets/source/worlds/*/generated/`) are git-ignored.
 
-**Enemies** (`docs/ENEMY_FRAMEWORK.md`; behaviour in `docs/ENEMY_AI.md`, follow its Â§12 order)
+**Enemies** (`docs/ENEMY_FRAMEWORK.md`; behaviour in `docs/ENEMY_AI.md`, follow its §12 order)
 
 - Runner: `assets/source/enemies/_framework/run.py -- <world> <enemy_id> [--validate --render --export --anims X --preview --save]`.
 - Body profiles live in `_framework/bodies/`. `humanoid.py` is only for humanoid bodies; creatures use `creature.py`.
@@ -327,7 +339,7 @@ preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
 - Cloth (robes, skirts, capes, scarves): `_framework/cloth_core.py` (`build_cloth`, `cloth_bake`), baked per action
   by `run.py`. Example: `ethereal_scape/the_ascendant_cloth.py`.
 - Hands: `_framework/hands_core.py` (`add_phalanges`: three-joint fingers); the grip is `pose_fix.wrap`.
-- Budgets: basic 10â€“12.5k tris, miniboss â‰¤35k, epic boss ~75k, legendary ~100k, and every mesh under 10k.
+- Budgets: basic 10–12.5k tris, miniboss ≤35k, epic boss ~75k, legendary ~100k, and every mesh under 10k.
 - Exports go to `assets/export/enemies/sky_citadel/`.
 
 **Weapons**
@@ -358,7 +370,7 @@ preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
 - Before finishing:
   - Add a new top entry to `docs/WORKLOG.md`.
   - Update `docs/STATUS.md`.
-  - Run `python tools/gen_index.py` and update Â§1â€“Â§6 here if you added anything new.
+  - Run `python tools/gen_index.py` and update §1–§6 here if you added anything new.
   - Recommend removing the older iterations you left behind, only once tests prove the new version replaces them
     (`AGENTS.md`, "Before you finish").
 
@@ -368,12 +380,12 @@ preserved root-directory evidence in `docs/BLENDER_DIRECTORY_EVIDENCE.json`.
 
 **`INDEX_MAP.md`** (repo root, generated): every tracked file with its line count, its own one-line description,
 and `symbol:line` for every function, content entry and doc heading. **Search it; don't read it whole** (it is
-about 70 KB). Each symbol line starts with its file name, so a match already shows where it is. Examples:
+over 200 KB). Each symbol line starts with its file name, so a match already shows where it is. Examples:
 
 - `Grep pattern="applySlide:" path=INDEX_MAP.md` gives `WeaponFX.applySlide:113`, so open `src/shared/Util/WeaponFX.luau` at line 113.
 - `Grep pattern="ChunkCore" path=INDEX_MAP.md` gives the file and all its functions with their lines.
 
-**Dates:** every file line ends with `Â· YYYY-MM-DD`, the date of that file's last commit. Use it to spot a stale
+**Dates:** every file line ends with `· YYYY-MM-DD`, the date of that file's last commit. Use it to spot a stale
 doc (a doc older than the code it describes) without opening either file. Where to find each iteration's details:
 - **why, and what was decided:** `docs/WORKLOG.md` (one dated entry per session)
 - **every change to one file:** `git log --format="%cs %s" -- <path>`; it costs nothing until you run it

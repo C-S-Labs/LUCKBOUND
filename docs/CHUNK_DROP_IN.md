@@ -82,7 +82,7 @@ automatically.
 ## Hand-written kits always win
 
 If a world already has a `Content/Chunks/<World>.luau` (today: Sky Citadel,
-Verdant Valley), its drop-in folder is **ignored** and the boot log says so.
+Verdant Valley, Ethereal Scape), its drop-in folder is **ignored** and the boot log says so.
 To move such a world onto a new drop-in file, delete its `Content/Chunks`
 module (its `AssetManifest` block can stay, or go).
 

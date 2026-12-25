@@ -1,6 +1,6 @@
 # Verdant Valley — biome design schema
 
-**Rarity:** Common · **Roll weight:** 5000 (60% of the Phase 1 pool)
+**Rarity:** Common · **Roll weight:** 6000 in Phase 1 (60%); 5000 in the full game
 **Map route:** chunk kit · **Blueprint:** §3.2
 
 The starting world and the one every player sees first. A sunlit temperate
@@ -161,13 +161,15 @@ and collision separately before changing socket positions.
 
 Because the arena accepts only `WIDE`, any piece that offers a `WIDE` exit
 becomes a possible approach to the boss — and a piece offering `WIDE` is never
-spent mid-path, because the assembler reserves arena types. Today the Grove is
-the only `WIDE` provider, so **the Grove precedes the boss on every single
-seed.** That was the intent when the kit was eight pieces and the Blueprint
-called for Elder Treants gating the approach.
+spent mid-path, because the assembler reserves arena types. **Today six gate
+pieces offer `WIDE`**, so the approach varies per run and is still deliberate.
 
-**With twelve pieces it is now the single largest limit on variety**, and the
-fix is content: give `WIDE` to two or three pieces that deserve to be the last
+*History, 2026-09-22.* The Grove was then the only `WIDE` provider, so **the Grove
+preceded the boss on every single seed.** That was the intent when the kit was
+eight pieces and the Blueprint called for Elder Treants gating the approach.
+
+**With twelve pieces it became the single largest limit on variety**, and the
+fix was content: give `WIDE` to two or three pieces that deserve to be the last
 thing before a boss — the Grove, the Ridge Overlook, the Ruins — and the
 approach varies per run while still always being a deliberate one.
 
@@ -199,21 +201,22 @@ Loot `LOOT_VERDANT` · discoveries `DISC_VERDANT`.
 |---|---|
 | Piece footprint | **256 × 256 studs**, uniform |
 | Height | Free. Delivered kit runs 42–77 studs |
-| Kit size | 12 delivered; 12–16 is the target |
-| Path length | 5 (`GameConfig.Expedition.PathLength`) |
+| Kit size | 30 (the first target was 12–16) |
+| Path length | 8 (`GameConfig.Expedition.PathLength`) |
 
 256 was arrived at by bracketing: an earlier iteration at ~100 studs read too
 tight to be a place, and one at ~1024 was so open the scatter disappeared into
 it. **It is a number in a content file and it is meant to move** if a real
 piece reads wrong on the ground.
 
-At 256 and path length 5 a map spans ~1536 studs — about 48 s of walking in a
-720 s expedition, which is a lot of slack. `PathLength` is the knob and is worth
-retuning once a real piece has been walked, not before.
+At 256 and path length 8 a map spans about 2300 studs, roughly 95 to 155 seconds
+of running in a 720 s expedition. `PathLength` is the knob.
 
 ---
 
 ## 6. What each piece can support
+
+*This table is the first kit's. The current pieces' `Supports` are in `Content/Chunks/VerdantValley.luau`.*
 
 The scenario-compatibility gate (build spec §7.3). Deliberately not universal —
 a traversal challenge in a flat meadow is not a challenge, and a mini-boss in a
@@ -235,14 +238,15 @@ corridor is not an arena.
 scenario — arrival should be calm and the arena is already the biggest thing in
 the run.
 
-**Measured: 50 distinct chunk/scenario rooms from 11 pieces**, across 174
-distinct layouts in 200 seeds.
+**Measured on the first 11-piece kit: 50 distinct chunk/scenario rooms**, across
+174 distinct layouts in 200 seeds. The 30-piece kit gave 200 distinct layouts in
+200 seeds (§8); its rooms have not been counted.
 
 ---
 
 ## 7. Settled, and what is still open
 
-### Settled 2026-09-22, when the kit was delivered
+### Settled 2026-09-22, when the first kit was delivered (history; §8 replaced it)
 
 - **`WIDE` now sits on Ruins, Waterfall and Ridge Overlook.** The Grove was the
   only provider and did not survive the upload (14,448 triangles against a
@@ -258,11 +262,8 @@ distinct layouts in 200 seeds.
 
 ### Still open
 
-- **The Grove.** It needs decimating under 10,000 triangles and re-uploading.
-  Its absence costs a kind of place, not a working kit.
-- **A three-opening piece**, if this world is to have the optional branch
-  Blueprint §6 asks for. A T-junction or a crossroads clearing. This is a
-  request for the modeller, not a code change.
+- ~~**The Grove**~~ and ~~**a three-opening piece**~~ — both closed by the 30-piece
+  kit: it has groves, and junctions that carry a side pocket.
 - **Encounter and reward configuration.** A plan says a room is an Ambush;
   nothing spawns it. Build spec §7 still excludes that.
 
@@ -279,7 +280,7 @@ The kit was redelivered as 30 pieces in one `.blend`, laid out 5 × 6. It is exp
   The script ray-casts each edge for the flat mouth pad instead (48 studs wide = `PATH`, 52 = `WIDE`).
   It refuses to export if a measurement disagrees with its table.
   After the N/S flip, every piece's openings matched what the art intended.
-- **Roles.** 2 ENTRY (Dawn Meadow, Woodland Refuge), 1 BOSS (Sanctuary, 384 × 256),
+- **Roles at delivery** (the table in §2 is current: two side pieces became caps and one path piece became combat). 2 ENTRY (Dawn Meadow, Woodland Refuge), 1 BOSS (Sanctuary, 384 × 256),
   1 CAP (Cave Mouth), 3 SIDE (Treasure Hollow, Warden's Clearing, Forgotten Trial),
   6 PATH, 17 COMBAT.
   **Six pieces offer `WIDE`**, so a run's arena approach is spread evenly between them.
@@ -298,7 +299,7 @@ The kit was redelivered as 30 pieces in one `.blend`, laid out 5 × 6. It is exp
     `calibrateYaw` measures the real turn per piece
 - **Supports, EnemyTags and Weights are proposals.** They are read from each piece's theme and live in the script's `EXPECTED` table.
 - 200/200 seeds assemble into 200 distinct layouts, and every one of the 30 pieces appears.
-  **Not yet uploaded or walked in Studio.**
+  Uploaded and walked by the owner since (about eight seeds, 2026-09-30).
 
 
 

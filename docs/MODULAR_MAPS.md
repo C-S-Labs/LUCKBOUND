@@ -50,8 +50,9 @@ generating unbounded landscape.
 > `assets/rbxm/maps/README.md`. A kit buys variety and charges modularity for
 > it: every piece has to join to every other piece, so gaps, heights and rims
 > must all match. Art that was *composed* rather than assembled cannot supply
-> that without being re-authored, and Ethereal Scape turned out to be exactly
-> that case. Everything below describes the kit route.
+> that without being re-authored. Ethereal Scape was that case until
+> 2026-09-26, when it was rebuilt as a kit. **No world uses the prebuilt route
+> today**, though it is still supported. Everything below describes the kit route.
 
 The addendum rejects noise-generated terrain for good reasons: unreachable or
 buried bosses, voxel micro-gaps that let players skip combat, and wildly
@@ -76,16 +77,19 @@ It is the same combinatorial philosophy as Master Spec §14
 | Piece | State |
 |---|---|
 | `Content/AssetManifest.luau` | ✅ logical name → asset id |
-| `Content/Chunks/VerdantValley` | ✅ 11 pieces, uploaded |
-| `Content/Chunks/SkyCitadel` | ✅ 22 pieces, **delivered and uploaded** — [`biomes/SKY_CITADEL.md`](biomes/SKY_CITADEL.md) |
-| `Util/PrebuiltLoader.luau` | ✅ the other route: one authored scene, cloned |
+| `Content/Chunks/VerdantValley` | ✅ 30 pieces, uploaded |
+| `Content/Chunks/SkyCitadel` | ✅ 36 pieces, uploaded — [`biomes/SKY_CITADEL.md`](biomes/SKY_CITADEL.md) |
+| `Content/Chunks/EtherealScape` | ✅ 41 pieces, uploaded — [`biomes/ETHEREAL_SCAPE.md`](biomes/ETHEREAL_SCAPE.md) |
+| Emberfall, Astral Reach | ❌ no kit in the game (18% of honest rolls) |
+| The other open-world biomes | ❌ Hollowfen, Azure Coast, Sunscar and Frostveil have no kit and no schema |
+| `Util/PrebuiltLoader.luau` | ✅ the other route: one authored scene, cloned. Unused today |
 | `Util/ChunkCore.luau` | ✅ seeded assembly, pure and headless |
 | `Util/ChunkLoader.luau` | ✅ Layout → Instances, with a mesh/blockout seam |
 | `Util/Schema.validateChunks` | ✅ boot-time validation |
 | `Systems/ExpeditionSystem` | ✅ builds a map on entry — build spec §7.1 |
-| Actual meshes | ✅ both kits uploaded — Verdant Valley's 11 (2026-09-22), Sky Citadel's 22 (2026-09-23) |
+| Actual meshes | ✅ all three kits uploaded |
 
-Both kits now resolve to real mesh ids. The blockout seam has not gone
+All three kits resolve to real mesh ids. The blockout seam has not gone
 anywhere: `assetId()` returns `nil` for anything still `PLACEHOLDER` and the
 loader falls back to primitives, which is what let **layouts be assembled,
 validated, tested AND walked before a single mesh existed.**
@@ -147,8 +151,10 @@ Two sockets may join **only if their `Kind` matches.** That one rule is what
 stops a 4-stud footpath opening onto a cliff face — and it does more work than
 it looks like.
 
-Verdant Valley's arena accepts only `WIDE`. The Grove is the only piece that
-*offers* a `WIDE` exit. The assembler therefore:
+*The example is the first, eight-piece Verdant Valley kit. The current kit has six `WIDE` gate pieces.*
+
+Verdant Valley's arena accepts only `WIDE`. The Grove was the only piece that
+*offered* a `WIDE` exit. The assembler therefore:
 
 - **never spends the Grove mid-path** (a `WIDE` exit is reserved for the arena)
 - **always ends the path on the Grove** before the boss
@@ -171,23 +177,24 @@ VV_BOSS_CLEARING    (-512,  1024)  [BOSS]
 **Design your socket Kinds deliberately.** They are the level-design grammar,
 not a technical detail.
 
-> **This cuts both ways, and the Verdant Valley kit has now hit the other
-> edge.** A Kind offered by exactly one piece produces a gate; a Kind offered by
+> **This cuts both ways, and the early Verdant Valley kit hit the other
+> edge.** *(Fixed: six gate pieces offer `WIDE` now.)* A Kind offered by exactly one piece produces a gate; a Kind offered by
 > exactly one piece *also* produces the same map every seed. With 8 pieces the
 > Grove gating the boss was the intent. With 12 it is the single largest limit
 > on variety, because the arena approach can never be anything else. The fix is
 > content — give the arena Kind to two or three pieces that each deserve to be
 > the last thing before a boss. The gate survives; the sameness does not.
 
-### Two worlds, two vocabularies, one rule
+### Three worlds, three vocabularies, one rule
 
-Kinds are **not a global enum.** Each world invents its own, and a test asserts
-the two existing sets do not overlap:
+Kinds are **not a global enum.** Each world invents its own, and the existing
+sets do not overlap:
 
 | World | Connective | Arena-only |
 |---|---|---|
 | Verdant Valley | `PATH` | `WIDE` |
 | Sky Citadel | `SKYWAY` (40 studs) | `ASCENT` (72 studs) |
+| Ethereal Scape | `SPAN` | `COMMUNION` |
 
 **Sky Citadel is the second kit (2026-09-22)**, and the third time the
 reserved-Kind rule has produced gating on its own: only its two gate-courts
@@ -198,7 +205,7 @@ exported as real FBXs — see `SKY_CITADEL.md` for what that surfaced about the
 loader (the mesh is stretched to `SizeX/Y/Z`, so every piece is pinned to an
 exact 256³ box).
 
-Before that, only one kit existed. A second was written for Ethereal Scape, against
+*History.* Before that, only one kit existed. A second was written for Ethereal Scape, against
 this checklist rather than against Verdant Valley, and **the same emergent
 property fell out of it**: the Waystone Ring was the only piece offering a
 `RITE` exit, the Sky Temple accepted nothing else, so the waystones gated the
@@ -211,7 +218,11 @@ world became prebuilt instead. **The evidence for the grammar still stands:**
 it was written blind against a second world's design and produced correct
 gating, which is what was being tested. What it did not survive was contact
 with art that was never modular — and that is a fact about the art, not about
-the grammar. The next kit (Emberfall) is the real second data point.
+the grammar.
+
+**2026-09-26:** Ethereal Scape was rebuilt as a new kit, 41 pieces today, with its
+own gates to the Sanctum (`COMMUNION`). It is the third live kit and the first on
+the §7.7 generation blueprint.
 
 ---
 
@@ -257,8 +268,7 @@ never by world:
 **Ambient scenery ships separately.** Floating, flying and glowing decoration
 is never merged into a piece; it arrives as a prop library plus per-piece
 placements (`CHUNK_AUTHORING.md` convention 6) so it can animate and scale with
-graphics. The loader for it is the next thing built; Sky Citadel is the first
-kit to be re-exported this way.
+graphics. `PropController` loads it, and all three live kits ship this way.
 
 A new kit therefore needs only its content file: sockets with `Kind` and
 `Width`, `GroundOffsetY`, and a few `CAP` pieces if any piece has a spare mouth.
@@ -268,7 +278,7 @@ A new kit therefore needs only its content file: sockets with `Kind` and
 ```lua
 local ok, layout, attempts = ChunkCore.assembleWithRetry(
     Chunks,
-    { WorldId = "VERDANT_VALLEY", PathLength = 5 },
+    { WorldId = "VERDANT_VALLEY", PathLength = 5 },  -- the live default is 8 (GameConfig)
     function(attempt) return seedStream(expeditionSeed, attempt) end,
     5
 )
@@ -303,12 +313,13 @@ The existing loader, scenario and ambience pipeline still runs. Only
 the first entry supplies arrival/return positions; all other entry variants remain
 available for inspection. Normal assembly and its validation contract are unchanged.
 
-That layout spans **1536 studs** end to end — about **48 seconds** of walking
-at WalkSpeed 32, roughly 7% of a 720-second expedition. The rest is combat and
-exploration.
+At path length 5 a layout of 256-stud pieces spans about **1536 studs** end to end;
+at today's default of 8, about **2300**. Players run at 15 studs a second there
+and sprint at 23.85, so that is roughly 95 to 155 seconds of a 720-second
+expedition without detours. The rest is combat and exploration.
 
-It was 4096 studs until the kit went to a uniform 256 on 2026-09-22. **That is
-a lot of slack, and `PathLength` is the knob that takes it up** — the traverse
+It was 4096 studs until the kit went to a uniform 256 on 2026-09-22. **There is
+slack in that, and `PathLength` is the knob that takes it up** — the traverse
 test asserts a relationship, not a number, so a longer path is a content change
 and nothing re-derives. Worth retuning once a real piece has been walked, not
 before: how long 256 studs of authored forest takes to cross is not the same
@@ -327,7 +338,8 @@ pick its own duration without anyone re-deriving a map size to match.
 `PathLength` to turn — the knob is `PrebuiltMap.Scale`, and the tests assert
 the scaled traverse fits inside the duration, that an island stays at least as
 roomy as a hub district platform, and that a doorway is grand rather than
-absurd. Ethereal Scape's first delivery was ~10× oversized: 10,278 studs and
+absurd. *(No world is prebuilt today; this is the history of the rule.)* Ethereal
+Scape's first delivery was ~10× oversized: 10,278 studs and
 642 seconds against a 300-second expedition. `Scale = 0.1` fixed the arithmetic
 and read too small on the ground, so the modeller rebuilt the scene at play
 scale — 2,277 studs, 71 seconds one way, `Scale = 1.0`.
@@ -367,8 +379,8 @@ RUN SEED → CHUNK SELECTION → CONNECTION VALIDATION → SCENARIO SELECTION �
 `ChunkCore` knows nothing about scenarios and `ScenarioCore` knows nothing
 about geometry. A chunk declares `Supports` — what it *can* host — and the
 generator intersects that with `Content/Scenarios`. So the same Ridge Overlook
-is an ambush on one seed and a shrine on the next, and **11 pieces produced 50
-distinct chunk/scenario rooms** in the measurement below.
+is an ambush on one seed and a shrine on the next, and **the first 11-piece kit
+produced 50 distinct chunk/scenario rooms** in the measurement below.
 
 That is why the piece count in a kit matters less than it looks: model count is
 not content count.
@@ -494,10 +506,10 @@ opening width, same ground height, same approach — because the seed decides
 which two meet.
 
 Author a socket on every side the art leaves genuinely open, and none on a side
-it closes. Two caveats, both tracked in `STATUS.md`: `exitFor` currently returns
-the **first** valid socket rather than a random one, so extra sockets do not yet
-vary a run; and the generator consumes only two sockets per piece, so every
-other opening faces nothing and must read as plausible unattached.
+it closes. The generator makes a seeded pick among valid exits, so extra sockets
+do vary a run. The critical path uses two sockets per piece; a spare one grows a
+branch, takes a side pocket, or is sealed with a `CAP` in a world that has them
+(see *Exits, side pockets and caps* above).
 
 ### 4. Openings need level ground; the rest of the perimeter does not
 
@@ -534,15 +546,15 @@ openings. Everything else was over-specification, and
    re-cutting openings on a finished kit is the expensive version of this
    conversation.
 2b. **Aim for 12–16 pieces.** The variety of a run is the variety of the kit;
-   8 starts to repeat itself. Extra pieces are variants of the existing roles —
+   8 starts to repeat itself. (The live kits hold 30, 36 and 41.) Extra pieces are variants of the existing roles —
    several meadows, several groves — weighted so one is common and another
    rare, not new roles.
 3. **Two sockets minimum** on anything `PATH` or `COMBAT`, or the path
    dead-ends. Validation rejects this.
 4. **At least one `ENTRY` and one `BOSS`** per world — that is all the schema
    requires. More of either is legal and gives a run two different arrivals or
-   two different arenas. (A test currently asserts Verdant Valley has exactly
-   one of each; that is a statement about that kit, not a rule.)
+   two different arenas. Verdant Valley has two entries and Sky Citadel two
+   arenas.
 5. **`MaxPerLayout`** on anything that should feel special.
 6. **`SizeX/Y/Z` must be honest** — they drive collision rejection. Too small
    and pieces interpenetrate; too large and assembly fails needlessly.
@@ -567,10 +579,10 @@ openings. Everything else was over-specification, and
 - **Collision rejection is XZ-only.** `ChunkCore.overlaps` ignores Y entirely,
   so a path that climbs and folds back over itself is rejected as colliding
   even though it would clear in three dimensions. Sockets *do* carry `OffsetY`
-  and the placement maths honours it — but both existing kits set it to 0, so
-  that code path is real and untested. **Do not author a climbing kit without
-  fixing collision first**, and note the blockout loader joins chunks flat: a
-  vertical join would need a ramp the loader does not yet draw.
+  and the placement maths honours it: Ethereal Scape's kit climbs and descends
+  with it, while Verdant Valley and Sky Citadel stay level. **A kit that folds
+  back over itself still needs collision fixed first**, and the blockout loader
+  joins chunks flat.
 - **Pathfinding validation is still missing** (below). Two pieces can be
   non-overlapping and still not walkable between.
 

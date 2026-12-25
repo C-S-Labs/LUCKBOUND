@@ -46,8 +46,8 @@ library plus per-piece placements, so it can animate and scale with graphics.
 
 A world is *varied* when §3 and §4 multiply well. Build spec §7.3 has the
 generation pipeline; the short version is that a chunk declares what it can
-support and the generator decides per run what actually happens there, so 11
-pieces can be 50 distinct rooms.
+support and the generator decides per run what actually happens there. The first
+11-piece Verdant Valley kit measured 50 distinct rooms.
 
 None of that is construction detail. It is the design the construction serves.
 
@@ -73,9 +73,14 @@ finished game the expedition is its own server (build spec §7.2), so there is
 nothing to preserve. The set-aside exists only so a Studio `/leave` hands the
 hub back intact.
 
-**Pick an hour nobody else has.** Each world holds its own time of day, and a
-test refuses two worlds within an hour of each other: Sky Citadel 6.4 (sunrise),
-Verdant Valley 13, Ethereal Scape 15, Emberfall 18, Astral Reach 0.
+**Pick an hour nobody else has.** Each world holds its own time of day: Sky
+Citadel 6.4 (sunrise), Verdant Valley 13, Emberfall 18, Ethereal Scape 18.35
+(twilight, 2026-10-01), Astral Reach 0. A test only protects Sky Citadel's hour.
+**Note:** Ethereal Scape and Emberfall are now 0.35 of an hour apart, which breaks
+this rule. Emberfall has no kit yet, so it can still move.
+
+**Open:** the open-world continent puts every biome under one sky. How a biome's
+own hour and mood work there is not decided.
 
 **Quality scales it.** Cloud and mote counts follow the player's graphics
 setting (`GameConfig.Ambience`); level 1 still gets a thin sea, never none.
@@ -86,20 +91,34 @@ setting (`GameConfig.Ambience`); level 1 still gets a thin sea, never none.
 
 | World | Schema | Kit |
 |---|---|---|
-| **Verdant Valley** | ✅ `VERDANT_VALLEY.md` | 12 test pieces delivered 2026-09-22 |
-| **Sky Citadel** | ✅ `SKY_CITADEL.md` — art direction and kit | 22 pieces, delivered and uploaded 2026-09-23 |
-| **Emberfall** | ⏳ Biome Blueprint §3.3, not yet extracted here | none |
-| **Astral Reach** | ✅ `ASTRAL_REACH.md`: owner's design scheme locked 2026-09-29 (world + Astral Seraph + Celestial Dancer), design only | none |
-| **Ethereal Scape** | ✅ `ETHEREAL_SCAPE.md` | 30 pieces, REVAMPED 2026-09-26 (grounded cloudscape), not yet uploaded |
+| **Verdant Valley** | ✅ `VERDANT_VALLEY.md` | 30 pieces, uploaded, enterable |
+| **Ethereal Scape** | ✅ `ETHEREAL_SCAPE.md` | 41 pieces, uploaded, enterable |
+| **Sky Citadel** | ✅ `SKY_CITADEL.md` — art direction and kit | 36 pieces, uploaded, enterable |
+| **Emberfall** | ✅ `EMBERFALL.md`, and `EMBERFALL_AREA_II_PRODUCTION_PLAN.md` | 17 Area I sources and the castle blockouts accepted; **no kit in the game** |
+| **Astral Reach** | ✅ `ASTRAL_REACH.md`: owner's design scheme locked 2026-09-29 (world + Astral Seraph + Celestial Dancer) | **not built** |
+| **Hollowfen** | ❌ none | none |
+| **Azure Coast** | ❌ none | none |
+| **Sunscar** | ❌ none | none |
+| **Frostveil** | ❌ none | none |
 
-Emberfall and Astral Reach have Biome Blueprint sections already and need
-extracting into this shape — they are now the largest content debt, because
-**Sky Citadel gained a real design and a kit on 2026-09-22, and the kit — 22
-pieces, three of them caps — was delivered and uploaded on 2026-09-23.**
+### How this fits the open world
+
+The decided continent has eight surface biomes (`world/WORLD_FRAMEWORK.md`): Verdant Valley, Ethereal Scape, Hollowfen,
+Azure Coast, Sunscar, Emberfall, **Stormreach** and Frostveil, with the **Astral Realm** beyond a fracture. A *biome* there
+holds several possible *dungeons*. A schema in this folder describes one dungeon world and its kit. So:
+
+- Sky Citadel is a dungeon in Stormreach. Astral Reach is a dungeon in the Astral Realm. Neither biome has a schema of its own.
+- The land and towns of all eight biomes are modelled in the open-world place. That is not a dungeon kit.
+- **Open:** whether the four missing biomes get a biome schema, one schema per dungeon, or both. Their power levels are
+  also undecided.
+
+Emberfall and Astral Reach are designed but have no kit, and they are 18% of
+honest rolls today. The four biomes with neither a schema nor a kit are the larger
+debt for the open world.
 
 **Amendment 2026-09-26:** Ethereal Scape moved from a `PrebuiltMap` (one
-composed, hand-authored, no-combat scene) to a 30-piece chunk kit — the same
-shape of deliverable as Sky Citadel and Verdant Valley. See
+composed, hand-authored, no-combat scene) to a chunk kit (30 pieces then, 41
+after the 2026-09-27 hybrid revamp) — the same shape of deliverable as Sky Citadel and Verdant Valley. See
 `ETHEREAL_SCAPE.md`'s header for why, and `Content/Worlds/EtherealScape.luau`
 for the data-side half of the change.
 
