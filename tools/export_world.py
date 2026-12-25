@@ -1,12 +1,13 @@
 """Rebuild every open-world model from its script, in the order they depend on each other. About ten minutes.
 
-python tools/export_world.py [plots] [land] [props] [cover] [check]     (no names: all five)
+python tools/export_world.py [plots] [land] [props] [flow] [cover] [check]     (no names: all six)
 
-plots  measures the ground under each building (needs one earlier export of the towns)
+plots  measures the ground under each building; a town or landmark with no export yet keeps its committed plots
 land   the 188 tiles, four runs side by side
-props  towns, landmarks, bridges, docks, lava and roadside pieces, which stand on the exported land
+props  towns, landmarks, bridges, docks and roadside pieces, which stand on the exported land
+flow   lava and the burn line, which keep clear of the props
 cover  trees, rocks, plants and grass clumps, which keep clear of everything exported before them
-check  looks for anything floating, hanging, buried or in a road
+check  looks for anything floating, hanging, buried or in a road; "stopped at check" means it has findings to read, not that the export failed
 
 Results go to assets/export/world and tools/studio/world, both ignored by git: they are large and come out the same each
 time. Logs go to build/export_world. The town plan is never remade here, because that moves every lot.
@@ -46,7 +47,8 @@ def scripts(*patterns: str) -> list[tuple[str, ...]]:
 STEPS = {
     "plots": lambda: blender(f"{PROPS}/plots.py"),
     "land": lambda: together([("assets/source/world/continent/build_land.py", "--all", "--part", f"{k}/4") for k in range(4)]),
-    "props": lambda: together(scripts("town_*.py", "city_*.py", "landmark_*.py", "bridges.py", "docks.py", "flow_*.py", "road_furniture.py")),
+    "props": lambda: together(scripts("town_*.py", "city_*.py", "landmark_*.py", "bridges.py", "docks.py", "road_furniture.py")),
+    "flow": lambda: together(scripts("flow_*.py")),
     "cover": lambda: together(scripts("cover_*.py")),
     "check": lambda: blender(f"{PROPS}/check_world.py"),
 }

@@ -128,10 +128,38 @@ Open the file and press Play. Follow the trail into the rocks. The sign at each 
 
 ## The continent
 
-Isolated in its own Studio place; the live game does not load it. `tools/build_world.py` packs the survey, then
-`rojo build world-review.project.json -o world-review.rbxl`. Open the file and, in Edit mode, run
-`require(game.ServerStorage.WorldBuilder).run()` in the command bar (about 5 minutes), then save. A later Rojo build
-replaces the built map. In Play: `/go <place>`, `/fast`, `/walk`.
+Isolated in its own Studio place; the live game does not load it. In Play: `/go <place>`, `/fast`, `/walk`, `/plan off`, `/looks`.
+
+### Rebuild it from a fresh checkout
+
+**Agents: follow this in order, from the repository root.** The models are not in git: their scripts are, and they come out the same each time.
+Change nothing to run it. Nothing is uploaded to Roblox at any step.
+
+**Needs**
+
+| What | Notes |
+|---|---|
+| Blender through `python tools/run_blender.py` | Last built with 5.3.1. The launcher expects Blender's Steam folder on `C:` and a writable `E:` drive (`TOOLCHAIN_ACCESS.md` §3.1). Exit code 78 means that check failed: report it, do not go round it |
+| Python 3 with `numpy` and `Pillow` | `python -m pip install numpy Pillow` |
+| Rojo 7.7.0 | `rokit install` |
+| About 1 GB of disk, 8 GB of free memory, Roblox Studio | Studio needs most of that memory, so do not export models while it builds |
+
+**Steps**
+
+| # | Run | Takes | Look for |
+|---|---|---|---|
+| 1 | `python tools/export_world.py land props flow cover` | 10 to 15 minutes | Every line ends in `ok`. A failed set names its log in `build/export_world/` |
+| 2 | `python tools/export_world.py check` | 2 minutes | It **always ends with "stopped at check"** while it has findings to list. That is a report, not a failed export |
+| 3 | `python tools/build_world.py` | 1 minute | Packs everything and lays out the towns again. `git status` stays clean |
+| 4 | `rojo build world-review.project.json -o build/world-review.rbxl` | seconds | Fails if step 3 was skipped. Close that place in Studio first |
+| 5 | Open the file in Studio. In **Edit** mode, in the command bar: `print(require(game.ServerStorage.WorldBuilder).run())` | about 5 minutes | Studio looks frozen now and then; leave it. It prints how many props and triangles it built |
+| 6 | Save, then Play | 20 seconds to fill in | `/go wayhaven` |
+
+- **After a change to one set:** run that script (`python tools/run_blender.py -b --factory-startup --python assets/source/world/props/<set>.py`), then steps 3 to 6.
+- **After a change to the land:** all of step 1. After a change to a town's layout in `tools/build_world_plan.py`: run that file, then that town's
+  `city_*` sets, then steps 3 to 6. If `git status` shows a changed `continent/*.json` after step 3, do the same.
+- A Rojo build always replaces the built map, so step 5 follows every step 4.
+- Never run `props/town_plan.py` for this: it moves every building of today's towns.
 
 ### How the land is made
 
@@ -173,8 +201,7 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 - **Walkable ground is kept gentle** (owner, 2026-12-23): where the survey is gentle, `shape()` irons out bumps under about
   200 studs and lowers small relief. Tall things (mesas, standing stones, walls) and steep country keep their shape.
 - **Order matters.** After any land change: `plots.py`, land, then towns, landmarks, bridges, docks and roadside, then
-  the eight `cover_*` sets. **`python tools/export_world.py`** does all of it in order (about ten minutes); name steps to run only
-  those. The exports and the `.blend` files are not in git, so a fresh checkout starts with this command.
+  lava, then the eight `cover_*` sets. **`python tools/export_world.py`** does all of it in order; name steps to run only those.
 - Models stand on the exported land mesh, not on the formula behind it, so nothing floats over a facet.
 - **Terrain Editor:** last touch-ups only. A rebuild erases hand edits.
 

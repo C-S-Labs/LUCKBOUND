@@ -638,7 +638,7 @@ def main():
         out = ROOT / "assets/export/world/land"
         export(objs, out)
         report, lock = out / "report.json", out / "report.lock"
-        while True:  # parts share one report
+        for _ in range(120):  # parts share one report; after a minute the lock is left over from a run that was stopped
             try:
                 lock.touch(exist_ok=False)
                 break
@@ -647,7 +647,7 @@ def main():
         known = {r["tile"]: r for r in json.loads(report.read_text(encoding="utf-8"))} if report.exists() else {}
         known.update({r["tile"]: r for r in rows})
         report.write_text("[\n" + ",\n".join(json.dumps(known[k]) for k in sorted(known)) + "\n]\n", encoding="utf-8", newline="\n")
-        lock.unlink()
+        lock.unlink(missing_ok=True)
         cache = ROOT / "tools/studio/world/land"
         cache.mkdir(parents=True, exist_ok=True)
         for obj in objs:

@@ -54,9 +54,14 @@ def main():
     survey.plots = []  # judge the ground as it was before any plot
     target = ROOT / "assets/source/world/continent/plots.json"
     known, rows = json.loads(target.read_text(encoding="utf-8")) if target.exists() else [], []
-    for table in sorted((ROOT / "assets/export/world/props").glob("*/placements.json")):
-        name = table.parent.name
-        if not name.startswith(("town_", "landmark_")):
+    exports = ROOT / "assets/export/world/props"
+    if not any(p.parent.name.startswith(("town_", "landmark_")) for p in exports.glob("*/placements.json")):
+        print("PLOTS unchanged: nothing is exported yet, so the committed file stands")
+        return
+    for name in sorted({r["set"] for r in known} | {p.parent.name for p in exports.glob("*/placements.json") if p.parent.name.startswith(("town_", "landmark_"))}):
+        table = exports / name / "placements.json"
+        if not table.exists():  # not exported here: keep what was known
+            rows += [r for r in known if r["set"] == name and (HERE / f"{name}.py").exists()]
             continue
         try:
             rows += footprints(survey, table)

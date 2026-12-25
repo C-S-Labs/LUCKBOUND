@@ -1,7 +1,7 @@
 """Plain full-size outlines of the towns, outposts and dungeon mouths proposed in docs/world/WORLD_FRAMEWORK.md.
 
 They are for walking: judging size, layout, walls and sight lines before anything is modelled. What has a real model is still planned here but no
-longer drawn (MODELLED). Every place in Wayhaven goes to continent/wayhaven.json, which its models read. tools/build_world.py packs the outlines with the rest of the review place, where "/plan off" shows today's towns instead. Delete this file once every town is rebuilt.
+longer drawn (MODELLED). Every place in a town goes to continent/<town>.json, which its models read. tools/build_world.py packs the outlines with the rest of the review place, where "/plan off" shows today's towns instead. Delete this file once every town is rebuilt.
 
 python tools/build_world_plan.py      draws build/world_plan.png and reports each town (needs the exported land)
 """
@@ -40,6 +40,7 @@ WORKERS = {"shop": 1, "craft": 2, "guard": 4, "faith": 1, "store": 1, "inn": 2, 
 # Parts of Wayhaven whose real models stand in props/city_*.py: planned as before, so nothing else moves, but not drawn. The parts are "lower wall",
 # "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall" and "power".
 MODELLED = {"lower wall", "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall", "power"}
+TOWNS_MODELLED = set()  # the other towns whose real models stand in props/city_<town>_*.py, by name
 CLEAR_FRONT = 26  # nothing stands this far in front of a counter
 
 # What each town is. Radius and landmark height are the framework's table; mix is how many of each building to aim for.
@@ -66,6 +67,7 @@ class Plan:
     def __init__(self, height):
         self.height, self.items, self.taken, self.fronts, self.group = height, [], [], [], ""
         self.people = {}  # beds and workers of each town
+        self.tables = {}  # for each town but Wayhaven: lots, walls, gates, waters and its landmark, for the real models
         self.part, self.rows, self.runs, self.towers, self.gates, self.wards = "", [], [], [], [], []  # Wayhaven, for the real models
         places = json.loads((CONTINENT / "places.json").read_text(encoding="utf-8"))
         self.towns = {t["name"]: (t["x"] * 16.0, -t["y"] * 16.0) for t in places["towns"]}
@@ -86,6 +88,15 @@ class Plan:
             return
         self.items.append(dict(g=self.group, k=kind, n=name, at=[round(x, 1), round(bottom + size[1] / 2, 1), round(z, 1)], s=[round(v, 1) for v in size],
                                yaw=round(yaw, 1), see=see))
+
+    def note(self, what, x, z, yaw, wide, deep, **more):
+        """Keeps a place for the town's real models. The yaw is theirs: +Z faces the street, or away from what a wall protects."""
+        a = math.radians(yaw + 180)
+        front, side = np.array([math.sin(a), math.cos(a)]), np.array([math.cos(a), -math.sin(a)])
+        under = [self.y(*(np.array([x, z]) + side * (u * wide / 2) + front * (v * deep / 2))) for u in (-1, -0.5, 0, 0.5, 1) for v in (-1, 0, 1)]
+        table = self.tables.setdefault(self.group, dict(lots=[], walls=[], gates=[], waters=[], landmark=[]))
+        table[what].append(dict(more, at=[round(float(x), 2), round(float(z), 2)], yaw=round((yaw + 360) % 360 - 180, 2), wide=round(wide, 1), deep=round(deep, 1),
+                                low=round(min(under), 1), high=round(max(under), 1), door=round(self.y(*(np.array([x, z]) + front * (deep / 2 + 3))), 1)))
 
     def build(self, kind, x, z, yaw, size=None, name="", see=0, spread=14):
         """One building if its ground is dry, fairly level and free. A shop also keeps the space before its counter."""
@@ -110,6 +121,8 @@ class Plan:
             return False
         self.taken.append((x, z, reach))
         self.add("home" if kind == "noble" else kind, x, z, (wide, tall + max(levels) - min(levels) + 1, deep), yaw, min(levels) - 1, name, see)
+        if kind != "landmark":
+            self.note("lots", x, z, yaw, wide, deep, kind=kind, name=name, tall=tall)
         count = self.people.setdefault(self.group, [0, 0])
         count[0] += BEDS.get(kind, 0)
         count[1] += WORKERS.get(kind, 0)
@@ -476,6 +489,7 @@ class Plan:
                     self.add("core", u, v, (wide * 0.2, height * 0.06, wide * 0.2), at + 45, foot + height * 0.42)
                     self.add("landmark", u, v, (wide * 0.32, height * 0.2, wide * 0.32), at, foot + height * 0.5)
                     self.halo(u, v, wide * 0.5, foot + height * 0.44, max(wide * 0.05, 2), 20)
+                    self.note("landmark", u, v, at, wide, wide, name=name, tall=height, floor=round(floor, 1))
                     return u, v
         raise SystemExit(f"no room for {name}")
 
@@ -516,6 +530,7 @@ class Plan:
                 continue
             self.add(kind, u, v, (28, height + max(spots) - min(spots) + 4, thick), facing(math.cos(a), math.sin(a)), min(spots) - 4)
             self.taken.append((u, v, 14))
+            self.note("walls", u, v, facing(math.cos(a), math.sin(a)) + 180, 28, thick, tall=height)
         made = 0
         for a in sorted(holes, key=lambda h: min((off(h, math.radians(g)) for g in gates), default=9)):
             if off(a, middle) > half + 0.1 or made >= len(gates):
@@ -528,6 +543,7 @@ class Plan:
                 self.taken.append((u, v, 16))
             u, v = x + math.cos(a) * radius, z + math.sin(a) * radius
             self.add("gate", u, v, (44, 10, 20), facing(math.cos(a), math.sin(a)), self.y(u, v) + max(height, 26) + 6, "Gate", 700)  # a floating keystone
+            self.note("gates", u, v, facing(math.cos(a), math.sin(a)) + 180, 54, 26, tall=height, name="Gate")
         return len(holes), made
 
     def fill(self, name, mix, spots, inward=None):
@@ -602,9 +618,11 @@ class Plan:
                 if self.off_road(u, v) > 22:
                     self.add("water", u, v, (30, 1.2, 56), facing(math.cos(a), math.sin(a)), self.y(u, v) - 0.2)
                     self.taken.append((u, v, 26))
+                    self.note("waters", u, v, facing(math.cos(a), math.sin(a)) + 180, 30, 56)
             for a in holes[:1]:
                 u, v = x + math.cos(a) * (r - 30), z + math.sin(a) * (r - 30)
                 self.add("gate", u, v, (44, 6, 14), facing(math.cos(a), math.sin(a)), self.y(u, v) + 30, "Drawbridge", 700)
+                self.note("gates", u, v, facing(math.cos(a), math.sin(a)) + 180, 44, 14, tall=30, name="Drawbridge")
             for k in range(6):
                 a = k * math.pi / 3 + 0.4
                 u, v = x + math.cos(a) * 158, z + math.sin(a) * 158
@@ -702,6 +720,12 @@ def make(height):
     towns = [dict(name=n, at=list(plan.towns[n]), radius=t.get("clear", t["radius"])) for n, t in TOWNS.items()]
     towns += [dict(name=f"Outpost {r}", at=[x, z], radius=120) for r, x, z in OUTPOSTS]
     towns.append(dict(name="Wayhaven", at=list(hill.HILL), radius=470))  # its castle and upper city
+    for name, table in plan.tables.items():
+        if name in TOWNS:
+            table = dict(centre=[[round(v, 1) for v in plan.towns[name]]], **table)
+            lines = ",\n".join(f' "{k}": [\n' + ",\n".join("  " + json.dumps(row) for row in v) + "\n ]" for k, v in table.items())
+            (CONTINENT / f"{name.lower().replace(' ', '_')}.json").write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
+    plan.items = [q for q in plan.items if q["g"] not in TOWNS_MODELLED]
     return dict(glow=GLOW, colors={k: f"{v:06X}" for k, v in COLORS.items()}, towns=towns, items=plan.items), notes
 
 

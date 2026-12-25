@@ -7,6 +7,7 @@
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local TextChatService = game:GetService("TextChatService")
 local Workspace = game:GetService("Workspace")
 
@@ -51,7 +52,9 @@ local world = Workspace:WaitForChild("World") :: any
 local function piecesOf(lot: any): (CFrame, { BasePart })
 	local home = CFrame.new(lot.at.X, lot.floor, lot.at.Y) * CFrame.Angles(0, math.rad(lot.yaw), 0)
 	local found = {}
-	for _, model in world.Props:GetChildren() do
+	local sets = world.Props:GetChildren()
+	table.move(ServerStorage:GetChildren(), 1, #ServerStorage:GetChildren(), #sets + 1, sets) -- "/plan off" keeps the city there
+	for _, model in sets do
 		if string.sub(model.Name, 1, 14) == "city_wayhaven_" then
 			for _, part in model:GetChildren() do
 				local p = home:PointToObjectSpace((part :: BasePart).Position)
@@ -126,7 +129,7 @@ local function build(): Folder
 			top = math.max(top, WorldFloor.height(middle.X + dx, middle.Y + dz) or -math.huge)
 		end
 	end
-	top += 1
+	top += 4 -- higher than the meadow grass
 	local stand = Instance.new("Part")
 	stand.Name = "Stand"
 	stand.Anchored, stand.Size = true, STAND
