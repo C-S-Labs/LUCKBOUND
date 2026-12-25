@@ -750,6 +750,8 @@ the door, and nothing else changes. The amendment is one boolean wide.
 3. Rate limited to one entry per `EntryCooldownSeconds`, server-side.
 4. Distance validated against the Gate's portal, `MaxEntryDistance`.
 5. One expedition per player; stage slots are bounded by `MaxConcurrent`.
+   A slot is reserved before the map is built (building yields) and released if
+   the build or placement fails, so two entries never share an origin.
 6. Every refusal is **silent** except the two a legitimate player can actually
    hit (no destination; the world has no map kit). Same reasoning as §3.4.3.
 7. Every expedition is seeded from `(userId, rollNumber, worldId)`, mixed with fresh

@@ -176,6 +176,34 @@ function ExpeditionCore.freeSlot(occupied: { [number]: boolean }, maxConcurrent:
 	return nil
 end
 
+--- Reserves a free slot, then runs `build(slot)` while holding it. The slot is
+--- claimed BEFORE the build because building yields while meshes load: two
+--- entries in flight at once must never be handed the same origin.
+---
+--- A build that returns nil or errors gives the slot back (the error is passed
+--- on). A build that succeeds KEEPS it, and whoever owns the result releases
+--- it. Returns nil when the server is full, without calling `build`.
+function ExpeditionCore.withSlot<T>(
+	occupied: { [number]: boolean },
+	maxConcurrent: number,
+	build: (slot: number) -> T?
+): T?
+	local slot = ExpeditionCore.freeSlot(occupied, maxConcurrent)
+	if not slot then
+		return nil
+	end
+	occupied[slot] = true
+	local ok, result = pcall(build, slot)
+	if not ok then
+		occupied[slot] = nil
+		error(result, 0)
+	end
+	if result == nil then
+		occupied[slot] = nil
+	end
+	return result
+end
+
 --- Where stage `slot` is built. Plain numbers, so the offset maths is testable
 --- without Vector3.
 function ExpeditionCore.stageOffset(slot: number, spacing: number): (number, number, number)

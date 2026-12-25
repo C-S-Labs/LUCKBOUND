@@ -3727,6 +3727,57 @@ do
 		ExpeditionCore.freeSlot(occupied, 4) == nil
 	)
 
+	-- Two leaders entering at once. The build yields while meshes load, so each
+	-- entry is a coroutine suspended inside its build, as on the server.
+	do
+		local held = {}
+		local slots = {}
+		local function enter(name, outcome)
+			return coroutine.create(function()
+				return ExpeditionCore.withSlot(held, 2, function(slot)
+					slots[name] = slot
+					coroutine.yield()
+					if outcome == "ERROR" then
+						error("mesh exploded", 0)
+					end
+					return if outcome == "REFUSED" then nil else name
+				end)
+			end)
+		end
+
+		local first, second = enter("first", "REFUSED"), enter("second", "BUILT")
+		coroutine.resume(first)
+		coroutine.resume(second)
+		check(
+			"entries in flight together hold different slots",
+			slots.first == 1 and slots.second == 2
+		)
+
+		local third = enter("third", "BUILT")
+		local _, thirdResult = coroutine.resume(third)
+		check(
+			"slots still being built count toward a full server",
+			slots.third == nil and thirdResult == nil and coroutine.status(third) == "dead"
+		)
+
+		local _, firstResult = coroutine.resume(first)
+		check(
+			"a refused build releases its own slot and no other",
+			firstResult == nil and held[1] == nil and held[2] == true
+		)
+		local _, secondResult = coroutine.resume(second)
+		check("a built stage keeps its slot", secondResult == "second" and held[2] == true)
+
+		local fourth = enter("fourth", "ERROR")
+		coroutine.resume(fourth)
+		check("a released slot is reused", slots.fourth == 1 and held[1] == true)
+		local ok, err = coroutine.resume(fourth)
+		check(
+			"a build that errors releases its slot and passes the error on",
+			ok == false and err == "mesh exploded" and held[1] == nil and held[2] == true
+		)
+	end
+
 	local x, y, z = ExpeditionCore.stageOffset(3, 12000)
 	check(
 		"stages are spaced apart so two maps cannot intersect",
