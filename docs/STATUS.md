@@ -1,6 +1,6 @@
 # LUCKBOUND — Project Status
 
-**Last updated:** 2026-09-30 · slimmed for token use. The full previous version, with every closed item and walk
+**Last updated:** 2026-12-25 · slimmed for token use. The full previous version, with every closed item and walk
 report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an item below points to it.
 
 > **New conversation?** Read `INDEX.md` → `AGENTS.md` → the top entry of `docs/WORKLOG.md` → this file.
@@ -8,6 +8,26 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 ---
 
 ## 1. Where the project stands
+
+- **Open world and dungeon entrances, first draft (2026-12-23, `claude/luckbound-world-dungeon-integration-bb1c45`, isolated):** the owner's
+  handoff is in the repo as data (68 dungeons, 204 placements, 60 surface sites, continent heights). One reusable
+  walk-through passage works at three Verdant sites with fresh procedural dungeons, in its own Studio place; the live
+  game is unchanged. 1,329 tests pass. **Awaiting owner walk (Test EW1).** Stair passages have geometry
+  and tests only; three families and the Astral Realm are not started. **Continent (2026-12-24):** land, eight towns, landmarks, bridges
+  and planting are modelled in Blender and build in their own place in about 5 minutes, with nothing uploaded. Everything draws in play in
+  Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Framework approved 2026-12-24**
+  (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built; Wayhaven's is approved, the other seven wait for the owner's walk. Every one of
+  the 57 land entrance spots passes the terrain screen (43 as surveyed, 14 turned a quarter); 35 have 3 to 7 dungeons to choose from, 8 have one,
+  14 have none yet. Picking and swapping dungeons is not built. Known faults: 46 of
+  98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
+  the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
+  direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill behind
+  seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns have a **first
+  model, work in progress**: Tideharbor, Bellmeadow and Reedwick are being remade because they looked like a cartoon (owner: "Don't actually do the
+  bikini bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`. **To build it all from a
+  fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout".**
+  Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
+  quests and the second, dark kingdom are ideas only.
 
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,
   pinned main34f6c1e. Newer main runtime remains authoritative;167 scoped donor paths,
@@ -446,6 +466,7 @@ progression-feel problem.
 
 | Item | Severity / state |
 |---|---|
+| **Docs still describe the old Fate Engine framework** | **High. Needs its own session (owner, 2026-12-25).** The new direction is in `docs/world/OPEN_WORLD.md`: a walkable continent, dungeons as breaches, only Fate rolls. Still written for player rolls and roll-then-enter: `PROTOTYPE_BUILD_SPEC.md` (amend, never rewrite quietly), `MASTER_DESIGN.md`, `ART_DIRECTION.md`, `PLAYER_UI.md`, `ENEMY_AI.md`, `EVENTS.md`, `TESTING.md`, `BLUEPRINT_RECONCILIATION.md`, `RESERVED.md`, `DEVELOPMENT_PLAN.md`, `README.md`, and the two Crossroads prompts (`FATE_ENGINE_BLENDER_PROMPT.md`, `CROSSROADS_BLENDER_PROMPT.md`), which may be archive material. The live game still works the old way, so each doc must say what is live and what is planned. Ask the owner first what a player's fate does instead of a roll. |
 | **Reserved declarations are now registered** | **New 2026-09-23** |
 | **Unused sockets are never capped** | Medium |
 | **A chunk's mesh origin must be its footprint centre, and nothing enforces it** | **High** |

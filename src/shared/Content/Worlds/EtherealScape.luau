@@ -17,7 +17,7 @@
 -- This world shipped as a single composed, hand-authored traverse -- the
 -- original header (kept in git history) called it a deliberate no-combat
 -- map-generation test rig, Enemies/BossId/LootTableId empty on purpose. That
--- is no longer the shape of this world: it now declares a 30-piece CHUNK KIT
+-- is no longer the shape of this world: it now declares a 41-piece CHUNK KIT
 -- (docs/biomes/ETHEREAL_SCAPE.md, Content/Chunks/EtherealScape.luau) --
 -- the same kind of deliverable as Sky Citadel and Verdant Valley -- and opens
 -- a drafted enemy roster (assets/source/enemies/ethereal_scape/ROSTER.md).
@@ -161,7 +161,7 @@ return {
 	-- Shorter than the 720s default (build spec D-7 already flags 720 as
 	-- probably too long).
 	DurationSeconds = 300,
-	-- 36-piece hybrid kit, path length 5 -- matches Verdant Valley; retune once a
+	-- 41-piece hybrid kit, path length 5 -- matches Verdant Valley; retune once a
 	-- piece has been walked. See Content/Chunks/EtherealScape.luau.
 	MapPathLength = 5,
 	-- Build spec §7.7 universal generation (owner-directed 2026-09-27): every

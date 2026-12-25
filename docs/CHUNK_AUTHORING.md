@@ -209,7 +209,7 @@ A piece is two different kinds of thing, and they are delivered differently:
 **A generated kit does all of this from its script.** Sky Citadel's
 `build_sky_citadel_kit.py` builds each prop inside `as_prop(...)`, dedupes
 shapes into a library (22 kinds from 168 placements), and writes exactly two
-FBXs, `sky_citadel_structure.fbx` (22 pieces) and `sky_citadel_props.fbx` (one
+FBXs, `sky_citadel_structure.fbx` (36 pieces) and `sky_citadel_props.fbx` (one
 of each prop), plus `Content/Props/SkyCitadel.luau`. Its `main()` refuses to
 finish unless both files re-import with the right object counts and sizes.
 
@@ -222,7 +222,7 @@ where they were authored.
 **Why:**
 - it's the only way scenery can move
 - detail can scale with each player's graphics
-- each kind of prop is uploaded once instead of baked into 22 meshes
+- each kind of prop is uploaded once instead of baked into every piece's mesh
 - floating clutter stops inflating each piece's collision
 
 **Verdant Valley Causeway (2026-09-30):** the saved production library separates
@@ -418,7 +418,7 @@ different arrangement every run, from a seed. It places each piece by its
 origin, rotates it in quarter-turns to face the piece before it, and joins them
 at their openings. It never looks inside the file.
 
-So the parts that have to be predictable are exactly the five above. Everything
+So the parts that have to be predictable are exactly the conventions above. Everything
 else it places as-is.
 
 For a new biome you do not need to write any code: name the pieces and drop

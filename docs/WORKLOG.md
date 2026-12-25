@@ -36,6 +36,222 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
+**Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- Wayhaven is fully modelled in seven `props/city_wayhaven*.py` sets: castle, wards, walls, upper and lower city, shops and homes. Seen in Studio.
+- The other seven towns have a first model each, `props/city_<town>_works.py` and `_houses.py`. They read their lots from
+  `continent/<town>.json`, which `tools/build_world_plan.py` writes. Colours: `props/palettes.py`.
+- `/looks` in the review place: two buildings shown with other surfaces, glass, light and motion (`WorldLooks`).
+- `props/city_wayhaven_garden.py` is a sample of the detail the owner asks for (rounded shapes, Roblox's own surfaces). `prop_tools.mesh()` takes
+  `smooth`, `surface` and `clear` for it; `props/sculpt_tools.py` makes the rounded shapes.
+- Rebuild guide for a fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout". Exports and place files are not in git.
+
+### Decisions made
+- Owner: a picture of a sculpted topiary garden, "go for this level of detail and pizzazz".
+- Owner: "Don't actually do the bikini bottom": no cartoon look in the towns.
+- Owner: only Fate rolls; dungeons become breaches. The live game keeps its roll until that is built.
+
+### Stopped at
+The seven towns are **work in progress**. Tideharbor, Bellmeadow and Reedwick still have cartoon shapes and are being remade; their colours are already
+quieter. The owner has not walked the seven layouts. The garden and the seven towns were built once in Studio but not yet looked at there. No phone test.
+
+### Next
+1. **Docs session (owner, 2026-12-25): "schedule a repo update session where the docs are updated properly. many point to the old framework of the
+   fate engine."** See STATUS §4, "Docs still describe the old Fate Engine framework".
+2. Finish the towns' restyling, then the owner walks them.
+3. Owner: may the open world, or the whole game, use Roblox's own surfaces? `ART_DIRECTION.md` still says no.
+4. Move four shops that a bank hides: Rimeford Potions and Food, Bellmeadow Potions, Reedwick Food. Repaint the streets of today's towns.
+5. One complete breach near Wayhaven, after a spec amendment (§7.13 or later).
+
+**Leftovers:** the eight `town_*` sets can go once the owner approves the `city_*` ones, but `city_*` scripts import helpers from
+`town_wayhaven.py`, so move those first. Unused `tier` (`cover_tools.py`) and `spice` (`town_saffron_wells.py`).
+
+## Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and bridge fort modelled
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- `props/city_wayhaven.py`: grand stair, bridge fort, two bridges of light, castle gate, and the outer wall with eight towers. 39 meshes, 260
+  pieces, 78,000 triangles. Crystals, rings, hanging roofs, banners and lights are separate meshes. Picture: `docs/world/images/wayhaven_gate.jpg`.
+- The outline no longer draws those parts. `WorldReview` shows `city_*` sets with the outlines and hides them with `/plan off`.
+- In play: plaza to the inner gate in 42 seconds at 60 fps. The castle gate is the only opening in the outer wall and is 26 studs wide.
+
+### Decisions made
+- Owner, on whether the outline reads as a kingdom: "Yes, keep it."
+
+### Stopped at
+The look is a sample and waits for the owner's yes. No phone test.
+
+### Next
+1. The rest of the castle and the city in the same style, as separate `city_*` sets.
+2. Remove each outline part when its model replaces it.
+
+**Leftovers:** as in Session 252.
+
+## Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- `continent/castle_hill.py` cuts the castle rock, its three levels, the chasm, the bridge fort's rock and the King's road into the land.
+- `tools/build_world_plan.py`: Wayhaven is now lower city, upper city, parade ground, bridge fort, outer ward, inner ward and citadel. The old
+  flat ring layout, its citadel and its ground-level moat are gone. Houses stand in joined rows. `WorldReview` works the two light lifts.
+- Walked in play: plaza to throne in 61 seconds and up to the gallery, 60 fps, both water stairs and both lifts work.
+
+### Decisions made
+- Owner: build this layout.
+
+### Stopped at
+The outline waits for the owner's walk, in `build/wayhaven-review.rbxl`. No phone test. No real meshes.
+
+### Next
+1. Owner walks Wayhaven and says what to change.
+2. Then real castle and city meshes, in the abnormal style, with rooms.
+3. Owner answers the open breach questions; one full breach near Wayhaven.
+
+**Leftovers:** today's Wayhaven town meshes (`town_wayhaven.py`), shown only by `/plan off`: three of its houses stand by the fort's chasm. Remove
+them once the real city replaces them. `build/world-review.rbxl` is the version before this one.
+
+## Session 251 — 2026-12-24 — Dungeons become world events (design only)
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing (docs only since)
+
+### Done
+- Recorded the owner's breach direction in `docs/world/OPEN_WORLD.md`, with pointers from the framework, plan, master design, events and status.
+
+### Decisions made
+- Owner: a dungeon is a timed event. Fate rolls it before it appears; it has a cause and an effect on the land; it is open for a set time; then
+  the world restores itself, perhaps like a weapon dissolving. Stats connect later.
+- Owner: only Fate rolls, players do not. A player rolling system may not belong in the game.
+- Owner: Wayhaven's outline does not read as a kingdom. Agree a layered layout before building. Proposal: `WORLD_FRAMEWORK.md` section 2.
+
+### Stopped at
+Proposals and open questions are listed in the same section. Nothing is built.
+
+### Next
+1. Owner agrees the new Wayhaven layout; then the outline is rebuilt to it.
+2. Owner answers the open breach questions.
+3. One full breach in the review place at V0, start to mend, before any others.
+4. Owner still walks the other town outlines.
+
+**Leftovers:** none.
+
+## Session 250 — 2026-12-24 — Land shaped for the framework, and every proposed town outlined at full size
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- `continent/grounds.py`: the one place that changes the surveyed ground. Frostveil's mountains stand up to 650 studs further back
+  (walkable ground 30% to 39%), and all 57 land entrance spots have level ground for a whole passage. Before, 14 failed the screen.
+- Hilltops of Cinder Quay and Saffron Wells reach further, for their larger towns.
+- `tools/build_world_plan.py`: plain outlines of eight towns, six outposts and every dungeon mouth, each town with its own layout and
+  defences. Shown in the review place; `/plan off` brings back today's towns.
+- Repo audit in two halves (docs; code, data and index). What only the owner can settle is in `docs/world/OPEN_WORLD.md`, "Open, owner decides".
+- The audit found the ground levelled for one entrance facing and the data recording another at 13 spots. Both now use `grounds.turns()`.
+- Each entrance marker lists the dungeons that spot can lead to.
+
+### Decisions made
+- Owner: framework direction approved, with the order "based on the current dungeon difficulty scope" and room for dungeons in every biome.
+- Owner: several possible dungeons per spot, one at a time, generated on entry.
+- Owner: Wayhaven gets a moat, inner walls and castle grounds, and is advanced and abnormal, **not medieval**.
+- Owner: a grander citadel in the main kingdom; castles can be entered and are modelled that way from the start; towns leave room for a
+  later autonomous NPC system (framework sections 2 and 5).
+
+### Stopped at
+The outlines wait for the owner's walk. Selection and swapping of dungeons at a spot is not built.
+
+### Next
+1. Owner walks the outlines; change what is wrong.
+2. Owner's word on what the roll is for, and on: power for the lands without a rated dungeon, more dungeons for coast spots C0, C1, C2 and C4, when a spot changes, the island.
+3. Then towns, one at a time, Wayhaven first.
+
+**Leftovers:** `tools/build_world_plan.py` and `buildPlan` go once every town is rebuilt. Today's `town_*.py` stay until their replacement is walked.
+
+## Session 249 — 2026-12-24 — The continent built and playable in Studio, and a world framework to approve
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- Mesh land, eight larger towns, landmarks, bridges, docks, roadside and planting for the whole continent, all from Blender scripts.
+  `python tools/export_world.py` rebuilds every model in order.
+- Play in Studio: buildings outside Wayhaven never drew. `WorldModels` now builds the shapes on the player's side and `WorldFloor` lays
+  the floor under each player. The build fell from 16 minutes to 4. Cause and rules: `docs/world/OPEN_WORLD.md`, "How the land is made".
+- Railings no longer block decks: 708 stretches of bridge and dock swept clear. `WorldBuilder.strays()` lists collision that fills in.
+- Walked in Studio: Rimeford, Bellmeadow and the lower citadel trail (to the first switchback). Highwatch stopped at (2117, -3491).
+- `check_shops.py`: 46 of 98 shops are hard to see into. Not fixed, on purpose (below).
+
+### Decisions made
+- Owner: no event spots. Climbs, runs and boss rings were built, then removed.
+- Owner: settle the map before polishing towns. Layouts and defences should differ; the main kingdoms are the largest.
+- Agent's proposal, **not approved**: `docs/world/WORLD_FRAMEWORK.md`.
+
+### Stopped at
+The framework waits for the owner. Not tested: phones, the upper citadel trail, and the entrance demo after its last fix.
+
+### Next
+1. Owner's answers on the framework: biome order, town table, outposts, second kingdom.
+2. Land pass and plain block-outs at true size, then towns one at a time, Wayhaven first.
+
+**Leftovers:** `WorldModels.client.luau`, `WorldMesh.luau`'s use in play and the packed shapes go once meshes are uploaded and seen in play. Until
+then keep them. The old floor patches and the event spots are already gone.
+
+## Session 248 — 2026-12-23 — The continent in Studio, and terrain versus mesh land
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- Stair passages in `EntranceCore` (geometry and tests only).
+- The whole surveyed continent builds in an isolated place: `tools/build_world.py`, `tools/studio/world/`.
+- Owner found the terrain's distant detail poor. Added ledges, gullies, dunes and strata, then compared that with the same
+  heights as flat-shaded mesh from one viewpoint. Mesh was clearly better. Figures: `docs/world/OPEN_WORLD.md`.
+
+### Decisions made
+- Owner: open-world work goes before the January 31, 2027 alpha. The alpha's entry method is still undecided.
+- Recommended, awaiting the owner: Blender mesh tiles for visible land, hidden terrain for footing and water, Terrain
+  Editor only for final touch-ups.
+
+### Stopped at
+The mesh comparison was a temporary Studio test and is not in the repo. `WorldBuilder` still makes visible terrain; its
+Frostveil rock bands look blotchy up close. No phone, streaming or mesh-land performance test yet.
+
+### Next
+1. On approval: a Blender generator for the 188 tiles, `WorldBuilder` writing terrain to their faces as the floor, one
+   biome uploaded and walked before the rest.
+2. Then towns, landmarks and entrances set into it.
+
+**Leftovers:** once mesh land passes a Studio walk, remove the terrain colour slots and strata from `WorldBuilder`. Keep
+them until then.
+
+## Session 247 — 2026-12-23 — Open-world handoff and the first dungeon entrances
+**Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,321 passing
+
+### Done
+- Brought the owner's handoff in as data: `assets/source/world/entrances/`, `Content/Entrances`, `Content/WorldSites`,
+  `docs/world/ENTRANCE_TRACKER.csv`, all from `tools/build_entrances.py`.
+- `EntranceCore`: one passage for any site facing, with a hidden seam and a sightline proof over all 60 surface sites.
+- `entrance-review.project.json`: V0, V1 and V3 on real continent ground, a fresh Verdant dungeon behind each.
+- Screened 57 land sites against the terrain: 17 FITS, 18 SHAPE, 8 TURN, 14 MOVE.
+- Studio smoke run: V0 and V3 walked in and out, 12 of 12 repeat laps clean at V0, each slide one frame with no camera
+  change; a real fall and a skipped seam both returned the player to the surface. V1 was built but not walked.
+
+### Decisions made
+- Entrances run only in their own place until the owner settles open world against the alpha's roll-then-enter.
+- The passage replaces the ENTRY piece (its one mouth faces inward).
+- V3 stands in for V2, which fails facing all three ways. The owner has not confirmed the swap.
+
+### Gotchas
+- The server sees a slide as smoothed in-between points. Judging on the first one sent players home at random, both on
+  the way in and on the way out. Hence `SettleSeconds`.
+- Blender leaves `matrix_world` stale for objects in a scene that is not active; use `matrix_basis`.
+
+### Stopped at
+Greybox ready for the owner's walk. Not tested: two players, phone, sprint and jump through the seam, V1 on foot.
+
+### Next
+1. Owner: Test EW1 in `docs/TESTING.md`.
+2. Then the STAIR family (Sky Citadel is its reference), RIDE, WATER, FOLD; resolve the 14 MOVE sites.
+
+### Leftovers
+Nothing replaced. The rifts and roll-then-enter stay until the owner decides otherwise.
+
+---
+
 ## Session 246 — 2026-10-08 — Emberfall final pre-PR preservation review
 **Branch:** integration/emberfall-production   **Merged:** none; local cleanup checkpoint only.
 **Reviewed Head:** f78c90e   **Tests:** existing1299 units/4280 loader comparisons/four Rojo builds reused; targeted preservation/index/AST gates pass.

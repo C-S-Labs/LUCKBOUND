@@ -19,7 +19,8 @@ Owner accepted the current imported kit for this Studio pass. BASE is the only a
 atmosphere across all maps until further notice; existing variants remain parked via
 `GameConfig.Ambience.Atmospheres.Enabled=false`.
 
-ES uses pearl afternoon air (14.3): ivory sunlight, lavender shadow bounce, pale distance haze,
+*Superseded the same day by the twilight revision at the end of this file (`ClockTime` 18.35).*
+ES used pearl afternoon air (14.3): ivory sunlight, lavender shadow bounce, pale distance haze,
 restrained bloom/rays and a subtle cool grade. Two slowly drifting cloud layers remain below
 keels (160-stud ceiling clearance), with sparse lavender motes. Authored in the world's
 Environment and applied per client by existing ambience code; no imports required. Sync,

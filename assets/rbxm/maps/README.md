@@ -87,7 +87,9 @@ because a re-delivery changes them.
 > rather than a live reference. Worth tightening if it is meant to be the
 > yardstick — measure a doorway and a tree too, never the proxy alone.
 
-## Why this world is prebuilt
+## Why this world was prebuilt
+
+> History. Ethereal Scape now has a 41-piece chunk kit and generates; no world loads a prebuilt map today.
 
 It was going to be eight chunks. Measuring the delivery settled it the other
 way: **the scene is a composed traverse, not a set of interchangeable pieces.**

@@ -12,7 +12,8 @@
 -- to every other piece, so gaps, heights and rims must all be interchangeable.
 -- Art that was composed -- a traverse that climbs, bridges cut to their own
 -- gaps, a crescendo toward the boss -- cannot supply that without being
--- re-authored. Ethereal Scape is that case. Verdant Valley is not.
+-- re-authored. Ethereal Scape was that case until it got its own chunk kit
+-- (2026-09-26). No world declares a PrebuiltMap today.
 --
 -- THE CONTRACT WITH THE MODELLER is two named parts and nothing else:
 --   EntryAnchor   where the player arrives

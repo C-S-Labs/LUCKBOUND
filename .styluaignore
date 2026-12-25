@@ -11,3 +11,5 @@ src/shared/Content/Props/EtherealScape.luau
 src/shared/Content/Props/SkyCitadel.luau
 tests/generated_suite.luau
 src/shared/Content/Animations/GroundSpeeds.luau
+src/shared/Content/Entrances/Catalogue.luau
+src/shared/Content/WorldSites/Surveyed.luau
