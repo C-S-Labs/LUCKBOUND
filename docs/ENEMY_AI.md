@@ -33,8 +33,9 @@ These are the `AGENTS.md` rules applied to AI. They are not new rules.
   If AI behaviour for it needs a System change, the schema is wrong: stop and propose an amendment.
 - **A player has movement. An item has combat** (`PLAYER_ABILITIES.md` §0). Player damage lives on items, so the
   combat language (§4) is shared by items and enemies, never by the player.
-- **The roll is true RNG (D-8).** Difficulty never changes any odds. It changes only the *number* of loot rolls
-  (§9).
+- **Odds are never tilted (D-8).** Difficulty never changes any odds. It changes only the *number* of loot rolls
+  (§9). This holds for the live game's player roll and for the agreed direction, where only Fate rolls and dungeons
+  open as breaches (`world/OPEN_WORLD.md`).
 - **No world-specific code paths.** A world contributes data: its effect palette, its chunk markers, its roster.
 - **Every tunable lives in `GameConfig`.** Tick rates, caps, jitter, adjustment ranges: none are literals in a
   System.
@@ -123,6 +124,8 @@ Every chunk gives the AI the same kinds of information, so any world gets smart 
 - The Fate Engine is still a placeholder. The AI reaches it through one interface, "apply world effect X at
   intensity Y", fixed in step 0 so AI work is not blocked while the Fate Engine's logic and animation are
   finished. The interface is registered in `RESERVED.md` until something reads it.
+  *(2026-12-25: what the Fate Engine becomes, now that players are not meant to roll, is undecided: `world/OPEN_WORLD.md`, Q2.
+  The interface names only an effect and an intensity, so it does not need a player's roll.)*
 
 ## 7. Archetypes
 
@@ -141,7 +144,7 @@ role **thinks**, grouped by how it moves.
 - **Size classes** standardise reach and hitboxes across worlds, tied to the framework's tier budgets.
 - **Modifiers are data:** personality (Cowardly, Berserker, Tactician, Greedy) shifts weights, and Fate-touched
   variants (Elite, Mirror, Splitter) add a trait. A variant roll is its own roll, owned by `EnemyService`, and has
-  nothing to do with the world roll.
+  nothing to do with which world or breach was rolled.
 
 ## 8. The decision model (utility AI)
 
@@ -303,4 +306,5 @@ the item schema.
 - Loot-greed behaviour, and how the Greedy personality interacts with drops.
 - The exact status-effect list and each world's palette.
 - The Fate Engine's logic and the final form of its interface.
+- What breaches change for enemies: how many parties share one run (`world/OPEN_WORLD.md`, Q3) decides party scaling.
 - How item combat feels, settled at step 3.

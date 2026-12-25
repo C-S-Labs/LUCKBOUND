@@ -295,6 +295,11 @@ All numbers: `GameConfig.Locomotion` and `GameConfig.LockOn`.
 
 ## 3. Planned: the Fate Tree
 
+> **On hold where it touches rolling (2026-12-25).** This list was written for a player who rolls for a world, as in the live game. In
+> the agreed direction only Fate rolls (`world/OPEN_WORLD.md`), and what a player's fate influences instead is undecided (Q1 there).
+> So **FORTUNE**, the roll in the keystone example, and "which pool you draw from" have no agreed meaning yet. ENDURANCE, DISCOVERY and
+> CRAFT do not depend on a roll, though whether a run keeps its timer is also undecided (Q7). Build none of FORTUNE meanwhile.
+
 Owner-requested: *"the stat tree… should be extensive, need more ideas for what
 to let the player upgrade in general."* This is the idea list. Four branches,
 because four is enough to force a choice and few enough to read on a phone.
@@ -309,7 +314,7 @@ instead.
 Spent in **Fate levels**, not points: levelling stays the thing that unlocks,
 points stay the score.
 
-### FORTUNE — what the roll can reach
+### FORTUNE — what the roll can reach *(written for the live player roll; on hold)*
 - **Pool access.** The headline node type: at a threshold, Commons stop
   appearing in your draw. This is the answer to "stuck in Commons" that does
   not touch a single weight.

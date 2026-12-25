@@ -9,6 +9,10 @@ merged, tested and running.
 
 > This is a **record**, so older entries stay as written. Where the game has moved on, a dated note says so. For the
 > current state read `STATUS.md`, and for the open world `world/OPEN_WORLD.md`.
+>
+> **2026-12-25:** wherever this record speaks of players rolling, the roll pool, the onboarding rolls or entry at the Fate Engine, it
+> describes the **live game**. The agreed direction is that only Fate rolls and dungeons open as breaches on a walkable continent
+> (build spec §7.13). Nothing merged from the blueprint changes because of it yet.
 
 ---
 
@@ -200,7 +204,7 @@ above the horizon, and the hub must be brighter than the darkest biome.
 
 ### Portal spin-up runs client-side
 
-§1.3's 2.5s spin-up plays on the rolling player's client, so two players rolling
+*(Live player roll.)* §1.3's 2.5s spin-up plays on the rolling player's client, so two players rolling
 at once don't fight over one animation. Enforced by test: the reveal banner can
 never appear before the spin-up completes.
 

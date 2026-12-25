@@ -80,7 +80,7 @@ It is the same combinatorial philosophy as Master Spec §14
 | `Content/Chunks/VerdantValley` | ✅ 30 pieces, uploaded |
 | `Content/Chunks/SkyCitadel` | ✅ 36 pieces, uploaded — [`biomes/SKY_CITADEL.md`](biomes/SKY_CITADEL.md) |
 | `Content/Chunks/EtherealScape` | ✅ 41 pieces, uploaded — [`biomes/ETHEREAL_SCAPE.md`](biomes/ETHEREAL_SCAPE.md) |
-| Emberfall, Astral Reach | ❌ no kit in the game (18% of honest rolls) |
+| Emberfall, Astral Reach | ❌ no kit in the game (18% of honest rolls in the live game) |
 | The other open-world biomes | ❌ Hollowfen, Azure Coast, Sunscar and Frostveil have no kit and no schema |
 | `Util/PrebuiltLoader.luau` | ✅ the other route: one authored scene, cloned. Unused today |
 | `Util/ChunkCore.luau` | ✅ seeded assembly, pure and headless |

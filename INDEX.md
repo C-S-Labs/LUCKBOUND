@@ -77,12 +77,12 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 
 | Doc | Owns |
 |---|---|
-| `docs/MASTER_DESIGN.md` | **design source of truth**: the game, Fate, worlds, generation layers, built vs planned |
-| `docs/PROTOTYPE_BUILD_SPEC.md` | **architecture**: schemas, remotes (§4), boot (§1.2), Phase 1 exclusions and amendments (§7.x) |
+| `docs/MASTER_DESIGN.md` | **design source of truth**: the game (live loop and agreed loop), Fate, worlds, generation layers, built vs planned |
+| `docs/PROTOTYPE_BUILD_SPEC.md` | **architecture**: schemas, remotes (§4), boot (§1.2), Phase 1 exclusions and amendments (§7.x). Describes the live game; **§7.13 says how to read it now that only Fate rolls** |
 | `docs/DEVELOPMENT_PLAN.md` | what to build next and in what order |
 | `docs/STATUS.md` / `docs/WORKLOG.md` | current state / session history (top entry only) |
 | `docs/world/WORLD_FRAMEWORK.md` | biome order and difficulty from the dungeons, town size, grandeur, defences and layout, outposts, how several dungeons share a spot, detail bands, rules every town must pass, second kingdom idea |
-| `docs/world/OPEN_WORLD.md` | **open world**: fixed continent, Astral Realm, how every biome reaches its dungeons, site screen, remaining scope; per-placement state in `docs/world/ENTRANCE_TRACKER.csv` (generated) |
+| `docs/world/OPEN_WORLD.md` | **the game's direction and open world**: the table of what is live, agreed and undecided, the owner's questions Q1 to Q8, breaches, fixed continent, Astral Realm, how every biome reaches its dungeons, site screen, remaining scope; per-placement state in `docs/world/ENTRANCE_TRACKER.csv` (generated) |
 | `docs/ORCHESTRATION.md` | opt-in, provider-neutral orchestration protocol: a lead agent (Claude or Codex) drives worker agents in isolated worktrees; checkpoint and resume rules |
 | `docs/GIT_WORKFLOW.md` | branch/PR/merge procedure: implementation vs integration agents, parallel WORKLOG numbering |
 | `docs/RESERVED.md` | deliberately unread declarations (an unread field not listed there is a defect) |
@@ -104,7 +104,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | `docs/TOOLCHAIN_ACCESS.md` / `docs/PARTNER_SETUP.md` | Rojo, Studio, Blender setup / testing on your own place |
 | `docs/ADDENDUM_ASSET_PIPELINE.md` | future asset and procgen architecture (target, not built) |
 | `docs/BLUEPRINT_RECONCILIATION.md` | how the Biome Blueprint merged |
-| `docs/*_BLENDER_PROMPT.md` | build briefs: Crossroads, Fate Engine, Sky Citadel weapons |
+| `docs/*_BLENDER_PROMPT.md` | build briefs: Sky Citadel weapons; Crossroads and Fate Engine (finished jobs, history only) |
 | `docs/design/LUCKBOUND_MGD_Original_v0.1.pdf` | original vision, authoritative on intent (a binary; don't read it unless asked) |
 
 ## 4. "I need to…" → where
@@ -133,7 +133,7 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | lock-on and its camera | `Core/LockOnCore.luau`, `client/Controllers/LockOnController.luau`, `GameConfig.LockOn`, tag `Constants.NAMES.LOCK_ON_TAG`; doc `PLAYER_ABILITIES.md` §2.6 |
 | health and stamina bars (later charge) | `client/UI/Vitals.luau` |
 | player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` §2.7 |
-| rolling (Fate) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
+| rolling (Fate): the live game's player roll, not to be extended (spec §7.13) | `Core/FateCore.luau`, `server/Systems/FateSystem.luau`, `client/UI/FateRoll.luau` |
 | expedition rifts (entrance/exit) | `Core/RiftCore.luau` (motion), `Util/RiftRig.luau` (build, seal/open), `client/Controllers/RiftController.luau`, `Core/ExpeditionCore.luau` (`payoutFor`), `GameConfig.Rift`; spec §7.8 |
 | discoverable dungeon entrances | `Core/EntranceCore.luau` (passage, seam, sightlines, layout re-homing), `GameConfig.WorldEntrance`, `tools/build_entrances.py` (content, tracker, review terrain); spec §7.12, `docs/world/OPEN_WORLD.md` |
 | parties / teleport | `Core/PartyCore.luau`, `server/Systems/PartySystem.luau`, `client/Controllers/PartyController.luau` |

@@ -1,13 +1,19 @@
 # LUCKBOUND — Development Plan
 
 **Written:** 2026-09-21 · **Status:** recommendation, for the owner to accept,
-amend or reject. **Updated:** 2026-12-24, facts and owner decisions only.
+amend or reject. **Updated:** 2026-12-25, facts and owner decisions only.
 
-> **Two owner decisions changed this plan after it was written.** The original reasoning is kept as history.
+> **Three owner decisions changed this plan after it was written.** The original reasoning is kept as history.
 >
 > 1. **2026-09-30: player combat is the next major system.** This replaces "the first playtest should not wait for
 >    combat" (§1) and the Combat row in §5. It is in progress on its own branch and not on `main`.
 > 2. **2026-12-23: open-world work comes before the 31 January 2027 alpha.** See §3, "Open-world phase".
+> 3. **2026-12-24: only Fate rolls, players do not.** Dungeons open as timed breaches on the continent. The live game keeps its player
+>    roll until that is built, and it is neither removed nor extended meanwhile (build spec §7.13).
+>
+> **What this does to the plan below.** §1 and Phases 0 to 5 were written to test the player's roll. They still describe the live game.
+> Whether the alpha and the first playtest use the live roll or breaches is undecided (`world/OPEN_WORLD.md`, Q5), and with it what the
+> playtest is meant to find out.
 
 This exists because development has been reactive — walk the game, find three
 things, fix three things — which was right while the shape was still being
@@ -31,7 +37,7 @@ to answer the question a first playtest exists to answer.**
 That question is not "is the combat good". It is:
 
 > **Does the roll loop hold someone for an hour, and do they come back
-> tomorrow?**
+> tomorrow?** *(The live player roll. The question for a game where only Fate rolls is not written.)*
 
 The owner has already answered the first half alone — *"these rolls alone were
 fun"*, with no combat, no loot and grey blockout. What is unknown is whether
@@ -89,7 +95,8 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 - One fixed continent with eight surface biomes. Order follows the dungeons' existing difficulty: Verdant Valley, Ethereal
   Scape, Hollowfen, Azure Coast, Sunscar, Emberfall, Stormreach, Frostveil, then the Astral Realm.
 - Dungeons are timed events in the world, **breaches** (owner, 2026-12-24). Fate rolls the dungeon first, the breach changes the land around
-  it, stays open for a set time, then the world restores itself. This replaces the roll-and-fade entry. See `world/OPEN_WORLD.md`.
+  it, stays open for a set time, then the world restores itself. This replaces the roll-and-fade entry. **Only Fate rolls; players do
+  not.** See `world/OPEN_WORLD.md`.
 - Each spot has a list of possible dungeons, one at a time.
 - The Astral Realm is reached through a surface fracture. Sky Citadel keeps its mountain ascent.
 - Wayhaven (Verdant Valley) is the main kingdom and the largest, with a grand citadel behind seven layers (`world/WORLD_FRAMEWORK.md`). Cities are
@@ -106,7 +113,9 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 
 **Open, owner decides**
 
-- Only Fate rolls, not players (owner, 2026-12-24). What does a player's fate influence instead, given D-8, and what becomes of the roll systems?
+- What does a player's fate influence instead of a roll, given D-8, and what becomes of the roll systems?
+- How are the Sky Citadel and the Astral Realm entered: always there, or only by event?
+- Do breaches replace the event rifts of `EVENTS.md` §5?
 - How does the alpha enter dungeons: by roll or on foot?
 - Where do players start, the Crossroads or Wayhaven? Is the Crossroads a separate lobby?
 - Is a breach one shared run, or one run per party?
@@ -138,7 +147,7 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 A spot with several possible dungeons needs several kits, or one kit dressed several ways. **Open:** which dungeons get
 their own kit, which share one, and how many the alpha needs.
 
-**Spec amendments needed, not written** (listed at build spec §7): live entrances, the continent in the live place, the
+**Spec amendments needed, not written** (listed at build spec §7, numbered §7.14 or later): breaches and live entrances, the continent in the live place, the
 NPC system, roaming enemies and open-world bosses, and working shops.
 
 **Gate:** proposed, not agreed: a player walks from a town to an entrance, plays the dungeon and walks back out, in the live
@@ -160,6 +169,9 @@ starts. No new features.
 return, rejoin — with no errors in the output and no visible faults.
 
 ### Phase 1 — Every roll leads somewhere · **M**
+
+> **Live player roll.** Under breaches the same gap shows up differently: Fate can only open dungeons that have a kit, and 65 of the 68
+> have none (see "Missing dungeon kits" above). A kit is useful in both shapes; the roll-pool gate below only in the live one.
 
 The dead-roll problem: 25% when this was written, **18%** now (Emberfall, Astral Reach). *Update:* Verdant Valley, Sky
 Citadel and Ethereal Scape each got their own kit, so route 1 is what happened. Route 2 is still possible for the two
@@ -269,7 +281,7 @@ unattributable.
 |---|---|
 | **Cohort** | 10–20 people, sourced by the owner, ideally strangers rather than friends |
 | **Length** | One week. Long enough for "did they come back tomorrow" to mean something |
-| **Measure** | Sessions per player · session length · rolls per session · expeditions started vs completed · where they stop playing · rebirth-shaped questions they ask unprompted |
+| **Measure** | Sessions per player · session length · rolls per session (live roll) · expeditions started vs completed · where they stop playing · rebirth-shaped questions they ask unprompted |
 | **Ask** | "What did you think you were supposed to do?" · "What did you want that wasn't there?" · "Would you tell a friend, and what would you say?" |
 | **Do not ask** | "Did you like it?" |
 
@@ -302,11 +314,12 @@ In dependency order. Not scheduled here on purpose: the playtest reorders it.
    - *2026-09-26:* the amendment number is reserved (spec §7.6) and its module names are locked; remotes and
      `GameConfig` blocks are still undecided, so nothing opens yet.
 3. **The Fate Tree** — designed in `PLAYER_ABILITIES.md` §3. Gate it on
-   understanding what players actually want more of.
+   understanding what players actually want more of. *Its FORTUNE branch upgrades the player's roll, so it waits on the owner
+   (`world/OPEN_WORLD.md`, Q1 and Q2).*
 4. **Rebirth and prestige** — the retention layer. Worth nothing until there is
    enough game to reset.
 5. **A real shop economy** — needs items first.
-6. **Event rifts** — `EVENTS.md` §5. Needs combat and items. **The portal and the
+6. **Event rifts** — `EVENTS.md` §5. Breaches may replace them (undecided, Q8). Needs combat and items. **The portal and the
    gating can be prototyped with an empty room before either exists**, which is
    worth doing early because it de-risks the whole design cheaply.
 7. ~~**Expeditions in their own place**~~ — **built 2026-09-22** as a reserved server of the same place (build spec
@@ -362,17 +375,17 @@ The rules that would have prevented most of the back-and-forth so far.
 
 | Risk | Why it matters | What reduces it |
 |---|---|---|
-| **The loop does not hold strangers** | The premise is unvalidated outside the people who built it | §1 — find out early and cheaply |
+| **The loop does not hold strangers** | The premise is unvalidated outside the people who built it. Fate rolling instead of the player is a new premise and has not been tried by anyone | §1 — find out early and cheaply |
 | **Mobile performance** | A large share of Roblox's audience, and never measured | Phase 3, before testers |
 | **Persistence in the wild** | Saves have never run against real DataStores under load | Phase 0, on a published place |
-| **The 18% dead rolls** | Punishes good luck, which is the one thing the game is about | Phase 1 |
+| **The 18% dead rolls** (live roll) | Punishes good luck, which is the one thing the live game is about | Phase 1 |
 | **Scope creep through good ideas** | The event system, the ledger and the rift design were all excellent ideas that arrived before the loop was closed | §5, and this document |
 
 ---
 
 ## 8. If you only do four things
 
-*Written 2026-09-21. The owner's later decisions, player combat and the open world, come first.*
+*Written 2026-09-21, for the live roll-then-enter game. The owner's later decisions, player combat and the open world with its breaches, come first.*
 
 1. **Phase 0.** Walk what exists, publish, prove saves.
 2. **Maps for Emberfall and Astral Reach**, so every roll leads somewhere.

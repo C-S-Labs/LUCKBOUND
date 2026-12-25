@@ -127,6 +127,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 > stand-in opens it. Initial 944 tests passed; now 967. Imports, measured scale/axes and hub gate behavior
 > removal are complete locally (2026-09-30). **Pending:** flow-texture upload, Studio Test C2c, and the
 > Fate engine rework (ready toggle, host starts, roll-then-lower entry) which plugs into `payoutFor`.
+> *(2026-12-25: that rework is on hold, spec §7.13.)*
 
 > **2026-10-05: rifts re-based on main (temp branch `temp/expedition-portal-on-main`).** Group-owned textures set
 > (`Rift.FlowTexture`, lightning strip); fragments livelier; `/riftexit` added; RiftController logs what it tracks and warns
@@ -420,7 +421,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 2. Owner Blender normal-use/restart check; use the shared launcher and reinstall startup/MCP integration after add-on replacement.
 3. Run remote CI on a later authorized commit before main integration. Local wrap-up commit is authorized; do not push or merge into main.
 4. Existing follow-ups remain: hub ship docking observation; player animation slots/upload checks; Winged Sentinel re-import/lightning and remaining moveset; Ascendant Studio import and importer bone acceptance. Gameplay enemy services/items still await their design/amendment gates.
-5. Shop, Archive, Fate Tree and Rebirth remain preview panels. Roll-anywhere and sacrificing an old roll need a spec amendment. Retire hidden UI rail/showcase only after owner/live-server checks. Recolours and other owner-kept assets remain parked.
+5. Shop, Archive, Fate Tree and Rebirth remain preview panels. Roll-anywhere and sacrificing an old roll are on hold: players are not meant to roll in the agreed direction (spec §7.13). Retire hidden UI rail/showcase only after owner/live-server checks. Recolours and other owner-kept assets remain parked.
 6. Keep old VV exports, failed separation candidates, staging/recovery sources and protected rollbacks until integrated Studio/CI validation establishes safe replacement. Do not run an older generator to recreate current assets.
 
 ## 3. Decisions locked in
@@ -429,11 +430,12 @@ These are settled. Do not relitigate without a deliberate reversal.
 
 | # | Decision | Where |
 |---|---|---|
-| **D-8** | **Fate is TRUE RNG.** No player state ever changes the odds of any world. | spec §3.3 |
-| **D-9** | **15-roll scripted onboarding**, peaking on Epic at roll 8, never Mythic. Slot 5 extended to Uncommon 2026-09-16 — arc unchanged in shape. | spec §3.3.1 |
-| D-3 | Roll cooldown 3.0 s, enforced server-side, silent on rejection | spec §3.4 |
-| D-4 | Reveal duration scales with rarity (2.5 s → 7.0 s) | Constants |
-| D-6 | Roll history capped at 50 entries | GameConfig |
+| — | **Only Fate rolls; players do not.** Dungeons open as timed breaches on a walkable continent (owner, 2026-12-23 and 2026-12-24). **Not built: the live game keeps its player roll, neither removed nor extended** | spec §7.13, `world/OPEN_WORLD.md` |
+| **D-8** | **Fate is TRUE RNG.** No player state ever changes the odds of any world. Stays locked whoever rolls | spec §3.3 |
+| **D-9** | *(Live player roll.)* **15-roll scripted onboarding**, peaking on Epic at roll 8, never Mythic. Slot 5 extended to Uncommon 2026-09-16 — arc unchanged in shape. | spec §3.3.1 |
+| D-3 | *(Live player roll.)* Cooldown 3.0 s, enforced server-side, silent on rejection | spec §3.4 |
+| D-4 | *(Live player roll.)* Reveal duration scales with rarity (2.5 s → 7.0 s) | Constants |
+| D-6 | *(Live player roll.)* Roll history capped at 50 entries | GameConfig |
 | D-7 | Expedition 720 s default — **still flagged as too long**; a world may override it and Ethereal Scape runs 300 s | spec §6 |
 | **D-10** | **A rift reward is permanent; only the WINDOW is temporary.** No decay, no charge, no expiry attribute. Fair only while events recur — that is a commitment, not a preference | `EVENTS.md` §5.4, §6 |
 | **D-11** | **The finder gets the unique item; everyone gets the event.** Ten Catalyst Stars produce ten game-wide occasions, not ten private ones | `EVENTS.md` §5.5 |
@@ -441,7 +443,7 @@ These are settled. Do not relitigate without a deliberate reversal.
 | **D-13** | **Event access never depends on the roll pool.** A biome with a live event is directly enterable by anyone, regardless of what their pool contains — otherwise pool progression locks high-tier players out of the events they have earned | `EVENTS.md` §5.4b |
 | **D-14** | **Events are tiered AMBIENT / MODIFIER / WORLD**, enforced by the validator. Only WORLD may open a rift or grant a unique | `EVENTS.md` §4.0 |
 | — | **Expedition entry is open; combat/loot are not** | spec §7.1 |
-| — | Destination = the player's last roll. No new state, no schema bump | `ExpeditionCore` |
+| — | *(Live game.)* Destination = the player's last roll. No new state, no schema bump | `ExpeditionCore` |
 | — | Biome lighting is applied **per client**, never by the server | Blueprint §6 |
 | — | Rarity colour is a UI/portal contract; biome palette is set dressing | Blueprint §4.1 |
 | — | Compass mapping N=-Z, E=+X, S=+Z, W=-X, up=+Y | GameConfig.HubLayout |
@@ -450,6 +452,9 @@ These are settled. Do not relitigate without a deliberate reversal.
 | — | **Agents implement on `agent/<task>` branches and open PRs; only an integration agent merges, one PR at a time against the current `main`** | `docs/GIT_WORKFLOW.md` |
 
 ### Why true RNG matters downstream
+
+> **About the live player roll.** In the agreed direction players do not roll, so the pool lever below is no longer the settled answer.
+> What a player's fate influences instead is undecided (`world/OPEN_WORLD.md`, Q1).
 
 With no odds tilting, **a player at roll 200 faces identical odds to one at roll
 16.** "Stuck in Commons" is a permanent condition, not an early-game phase.
@@ -466,7 +471,8 @@ progression-feel problem.
 
 | Item | Severity / state |
 |---|---|
-| **Docs still describe the old Fate Engine framework** | **High. Needs its own session (owner, 2026-12-25).** The new direction is in `docs/world/OPEN_WORLD.md`: a walkable continent, dungeons as breaches, only Fate rolls. Still written for player rolls and roll-then-enter: `PROTOTYPE_BUILD_SPEC.md` (amend, never rewrite quietly), `MASTER_DESIGN.md`, `ART_DIRECTION.md`, `PLAYER_UI.md`, `ENEMY_AI.md`, `EVENTS.md`, `TESTING.md`, `BLUEPRINT_RECONCILIATION.md`, `RESERVED.md`, `DEVELOPMENT_PLAN.md`, `README.md`, and the two Crossroads prompts (`FATE_ENGINE_BLENDER_PROMPT.md`, `CROSSROADS_BLENDER_PROMPT.md`), which may be archive material. The live game still works the old way, so each doc must say what is live and what is planned. Ask the owner first what a player's fate does instead of a roll. |
+| **The open-world direction has eight unanswered questions** | **High. Owner decides.** Q1 to Q8 in `docs/world/OPEN_WORLD.md`: what a player's fate influences instead of a roll, what becomes of the roll systems, one shared run or one per party, how the Sky Citadel and the Astral Realm are entered, the alpha's entry method, where players start, the timer, and event rifts. The docs were brought in line with the direction on 2026-12-25 (build spec §7.13); each now says what is live, agreed and undecided |
+| **Two finished Crossroads prompts may belong in the archive** | Low. `FATE_ENGINE_BLENDER_PROMPT.md` and `CROSSROADS_BLENDER_PROMPT.md` are marked as history and left in place; moving them is the owner's call |
 | **Reserved declarations are now registered** | **New 2026-09-23** |
 | **Unused sockets are never capped** | Medium |
 | **A chunk's mesh origin must be its footprint centre, and nothing enforces it** | **High** |
@@ -481,7 +487,7 @@ progression-feel problem.
 | **Kit target raised to 12–16 pieces** | **Content** |
 | **The kit was generated stacked at one point** | Low |
 | **Portal plane is still above head height** | Medium |
-| **18% of rolls land on a world with no map** | **High** |
+| **18% of rolls land on a world with no map** | **High** (live player roll) |
 | **A chunk mesh is stretched to its declared size** | **High — narrowed 2026-09-23** |
 | **Chunk colour on a single MeshPart is unverified** | **High — testable now** |
 | **The authored hub's collision set, take two** | Medium |
@@ -492,7 +498,7 @@ progression-feel problem.
 | **The portal's stop has nothing to lead to yet** | **Open** |
 | **The mountain horizon is built, not placed** | Low |
 | **First-join intro screen** | **Built, walked and verified 2026-09-25** |
-| **The Engine portal is to become the way into biomes** | **SIGIL Fate Engine menu built; entry/roll server rules retained** |
+| **The Engine portal is to become the way into biomes** | **Live game only.** SIGIL Fate Engine menu built; entry/roll server rules retained. The agreed way in is a breach (spec §7.13) |
 | **The authored Fate Engine is wired** | **Walked and verified 2026-09-25** |
 | **Ethereal Scape's `Scale_Reference` proxy is loose** | Low |
 | **The scene has no `EntryAnchor` / `ReturnAnchor`** | Medium |

@@ -8,11 +8,36 @@ game needs are in `assets/source/world/entrances/`. The Blender study itself (28
 owner's `Luckbound-08.zip`. Where the two disagree, **`connections.csv` wins**: study 08 still carries the old Verdant
 millrace text, which the cliff path supersedes.
 
+## Live, agreed, undecided
+
+Every other document points here for this. If one of them reads as if players will always roll for a world, this table wins.
+
+| | What it is | State |
+|---|---|---|
+| **Live today** | Players roll at the Fate Engine in the Crossroads, then enter the world they rolled: build spec §3, §7.1, §7.2 and §7.8 | In the game. Keep it working; **do not remove it or extend it** |
+| **Agreed direction** | A walkable continent. Fate rolls a dungeon, it breaks into the land as a timed **breach**, players walk in, then the land mends. **Only Fate rolls; players do not** | Decided 2026-12-23 and 2026-12-24. No breach is built; the continent and one walk-in passage exist in their own Studio places |
+| **Undecided** | The numbered questions below | Owner decides. Do not build on a guess |
+
+### Questions for the owner
+
+| # | Question |
+|---|---|
+| **Q1** | What does a player's fate influence instead of a roll, and how do stats connect? D-8 says no player state ever changes the odds |
+| **Q2** | What becomes of what the player roll feeds: the Fate Engine, the roll screens, the 15-roll onboarding, Fate levels, the Fate Tree's roll upgrades (`PLAYER_ABILITIES.md` §3) and the events a player's roll starts (`EVENTS.md` §4)? |
+| **Q3** | Is a breach one shared run, or one per party? Does a second party join a dungeon in use or get its own? |
+| **Q4** | How are the Sky Citadel and the Astral Realm entered: do the citadel's gate and the Astral fracture also open only by event, or are they always there? |
+| **Q5** | How does the alpha enter dungeons: on foot, or by roll-then-enter as the live game does now? |
+| **Q6** | Where do players start, the Crossroads or Wayhaven, and does the floating Crossroads become a separate preparation lobby? **No server split is approved** |
+| **Q7** | Does the expedition timer still end a run? |
+| **Q8** | Do breaches replace the harder event dungeons ("Rifts") of `EVENTS.md` §5? |
+
+Questions about the land itself are under "Open, owner decides" below, and the breach proposals under "Dungeon breaches".
+
 ## Settled by the owner
 
 - **Whole scope:** eight surface biomes, the inland sea, towns and shops, roaming enemies, boss and future raid space,
   materials, and motion that scales to mobile. Verdant Valley is the first test case, not the deliverable.
-- The continent is **fixed**. Discoverable entrances replace the roll-and-fade entry concept.
+- The continent is **fixed**. Discoverable entrances replace the roll-and-fade entry concept (since 2026-12-24 as breaches).
 - The **Astral Realm** is its own explorable biome, reached through a surface fracture (N0, E4 or S1). **Astral Reach**
   is an optional dungeon reachable only from inside it. Never tie access to a boss kill.
 - **Sky Citadel** keeps its mountain ascent, fortress redesign and Winged Sentinel.
@@ -20,12 +45,7 @@ millrace text, which the cliff path supersedes.
 
 ## Open, owner decides
 
-- Whether the floating Crossroads becomes a separate preparation lobby. **No server split is approved.**
-- **Dungeon breaches:** the questions at the end of the next section.
-- **How the alpha enters dungeons**: by walking in, or by roll-then-enter as the live game does now. Until that is answered the live game is
-  untouched: everything here runs in its own place.
-- **Where players start**: the Crossroads, or Wayhaven.
-- **Runs**: whether the expedition timer still ends one, and whether a second party joins a dungeon in use or gets its own.
+- **Q1 to Q8 above.** Until Q5 is answered the live game is untouched: everything here runs in its own place.
 - V2 failed on the survey's ground and fits since `grounds.py`. Keep V2, or use V3 as the test place does?
 
 - **Bigger snow and volcano lands, and ways up.** The owner finds both small beside the plains and sees no way to a peak (2026-12-24, an opinion, not
@@ -35,7 +55,8 @@ millrace text, which the cliff path supersedes.
 
 **Needed, not written:** spec amendments for live entrances (selection, who owns a run, and changes to §3.5, §7.1, §7.2 and §7.8: a one-frame passage
 needs both copies on one server, while §7.2 sends each party to its own), for the continent in the live place (spawn, travel, towns) and for
-the NPC system. Use §7.13 or later: §7.9 to §7.11 are claimed on the unmerged combat branch.
+the NPC system. Use §7.14 or later: §7.9 to §7.11 are claimed on the unmerged combat branch, and §7.13 records this change of direction
+without opening anything.
 
 ## Dungeon breaches (owner direction, 2026-12-24)
 
@@ -70,11 +91,9 @@ close it, a run in progress is not cut off, difficulty is fixed.
   It must be rebuilt for large pieces and measured on a phone.
 - *Name:* **breach**. "Rift" already means three things (`EVENTS.md`).
 
-**Open, owner decides:** what a player's fate influences instead of a roll, and what then happens to the Fate Engine and the roll screens; one shared run or one per party; whether
-Sky Citadel's gate and the Astral fracture also open only by event; whether breaches replace the harder event dungeons of `EVENTS.md` §5; and how stats
-connect, since D-8 says no player state ever changes the odds.
+**Open, owner decides:** Q1, Q2, Q3, Q4 and Q8 in "Questions for the owner" above, and the proposals here.
 
-Needs combat to be worth playing and a spec amendment (§7.13 or later) before the live game. Nothing is built.
+Needs combat to be worth playing and a spec amendment (§7.14 or later) before the live game. Nothing is built.
 
 ## How an entrance works
 

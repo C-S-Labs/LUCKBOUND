@@ -6,6 +6,10 @@ kit, and the rules about when any of it is on screen.
 (`UI/ExpeditionHud`), global announcements. Those predate this document and
 are unchanged by it.
 
+> **Live or planned?** This document describes the **live** UI, which is built round a player who rolls. In the agreed direction only
+> Fate rolls and dungeons open as breaches (`world/OPEN_WORLD.md`). **Undecided:** what becomes of the roll screens, the Fate Engine
+> menu and the Fate Tree (Q1 and Q2 there). No screen for breaches is designed. Keep the roll UI working; do not extend it.
+
 > **SIGIL overhaul, 2026-09-29: read this first.** The visual language moved to SIGIL (`client/UI/Sigil/`), and **the side
 > rail is retired and hidden**. What opens what now:
 >
@@ -98,7 +102,7 @@ reason is that an expedition is meant to be the game rather than a screen with
 the game behind it.
 
 It also hides during a roll (`GameConfig.HubMenu.HideDuringRoll`), because the
-reveal is the four seconds the whole game rests on and must not be framed by a
+reveal is the four seconds the whole live game rests on and must not be framed by a
 side rail.
 
 ### The arrow (retired with the rail)
@@ -120,7 +124,7 @@ setting overrides both, applied **once** when their profile arrives.
 | Codes | **LIVE** | A text box; the server decides and the answer is what the player reads |
 | Settings | **LIVE** | Drawn from `SettingsCore.SPEC`, saved to the profile, and applied by `SettingsController` — see §3.6 |
 | Shop | PREVIEW | Designed screen, placeholder copy, labelled |
-| Fate Tree | PREVIEW | ditto — see `PLAYER_ABILITIES.md` §3 for the branch design |
+| Fate Tree | PREVIEW | ditto — see `PLAYER_ABILITIES.md` §3 for the branch design; its roll branch waits on the owner |
 | Party | **LIVE** (2026-09-22) | Invite anyone in the server, accept/decline (also as a Roblox notification), leave, and — for the leader — remove and hand over the lead. The leader's portal takes the whole party. Build spec §7.2, `TESTING.md` tests O and P |
 | Rebirth | PREVIEW | ditto, with prestige inside it rather than beside it |
 

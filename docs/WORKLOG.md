@@ -36,6 +36,35 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 255 — 2026-12-25 — Docs brought in line with the new direction: only Fate rolls
+**Merged:** see the PR for this branch   **Branch:** claude/laughing-ardinghelli-c929ed   **Tests:** not run, documentation only (1,329 passing on `main`)
+
+### Done
+- `docs/world/OPEN_WORLD.md`: one table of what is live today, agreed and undecided, and the owner's questions numbered Q1 to Q8. Every other
+  document points there instead of repeating it.
+- Build spec **§7.13**: records that only Fate rolls and dungeons open as breaches, and says section by section how to read the spec until the
+  live game changes. It opens nothing. Next free number: §7.14.
+- Marked live, agreed and undecided in: `README`, `MASTER_DESIGN`, `DEVELOPMENT_PLAN`, `ART_DIRECTION`, `PLAYER_UI`, `ENEMY_AI`, `EVENTS`,
+  `TESTING`, `BLUEPRINT_RECONCILIATION`, `RESERVED`, both Crossroads prompts, and also `PLAYER_ABILITIES` §3, `biomes/README`,
+  `VERDANT_VALLEY`, `MODULAR_MAPS` and the asset addendum, which STATUS had not listed.
+
+### Decisions made
+- None new. Written down as following from "do not remove or extend" the live roll: the "Fate engine rework", roll-anywhere and the Fate Tree's
+  FORTUNE branch are on hold.
+- Both Crossroads prompts are marked as history and left where they are: the owner asked for no change to the repo's structure.
+
+### Stopped at
+Text only; nothing was checked in Studio. The slogan "Roll your fate. Enter the unknown. Become legendary." is unchanged.
+
+### Next
+1. Owner answers Q1 to Q8. Q5 (how the alpha enters dungeons) and Q3 (shared run or one per party) block the breach amendment.
+2. Three points this pass turned up, also for the owner: does the slogan still fit; what should the first playtest test, now that its question was
+   about players rolling; do the two prompts move to `docs/archive/`?
+3. Then the breach amendment (§7.14 or later) and one complete breach near Wayhaven.
+4. The rest of Session 254's list.
+
+**Leftovers:** none created. The two prompts above are candidates for the archive.
+
 ## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
 **Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 
