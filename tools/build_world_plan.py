@@ -530,7 +530,7 @@ class Plan:
                 continue
             self.add(kind, u, v, (28, height + max(spots) - min(spots) + 4, thick), facing(math.cos(a), math.sin(a)), min(spots) - 4)
             self.taken.append((u, v, 14))
-            self.note("walls", u, v, facing(math.cos(a), math.sin(a)) + 180, 28, thick, tall=height)
+            self.note("walls", u, v, facing(math.cos(a), math.sin(a)), 28, thick, tall=height)
         made = 0
         for a in sorted(holes, key=lambda h: min((off(h, math.radians(g)) for g in gates), default=9)):
             if off(a, middle) > half + 0.1 or made >= len(gates):
@@ -543,7 +543,7 @@ class Plan:
                 self.taken.append((u, v, 16))
             u, v = x + math.cos(a) * radius, z + math.sin(a) * radius
             self.add("gate", u, v, (44, 10, 20), facing(math.cos(a), math.sin(a)), self.y(u, v) + max(height, 26) + 6, "Gate", 700)  # a floating keystone
-            self.note("gates", u, v, facing(math.cos(a), math.sin(a)) + 180, 54, 26, tall=height, name="Gate")
+            self.note("gates", u, v, facing(math.cos(a), math.sin(a)), 54, 26, tall=height, name="Gate")
         return len(holes), made
 
     def fill(self, name, mix, spots, inward=None):
@@ -618,11 +618,11 @@ class Plan:
                 if self.off_road(u, v) > 22:
                     self.add("water", u, v, (30, 1.2, 56), facing(math.cos(a), math.sin(a)), self.y(u, v) - 0.2)
                     self.taken.append((u, v, 26))
-                    self.note("waters", u, v, facing(math.cos(a), math.sin(a)) + 180, 30, 56)
+                    self.note("waters", u, v, facing(math.cos(a), math.sin(a)), 30, 56)
             for a in holes[:1]:
                 u, v = x + math.cos(a) * (r - 30), z + math.sin(a) * (r - 30)
                 self.add("gate", u, v, (44, 6, 14), facing(math.cos(a), math.sin(a)), self.y(u, v) + 30, "Drawbridge", 700)
-                self.note("gates", u, v, facing(math.cos(a), math.sin(a)) + 180, 44, 14, tall=30, name="Drawbridge")
+                self.note("gates", u, v, facing(math.cos(a), math.sin(a)), 44, 14, tall=30, name="Drawbridge")
             for k in range(6):
                 a = k * math.pi / 3 + 0.4
                 u, v = x + math.cos(a) * 158, z + math.sin(a) * 158
