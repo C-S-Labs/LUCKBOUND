@@ -215,8 +215,10 @@ local function buildProps(
 		for number, place in plan.placements do
 			local entry = made[place.mesh]
 			if not entry then
-				local solid = plan.meshes[place.mesh].solid
-				local shape = read((set :: any)[place.mesh])
+				local solid, look = plan.meshes[place.mesh].solid, plan.meshes[place.mesh]
+				local folder = (set :: any)[place.mesh]
+				folder:SetAttribute("Smooth", look.smooth) -- the player's side reads it too
+				local shape = read(folder)
 				local part = make(
 					editable(shape),
 					if solid
@@ -227,7 +229,10 @@ local function buildProps(
 				part:SetAttribute("Mesh", `WorldModels/{set.Name}/{place.mesh}`)
 				if string.sub(place.mesh, -5) == "_GLOW" then
 					part.Material, part.MaterialVariant = Enum.Material.Neon, ""
+				elseif look.surface then
+					part.Material, part.MaterialVariant = (Enum.Material :: any)[look.surface], ""
 				end
+				part.Transparency = look.clear or 0
 				part.CanCollide, part.CanQuery = solid, solid
 				entry = { part, shape.centre, #shape.faces }
 				made[place.mesh] = entry

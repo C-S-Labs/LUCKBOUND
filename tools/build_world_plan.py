@@ -40,7 +40,7 @@ WORKERS = {"shop": 1, "craft": 2, "guard": 4, "faith": 1, "store": 1, "inn": 2, 
 # Parts of Wayhaven whose real models stand in props/city_*.py: planned as before, so nothing else moves, but not drawn. The parts are "lower wall",
 # "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall" and "power".
 MODELLED = {"lower wall", "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall", "power"}
-TOWNS_MODELLED = set()  # the other towns whose real models stand in props/city_<town>_*.py, by name
+TOWNS_MODELLED = {"Bellmeadow", "Reedwick", "Tideharbor", "Saffron Wells", "Cinder Quay", "Highwatch", "Rimeford"}  # the other towns whose real models stand in props/city_<town>_*.py, by name
 CLEAR_FRONT = 26  # nothing stands this far in front of a counter
 
 # What each town is. Radius and landmark height are the framework's table; mix is how many of each building to aim for.

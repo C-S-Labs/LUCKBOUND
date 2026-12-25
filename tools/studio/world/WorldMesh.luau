@@ -30,6 +30,7 @@ export type Shape = {
 	points: { Vector3 }, -- round that middle
 	faces: { { number } }, -- three point numbers, counter-clockwise from outside
 	colors: { Color3 }?,
+	smooth: number?, -- edges flatter than this many degrees look round
 }
 
 local function read(folder: Instance): Shape
@@ -66,13 +67,54 @@ local function read(folder: Instance): Shape
 		)
 		paint += 3
 	end
-	return { centre = centre, points = points, faces = faces, colors = colors }
+	return {
+		centre = centre,
+		points = points,
+		faces = faces,
+		colors = colors,
+		smooth = folder:GetAttribute("Smooth") :: number?,
+	}
 end
 
 local function normalOf(shape: Shape, face: { number }): Vector3
 	local a, b, c = shape.points[face[1]], shape.points[face[2]], shape.points[face[3]]
 	local normal = (b - a):Cross(c - a)
 	return if normal.Magnitude > 0 then normal.Unit else Vector3.yAxis
+end
+
+-- One normal for each corner of each face: the mean of the faces round that point which lean less than the limit away.
+local function rounded(shape: Shape, flat: { Vector3 }, limit: number): { { Vector3 } }
+	local least = math.cos(math.rad(limit))
+	local around: { [Vector3]: { number } } = {}
+	local sizes = table.create(#shape.faces) :: { number }
+	for i, face in shape.faces do
+		local a, b, c = shape.points[face[1]], shape.points[face[2]], shape.points[face[3]]
+		sizes[i] = (b - a):Cross(c - a).Magnitude
+		for _, number in face do
+			local point = shape.points[number]
+			local list = around[point]
+			if list then
+				table.insert(list, i)
+			else
+				around[point] = { i }
+			end
+		end
+	end
+	local out = table.create(#shape.faces)
+	for i, face in shape.faces do
+		local corners = {}
+		for c, number in face do
+			local sum = Vector3.zero
+			for _, other in around[shape.points[number]] do
+				if flat[other]:Dot(flat[i]) > least then
+					sum += flat[other] * sizes[other]
+				end
+			end
+			corners[c] = if sum.Magnitude > 0 then sum.Unit else flat[i]
+		end
+		out[i] = corners
+	end
+	return out
 end
 
 local function editable(shape: Shape): EditableMesh
@@ -90,12 +132,23 @@ local function editable(shape: Shape): EditableMesh
 		for i, face in shape.faces do
 			normals[i] = normalOf(shape, face)
 		end
+		local round = if shape.smooth then rounded(shape, normals, shape.smooth) else nil
+		if round then
+			normals = table.create(count * 3)
+			for i, corners in round do
+				for c = 1, 3 do
+					normals[i * 3 - 3 + c] = corners[c]
+				end
+			end
+		end
 		local normalIds = mesh:BatchAdd(Enum.MeshAttribute.Normal, normals)
 		local colorIds =
 			mesh:BatchAdd(Enum.MeshAttribute.Color, shape.colors, table.create(count, 1))
 		local flat, paint = table.create(count), table.create(count)
 		for i = 1, count do
-			flat[i] = { normalIds[i], normalIds[i], normalIds[i] }
+			flat[i] = if round
+				then { normalIds[i * 3 - 2], normalIds[i * 3 - 1], normalIds[i * 3] }
+				else { normalIds[i], normalIds[i], normalIds[i] }
 			paint[i] = { colorIds[i], colorIds[i], colorIds[i] }
 		end
 		mesh:BatchSetFaceAttributes(faceIds, flat)

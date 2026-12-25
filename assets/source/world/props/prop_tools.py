@@ -57,6 +57,9 @@ EFFECTS = {
 }
 
 
+# Roblox's own materials: nothing to upload. A sample for the owner (props/city_wayhaven_garden.py); the house style is still flat colour.
+SURFACES = {"Brick", "Cobblestone", "Fabric", "Foil", "Glass", "Granite", "Grass", "Ground", "LeafyGrass", "Limestone", "Marble", "Metal", "Mud", "Pavement",
+            "Plaster", "Rock", "RoofShingles", "Sand", "Sandstone", "Slate", "Wood", "WoodPlanks"}
 LAND_TILES = ROOT / "tools/studio/world/land"
 
 
@@ -202,8 +205,11 @@ class Set:
         self.name, self.meshes, self.placements, self.views, self.fitted = name, {}, [], {}, {}
         bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    def mesh(self, name, shape, solid=True, anim=None, effect=None, pivot=(0, 0, 0), emit=None, seat=None):
-        """solid is False for leaves, cloth and other things players pass through. The rest: see the top of this file."""
+    def mesh(self, name, shape, solid=True, anim=None, effect=None, pivot=(0, 0, 0), emit=None, seat=None, surface=None, smooth=None, clear=0):
+        """solid is False for leaves, cloth and other things players pass through. The rest: see the top of this file.
+        surface is one of SURFACES, for the whole mesh; its colours still show. smooth rounds off every edge flatter than that many degrees.
+        clear is how see-through it is, from 0 to 1."""
+        assert surface is None or surface in SURFACES, (name, surface, sorted(SURFACES))
         assert anim is None or anim in ANIMS, (name, anim, sorted(ANIMS))
         assert effect is None or effect in EFFECTS, (name, effect, sorted(EFFECTS))
         assert np.isfinite(np.array(shape.verts, float)).all(), (name, "a corner has no position")
@@ -222,6 +228,10 @@ class Set:
         count = len(me.loop_triangles)
         assert 0 < count < 10000, (name, count)
         self.meshes[name] = {"object": obj, "solid": solid, "triangles": count}
+        if smooth:
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+            me.set_sharp_from_angle(angle=math.radians(smooth))
+        self.meshes[name].update({k: v for k, v in (("surface", surface), ("smooth", smooth), ("clear", clear)) if v})
         if seat:
             assert seat in ("plot", "free"), (name, seat)
             self.meshes[name]["seat"] = seat

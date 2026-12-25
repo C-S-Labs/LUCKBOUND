@@ -6,15 +6,15 @@ meshes named _GLOW: they are deep on purpose, because Neon washes a bright colou
 """
 WARM = 0xA2651F  # lamplight, the same everywhere
 TOWNS = {
-    # Sound holds things up. The gentlest town: mint, ivory and brass, with coral doors.
-    "bellmeadow": dict(PALE=0xE4DFC6, WALLS=(0xD6CFAF, 0xBFD0C0, 0xC8C2D6, 0xD9BFA8), ROOFS=(0x4F9473, 0x56628F, 0x3F8780, 0x7B6FA8), FOOT=0x39434E,
-                       STONE=0x8A96A0, METAL=0xC9A54E, ACCENT=(0xD9512E, 0xE8744A), DEEP=0x2C3150, WOOD=0x7A6242, LIGHT=0x3FA887),
-    # Still water that stands on edge; lanterns lit from below.
-    "reedwick": dict(PALE=0xCFD6B8, WALLS=(0x8FA08A, 0xB5AD85, 0x7E9A94, 0xA58F78), ROOFS=(0x3C5F52, 0x5E7A3E, 0x2F6A6A, 0x6B4A63), FOOT=0x2A332F,
-                     STONE=0x6B7568, METAL=0xB0703F, ACCENT=(0xAE3577, 0xC95A94), DEEP=0x1F3A3C, WOOD=0x6B5342, LIGHT=0x5E9E2E),
-    # Tides that stay where they are put.
-    "tideharbor": dict(PALE=0xE9E2CC, WALLS=(0xD8CDB0, 0xA9C4C2, 0xE0B8A0, 0xB9C3D4), ROOFS=(0xB65C43, 0x33607E, 0x3F827C, 0x9E4D39), FOOT=0x2A3440,
-                       STONE=0x9C9785, METAL=0xD0A045, ACCENT=(0xE0603C, 0xF0803A), DEEP=0x24425C, WOOD=0x7A5539, LIGHT=0x1F93A8),
+    # Sound holds things up. Old pale stone, green bronze and lead roofs; the doors are oxblood.
+    "bellmeadow": dict(PALE=0xC9C2AC, WALLS=(0xA8A18C, 0x97A093, 0xB3A78F, 0x8F8C86), ROOFS=(0x3F6657, 0x4A5260, 0x54705F, 0x5A4F4A), FOOT=0x33383A,
+                       STONE=0x7F8480, METAL=0x8C7440, ACCENT=(0x7A3328, 0x8F4A33), DEEP=0x262C36, WOOD=0x5E4A33, LIGHT=0x3FA887),
+    # Still water that stands on edge; lanterns lit from below. Peat-black timber, reed, moss and wet stone.
+    "reedwick": dict(PALE=0xA9A788, WALLS=(0x6E705A, 0x827A5C, 0x5F6A60, 0x776552), ROOFS=(0x3B4A38, 0x55592F, 0x36504C, 0x4A3F38), FOOT=0x23291F,
+                     STONE=0x5E6659, METAL=0x7E5738, ACCENT=(0x6B2F3F, 0x7D4A3A), DEEP=0x18282A, WOOD=0x4A3A2B, LIGHT=0x5E9E2E),
+    # Tides that stay where they are put. Tarred hulls, sea-worn granite and green copper: a harbour that expects storms.
+    "tideharbor": dict(PALE=0xBDB7A4, WALLS=(0x8E8F88, 0x6F7F86, 0x9A8C78, 0x5E6A74), ROOFS=(0x34444F, 0x2F5560, 0x4E7A6C, 0x3E3A3C), FOOT=0x20272E,
+                       STONE=0x777970, METAL=0x8A6A3A, ACCENT=(0x8A3A2A, 0xA5552F), DEEP=0x16303F, WOOD=0x4E3A2B, LIGHT=0x1F93A8),
     # Solid mirages and sun engines.
     "saffron_wells": dict(PALE=0xF0DDB2, WALLS=(0xD6BE90, 0xC58F6B, 0xE2B878, 0xB97A58), ROOFS=(0x3D8F88, 0xDD9C30, 0xA6432F, 0x37667A), FOOT=0x4B2F2A,
                           STONE=0xB98F63, METAL=0xE0A838, ACCENT=(0xB23D27, 0xD4582E), DEEP=0x6B2F3C, WOOD=0x64412E, LIGHT=0xB07A12),
