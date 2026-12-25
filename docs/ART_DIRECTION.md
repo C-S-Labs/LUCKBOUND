@@ -311,6 +311,9 @@ implementation; port it when another world needs the same.
 
 ### No built-in Roblox materials
 
+> **Under review, not changed (2026-12-25).** The owner asked for the detail of a scene with real leaf, stone and earth surfaces. One sample in the isolated
+> open-world place uses Roblox's own materials (`props/city_wayhaven_garden.py`, and `/looks`). Until the owner decides, the rule below holds everywhere else.
+
 **Owner-directed, 2026-09-18.** Every surface in the hub is `SmoothPlastic`.
 Not `Marble`, not `Slate`, not `Basalt`, not `Metal`, not `Glass`.
 

@@ -99,8 +99,8 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 
 **Built, each in its own Studio place; the live game is unchanged**
 
-- The continent: land, eight towns, landmarks, bridges and planting, plus full-size town outlines. Wayhaven's is approved and its castle gate is
-  modelled as a style sample; the other seven await the owner's walk.
+- The continent: land, eight towns, landmarks, bridges and planting, plus full-size town outlines. Wayhaven's is approved and
+  fully modelled; the other seven have first models that are being restyled, and await the owner's walk.
 - One walk-through entrance type at three Verdant sites. Stair entrances have geometry and tests only.
 - The entrance catalogue: 68 dungeons, 204 placements, 57 land spots.
 

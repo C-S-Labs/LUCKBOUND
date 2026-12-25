@@ -1,6 +1,6 @@
 # LUCKBOUND — Project Status
 
-**Last updated:** 2026-12-24 · slimmed for token use. The full previous version, with every closed item and walk
+**Last updated:** 2026-12-25 · slimmed for token use. The full previous version, with every closed item and walk
 report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an item below points to it.
 
 > **New conversation?** Read `INDEX.md` → `AGENTS.md` → the top entry of `docs/WORKLOG.md` → this file.
@@ -18,12 +18,14 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Framework approved 2026-12-24**
   (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built; Wayhaven's is approved, the other seven wait for the owner's walk. Every one of
   the 57 land entrance spots passes the terrain screen (43 as surveyed, 14 turned a quarter); 35 have 3 to 7 dungeons to choose from, 8 have one,
-  14 have none yet. Picking and swapping dungeons is not built. No town is rebuilt before the walk. Known faults: 46 of
+  14 have none yet. Picking and swapping dungeons is not built. Known faults: 46 of
   98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
-  direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle now stands on its own hill behind
-  seven layers (owner walked it 2026-12-24: keep it). The first real models, `props/city_wayhaven.py` (grand stair, bridge fort, both light
-  bridges, castle gate and outer wall), are a **style sample waiting for the owner's yes** in `build/wayhaven-review.rbxl`; the rest is outline.
+  direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill behind
+  seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns have a **first
+  model, work in progress**: Tideharbor, Bellmeadow and Reedwick are being remade because they looked like a cartoon (owner: "Don't actually do the
+  bikini bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`. **To build it all from a
+  fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout".**
   Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
   quests and the second, dark kingdom are ideas only.
 
@@ -464,6 +466,7 @@ progression-feel problem.
 
 | Item | Severity / state |
 |---|---|
+| **Docs still describe the old Fate Engine framework** | **High. Needs its own session (owner, 2026-12-25).** The new direction is in `docs/world/OPEN_WORLD.md`: a walkable continent, dungeons as breaches, only Fate rolls. Still written for player rolls and roll-then-enter: `PROTOTYPE_BUILD_SPEC.md` (amend, never rewrite quietly), `MASTER_DESIGN.md`, `ART_DIRECTION.md`, `PLAYER_UI.md`, `ENEMY_AI.md`, `EVENTS.md`, `TESTING.md`, `BLUEPRINT_RECONCILIATION.md`, `RESERVED.md`, `DEVELOPMENT_PLAN.md`, `README.md`, and the two Crossroads prompts (`FATE_ENGINE_BLENDER_PROMPT.md`, `CROSSROADS_BLENDER_PROMPT.md`), which may be archive material. The live game still works the old way, so each doc must say what is live and what is planned. Ask the owner first what a player's fate does instead of a roll. |
 | **Reserved declarations are now registered** | **New 2026-09-23** |
 | **Unused sockets are never capped** | Medium |
 | **A chunk's mesh origin must be its footprint centre, and nothing enforces it** | **High** |

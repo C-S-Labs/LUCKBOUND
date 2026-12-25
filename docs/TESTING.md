@@ -1044,7 +1044,8 @@ Report: site, what you saw, and whether the camera, light, ground or speed gave 
 
 Open `build/world-review.rbxl`, or make it as `docs/world/OPEN_WORLD.md` says, and press Play. Wait about 20 seconds for everything to appear.
 
-Play starts with plain coloured outlines of the proposed towns: purple landmark, yellow shops with a pale counter in front, white homes, brown
+Play starts with the new towns: Wayhaven and first models of the other seven (work in progress). `/looks` goes to two buildings with other
+surfaces, glass and light. Outposts are still plain coloured outlines: purple landmark, yellow shops with a pale counter in front, white homes, brown
 crafts, red guards, blue shrines, grey stores, orange gates, pink inns, dark doors, turquoise dungeon mouths, light blue barriers and power
 beams, gold rings, darker blue moat. Homes are solid; landmarks and the citadel have rooms to walk into. `/plan off` shows today's towns.
 

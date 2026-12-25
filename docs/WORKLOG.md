@@ -36,6 +36,38 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
+**Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
+
+### Done
+- Wayhaven is fully modelled in seven `props/city_wayhaven*.py` sets: castle, wards, walls, upper and lower city, shops and homes. Seen in Studio.
+- The other seven towns have a first model each, `props/city_<town>_works.py` and `_houses.py`. They read their lots from
+  `continent/<town>.json`, which `tools/build_world_plan.py` writes. Colours: `props/palettes.py`.
+- `/looks` in the review place: two buildings shown with other surfaces, glass, light and motion (`WorldLooks`).
+- `props/city_wayhaven_garden.py` is a sample of the detail the owner asks for (rounded shapes, Roblox's own surfaces). `prop_tools.mesh()` takes
+  `smooth`, `surface` and `clear` for it; `props/sculpt_tools.py` makes the rounded shapes.
+- Rebuild guide for a fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout". Exports and place files are not in git.
+
+### Decisions made
+- Owner: a picture of a sculpted topiary garden, "go for this level of detail and pizzazz".
+- Owner: "Don't actually do the bikini bottom": no cartoon look in the towns.
+- Owner: only Fate rolls; dungeons become breaches. The live game keeps its roll until that is built.
+
+### Stopped at
+The seven towns are **work in progress**. Tideharbor, Bellmeadow and Reedwick still have cartoon shapes and are being remade; their colours are already
+quieter. The owner has not walked the seven layouts. The garden and the seven towns were built once in Studio but not yet looked at there. No phone test.
+
+### Next
+1. **Docs session (owner, 2026-12-25): "schedule a repo update session where the docs are updated properly. many point to the old framework of the
+   fate engine."** See STATUS §4, "Docs still describe the old Fate Engine framework".
+2. Finish the towns' restyling, then the owner walks them.
+3. Owner: may the open world, or the whole game, use Roblox's own surfaces? `ART_DIRECTION.md` still says no.
+4. Move four shops that a bank hides: Rimeford Potions and Food, Bellmeadow Potions, Reedwick Food. Repaint the streets of today's towns.
+5. One complete breach near Wayhaven, after a spec amendment (§7.13 or later).
+
+**Leftovers:** the eight `town_*` sets can go once the owner approves the `city_*` ones, but `city_*` scripts import helpers from
+`town_wayhaven.py`, so move those first. Unused `tier` (`cover_tools.py`) and `spice` (`town_saffron_wells.py`).
+
 ## Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and bridge fort modelled
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 
