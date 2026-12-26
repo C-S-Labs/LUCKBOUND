@@ -12,17 +12,22 @@ import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from palettes import TOWNS, WARM
+from sculpt_tools import mix
 from prop_tools import ROOT, Set, Shape, ground, turn
 from city_wayhaven import hoop, lathe, shade, star
 from city_wayhaven_walls import block
 
 C = TOWNS["saffron_wells"]
-PALE, FOOT, STONE, GOLD, DEEP, WOOD, LIGHT = (C[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
-SAND, CLAY, HONEY, RUST = C["WALLS"]
-TEAL, SAFFRON, BRICK, BLUE = C["ROOFS"]
-RED, EMBER = C["ACCENT"]
-WATER = 0x5FB8AE
+FOOT, STONE, WOOD, LIGHT = (C[k] for k in ("FOOT", "STONE", "WOOD", "LIGHT"))
+SAND, CLAY, HONEY, RUST = (mix(c, STONE, q) for c, q in zip(C["WALLS"], (0.42, 0.34, 0.5, 0.2)))  # mud brick, the same earths as the houses
+PALE = mix(C["PALE"], STONE, 0.55)  # carved stone
+GOLD, GILD = mix(C["METAL"], FOOT, 0.56), mix(C["METAL"], STONE, 0.3)  # old bronze; gilding, on the Sun dome only
+DEEP = mix(WOOD, 0x000000, 0.6)  # what an opening shows
+TEAL, SAFFRON, BRICK, BLUE = (mix(c, d, q) for c, d, q in zip(C["ROOFS"], (FOOT, STONE, WOOD, FOOT), (0.45, 0.5, 0.25, 0.5)))  # dyes and tile, faded by the sun
+RED, EMBER = mix(C["ACCENT"][0], WOOD, 0.45), mix(C["ACCENT"][1], WOOD, 0.5)
+WATER = 0x4E9A94
 rng = np.random.default_rng(57)
+HAZE = 0x9FC4BE  # what a mirage is made of, once it has set
 T = math.tan(math.radians(22.5))  # half the side of an eight-sided room, for each stud from its middle
 OUT = 1 / math.cos(math.radians(22.5))
 
@@ -59,7 +64,7 @@ def band(s, half, foot, spring, peak, wide, z, color, n=4, back=False):
     return s
 
 
-def gem(r, colors=(GOLD, SAFFRON), points=8, inner=0.5, thick=0.5):
+def gem(r, colors=(GOLD, shade(GOLD, 0.8)), points=8, inner=0.5, thick=0.5):
     """A star in low relief, facing +Z: light and dark halves to every ray, open at the back."""
     ring = [(math.sin(math.pi * k / points) * q, math.cos(math.pi * k / points) * q, 0) for k in range(2 * points) for q in [r if k % 2 == 0 else r * inner]]
     n = 2 * points
@@ -110,14 +115,14 @@ def dish(r):
     for k in range(8):
         m = math.radians(45 * k + 45)
         out = (math.sin(m), math.cos(m), 0)
-        quad(s, [(0, 0, 0), at(r, k, 0.32 * r), at(r, k + 1, 0.32 * r)], shade(SAFFRON if k % 2 else GOLD, 1.12 if k in (0, 7, 1) else 0.96), (0, 0, 1))
+        quad(s, [(0, 0, 0), at(r, k, 0.32 * r), at(r, k + 1, 0.32 * r)], shade(GILD, (1.05 if k in (0, 7, 1) else 0.92) - 0.05 * (k % 2)), (0, 0, 1))
         quad(s, [(0, 0, -0.12 * r), at(r, k, 0.14 * r), at(r, k + 1, 0.14 * r)], TEAL if k % 2 else BLUE, (0, 0, -1))
         quad(s, [at(r * 0.98, k, 0.4 * r), at(r * 0.98, k + 1, 0.4 * r), at(r * 1.1, k + 1, 0.4 * r), at(r * 1.1, k, 0.4 * r)], PALE, (0, 0, 1))
         quad(s, [at(r * 0.98, k, 0.3 * r), at(r * 0.98, k + 1, 0.3 * r), at(r * 0.98, k + 1, 0.4 * r), at(r * 0.98, k, 0.4 * r)], PALE, (-out[0], -out[1], 0))
         quad(s, [at(r * 1.1, k, 0.14 * r), at(r * 1.1, k + 1, 0.14 * r), at(r * 1.1, k + 1, 0.4 * r), at(r * 1.1, k, 0.4 * r)], PALE, out)
         quad(s, [at(r * 0.98, k, 0.14 * r), at(r * 0.98, k + 1, 0.14 * r), at(r * 1.1, k + 1, 0.14 * r), at(r * 1.1, k, 0.14 * r)], PALE, (0, 0, -1))
         a = math.radians(45 * k)
-        s.hull([(math.sin(a + e) * r * 1.02, math.cos(a + e) * r * 1.02, 0.27 * r) for e in (-0.18, 0.18)] + [(math.sin(a) * r, math.cos(a) * r, z) for z in (0.16 * r, 0.38 * r)] + [(math.sin(a) * r * 1.42, math.cos(a) * r * 1.42, 0.3 * r)], TEAL if k % 2 else GOLD)
+        s.hull([(math.sin(a + e) * r * 1.02, math.cos(a + e) * r * 1.02, 0.27 * r) for e in (-0.18, 0.18)] + [(math.sin(a) * r, math.cos(a) * r, z) for z in (0.16 * r, 0.38 * r)] + [(math.sin(a) * r * 1.42, math.cos(a) * r * 1.42, 0.3 * r)], GOLD)
     return s
 
 
@@ -194,10 +199,8 @@ def dome_wall():
     side_block(s, 27.5, 30.4, 0, 27, SAND)
     side_block(s, 30.3, 31.5, 0, 2.2, DEEP)
     side_block(s, 27, 27.6, 0, 1.6, DEEP)
-    side_block(s, 30.3, 31.3, 24.2, 26.98, TEAL)
+    side_block(s, 30.3, 31.3, 24.2, 26.98, CLAY)
     side_block(s, 26.9, 27.6, 21.6, 26.95, BLUE)
-    for x in (-8.4, 0, 8.4):
-        s.hull([(x + a, y, z) for a, y in ((-3, 24.5), (3, 24.5), (0, 26.7)) for z in (31.2, 31.6)], GOLD)
     y = 2.4
     for row in range(4):  # uneven blocks beside the arch
         tall = 5.3
@@ -207,9 +210,9 @@ def dome_wall():
     for out in (True, False):
         one = Shape()
         band(one, 7.2, 1.8, 12.6, 21, 1.3, (0, 1.6), PALE)
-        band(one, 5.9, 1.8, 11.8, 19, 1.35, (0, 1.0), GOLD)
+        band(one, 5.9, 1.8, 11.8, 19, 1.35, (0, 1.0), HONEY)
         if out:
-            band(one, 4.6, 1.8, 11, 17, 1.35, (0, 0.55), TEAL)
+            band(one, 4.6, 1.8, 11, 17, 1.35, (0, 0.55), CLAY)
         fill(one, 4.7 if out else 6, 1.8, 11 if out else 11.8, 17 if out else 19, (-0.3, 0.2), DEEP if out else BLUE, 4)
         one.add(gem(4.3, (PALE, HONEY), 8, 0.72, 0.4), (0, 10.4, 0.22))
         for x in (-2.7, 0, 2.7):
@@ -234,7 +237,7 @@ def dome_lintel():
     """The great porch over the door: arch in arch, up to a stepped crest above the terrace."""
     s = Shape()
     over(s, 6.6, 15, 22.6, 26.98, 12.4, (27.4, 31.1), SAND)
-    over(s, 8.6, 15, 26, 34, 12.8, (31, 32.7), TEAL)
+    over(s, 8.6, 15, 26, 34, 12.8, (31, 32.7), CLAY)
     band(s, 6.6, 15, 15, 22.6, 1.1, (27, 34.2), PALE, 6, True)
     band(s, 7.7, 15, 15, 24.1, 1.0, (30.6, 33.5), GOLD, 6)
     band(s, 10.6, 15, 15, 29, 1.0, (32.5, 33.4), PALE)
@@ -242,9 +245,9 @@ def dome_lintel():
         block(s, sorted((side * 11.7, side * 13)), (15, 35.2), (30.9, 33.9), PALE)
         s.add(gem(1.8), (side * 9.6, 30.6, 32.75))
     block(s, (-13.4, 13.4), (34, 35.6), (30.8, 34.1), GOLD)
-    steps(s, 0, 35.6, (31.2, 33.6), 18, 8.4, TEAL, PALE, n=4)
+    steps(s, 0, 35.6, (31.2, 33.6), 18, 8.4, CLAY, PALE, n=4)
     for side in (-1, 1):
-        steps(s, side * 11.2, 35.6, (31.2, 33.6), 4, 4.5, SAFFRON)
+        steps(s, side * 11.2, 35.6, (31.2, 33.6), 4, 4.5, SAND, PALE)
     s.add(gem(3.2, (GOLD, PALE), 8, 0.45, 0.8), (0, 38.4, 33.65))
     return s
 
@@ -266,7 +269,7 @@ def dome_door():
 def parapet(s, z=30.1):
     block(s, (-12.2, 12.2), (DECK, DECK + 2.6), (z, z + 1.3), PALE)
     for x in (-8, 0, 8):
-        steps(s, x, DECK + 2.6, (z + 0.1, z + 1.2), 5.4, 3.6, TEAL)
+        steps(s, x, DECK + 2.6, (z + 0.1, z + 1.2), 5.4, 3.6, SAND, PALE)
 
 
 def deck(open_):
@@ -302,7 +305,7 @@ def flight():
     b = [turn((x, 0, z), 45)[[0, 2]] for x, z in ((-8, 21), (-8, 27.7))]
     s.hull([(x, y, z) for x, z in [*a, *b] for y in (7.4, 9.6)], SAND)
     for (x0, y0), (x1, y1) in zip([(-8, 1.2), (0, 6)], [(0, 6), (8, 10.4)]):
-        s.hull([(x, y + h, z) for x, y in ((x0, y0), (x1, y1)) for h in (-0.4, 2.6) for z in (20.5, 21.1)], TEAL)
+        s.hull([(x, y + h, z) for x, y in ((x0, y0), (x1, y1)) for h in (-0.4, 2.6) for z in (20.5, 21.1)], CLAY)
         s.hull([(x, y + h, z) for x, y in ((x0, y0), (x1, y1)) for h in (2.6, 3.3) for z in (20.3, 21.3)], GOLD)
     return s
 
@@ -315,7 +318,7 @@ def dome_column():
         one = Shape()
         for x, y, x1, y1 in [(a[0], a[1], b[0], b[1]) for a, b in zip(keel(6, 16.8, 24, 3), keel(6, 16.8, 24, 3)[1:])]:
             one.hull([(7.02 - x, y, z) for z in (-0.9, 0.9)] + [(7.02 - x1, y1, z) for z in (-0.9, 0.9)] + [(7.02 - q, 26.9, z) for q in (x, x1) for z in (-0.9, 0.9)], tone(SAND, 0.04))
-            one.hull([(7.02 - q, h + d, z) for q, h in ((x, y), (x1, y1)) for d in (-0.5, 0.6) for z in (-1.3, 1.3)], TEAL)
+            one.hull([(7.02 - q, h + d, z) for q, h in ((x, y), (x1, y1)) for d in (-0.5, 0.6) for z in (-1.3, 1.3)], CLAY)
         if side < 0:
             one = moved(one, yaw=180)
         s.add(one, yaw=side * 22.5)
@@ -358,22 +361,21 @@ def dome_shell():
         return lean(math.cos(a) * r, y, math.sin(a) * r)
     for i, ((r0, y0), (r1, y1)) in enumerate(zip(SHELL, SHELL[1:])):
         for k, (a, b) in enumerate(zip(cut, cut[1:])):
-            c = SAFFRON if (i + k) % 4 == 0 or (i - k) % 4 == 3 else shade(TEAL if (i + k) % 2 else BLUE, 1.08 - 0.02 * i)
+            c = tone(GOLD if rng.random() < 0.14 else mix(GILD, GOLD, 0.1 + 0.35 * rng.random()), 0.05)  # the gilding is worn through in places
             m, inner = math.radians((a + b) / 2), [r - (1.4 if r > 3 else 0.4) for r in (r0, r1)]
             quad(s, [at(a, r0, y0), at(b, r0, y0), at(b, r1, y1), at(a, r1, y1)], c, (math.cos(m), 0.05, math.sin(m)))
             quad(s, [at(a, inner[0], y0), at(b, inner[0], y0), at(b, inner[1], y1), at(a, inner[1], y1)], shade(GOLD, 0.95 + 0.06 * (k % 2)), (-math.cos(m), -0.05, -math.sin(m)))
         for d in cut[2:-1:2]:
-            s.hull([at(d + e, r + o, y) for r, y in ((r0, y0), (r1, y1)) for e in (-1.4 * 24 / max(r, 9), 1.4 * 24 / max(r, 9)) for o in (-0.2, 0.9)], PALE)
+            s.hull([at(d + e, r + o, y) for r, y in ((r0, y0), (r1, y1)) for e in (-1.4 * 24 / max(r, 9), 1.4 * 24 / max(r, 9)) for o in (-0.2, 0.9)], shade(GOLD, 1.1))
         for d in (-1, 1):  # the broad gold edge along the split
             s.hull([at(d * e, r + o, y) for r, y in ((r0, y0), (r1, y1)) for e in (80, 90) for o in ((-2.2 if r > 4 else -0.5), 1.7)], GOLD if i % 2 else shade(GOLD, 0.88))
     for k, (a, b) in enumerate(zip(np.linspace(-90, 90, 11), np.linspace(-90, 90, 11)[1:])):  # the rim, and stepped points hanging from it
-        s.hull([at(d, r, y) for d in (a, b) for r, y in ((16.4, 50.6), (19.8, 50.6), (16.4, 52.4), (20.4, 53))], PALE)
+        s.hull([at(d, r, y) for d in (a, b) for r, y in ((16.4, 50.6), (19.8, 50.6), (16.4, 52.4), (20.4, 53))], GOLD)
         m = (a + b) / 2
-        for w, y0, y1, c in ((5.4, 50.7, 48.8, TEAL), (3.2, 48.9, 47, SAFFRON), (1.2, 47.1, 45, GOLD)):
+        for w, y0, y1, c in ((5.4, 50.7, 48.8, GOLD), (3.2, 48.9, 47, shade(GOLD, 0.85))):
             s.hull([at(m + e * w * 1.6, r, y) for e in (-1, 1) for r in (17.4, 18.8) for y in (y0, y1)], c)
     path = [(13.2, 113, 4.4), (18.4, 119, 4.2), (20.6, 126, 3.6), (18.4, 133, 2.6), (13.6, 137.6, 1.6), (8.4, 140, 0.4)]
-    sweep(s, path, GOLD, PALE, 0.8)
-    sweep(s, [(17, 112, 2.6), (22.6, 115, 2.2), (25.6, 120.6, 1.4), (25.4, 126, 0.3)], TEAL, GOLD, 0.8)
+    sweep(s, path, GOLD, shade(GOLD, 1.2), 0.8)
     return s
 
 
@@ -406,7 +408,7 @@ def dome_light():
 def dial():
     """The sundial under the eye of the hall: three steps, a dish, and a needle that the sun above falls on."""
     s = Shape()
-    for k, (r, c) in enumerate(((7.6, STONE), (6.2, PALE), (4.8, TEAL))):
+    for k, (r, c) in enumerate(((7.6, STONE), (6.2, PALE), (4.8, CLAY))):
         lathe(s, (0, 0, 0), [(r, k * 0.95 - 0.1), (r, k * 0.95 + 0.8), (r - 0.25, k * 0.95 + 0.96)], lambda i, n, c=c: c if i else shade(c, 0.9), 16, step=0.86)
     lathe(s, (0, 0, 0), [(1.6, 2.8), (1.2, 4), (3.4, 5.2), (3.8, 5.8), (3.2, 5.8), (0.1, 5.0)], lambda i, k: (GOLD, GOLD, GOLD, PALE, SAFFRON)[i], 12)
     return s.hull([(x, y, z) for x, y, z in ((-0.3, 5.2, -1.4), (0.3, 5.2, -1.4), (-0.3, 5.2, 1.6), (0.3, 5.2, 1.6), (0, 10.5, -1.6))], GOLD)
@@ -421,36 +423,35 @@ def wall(half, post, big):
     s = Shape()
     block(s, (-half, half), (-WALL_FOOT, -7), (-7.6, 7.6), FOOT, (0.5, -0.5))
     block(s, (-half, half), (-7, 1.6), (-6.9, 6.9), shade(FOOT, 1.2), (0.5, -0.5))
-    block(s, (-half, half), (1.6, 2.6), (-6.5, 6.5), GOLD, (0.3, -0.3))
+    block(s, (-half, half), (1.6, 2.6), (-6.5, 6.5), shade(CLAY, 0.8), (0.3, -0.3))
     block(s, (-half, half), (2.6, 21.6), (-4.9, 5), SAND, (0.5, -0.5))
     for x in ((0,) if big else (-half / 2, half / 2)):
         one, h = Shape(), 7.4 if big else 4.2
         top = 19.4 if big else 17.6
         band(one, h, 2.6, 10.5, top, 1.1, (4.8, 6.3), PALE, 3)
-        band(one, h - 1.15, 2.6, 10, top - 1.7, 1.15, (4.8, 5.8), GOLD if big else CLAY, 3)
+        band(one, h - 1.15, 2.6, 10, top - 1.7, 1.15, (4.8, 5.8), CLAY, 3)
         if big:
-            band(one, h - 2.3, 2.6, 9.5, top - 3.4, 1.15, (4.8, 5.4), TEAL, 3)
+            band(one, h - 2.3, 2.6, 9.5, top - 3.4, 1.15, (4.8, 5.4), HONEY, 3)
         fill(one, h - (2.2 if big else 1.1), 2.6, 9.5, top - (3.4 if big else 1.7), (4, 5.05), DEEP, 3)
         one.add(gem(3.2 if big else 2.2), (0, 10, 5.12))
         s.add(one, (x, 0, 0))
         block(s, (x - h * 0.8, x + h * 0.8), (5, 15), (-5.4, -4.4), tone(CLAY), (0.2, 0))  # the town side
-        s.add(moved(gem(3.4 if big else 2.6, (TEAL, BLUE)), (x, 10, -5.25), 180))
+        s.add(moved(gem(3.4 if big else 2.6, (DEEP, shade(DEEP, 1.4)), thick=0.12), (x, 10, -5.25), 180))
     for y, tall in ((3, 5.6), (8.8, 5), (14, 4.6)):
         w = (half - 8.8) if big else 1.6
         for x in ((-half + 4.4, half - 1.4) if big else (0,)):
             a = (x - 1.5, x + 1.4) if big else (x - w + 0.6, x + w - 0.6)
             block(s, a, (y, y + tall - 0.25), (4.4, 5.3 + rng.uniform(0, 0.4)), tone((CLAY, HONEY, STONE)[int(rng.integers(3))], 0.07))
-    block(s, (-half, half), (21.6, 24.2), (-5.6, 5.9), TEAL, (-0.3, 0.5))
-    n = 5
-    for k in range(n):
-        x = -half + 4.6 + (2 * half - 6) * k / (n - 1)
-        s.hull([(x + a, y, z) for a, y in ((-2, 21.9), (2, 21.9), (0, 23.9)) for z in (5.6, 6.6)], PALE if k % 2 else GOLD)
+    block(s, (-half, half), (21.6, 24.2), (-5.6, 5.9), CLAY, (-0.3, 0.5))
+    for k in range(7):  # beam ends of the floor of the walk
+        x = -half + 3.4 + (2 * half - 5) * k / 6
+        s.beam((x, 22.9, 5), (x, 22.9 + rng.uniform(-0.1, 0.1), 7.2 + rng.uniform(-0.3, 0.4)), 0.95, tone(WOOD, 0.1), 5)
     block(s, (-half, half), (24.2, 25), (-6.2, 6.7), PALE)
     block(s, (-half, half), (25, 26.6), (-6, -5.1), PALE)
     for k in range(3):
-        steps(s, -half + 7.2 + k * 8.4, 25, (4.4, 6.4), 7.4, 6.6, (SAND, HONEY, SAND)[k])
+        steps(s, -half + 7.2 + k * 8.4, 25, (4.4, 6.4), 7.4, 6.6, (SAND, HONEY, SAND)[k], PALE)
     x = -post  # the pier that hides the joint
-    for w, y0, y1, q, c in ((3.4, -WALL_FOOT, 3, 8.8, FOOT), (3, 3, 14, 7.6, CLAY), (2.7, 14, 15, 7.8, GOLD), (2.5, 15, 27, 7, CLAY), (3, 27, 28.2, 7.6, GOLD), (2.1, 28.2, 32.4, 5.6, TEAL), (1.3, 32.4, 35, 3.6, PALE)):
+    for w, y0, y1, q, c in ((3.4, -WALL_FOOT, 3, 8.8, FOOT), (3, 3, 14, 7.6, CLAY), (2.7, 14, 15, 7.8, PALE), (2.5, 15, 27, 7, CLAY), (3, 27, 28.2, 7.6, PALE), (2.1, 28.2, 32.4, 5.6, CLAY), (1.3, 32.4, 35, 3.6, PALE)):
         block(s, (x - w, x + w), (y0, y1), (-q, q), c, (0.3, -0.3))
     s.hull([(x + a, 38 + b, z) for a, b, z in ((-1.5, 0, 0), (1.5, 0, 0), (0, 0, 1.5), (0, 0, -1.5), (0, 3.4, 0), (0, -3.1, 0))], GOLD)
     for y0, y1 in ((4, 13), (16, 26)):
@@ -464,12 +465,12 @@ def crown(half):
     """The wall's mirage: the same battlements upside down, points to points. y = 0 is the tips it hangs over."""
     s = Shape()
     for k in range(3):
-        steps(s, -half + 7.2 + k * 8.4, 7.6, (-1, 1), 7.4, 6.6, TEAL, GOLD, -1)
+        steps(s, -half + 7.2 + k * 8.4, 7.6, (-1, 1), 7.4, 6.6, HAZE, HAZE, -1)
     long = (-half + 3.4, half - 0.6)
-    block(s, long, (7.6, 9.2), (-1.3, 1.3), BLUE)
-    block(s, (long[0] - 0.3, long[1] + 0.3), (9.2, 9.9), (-1.6, 1.6), GOLD)
+    block(s, long, (7.6, 9.2), (-1.3, 1.3), shade(HAZE, 0.9))
+    block(s, (long[0] - 0.3, long[1] + 0.3), (9.2, 9.9), (-1.6, 1.6), shade(HAZE, 1.1))
     for k in range(2):
-        s.hull([(-half + 7.2 + k * 16.8 + a, 9.8 + b, z) for a, b in ((-1.6, 0), (1.6, 0), (0, 2.6)) for z in (-0.6, 0.6)], PALE)
+        s.hull([(-half + 7.2 + k * 16.8 + a, 9.8 + b, z) for a, b in ((-1.6, 0), (1.6, 0), (0, 2.6)) for z in (-0.6, 0.6)], HAZE)
     return s
 
 
@@ -481,7 +482,7 @@ def turret():
     shells round a little sun."""
     s, up = Shape(), TURRET
     lathe(s, (0, 0, 0), [(11.6, -WALL_FOOT), (10.8, 1.8), (10.9, 2.8), (9.6, 3.2), (9, 28), (8.7, 28 + up), (10.8, 31.4 + up), (10.8, 33 + up), (9.8, 33.2 + up), (0.1, 33.4 + up)],
-          lambda i, k: (FOOT, GOLD, GOLD, (SAND, CLAY)[k % 2], (HONEY, STONE)[k % 2], TEAL, GOLD, PALE, STONE)[i], 8)
+          lambda i, k: (FOOT, GOLD, GOLD, (SAND, CLAY)[k % 2], (HONEY, STONE)[k % 2], CLAY, PALE, PALE, STONE)[i], 8)
     for k in range(8):
         one = Shape()
         if k % 2 == 0:
@@ -489,9 +490,9 @@ def turret():
             fill(one, 2.05, 5, 17, 22.5, (7.6, 9.05), DEEP, 3)
             one.add(gem(1.5), (0, 15, 9.1))
         else:
-            one.add(gem(2.4, (TEAL, BLUE)), (0, 20, 8.75))
+            one.add(gem(2.4, (DEEP, shade(DEEP, 1.4)), thick=0.12), (0, 20, 8.85))
         if k % 2 == 0:
-            one.add(gem(2, (TEAL, BLUE)), (0, 35, 8.3))
+            one.add(gem(2, (DEEP, shade(DEEP, 1.4)), thick=0.12), (0, 35, 8.4))
         steps(one, 0, 33 + up, (8.4, 9.7), 5.6, 4.6, HONEY if k % 2 else SAND, n=2)
         s.add(one, yaw=45 * k)
     for side in (0, 180):
@@ -502,14 +503,14 @@ def turret():
         for (r0, y0), (r1, y1) in zip(line, line[1:]):
             for k, (a, b) in enumerate(zip((-85, -28, 28), (-28, 28, 85))):
                 m = math.radians((a + b) / 2)
-                quad(one, [at(a, r0, y0), at(b, r0, y0), at(b, r1, y1), at(a, r1, y1)], (TEAL, SAFFRON, BLUE)[k], (math.cos(m), 0.1, math.sin(m)))
+                quad(one, [at(a, r0, y0), at(b, r0, y0), at(b, r1, y1), at(a, r1, y1)], tone(SAND, 0.08), (math.cos(m), 0.1, math.sin(m)))
                 quad(one, [at(a, r0 - 0.5, y0), at(b, r0 - 0.5, y0), at(b, r1 - 0.5, y1), at(a, r1 - 0.5, y1)], GOLD, (-math.cos(m), -0.1, -math.sin(m)))
             for d in (-1, 1):  # gold edges along the split
                 a, b, c, e = ([at(d * q, r + o, y) for r, y in ((r0, y0), (r1, y1))] for q, o in ((78, 0.6), (92, 0.6), (92, -0.6), (78, -0.6)))
                 for p, q, out in ((a, b, (0.2, 0, d)), (b, c, (-1, 0, 0)), (c, e, (0, 0, -d))):
                     quad(one, [p[0], q[0], q[1], p[1]], GOLD, out)
         sweep(one, [(5.2, 32.6 + up, 1.6), (7.2, 35 + up, 1.4), (6.6, 38.6 + up, 1.2)], GOLD)
-        sweep(one, [(4.4, 54 + up, 1.4), (6, 57.4 + up, 1.1), (4.6, 61.4 + up, 0.3)], GOLD, PALE)
+        sweep(one, [(4.4, 54 + up, 1.2), (5, 57.4 + up, 0.8), (4.6, 60.4 + up, 0.3)], GOLD)
         s.add(one, yaw=side)
     return s
 
@@ -521,7 +522,7 @@ GATE_HALF, GATE_SPRING, GATE_PEAK, GATE_TOP = 21.6, 37, 60, 66
 def gate_pier(wide, deep):
     """A stepped tower beside the road, the same from both sides. Its own middle is x = 0."""
     s, w, d = Shape(), wide / 2, deep / 2
-    levels = [(0, -20, 3, FOOT), (0.5, 3, 4.6, GOLD), (0.6, 4.6, 24, SAND), (0.3, 24, 26, PALE), (1.4, 26, 46, HONEY), (1.0, 46, 47.8, GOLD), (2.2, 47.8, 63, SAND), (1.7, 63, 65, TEAL), (3.2, 65, 71, CLAY), (2.8, 71, 72.4, GOLD), (4.4, 72.4, 77, TEAL), (5.6, 77, 80.4, PALE)]
+    levels = [(0, -20, 3, FOOT), (0.5, 3, 4.6, shade(CLAY, 0.8)), (0.6, 4.6, 24, SAND), (0.3, 24, 26, PALE), (1.4, 26, 46, HONEY), (1.0, 46, 47.8, PALE), (2.2, 47.8, 63, SAND), (1.7, 63, 65, PALE), (3.2, 65, 71, CLAY), (2.8, 71, 72.4, PALE), (4.4, 72.4, 77, HONEY), (5.6, 77, 80.4, PALE)]
     for k, (inset, y0, y1, c) in enumerate(levels):
         z = d - inset * 1.5
         block(s, (-w + inset, w - inset), (y0, y1), (-z, z), c, (0.35, -0.35) if y1 - y0 > 5 else (0, 0))
@@ -529,7 +530,7 @@ def gate_pier(wide, deep):
         one = Shape()
         for half, foot, spring, peak, z in ((4.9, 4.6, 14, 20.6, d - 0.9), (4.2, 27, 36, 42.4, d - 2.1), (3.4, 48.4, 55, 60, d - 3.3)):
             band(one, half, foot, spring, peak, 1.0, (z - 0.3, z + 1.1), PALE)
-            band(one, half - 1.1, foot, spring - 0.5, peak - 1.7, 1.1, (z - 0.3, z + 0.6), GOLD if foot < 30 else TEAL)
+            band(one, half - 1.1, foot, spring - 0.5, peak - 1.7, 1.1, (z - 0.3, z + 0.6), CLAY)
             fill(one, half - 1.05, foot, spring - 0.5, peak - 1.7, (z - 1.6, z + 0.15), DEEP, 4)
         for k in range(5):  # coursed stones on both sides of the arch
             for side in (-1, 1):
@@ -537,9 +538,9 @@ def gate_pier(wide, deep):
         s.add(one, yaw=turned)
     for side in (-1, 1):  # ribs up the faces beside the road, inside the footprint
         for z in (-6, 0, 6):
-            block(s, sorted((side * (w - 1.1), side * (w - 0.15))), (6, 23), (z - 1.4, z + 1.4), CLAY if z else TEAL)
+            block(s, sorted((side * (w - 1.1), side * (w - 0.15))), (6, 23), (z - 1.4, z + 1.4), CLAY)
         for z in (-1, 1):
-            steps(s, side * (w - 2.6), 47.7, sorted((z * (d - 5), z * (d - 2.9))), 3.4, 4.6, TEAL)
+            steps(s, side * (w - 2.6), 47.7, sorted((z * (d - 5), z * (d - 2.9))), 3.4, 4.6, SAND, PALE)
     s.hull([(a, 84 + b, z) for a, b, z in ((-2.4, 0, 0), (2.4, 0, 0), (0, 0, 2.4), (0, 0, -2.4), (0, 6, 0), (0, -4, 0))], GOLD)
     return s
 
@@ -549,36 +550,27 @@ def gate_arch(edge):
     s = Shape()
     over(s, GATE_HALF, GATE_SPRING, GATE_PEAK, GATE_TOP, edge, (-5, 5), SAND, 8)
     band(s, GATE_HALF, GATE_SPRING, GATE_SPRING, GATE_PEAK, 1.7, (-9, 9), PALE, 8, True)
-    band(s, GATE_HALF + 1.7, GATE_SPRING, GATE_SPRING, GATE_PEAK + 2.2, 1.5, (-7.4, 7.4), GOLD, 8, True)
-    for z in (-1, 1):
-        for k in range(1, 8):  # stepped teeth of tile round the bow
-            x, y = keel(GATE_HALF + 3.6, GATE_SPRING, GATE_PEAK + 4, 8)[k]
-            for side in (-1, 1):
-                if y < GATE_TOP - 1.5:
-                    s.hull([(side * x + a, y + b, z * q) for a, b in ((-1.3, 0), (1.3, 0), (0, 1.5), (0, -1.5)) for q in (4.6, 5.6)], TEAL if k % 2 else SAFFRON)
-    for y0, y1, q, c in ((GATE_TOP, GATE_TOP + 1.6, 7, GOLD), (GATE_TOP + 1.6, GATE_TOP + 4, 5.6, TEAL)):
+    band(s, GATE_HALF + 1.7, GATE_SPRING, GATE_SPRING, GATE_PEAK + 2.2, 1.5, (-7.4, 7.4), CLAY, 8, True)
+    for y0, y1, q, c in ((GATE_TOP, GATE_TOP + 1.6, 7, PALE), (GATE_TOP + 1.6, GATE_TOP + 4, 5.6, CLAY)):
         block(s, (-edge + 0.4, edge - 0.4), (y0, y1), (-q, q), c)
     for k in range(-3, 4):
         if k:
             for z in ((-5.4, -3.6), (3.6, 5.4)):
-                steps(s, k * 6.6, GATE_TOP + 4, z, 6, 5, SAND)
+                steps(s, k * 6.6, GATE_TOP + 4, z, 6, 5, SAND, PALE)
     return s
 
 
 def gate_rays():
-    """The sun over the gate, and its mirage below: a fan of gold rays standing up, and a smaller one hanging in the bow."""
+    """What holds the light over the gate: a great ring of worn bronze, broken at the top where the heat went through it, and a small one in the bow."""
     s = Shape()
-    for k in range(13):
-        a = math.radians(-84 + 14 * k)
-        far, w = (27, 0.16) if k % 2 == 0 else (19.5, 0.13)
-        s.hull([(math.sin(a + e) * r, math.cos(a + e) * r, z) for e, r, z in ((-w, 11, 0), (w, 11, 0), (0, 10, 1), (0, 10, -1), (0, far, 0), (-w * 0.5, far * 0.72, 0.5), (w * 0.5, far * 0.72, -0.5))], GOLD if k % 2 == 0 else SAFFRON)
-    for k in range(9):
-        a = math.radians(180 - 60 + 15 * k)
-        far = 12.6 if k % 2 == 0 else 9
-        s.hull([(math.sin(a + e) * r, math.cos(a + e) * r - 13, z) for e, r, z in ((-0.13, 4.6, 0), (0.13, 4.6, 0), (0, 4.4, 0.7), (0, 4.4, -0.7), (0, far, 0))], TEAL if k % 2 == 0 else GOLD)
-    ring = np.radians(np.linspace(-92, 92, 13))
-    for k, (a, b) in enumerate(zip(ring, ring[1:])):
-        s.hull([(math.sin(t) * r, math.cos(t) * r, z) for t in (a, b) for r, z in ((8.2, 1.5), (8.2, -1.5), (10.4, 1.1), (10.4, -1.1))], PALE if k % 2 else TEAL)
+    for (r, w, z, y, a0, a1, n) in ((11.4, 2.6, 1.6, 0, -158, 146, 26), (4.4, 1.0, 0.7, -14.6, -180, 180, 16)):
+        t = np.radians(np.linspace(a0, a1, n + 1))
+        for k, (a, b) in enumerate(zip(t, t[1:])):
+            a, b = math.pi - a, math.pi - b  # the gap is at the top
+            c = tone(GOLD if k % 5 else shade(GOLD, 1.25), 0.07)
+            s.hull([(math.sin(q) * e, math.cos(q) * e + y, d * z) for q in (a, b) for e, d in ((r, -0.7), (r, 0.7), (r + w * 0.5, -1), (r + w * 0.5, 1), (r + w, -0.6), (r + w, 0.6))], c)
+    for a, long in ((math.radians(24), 5), (math.radians(-36), 3.4)):  # its torn ends
+        s.hull([(math.sin(a) * e + math.cos(a) * d, math.cos(a) * e - math.sin(a) * d, z) for e, d, z in ((11.8, 0, 0.9), (13.8, 0, 0.9), (11.8, 0, -0.9), (13.8, 0, -0.9))] + [(math.sin(a * 0.45) * (13.4 + long * 0.3), math.cos(a * 0.45) * (13.4 + long * 0.3), 0)], GOLD)
     return s
 
 
@@ -602,11 +594,11 @@ def banner():
     bend = (0, 0.5, 0.1, 0.6, 0.2)
     for k in range(4):
         a, b = -k * 4.6, -(k + 1) * 4.6
-        for x0, x1, c in ((-w, -w + 0.6, SAFFRON), (-w + 0.6, w - 0.6, (RED, shade(RED, 1.12))[k % 2]), (w - 0.6, w, SAFFRON)):
+        for x0, x1, c in ((-w, w, shade(RED, 1 - 0.05 * k)),):
             s.hull([(x, y, z + d) for x in (x0, x1) for y, z in ((a, bend[k]), (b, bend[k + 1])) for d in (0, 0.25)], c)
     for k in (-1, 0, 1):
-        s.hull([(k * 1.8 + x, y, 0.2 + d) for x, y in ((-0.88, -18.4), (0.88, -18.4), (0, -22.4 + abs(k) * 1.2)) for d in (0, 0.25)], TEAL if k else GOLD)
-    return s.add(gem(2.1, (GOLD, PALE), 8, 0.45, 0.4), (0, -7, 0.9))
+        s.hull([(k * 1.8 + x, y, 0.2 + d) for x, y in ((-0.88, -18.4), (0.88, -18.4), (0, -22.4 + abs(k) * 1.2)) for d in (0, 0.25)], shade(RED, 0.8))
+    return s.add(gem(2.1, (GOLD, shade(GOLD, 1.2)), 8, 0.45, 0.4), (0, -7, 0.9))
 
 
 # ---------------------------------------------------------------- the three wells
@@ -617,7 +609,7 @@ HUB = 43
 def bowl(s, up=1):
     """The well's own shape, or with up = -1 the same upside down."""
     rings = [(8.6, 0), (8.6, 1.1), (7.4, 1.1), (7.4, 2.1), (6.2, 2.1), (6, 4.2), (6.5, 4.6), (6.5, 5.2), (5, 5.2), (4.9, 3)]
-    colors = (STONE, PALE, CLAY, PALE, TEAL, GOLD, PALE, PALE, BLUE)
+    colors = (STONE, PALE, CLAY, PALE, CLAY, GOLD, PALE, PALE, DEEP)
     pick = lambda i, k: shade((colors if up > 0 else colors[::-1])[i], (1, 0.93)[k % 2])  # noqa: E731
     lathe(s, (0, 0, 0), rings if up > 0 else [(r, -y) for r, y in rings][::-1], pick, 12)
     for k in range(8):
@@ -636,7 +628,7 @@ def twin():
     """y = 0 is the lip of the first well's mirage; it hangs mouth down, crowned with a star."""
     s = bowl(Shape(), -1)
     s.verts = [(x, y + 5.2, z) for x, y, z in s.verts]
-    lathe(s, (0, 0, 0), [(8.4, 5.2), (7, 6.4), (3.6, 7.2), (1.4, 9), (0.1, 12.6)], lambda i, k: (GOLD, TEAL if k % 2 else BLUE, TEAL, GOLD)[i], 8)
+    lathe(s, (0, 0, 0), [(8.4, 5.2), (7, 6.4), (3.6, 7.2), (1.4, 9), (0.1, 12.6)], lambda i, k: (GOLD, SAND if k % 2 else HONEY, CLAY, GOLD)[i], 8)
     return s
 
 
@@ -660,10 +652,10 @@ def rising():
 
 def hub():
     """A star of two squares that hangs over the middle of the square and turns."""
-    s = khatam(Shape(), 14, -0.6, 1.5, 1.3, (GOLD, TEAL))
+    s = khatam(Shape(), 14, -0.6, 1.5, 1.3, (GOLD, shade(GOLD, 0.8)))
     for k in range(8):
         a = math.radians(45 * k)
-        s.hull([(math.sin(a + e) * r, y, math.cos(a + e) * r) for e, r, y in ((-0.07, 13.6, 0.2), (0.07, 13.6, 0.2), (0, 13.6, 1.6), (0, 13.6, -1.2), (0, 17.2 if k % 2 else 19, 0.2))], PALE)
+        s.hull([(math.sin(a + e) * r, y, math.cos(a + e) * r) for e, r, y in ((-0.07, 13.6, 0.2), (0.07, 13.6, 0.2), (0, 13.6, 1.6), (0, 13.6, -1.2), (0, 17.2 if k % 2 else 19, 0.2))], GOLD)
     return s
 
 
@@ -697,7 +689,7 @@ def square(P):
 
     def at(a, r):
         return P[0] + math.sin(a) * r, P[1] + math.cos(a) * r
-    for r, w, count, pick in ((9, 2, 16, (TEAL, BLUE)), (31.4, 2.2, 44, (PALE, TEAL, PALE, CLAY))):
+    for r, w, count, pick in ((9, 2, 16, (STONE, CLAY)), (31.4, 2.2, 44, (PALE, STONE, SAND, CLAY))):
         for k in range(count):
             t = [2 * math.pi * (k + e) / count for e in (0.03, 0.97)]
             lay(s, [at(a, r + d) for a in t for d in (-w / 2, w / 2)], 0.16, tone(pick[k % len(pick)], 0.05))
@@ -709,7 +701,7 @@ def square(P):
                 w0, w1 = (side * math.atan(wide * min(r - 9.5, far - r, 6) / 6 / r) for r in (r0, r1))
                 pts = [at(a, r0), at(a, r1)] + ([at(a + w0, r0)] if abs(w0) > 0.004 else []) + ([at(a + w1, r1)] if abs(w1) > 0.004 else [])
                 if len(pts) > 2:
-                    lay(s, pts, 0.24, ((GOLD, SAFFRON) if k % 2 == 0 else (RED, RUST))[side > 0])
+                    lay(s, pts, 0.24, tone(((STONE, shade(STONE, 0.88)) if k % 2 == 0 else (CLAY, shade(CLAY, 0.88)))[side > 0], 0.05))
     return s
 
 
@@ -722,7 +714,7 @@ def pylon():
     lathe(s, (0, 0, 0), [(4.4, -9), (4.2, 0.6), (4.3, 1.4), (3.2, 1.6), (3.1, 3.6), (3.3, 4.2), (2.4, 4.4)], lambda i, k: (FOOT, GOLD, STONE, STONE, GOLD, GOLD)[i], 8)
     lathe(s, (0, 0, 0), [(2.3, 4.3), (2.0, 20), (1.7, 20.2), (1.5, 36), (1.25, 36.2), (1.0, 49)], lambda i, k: (((CLAY, SAND), (GOLD, GOLD), (SAND, PALE), (GOLD, GOLD), (PALE, SAND))[i])[k // 2 % 2], 16, step=0.86)
     for y, r in ((12, 2.7), (20, 2.7), (36, 2.2)):
-        lathe(s, (0, y, 0), [(r * 0.7, -0.7), (r, -0.3), (r, 0.3), (r * 0.7, 0.7)], TEAL if y == 12 else GOLD, 6)
+        lathe(s, (0, y, 0), [(r * 0.7, -0.7), (r, -0.3), (r, 0.3), (r * 0.7, 0.7)], GOLD, 6)
     for turned in (0, 180):
         one = sweep(Shape(), [(0.4, 46, 1.7), (4, 48.6, 1.6), (6.6, 53, 1.4), (7.1, 58.4, 1.1), (5.6, 63.6, 0.4)], GOLD, PALE)
         s.add(one, yaw=turned)
@@ -750,7 +742,7 @@ SPAN = 52
 def sail(high=25):
     """Three long cloths across a street, each with its own sag. Runs along Z between two masts SPAN apart; y = 0 is the masts' foot."""
     s, n = Shape(), 9
-    for x, w, sag, c in ((-5, 4.2, 4.6, (RED, EMBER)), (0, 4.6, 3.2, (PALE, SAFFRON)), (5, 4.2, 5.4, (TEAL, BLUE))):
+    for x, w, sag, c in ((-5, 4.2, 4.6, (RED, shade(RED, 0.95))), (0, 4.6, 3.2, (SAND, shade(SAND, 0.95))), (5, 4.2, 5.4, (TEAL, shade(TEAL, 0.95)))):
         lift = high + 0.3 + 2.6 * (x / 8) ** 2
         for k in range(n):
             rows = []
@@ -777,7 +769,7 @@ def camp_deck(tiers=7):
     for k in range(6):  # cushions on low blocks
         a = math.radians(60 * k + 30)
         x, z = math.sin(a) * 6.6, math.cos(a) * 6.6
-        s.box((x, 0.5, z), (3.4, 1.1, 2), (TEAL, CLAY, DEEP)[k % 3], 60 * k + 30)
+        s.box((x, 0.5, z), (3.4, 1.1, 2), (WOOD, CLAY, STONE)[k % 3], 60 * k + 30)
         s.box((x, 1.35, z), (3, 0.7, 1.8), (RED, SAFFRON, PALE)[k % 3], 60 * k + 30, top=0.86)
     return s
 
@@ -790,7 +782,7 @@ def camp_tent():
         a = math.radians(45 * k)
         far, y = (16.6, 14.4) if k % 2 == 0 else (13.4, 18.4)
         tip = (math.sin(a) * far, y, math.cos(a) * far)
-        for side, c in ((-1, (RED, TEAL)[k % 2]), (1, (EMBER, BLUE)[k % 2])):
+        for side, c in ((-1, RED), (1, shade(RED, 0.88))):
             b = math.radians(45 * k + side * 22.5)
             low = (math.sin(b) * 9.4, 19.6, math.cos(b) * 9.4)
             mid = (math.sin(a) * 9, 20.6 if k % 2 == 0 else 21.4, math.cos(a) * 9)
@@ -815,12 +807,13 @@ def fire():
 
 # ---------------------------------------------------------------- street furniture
 def lamp():
-    """A stepped post with an arm like a new moon."""
+    """A post a little out of true, with an arm braced in bronze that the light hangs from."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(1.7, -3), (1.7, 0.5), (1.3, 0.7), (1.3, 1.6), (0.9, 1.8), (0.7, 3.4)], lambda i, k: (FOOT, GOLD, TEAL, GOLD, CLAY)[i], 6)
-    s.beam((0, 3.2, 0), (0, 10.6, 0), 0.72, PALE, 6).box((0, 7, 0), (1.1, 0.5, 1.1), GOLD, 45)
-    one = sweep(Shape(), [(0, 10.2, 0.9), (-1.5, 11.6, 0.85), (-1.9, 13.6, 0.8), (-0.9, 15.4, 0.7), (1.1, 16, 0.55), (2.6, 15.2, 0.2)], GOLD, PALE)
-    return s.add(moved(one, yaw=-90))
+    lathe(s, (0, 0, 0), [(1.7, -3), (1.7, 0.5), (1.3, 0.7), (1.3, 1.6), (0.9, 1.8), (0.7, 3.4)], lambda i, k: (FOOT, STONE, CLAY, STONE, CLAY)[i], 6)
+    s.beam((0, 3.2, 0), (0.15, 17, -0.3), 0.8, WOOD, 6).box((0.05, 7, -0.1), (1.0, 0.6, 1.0), GOLD, 45)
+    s.beam((0.12, 15.7, -1.2), (0.12, 15.9, 3.1), 0.55, WOOD, 5)
+    s.beam((0.1, 12.6, -0.2), (0.12, 15.6, 1.9), 0.35, GOLD, 5)
+    return s.beam((0.12, 15.8, 2.6), (0.12, 14.6, 2.6), 0.2, GOLD, 4)
 
 
 def bench():
@@ -828,7 +821,7 @@ def bench():
     s = Shape()
     block(s, (-4.6, 4.6), (-3.5, 1.5), (-1, 1), CLAY)
     block(s, (-5, 5), (1.5, 2.2), (-1.4, 1.5), PALE)
-    block(s, (-4.4, 4.4), (2.2, 5), (-1.6, -0.9), TEAL, (-0.3, -0.3))
+    block(s, (-4.4, 4.4), (2.2, 5), (-1.6, -0.9), CLAY, (-0.3, -0.3))
     block(s, (-4.6, 4.6), (5, 5.5), (-2.1, -1.1), GOLD)
     for x in (-5.2, 5.2):
         block(s, (x - 0.7, x + 0.7), (-3.5, 3.4), (-1.7, 1.7), SAND)
@@ -840,7 +833,7 @@ def bench():
 
 def palm():
     s = Shape()
-    lathe(s, (0, 0, 0), [(4.2, -4), (4.2, 0.5), (4.5, 0.8), (4.1, 1), (4.4, 2.8), (4.8, 3), (4.8, 3.6), (3.8, 3.6), (3.6, 3.1), (0.1, 3.3)], lambda i, k: (FOOT, GOLD, GOLD, (TEAL, BLUE)[k // 2 % 2], PALE, PALE, PALE, DEEP, 0x7A5A3A)[i], 8)
+    lathe(s, (0, 0, 0), [(4.2, -4), (4.2, 0.5), (4.5, 0.8), (4.1, 1), (4.4, 2.8), (4.8, 3), (4.8, 3.6), (3.8, 3.6), (3.6, 3.1), (0.1, 3.3)], lambda i, k: (FOOT, GOLD, GOLD, (CLAY, HONEY)[k // 2 % 2], PALE, PALE, PALE, DEEP, 0x7A5A3A)[i], 8)
     path = [(0, 3, 0), (0.7, 6.4, 0.2), (1.0, 9.8, 0.2), (0.9, 13.2, 0), (0.4, 16.6, -0.1)]
     for k, (a, b) in enumerate(zip(path, path[1:])):
         s.beam(a, b, 1.5 - 0.14 * k, shade(WOOD, 1.5 if k % 2 else 1.25), 6)
@@ -1043,7 +1036,7 @@ def main():
     half = pitch / 2 + 0.5
     kit.mesh("SW_WALL_ARCADE", wall(half, pitch / 2, False))
     kit.mesh("SW_WALL_ARCH", wall(half, pitch / 2, True))
-    kit.mesh("SW_WALL_MIRAGE", crown(half), solid=False, anim="Float")
+    kit.mesh("SW_WALL_MIRAGE", crown(half), solid=False, anim="Float", clear=0.45)
     kit.mesh("SW_TURRET", turret())
     kit.fit("SW_TURRET", "SW_SUN_GLOW", (0, 44.4 + TURRET, 0), scale=0.25)
     for name in ("SW_WALL_ARCADE", "SW_WALL_ARCH"):

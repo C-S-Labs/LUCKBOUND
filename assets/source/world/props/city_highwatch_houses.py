@@ -22,6 +22,7 @@ PALE, FOOT, STONE, COPPER, DEEP, WOOD, LIGHT = (T[k] for k in ("PALE", "FOOT", "
 SLATE, BONE, STEEL, MIST = T["WALLS"]
 NAVY, TEAL, VIOLET, VERDI = T["ROOFS"]
 AMBER, FLAME = T["ACCENT"]
+EDGE = shade(STONE, 0.9)  # dressed stone of frames and corners; PALE is only for blades that meet the sky
 PANE, STRAW, HIDE = 0xE0A85A, 0xC9A866, 0x9A6B48
 LIME, LEAF = shade(BONE, 1.14), (shade(COPPER, 0.78), shade(COPPER, 0.66))  # pale walls; the leaves of doors
 LEAFY, EARTH, BLOOM = (0x5F7F48, 0x7B9650), (0x6E6048, 0x61543F), (0x8A6BC4, 0xE5A53A, 0xDCE3EE)  # what grows, bare soil, flowers
@@ -90,7 +91,7 @@ def cut_ring(half, y, c, at=(0, 0)):
     return [(p + at[0], y, q + at[1]) for p, q in ((c - x, z), (x - c, z), (x, z - c), (x, c - z), (x - c, -z), (c - x, -z), (-x, c - z), (-x, z - c))]
 
 
-def mass(s, y0, y1, lo, hi, color, front=(4, 2), side=(3, 2), back=None, c=1.4, trim=PALE, at=(0, 0), over=(0, 0), lift=0.35, skew=0.05, bare=0.0, caps=True):
+def mass(s, y0, y1, lo, hi, color, front=(4, 2), side=(3, 2), back=None, c=1.4, trim=EDGE, at=(0, 0), over=(0, 0), lift=0.35, skew=0.05, bare=0.0, caps=True):
     """A block of wall that may lean: a dark core whose cut corners show as trims between the plates on its faces. back defaults to
     fewer plates than the front. bare leaves the lowest part, which is under the ground, without plates. caps are its two level faces, left out where nothing shows them."""
     ring = [cut_ring(lo, y0, c, at), cut_ring(hi, y1, c, (at[0] + over[0], at[1] + over[1]))]
@@ -109,7 +110,7 @@ def belt(s, half, y, color, c=1.4, at=(0, 0), caps=False):
     return s.poly(cut_ring(half, y[0], c, at) + cut_ring(half, y[1], c, at), [(k, (k + 1) % 8, (k + 1) % 8 + 8, k + 8) for k in range(8)] + ([tuple(range(7, -1, -1)), tuple(range(8, 16))] if caps else []), color)
 
 
-def port(s, x, y, wide, high, z, frame=PALE, glass=PANE, out=0.8, rim=0.4, lean=None):
+def port(s, x, y, wide, high, z, frame=EDGE, glass=PANE, out=0.8, rim=0.4, lean=None):
     """A narrow window with a slanting head in a deep frame, facing +Z. z is the wall; the pane stands 0.4 before it."""
     w, lean = wide / 2, (1 if x > 0 else -1) if lean is None else lean
     head = (high - wide * 0.45, high + wide * 0.45)[:: 1 if lean > 0 else -1]
@@ -130,7 +131,7 @@ def turned(s, one, yaw, at=(0, 0, 0)):
     return s.add(one, at, yaw)
 
 
-def fin(s, x, z, yaw, y0, y1, r0, r1, thick=0.8, color=PALE):
+def fin(s, x, z, yaw, y0, y1, r0, r1, thick=0.8, color=EDGE):
     """A buttress like an axe blade that sweeps out to its foot: its edge looks along +Z before it is turned, r0 out at the foot, r1 at the top."""
     one, n = Shape(), 3
     pts = [(a, y0 + (y1 - y0) * k / n, b) for k in range(n + 1) for a, b in ((-thick, 0), (0, r1 + (r0 - r1) * (1 - k / n) ** 2.4), (thick, 0))]
@@ -201,7 +202,7 @@ def strap(s, x, y0, y1, z, clamps=2, wide=0.5):
     return s
 
 
-def rafter(s, a, b, high, wide, color=PALE):
+def rafter(s, a, b, high, wide, color=EDGE):
     """The bright edge of a roof: a strip on edge from a to b."""
     a, b = np.array(a, float), np.array(b, float)
     side = np.cross(b - a, (0, 1, 0))
@@ -213,7 +214,7 @@ def rafter(s, a, b, high, wide, color=PALE):
 def footing(s, plated=STONE):
     """The dark foot of a house, worked as far down as a steep lot shows it."""
     mass(s, DOWN, -0.6, (13.9, 10.9), (13.1, 10), (shade(plated, 0.78), shade(plated, 0.66), shade(FOOT, 1.35)), (4, 3), (3, 2), (0, 0), 1.8, shade(plated, 0.95), lift=0.45, bare=0.4, skew=0.08, caps=False)
-    return belt(s, (13.3, 10.2), (-0.6, 0.35), shade(PALE, 0.86), 1.8, caps=True)
+    return belt(s, (13.3, 10.2), (-0.6, 0.35), shade(EDGE, 0.94), 1.8, caps=True)
 
 
 def foot_low():
@@ -262,10 +263,10 @@ def porch():
     """A door in its own blade of stone. y = 0 is its threshold, set at the height of the street: the house's floor may be far above it."""
     s = Shape()
     for q in (-1, 1):
-        s.hull([(q * x, y, z) for x, y, z in ((4.1, -6, 7), (5.9, -6, 7), (4.1, -6, 12.6), (5.3, -6, 12.6), (4.1, 14, 7), (5.2, 14, 7), (4.1, 14, 11.4), (4.6, 14, 11.4))], shade(PALE, 0.93))
+        s.hull([(q * x, y, z) for x, y, z in ((4.1, -6, 7), (5.9, -6, 7), (4.1, -6, 12.6), (5.3, -6, 12.6), (4.1, 14, 7), (5.2, 14, 7), (4.1, 14, 11.4), (4.6, 14, 11.4))], shade(EDGE, 0.93))
         plates(s, [(q * 4.25 - 0.55, 0.6, 12.35), (q * 4.25 + 0.55, 0.6, 12.35), (q * 4.25 + 0.5, 11.4, 11.6), (q * 4.25 - 0.5, 11.4, 11.6)], 1, 3, COPPER, 0.3)
     s.hull([(x, y, z) for x, y, z in ((-5.8, 12.3, 7), (5.8, 12.3, 7), (-5.8, 12.3, 12.6), (5.8, 12.3, 12.6), (-5.8, 13.6, 7), (5.8, 15.2, 7), (-5.8, 13.4, 12.9), (5.8, 15, 12.9))], NAVY)
-    s.hull([(x, y, z) for x, y, z in ((-6.2, 13.7, 7), (6.2, 15.4, 7), (-6.2, 13.5, 13.2), (6.2, 15.2, 13.2), (-6.2, 14.4, 7), (6.2, 16.6, 7), (-6.2, 14.1, 13.6), (6.2, 16.3, 13.6))], PALE)
+    s.hull([(x, y, z) for x, y, z in ((-6.2, 13.7, 7), (6.2, 15.4, 7), (-6.2, 13.5, 13.2), (6.2, 15.2, 13.2), (-6.2, 14.4, 7), (6.2, 16.6, 7), (-6.2, 14.1, 13.6), (6.2, 16.3, 13.6))], EDGE)
     slab(s, (-4.2, 4.2), (-0.4, 12.4), (8, 10.3), DEEP)
     for q in (-1, 1):  # two leaves, plated on the slant
         plates(s, [(min(q * 0.1, q * 3.95), 0.2, 10.3), (max(q * 0.1, q * 3.95), 0.2, 10.3), (max(q * 0.1, q * 3.95), 12, 10.3), (min(q * 0.1, q * 3.95), 12, 10.3)], 1, 3, LEAF, 0.4, 0.1)
@@ -281,12 +282,12 @@ def porch():
 
 
 # ---------------------------------------------------------------- the hanging storeys. y = 0 is their underside, the middle is the middle of the house
-def storey(s, color, grid=(5, 1), sides=(2, 1), glass=DEEP, band=PALE, trim=PALE):
+def storey(s, color, grid=(5, 1), sides=(2, 1), glass=DEEP, band=EDGE, trim=EDGE):
     """The walls of a hanging storey; the panes in its front are HH_TOP_GLOW."""
     mass(s, 0, EAVE, (12.4, 9.2), (13, 9.2), color, grid, sides, trim=trim)
     belt(s, (12.75, 9.45), (0.12, 0.9), band)
     for x in (-6, 6):  # seen from the room below
-        slab(s, (x - 0.5, x + 0.5), (-0.35, 0.05), (-8, 8), shade(PALE, 0.8))
+        slab(s, (x - 0.5, x + 0.5), (-0.35, 0.05), (-8, 8), shade(EDGE, 0.8))
     for x in SLITS:
         port(s, x, 1.7, 1.2, 4.2, 9.2, glass=glass, lean=1)
     for yaw, z in ((90, 12.7), (-90, 12.7), (180, 9.2)):
@@ -351,8 +352,8 @@ def top_split():
     for q, high, color, roof in ((-1, 17.5, LIME, TEAL), (1, 11, shade(LIME, 0.9), shade(TEAL, 1.15))):
         x = q * 6.9
         mass(s, 0, EAVE, (5.6, 9.2), (6, 9.2), color, (2, 1), (2, 1), c=1.0, at=(x, 0), over=(q * 0.1, 0))
-        belt(s, (5.9, 9.45), (0.12, 0.9), PALE, 1.0, (x, 0))
-        slab(s, (x - 0.5, x + 0.5), (-0.35, 0.05), (-8, 8), shade(PALE, 0.8))
+        belt(s, (5.9, 9.45), (0.12, 0.9), EDGE, 1.0, (x, 0))
+        slab(s, (x - 0.5, x + 0.5), (-0.35, 0.05), (-8, 8), shade(EDGE, 0.8))
         for a in (7, 10):
             port(s, a * q, 1.7, 1.2, 4.2, 9.2, glass=DEEP, lean=1)
         one = Shape()
@@ -388,7 +389,7 @@ def top_tower():
         turned(s, one, 90 * f)
     y = e + 3.6 + GAP * k  # the tower hangs here; TOWER is where its light goes
     mass(s, y, y + EAVE * k + 1, (12.4 * k, 9.2 * k), (13 * k, 9.2 * k), (LIME, shade(LIME, 0.92)), (3, 1), (1, 1), c=1.1)
-    belt(s, (12.75 * k, 9.45 * k), (y + 0.1, y + 0.7), PALE, 1.1)
+    belt(s, (12.75 * k, 9.45 * k), (y + 0.1, y + 0.7), EDGE, 1.1)
     for x in SLITS:
         port(s, x * k, y + 1.7 * k, 1.2 * k, 4.2 * k, 9.6 * k - 0.4, glass=DEEP, out=0.7, rim=0.32, lean=1)
     y += EAVE * k + 1
@@ -487,7 +488,7 @@ def top_watch():
         turned(s, one, 90 * f)
     for x in (-6.5, 6.5):
         for z in (-5, 5):
-            s.hull([(x + a, y + h, z + b) for h, r, o in ((0, 0.9, 0), (11, 0.45, 0)) for a in (-r, r) for b in (-r, r)], shade(PALE, 0.86))
+            s.hull([(x + a, y + h, z + b) for h, r, o in ((0, 0.9, 0), (11, 0.45, 0)) for a in (-r, r) for b in (-r, r)], shade(EDGE, 0.86))
     y += 12.2  # the cap hangs clear of its posts
     for q in (-1, 1):
         s.hull([(x, y + h, z) for x, h, z in ((q * 0.5, 0, -8), (q * 0.5, 0, 9.5), (q * 10, 1.2, -6.5), (q * 10, 1.2, 6.5), (q * 0.5, 7.5, -5), (q * 0.5, 9, 6))], shade(NAVY, 0.7))
@@ -504,7 +505,7 @@ def top_watch():
 
 
 def top_barracks():
-    """Barracks: two rows of bunk windows, a roof like a saw, and a banner with three bars."""
+    """Barracks: two rows of bunk windows, a roof like a saw, and a plain banner with one mark."""
     s, e = Shape(), EAVE
     storey(s, (SLATE, shade(SLATE, 0.9)))
     belt(s, (13.4, 9.8), (e, e + 0.8), COPPER)
@@ -522,10 +523,10 @@ def top_barracks():
         plates(s, [(b, y + 1 if k == 2 else y + 1.6, 9), (b, y + 1 if k == 2 else y + 1.6, -9), (b, y + high - 0.6, -9), (b, y + high - 0.6, 9)], 2, 1, PANE, 0.2, 0.35, spread=0.04)
         rafter(s, (b + 0.1, y + high + 0.3, 10.8), (b + 0.1, y + high + 0.3, -10.8), 1.2, 0.8)
     slab(s, (-3.3, 3.3), (y - 0.9, y - 0.3), (9.6, 11.2), COPPER)
-    s.hull([(x, h, z) for x, h in ((-2.9, y - 0.9), (2.9, y - 0.9), (-2.9, 1.2), (2.9, 1.2), (0, -1.6)) for z in (10.6, 10.85)], AMBER)
-    for h in (2.2, 5, 7.8):
+    s.hull([(x, h, z) for x, h in ((-2.9, y - 0.9), (2.9, y - 0.9), (-2.9, 1.2), (2.9, 1.2), (0, -1.6)) for z in (10.6, 10.85)], shade(VIOLET, 0.95))
+    for h in (5,):
         for q in (-1, 1):
-            plate(s, [(q * 2.2, h + 1.7), (q * 2.2, h + 0.5), (0, h - 0.8), (0, h + 0.4)], (10.8, 11.05), DEEP)
+            plate(s, [(q * 2.2, h + 1.7), (q * 2.2, h + 0.5), (0, h - 0.8), (0, h + 0.4)], (10.8, 11.05), AMBER)
     return rod(s, 13, y + 13, -6, 8)
 
 
@@ -544,7 +545,7 @@ def top_armoury():
         for a, b in ((0, 1), (1, 3)):
             plates(s, [end[a], end[-1 - a], end[-1 - b], end[b]], 3 - a, 1, (STONE, shade(STONE, 0.88)), 0.4)
         fin(s, q * 13.2, 0, 90 * q, e, e + 14, 1.4, 0.4, 0.9)
-    slab(s, (-13.6, 13.6), (e - 0.2, e + 0.8), (9.9, 10.7), PALE)
+    slab(s, (-13.6, 13.6), (e - 0.2, e + 0.8), (9.9, 10.7), EDGE)
     z = 10.9
     for q in (-1, 1):  # the blades
         one = Shape()
@@ -576,7 +577,7 @@ def top_trade():
         one, (w, d), (p, q) = Shape(), lo[:: 1 if f % 2 == 0 else -1], hi[:: 1 if f % 2 == 0 else -1]
         plates(one, [(-w, e + 0.8, d), (w, e + 0.8, d), (p, e + h, q), (-p, e + h, q)], 6 if f == 0 else 4 if f == 2 else 3, 2, (VIOLET, shade(VIOLET, 1.2), shade(NAVY, 1.1)), 0.5, skew=0.05)
         slab(one, (-w - 0.15, w + 0.15), (e - 0.2, e + 0.75), (d - 0.4, d + 0.3), COPPER)
-        one.beam((-w, e + 0.9, d), (-p, e + h + 0.3, q), 0.9, PALE)
+        one.beam((-w, e + 0.9, d), (-p, e + h + 0.3, q), 0.9, EDGE)
         turned(s, one, 90 * f)
     for f in (0, 180):  # the ridge light: panes on the slant under a blade
         one = Shape()
@@ -635,7 +636,7 @@ def room_back():
     slab(s, (-11.7, 11.7), (WALL - 1.5, WALL - 0.9), (-17.35, -16.8), COPPER)
     one = Shape()
     plates(one, [(-12.2, 0.2, 18), (12.2, 0.2, 18), (12.2, WALL - 1, 18), (-12.2, WALL - 1, 18)], 3, 2, (SLATE, shade(SLATE, 0.9), shade(BONE, 0.9), shade(SLATE, 1.05)), 0.4, skew=0.05)
-    slab(one, (-12.45, 12.45), (WALL - 0.9, WALL), (17.6, 18.7), PALE)
+    slab(one, (-12.45, 12.45), (WALL - 0.9, WALL), (17.6, 18.7), EDGE)
     for x in (-7.6, 7.6):
         port(one, x, 5, 1.6, 6, 18)
     fin(one, 0, 18, 0, -10, 13, 2.4, 0.5, 1)
@@ -653,7 +654,7 @@ def room_side(color):
     turned(s, inner, -90)
     one = Shape()
     plates(one, [(-8.8, 0.2, 0.3), (8.8, 0.2, 0.3), (8.8, WALL - 1, 0.3), (-8.8, WALL - 1, 0.3)], 2, 2, (color, shade(color, 0.9), shade(BONE, 0.94), shade(color, 1.08), shade(color, 0.96)), 0.4, skew=0.05)
-    slab(one, (-9.1, 9.1), (WALL - 0.9, WALL), (-0.3, 0.9), PALE)
+    slab(one, (-9.1, 9.1), (WALL - 0.9, WALL), (-0.3, 0.9), EDGE)
     port(one, 0, 5, 1.6, 6, 0.3)
     for x in (-5.4, 5.4):
         fin(one, x, 0.2, 0, -14, 13.6, 1.9, 0.6, 0.9)
@@ -670,7 +671,7 @@ def room_jamb():
         port(one, 0, 3.6, 1.5, 5.4, 0.4, lean=1)
         turned(s, one, f)
     for x in (-3.7, 3.7):
-        s.hull([(x + a, y, b) for y, r in ((0.03, 0.85), (12.7, 0.6)) for a, b in ((-r * 0.6, 0), (r * 0.6, 0), (0, -r * 1.5), (0, r * 1.5))], PALE)
+        s.hull([(x + a, y, b) for y, r in ((0.03, 0.85), (12.7, 0.6)) for a, b in ((-r * 0.6, 0), (r * 0.6, 0), (0, -r * 1.5), (0, r * 1.5))], EDGE)
     return s
 
 
@@ -679,7 +680,7 @@ def room_lintel():
     s = Shape()
     slab(s, (-12.4, 12.4), (12.75, WALL), (-1.1, -0.2), shade(STEEL, 0.75))
     plates(s, [(-12.3, 12.9, -0.2), (12.3, 12.9, -0.2), (12.3, WALL - 0.7, -0.2), (-12.3, WALL - 0.7, -0.2)], 4, 1, (STEEL, shade(STEEL, 1.1)), 0.3)
-    slab(s, (-12.5, 12.5), (WALL - 0.7, WALL), (-1.2, 0.5), PALE)
+    slab(s, (-12.5, 12.5), (WALL - 0.7, WALL), (-1.2, 0.5), EDGE)
     for q in (-1, 1):
         s.hull([(q * x, y, z) for x, y, z in ((0.1, 13.8, -0.2), (0.1, 15.3, -0.2), (6.6, 12.9, -0.2), (6.6, 14, -0.2), (0.1, 13.3, 3.6), (0.1, 14, 3.8), (6, 12.7, 1.6))], NAVY if q < 0 else shade(NAVY, 1.2))
         s.beam((0, 14.1, 3.8), (q * 6.7, 13.1, 1.7), 0.5, COPPER)
@@ -691,19 +692,19 @@ def room_open():
     """Over an open front: a sun and storm visor of slats, and the plate that a trade's sign stands on."""
     s = Shape()
     slab(s, (-12.4, 12.4), (13.4, WALL), (-1.1, -0.2), shade(SLATE, 0.75))
-    slab(s, (-12.5, 12.5), (WALL - 0.7, WALL), (-1.2, 0.5), PALE)
+    slab(s, (-12.5, 12.5), (WALL - 0.7, WALL), (-1.2, 0.5), EDGE)
     plates(s, [(-12.3, 13.5, -0.2), (12.3, 13.5, -0.2), (12.3, WALL - 0.7, -0.2), (-12.3, WALL - 0.7, -0.2)], 1, 1, (SLATE, shade(SLATE, 0.9)), 0.3)
     for k in range(5):  # slats, tipped
         x = -10.4 + k * 5.2
-        s.hull([(x + a, y, z) for a, y, z in ((-2.1, 14.1, 0.1), (2.1, 14.9, 0.1), (-2.1, 14.4, 0.1), (2.1, 15.2, 0.1), (-2.1, 11.8, 5.4), (2.1, 12.6, 5.4), (-2.1, 12.1, 5.4), (2.1, 12.9, 5.4))], (COPPER, AMBER)[k % 2])
+        s.hull([(x + a, y, z) for a, y, z in ((-2.1, 14.1, 0.1), (2.1, 14.9, 0.1), (-2.1, 14.4, 0.1), (2.1, 15.2, 0.1), (-2.1, 11.8, 5.4), (2.1, 12.6, 5.4), (-2.1, 12.1, 5.4), (2.1, 12.9, 5.4))], tone(shade(WOOD, 1.35), 0.12))
     s.beam((-12.6, 11.9, 5.1), (12.6, 12.0, 5.1), 0.4, DEEP)
     for x in (-12.2, 12.2):
-        s.beam((x, 14.3, 0), (x, 11.8, 5.4), 0.6, PALE)
-        s.hull([(x + a, y, z) for a in (-0.5, 0.5) for y, z in ((0.03, -0.9), (0.03, 1), (13.4, -0.9), (13.4, 0.2))], PALE)  # the ends of the front
+        s.beam((x, 14.3, 0), (x, 11.8, 5.4), 0.6, EDGE)
+        s.hull([(x + a, y, z) for a in (-0.5, 0.5) for y, z in ((0.03, -0.9), (0.03, 1), (13.4, -0.9), (13.4, 0.2))], EDGE)  # the ends of the front
     edge = [(-2, 15.6), (2, 15.6), (4.2, 18.4), (3.4, 22.6), (-3.4, 23.6), (-4.2, 18.4)]
     s.hull([(x, y, z) for x, y in edge for z in (3, 3.5)], DEEP)
     for a, b in zip(edge, edge[1:] + edge[:1]):
-        s.beam((*a, 3.4), (*b, 3.4), 0.7, PALE, 3)
+        s.beam((*a, 3.4), (*b, 3.4), 0.7, EDGE, 3)
     for q in (-1, 1):
         s.beam((q * 2.4, WALL - 0.4, 0.2), (q * 2.4, 17.4, 3.1), 0.5, COPPER)
     return s
@@ -731,7 +732,7 @@ def flight(wide, count=12, rise=1.15, run=1.4):
     s.poly([(x, y, z) for x in (-w, w) for y, z in line], [(k, k + n, (k + 1) % n + n, (k + 1) % n)[::-1] for k in range(n)] + [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))], colors + [STONE] * (n - 2 * count + 2))
     for q in (-1, 1):
         a, b = q * (w - 0.05), q * (w + 1)
-        s.hull([(x, y, z) for x in (a, b) for y, z in ((0.5, 0.6), (-9, 0.6), (-rise * count + 0.5, run * count + 1), (-rise * count - 8, run * count + 1))], shade(PALE, 0.8))
+        s.hull([(x, y, z) for x in (a, b) for y, z in ((0.5, 0.6), (-9, 0.6), (-rise * count + 0.5, run * count + 1), (-rise * count - 8, run * count + 1))], shade(EDGE, 0.8))
     return s
 
 
@@ -754,7 +755,7 @@ def shelf():
     plates(s, [(-3.6, 0.3, 2.3), (3.6, 0.3, 2.3), (3.6, 2.6, 2.3), (-3.6, 2.6, 2.3)], 3, 1, COPPER, 0.2)
     slab(s, (-3.9, 3.9), (6.2, 6.6), (0.1, 2.5), PALE)
     for x in (-3.9, 3.9):
-        s.hull([(x + a, y, z) for a in (-0.25, 0.25) for y, z in ((0.05, 0.1), (0.05, 2.7), (8, 2.5), (10.6, 0.1), (12, 0.6))], shade(PALE, 0.9))
+        s.hull([(x + a, y, z) for a in (-0.25, 0.25) for y, z in ((0.05, 0.1), (0.05, 2.7), (8, 2.5), (10.6, 0.1), (12, 0.6))], shade(EDGE, 0.9))
     return s
 
 
@@ -927,7 +928,7 @@ def tanner():
         for q in (-1, 1):
             one.beam((q * 3, 0.1, 0.6), (q * 2.6, 9.4, -0.6), 0.6, COPPER)
         for y in (1.6, 8.6):
-            slab(one, (-3.3, 3.3), (y, y + 0.55), (-0.5 + (y < 3) * 0.6, 0.1 + (y < 3) * 0.6), PALE)
+            slab(one, (-3.3, 3.3), (y, y + 0.55), (-0.5 + (y < 3) * 0.6, 0.1 + (y < 3) * 0.6), EDGE)
         plate(one, [(p, q + 5) for p, q in hide], (-0.1, 0.15), c)
         plate(one, [(p * 0.55, q * 0.6 + 5) for p, q in hide], (0.1, 0.32), shade(c, 1.2))
         s.add(one, (x, 0, z), yaw)
@@ -949,7 +950,7 @@ def potter():
     lathe(s, (-6.6, 0, -12), [(4.6, 0.05), (5, 2.6), (4.5, 5.6), (3.2, 8.4), (1.4, 10), (1.2, WALL - 0.4)], lambda i, k: (tone(0xA8685A, 0.08), tone(0xA8685A, 0.08), tone(0x9A5F54, 0.08), NAVY, COPPER)[i], 16)
     for k in (0, 1, 2, 5, 6, 7):
         a = math.pi * (k + 0.5) / 4 + math.pi / 8
-        s.beam((-6.6 + math.sin(a) * 5, 0.1, -12 + math.cos(a) * 5), (-6.6 + math.sin(a) * 3.6, 8, -12 + math.cos(a) * 3.6), 0.6, PALE)
+        s.beam((-6.6 + math.sin(a) * 5, 0.1, -12 + math.cos(a) * 5), (-6.6 + math.sin(a) * 3.6, 8, -12 + math.cos(a) * 3.6), 0.6, EDGE)
     port(s, -6.6, 1.6, 2.6, 3, -7.7, COPPER, DEEP, 0.7, 0.5)
     lathe(s, (4.4, 0, -7), [(1.7, 0.05), (0.7, 0.6), (0.7, 2.4), (2, 2.7), (2, 3)], lambda i, k: (DEEP, STONE, COPPER, PALE)[i], 8)
     pot(s, (4.4, 3, -7), 1.4, 0xB9745C)
@@ -969,19 +970,19 @@ def weaver():
     for y, z in ((12, -9.2), (2, -8.6)):
         s.beam((-6, y, z), (6, y, z), 0.8, COPPER, 5)
     for k in range(5):  # cloth for the wall's banners, already woven
-        slab(s, (-4.6, 4.6), (2.4 + k * 0.9, 3.25 + k * 0.9), (-9, -8.7 + 0.06 * (k % 2)), (AMBER, NAVY)[k % 2])
-    ribbon(s, [(0, 2, -8.1), (0.6, 0.5, -6.6), (2, 0.2, -5), (3.6, 0.5, -3.8), (4.8, 2, -3.2), (6, 3.8, -3.2), (7.4, 4.3, -3.8), (8.6, 3.2, -4.4), (9.2, 1.4, -5), (10.2, 0.3, -6)], 2.4, (AMBER, NAVY), (0.35, 0, 0.94))  # it has woven more than was asked
+        slab(s, (-4.6, 4.6), (2.4 + k * 0.9, 3.25 + k * 0.9), (-9, -8.7 + 0.06 * (k % 2)), AMBER if k == 3 else shade(NAVY, 1.1 + 0.1 * (k % 2)))
+    ribbon(s, [(0, 2, -8.1), (0.6, 0.5, -6.6), (2, 0.2, -5), (3.6, 0.5, -3.8), (4.8, 2, -3.2), (6, 3.8, -3.2), (7.4, 4.3, -3.8), (8.6, 3.2, -4.4), (9.2, 1.4, -5), (10.2, 0.3, -6)], 2.4, (NAVY, shade(NAVY, 1.15)), (0.35, 0, 0.94))  # the finished length, held up off the floor by the charge in it
     for k in range(9):
         slab(s, (-4.5 + k * 1.12, -4.36 + k * 1.12), (6.9, 11.8), (-9.1, -8.95), PALE)
     for i in range(3):
-        slab(s, (-11.4, -2.4), (1.6 + i * 3, 1.9 + i * 3), (-16.6, -14.2), PALE)
+        slab(s, (-11.4, -2.4), (1.6 + i * 3, 1.9 + i * 3), (-16.6, -14.2), EDGE)
         for k in range(3):
             s.cylinder((-10 + k * 2.9, 2.85 + i * 3, -16.4), 0.95, 2.5, (VIOLET, AMBER, TEAL, NAVY, VERDI)[(k + i * 2) % 5], 6, pitch=90)
     for x in (-11.6, -2.2):
         slab(s, (x - 0.2, x + 0.2), (0.05, 10.6), (-16.7, -14.1), COPPER)
     for k, c in enumerate((AMBER, TEAL, VIOLET)):
         lathe(s, (4 + k * 2.9, 0, -15), [(1.1, 0.05), (0.7, 0.4), (1, 1.9), (0.7, 3.2), (1.1, 3.6)], lambda i, j, c=c: (COPPER, c, c, COPPER)[i], 6)
-    return figure(s, *(([(-2, -2.6 + k * 1.3), (2, -2.2 + k * 1.3), (2, -1.2 + k * 1.3), (-2, -1.6 + k * 1.3)], (AMBER, VIOLET)[k % 2], 0.5) for k in range(4)), ([(-2.6, -3.2), (2.6, -3.2), (2.2, -2.5), (-2.2, -2.5)], PALE, 0.8), ([(-2.2, 2.4), (2.2, 2.4), (2.6, 3.1), (-2.6, 3.1)], PALE, 0.8))
+    return figure(s, *(([(-2, -2.6 + k * 1.3), (2, -2.2 + k * 1.3), (2, -1.2 + k * 1.3), (-2, -1.6 + k * 1.3)], (shade(VIOLET, 1.2), VIOLET)[k % 2], 0.5) for k in range(4)), ([(-2.6, -3.2), (2.6, -3.2), (2.2, -2.5), (-2.2, -2.5)], PALE, 0.8), ([(-2.2, 2.4), (2.2, 2.4), (2.6, 3.1), (-2.6, 3.1)], PALE, 0.8))
 
 
 # ---------------------------------------------------------------- stores
@@ -1028,17 +1029,17 @@ def stalls():
 def silo():
     """The granary's drum is held up by its insulators and lets grain down onto the heap."""
     s = Shape()
-    lathe(s, (0, 0, -9.6), [(0.8, 5.6), (4.6, 8.4), (4.9, 9), (4.9, 13), (3.6, 14.4)], lambda i, k: (shade(STONE, 0.95), COPPER, (PALE, STEEL)[k % 2], NAVY)[i], 18)
+    lathe(s, (0, 0, -9.6), [(0.8, 5.6), (4.6, 8.4), (4.9, 9), (4.9, 13), (3.6, 14.4)], lambda i, k: (shade(STONE, 0.95), COPPER, shade(STEEL, 0.9 + 0.05 * (k * 5 % 3)), NAVY)[i], 18)
     for k in range(4):
         a = math.radians(45 + 90 * k)
         x, z = math.sin(a), math.cos(a)
-        s.beam((x * 7, 0.1, -9.6 + z * 7), (x * 5, 13.4, -9.6 + z * 5), 0.9, shade(PALE, 0.9))
+        s.beam((x * 7, 0.1, -9.6 + z * 7), (x * 5, 13.4, -9.6 + z * 5), 0.9, shade(EDGE, 0.9))
         s.hull([(x * 5.9 + p, 7.2 + b, -9.6 + z * 5.9 + d) for p, b, d in ((-1.2, 0, 0), (1.2, 0, 0), (0, 0.5, 0), (0, -0.5, 0), (0, 0, 1.2), (0, 0, -1.2))], COPPER)
     lathe(s, (0, 0, -9.6), [(4, 0.05), (2.8, 1), (1.5, 2.1), (0.35, 3.2), (0.3, 5.8)], lambda i, k: tone(STRAW, 0.08), 14)
     for x, z, r in ((-10, -5, 1.3), (-10.2, -8, 1.2), (10, -5.2, 1.3), (10.2, -14.6, 1.4), (-9.6, -14.8, 1.4), (7.6, -15.2, 1.1)):
         sack(s, x, z, r)
     stalk = ([(-0.2, -3), (0.2, -3), (0.2, 2.6), (-0.2, 2.6)], STRAW, 0.4)
-    ears = [([(q * 0.2, y), (q * 1.9, y + 1.3), (q * 1.6, y + 2.2), (q * 0.2, y + 1)], (AMBER, STRAW)[k % 2], 0.6) for k, y in enumerate((-1.6, 0, 1.4)) for q in (-1, 1)]
+    ears = [([(q * 0.2, y), (q * 1.9, y + 1.3), (q * 1.6, y + 2.2), (q * 0.2, y + 1)], STRAW, 0.6) for k, y in enumerate((-1.6, 0, 1.4)) for q in (-1, 1)]
     return figure(s, stalk, *ears)
 
 
@@ -1055,7 +1056,7 @@ def hearth():
     s.hull([(x, y, z + 9) for y, w, d in ((3, 2.9, 1.7), (3.5, 3.1, 1.9)) for x in (-w, w) for z in (-d, d)] + [(x, 3.2, 9) for x in (-3.8, 3.8)], shade(WOOD, 1.4))
     s.hull([(x * w, y, 9 + z * w) for y, w in ((0.05, 1.5), (3, 0.8)) for x in (-1, 1) for z in (-1, 1)], DEEP)
     for k, (x, z) in enumerate(((-2, 6.1), (2, 6.1), (-2, 11.9), (2, 11.9))):
-        lathe(s, (x, 0, z), [(0.8, 0.05), (0.5, 0.6), (0.95, 1.8), (0.95, 2.2)], (NAVY, AMBER)[k in (1, 2)], 7)
+        lathe(s, (x, 0, z), [(0.8, 0.05), (0.5, 0.6), (0.95, 1.8), (0.95, 2.2)], shade(WOOD, 1.25), 7)
     lathe(s, (0.8, 3.5, 8.6), [(0.35, 0), (0.45, 0.8)], COPPER, 6)
     return lathe(s, (-1, 3.5, 9.3), [(0.4, 0), (0.85, 0.35)], PALE, 6)
 
@@ -1089,17 +1090,15 @@ def bar():
     plates(s, [(-6.9, 0.1, 6.4), (6.9, 0.1, 6.4), (6.9, 3.1, 6.95), (-6.9, 3.1, 6.95)], 5, 1, (NAVY, STEEL), 0.2)
     cut_box(s, (-7.4, 7.4), (3.2, 3.7), (4.6, 7.3), shade(WOOD, 1.4), 0.15)
     slab(s, (-7, 7), (0.05, 3), (0.1, 1.8), shade(WOOD, 1.1))
-    slab(s, (-7, 7), (8.4, 8.8), (0.1, 1.8), PALE)
+    slab(s, (-7, 7), (8.4, 8.8), (0.1, 1.8), EDGE)
     for x in (-4.6, 0, 4.6):
         cask(s, (x, 5.4, 0.1), 1.8, 2.6, tilt=(90, 0), sides=14)
     for k in range(6):
         lathe(s, (-5.5 + k * 2.2, 8.8, 1), [(0.45, 0), (0.45, 0.9), (0.15, 1.8)], (VERDI, AMBER, VIOLET)[k % 3], 5)
-    cask(s, (3.6, 7.6, 8.2), 1.3, 3, tilt=(-112, 0))  # this one serves itself
-    tube(s, [(3.6, 6.9, 5.4), (3.6, 6.3, 5.2), (3.6, 4.6, 5.3)], (0.2, 0.16, 0.12), AMBER, 5)
     lathe(s, (3.6, 3.7, 5.4), [(0.6, 0), (0.7, 1), (0.5, 1.02)], COPPER, 10)
     for k in range(4):
         x = -5.1 + k * 3.4
-        lathe(s, (x, 0, 9), [(0.85, 0.05), (0.5, 0.5), (0.5, 1.7), (1, 2), (1, 2.4), (0.7, 2.55)], (AMBER, NAVY)[k % 2], 10)
+        lathe(s, (x, 0, 9), [(0.85, 0.05), (0.5, 0.5), (0.5, 1.7), (1, 2), (1, 2.4), (0.7, 2.55)], shade(WOOD, 1.25 + 0.15 * (k % 2)), 10)
     return s
 
 
@@ -1123,48 +1122,24 @@ def sentry():
     s = Shape()
     cut_box(s, (-2.2, 2.2), (-4, 0.7), (-1.9, 1.9), shade(STONE, 0.9), 0.3)
     for q in (-1, 1):
-        lathe(s, (q * 0.85, 0.7, 0), [(0.75, 0), (0.6, 0.6), (0.42, 1), (0.62, 1.9), (0.5, 2.4), (0.72, 2.8), (0.75, 4)], lambda i, k: (DEEP, STEEL, PALE, STEEL, COPPER, STEEL)[i], 8)
+        lathe(s, (q * 0.85, 0.7, 0), [(0.75, 0), (0.6, 0.6), (0.42, 1), (0.62, 1.9), (0.5, 2.4), (0.72, 2.8), (0.75, 4)], lambda i, k: shade(STEEL, (0.6, 0.8, 0.9, 0.8, 0.7, 0.84)[i]), 10)
         s.hull([(q * 0.85 + a, y, z) for a, y, z in ((-0.55, 0.7, 0), (0.55, 0.7, 0), (-0.4, 0.7, 1.4), (0.4, 0.7, 1.4), (0, 1.3, 0.4), (0, 0.9, 1.7))], DEEP)
-    lathe(s, (0, 0, 0), [(1.75, 4.1), (1.5, 5), (1.15, 5.5), (1.75, 6.9), (1.7, 7.9), (1.2, 8.5), (0.85, 8.6), (0.8, 9), (0.6, 8.95), (0.55, 8.2)], lambda i, k: (STEEL if k % 2 else shade(STEEL, 1.15), COPPER, PALE, PALE, STEEL, STEEL, COPPER, COPPER, DEEP)[i], 16)
+    lathe(s, (0, 0, 0), [(1.75, 4.1), (1.5, 5), (1.15, 5.5), (1.75, 6.9), (1.7, 7.9), (1.2, 8.5), (0.85, 8.6), (0.8, 9), (0.6, 8.95), (0.55, 8.2)], lambda i, k: (shade(STEEL, 0.8), shade(HIDE, 0.7), shade(STEEL, 0.86), shade(STEEL, 0.94), shade(STEEL, 0.86), shade(STEEL, 0.7), COPPER, DEEP, DEEP)[i], 18)
     for q in (-1, 1):
-        lathe(s, (q * 2.1, 6.9, 0), [(1.1, 0), (1.15, 0.5), (0.8, 1.1), (0.2, 1.4)], lambda i, k: (COPPER, STEEL, PALE)[i], 12)
+        lathe(s, (q * 2.1, 6.9, 0), [(1.1, 0), (1.15, 0.5), (0.8, 1.1), (0.2, 1.4)], lambda i, k: shade(STEEL, (0.7, 0.84, 0.94)[i]), 12)
     s.beam((-2.3, 7.2, 0), (-2.6, 5.4, 0.5), 0.9, STEEL, 8)
-    s.beam((-2.6, 5.5, 0.4), (-1.5, 4.7, 1.5), 0.85, PALE, 8)
+    s.beam((-2.6, 5.5, 0.4), (-1.5, 4.7, 1.5), 0.85, shade(STEEL, 0.8), 8)
     s.beam((2.3, 7.2, 0), (3.1, 5.9, 0.7), 0.9, STEEL, 8)
-    s.beam((3.1, 6, 0.6), (3.1, 6.6, 2), 0.85, PALE, 8)
+    s.beam((3.1, 6, 0.6), (3.1, 6.6, 2), 0.85, shade(STEEL, 0.8), 8)
     s.beam((3.1, 0.7, 2.1), (3.1, 13, 2.1), 0.36, WOOD, 6)  # its halberd
     s.hull([(3.1 + a, y, 2.1 + b) for a, y, b in ((0.1, 10, 0), (0.1, 12.4, 0), (1.9, 9.6, 0), (2.4, 11.4, 0), (1.9, 13, 0), (0.6, 11.2, 0.14), (0.6, 11.2, -0.14))], PALE)
     s.hull([(3.1 + a, y, 2.1 + b) for a, y, b in ((-0.35, 13, 0), (0.35, 13, 0), (0, 13, 0.25), (0, 13, -0.25), (0, 15.6, 0))], PALE)
     y = 10.3  # the helm, turned to look round
-    lathe(s, (0, y, 0), [(0.95, 0), (1.1, 0.6), (1.1, 1.5), (0.75, 2.2), (0.1, 2.6)], lambda i, k: (COPPER, DEEP if k in (0, 1, 13) else STEEL, STEEL, PALE)[i], 14, 35)
-    s.hull([(math.sin(0.6) * r + math.cos(0.6) * a, y + h, math.cos(0.6) * r - math.sin(0.6) * a) for r, h, a in ((1.05, 0.2, 0.3), (1.05, 0.2, -0.3), (1.05, 1.6, 0.12), (1.7, 0.6, 0))], PALE)
+    lathe(s, (0, y, 0), [(0.95, 0), (1.1, 0.6), (1.1, 1.5), (0.75, 2.2), (0.1, 2.6)], lambda i, k: DEEP if i == 1 and k in (0, 1, 17) else shade(STEEL, (0.7, 0.84, 0.9, 0.94)[i]), 18, 35)
+    s.hull([(math.sin(0.6) * r + math.cos(0.6) * a, y + h, math.cos(0.6) * r - math.sin(0.6) * a) for r, h, a in ((1.05, 0.2, 0.3), (1.05, 0.2, -0.3), (1.05, 1.6, 0.12), (1.7, 0.6, 0))], shade(STEEL, 0.94))
     for k in range(5):
         r = -0.2 - 0.5 * k
-        s.hull([(math.sin(0.6) * (r + d) + math.cos(0.6) * a, y + h, math.cos(0.6) * (r + d) - math.sin(0.6) * a) for d, h, a in ((0.4, 2.5 - 0.2 * k, 0.16), (0.4, 2.5 - 0.2 * k, -0.16), (-0.3, 2.3 - 0.4 * k, 0), (-0.1, 3.8 - 0.45 * k, 0))], (AMBER, FLAME)[k % 2])
-    return s
-
-
-def sheep():
-    """A ewe so full of the storm that she floats, on a rope to a peg. y = 0 is the ground."""
-    s, y, wool, r = Shape(), 13.0, 0xDDE2EA, np.random.default_rng(5)
-    lathe(s, (0, y, 0), [(0.6, -2), (1.8, -1.4), (2.3, 0), (1.9, 1.3), (0.7, 2)], wool, 14)
-    for k in range(26):  # every lock stands on end
-        d = r.normal(size=3)
-        d = d / np.linalg.norm(d) * (1, 0.85, 1.35)
-        a, m = np.cross(d, (0.3, 1, 0.2)), np.array((0, y, 0)) + d * 1.5
-        a = a / np.linalg.norm(a) * 0.95
-        b = np.cross(d, a)
-        s.hull([m + a, m - a, m + b, m - b, m + d * 1.1 + a * 0.5, m + d * 1.1 - a * 0.5, m + d * 1.1 + b * 0.5, m + d * 1.1 - b * 0.5, m + d * 1.65], tone(wool, 0.05))
-    lathe(s, (0, y + 0.3, 3.1), [(0.55, -0.9), (0.85, 0), (0.7, 0.9), (0.2, 1.3)], DEEP, 10)
-    s.hull([(a, y + b, z) for a, b, z in ((-0.55, -0.5, 3.3), (0.55, -0.5, 3.3), (-0.5, 0.6, 3.3), (0.5, 0.6, 3.3), (-0.35, -0.8, 4.6), (0.35, -0.8, 4.6), (0, 0, 4.6))], DEEP)
-    for q in (-1, 1):
-        s.hull([(q * a, y + b, c) for a, b, c in ((0.6, 0.8, 3), (0.6, 0.4, 3.2), (2, 0.9, 3), (1.4, 0.4, 3.1), (1.2, 0.9, 2.8))], shade(DEEP, 1.4))
-        s.box((q * 0.62, y + 0.3, 3.95), (0.24, 0.42, 0.3), PALE)
-        for z, d in ((1.5, 0.5), (-1.5, -0.6)):
-            s.beam((q * 1.1, y - 1.4, z), (q * 1.9, y - 3.6, z + d), 0.5, DEEP, 7)
-    tube(s, [(0, y - 0.4, 2.7), (0.3, y - 2.4, 2.6), (1.4, 7, 1.5), (0.6, 3, 0.4), (0, 0.9, 0)], 0.13, STRAW, 5)
-    lathe(s, (0, 0, 0), [(0.35, -2), (0.45, 1), (0.7, 1.2), (0.6, 1.5)], WOOD, 8)
-    lathe(s, (0, y - 0.35, 2.55), [(0.8, -0.2), (0.95, 0), (0.8, 0.25)], AMBER, 10)
+        s.hull([(math.sin(0.6) * (r + d) + math.cos(0.6) * a, y + h, math.cos(0.6) * (r + d) - math.sin(0.6) * a) for d, h, a in ((0.4, 2.5 - 0.2 * k, 0.16), (0.4, 2.5 - 0.2 * k, -0.16), (-0.3, 2.3 - 0.4 * k, 0), (-0.1, 3.8 - 0.45 * k, 0))], shade(NAVY, 0.8))
     return s
 
 
@@ -1177,7 +1152,7 @@ def top_inn():
     for f in (0, 180):  # a gallery rail
         one = Shape()
         for a in (-9.8, 0, 9.8):
-            slab(one, (a - 0.3, a + 0.3), (e + 0.8, e + 2.8), (9.7, 10.2), PALE)
+            slab(one, (a - 0.3, a + 0.3), (e + 0.8, e + 2.8), (9.7, 10.2), EDGE)
         slab(one, (-13, 13), (e + 2.6, e + 3), (9.6, 10.3), COPPER)
         turned(s, one, f)
     y = e + 0.8 + GAP * k
@@ -1207,7 +1182,7 @@ def top_inn():
     for n, (a, b) in enumerate(zip(ring, ring[1:])):
         def r(t, i):
             return 4.4 - 2.6 * math.sin(math.pi * i / 7)
-        s.hull([(math.cos(t) * p + 0.4, y + 9.4 + math.sin(t) * p, z) for t, i in ((a, n), (b, n + 1)) for p in (4.5, r(t, i)) for z in (9.4, 10.2)], (AMBER, FLAME)[n % 2])
+        s.hull([(math.cos(t) * p + 0.4, y + 9.4 + math.sin(t) * p, z) for t, i in ((a, n), (b, n + 1)) for p in (4.5, r(t, i)) for z in (9.4, 10.2)], shade(AMBER, 0.85))
     s.beam((0, y + 0.6, 9.8), (0, y + 5.6, 9.8), 0.6, COPPER)
     return s
 
@@ -1219,7 +1194,7 @@ def top_tavern():
     s.hull([(x, e + y, z) for x in (-13.6, 13.6) for y, z in ((-0.1, 11), (0.9, 11), (12.5, -5), (0.9, -10.4), (-0.1, -10.4))], shade(TEAL, 0.62))
     plates(s, [(-13.6, e + 0.9, 11), (13.6, e + 0.9, 11), (13.6, e + 12.5, -5), (-13.6, e + 12.5, -5)], 8, 4, (TEAL, shade(TEAL, 1.15), shade(VERDI, 0.9)), 0.5, skew=0.07)
     plates(s, [(13.6, e + 0.9, -10.4), (-13.6, e + 0.9, -10.4), (-13.6, e + 12.5, -5), (13.6, e + 12.5, -5)], 5, 1, (TEAL, shade(TEAL, 0.88)), 0.5)
-    slab(s, (-13.8, 13.8), (e - 0.3, e + 0.8), (10.7, 11.4), PALE)
+    slab(s, (-13.8, 13.8), (e - 0.3, e + 0.8), (10.7, 11.4), EDGE)
     s.hull([(x, e + y, z) for x, y, w in ((-14, 12.3, 0.6), (14, 12.3, 0.6), (-14.9, 14.6, 0.1), (14.4, 13.6, 0.3)) for z in (-5 - w, -5 + w)], PALE)
     for q in (-1, 1):
         rafter(s, (q * 13.6, e + 0.9, 11.1), (q * 13.6, e + 12.7, -5), 1.4, 0.9)
@@ -1249,7 +1224,7 @@ def shrine_base():
     s = Shape()
     one = Shape()
     mass(one, DOWN, -0.9, (17, 14.6), (16.2, 13.6), (shade(STONE, 0.78), shade(STONE, 0.66), shade(FOOT, 1.35)), (5, 2), (3, 2), (0, 0), 2.2, STONE, lift=0.5, bare=0.4, skew=0.08, caps=False)
-    belt(one, (16.4, 13.8), (-0.9, -0.15), PALE, 2.2, caps=True)
+    belt(one, (16.4, 13.8), (-0.9, -0.15), EDGE, 2.2, caps=True)
     s.add(one, (0, 0, -13.6))
     for i in range(4):
         for j in range(3):
@@ -1296,7 +1271,7 @@ def shrine_roof():
     ring = [(-w, d), (w, d), (w, -d), (-w, -d)]
     for k in range(4):  # the frame they stand on
         a, b = np.array(ring[k]), np.array(ring[(k + 1) % 4])
-        s.hull([(p[0] * t, y + h, p[1] * t) for p in (a, b) for t, h in ((1, 0), (1.05, 0.9), (0.84, 0), (0.84, 0.9))], (PALE, shade(PALE, 0.94))[k % 2])
+        s.hull([(p[0] * t, y + h, p[1] * t) for p in (a, b) for t, h in ((1, 0), (1.05, 0.9), (0.84, 0), (0.84, 0.9))], (EDGE, shade(EDGE, 0.94))[k % 2])
     high = (25, 18, 31, 21)
     for k in range(4):
         a, b = np.array(ring[k]) * 0.98, np.array(ring[(k + 1) % 4]) * 0.98
@@ -1312,7 +1287,7 @@ def shrine_roof():
         plates(s, [P[0], P[1], P[3], P[2]], 4, 1, (c, shade(c, 1.2)), 0.55, skew=0.08)
         shards(s, along(P[2], P[3], 3), P[4], (shade(c, 1.2), c, shade(c, 1.35)), 0.5)
         for p, q in ((P[0], P[2]), (P[1], P[3]), (P[2], P[4]), (P[3], P[4])):
-            s.beam(p, q, 0.95, PALE)
+            s.beam(p, q, 0.95, EDGE)
         s.beam(np.array(P[4]) - (0, 1.5, 0), np.array(P[4]) + (0, 4.5, 0), 0.5, COPPER)
     return s
 
@@ -1339,6 +1314,7 @@ def meshes(kit):
     """Every mesh of the set, and what each always carries with it."""
     kit.mesh("HH_STEPS", flight(11))
     kit.mesh("HH_STEPS_WIDE", flight(23))
+    kit.mesh("HH_STEPS_SHORT", flight(23, 7))
     kit.mesh("HH_FOOT_LOW", foot_low())
     kit.mesh("HH_FOOT_HIGH", foot_high())
     kit.mesh("HH_PORCH", porch())
@@ -1348,16 +1324,14 @@ def meshes(kit):
     tops = dict(BLADE=top_blade, PROW=top_prow, FINS=top_fins, SPLIT=top_split, TOWER=top_tower, WATCH=top_watch, BARRACKS=top_barracks, ARMOURY=top_armoury,
                 TRADE=top_trade, STORE=top_store, INN=top_inn, TAVERN=top_tavern)
     for name, make in tops.items():
-        kit.mesh(f"HH_TOP_{name}", make())
+        kit.mesh(f"HH_TOP_{name}", make(), smooth=33 if name in ("TOWER", "TRADE", "TAVERN") else None)
         kit.fit(f"HH_TOP_{name}", "HH_TOP_GLOW")
     kit.fit("HH_TOP_TOWER", "HH_TOP_GLOW", (0, EAVE + 3.6 + GAP * 0.7, 0), scale=0.7)
     kit.fit("HH_TOP_INN", "HH_TOP_GLOW", (0, EAVE + 0.8 + GAP * 0.92, 0), scale=0.92)
     kit.fit("HH_TOP_WATCH", "HH_LAMP_GLOW", (0, 17, 0), scale=3.2)
     kit.fit("HH_TOP_SPLIT", "HH_ARC_GLOW", (0, 0.4, 8.4))
-    kit.mesh("HH_SENTRY", sentry())
+    kit.mesh("HH_SENTRY", sentry(), smooth=33)
     kit.fit("HH_SENTRY", "HH_ARC_GLOW", (0, 8.7, 0), scale=0.24)
-    kit.mesh("HH_SHEEP", sheep(), solid=False, anim="Hover")
-    kit.fit("HH_SHEEP", "HH_ARC_GLOW", (0, 9.6, 0), scale=0.5)
 
     kit.mesh("HH_ROOM_BASE", room_base())
     kit.mesh("HH_ROOM_BACK", room_back())
@@ -1374,19 +1348,19 @@ def meshes(kit):
     for name, make in GOODS.items():
         kit.mesh(f"HH_GOOD_{name}", make(), solid=False)
     for name, make in CRAFTS.items():
-        kit.mesh(f"HH_{name}", make())
+        kit.mesh(f"HH_{name}", make(), smooth=33)
         if name in ARCS:
             for *at, size in ARCS[name]:
                 kit.fit(f"HH_{name}", "HH_ARC_GLOW", at, scale=size)
-    kit.mesh("HH_STORES", stores())
+    kit.mesh("HH_STORES", stores(), smooth=33)
     kit.mesh("HH_STALLS", stalls())
-    kit.mesh("HH_SILO", silo())
+    kit.mesh("HH_SILO", silo(), smooth=33)
     kit.mesh("HH_HEARTH", hearth())
     kit.mesh("HH_FIRE_GLOW", fire(), solid=False, anim="Flicker", effect="Fire")
     kit.fit("HH_HEARTH", "HH_FIRE_GLOW")
     kit.mesh("HH_BUNKS", bunks())
-    kit.mesh("HH_BAR", bar())
-    kit.mesh("HH_SHRINE_BASE", shrine_base())
+    kit.mesh("HH_BAR", bar(), smooth=33)
+    kit.mesh("HH_SHRINE_BASE", shrine_base(), smooth=33)
     kit.mesh("HH_SHRINE_WALL", shrine_wall())
     kit.mesh("HH_SHRINE_ROOF", shrine_roof())
     kit.fit("HH_SHRINE_BASE", "HH_ARC_GLOW", (0, 5.6, -17), scale=2.6)
@@ -1520,6 +1494,15 @@ def closed_home(kit, r, done):
     put(f"HH_TOP_{top}", up=((FOOT_A if foot == "LOW" else FOOT_B) + GAP) * k, z=z, scale=size)
 
 
+def wide_steps(r, z):
+    """The shorter flight wherever its fifth step is already in the ground, so that no flight runs on under a neighbour or the town wall."""
+    for x in (-11, 0, 11):
+        p = turn((x, 0, z + 7.3), r["yaw"])
+        if ground(r["at"][0] + p[0], r["at"][1] + p[2]) < r["floor"] - 5 * 1.15:
+            return "HH_STEPS_WIDE"
+    return "HH_STEPS_SHORT"
+
+
 def room(kit, r, done, k, top, wide_open=False, lights=1):
     """The shell of everything that can be entered. Returns a put() in the room's own axes and scale."""
     lot, z0 = on_lot(kit, r), -r["deep"] / 2 + DEPTH * k + 0.9 * k
@@ -1532,7 +1515,7 @@ def room(kit, r, done, k, top, wide_open=False, lights=1):
     put("HH_ROOM_SIDE", -12.3, 0, -8.6, 180)
     if wide_open:
         put("HH_ROOM_OPEN")
-        lot("HH_STEPS_WIDE", 0, 0, z0 + 0.35 * k)
+        lot(wide_steps(r, z0 + 0.35 * k), 0, 0, z0 + 0.35 * k)
     else:
         put("HH_ROOM_LINTEL")
         lot("HH_STEPS", 0, 0, z0 + 0.35 * k)
@@ -1624,7 +1607,7 @@ def shrine(kit, r, done):
     put("HH_SHRINE_WALL", -14.3, 0, -13.4, 180)
     put("HH_SHRINE_WALL", 0, 0, -25.4, 90)
     put("HH_SHRINE_ROOF", 0, 0, -13.4)
-    lot("HH_STEPS_WIDE", 0, 0, SHRINE_Z * k + 0.1)
+    lot(wide_steps(r, SHRINE_Z * k + 0.1), 0, 0, SHRINE_Z * k + 0.1)
     for x in (-1, 1):
         put("HH_LAMP_GLOW", 9 * x, 13, -5)
 
@@ -1684,12 +1667,6 @@ def main():
         make = dict(home=closed_home, guard=guard, shop=shop, craft=craft, store=store, inn=inn, faith=shrine)[r["kind"]]
         (open_home if r in entered else make)(kit, r, done)
         done.append(r)
-    flock = []  # four homes keep a sheep
-    for r in homes:
-        if r not in entered and len(flock) < 4 and all(math.dist(r["at"], q["at"]) > 120 for q in flock):
-            flock.append(r)
-            p = turn((9.8, 0, 14.6), r["yaw"])
-            kit.place("HH_SHEEP", r["at"][0] + p[0], r["at"][1] + p[2], r["yaw"] + 70, y=ground(r["at"][0] + p[0], r["at"][1] + p[2]))
     order = sorted(lots, key=lambda r: r["at"][0])  # the ground of the town in four parts, west to east
     for n in range(4):
         part, whole = order[n * len(order) // 4:(n + 1) * len(order) // 4], Shape()
@@ -1700,7 +1677,6 @@ def main():
         kit.free(f"HH_GROUND_{n + 1}")
         kit.place(f"HH_GROUND_{n + 1}", middle[0], middle[2], y=middle[1])
     views(kit, lots, entered)
-    look(kit, "sheep", flock[0], (-6, flock[0]["door"] - flock[0]["floor"] + 6, 34), (6, flock[0]["door"] - flock[0]["floor"] + 9, 10))
     guards = next(r for r in lots if r["name"] == "Guard house" and r["floor"] - r["door"] < 4)
     look(kit, "sentry", guards, (2, guards["door"] - guards["floor"] + 6, guards["front"] + 21), (8, guards["door"] - guards["floor"] + 6, guards["front"]))
     kit.finish()

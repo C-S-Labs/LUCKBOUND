@@ -14,14 +14,18 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 from palettes import TOWNS
+from sculpt_tools import mix as blend
 from city_wayhaven_trades import slab, stock
 from town_wayhaven import lathe, shade
 
 P = TOWNS["cinder_quay"]
 PALE, FOOT, STONE, BRASS, DEEP, WOOD, LIGHT = (P[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
 ASH, BRICK, CLAY, SLATE = P["WALLS"]
+BRICK = blend(BRICK, FOOT, 0.34)  # everything here has stood in soot for a hundred years
 COAL, COPPER, RUST, UMBER = P["ROOFS"]
-ORANGE, TEAL = P["ACCENT"]
+COPPER, RUST = blend(COPPER, COAL, 0.56), blend(RUST, COAL, 0.5)
+ORANGE, TEAL = blend(P["ACCENT"][0], WOOD, 0.4), blend(P["ACCENT"][1], COAL, 0.5)
+BRASS = blend(BRASS, FOOT, 0.52)
 PANE = 0xE07A2C  # firelight on a pane that is not Neon
 IRON = 0x4A4448  # pipes and machine frames, a little lighter than COAL so that they stand off a dark wall
 WIDE, DEPTH, HIGH, HEAD = 38, 29.7, 22.5, 16.5  # the shell: width, depth, wall height, and the room to pass under its lintel
@@ -33,6 +37,13 @@ rng = np.random.default_rng(83)
 
 def tone(color, spread=0.06):
     return shade(color, rng.uniform(1 - spread, 1 + spread))
+
+
+def sheet(colors):
+    """One sheet of a metal roof: mostly like its neighbours, now and then patched with a blacker or a greener one."""
+    base = colors if isinstance(colors, int) else colors[0]
+    p = rng.random()
+    return tone(blend(base, FOOT, 0.35) if p < 0.16 else blend(base, P["ROOFS"][1], 0.3) if p > 0.9 else base, 0.07)
 
 
 # ---------------------------------------------------------------- small builders, all thrifty: no faces where nobody can see them
@@ -206,7 +217,7 @@ def loft(s, rects, colors, nx=4, nz=3, cap=None):
                 q = -1 + 2 * f
                 return [(q * w, y, d), (w, y, -q * d), (-q * w, y, -d), (-w, y, q * d)][side]
             for k in range(n):
-                c = tone(colors[(i + k) % len(colors)] if isinstance(colors, (tuple, list)) else colors, 0.06)
+                c = sheet(colors)
                 s.poly([at(a, k / n), at(a, (k + 1) / n), at(b, (k + 1) / n), at(b, k / n)], [(0, 1, 2, 3)], c)
     w, d, y = rects[-1]
     return s.poly([(-w, y, d), (w, y, d), (w, y, -d), (-w, y, -d)], [(0, 1, 2, 3)], cap or COAL)
@@ -327,7 +338,7 @@ def lintel():
     line = [(18.7, -0.6), (18.2, 1.9), (17.1, 3.9), (HEAD + 0.1, 4.9), (17.3, 1.8), (17.6, -0.6)]
     for k in range(n):  # the hood
         x0, x1 = -16.9 + 33.8 * k / n + 0.05, -16.9 + 33.8 * (k + 1) / n - 0.05
-        c, m = tone((COPPER, shade(COPPER, 0.86))[k % 2], 0.05), len(line)
+        c, m = sheet(COPPER), len(line)
         pts = [(x, y, z) for x in (x0, x1) for y, z in line]
         faces = [((j + 1) % m, (j + 1) % m + m, j + m, j) for j in range(m - 1)]
         cols = [shade(c, (1.05, 1.0, 0.92, 0.72, 0.72)[j]) for j in range(m - 1)]
@@ -457,7 +468,7 @@ def vault(s, half, high, y, z0, z1, colors, bands=3, n=8, rim=COAL, power=0.8):
     zs = np.linspace(z0, z1, bands + 1)
     for j, (p, q) in enumerate(zip(zs, zs[1:])):
         for k, ((x0, y0), (x1, y1)) in enumerate(zip(line, line[1:])):
-            s.poly([(x0, y0, p), (x1, y1, p), (x1, y1, q), (x0, y0, q)], [(0, 1, 2, 3)], tone(colors[(j + k // 2) % len(colors)], 0.06))
+            s.poly([(x0, y0, p), (x1, y1, p), (x1, y1, q), (x0, y0, q)], [(0, 1, 2, 3)], sheet(colors))
     for z in ([z0 - 0.6, *zs[1:-1], z1 + 0.6]):  # hoops over the sheets
         inside = [z, 0.99] if z in (z0 - 0.6, z1 + 0.6) else None
         pts = [(x * m, y + (h - y) * m, z + d) for x, h in line for m, d in ((0.94 if inside else 0.99, 0.4), (1.035, 0.4), (1.035, -0.4), (0.94 if inside else 0.99, -0.4))]
@@ -870,7 +881,7 @@ def weaver():
         slab(s, (-7.6, 7.6), (y0, y1 - 0.02), (-15, -14.75), c)
     for k in range(5):  # a figure in the cloth
         x = -6 + 3 * k
-        boss(s, [(x, 5.5), (x + 1.1, 6.2), (x, 6.9), (x - 1.1, 6.2)], -14.75, -14.55, (TEAL, ORANGE)[k % 2])
+        boss(s, [(x, 5.5), (x + 1.1, 6.2), (x, 6.9), (x - 1.1, 6.2)], -14.75, -14.55, RUST)
     slab(s, (-9, 9), (9.8, 10.7), (-15.6, -14.2), UMBER)
     slab(s, (-1.8, 1.8), (10.7, 11.5), (-15.3, -14.4), BRASS)
     for j, y in enumerate((3, 7.4)):  # spools on the wall
@@ -1226,14 +1237,14 @@ def shrine_rib():
 def shrine_roof():
     s = Shape()
     rings = [(13.4, 24.4), (13.6, 25.8), (10.4, 28.6), (7, 32.4), (4.8, 37), (4.4, 40), (5.6, 41), (5.6, 42.4), (4, 43)]
-    lathe(s, (0, 0, 0), rings, lambda i, k: BRASS if i in (0, 5, 6) else COAL if i == 7 else tone((COPPER, shade(COPPER, 0.84))[(i + k) % 2], 0.05), 12)
+    lathe(s, (0, 0, 0), rings, lambda i, k: BRASS if i in (0, 5, 6) else COAL if i == 7 else sheet(COPPER), 12)
     for k in range(12):
         a = 2 * math.pi * k / 12
         tube(s, [(math.sin(a) * r, y + 0.1, math.cos(a) * r) for r, y in rings[1:6]], 0.32, BRASS, 4)
     for k in range(6):  # tongues of copper that hang from the rim
         a = 2 * math.pi * k / 6
         one = Shape()
-        boss(one, [(0, 19.6), (1.8, 21.4), (1.8, 24.6), (-1.8, 24.6), (-1.8, 21.4)], 12.4, 12.8, (ORANGE, TEAL)[k % 2], 0.03)
+        boss(one, [(0, 19.6), (1.8, 21.4), (1.8, 24.6), (-1.8, 24.6), (-1.8, 21.4)], 12.4, 12.8, shade(COPPER, 0.85), 0.03)
         one.poly([(0, 19.6, 12.4), (1.8, 21.4, 12.4), (1.8, 24.6, 12.4), (-1.8, 24.6, 12.4), (-1.8, 21.4, 12.4)], [(4, 3, 2, 1, 0)], BRASS)
         s.add(one, (0, 0, 0), math.degrees(a))
     return s
