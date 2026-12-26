@@ -128,7 +128,8 @@ Open the file and press Play. Follow the trail into the rocks. The sign at each 
 
 ## The continent
 
-Isolated in its own Studio place; the live game does not load it. In Play: `/go <place>`, `/fast`, `/walk`, `/plan off`, `/looks`.
+Isolated in its own Studio place; the live game does not load it. In Play: `/go <place>`, `/fast`, `/walk`, `/plan off`, `/looks`, `/tall own` (your avatar
+as it comes; `/tall` puts you back at 5 studs, the height the towns are sized for).
 
 ### Rebuild it from a fresh checkout
 

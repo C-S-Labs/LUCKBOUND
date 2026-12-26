@@ -1191,7 +1191,7 @@ def main():
     goods = dict(SWORD=good_sword, SHIELD=good_shield, CUIRASS=good_cuirass, FLASK=good_flask, LOAF=good_loaf, SCROLL=good_scroll, TRINKET=good_trinket)
     for name, make in goods.items():
         kit.mesh(f"WT_GOOD_{name}", make(), solid=False)
-    crafts = dict(SMITH=(smith, smith_glow, "Embers"), CARPENTER=(carpenter, carpenter_glow, "Motes"), MASON=(mason, mason_glow, "Glow"),
+    crafts = dict(CARPENTER=(carpenter, carpenter_glow, "Motes"), MASON=(mason, mason_glow, "Glow"),
                   TANNER=(tanner, tanner_glow, "Glow"), POTTER=(potter, potter_glow, "Glow"), WEAVER=(weaver, weaver_glow, "Motes"))
     for name, (tool, light, effect) in crafts.items():
         kit.mesh(f"WT_{name}", tool())
@@ -1366,6 +1366,8 @@ def inn(kit, r, y):
 def trades(kit):
     found = rows(*(("lower rows", kind) for kind in ("shop", "craft", "store", "inn")))
     for n, r in enumerate(found):
+        if r["name"] == "Smith":  # city_wayhaven_smithy.py builds these two
+            continue
         y = floor_of(r)
         r["floor"] = y
         if r["kind"] == "inn":
@@ -1374,6 +1376,8 @@ def trades(kit):
             dict(shop=shop, craft=craft, store=store)[r["kind"]](kit, r, y, n)
     seen = set()
     for r in found:
+        if "floor" not in r:
+            continue
         name = r["name"].lower()
         if r["kind"] == "shop":
             look(kit, f"shop_{name}", r, r["floor"], (3, 4.6, 22), (0, 9, -4))

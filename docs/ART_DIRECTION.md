@@ -483,6 +483,28 @@ describes."* This is the original vision's "stylized fantasy + cosmic mystery" a
 
 The towns built before this decision are plainer than this and are not rebuilt yet.
 
+### Sized to the player (owner, 2026-12-25)
+
+**Every player will stand 5 studs tall** (`GameConfig.Scale.CharacterHeight`), each with their own look. An avatar as it comes can be
+8.5 studs, and no door fits both. Today only the world review place scales players; the live game does not yet.
+
+Everything a player walks through, stands at or picks up is modelled for that height. The sizes and the shared pieces (anvil, bench,
+barrel, bed, door, shelf and so on) are in `assets/source/world/props/fittings.py`; the table `SIZE` there wins over this one.
+
+| Thing | Studs |
+|---|---|
+| Door | 4.6 wide, 8 high |
+| Storey, floor to floor | 11 |
+| Counter, workbench, table, seat | 2.9, 2.5, 2.2, 1.35 |
+| Step | 0.62 up, 1.0 deep |
+| Anvil on its stump | 2.3 |
+| Sword | 3.4 |
+
+- **Never scale a building to fill its lot.** A wider lot gets a yard or a lean-to, not a bigger door.
+- **The bar is Wayhaven's smithy**, `props/city_wayhaven_smithy.py`: every room used, every tool a tool, nothing plain at arm's length.
+- The "16 studs to the ceiling" above is for castles and halls. An ordinary room is one storey.
+- Not resized yet: every other building in all eight towns.
+
 ---
 
 ## Current defaults

@@ -36,6 +36,34 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 256 — 2026-12-26 — Sized to the player: Wayhaven's smithy sets the bar
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail (on top of the seven-towns PR)   **Tests:** no game code changed since 1,329 passing
+
+### Done
+- Owner: "inner buildings and outer details need immense work", proportions "off", anvils and other small things "lacking incredibly".
+  Cause: the owner's avatar measures 8.5 studs, the game's rule is 5, and the towns were built for neither (12-stud doors, 7-stud swords).
+- `props/fittings.py`: one shared kit at 5-stud size: masonry, arches, tiles, boards, windows, and some thirty things (anvil, hammer, tongs, bellows,
+  bench, barrel, bed, shelves and so on).
+- `props/city_wayhaven_smithy.py`: both smithies, new. Two street arches, forge, two anvils (one worked by a hammer nobody holds), workbench,
+  tool wall, five item slots, a stair to a loft someone lives in, and a yard. `city_wayhaven_trades.py` no longer builds those two lots.
+- `WorldReview.server.luau`: scales every player to `GameConfig.Scale.CharacterHeight`; `/tall own` and `/tall` switch.
+
+### Decisions made
+- **Every player is 5 studs tall** (owner). Buildings are never scaled to fill a lot. See `ART_DIRECTION.md`, "Sized to the player".
+
+### Checked
+Rendered from twelve places with Roblox's one-sided faces, some with a 5-stud figure. Every mesh under 10,000 triangles; about 147,000 for one smithy.
+No solid piece runs into another Wayhaven set. **Not checked:** nothing here has been seen in Studio, `/tall` has never been run, no phone test.
+
+### Next
+1. Build the review place in Studio (it was closed halfway through), walk the smithy, try `/tall`.
+2. Owner judges the smithy. Then resize the rest of Wayhaven from the same kit: shops, workshops, stores, inn, homes, upper city, wards.
+   Common houses need far fewer triangles than the smithy: a street of 147,000 each is too much for a phone.
+3. The small things in the seven other towns, from the same kit.
+4. Scale players in the live game, once the towns fit.
+
+**Leftovers:** `smith()` and `smith_glow()` in `city_wayhaven_trades.py` are unused; remove them once the owner approves the new smithy.
+
 ## Session 255 — 2026-12-25 — The seven other towns lose their cartoon look
 **Merged:** none   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** no game code changed since 1,329 passing
 

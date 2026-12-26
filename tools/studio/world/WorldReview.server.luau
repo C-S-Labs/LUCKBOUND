@@ -142,6 +142,33 @@ local function speed(player: Player, value: number)
 		humanoid.WalkSpeed = value
 	end
 end
+-- Every player stands GameConfig.Scale.CharacterHeight tall (owner, 2026-12-25), whatever their avatar: a tall one is 8.5 studs
+-- as it comes, and no door or counter fits both. The towns are modelled for that height. "/tall own" shows the avatar as it comes.
+local function stature(character: Model, wanted: number)
+	local low, high = math.huge, -math.huge
+	for _, part in character:GetChildren() do
+		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+			local turned, size = part.CFrame, part.Size
+			local reach = (
+				math.abs(turned.RightVector.Y) * size.X
+				+ math.abs(turned.UpVector.Y) * size.Y
+				+ math.abs(turned.LookVector.Y) * size.Z
+			) / 2
+			low, high = math.min(low, turned.Y - reach), math.max(high, turned.Y + reach)
+		end
+	end
+	if high > low then
+		character:ScaleTo(character:GetScale() * wanted / (high - low))
+	end
+end
+command("tall", function(player, text)
+	local character = player.Character
+	if character and text == "own" then
+		character:ScaleTo(1)
+	elseif character then
+		stature(character, GameConfig.Scale.CharacterHeight)
+	end
+end)
 command("fast", function(player)
 	speed(player, 150)
 end)
@@ -202,6 +229,11 @@ local function onPlayer(player: Player)
 		if home then
 			go(player, home)
 		end
+		local waited = 0
+		while not player:HasAppearanceLoaded() and waited < 10 do
+			waited += task.wait(0.2)
+		end
+		stature(character, GameConfig.Scale.CharacterHeight)
 		humanoid.Died:Once(function()
 			task.wait(3)
 			if player.Parent then

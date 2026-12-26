@@ -24,7 +24,9 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill behind
   seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns are
   **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
-  bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`. **To build it all from a
+  bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
+  Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25); only the smithy is sized for that yet,
+  every other building in the eight towns is too big.** The live game does not scale players yet. **To build it all from a
   fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout".**
   Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
   quests and the second, dark kingdom are ideas only.
