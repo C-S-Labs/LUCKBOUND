@@ -261,6 +261,11 @@ roll is not.
 
 ## 3. Manual Studio pass
 
+> **These tests cover the live game, where players roll and then enter.** That stays the thing to test until a later amendment
+> replaces it (build spec §7.13). C and D test the roll itself, and every test that enters a world gets there through a roll. The agreed
+> direction, where only Fate rolls and dungeons open as breaches, has tests for its isolated places only: EW1 and EW2. **No breach is built, so
+> there is no breach test.**
+
 ### Test A — the server boots (1 min)
 
 Press **Play**. Output should show every step (other lines appear between them):
@@ -303,7 +308,7 @@ to `Rarity = "SUPER_RARE"`, save.
 
 ✅ Pass: the server **refuses to start** and names the exact field. Revert it.
 
-### Test C — the 15-roll arc (5 min)
+### Test C — the 15-roll arc (live player roll, 5 min)
 
 Walk to the Fate Engine; the **[E] ROLL** prompt appears within ~12 studs. Roll
 16 times, watching the server log:
@@ -997,6 +1002,8 @@ The automated suite covers correctness. It cannot answer the only question that
 decides the project (Master Spec §25):
 
 **After a rare roll, did you want to roll again?**
+
+*(That is the live game's question. Once only Fate rolls it needs replacing, and the owner has not said with what.)*
 
 Currently worth watching:
 

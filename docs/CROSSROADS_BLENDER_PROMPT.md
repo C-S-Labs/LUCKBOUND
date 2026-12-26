@@ -1,5 +1,13 @@
 # The Crossroads — Blender build brief
 
+> **Superseded, kept as history.** The live hub was rebuilt from scratch on 2026-09-23 by
+> `assets/source/hub/crossroads/build_crossroads_hub.py`; its README owns the design. The sizes below are from before the hub was halved.
+>
+> The brief treats the Fate Engine's portal as the way into every biome. That is how the **live game** works today. In the agreed
+> direction players walk into breaches on a continent (`world/OPEN_WORLD.md`), and whether the Crossroads stays the starting place or
+> becomes a separate lobby is undecided (Q6 there). **Do not build from this brief.** Whether this file moves to `docs/archive/` is the
+> owner's call.
+
 **What this is.** A prompt to hand to an AI assistant driving Blender, to build
 the Crossroads: LUCKBOUND's hub, and the first thing every player sees.
 
@@ -30,7 +38,8 @@ training ground** — do not match the four in `Crossroads.Districts` today:
 | Training Ground | `TRAINING_GROUNDS` | unchanged |
 | **Shop** | `EXPEDITION_GATE` | **replacement** |
 
-The Gate becomes redundant under the owner's stated direction that the Fate
+*(History: this swap was made. The Gate is gone, the south district is the Shop, and entry is at the Fate Engine in the live game,
+build spec §7.8 rule 7.)* The Gate becomes redundant under the owner's direction at the time that the Fate
 Engine's portal becomes the way into biomes (`STATUS.md` §4). That swap is a
 content change gated on the portal-as-entry spec amendment, and is deliberately
 **not** made yet. The brief asks for a Shop because that is what the finished

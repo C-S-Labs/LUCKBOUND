@@ -25,7 +25,8 @@ So the split is:
 
 Six sections. A world is ready to be built when all six are filled in.
 
-1. **Identity** — rarity, roll weight, one paragraph on what the place is.
+1. **Identity** — rarity, roll weight, one paragraph on what the place is. *(The weight is for the live game's player roll. How Fate
+   weighs its dungeons in the open world is not decided.)*
 2. **Palette, light and ambience** — the colours, lighting values and the
    world's mood, all as data in its `Environment` (see *Ambience* below).
 3. **The kinds of place** — the list of piece types the world is made of, what
@@ -109,6 +110,7 @@ holds several possible *dungeons*. A schema in this folder describes one dungeon
 
 - Sky Citadel is a dungeon in Stormreach. Astral Reach is a dungeon in the Astral Realm. Neither biome has a schema of its own.
 - The land and towns of all eight biomes are modelled in the open-world place. That is not a dungeon kit.
+- Live today, a player rolls one of these worlds. In the agreed direction Fate rolls a dungeon and it opens on the continent as a breach.
 - **Open:** whether the four missing biomes get a biome schema, one schema per dungeon, or both. Their power levels are
   also undecided.
 

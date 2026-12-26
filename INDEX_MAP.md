@@ -31,8 +31,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 - `GEMINI.md` (3) - GEMINI.md · 2026-09-25
 - `INDEX.md` (405) - LUCKBOUND — Repository Index · 2026-12-25
   - `INDEX.md`: 1. Read order for a new session:22, 2. Top-level layout and where it lands in Roblox (`default.p:32, 3. Docs: what each one owns:67, 4. "I need to…" → where:110, 5. Asset pipelines (Blender 5.2, headless):153, 6. Conventions and workflow (quick reference; full rules in :355, 7. Exact locations: `INDEX_MAP.md`:379, Emberfall consolidated production workspace (2026-10-08):398
-- `README.md` (90) - LUCKBOUND · 2026-12-24
-  - `README.md`: Read these first:21, Quick start:45, Two rules that shape everything:58, What's built:70
+- `README.md` (94) - LUCKBOUND · 2026-12-24
+  - `README.md`: Read these first:23, Quick start:47, Two rules that shape everything:60, What's built:73
 
 ### assets/README.md
 
@@ -841,13 +841,13 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/ADDENDUM_ASSET_PIPELINE.md
 
-- `docs/ADDENDUM_ASSET_PIPELINE.md` (70) - LUCKBOUND — Addendum: Asset Pipeline & Procedural Generation Architecture · 2026-12-24
-  - `ADDENDUM_ASSET_PIPELINE.md`: A1. Model & Asset Import Pipeline:16, A2. Asset Storage Location:32, A3. Terrain Strategy:38, A4. Procedural Variation — Target Design (Post-Skeleton):47, A5. Sequencing Note:68
+- `docs/ADDENDUM_ASSET_PIPELINE.md` (71) - LUCKBOUND — Addendum: Asset Pipeline & Procedural Generation Architecture · 2026-12-24
+  - `ADDENDUM_ASSET_PIPELINE.md`: A1. Model & Asset Import Pipeline:17, A2. Asset Storage Location:33, A3. Terrain Strategy:39, A4. Procedural Variation — Target Design (Post-Skeleton):48, A5. Sequencing Note:69
 
 ### docs/ART_DIRECTION.md
 
-- `docs/ART_DIRECTION.md` (694) - LUCKBOUND — Art Direction Brief · 2026-12-25
-  - `ART_DIRECTION.md`: The approach:34, The mesh seam:52, What exists now:78, The PortalRig:107, What to describe:129, 1. Hub lighting (tuned 2026-09-24; kept for the questions):133, 2. The reveal moment ⭐⭐ (the whole game, per §25):142, 3. The Fate Engine:154, 4. Placeholder text:163, 5. Biomes:168, The house style — low poly, one palette:183, Natural things grow in patches, never in geometry — universa:292, No built-in Roblox materials:312, Colour is applied in code, not baked in:338, Collision is part of the paint table, and it is the dangerou:359, The hub palette — the thematic cycle:404, Towns and cities — advanced and abnormal, never plain mediev:457, Current defaults:488, Rarity colours — do not deviate:508, How a description becomes code:526, Hub scale vs. the player — measured and APPLIED 2026-09-21:537, What the number would be:559, It was applied on 2026-09-21:572, Why it was not changed in the pass before:602, Replacing the Crossroads later — the drop-in contract:627, What the new delivery has to keep:642, And the one thing to do differently:654, ES/SC cloud and wind review — 2026-10-01:663, ES twilight revision — 2026-10-01:671, ES upper-air ribbons — 2026-10-01:679, ES readability tuning — 2026-10-01:689
+- `docs/ART_DIRECTION.md` (708) - LUCKBOUND — Art Direction Brief · 2026-12-25
+  - `ART_DIRECTION.md`: The approach:34, The mesh seam:52, What exists now:78, The PortalRig:107, What to describe:129, 1. Hub lighting (tuned 2026-09-24; kept for the questions):137, 2. The reveal moment ⭐⭐ (live player roll; the whole of Phas:146, 3. The Fate Engine (live today; later role undecided):158, 4. Placeholder text:167, 5. Biomes:172, 6. Breaches (agreed, nothing built):178, The house style — low poly, one palette:197, Natural things grow in patches, never in geometry — universa:306, No built-in Roblox materials:326, Colour is applied in code, not baked in:352, Collision is part of the paint table, and it is the dangerou:373, The hub palette — the thematic cycle:418, Towns and cities — advanced and abnormal, never plain mediev:471, Current defaults:502, Rarity colours — do not deviate:522, How a description becomes code:540, Hub scale vs. the player — measured and APPLIED 2026-09-21:551, What the number would be:573, It was applied on 2026-09-21:586, Why it was not changed in the pass before:616, Replacing the Crossroads later — the drop-in contract:641, What the new delivery has to keep:656, And the one thing to do differently:668, ES/SC cloud and wind review — 2026-10-01:677, ES twilight revision — 2026-10-01:685, ES upper-air ribbons — 2026-10-01:693, ES readability tuning — 2026-10-01:703
 
 ### docs/BLENDER_DIRECTORY_EVIDENCE.json
 
@@ -855,8 +855,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/BLUEPRINT_RECONCILIATION.md
 
-- `docs/BLUEPRINT_RECONCILIATION.md` (301) - Biome Blueprint v0.1 — Reconciliation Record · 2026-12-24
-  - `BLUEPRINT_RECONCILIATION.md`: Adopted verbatim:15, ⚠️ Needs sign-off:31, 1. §1.1's Usage column contradicts §4.4 and §5.4:33, 2. Rarity ordering:44, 3. UNCOMMON has no blueprint colour — ⚠️ now urgent, was the:55, 4. §4.1's own open flag:77, Deliberate deviations:85, CSG tori → segmented rings:87, Training dummies are geometry only:98, Hub layout lives in GameConfig, visuals in Content:106, The Global Observatory was cut entirely:114, A world may ship one authored map instead of a chunk kit:147, §2.3's hub lighting was brightened — key light, not exposure:180, Portal spin-up runs client-side:201, Axis mapping — confirmed and locked (§7.3):209, Later additions, after the blueprint merge:235, §6 cross-biome checklist status:269, Lighting bleed — closed, and the reason matters:285
+- `docs/BLUEPRINT_RECONCILIATION.md` (305) - Biome Blueprint v0.1 — Reconciliation Record · 2026-12-24
+  - `BLUEPRINT_RECONCILIATION.md`: Adopted verbatim:19, ⚠️ Needs sign-off:35, 1. §1.1's Usage column contradicts §4.4 and §5.4:37, 2. Rarity ordering:48, 3. UNCOMMON has no blueprint colour — ⚠️ now urgent, was the:59, 4. §4.1's own open flag:81, Deliberate deviations:89, CSG tori → segmented rings:91, Training dummies are geometry only:102, Hub layout lives in GameConfig, visuals in Content:110, The Global Observatory was cut entirely:118, A world may ship one authored map instead of a chunk kit:151, §2.3's hub lighting was brightened — key light, not exposure:184, Portal spin-up runs client-side:205, Axis mapping — confirmed and locked (§7.3):213, Later additions, after the blueprint merge:239, §6 cross-biome checklist status:273, Lighting bleed — closed, and the reason matters:289
 
 ### docs/BOSS_ANIMATION_VFX.md
 
@@ -875,13 +875,13 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
 
-- `docs/CROSSROADS_BLENDER_PROMPT.md` (383) - The Crossroads — Blender build brief · 2026-09-18
-  - `CROSSROADS_BLENDER_PROMPT.md`: Note for us, not for the modeller:21, How to work:53, Scale law — read this first:74, Style law — low poly, flat shaded, no textures:87, Orientation and the floor plan:107, Build these objects:132, The floor:137, The Fate Engine's reserved footprint:147, The four walkways:161, The four district platforms:181, Scenery:201, Materials — flat colour, no textures:210, Light the scene like the hub:230, Hierarchy:238, Polygon budget:263, Export:276, Before you say you are done, verify:286, After the FBX exists:316, What actually arrived — 2026-09-18:334
+- `docs/CROSSROADS_BLENDER_PROMPT.md` (392) - The Crossroads — Blender build brief · 2026-09-18
+  - `CROSSROADS_BLENDER_PROMPT.md`: Note for us, not for the modeller:29, How to work:62, Scale law — read this first:83, Style law — low poly, flat shaded, no textures:96, Orientation and the floor plan:116, Build these objects:141, The floor:146, The Fate Engine's reserved footprint:156, The four walkways:170, The four district platforms:190, Scenery:210, Materials — flat colour, no textures:219, Light the scene like the hub:239, Hierarchy:247, Polygon budget:272, Export:285, Before you say you are done, verify:295, After the FBX exists:325, What actually arrived — 2026-09-18:343
 
 ### docs/DEVELOPMENT_PLAN.md
 
-- `docs/DEVELOPMENT_PLAN.md` (382) - LUCKBOUND — Development Plan · 2026-12-25
-  - `DEVELOPMENT_PLAN.md`: 1. The decision that shapes everything:22, 2. Where we actually are:53, 3. The critical path to a playtest:73, Open-world phase — before the alpha · **L**:83, Phase 0 — Clear the deck · **S**:147, Phase 1 — Every roll leads somewhere · **M**:162, Phase 1b — The procedural loop proves itself · **S/M**:207, Phase 2 — Something to do in a world · **M/L**:232, Phase 3 — Make it feel like a game · **M**:247, Phase 4 — The playtest itself · **S** (process, not code):263, Phase 5 — Act on what it says · **?**:278, 4. After the playtest — the long game:286, 5. What we are deliberately NOT doing yet:324, 6. How to work, so we stop jumping around:341, 7. The risks worth naming:361, 8. If you only do four things:373
+- `docs/DEVELOPMENT_PLAN.md` (395) - LUCKBOUND — Development Plan · 2026-12-25
+  - `DEVELOPMENT_PLAN.md`: 1. The decision that shapes everything:28, 2. Where we actually are:59, 3. The critical path to a playtest:79, Open-world phase — before the alpha · **L**:89, Phase 0 — Clear the deck · **S**:156, Phase 1 — Every roll leads somewhere · **M**:171, Phase 1b — The procedural loop proves itself · **S/M**:219, Phase 2 — Something to do in a world · **M/L**:244, Phase 3 — Make it feel like a game · **M**:259, Phase 4 — The playtest itself · **S** (process, not code):275, Phase 5 — Act on what it says · **?**:290, 4. After the playtest — the long game:298, 5. What we are deliberately NOT doing yet:337, 6. How to work, so we stop jumping around:354, 7. The risks worth naming:374, 8. If you only do four things:386
 
 ### docs/DEV_TOOLS.md
 
@@ -890,8 +890,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/ENEMY_AI.md
 
-- `docs/ENEMY_AI.md` (306) - Enemy AI: how every enemy, miniboss and boss thinks, adapts and is tuned · 2026-12-24
-  - `ENEMY_AI.md`: 1. Goals:19, 2. Governing rules:28, 3. Architecture:47, 4. The combat language (shared by items and enemies):67, 4.1 Weapons carry their own moves:83, 5. The map contract:97, 6. World effect palettes:116, 7. Archetypes:127, 8. The decision model (utility AI):146, Fairness guardrails (hard rules, tested):156, 9. Difficulty and rewards:165, The personal adjustment:172, Rewards:183, Win-rate targets:192, 10. Bosses:203, Universal evolution:211, Raid-ready, not raids:222, 10.1 Parry and stagger (owner design, 2026-09-30; not built):227, 11. Tuning and telemetry:255, 12. Order of operations (mandatory):265, Rules for agents:292, 13. Open questions:300
+- `docs/ENEMY_AI.md` (310) - Enemy AI: how every enemy, miniboss and boss thinks, adapts and is tuned · 2026-12-24
+  - `ENEMY_AI.md`: 1. Goals:19, 2. Governing rules:28, 3. Architecture:48, 4. The combat language (shared by items and enemies):68, 4.1 Weapons carry their own moves:84, 5. The map contract:98, 6. World effect palettes:117, 7. Archetypes:130, 8. The decision model (utility AI):149, Fairness guardrails (hard rules, tested):159, 9. Difficulty and rewards:168, The personal adjustment:175, Rewards:186, Win-rate targets:195, 10. Bosses:206, Universal evolution:214, Raid-ready, not raids:225, 10.1 Parry and stagger (owner design, 2026-09-30; not built):230, 11. Tuning and telemetry:258, 12. Order of operations (mandatory):268, Rules for agents:295, 13. Open questions:303
 
 ### docs/ENEMY_FRAMEWORK.md
 
@@ -900,13 +900,13 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/EVENTS.md
 
-- `docs/EVENTS.md` (434) - LUCKBOUND — Live Events & Rifts · 2026-12-24
-  - `EVENTS.md`: 1. What an event is:27, The three scopes:37, 2. How an event is triggered:57, Scheduled events need no coordination at all:69, Ledger-capped is the expensive one, and it is already done:86, 3. What is built today:96, 4. The event catalogue — a proposal:110, 4.0 Three tiers of loudness:115, 4.1 Global — the game-wide ones:140, 4.2 Server — the ones a room shares:150, 4.3 Biome — the ones that open doors:160, 5. Rifts — event-gated dungeons:175, 5.1 Where the portal appears:184, 5.2 The rules that keep it honest:197, 5.3 Difficulty:213, 5.4 The rewards — DECIDED:230, 5.4b Getting to the biome in the first place — a conflict wo:263, 5.5 Who gets what — the Star and the event are separate thin:299, 5.6 Recurrence — seasonal and periodic events:322, 5.7 Announcing outside the game (Discord):342, 5.8 What a rift needs that does not exist yet:370, 6. Decisions — answered 2026-09-20:390, Still open:410, 7. What to build in what order:420
+- `docs/EVENTS.md` (445) - LUCKBOUND — Live Events & Rifts · 2026-12-24
+  - `EVENTS.md`: 1. What an event is:29, The three scopes:39, 2. How an event is triggered:59, Scheduled events need no coordination at all:71, Ledger-capped is the expensive one, and it is already done:88, 3. What is built today:98, 4. The event catalogue — a proposal:112, 4.0 Three tiers of loudness:121, 4.1 Global — the game-wide ones:146, 4.2 Server — the ones a room shares:156, 4.3 Biome — the ones that open doors:166, 5. Rifts — event-gated dungeons:181, 5.1 Where the portal appears:192, 5.2 The rules that keep it honest:205, 5.3 Difficulty:221, 5.4 The rewards — DECIDED:238, 5.4b Getting to the biome in the first place — a conflict wo:271, 5.5 Who gets what — the Star and the event are separate thin:310, 5.6 Recurrence — seasonal and periodic events:333, 5.7 Announcing outside the game (Discord):353, 5.8 What a rift needs that does not exist yet:381, 6. Decisions — answered 2026-09-20:401, Still open:421, 7. What to build in what order:431
 
 ### docs/FATE_ENGINE_BLENDER_PROMPT.md
 
-- `docs/FATE_ENGINE_BLENDER_PROMPT.md` (402) - The Fate Engine — Blender build prompt · 2026-09-17
-  - `FATE_ENGINE_BLENDER_PROMPT.md`: How to run this:20, The contract, for reference:35, How to work:75, Scale law — read this first:101, Style law — low poly, flat shaded:115, Orientation:139, Origins — the rule that makes animation work:150, Build these objects:164, The dais:169, The portal rig:180, The rune ring:205, The crystal shards:221, The spotlight anchor:237, Materials — flat colour, no textures:246, `Tint_White` is not laziness, it is the contract:265, Light the scene like the hub, not like a studio:281, Hierarchy:289, Polygon budget:316, Export:341, Before you say you are done, verify:354, After the FBX exists:389
+- `docs/FATE_ENGINE_BLENDER_PROMPT.md` (409) - The Fate Engine — Blender build prompt · 2026-09-17
+  - `FATE_ENGINE_BLENDER_PROMPT.md`: How to run this:27, The contract, for reference:42, How to work:82, Scale law — read this first:108, Style law — low poly, flat shaded:122, Orientation:146, Origins — the rule that makes animation work:157, Build these objects:171, The dais:176, The portal rig:187, The rune ring:212, The crystal shards:228, The spotlight anchor:244, Materials — flat colour, no textures:253, `Tint_White` is not laziness, it is the contract:272, Light the scene like the hub, not like a studio:288, Hierarchy:296, Polygon budget:323, Export:348, Before you say you are done, verify:361, After the FBX exists:396
 
 ### docs/GENERATION_MIGRATION.md
 
@@ -920,8 +920,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/MASTER_DESIGN.md
 
-- `docs/MASTER_DESIGN.md` (273) - LUCKBOUND — Master design · 2026-12-24
-  - `MASTER_DESIGN.md`: 1. The game:26, The loop (live game today):45, 2. Fate:56, 3. Worlds:80, The live game today:82, The open world (decided, not in the live game):101, Two routes to a map:117, 4. Procedural generation:133, Chunks:156, Scenarios:170, What is not built:185, 5. Systems:193, 6. Phases:231, Next, in order:250, 7. The rules that protect this:261
+- `docs/MASTER_DESIGN.md` (296) - LUCKBOUND — Master design · 2026-12-24
+  - `MASTER_DESIGN.md`: 1. The game:27, The agreed loop (not built):39, The loop (live game today):50, 2. Fate:70, 3. Worlds:98, The live game today:100, The open world (decided, not in the live game):119, Two routes to a map:137, 4. Procedural generation:153, Chunks:176, Scenarios:190, What is not built:205, 5. Systems:213, 6. Phases:251, Next, in order:272, 7. The rules that protect this:284
 
 ### docs/MODULAR_MAPS.md
 
@@ -940,8 +940,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_ABILITIES.md
 
-- `docs/PLAYER_ABILITIES.md` (480) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-05
-  - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:172, Adding real animations: where and how:219, 2.55 Built: the shoulder camera (our shift lock):253, 2.6 Built: lock-on (optional):262, 3. Planned: the Fate Tree:296, FORTUNE — what the roll can reach:312, ENDURANCE — how long you last out there:325, DISCOVERY — what a world yields:336, CRAFT — what your gear becomes:348, Node shapes worth having:358, 4. Planned: movement abilities beyond the two:369, 5. Where these would live:390, 6. How fighting drives movement (the weapon contract):405, 6.1 Weapon stances: how holding a weapon changes the body (d:431, 7. Planned: player combat, the next major system (owner, 202:463
+- `docs/PLAYER_ABILITIES.md` (485) - LUCKBOUND — Player Abilities & Upgrades · 2026-10-05
+  - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:172, Adding real animations: where and how:219, 2.55 Built: the shoulder camera (our shift lock):253, 2.6 Built: lock-on (optional):262, 3. Planned: the Fate Tree:296, FORTUNE — what the roll can reach *(written for the live pla:317, ENDURANCE — how long you last out there:330, DISCOVERY — what a world yields:341, CRAFT — what your gear becomes:353, Node shapes worth having:363, 4. Planned: movement abilities beyond the two:374, 5. Where these would live:395, 6. How fighting drives movement (the weapon contract):410, 6.1 Weapon stances: how holding a weapon changes the body (d:436, 7. Planned: player combat, the next major system (owner, 202:468
 
 ### docs/PLAYER_ANIMATION_BRIEF.md
 
@@ -950,13 +950,13 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_UI.md
 
-- `docs/PLAYER_UI.md` (290) - LUCKBOUND — Player UI · 2026-12-24
-  - `PLAYER_UI.md`: 1. The shape of it:25, 2. The loading screen:55, 3. The hub menu:90, It is only in the Crossroads:92, The arrow (retired with the rail):104, The panels:115, Travel, precisely:132, 3.5 The live tint:152, How it reaches the screen:185, Events:195, 3.6 What each setting actually does:209, 3.7 Leaderboard and chat:228, 4. The design system:260, 5. Known gaps:278
+- `docs/PLAYER_UI.md` (294) - LUCKBOUND — Player UI · 2026-12-24
+  - `PLAYER_UI.md`: 1. The shape of it:29, 2. The loading screen:59, 3. The hub menu:94, It is only in the Crossroads:96, The arrow (retired with the rail):108, The panels:119, Travel, precisely:136, 3.5 The live tint:156, How it reaches the screen:189, Events:199, 3.6 What each setting actually does:213, 3.7 Leaderboard and chat:232, 4. The design system:264, 5. Known gaps:282
 
 ### docs/PROTOTYPE_BUILD_SPEC.md
 
-- `docs/PROTOTYPE_BUILD_SPEC.md` (1427) - LUCKBOUND — Prototype Build Specification · 2026-12-24
-  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:133, 2. Type & Data Schemas:192, 2.1 Rarity (Constants):196, 2.2 WorldDefinition:212, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:275, 2.4 PlayerProfile — save schema v1:286, 3. The Fate Roll — full specification:308, 3.1 Weights:312, 3.2 First-roll rule:352, 3.3 TRUE RNG — the roll is never weighted by the player:356, 3.3.1 Scripted onboarding — the first 15 rolls:371, 3.4 Server authority and anti-exploit:406, 3.5 Roll sequence (canonical):417, 4. Network Contract:441, Live remotes — this is the complete list:447, Reserved — declared now, implemented in Phase 2/3:510, 4.1 Late joiners — the rule that is easy to get wrong:516, 4.2 Event scope and precedence — added 2026-09-20:526, Universal remote rules:562, 5. Phase 1 Task List — AI-executable:571, 6. Tunables Requiring Your Sign-Off:604, 6.1 Bugs Found Building Phase 1:624, 7. What Phase 1 Deliberately Excludes:653, Amendment index — claim a number here, in the same change:655, 7.1 Amendment: expedition entry, opened 2026-09-16:696, What was opened, and what was not:704, Why it was opened now:718, The switch:727, What it added:733, Anti-exploit, same standard as §3.4:744, The gap this exposes:759, 7.2 Amendment: parties, and expeditions as their own server :773, What was opened:781, The rules:791, How the instance works:805, ... +44 more
+- `docs/PROTOTYPE_BUILD_SPEC.md` (1491) - LUCKBOUND — Prototype Build Specification · 2026-12-24
+  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:16, Phase 1 Definition of Done:26, 1. Canonical Architecture:49, 1.1 Repository → Roblox Explorer mapping:59, 1.2 Bootstrap order — fixed, not negotiable:137, 2. Type & Data Schemas:196, 2.1 Rarity (Constants):200, 2.2 WorldDefinition:216, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:279, 2.4 PlayerProfile — save schema v1:290, 3. The Fate Roll — full specification:312, 3.1 Weights:319, 3.2 First-roll rule:359, 3.3 TRUE RNG — the roll is never weighted by the player:363, 3.3.1 Scripted onboarding — the first 15 rolls:378, 3.4 Server authority and anti-exploit:413, 3.5 Roll sequence (canonical):424, 4. Network Contract:448, Live remotes — this is the complete list:454, Reserved — declared now, implemented in Phase 2/3:517, 4.1 Late joiners — the rule that is easy to get wrong:523, 4.2 Event scope and precedence — added 2026-09-20:533, Universal remote rules:569, 5. Phase 1 Task List — AI-executable:578, 6. Tunables Requiring Your Sign-Off:611, 6.1 Bugs Found Building Phase 1:631, 7. What Phase 1 Deliberately Excludes:660, Amendment index — claim a number here, in the same change:662, 7.1 Amendment: expedition entry, opened 2026-09-16:705, What was opened, and what was not:715, Why it was opened now:729, The switch:738, What it added:744, Anti-exploit, same standard as §3.4:755, The gap this exposes:770, 7.2 Amendment: parties, and expeditions as their own server :784, What was opened:795, The rules:805, How the instance works:819, ... +50 more
 
 ### docs/RESERVED.md
 
@@ -970,13 +970,13 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (529) - LUCKBOUND — Project Status · 2026-12-25
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:104, 3. Decisions locked in:426, Why true RNG matters downstream:452, 4. Open items (one line each; details are in the archive und:465, 5. Environment:511, Startup:519
+- `docs/STATUS.md` (535) - LUCKBOUND — Project Status · 2026-12-25
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:104, 3. Decisions locked in:427, Why true RNG matters downstream:454, 4. Open items (one line each; details are in the archive und:470, 5. Environment:517, Startup:525
 
 ### docs/TESTING.md
 
-- `docs/TESTING.md` (1060) - LUCKBOUND — Testing Guide · 2026-12-25
-  - `TESTING.md`: 1. Automated tests:8, Coverage:31, The three that matter most:91, A caution about the harness:117, The untested boundary — named, so it cannot be mistaken for :131, 2. Sync to Studio with Rojo:166, 2.5 Developer commands:186, The three gates on the server-side commands:244, 3. Manual Studio pass:262, Test A — the server boots (1 min):264, Test B — validation blocks a bad boot (2 min):299, Test C — the 15-roll arc (5 min):306, Test D — the cooldown holds (1 min):332, Test C2b — entering from the Fate Engine ⭐ NEW (3 min):339, Test C2 — the expedition, end to end ⭐ (6 min):355, Test C2c — authored entrance and boss-gated exit (§7.8, 10 m:418, Test C3 — the hub is walkable (3 min):449, Test H2 — the half-size world (4 min) ⭐ NEW:466, Test I — the loading screen (3 min) ⭐ NEW:482, Test J — the hub menu (5 min) ⭐ NEW:508, Test K — movement, stamina and lock-on (10 min) ⭐ NEW:552, Test K2 — movement refinement first owner gate (2026-10-05):629, Test L — the menu follows the world (4 min) ⭐ NEW:675, Test M — an event changes the world (4 min) ⭐ NEW:703, Test N — the ledger holds under a race ⭐ NEW — **two instanc:728, Test O — parties, in Studio ⭐ NEW — **3 clients, 10 min**:753, Test P — the portal opens a new server ⭐ NEW — **published p:791, Test Q — the Sky Citadel kit, in the world ⭐ NEW (8 min):821, Test R — a world's ambience ⭐ NEW (5 min):852, Test S — Sky Citadel's floating scenery ⭐ NEW (5 min):867, Test T — chests, the vault and its key ⭐ NEW (10 min):895, Test E — a tampered client is rejected (1 min):930, Test F — data persists (3 min) — **published places only**:942, Test G — late joiners see a live event ⭐ (5 min):957, Test H — announcements reach everyone, onboarding does not (:986, 4. What to report back:994, Production generation migration - 2026-10-01:1013, Test EW1 — discoverable entrances (isolated place, build spe:1026, Test EW2 — the continent (isolated place):1043
+- `docs/TESTING.md` (1067) - LUCKBOUND — Testing Guide · 2026-12-25
+  - `TESTING.md`: 1. Automated tests:8, Coverage:31, The three that matter most:91, A caution about the harness:117, The untested boundary — named, so it cannot be mistaken for :131, 2. Sync to Studio with Rojo:166, 2.5 Developer commands:186, The three gates on the server-side commands:244, 3. Manual Studio pass:262, Test A — the server boots (1 min):269, Test B — validation blocks a bad boot (2 min):304, Test C — the 15-roll arc (live player roll, 5 min):311, Test D — the cooldown holds (1 min):337, Test C2b — entering from the Fate Engine ⭐ NEW (3 min):344, Test C2 — the expedition, end to end ⭐ (6 min):360, Test C2c — authored entrance and boss-gated exit (§7.8, 10 m:423, Test C3 — the hub is walkable (3 min):454, Test H2 — the half-size world (4 min) ⭐ NEW:471, Test I — the loading screen (3 min) ⭐ NEW:487, Test J — the hub menu (5 min) ⭐ NEW:513, Test K — movement, stamina and lock-on (10 min) ⭐ NEW:557, Test K2 — movement refinement first owner gate (2026-10-05):634, Test L — the menu follows the world (4 min) ⭐ NEW:680, Test M — an event changes the world (4 min) ⭐ NEW:708, Test N — the ledger holds under a race ⭐ NEW — **two instanc:733, Test O — parties, in Studio ⭐ NEW — **3 clients, 10 min**:758, Test P — the portal opens a new server ⭐ NEW — **published p:796, Test Q — the Sky Citadel kit, in the world ⭐ NEW (8 min):826, Test R — a world's ambience ⭐ NEW (5 min):857, Test S — Sky Citadel's floating scenery ⭐ NEW (5 min):872, Test T — chests, the vault and its key ⭐ NEW (10 min):900, Test E — a tampered client is rejected (1 min):935, Test F — data persists (3 min) — **published places only**:947, Test G — late joiners see a live event ⭐ (5 min):962, Test H — announcements reach everyone, onboarding does not (:991, 4. What to report back:999, Production generation migration - 2026-10-01:1020, Test EW1 — discoverable entrances (isolated place, build spe:1033, Test EW2 — the continent (isolated place):1050
 
 ### docs/TOOLCHAIN_ACCESS.md
 
@@ -1060,8 +1060,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9448) - LUCKBOUND — Work Log · 2026-12-25
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 254 — 2026-12-25 — All of Wayhaven and first models :39, Done:42, Decisions made:51, Stopped at:56, Next:60, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :71, Done:74, Decisions made:80, Stopped at:83, Next:86, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:92, Done:95, Decisions made:101, Stopped at:104, Next:107, Session 251 — 2026-12-24 — Dungeons become world events (des:115, Done:118, Decisions made:121, Stopped at:127, Next:130, Session 250 — 2026-12-24 — Land shaped for the framework, an:138, Done:141, Decisions made:151, Stopped at:158, Next:161, Session 249 — 2026-12-24 — The continent built and playable :168, Done:171, Decisions made:180, Stopped at:185, Next:188, Session 248 — 2026-12-23 — The continent in Studio, and terr:195, Done:198, Decisions made:204, Stopped at:209, ... +1286 more
+- `docs/WORKLOG.md` (9477) - LUCKBOUND — Work Log · 2026-12-25
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 255 — 2026-12-25 — Docs brought in line with the new:39, Done:42, Decisions made:51, Stopped at:56, Next:59, Session 254 — 2026-12-25 — All of Wayhaven and first models :68, Done:71, Decisions made:80, Stopped at:85, Next:89, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :100, Done:103, Decisions made:109, Stopped at:112, Next:115, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:121, Done:124, Decisions made:130, Stopped at:133, Next:136, Session 251 — 2026-12-24 — Dungeons become world events (des:144, Done:147, Decisions made:150, Stopped at:156, Next:159, Session 250 — 2026-12-24 — Land shaped for the framework, an:167, Done:170, Decisions made:180, Stopped at:187, Next:190, Session 249 — 2026-12-24 — The continent built and playable :197, Done:200, Decisions made:209, Stopped at:214, ... +1291 more
 
 ### docs/archive
 
@@ -1109,8 +1109,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
   - `EMBERFALL_AREA_II_PRODUCTION_PLAN.md`: 1. Authority, accepted state and discrepancies:7, 2. Spatial architecture and conversion boundaries:67, 3. Streets, sockets and shared wall/castle interfaces:114, 4. Building-family inventory and placement:183, 5. Street and encounter composition:238, 6. Collision, safety and packaging ownership:280, 7. Burn progression, variety and repetition:312, 8. Evidence, initial budgets and risks:359, 9. Bounded first-production-proof sequence and GO/HOLD gates:426, 10. Owner decisions still needed:487, 11. Checkpoint, evidence retention and stop:511
 - `docs/biomes/ETHEREAL_SCAPE.md` (507) - Ethereal Scape — biome design schema · 2026-12-24
   - `ETHEREAL_SCAPE.md`: Living scenery revision — 2026-10-01:5, BASE atmosphere — 2026-10-01:16, Live delivery and runtime — 2026-09-30:29, Animation separation and safety walls — 2026-09-30:70, Live shrine / loot review — 2026-09-30:101, Direction: the hybrid (owner pick, 2026-09-27):200, The look — and how it differs from Sky Citadel:218, The palette — the original's real values:230, The connection vocabulary:251, Piece size:264, The kit — 41 pieces:274, Generation — build spec §7.7:289, The Sanctum — a structure that houses the boss:297, The atmosphere (props, `CHUNK_AUTHORING.md` convention 6):320, Validation — what `build_ethereal_scape_kit.py` refuses to e:355, Enemy roster:384, Next:389, Generation tuning (2026-09-27 walk):397, First polish pass — 2026-09-30:404, Studio delivery staged — 2026-09-30:430, Studio repair pass — 2026-09-30:439, ES twilight revision — 2026-10-01:484, ES upper-air ribbons — 2026-10-01:492, ES readability tuning — 2026-10-01:502
-- `docs/biomes/README.md` (128) - Biome design schemas · 2026-12-24
-  - `README.md`: What a biome schema covers:24, Ambience — a world's mood is data:54, Status:90, How this fits the open world:104
+- `docs/biomes/README.md` (130) - Biome design schemas · 2026-12-24
+  - `README.md`: What a biome schema covers:24, Ambience — a world's mood is data:55, Status:91, How this fits the open world:105
 - `docs/biomes/SKY_CITADEL.md` (617) - Sky Citadel — biome design schema · 2026-12-24
   - `SKY_CITADEL.md`: The look:34, It must not look like Ethereal Scape:55, The palette:69, The set-dressing vocabulary:98, Lighting and ambience — sunrise above the cloud sea:197, The connection vocabulary:232, The kit — 36 pieces (22 delivered + a 14-piece expansion):257, Variety: five axes, mixed differently on every piece:351, The shape of a run: turns, one intersection, no dead ends:397, No opening onto nothing: the caps:421, Axes:465, How to change it:472, Hand pass:499, 2026-09-22 — the caps:501, 2026-09-22 — variety, turns, the intersection, and four more:510, 2026-09-22 — the kit expansion:521, 2026-09-22 — the first four:535, Risks before upload — read before importing to Studio:550, Render headless:592, Next:602
 - `docs/biomes/VERDANT_VALLEY.md` (435) - Verdant Valley — biome design schema · 2026-12-24
@@ -1129,8 +1129,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/world
 
-- `docs/world/OPEN_WORLD.md` (277) - Open world and dungeon entrances · 2026-12-24
-  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:133, How the land is made:164, Buildings on slopes:208, Towns and shops:217, Moving parts:236, Before entrances reach the live game:244, Remaining scope, in order:262, Updating the tracker:274
+- `docs/world/OPEN_WORLD.md` (296) - Open world and dungeon entrances · 2026-12-24
+  - `OPEN_WORLD.md`: Live, agreed, undecided:11, Questions for the owner:21, Settled by the owner:36, Open, owner decides:46, Dungeon breaches (owner direction, 2026-12-24):61, How an entrance works:98, Terrain screen, 57 land sites:113, Transition families:127, Testing it:139, The continent:148, Rebuild it from a fresh checkout:152, How the land is made:183, Buildings on slopes:227, Towns and shops:236, Moving parts:255, Before entrances reach the live game:263, Remaining scope, in order:281, Updating the tracker:293
 - `docs/world/WORLD_FRAMEWORK.md` (202) - World framework · 2026-12-25
   - `WORLD_FRAMEWORK.md`: What the owner has said:10, What was measured:20, Proposal:41, 1. One journey round a central kingdom, in the order of the :43, 2. Town size, grandeur and defences:64, 3. Fill the empty land, do not shrink the full land:130, 4. Dungeons in every biome:139, 5. Room for people:152, 6. Detail in bands:170, 7. Rules every town must pass:179, 8. A second kingdom (idea, owner undecided):188, Order of work:197
 

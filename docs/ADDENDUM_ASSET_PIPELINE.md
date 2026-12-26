@@ -9,7 +9,8 @@
 >   makes only its sea and seabed. See `world/OPEN_WORLD.md`.
 > - **§A4 composition:** built. It is the chunk system (`MODULAR_MAPS.md`); the pathfinding pass (step 4) is not.
 > - **§A5 sequencing:** superseded.
-> - The loop named above, roll → enter, is the live game today. Discoverable entrances are decided to replace that entry.
+> - The loop named above and in §A5, roll → enter, is the live game today. It is decided that only Fate rolls and that dungeons open as
+>   breaches players walk into (`world/OPEN_WORLD.md`). Not built.
 
 ---
 

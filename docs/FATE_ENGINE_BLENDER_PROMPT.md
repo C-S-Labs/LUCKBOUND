@@ -1,5 +1,12 @@
 # The Fate Engine — Blender build prompt
 
+> **Done, kept as the record of a finished job.** The model is built and wired in, and was walked on 2026-09-25
+> (`assets/rbxm/prefabs/HUB_FATE_ENGINE.rbxmx`). The name table below still describes what the live game drives.
+>
+> It was written for the **live game**, where players stand on the dais and roll. In the agreed direction only Fate rolls
+> (`world/OPEN_WORLD.md`), and what the Engine becomes is undecided (Q2 there). **Do not build a new Engine from this prompt.**
+> Whether this file moves to `docs/archive/` is the owner's call.
+
 **What this is.** A prompt to paste into Claude Desktop with a Blender MCP
 connection attached. It builds the Fate Engine to the exact contract the game
 already expects, so the export drops in without a single code change.

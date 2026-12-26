@@ -10,12 +10,14 @@ implemented.
 > of a generated map, and is built. The **Astral Rift** (`world/OPEN_WORLD.md`) is
 > the fracture that leads to the Astral Realm, and is not started.
 >
-> **Open:** this file assumes players gather at the Crossroads and roll for a
-> world. The open world replaces roll-and-fade entry, so where an event's portal
-> appears, and what a `BIOME` event means on one continent, need an owner answer.
+> **Live, agreed, undecided** (`world/OPEN_WORLD.md` is the authority):
 >
-> **Owner direction, 2026-12-24:** every dungeon in the open world is now a timed event, a **breach**, rolled by Fate before it appears
-> (`world/OPEN_WORLD.md`, "Dungeon breaches"). Whether breaches replace the Rifts of §5 is open.
+> - **Live today:** players gather at the Crossroads and roll for a world. Every trigger and entry rule below was written for that.
+> - **Agreed direction (owner, 2026-12-24):** only Fate rolls, players do not. Every dungeon in the open world is itself a timed
+>   event, a **breach**, rolled by Fate before it appears. The rules of §5 and §6 below that the owner carried over to it: open to
+>   everyone, a failed run does not close it, a run in progress is not cut off, difficulty is fixed.
+> - **Undecided:** whether breaches replace the Rifts of §5 (Q8); what starts the events in §4 that a player's roll starts today
+>   (Q2); where an event's portal appears; what a `BIOME` event means on one continent.
 
 **Owns:** what an event is, what events could exist, and the event-gated
 dungeons ("Rifts") that some of them open.
@@ -61,7 +63,7 @@ effects do.
 
 | Trigger | How it fires | Cost to build | Example |
 |---|---|---|---|
-| **Roll-triggered** | A roll result starts it | Built (Fatebreak does this) | Starfall on any Mythic |
+| **Roll-triggered** *(live player roll; no agreed replacement)* | A roll result starts it | Built (Fatebreak does this) | Starfall on any Mythic |
 | **Threshold** | The Nth of something, counted per server | Small | 25 rare rolls in one server |
 | **Ledger-capped** | A global counter says how many may ever exist | **Built** (`LedgerCore`) | Catalyst Star, 10 ever |
 | **Scheduled** | The wall clock says it is time | Small, and see below | Fate Tide, hourly |
@@ -108,6 +110,10 @@ when the ledger is unreachable. See §3.
 ---
 
 ## 4. The event catalogue — a proposal
+
+> **Written for a player who rolls.** Starfall, The Unknown Hour, Convergence, Rolling Thunder, Echo of the Engine, Hall Resonance and
+> Ethereal Bloom are started by, or act on, player rolls. In the agreed direction players do not roll, so each needs a new trigger or
+> goes (`world/OPEN_WORLD.md`, Q2). Only Starfall is built. Do not build the others on player rolls meanwhile.
 
 Rarity here means *how often a player should expect to see one*, which is a
 design target, not an implementation. Durations are opening bids.
@@ -173,6 +179,8 @@ is generated inside it.
 ---
 
 ## 5. Rifts — event-gated dungeons
+
+> **Undecided (Q8 in `world/OPEN_WORLD.md`):** whether breaches replace these. This section is kept as designed until the owner answers.
 
 > **Owner-directed.** While a biome event is live, a portal opens in one of
 > the generated zones. Through it is a far harder dungeon, and it yields
@@ -261,6 +269,9 @@ that changes *how* a weapon behaves does not. This is a content rule rather
 than a code rule, so it is written here where the content is authored.
 
 ### 5.4b Getting to the biome in the first place — a conflict worth naming
+
+> **About the live player roll.** On a walkable continent nobody needs a roll to reach a biome, so the conflict disappears there. The
+> principle, that progress may never lock a player out of an event, still stands.
 
 **Owner-spotted, and it is a real one.** The planned progression lever is that
 **Fate unlocks which pools you draw from** — at a high enough tier, Commons

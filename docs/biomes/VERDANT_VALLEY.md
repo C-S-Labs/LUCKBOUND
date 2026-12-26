@@ -1,6 +1,6 @@
 # Verdant Valley — biome design schema
 
-**Rarity:** Common · **Roll weight:** 6000 in Phase 1 (60%); 5000 in the full game
+**Rarity:** Common · **Roll weight (live player roll):** 6000 in Phase 1 (60%); 5000 in the full game
 **Map route:** chunk kit · **Blueprint:** §3.2
 
 The starting world and the one every player sees first. A sunlit temperate

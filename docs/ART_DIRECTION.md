@@ -83,7 +83,7 @@ prefab, and the blockout below is only the fallback. It was brightened on 2026-0
 
 | Zone | Position | What's there |
 |---|---|---|
-| Centre | (0,0,0) | The Fate Engine. Rolling and expedition entry both happen here |
+| Centre | (0,0,0) | The Fate Engine. In the live game, rolling and expedition entry both happen here. Its later role is undecided |
 | North (−Z) | (0,0,−200) | Hall of Legends, shown as Hall of Champions |
 | East (+X) | (200,0,0) | Discovery Archive |
 | South (+Z) | (0,0,200) | The Shop. Its Id is still `EXPEDITION_GATE`; the old gate is gone (build spec §7.8) |
@@ -128,6 +128,10 @@ enforced by test.
 
 ## What to describe
 
+> **Live or planned?** Items 2 and 3 are about the **live** player roll. In the agreed direction only Fate rolls and dungeons open as
+> breaches (item 6), and what becomes of the roll screens and the Fate Engine is undecided (`world/OPEN_WORLD.md`, Q2). Fix what is
+> wrong in them; do not design them further until the owner has answered.
+
 Plain prose is fine — no numbers or hex codes needed.
 
 ### 1. Hub lighting (tuned 2026-09-24; kept for the questions)
@@ -139,7 +143,7 @@ It was a deep dusk that was hard to see. Now it is a readable purple dusk: `Cloc
 - Is the mood *sacred*, *abandoned*, *humming with machinery*?
 - Is the Crossroads **old** — ruins someone else built — or **actively running**?
 
-### 2. The reveal moment ⭐⭐ (the whole game, per §25)
+### 2. The reveal moment ⭐⭐ (live player roll; the whole of Phase 1, per §25)
 
 Now: screen dims to 60%, world names flash past, scramble into symbols as they
 accelerate, then a card fades in with rarity, world name and flavour. Total wait
@@ -151,7 +155,7 @@ is `RollBuildupSeconds` + the rarity's own reveal duration — 3.7 s for a Commo
 - On a Mythic: does the world stop? Screen shake? Sound cut out?
 - Is the result a **prize** (celebratory) or a **destination** (ominous)?
 
-### 3. The Fate Engine
+### 3. The Fate Engine (live today; later role undecided)
 
 The fallback rig is a PortalRig — segmented gold outer ring, neon inner ring,
 ForceField plane, 8 rune plates, floating crystal shards.
@@ -170,6 +174,16 @@ fields and `FateRoll.luau` strings.
 Verdant Valley, Ethereal Scape and Sky Citadel have live kits. Emberfall and Astral Reach are designed and have wired
 lighting, but no kit in the game. Hollowfen, Azure Coast, Sunscar and Frostveil have land and towns in the open-world
 place only: **no schema and no dungeon kit**. Each world's look is in [`biomes/`](biomes/README.md).
+
+### 6. Breaches (agreed, nothing built)
+
+A dungeon breaks into the land, stays open for a set time, and then the land mends (`world/OPEN_WORLD.md`, "Dungeon breaches").
+**Decided:** a clear visual sign and a chain of effects go with its appearance, it leaves new structures or damaged land, and the world
+restores itself at the end, perhaps like a weapon dissolving. **Proposals only:** one set of effects per biome, the exact timings, and
+the structure carrying the entrance.
+
+- What tells a player, from far off, that a breach is about to open?
+- What does each biome's broken land look like, and what does its mending look like?
 
 **Sky Citadel now has its section: [`biomes/SKY_CITADEL.md`](biomes/SKY_CITADEL.md)**
 (2026-09-22) — a white futurist castle on floating islands, its palette, its

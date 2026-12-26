@@ -9,6 +9,10 @@
 
 ---
 
+> **Direction changed (owner, 2026-12-24; amendment §7.13).** This spec describes the **live game**, where players roll. In the agreed
+> direction only Fate rolls and dungeons open as breaches on a walkable continent. Nothing of that is in the live game, so §3, §7.1,
+> §7.2 and §7.8 still hold as written. Read §7.13 before designing anything new on top of a player roll.
+
 ## 0. What Phase 1 Is
 
 > You can walk around a recognizable LUCKBOUND hub and press ROLL.
@@ -306,6 +310,9 @@ PlayerProfile = {
 ---
 
 ## 3. The Fate Roll — full specification
+
+> **Live today, not the direction (§7.13).** This is the player's roll as the live game runs it. Keep it working; do not remove or
+> extend it. D-8 (§3.3) stays locked whoever rolls.
 
 This is the centre of Phase 1. Specified to the level where two different implementers produce the same behaviour.
 
@@ -665,6 +672,7 @@ Four lessons worth keeping:
 | **§7.7** | Universal map generation: blueprints, filled junctions, miniboss arenas, backdrop | 2026-09-27 |
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
 | **§7.12** | Discoverable dungeon entrances: shared passages on a fixed continent (isolated test only) | 2026-12-23 |
+| **§7.13** | Change of direction: only Fate rolls, dungeons open as breaches (recorded only; opens nothing) | 2026-12-25 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
 the collision was caught by hand during a merge. An amendment number is
@@ -672,14 +680,15 @@ allocated by adding a row here in the same change that writes the amendment.
 
 **Also taken:** §7.9 (player combat, weapons and stances), §7.10 (jump attacks and sheathing) and §7.11 (charged heavy
 attacks) are claimed on the unmerged branch `claude/luckbound-combat-weapon-foundation-b80071`. Their rows arrive when it
-merges. **The next free number is §7.13.**
+merges. **The next free number is §7.14.**
 
 **Needed, not written.** The owner has decided on an open world (`world/OPEN_WORLD.md`). Before any of it reaches the live
-game these need amendments. Nothing here is opened, and the exclusion list below is unchanged:
+game these need amendments, numbered §7.14 or later. Nothing here is opened, and the exclusion list below is unchanged.
+§7.13 says how to read this spec until they exist:
 
 | Needed for | It must settle |
 |---|---|
-| Live dungeon entrances | choosing and swapping dungeons, who owns a run, and what changes in §3.5, §7.1, §7.2 and §7.8 |
+| Breaches and live dungeon entrances | Fate's roll and placing, the open time and the mend, who owns a run, what happens to the player roll, and what changes in §3, §7.1, §7.2 and §7.8 |
 | The continent in the live place | spawn, travel, and the towns |
 | An autonomous NPC system | everything; not started |
 | Roaming enemies and open-world bosses | belongs with §7.6, whose map contract covers chunks only |
@@ -697,6 +706,8 @@ If a task seems to require one of these, the task is wrong. Raise it; do not imp
 
 > **Reading this now:** entry has moved to the Fate Engine and the Expedition Gate is gone (§7.8 rule 7). Where this
 > section says "the Gate", read the Fate Engine's ENTER prompt.
+>
+> **Live today, not the direction (§7.13).** Rolling a world and then entering it is to be replaced by walking into a breach.
 
 **Owner-directed.** This is the one item lifted out of §7, and the amendment is
 recorded here rather than made quietly, per AGENTS.md rule 8.
@@ -777,6 +788,9 @@ boot and asserted by test. That is the honest state, not a solved problem:
 asked for directly, to be testable before the Sky Citadel lands. Recorded here
 rather than made quietly, per AGENTS.md rule 8. **Combat, loot and enemies
 remain excluded; nothing here touches them.**
+
+> **Live today (§7.13).** Parties stay. Rule 1 below depends on the leader's roll, and sending each party to its own server is
+> undecided for breaches: one shared run or one per party.
 
 ### What was opened
 
@@ -1322,6 +1336,7 @@ makes what a run pays depend on how it ended. Branch `agent/expedition-portal`.
    imports the FBXs to Studio, the `RiftRig` blockout is the fallback, so the game never has a missing portal.
 6. The party ready toggle and the host-starts-run flow belong to the **Fate engine rework**, not this branch. This
    branch only leaves the payout seam (`payoutFor`) and the entry seam (`ExpeditionSystem.requestEnter`) it plugs into.
+   *(2026-12-25: that rework was planned around the player's roll and is on hold, §7.13.)*
 7. **The hub Expedition Gate behavior is removed; the shop stays** (owner confirmed 2026-09-30). The legacy
    `EXPEDITION_GATE` district Id remains for travel and authored shop mappings, named Shop with generic
    `Kind = "PLATFORM"` (a bare fallback deck) and optional `WalkwayWidth`. Its old gate rig, builder, prompt,
@@ -1423,5 +1438,54 @@ it). Step 3b waits on the owner's Studio import; step 7 continues.*
 ### Not opened
 
 The live game does not read any of this: roll, Fate Engine entry, rifts (§7.8) and parties (§7.2) are unchanged.
-Replacing them, putting the continent in the live place, and any server split for the Crossroads each need the owner's
+§7.13 records that they are to be replaced. Doing so, putting the continent in the live place, and any server split for the Crossroads each need the owner's
 decision and their own amendment. Combat, enemies and loot stay under their existing exclusions.
+
+---
+
+## 7.13 Amendment: only Fate rolls, dungeons open as breaches — direction recorded 2026-12-25
+
+**Owner-directed** (2026-12-23 and 2026-12-24). Design, proposals and open questions: `docs/world/OPEN_WORLD.md`.
+
+**This amendment opens nothing.** It changes no code, remote, schema or tunable, and lifts no exclusion. It is here because the
+sections above describe a player who rolls for a world, and that is no longer where the game is going.
+
+### The decision
+
+1. The game gets one fixed, walkable continent.
+2. Dungeons are timed world events, **breaches**. Fate rolls the dungeon before it appears and places it in the world. It has a start
+   that marks the land, stays open for a set time, then ends, and the world restores itself.
+3. **Only Fate rolls. Players do not.**
+4. The live game keeps its player roll until a later amendment replaces it. Until then it is neither removed nor extended.
+
+### How to read this spec until then
+
+| Section | Live today | In the agreed direction |
+|---|---|---|
+| §0, Phase 1 criteria | Met; the player roll is what Phase 1 tested | History |
+| §3 the roll, weights, cooldown and sequence | Exactly as written | Replaced by Fate's roll of a breach. Its rules are not written |
+| §3.3 no player state changes the odds (D-8) | Locked | Still locked. How stats connect is undecided |
+| §3.3.1 the 15-roll onboarding | Exactly as written | No replacement designed |
+| §4 `Fate_RequestRoll`, `Fate_RollResult`, `Expedition_RequestEnter` | In use | To be settled by the breach amendment. Do not repurpose them before it |
+| §7.1 entry at the Fate Engine, destination = last roll | Exactly as written | Walking into an open breach |
+| §7.2 the leader's roll, one server per party | Exactly as written | Undecided: one shared run or one per party. A one-frame passage needs both copies on one server |
+| §7.3 to §7.5, §7.7 what a generated map holds | As written | Each dungeon is still generated. What a breach pays is not decided |
+| §7.8 rift doors, boss-gated exit, payouts | Exactly as written | Not decided which parts carry over |
+| §7.12 walk-in passages | Isolated test place | Works at three Verdant sites; the owner's walk (Test EW1) is pending. A breach carrying the same passage is a proposal |
+
+### Rules for agents
+
+1. For the live game, the sections above win. A bug in the player roll is still a bug.
+2. Do not design new work on a player roll: no new roll upgrades, roll screens or roll-triggered content. This puts the "Fate engine
+   rework" of §7.8 rule 6 and the roll-anywhere idea on hold. If a task seems to need one, ask the owner.
+3. Say which game you mean. "Fate rolls" is the agreed direction; "the player rolls" is the live game.
+4. This document defers to the original PDF on intent. That PDF predates this decision, so on **who rolls** the owner's decision holds.
+
+### Not decided, not to be guessed
+
+Q1 to Q8 in `docs/world/OPEN_WORLD.md`, among them what a player's fate influences instead of a roll, one shared run or one per party,
+how the Sky Citadel and the Astral Realm are entered, and how the alpha enters dungeons.
+
+### What must come before any of it reaches the live game
+
+An amendment of its own for each row of "Needed, not written" at the head of §7.
