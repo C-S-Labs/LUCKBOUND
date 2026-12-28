@@ -229,6 +229,14 @@ function UIKit.setEnabled(button: TextButton, enabled: boolean): ()
 	button.TextTransparency = if enabled then 0 else 0.4
 end
 
+--- How much the Interface size setting is scaling this object: screen pixels
+--- divided by this are the offsets a Size or Position is written in.
+function UIKit.scaleOf(object: Instance): number
+	local screen = object:FindFirstAncestorWhichIsA("ScreenGui")
+	local scale = screen and screen:FindFirstChildOfClass("UIScale")
+	return if scale then scale.Scale else 1
+end
+
 --- A vertical list layout with the theme's gap.
 function UIKit.list(parent: Instance, gap: number?): UIListLayout
 	local layout = Instance.new("UIListLayout")

@@ -16,7 +16,6 @@
 -- (Core/DevCore). That requires TextChatService (the modern chat); a place on
 -- the legacy chat still gets the panel, and a warning.
 
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -34,6 +33,8 @@ local Events = require(Root.Content.Events)
 local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
 local Worlds = require(Root.Content.Worlds)
+
+local DevTools = require(script.Parent.DevTools)
 
 local DebugCommands = {}
 
@@ -72,196 +73,9 @@ local function fail(text: string)
 	emit(text, false)
 end
 
--- === flight ==========================================================
-
-local flying = false
-local flyConnection: RBXScriptConnection? = nil
-local flyVelocity: LinearVelocity? = nil
-local flyAttachment: Attachment? = nil
-
-local function stopFlying()
-	flying = false
-	if flyConnection then
-		flyConnection:Disconnect()
-		flyConnection = nil
-	end
-	if flyVelocity then
-		flyVelocity:Destroy()
-		flyVelocity = nil
-	end
-	if flyAttachment then
-		flyAttachment:Destroy()
-		flyAttachment = nil
-	end
-end
-
-local function startFlying(): boolean
-	local character = player.Character
-	local hrp = character and character:FindFirstChild("HumanoidRootPart")
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not hrp or not hrp:IsA("BasePart") or not humanoid then
-		return false
-	end
-
-	-- NO PlatformStand. The obvious way to stop the humanoid fighting the
-	-- constraint is to set it, but PlatformStand makes the rig go limp and
-	-- tip over -- you fly face-down. A LinearVelocity with an effectively
-	-- infinite MaxForce already wins against gravity and against the
-	-- humanoid's own movement force, so the humanoid can be left alone: it
-	-- stays upright, keeps AutoRotate, and just plays its falling animation.
-
-	local attachment = Instance.new("Attachment")
-	attachment.Name = "LuckboundFlyAttachment"
-	attachment.Parent = hrp
-	flyAttachment = attachment
-
-	-- LinearVelocity, not the deprecated BodyVelocity. A zero vector holds
-	-- position against gravity, which is what makes hovering free.
-	local velocity = Instance.new("LinearVelocity")
-	velocity.Name = "LuckboundFly"
-	velocity.Attachment0 = attachment
-	velocity.MaxForce = math.huge
-	velocity.RelativeTo = Enum.ActuatorRelativeTo.World
-	velocity.VectorVelocity = Vector3.zero
-	velocity.Parent = hrp
-	flyVelocity = velocity
-
-	flying = true
-
-	flyConnection = RunService.RenderStepped:Connect(function()
-		if not flying or not velocity.Parent then
-			return
-		end
-		local camera = Workspace.CurrentCamera
-		if not camera then
-			return
-		end
-
-		-- Camera-relative, read from raw input. Humanoid.MoveDirection would be
-		-- simpler and would work on touch, but it is zero while airborne on
-		-- keyboard, which is the whole time you are flying.
-		local move = Vector3.zero
-		local cf = camera.CFrame
-		if UserInputService:IsKeyDown(Enum.KeyCode.W) then
-			move += cf.LookVector
-		end
-		if UserInputService:IsKeyDown(Enum.KeyCode.S) then
-			move -= cf.LookVector
-		end
-		if UserInputService:IsKeyDown(Enum.KeyCode.D) then
-			move += cf.RightVector
-		end
-		if UserInputService:IsKeyDown(Enum.KeyCode.A) then
-			move -= cf.RightVector
-		end
-		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-			move += Vector3.yAxis
-		end
-		if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-			move -= Vector3.yAxis
-		end
-
-		velocity.VectorVelocity = if move.Magnitude > 0
-			then move.Unit * GameConfig.Debug.FlySpeed
-			else Vector3.zero
-	end)
-
-	return true
-end
-
-local function toggleFly()
-	if flying then
-		stopFlying()
-		say("flight OFF")
-	elseif startFlying() then
-		say(`flight ON -- WASD to move, Space up, Shift down, {GameConfig.Debug.FlySpeed} studs/s`)
-	else
-		say("cannot fly: no character yet")
-	end
-end
-
--- === walk speed ======================================================
-
-local function setSpeed(raw: string?)
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not humanoid then
-		say("no character yet")
-		return
-	end
-
-	if not raw then
-		say(`walk speed is {humanoid.WalkSpeed} (default {GameConfig.Scale.WalkSpeed})`)
-		return
-	end
-
-	local value = tonumber(raw)
-	if not value then
-		say(`'{raw}' is not a number`)
-		return
-	end
-
-	-- Clamped rather than rejected: a typo should not require a rejoin.
-	local clamped = math.clamp(value, GameConfig.Debug.MinWalkSpeed, GameConfig.Debug.MaxWalkSpeed)
-	humanoid.WalkSpeed = clamped
-	if clamped ~= value then
-		say(`walk speed {clamped} (clamped from {value})`)
-	else
-		say(`walk speed {clamped}`)
-	end
-end
-
--- === teleport ========================================================
-
---- Short aliases for the hub anchors. Typing GLOBAL_OBSERVATORY to check a
---- sightline is the sort of friction that stops you checking it.
-local DESTINATIONS: { [string]: string } = {
-	engine = "FATE_ENGINE",
-	fate = "FATE_ENGINE",
-	gate = "EXPEDITION_GATE",
-	hall = "HALL_OF_LEGENDS",
-	archive = "DISCOVERY_ARCHIVE",
-	training = "TRAINING_GROUNDS",
-	spawn = "SPAWN",
-}
-
-local function teleport(where: string?)
-	local character = player.Character
-	if not character or not character.PrimaryPart then
-		say("no character yet")
-		return
-	end
-
-	if not where then
-		local names = {}
-		for alias in DESTINATIONS do
-			table.insert(names, alias)
-		end
-		table.sort(names)
-		say("usage: /tp <" .. table.concat(names, "|") .. ">")
-		return
-	end
-
-	local key = DESTINATIONS[string.lower(where)]
-	if not key then
-		say(`unknown destination '{where}'`)
-		return
-	end
-
-	-- The spawn is a ring now, so /tp spawn aims at its southern pad -- the
-	-- one a player walking in from the processional would have used.
-	local ring = GameConfig.HubLayout.SpawnRing
-	local target = if key == "SPAWN"
-		then Vector3.new(0, ring.Height, ring.Radius)
-		else GameConfig.HubLayout.Anchors[key]
-	if not target then
-		say(`no anchor for '{key}'`)
-		return
-	end
-
-	-- Arrive ABOVE the anchor and drop. Anchors are floor-level points, and
-	-- materialising inside a platform is how the spawn bug started.
-	character:PivotTo(CFrame.new(target + Vector3.new(0, 20, 0)))
-	say(`teleported to {key}`)
+--- One reply line from something that answers (ok, text), as DevTools does.
+local function tell(ok: boolean, text: string)
+	emit(text, ok)
 end
 
 -- === the current map =================================================
@@ -323,38 +137,6 @@ local function currentChunks(): { ChunkInfo }
 		return a.Index < b.Index
 	end)
 	return out
-end
-
--- === noclip ============================================================
-
-local noclip: RBXScriptConnection? = nil
-
-local function toggleNoclip()
-	if noclip then
-		noclip:Disconnect()
-		noclip = nil
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") then
-			root.CanCollide = true
-		end
-		say("noclip OFF")
-		return
-	end
-	-- Stepped runs before physics: the humanoid re-enables collision on its
-	-- parts, so it has to be switched off every frame.
-	noclip = RunService.Stepped:Connect(function()
-		local character = player.Character
-		if not character then
-			return
-		end
-		for _, part in character:GetDescendants() do
-			if part:IsA("BasePart") and part.CanCollide then
-				part.CanCollide = false
-			end
-		end
-	end)
-	say("noclip ON")
 end
 
 -- === chunk overlay ======================================================
@@ -445,7 +227,6 @@ local function setStats(on: boolean)
 		statsGui = nil
 	end
 	if not on then
-		say("stats OFF")
 		return
 	end
 	local gui = Instance.new("ScreenGui")
@@ -479,7 +260,6 @@ local function setStats(on: boolean)
 			)
 		end
 	end)
-	say("stats ON")
 end
 
 -- === props ==============================================================
@@ -588,10 +368,19 @@ local SOURCES: { [string]: any } = {
 	end,
 	DESTINATIONS = function()
 		local ids = {}
-		for alias in DESTINATIONS do
-			table.insert(ids, alias)
+		for _, place in DevTools.places() do
+			table.insert(ids, place.Id)
 		end
 		return sorted(ids)
+	end,
+	PLAYERS = function()
+		local names = {}
+		for _, other in Players:GetPlayers() do
+			if other ~= player then
+				table.insert(names, other.Name)
+			end
+		end
+		return sorted(names)
 	end,
 	CHUNKS = function()
 		local ids = {}
@@ -606,6 +395,9 @@ local SOURCES: { [string]: any } = {
 function DebugCommands.sources(): { [string]: any }
 	return SOURCES
 end
+
+--- The current map's chunks, for the Teleport page.
+DebugCommands.chunks = currentChunks
 
 --- A chunk index as the panel's picker shows it: "#3 ES_TEMPLE_GATE_A (COMBAT)".
 function DebugCommands.describeChunk(index: string): string
@@ -625,19 +417,55 @@ end
 
 local panelToggle: (() -> ())? = nil
 local panelClear: (() -> ())? = nil
+local pickHandler: (() -> ())? = nil
 
 --- The panel hands in its toggle and clear so /panel and /clear reach it.
 function DebugCommands.bindPanel(toggle: () -> (), clear: () -> ()): ()
 	panelToggle, panelClear = toggle, clear
 end
 
+--- The explorer hands in what /pick does.
+function DebugCommands.bindPick(fn: () -> ()): ()
+	pickHandler = fn
+end
+
+-- The stats overlay is drawn here, but switches on and off like the rest.
+DevTools.addToggle("stats", {
+	Get = function()
+		return statsGui ~= nil
+	end,
+	Set = function(on)
+		setStats(on)
+		return true, `stats {if on then "ON" else "OFF"}`
+	end,
+})
+
 local CLIENT: { [string]: ({ string }) -> () } = {}
 
-CLIENT.fly = function()
-	toggleFly()
-end
-CLIENT.noclip = function()
-	toggleNoclip()
+-- Every on/off command: no argument flips it.
+for _, c in DevCommands.Commands do
+	local id = c.Toggle
+	if id and c.Side == "CLIENT" then
+		CLIENT[c.Name] = function(args)
+			tell(DevTools.set(id, if args[1] then onOff(args[1]) else not DevTools.on(id)))
+		end
+	end
+	-- Every number with a slider: no argument prints it.
+	local slider = c.Slider
+	if slider and c.Side == "CLIENT" then
+		CLIENT[c.Name] = function(args)
+			local want = tonumber(args[1])
+			if want then
+				DevTools.setValue(slider.Value, want)
+			end
+			local now = DevCore.number(DevTools.value(slider.Value))
+			say(
+				`{string.lower(c.Label or c.Name)} {now}{if slider.Unit
+					then " " .. slider.Unit
+					else ""}`
+			)
+		end
+	end
 end
 -- Movement testing. The controller is required here, not at module scope,
 -- so developer tooling never becomes load-bearing for movement.
@@ -705,11 +533,35 @@ CLIENT.animslot = function(args)
 		fail(message)
 	end
 end
-CLIENT.speed = function(args)
-	setSpeed(args[1])
-end
 CLIENT.tp = function(args)
-	teleport(args[1])
+	tell(DevTools.travelToPlace(args[1]))
+end
+CLIENT.tpto = function(args)
+	tell(DevTools.travelToPlayer(args[1]))
+end
+CLIENT.tpxyz = function(args)
+	local at = DevCore.numbers(table.concat(args, " "), 3)
+	if not at then
+		fail("usage: /tpxyz <x> <y> <z>")
+		return
+	end
+	tell(DevTools.travelAbove(Vector3.new(at[1], at[2], at[3]), table.concat(args, ", "), 0))
+end
+CLIENT.back = function()
+	tell(DevTools.back())
+end
+CLIENT.savespot = function(args)
+	tell(DevTools.saveSpot(table.concat(args, " ")))
+end
+CLIENT.drop = function()
+	tell(DevTools.drop())
+end
+CLIENT.pick = function()
+	if pickHandler then
+		pickHandler()
+	else
+		fail("the dev panel is not loaded")
+	end
 end
 CLIENT.where = function()
 	local character = player.Character
@@ -763,13 +615,7 @@ CLIENT.chunktp = function(args)
 	local want = args[1]
 	for _, c in currentChunks() do
 		if `{c.Index}` == want or string.upper(c.Id) == string.upper(want) then
-			local character = player.Character
-			if not character then
-				fail("no character yet")
-				return
-			end
-			character:PivotTo(CFrame.new(c.Centre + Vector3.new(0, 20, 0)))
-			say(`teleported to #{c.Index} {c.Id} ({c.Role})`)
+			tell(DevTools.travelAbove(c.Centre, `#{c.Index} {c.Id} ({c.Role})`))
 			return
 		end
 	end
@@ -780,18 +626,6 @@ CLIENT.tint = function(args)
 end
 CLIENT.props = function(args)
 	setProps(onOff(args[1]))
-end
-CLIENT.clock = function(args)
-	local hour = tonumber(args[1])
-	if not hour then
-		say(`clock is {string.format("%.1f", Lighting.ClockTime)}`)
-		return
-	end
-	Lighting.ClockTime = math.clamp(hour, 0, 24)
-	say(`clock {Lighting.ClockTime} (local only; a sky system may set it back)`)
-end
-CLIENT.stats = function(args)
-	setStats(if args[1] then onOff(args[1]) else statsGui == nil)
 end
 CLIENT.assets = function()
 	local list = currentChunks()
@@ -883,6 +717,14 @@ function DebugCommands.runLine(line: string): ()
 	end
 end
 
+--- The same gate DebugSystem applies to every SERVER command: Studio, or the
+--- place's creator. The panel and the shortcut keys ask it; anyone else never
+--- sees either.
+function DebugCommands.allowed(): boolean
+	local creator = game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId
+	return GameConfig.Debug.AllowCommands and (RunService:IsStudio() or creator)
+end
+
 function DebugCommands.init(): ()
 	if not GameConfig.Debug.AllowCommands then
 		return
@@ -892,6 +734,9 @@ function DebugCommands.init(): ()
 	for _, c in DevCommands.Commands do
 		if c.Side == "CLIENT" and not CLIENT[c.Name] then
 			warn(`[DebugCommands] registry lists CLIENT /{c.Name} but there is no handler`)
+		end
+		if not DevTools.knows(c.Toggle, if c.Slider then c.Slider.Value else nil) then
+			warn(`[DebugCommands] /{c.Name} names a Toggle or Slider DevTools does not have`)
 		end
 	end
 
@@ -922,18 +767,25 @@ function DebugCommands.init(): ()
 		end
 	end)
 
-	-- Flight constraints live on the character, so a respawn destroys them and
-	-- would otherwise leave `flying` true with nothing driving it.
-	player.CharacterAdded:Connect(function()
-		if flying then
-			stopFlying()
-			say("flight OFF (respawned)")
+	DevTools.reportTo(tell)
+	DevTools.init()
+
+	if DebugCommands.allowed() then
+		local byKey: { [Enum.KeyCode]: string } = {}
+		for _, c in DevCommands.Commands do
+			if c.Key then
+				byKey[(Enum.KeyCode :: any)[c.Key]] = c.Name
+			end
 		end
-	end)
+		UserInputService.InputBegan:Connect(function(input)
+			local name = byKey[input.KeyCode]
+			if name and not UserInputService:GetFocusedTextBox() then
+				DebugCommands.run(name, {})
+			end
+		end)
+	end
 
 	say(`developer commands ready -- /help, or {GameConfig.Debug.PanelKey} for the panel`)
 end
-
-DebugCommands.DESTINATIONS = DESTINATIONS
 
 return DebugCommands
