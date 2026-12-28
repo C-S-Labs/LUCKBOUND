@@ -2051,12 +2051,50 @@ local GameConfig = {
 		TestChunkGap = 8,
 		TestDurationSeconds = 3600,
 
-		-- How fast /fly moves, in studs per second.
+		-- How fast /fly starts out, in studs per second, and the range of its
+		-- slider. Boost multiplies it while the boost key is held; Response is
+		-- how quickly flight eases to a new speed (higher is snappier).
 		FlySpeed = 120,
+		FlyMinSpeed = 10,
+		FlyMaxSpeed = 1200,
+		FlyBoost = 3,
+		FlyBoostKey = "X", -- an Enum.KeyCode name the hub menu does not use
+		FlyResponse = 9,
+		-- /freecam: the camera leaves the character behind.
+		FreecamSpeed = 90,
+		FreecamLookSpeed = 0.004, -- radians per pixel of mouse travel
+		LookDistance = 2.2, -- how many of an object's own radii /freecam stands back to look at it
+		FreecamPitchLimit = 1.5, -- radians, just short of straight up
+		-- Teleports arrive this far above floor-level places, then drop.
+		VoidMargin = 20, -- how far above FallenPartsDestroyHeight flight and teleports stop
+		VoidLookAhead = 0.1, -- seconds of falling flight looks ahead for that
+		TeleportLift = 20,
+		TeleportClickLift = 4,
+		TeleportClickRange = 10000,
+		BringDistance = 6, -- how far in front of you /bring puts someone
+		TeleportHistory = 30, -- how many jumps /back can undo
+		PlaceTag = "DevPlace", -- CollectionService tag: anything wearing it is listed by /tp
+		-- Ranges of the panel's other sliders.
+		MinFieldOfView = 20,
+		MaxFieldOfView = 120,
+		MaxGravity = 400,
+		-- What /fullbright sets the light to.
+		FullbrightBrightness = 1.8,
 		-- The developer panel (UI/DevPanel): the key that opens it, how many
 		-- output lines it keeps, and how many autocomplete rows it shows.
 		PanelKey = "F4", -- an Enum.KeyCode name (a string: GameConfig loads headless)
-		PanelLogLines = 120,
+		PanelLogLines = 400,
+		PanelWidth = 980, -- how large it opens, when the screen has room
+		PanelHeight = 620,
+		PanelCompactWidth = 700, -- narrower than this, the tabs move to the top
+		PanelRefreshHz = 4, -- how often live numbers on the open page are read
+		MonitorSamples = 90, -- points along each performance graph
+		MonitorHz = 10,
+		-- The explorer: how many search results it stops at, how long it may
+		-- search per frame, and how often the tree catches up with changes.
+		ExplorerResults = 400,
+		ExplorerSearchSeconds = 0.003,
+		ExplorerRefreshHz = 4,
 		-- The dev panel resizes from its corner grip, down to this floor.
 		PanelMinWidth = 460,
 		PanelMinHeight = 380,

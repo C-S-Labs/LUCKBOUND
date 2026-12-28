@@ -552,16 +552,26 @@ end
 
 local godMode: { [number]: RBXScriptConnection } = {}
 
+--- Ends god mode if it is on. The attribute is only a sign for the panel's
+--- tile: nothing reads it to decide anything.
+local function endGod(player: Player): boolean
+	local held = godMode[player.UserId]
+	if not held then
+		return false
+	end
+	held:Disconnect()
+	godMode[player.UserId] = nil
+	player:SetAttribute(Constants.NAMES.DEV_GOD_ATTRIBUTE, nil)
+	return true
+end
+
 local function humanoidOf(player: Player): Humanoid?
 	return player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 end
 
 --- /god -- toggle invulnerability: health snaps back to full on every change.
 COMMANDS.god = function(player: Player, _args: { string }): (boolean, string)
-	local held = godMode[player.UserId]
-	if held then
-		held:Disconnect()
-		godMode[player.UserId] = nil
+	if endGod(player) then
 		return true, "god mode OFF"
 	end
 	local humanoid = humanoidOf(player)
@@ -573,6 +583,10 @@ COMMANDS.god = function(player: Player, _args: { string }): (boolean, string)
 		if humanoid.Health < humanoid.MaxHealth and humanoid.Health > 0 then
 			humanoid.Health = humanoid.MaxHealth
 		end
+	end)
+	player:SetAttribute(Constants.NAMES.DEV_GOD_ATTRIBUTE, true)
+	humanoid.Died:Once(function()
+		endGod(player)
 	end)
 	return true, "god mode ON (until you toggle it or respawn)"
 end
@@ -589,13 +603,30 @@ end
 
 --- /respawn -- a fresh character, placed wherever the game places one.
 COMMANDS.respawn = function(player: Player, _args: { string }): (boolean, string)
-	local held = godMode[player.UserId]
-	if held then
-		held:Disconnect()
-		godMode[player.UserId] = nil
-	end
+	endGod(player)
 	player:LoadCharacter()
 	return true, "respawned"
+end
+
+--- /bring <player> -- another player's character, placed in front of yours.
+--- Going TO someone is the client's own move (/tpto); moving somebody else is not.
+COMMANDS.bring = function(player: Player, args: { string }): (boolean, string)
+	local want = args[1] and string.lower(args[1])
+	local mine = player.Character
+	if not mine or not mine.PrimaryPart then
+		return false, "no character"
+	end
+	for _, other in Players:GetPlayers() do
+		if string.lower(other.Name) == want and other ~= player then
+			local theirs = other.Character
+			if not theirs or not theirs.PrimaryPart then
+				return false, `{other.Name} has no character yet`
+			end
+			theirs:PivotTo(mine:GetPivot() * CFrame.new(0, 0, -GameConfig.Debug.BringDistance))
+			return true, `brought {other.Name} to you`
+		end
+	end
+	return false, `no other player named '{args[1] or ""}' here`
 end
 
 function DebugSystem.handle(player: Player, name: any, args: any): ()

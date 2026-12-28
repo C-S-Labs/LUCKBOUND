@@ -25,6 +25,14 @@
 --   Type = "number"  typed; Min/Max are advisory, Suggest lists quick values
 --   Type = "text"    free text
 -- Presets are whole argument lists run in one click ({ Label, Args }).
+--
+-- THE QUICK PAGE is drawn from this list too. An entry with Quick names the
+-- group it sits in, and shows as:
+--   Toggle = "<state>"       a tile that lights up while that state is on
+--   Slider = { Value, ... }  a slider bound to that live value
+--   neither                  a plain button (the command must need no argument)
+-- States and values are the ids of Controllers/DevTools. Key is a keyboard
+-- shortcut (an Enum.KeyCode name) that runs the entry with no arguments.
 
 export type Arg = {
 	Name: string,
@@ -37,6 +45,15 @@ export type Arg = {
 	Suggest: { string }?,
 }
 
+export type Slider = {
+	Value: string,
+	Min: number,
+	Max: number,
+	Step: number?,
+	Unit: string?,
+	Curve: number?, -- above 1 gives the low end more of the track
+}
+
 export type Command = {
 	Name: string,
 	Category: string,
@@ -45,13 +62,30 @@ export type Command = {
 	Args: { Arg }?,
 	Presets: { { Label: string, Args: { string } } }?,
 	Danger: boolean?, -- drawn with the DANGER button style
+	Label: string?, -- plain name on the Quick page
+	Quick: string?, -- the Quick group it belongs to
+	Toggle: string?,
+	Slider: Slider?,
+	Key: string?,
+}
+
+local GameConfig = require(script.Parent.Parent.Core.GameConfig)
+local DEBUG = GameConfig.Debug
+
+-- Order of the groups on the Quick page.
+local QUICK = {
+	{ Id = "MOVE", Label = "Movement" },
+	{ Id = "SELF", Label = "Character" },
+	{ Id = "VIEW", Label = "View" },
 }
 
 -- Tab order in the panel. Id is what a command's Category names.
 local CATEGORIES = {
 	{ Id = "WORLD", Label = "World & Map" },
 	{ Id = "CHUNKS", Label = "Chunks" },
+	{ Id = "TRAVEL", Label = "Travel" },
 	{ Id = "PLAYER", Label = "Player" },
+	{ Id = "VIEW", Label = "View" },
 	{ Id = "LOOT", Label = "Fate & Loot" },
 	{ Id = "EVENTS", Label = "Events" },
 	{ Id = "AMBIENCE", Label = "Ambience" },
@@ -59,6 +93,8 @@ local CATEGORIES = {
 	{ Id = "DIAG", Label = "Diagnostics" },
 	{ Id = "GENERAL", Label = "General" },
 }
+
+local ON_OFF: Arg = { Name = "state", Type = "choice", Options = { "on", "off" }, Optional = true }
 
 local CHANCE = { "0", "0.1", "0.25", "0.5", "1", "reset" }
 
@@ -124,18 +160,119 @@ local COMMANDS: { Command } = {
 		Args = { { Name = "chunk", Type = "choice", Source = "CHUNKS" } },
 	},
 
+	-- === TRAVEL ========================================================
+	{
+		Name = "tp",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "Jump to a place: a hub landmark, or anything tagged as a place.",
+		Args = { { Name = "place", Type = "choice", Source = "DESTINATIONS" } },
+	},
+	{
+		Name = "tpto",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "Jump to another player.",
+		Args = { { Name = "player", Type = "choice", Source = "PLAYERS" } },
+	},
+	{
+		Name = "bring",
+		Category = "TRAVEL",
+		Side = "SERVER",
+		Summary = "Bring another player to you.",
+		Args = { { Name = "player", Type = "choice", Source = "PLAYERS" } },
+	},
+	{
+		Name = "tpxyz",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "Jump to exact coordinates.",
+		Args = {
+			{ Name = "x", Type = "number" },
+			{ Name = "y", Type = "number" },
+			{ Name = "z", Type = "number" },
+		},
+	},
+	{
+		Name = "back",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "Undo your last teleport.",
+		Label = "Go back",
+		Quick = "MOVE",
+	},
+	{
+		Name = "clicktp",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "While on, clicking the world takes you there.",
+		Args = { ON_OFF },
+		Label = "Click to teleport",
+		Quick = "MOVE",
+		Toggle = "clicktp",
+	},
+	{
+		Name = "savespot",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "Remember where you stand, until you leave (listed on the Teleport page).",
+		Args = { { Name = "name", Type = "text", Optional = true } },
+	},
+	{
+		Name = "where",
+		Category = "TRAVEL",
+		Side = "CLIENT",
+		Summary = "Print your position.",
+	},
+
 	-- === PLAYER ========================================================
 	{
 		Name = "fly",
 		Category = "PLAYER",
 		Side = "CLIENT",
-		Summary = "Toggle flight: WASD, Space up, Shift down.",
+		Summary = "Fly: WASD, Space up, Shift down, hold X to boost.",
+		Args = { ON_OFF },
+		Label = "Fly",
+		Quick = "MOVE",
+		Toggle = "fly",
+		Key = "F2",
+	},
+	{
+		Name = "flyspeed",
+		Category = "PLAYER",
+		Side = "CLIENT",
+		Summary = "Set flying speed in studs per second (no value prints it).",
+		Args = {
+			{
+				Name = "studs/s",
+				Type = "number",
+				Optional = true,
+				Min = DEBUG.FlyMinSpeed,
+				Max = DEBUG.FlyMaxSpeed,
+				Suggest = { "40", "120", "300", "800" },
+			},
+		},
+		Label = "Fly speed",
+		Quick = "MOVE",
+		Slider = {
+			Value = "flyspeed",
+			Min = DEBUG.FlyMinSpeed,
+			Max = DEBUG.FlyMaxSpeed,
+			Step = 5,
+			Unit = "studs/s",
+			Curve = 2,
+		},
 	},
 	{
 		Name = "noclip",
 		Category = "PLAYER",
 		Side = "CLIENT",
-		Summary = "Toggle walking through geometry (pairs well with /fly).",
+		Summary = "Walk and fly through walls and everything else.",
+		Args = { ON_OFF },
+		Label = "No clip",
+		Quick = "MOVE",
+		Toggle = "noclip",
+		Key = "F6",
 	},
 	{
 		Name = "moveprofile",
@@ -235,38 +372,145 @@ local COMMANDS: { Command } = {
 			{ Label = "x4", Args = { "64" } },
 			{ Label = "Sprint", Args = { "120" } },
 		},
+		Label = "Walk speed",
+		Quick = "MOVE",
+		Slider = {
+			Value = "walkspeed",
+			Min = DEBUG.MinWalkSpeed,
+			Max = DEBUG.MaxWalkSpeed,
+			Step = 1,
+			Unit = "studs/s",
+			Curve = 2,
+		},
 	},
 	{
-		Name = "tp",
+		Name = "gravity",
 		Category = "PLAYER",
 		Side = "CLIENT",
-		Summary = "Jump to a hub anchor.",
-		Args = { { Name = "place", Type = "choice", Source = "DESTINATIONS" } },
+		Summary = "Set gravity for your own character (no value prints it).",
+		Args = {
+			{
+				Name = "gravity",
+				Type = "number",
+				Optional = true,
+				Min = 0,
+				Max = DEBUG.MaxGravity,
+				Suggest = { "0", "50", "196.2" },
+			},
+		},
+		Label = "Gravity",
+		Quick = "MOVE",
+		Slider = { Value = "gravity", Min = 0, Max = DEBUG.MaxGravity, Step = 1 },
 	},
 	{
-		Name = "where",
+		Name = "endurance",
 		Category = "PLAYER",
 		Side = "CLIENT",
-		Summary = "Print your position.",
+		Summary = "Keep stamina full while on.",
+		Args = { ON_OFF },
+		Label = "Endless stamina",
+		Quick = "SELF",
+		Toggle = "endurance",
 	},
 	{
 		Name = "god",
 		Category = "PLAYER",
 		Side = "SERVER",
 		Summary = "Toggle invulnerability.",
+		Label = "Invulnerable",
+		Quick = "SELF",
+		Toggle = "god",
 	},
 	{
 		Name = "heal",
 		Category = "PLAYER",
 		Side = "SERVER",
 		Summary = "Restore full health.",
+		Label = "Heal",
+		Quick = "SELF",
 	},
 	{
 		Name = "respawn",
 		Category = "PLAYER",
 		Side = "SERVER",
 		Summary = "Respawn your character where the game would put you.",
+		Label = "Respawn",
+		Quick = "SELF",
 		Danger = true,
+	},
+
+	-- === VIEW ==========================================================
+	{
+		Name = "freecam",
+		Category = "VIEW",
+		Side = "CLIENT",
+		Summary = "Fly the camera by itself. Right mouse to look around.",
+		Args = { ON_OFF },
+		Label = "Free camera",
+		Quick = "VIEW",
+		Toggle = "freecam",
+		Key = "F3",
+	},
+	{
+		Name = "drop",
+		Category = "VIEW",
+		Side = "CLIENT",
+		Summary = "Leave the free camera and put your character where it is.",
+	},
+	{
+		Name = "hideui",
+		Category = "VIEW",
+		Side = "CLIENT",
+		Summary = "For clean pictures. Opening this panel brings it back.",
+		Args = { ON_OFF },
+		Label = "Hide interface",
+		Quick = "VIEW",
+		Toggle = "hideui",
+	},
+	{
+		Name = "fullbright",
+		Category = "VIEW",
+		Side = "CLIENT",
+		Summary = "Flat, even light with no shadows, on your screen only.",
+		Args = { ON_OFF },
+		Label = "Full bright",
+		Quick = "VIEW",
+		Toggle = "fullbright",
+	},
+	{
+		Name = "nofog",
+		Category = "VIEW",
+		Side = "CLIENT",
+		Summary = "Clear fog and haze, on your screen only.",
+		Args = { ON_OFF },
+		Label = "No fog",
+		Quick = "VIEW",
+		Toggle = "nofog",
+	},
+	{
+		Name = "fov",
+		Category = "VIEW",
+		Side = "CLIENT",
+		Summary = "Set the camera's field of view (no value prints it).",
+		Args = {
+			{
+				Name = "degrees",
+				Type = "number",
+				Optional = true,
+				Min = DEBUG.MinFieldOfView,
+				Max = DEBUG.MaxFieldOfView,
+				Suggest = { "50", "70", "90" },
+			},
+		},
+		Label = "Field of view",
+		Quick = "VIEW",
+		Slider = {
+			Value = "fov",
+			Min = DEBUG.MinFieldOfView,
+			Max = DEBUG.MaxFieldOfView,
+			Step = 1,
+			Unit = "deg",
+		},
 	},
 
 	-- === FATE & LOOT ===================================================
@@ -373,7 +617,7 @@ local COMMANDS: { Command } = {
 		Name = "clock",
 		Category = "AMBIENCE",
 		Side = "CLIENT",
-		Summary = "Set the local time of day, 0-24 (a sky system may take it back).",
+		Summary = "Set the time of day on your screen, 0-24, and hold it there.",
 		Args = {
 			{
 				Name = "hour",
@@ -389,6 +633,19 @@ local COMMANDS: { Command } = {
 			{ Label = "Dusk", Args = { "18" } },
 			{ Label = "Night", Args = { "0" } },
 		},
+		Label = "Time of day",
+		Quick = "VIEW",
+		Slider = { Value = "clock", Min = 0, Max = 24, Step = 0.1, Unit = "h" },
+	},
+	{
+		Name = "holdclock",
+		Category = "AMBIENCE",
+		Side = "CLIENT",
+		Summary = "Stop the clock on your screen until you turn this off.",
+		Args = { ON_OFF },
+		Label = "Hold time of day",
+		Quick = "VIEW",
+		Toggle = "holdclock",
 	},
 
 	-- === BOSSES ========================================================
@@ -429,13 +686,26 @@ local COMMANDS: { Command } = {
 		Category = "DIAG",
 		Side = "CLIENT",
 		Summary = "Overlay FPS, ping, memory and instance counts.",
-		Args = { { Name = "state", Type = "choice", Options = { "on", "off" }, Optional = true } },
+		Args = { ON_OFF },
+		Label = "Stats overlay",
+		Quick = "VIEW",
+		Toggle = "stats",
 	},
 	{
 		Name = "assets",
 		Category = "DIAG",
 		Side = "CLIENT",
 		Summary = "Which chunks of this map drew as BLOCKOUT (no uploaded mesh id).",
+	},
+
+	{
+		Name = "pick",
+		Category = "DIAG",
+		Side = "CLIENT",
+		Summary = "Click anything in the world to open it in the explorer.",
+		Label = "Pick an object",
+		Quick = "VIEW",
+		Key = "F10",
 	},
 
 	-- === GENERAL =======================================================
@@ -461,5 +731,6 @@ local COMMANDS: { Command } = {
 
 return {
 	Categories = CATEGORIES,
+	QuickGroups = QUICK,
 	Commands = COMMANDS,
 }

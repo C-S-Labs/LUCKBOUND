@@ -105,6 +105,7 @@ src/client/          →  StarterPlayer/StarterPlayerScripts/LuckboundClient
     HubEffects.luau
     ExpeditionController.luau  (§7.1 -- lighting apply/revert, local countdown)
     DebugCommands.luau      (/fly /speed /tp; delete before launch)
+    DevTools.luau           (flight, free camera, teleports for the dev panel)
   UI/
     FateRoll.luau
     GlobalAnnouncements.luau

@@ -96,6 +96,8 @@ local Constants = {
 		-- CollectionService tag on every rift (spec §7.8); RiftController animates
 		-- whatever carries it, streamed in or out.
 		RIFT_TAG = "ExpeditionRift",
+		-- Set on a Player while /god is on, so the dev panel's tile can show it.
+		DEV_GOD_ATTRIBUTE = "LuckboundDevGod",
 
 		-- A prebuilt map is a Model synced into ServerStorage by Rojo, named for
 		-- its AssetManifest key. Inside it, two named parts are the whole

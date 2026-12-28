@@ -19,7 +19,8 @@ DevCore.SOURCES = {
 	BOSSES = true, -- Content/BossPreviews ids
 	KEYS = true, -- vault key ids
 	LEDGERS = true, -- unique ledger ids
-	DESTINATIONS = true, -- hub anchor aliases for /tp
+	DESTINATIONS = true, -- hub anchor aliases and tagged places, for /tp
+	PLAYERS = true, -- everyone else on this server (live)
 	CHUNKS = true, -- the current map's chunks (live)
 	COLOSSALS = true, -- the sky's colossal species (Content/Hub/SkyCreatures, class COLOSSAL)
 }
@@ -117,6 +118,131 @@ local function startsWith(s: string, prefix: string): boolean
 	return string.sub(string.lower(s), 1, #prefix) == string.lower(prefix)
 end
 
+--- Whether every word of `query` appears somewhere in `text`, in any order and
+--- any case. An empty query matches everything.
+function DevCore.matches(text: string, query: string): boolean
+	local hay = string.lower(text)
+	for word in string.gmatch(string.lower(query), "%S+") do
+		if not string.find(hay, word, 1, true) then
+			return false
+		end
+	end
+	return true
+end
+
+--- An explorer search: "class:part tag:glow big tree" -> what to look for.
+--- "is:" is the same as "class:". Everything else must appear in the name.
+export type Search = { Name: string, Class: string?, Tag: string?, Empty: boolean }
+function DevCore.search(query: string): Search
+	local words, class, tag = {}, nil, nil
+	for word in string.gmatch(query, "%S+") do
+		local key, value = string.match(word, "^(%a+):(.*)$")
+		key = if key then string.lower(key) else nil
+		if key == "class" or key == "is" then
+			class = if value ~= "" then string.lower(value :: string) else class
+		elseif key == "tag" then
+			tag = if value ~= "" then value else tag
+		else
+			table.insert(words, word)
+		end
+	end
+	local name = table.concat(words, " ")
+	return { Name = name, Class = class, Tag = tag, Empty = name == "" and not class and not tag }
+end
+
+--- "Part2" before "Part10": digits compare as numbers, letters without case.
+function DevCore.naturalLess(a: string, b: string): boolean
+	local x, y = string.lower(a), string.lower(b)
+	local i, j = 1, 1
+	while i <= #x and j <= #y do
+		local dx, dy = string.match(x, "^%d+", i), string.match(y, "^%d+", j)
+		if dx and dy then
+			local nx, ny = tonumber(dx) :: number, tonumber(dy) :: number
+			if nx ~= ny then
+				return nx < ny
+			end
+			i += #dx
+			j += #dy
+		else
+			local cx, cy = string.byte(x, i), string.byte(y, j)
+			if cx ~= cy then
+				return cx < cy
+			end
+			i += 1
+			j += 1
+		end
+	end
+	if #x - i ~= #y - j then
+		return #x - i < #y - j
+	end
+	return a < b
+end
+
+--- The two letters that stand for a class: MeshPart -> "MP", Folder -> "Fo".
+function DevCore.classMark(class: string): string
+	local capitals = string.gsub(class, "[^A-Z]", "")
+	return if #capitals >= 2 then string.sub(capitals, 1, 2) else string.sub(class, 1, 2)
+end
+
+--- The rows of a long list that are on screen, first and last (1-based).
+function DevCore.visible(
+	scroll: number,
+	height: number,
+	row: number,
+	count: number
+): (number, number)
+	local first = math.clamp(math.floor(scroll / row) + 1, 1, math.max(count, 1))
+	local last = math.clamp(math.ceil((scroll + height) / row) + 1, 0, count)
+	return first, last
+end
+
+--- Where along a slider (0-1) a value sits, and back. Curve above 1 gives low
+--- values more of the track: a flying speed of 10-1200 needs that.
+function DevCore.toTrack(value: number, slider: any): number
+	local t = (value - slider.Min) / math.max(slider.Max - slider.Min, 1e-6)
+	return math.clamp(t, 0, 1) ^ (1 / (slider.Curve or 1))
+end
+function DevCore.fromTrack(track: number, slider: any): number
+	local value = slider.Min
+		+ (slider.Max - slider.Min) * math.clamp(track, 0, 1) ^ (slider.Curve or 1)
+	local step = slider.Step
+	if step then
+		value = math.floor(value / step + 0.5) * step
+	end
+	return math.clamp(value, slider.Min, slider.Max)
+end
+
+--- A number as a person would write it: 12, 3.5, 0.02, 1,204,233.
+function DevCore.number(value: number): string
+	if value ~= value or math.abs(value) == math.huge then
+		return tostring(value)
+	end
+	local size = math.abs(value)
+	if size >= 1000 then
+		local text = string.format("%.0f", size)
+		text = string.gsub(string.reverse(text), "(%d%d%d)", "%1,")
+		text = string.gsub(string.reverse(text), "^,", "")
+		return (if value < 0 then "-" else "") .. text
+	end
+	local text =
+		string.format(if size >= 100 then "%.1f" elseif size >= 1 then "%.2f" else "%.3f", value)
+	text = string.gsub(string.gsub(text, "0+$", ""), "%.$", "")
+	return if text == "-0" or text == "" then "0" else text
+end
+
+--- The numbers in "12, -4.5 30", or nil unless there are exactly `count`.
+function DevCore.numbers(text: string, count: number): { number }?
+	local out = {}
+	for piece in string.gmatch(text, "[^%s,;]+") do
+		local n = tonumber(piece)
+		if not n or n ~= n or math.abs(n) == math.huge then
+			return nil
+		end
+		table.insert(out, n)
+	end
+	return if #out == count then out else nil
+end
+
 --- Autocomplete for a command line. While the name is being typed: the
 --- commands that start with it (then any that contain it). After the name: the
 --- values of the argument being typed, each as the whole line to put back in
@@ -136,15 +262,25 @@ function DevCore.complete(
 		table.insert(words, word)
 	end
 
-	-- the command name
-	if #words == 0 or (#words == 1 and not trailing) then
-		local typed = string.lower(words[1] or "")
+	-- the command name, or a few words that start with no command's name
+	local command = DevCore.index(registry)[string.lower(words[1] or "")]
+	if #words == 0 or (#words == 1 and not trailing) or not command then
+		local typed = string.lower(table.concat(words, " "))
 		local first, rest = {}, {}
 		for _, c in registry.Commands do
 			if startsWith(c.Name, typed) then
 				table.insert(first, c)
 			elseif typed ~= "" and string.find(c.Name, typed, 1, true) then
 				table.insert(rest, c)
+			end
+		end
+		-- Nothing by name: look in what the commands say they do, so "invisible"
+		-- or "camera" still leads somewhere.
+		if #first == 0 and #rest == 0 then
+			for _, c in registry.Commands do
+				if DevCore.matches(`{c.Label or ""} {c.Summary}`, typed) then
+					table.insert(rest, c)
+				end
 			end
 		end
 		for _, list in { first, rest } do
@@ -163,10 +299,6 @@ function DevCore.complete(
 	end
 
 	-- an argument
-	local command = DevCore.index(registry)[string.lower(words[1])]
-	if not command then
-		return out
-	end
 	local done = if trailing then #words - 1 else #words - 2 -- arguments already finished
 	local arg = (command.Args or {})[done + 1]
 	if not arg then
@@ -215,7 +347,12 @@ function DevCore.validate(registry: any): { string }
 			cats[c.Id] = true
 		end
 	end
+	local groups = {}
+	for _, g in registry.QuickGroups or {} do
+		groups[g.Id] = true
+	end
 	local seen = {}
+	local keys = {}
 	for i, c in registry.Commands or {} do
 		local at = `command #{i} ({tostring(c.Name)})`
 		if type(c.Name) ~= "string" or not string.match(c.Name, "^[a-z][a-z0-9]*$") then
@@ -255,6 +392,27 @@ function DevCore.validate(registry: any): { string }
 			elseif optional then
 				table.insert(errors, `{aat}: a required argument after an optional one`)
 			end
+		end
+		if c.Quick then
+			if not groups[c.Quick] then
+				table.insert(errors, `{at}: unknown Quick group {tostring(c.Quick)}`)
+			end
+			if type(c.Label) ~= "string" then
+				table.insert(errors, `{at}: a Quick entry needs a Label`)
+			end
+			if c.Args and c.Args[1] and not c.Args[1].Optional and not c.Slider then
+				table.insert(errors, `{at}: a Quick button cannot need an argument`)
+			end
+		end
+		local s = c.Slider
+		if s and not (type(s.Value) == "string" and s.Min < s.Max) then
+			table.insert(errors, `{at}: a Slider needs a Value and Min below Max`)
+		end
+		if c.Key then
+			if keys[c.Key] then
+				table.insert(errors, `{at}: {c.Key} is already the key of /{keys[c.Key]}`)
+			end
+			keys[c.Key] = c.Name
 		end
 		for _, pr in c.Presets or {} do
 			if type(pr.Label) ~= "string" or type(pr.Args) ~= "table" then

@@ -87,7 +87,8 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   - Not yet imported in Studio.
   **Nothing spawns in gameplay yet.** `EnemyDef` + services wait for the owner's OK.
 - **Tooling:**
-  - **Developer panel + command registry** (2026-09-27): F4 in Studio; 43 commands, all clickable, autocomplete; see `docs/DEV_TOOLS.md`.
+  - **Developer panel + command registry** (2026-09-27, rebuilt 2026-12-28 on `agent/dev-console`): F4 in Studio; Quick, Teleport, Explorer, Commands, Performance and Output pages; 60 commands; see `docs/DEV_TOOLS.md`. Not tried with two players or on a phone.
+  - **Open fault, medium:** in the Crossroads nobody respawns after falling below the map. `Players.CharacterAutoLoads` is off and only expeditions reload a dead player; `/respawn` recovers.
   - `INDEX.md` + `INDEX_MAP.md` give the repo map, and CI keeps the map current.
   - StyLua is enforced.
   - Integrated validation: **1,017/1,017 Luau tests**, **7/7 Blender regressions**, **7/7 collision-verifier probes**, StyLua and syntax compilation (129 files including diagnostics) pass; full Rojo 7.7 project build succeeds. Index/forbidden-name/handoff checks pass. Collision verifier validates all 4,033 active colliders; 3,915 serialized-fidelity parts still require Studio inspection.

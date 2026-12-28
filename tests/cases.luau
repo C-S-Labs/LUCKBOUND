@@ -11936,7 +11936,7 @@ do
 	check(
 		"dev registry: the SERVER commands are exactly DebugSystem's",
 		table.concat(server, ",")
-			== "atmosphere,boss,bossphase,clearboss,colossal,dummies,endevents,enter,event,givekey,god,heal,keychance,keys,leave,ledger,respawn,riftexit,roll,showboss,takekey,vaultchance"
+			== "atmosphere,boss,bossphase,bring,clearboss,colossal,dummies,endevents,enter,event,givekey,god,heal,keychance,keys,leave,ledger,respawn,riftexit,roll,showboss,takekey,vaultchance"
 	)
 
 	-- a broken registry is caught
@@ -12012,6 +12012,53 @@ do
 	check("dev check: numbers enforced", DevCore.check(byName.enter, { "abc" }) ~= nil)
 	check("dev check: optional arguments may be left off", DevCore.check(byName.enter, {}) == nil)
 	check("dev usage", DevCore.usage(byName.showboss) == "/showboss <boss> [height]")
+
+	-- describing what you want, when no name matches
+	local words = DevCore.complete("walls", DevCommands, sources)
+	check(
+		"dev complete: plain words find the command",
+		words[1] ~= nil and words[1].Label:find("noclip", 1, true) ~= nil
+	)
+
+	-- the panel's search box
+	local s1 = DevCore.search("gate class:Part tag:glow")
+	check(
+		"dev search: name, class and tag",
+		s1.Name == "gate" and s1.Class == "part" and s1.Tag == "glow" and not s1.Empty
+	)
+	check("dev search: nothing typed is empty", DevCore.search("   ").Empty)
+	check("dev match: every word, any order", DevCore.matches("Fate Engine Gate", "gate fate"))
+	check("dev match: a missing word fails", not DevCore.matches("Fate Engine", "gate"))
+	check(
+		"dev sort: numbers in names count as numbers",
+		DevCore.naturalLess("Part2", "Part10") and not DevCore.naturalLess("Part10", "Part2")
+	)
+
+	-- long lists only draw what shows
+	local first, last = DevCore.visible(2400, 240, 24, 5000)
+	check(
+		"dev list: draws the window, not the list",
+		first <= 101 and last >= 110 and last - first < 16
+	)
+	local none, nothing = DevCore.visible(0, 240, 24, 0)
+	check("dev list: an empty list draws no rows", nothing < none)
+
+	-- sliders
+	for _, command in DevCommands.Commands do
+		local slider = command.Slider
+		if slider then
+			local ends = DevCore.fromTrack(0, slider) == slider.Min
+				and DevCore.fromTrack(1, slider) == slider.Max
+			local middle = DevCore.fromTrack(DevCore.toTrack(slider.Max / 2, slider), slider)
+			check(
+				`dev slider: {command.Name} reaches both ends and comes back`,
+				ends and math.abs(middle - slider.Max / 2) <= (slider.Step or 1)
+			)
+		end
+	end
+	check("dev numbers: typed coordinates", (DevCore.numbers("12, -4.5 300", 3) or {})[2] == -4.5)
+	check("dev numbers: words are refused", DevCore.numbers("12, up, 300", 3) == nil)
+	check("dev numbers: nan and inf are refused", DevCore.numbers("nan inf 1", 3) == nil)
 end
 
 -- === summary ========================================================
