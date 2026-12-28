@@ -36,6 +36,31 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 264 — 2026-12-28 — Every valley plant modeled, then thinned and calmed into an RPG land
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
+
+### Done
+- Owner on the oak of Session 263: "Yes, carry it over". The other four trees, three bushes, grass, reeds, ferns and four flowers are now modeled
+  shapes in vertex colours. No plant close by is a flat picture any more; only trees far off are, drawn from the same models.
+- Owner on seeing that: "too much foilage and plants. now it looks like a fantasy world instead of an rpg".
+  - **Amount:** `Growth.luau` (valley study) decides what stands: groves with open ground between, a few lone trees, rare patches of flowers. All its
+    numbers are at the top of that one file.
+  - **Colour:** olive and brown in place of teal and mint, dusty blossom, warmer meadow, neutral haze and clouds in place of purple.
+  - **Magic:** about one oak in twenty carries light, down from one in five. Wayhaven and the great hanging stones are untouched.
+- Trees far off had been redder and darker than the same trees close by; their pictures are now corrected from a side by side measurement.
+- Studio, owner's PC, 60 fps throughout: road view 1,510,076 triangles before thinning, about 730,000 after; player's start view 624,542, 361 draws.
+
+### Stopped at
+`build/valley_oak.rbxl` holds it. Not tried: a phone, dusk or night with the new colours, the shore, lower detail settings.
+
+### Next
+1. The owner's verdict on amount and colour. Then the unchecked parts above.
+
+**Leftovers:** `build/valley.rbxl` (first oak) once this is accepted; the painted plant pictures `img_leaves`, `img_leaves2`, `img_blossom`,
+`img_plants` in the valley study, no longer loaded.
+
+---
+
 ## Session 263 — 2026-12-28 — The oak's enchantment turned up one step
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
 
