@@ -1064,8 +1064,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9616) - LUCKBOUND — Work Log · 2026-12-28
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 262 — 2026-12-28 — The carved oak reshaped, with a l:39, Done:42, Decisions made:51, Stopped at:54, Next:57, Session 259 — 2026-12-27 — Verdant Valley walkable in Studio:64, Done:67, Decisions made:76, Stopped at:79, Next:83, Session 258 — 2026-12-27 — Painted ground, new trees and win:92, Done:95, Decisions made:111, Checked:114, Next:118, Session 257 — 2026-12-27 — A new ground for the open world: :128, Done:131, Decisions made:138, Checked:141, Next:145, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:154, Done:157, Decisions made:166, Checked:169, Next:173, Session 255 — 2026-12-25 — The seven other towns lose their :182, Done:185, Checked:194, Seen, not changed:199, Next:202, Session 254 — 2026-12-25 — All of Wayhaven and first models :207, Done:210, Decisions made:219, Stopped at:224, ... +1316 more
+- `docs/WORKLOG.md` (9637) - LUCKBOUND — Work Log · 2026-12-28
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 263 — 2026-12-28 — The oak's enchantment turned up o:39, Done:42, Stopped at:50, Next:53, Session 262 — 2026-12-28 — The carved oak reshaped, with a l:60, Done:63, Decisions made:72, Stopped at:75, Next:78, Session 259 — 2026-12-27 — Verdant Valley walkable in Studio:85, Done:88, Decisions made:97, Stopped at:100, Next:104, Session 258 — 2026-12-27 — Painted ground, new trees and win:113, Done:116, Decisions made:132, Checked:135, Next:139, Session 257 — 2026-12-27 — A new ground for the open world: :149, Done:152, Decisions made:159, Checked:162, Next:166, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:175, Done:178, Decisions made:187, Checked:190, Next:194, Session 255 — 2026-12-25 — The seven other towns lose their :203, Done:206, Checked:215, Seen, not changed:220, Next:223, ... +1320 more
 
 ### docs/archive
 
