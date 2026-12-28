@@ -220,14 +220,19 @@ wind. It is a separate place file, `build/ground-trial.rbxl` (git-ignored). Noth
 | Path | sunk 1 stud, edge wanders, turf hangs over it, wheel ruts, sunken paving in patches | surveyed road line kept |
 | Growth | grass in clumps with calm turf left between, thick at edges and banks; flowers in drifts, ferns in tree shade | cut-out cards, two or three to a tuft |
 | Trees and bushes | sculpted trunk with roots and real boughs, leaf sprays growing where the twigs end | 5 trees and 3 bushes, reused |
-| Painted surfaces | grey tiling pictures (turf, earth, rock, bark) over the mesh's own colours | 1,024 pixels each, earth 512 |
+| Painted surfaces | grey tiling pictures (turf, earth, rock, bark) over the mesh's own colours | 1,024 pixels each |
 
 - **Paint stays quiet.** The owner found the first version "too grainy": small marks of one size and strong contrast on every surface. Rule now: one
   large soft drift, then few, large, low-contrast marks in patches, no ink lines round leaves. Light and shade carry the detail.
+- **Calm is not soft.** The owner's partner on the calm version: the dirt "looks playdouhghy", the bark "like wrinkly cardboard". Blurred clouds read
+  as clay, and evenly spaced grooves read as corrugated card. Every surface needs crisp-edged pieces of uneven size with a lit and a shaded side: earth in
+  slabs, cracks and half-buried stones; bark in long lapped scales split along the grain. Quiet ground stays between them.
 - **Mood: not a storybook meadow.** The owner on the calm version: "the softness and overall mood ... almost storybook". So edges on rock, bark and leaves
   are firm, greens lean to emerald, stone to violet, and the light is low and warm with purple shade, as in the hub (`ART_DIRECTION.md`).
 - **Signs of Fate in the land (proposed, shown in the trial):** trees that grow in a twist, and one place where the ground has let go: stones hanging in a
-  column, the largest highest, bound by two slow gold rings round a mint shard. Meant to be rare, so that each one is a landmark.
+  column, the largest highest, bound by two slow, broken gold rings round a mint shard. Where they go: next section.
+- **The sun stays at about 15:18 or higher.** Lower, everything seen against it turns pale; Roblox adds that sheen itself and no material setting removed it.
+- **The grass edge is cut exactly along the path line.** Sorting whole triangles into grass or path left large green teeth.
 - **Shadows need `Lighting.LightingStyle = Realistic`.** The default, Soft, drew no tree shadows. Rojo did not carry the setting into the file, so it is
   set in Studio and saved.
 - **How it works in Studio, with nothing uploaded:** `MeshPart.TextureContent` multiplies the mesh's own colours. Leaves and grass use a `SurfaceAppearance`
@@ -237,9 +242,36 @@ wind. It is a separate place file, `build/ground-trial.rbxl` (git-ignored). Noth
   bone has its own speed, strength, delay and heading, so nothing sways in step; one client script moves them in gusts with lulls between.
   `Workspace` attribute `Wind` sets the strength.
 - **Placing trees:** not on a ledge their roots would hang over, and not inside a rock face.
-- **Cost on the owner's PC:** 60 frames a second, about 710,000 triangles in view plus 830,000 for shadows, 169 draw calls, wind about 1.2 ms a frame.
+- **Cost on the owner's PC:** 60 frames a second, about 740,000 triangles in view plus 880,000 for shadows, 172 draw calls, wind 1.2 to 2.1 ms a frame.
   Not tried on a phone, and too heavy for one as it stands.
 - **Before it could go live:** the pictures would have to be uploaded (owner's word needed), and `ART_DIRECTION.md`, "No built-in Roblox materials", would change.
+
+### Where the floating stones go (Verdant Valley planned 2026-12-27, not built)
+
+Owner: "I like the floating otherwordly bits, but we must strategically place them to avoid overplacement and underplacement at the same time." So
+the places are chosen by what a player walking the roads can see, checked every 2 seconds in both directions against hills and trees.
+
+| Size | In the valley | Job |
+|---|---|---|
+| Great one | 1, about 230 studs off the road | seen from the most roads; you must leave the road to reach it |
+| Column | 5, about 50 to 185 studs off the road | breaks up the longest empty walks |
+| Hint | 6, 340 studs or more off the road | a few small stones just lifting, never seen from a road: a find for whoever wanders |
+
+**Rules for every biome:** never two in view at once from a road; at least 1,000 studs between columns, 1,500 round the great one; 700 studs from a
+town's middle (Wayhaven's citadel already floats), 600 from a landmark or the citadel, 330 from any dungeon spot, so a stone never looks like a breach
+or a doorway; not on steep ground or within 170 studs of another biome. Each biome needs its own form of it, not these stones recoloured.
+
+**Result:** one is in view for 27% of walking time, never two, and the longest walk without one is 86 seconds at 24 studs a second. Without the last
+four columns it would be 138 seconds.
+
+| Piece | X, Z |
+|---|---|
+| Great one | 288, 792 |
+| Columns 1 to 5 | -1616, 680; -608, -1224; -384, -2232; -2512, -328; -1448, 1856 |
+| Hints | 176, -1952; 792, -1840; -2232, -888; -1616, -776; -1896, -216; 176, 176 |
+
+Not counted: buildings that block the view, and players off the roads. The stones in the Studio trial stand at -1238, 882 only to be seen there; the plan
+does not use that spot. Script: `build/ground_study/placing.py` (owner's PC only).
 
 ### Buildings on slopes
 

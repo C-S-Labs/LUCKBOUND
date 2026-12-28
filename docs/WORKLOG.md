@@ -48,21 +48,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Owner on the wind: "blowing everything at the exact same time". Every tree, bough and clump of grass now has its own speed, strength and delay.
 - Owner on the calmer look: "the softness and overall mood ... almost storybook". Firmer edges, deeper colours, low warm light with purple shade,
   twisted trees, and hanging stones bound by gold rings (the "Fate-wrought" idea of `WORLD_FRAMEWORK.md`, tried in the land for the first time).
+- Owner's aim: "far greater visually than a typical roblox game; something that people would not think were roblox"; the look is "sort of going in the right
+  direction". Floating pieces are liked but must avoid "overplacement and underplacement": planned for Verdant Valley by what players see from the roads
+  (`OPEN_WORLD.md`, "Where the floating stones go"). Planned only, not built.
+- Owner's partner: the dirt looks doughy and the bark like wrinkly cardboard. Both repainted. Also new: finer hanging stones, rings of broken gold plates,
+  a clean grass edge along the path, and a higher, softer sun so that grass no longer turns pale against it.
 - Fixed on the way: leaves drawn white when lit from behind, trees hanging over ledges, trunks swallowed by rock.
 
 ### Decisions made
 - Painted surfaces, the new mood and the hanging stones are for this trial only so far. The owner has not approved rolling them out.
 
 ### Checked
-Played in Studio with a 5-stud player: it builds in about 13 seconds, walking works, leaves and grass move, 60 frames a second on the owner's PC.
+Played in Studio with a 5-stud player: it builds in about 17 seconds, walking works, leaves and grass move, 60 frames a second on the owner's PC.
 **Not checked:** a phone, other times of day, every rock and trunk for collision, any other biome.
 
 ### Next
-1. Owner: walk the trial, and say whether the look is right.
+1. Owner and partner: walk the trial, and say whether dirt and bark are right now, and whether the placing plan is.
 2. If yes: move the recipe into `build_land.py`, `cover_tools.py`, `build_world.py` and `WorldMesh.luau`, with lighter distant trees and fewer
    triangles, and build Verdant Valley with it.
-3. Known rough spots: a visible seam where the sample meets today's land, a turf edge that is jagged close to, and grass and
-   leaves that turn pale when seen against the sun.
+3. Known rough spots: a visible seam where the sample meets today's land, and some leaf tips that still turn pale
+   when seen against the sun.
 4. Still waiting from Session 256: Studio build of the smithy, then the rest of Wayhaven.
 
 **Leftovers:** none in the repo. The trial's scripts are only on the owner's PC, in this worktree's `build/ground_study/`.
