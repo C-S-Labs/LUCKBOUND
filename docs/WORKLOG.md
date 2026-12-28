@@ -36,6 +36,31 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 262 — 2026-12-28 — The carved oak reshaped, with a light enchanted touch
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
+
+### Done
+- Owner on the oak: "it should be slightly more enchanted, as the floating pieces give off. i think that theme suits this biome. dont over do it though".
+- Every oak: a trunk that winds as it rises with carved grooves, limbs that climb and end inside the leaves, smaller leaves with a loose outline, a few
+  trailing sprigs, roots that go under the ground on a slope.
+- About one oak in five is awake (7 of 44 at the start of the road): small beads of teal light on the sprigs, a broken thread of it in two grooves, a slow
+  mote now and then. It is the colour of the light in the hanging stones.
+- The lighter version for the middle distance has 2,079 leaf triangles in place of 882, because the first one looked like smooth eggs.
+- Start view in Studio on the owner's PC: 850,400 triangles, 398 draws, 60 fps, worst frame 18 ms (836,065 and 393 before).
+
+### Decisions made
+- Enchantment stays quiet in Verdant Valley: most trees plain, few lit (owner).
+
+### Stopped at
+`build/valley_oak.rbxl` holds it; `build/valley.rbxl` still has the first oak. Seven tree and bush kinds are still painted. Not tried: a phone, dusk or night.
+
+### Next
+1. The owner's verdict on this oak, then the other seven kinds, ferns, flowers and grass, and a new measurement.
+
+**Leftovers:** once the owner accepts the oak, `build/valley_oak.rbxl` replaces `build/valley.rbxl` (both git-ignored).
+
+---
+
 ## Session 259 — 2026-12-27 — Verdant Valley walkable in Studio, and the first carved tree
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed since 1,329 passing
 
