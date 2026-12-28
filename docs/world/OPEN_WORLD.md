@@ -208,6 +208,9 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 
 ### Ground redesign (trial in Studio 2026-12-27, not approved, not in the game)
 
+**Since then:** the whole of Verdant Valley is built this way in `build/valley.rbxl` (Session 259), still a separate place. The owner wants leaves and
+wood as modeled shapes, not painted ones; one oak is remade so far, and the painted trees below are to be replaced.
+
 Tried on one stretch of road west of Wayhaven. The owner asked for painted surfaces "just to see in game" and for new trees whose leaves move in the
 wind. It is a separate place file, `build/ground-trial.rbxl` (git-ignored). Nothing in the game or the world build uses it yet.
 

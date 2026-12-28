@@ -36,6 +36,34 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 259 — 2026-12-27 — Verdant Valley walkable in Studio, and the first carved tree
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed since 1,329 passing
+
+### Done
+- Owner: "Yes, build it", with "optimize performance in this pass". `build/valley.rbxl` (separate place, git-ignored) holds the whole valley in the
+  trial's look: ground, woods, Wayhaven, the great stone with waterfalls, five hanging columns, six distant hints. Detail loads around the player.
+- Drawing cost at the start of the road, on the owner's PC in Studio: 2,332,978 triangles and 1,751 draws first, 759,284 and 390 after. Largest savings:
+  the sea as a drifting painted surface in place of Roblox water, and light merged versions of distant towns.
+- Standing still: 60 fps. Walking over ground not yet loaded: 34 fps with stalls up to 124 ms first, 51 fps with stalls up to 44 ms after.
+- Owner: "my biggest concern right now is the leaves and wood ... I like the modeled mesh designs, not so much the art driven ones". One oak is
+  remade that way: folded leaf blades as real shapes, a trunk cut in planes, plain colour, no picture (`carved.py`). It stands among the painted trees.
+
+### Decisions made
+- Leaves and wood are to be modeled shapes, not painted cut-outs or painted bark (owner).
+
+### Stopped at
+One of eight tree and bush kinds is carved. It has 18,294 triangles close up against 6,412 for the painted one, and 882 against 1,034 in the lighter version.
+With it the start view is 836,065 triangles, 393 draws, 60 fps. Scripts: `build/valley_study/` (git-ignored).
+
+### Next
+1. The owner's verdict on the carved oak; then the other seven kinds, ferns, flowers and grass, and a new measurement.
+2. Known faults: a root end can hang clear of a slope, some limbs end in a blunt cut, and far trees are flat pictures.
+3. Not checked: the hints, the shore, bridges and Wayhaven on foot, the lower detail settings, and any phone.
+
+**Leftovers:** `build/ground-trial.rbxl` is replaced by `build/valley.rbxl`; remove it once the owner has accepted the valley.
+
+---
+
 ## Session 258 — 2026-12-27 — Painted ground, new trees and wind, walkable in Studio
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed since 1,329 passing
 

@@ -27,7 +27,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
   Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25); only the smithy is sized for that yet,
   every other building in the eight towns is too big.** The live game does not scale players yet. A new
-  ground (layers, worn paths, sculpted rock, painted surfaces) with new wind-blown trees and grass is a walkable trial of one stretch,
+  ground (layers, worn paths, sculpted rock, painted surfaces) with new wind-blown trees and grass is walkable for all of Verdant Valley (Session 259; trees being remade as modeled shapes),
   not in the game, and waits on the owner: `OPEN_WORLD.md`, "Ground redesign". **To build it all from a
   fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout".**
   Undecided: what a player's fate influences, alpha entry method, where players start, V2, Crossroads lobby. The king with
