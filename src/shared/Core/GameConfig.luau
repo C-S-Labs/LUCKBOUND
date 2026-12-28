@@ -1667,6 +1667,13 @@ local GameConfig = {
 		AttemptsPerMinute = 6,
 	},
 
+	-- === COMING BACK AFTER A DEATH IN THE CROSSROADS ===
+	-- CharacterAutoLoads is off (build spec §4), so the server does this itself.
+	Respawn = {
+		DelaySeconds = 3, -- long enough to see what happened, short enough not to wait
+		RecheckSeconds = 1, -- while an expedition still has the player, look again this often
+	},
+
 	-- === THE LOADING SCREEN ===
 	-- Owner-directed 2026-09-18 (STATUS §4, "First-join intro screen"). Its
 	-- purpose is as much technical as aesthetic: the hub is ~450 instances

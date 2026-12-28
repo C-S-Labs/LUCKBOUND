@@ -87,6 +87,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   - Not yet imported in Studio.
   **Nothing spawns in gameplay yet.** `EnemyDef` + services wait for the owner's OK.
 - **Tooling:**
+  - **Coming back after a death in the Crossroads** (2026-12-28, `agent/hub-respawn`): the server reloads the player after 3 seconds (`GameConfig.Respawn`); expedition deaths are unchanged. Not tried in a published game.
   - **Developer panel + command registry** (2026-09-27): F4 in Studio; 43 commands, all clickable, autocomplete; see `docs/DEV_TOOLS.md`.
   - `INDEX.md` + `INDEX_MAP.md` give the repo map, and CI keeps the map current.
   - StyLua is enforced.
