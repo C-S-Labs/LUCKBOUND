@@ -36,6 +36,31 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 265 — 2026-12-28 — The valley look accepted; night, shore and lower detail checked
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
+
+### Done
+- Owner on the thinned, calmed valley: "Yes, this is it". Written down as the agreed look in `world/OPEN_WORLD.md`, "Ground redesign".
+- Checked what Session 264 left open. Four faults found and fixed in the study:
+  - Road lanterns glowed but lit nothing. They now light the ground from dusk to dawn.
+  - Pictures of trees far off shone pale when seen against the sun.
+  - The coast under the docks, land kept from the old map, showed large hard grey triangles. Colours are blended and both halves use one paint.
+  - Lone grass blades looked cut off and laid on the ground. Tufts are tighter, with narrow feet.
+- Owner's PC, 60 fps, no script errors: start view 624,693 triangles and 362 draws; dock view about 433,000 and 395. Before these fixes, the three detail
+  levels at the start view were 659,901, 607,367 and 505,159 triangles, all at 60 fps.
+
+### Stopped at
+`build/valley_oak.rbxl` holds it. Still open: a thin brown strip with a hard edge beside the first dock, where new ground meets old; trees far off
+go nearly black at night. Not tried: a real phone, Wayhaven on foot.
+
+### Next
+1. The owner tries it on a phone, or picks the next biome to get this look.
+
+**Leftovers:** `build/valley.rbxl` can go now the look is accepted, but it is open in the owner's Studio; also `build/ground-trial.rbxl` and the painted
+plant pictures `img_leaves`, `img_leaves2`, `img_blossom`, `img_plants` in the study. Nothing deleted yet.
+
+---
+
 ## Session 264 — 2026-12-28 — Every valley plant modeled, then thinned and calmed into an RPG land
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
 

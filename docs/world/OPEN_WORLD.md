@@ -206,10 +206,22 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 - Models stand on the exported land mesh, not on the formula behind it, so nothing floats over a facet.
 - **Terrain Editor:** last touch-ups only. A rebuild erases hand edits.
 
-### Ground redesign (trial in Studio 2026-12-27, not approved, not in the game)
+### Ground redesign (look accepted 2026-12-28, still a separate place, not in the game)
 
-**Since then:** the whole of Verdant Valley is built this way in `build/valley.rbxl` (Session 259), still a separate place. The owner wants leaves and
-wood as modeled shapes, not painted ones; one oak is remade so far, and the painted trees below are to be replaced.
+**The agreed look (owner, 2026-12-28: "Yes, this is it").** All of Verdant Valley is built this way in `build/valley_oak.rbxl`. Where the older notes
+below disagree, this list wins. The other biomes should follow it.
+
+- **Every plant is a modeled shape** in its own colours. Flat pictures only stand in for trees far off, drawn from the same models.
+- **Open ground first.** Groves with clear meadow between, a few lone trees, rare patches of flowers. A fuller version was turned down: "too much foilage
+  and plants. now it looks like a fantasy world instead of an rpg". Amounts are the numbers at the top of `Growth.luau` (`GROVES` 0.13).
+- **Natural colours.** Olive, brown and warm meadow green, dusty blossom, neutral haze and clouds. No teal or mint plants, no purple air.
+- **Magic is rare.** About one oak in twenty carries light (`AWAKE` 0.05). Wayhaven and the hanging stones carry the rest.
+- **Night.** Road lanterns light the ground from dusk to dawn (range 34, no shadows).
+- **Grass stands in tight tufts with narrow feet.** Spread out and square-footed, single blades looked cut off and laid on the ground.
+- **Land that stays from the old map** is blended in colour and takes the same grass paint (`coast.py`), so no hard triangles show on the coast.
+- **Cost, owner's PC, 60 fps:** start view about 625,000 triangles and 362 draws; dock view 433,000 and 395. Not tried on a real phone.
+
+The sources are in the git-ignored `build/valley_study/`. The rest of this section is the trial that led here.
 
 Tried on one stretch of road west of Wayhaven. The owner asked for painted surfaces "just to see in game" and for new trees whose leaves move in the
 wind. It is a separate place file, `build/ground-trial.rbxl` (git-ignored). Nothing in the game or the world build uses it yet.
@@ -221,7 +233,7 @@ wind. It is a separate place file, `build/ground-trial.rbxl` (git-ignored). Noth
 | Low banks | step the meadow down between floors, turf rolled over the edge, a stone here and there; they run out, so there is always a way up | 3.6 studs |
 | Rock shelves | sculpted rock where a hill is steep, mostly every other layer, so no hill is a staircase | roughly 6 to 20 studs, five large shapes reused |
 | Path | sunk 1 stud, edge wanders, turf hangs over it, wheel ruts, sunken paving in patches | surveyed road line kept |
-| Growth | grass in clumps with calm turf left between, thick at edges and banks; flowers in drifts, ferns in tree shade | cut-out cards, two or three to a tuft |
+| Growth | grass in clumps with calm turf left between, thick at edges and banks; flowers in drifts, ferns in tree shade | cut-out cards at first, now modeled |
 | Trees and bushes | sculpted trunk with roots and real boughs, leaf sprays growing where the twigs end | 5 trees and 3 bushes, reused |
 | Painted surfaces | grey tiling pictures (turf, earth, rock, bark) over the mesh's own colours | 1,024 pixels each |
 
