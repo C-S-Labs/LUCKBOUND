@@ -206,9 +206,10 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 - Models stand on the exported land mesh, not on the formula behind it, so nothing floats over a facet.
 - **Terrain Editor:** last touch-ups only. A rebuild erases hand edits.
 
-### Ground redesign (proposed 2026-12-27, not approved, not built)
+### Ground redesign (trial in Studio 2026-12-27, not approved, not in the game)
 
-Tried on one stretch of road west of Wayhaven. The owner chooses plain or painted, and whether the layers are right.
+Tried on one stretch of road west of Wayhaven. The owner asked for painted surfaces "just to see in game" and for new trees whose leaves move in the
+wind. It is a separate place file, `build/ground-trial.rbxl` (git-ignored). Nothing in the game or the world build uses it yet.
 
 | Layer | What it does | In the sample |
 |---|---|---|
@@ -217,12 +218,28 @@ Tried on one stretch of road west of Wayhaven. The owner chooses plain or painte
 | Low banks | step the meadow down between floors, turf rolled over the edge, a stone here and there; they run out, so there is always a way up | 3.6 studs |
 | Rock shelves | sculpted rock where a hill is steep, mostly every other layer, so no hill is a staircase | roughly 6 to 20 studs, five large shapes reused |
 | Path | sunk 1 stud, edge wanders, turf hangs over it, wheel ruts, sunken paving in patches | surveyed road line kept |
-| Growth | fine grass lit like the ground it stands in, thick at edges and banks; flowers in drifts | round the player only |
-| Painted surfaces (optional) | three grey tiling pictures (turf, earth, rock) over the same colours | 1,024 pixels each |
+| Growth | grass in clumps with calm turf left between, thick at edges and banks; flowers in drifts, ferns in tree shade | cut-out cards, two or three to a tuft |
+| Trees and bushes | sculpted trunk with roots and real boughs, leaf sprays growing where the twigs end | 5 trees and 3 bushes, reused |
+| Painted surfaces | grey tiling pictures (turf, earth, rock, bark) over the mesh's own colours | 1,024 pixels each, earth 512 |
 
-- **Cost:** about 520,000 triangles for the whole sample, over half of it grass and flowers. Too many for a phone as it stands.
-- **Painted surfaces need checking in Studio:** forum posts say colours stored in a mesh show under a Roblox *material*, not under a `SurfaceAppearance`,
-  so these would be custom materials. In the live game their pictures must be uploaded. They would also change `ART_DIRECTION.md`, "No built-in Roblox materials".
+- **Paint stays quiet.** The owner found the first version "too grainy": small marks of one size and strong contrast on every surface. Rule now: one
+  large soft drift, then few, large, low-contrast marks in patches, no ink lines round leaves. Light and shade carry the detail.
+- **Mood: not a storybook meadow.** The owner on the calm version: "the softness and overall mood ... almost storybook". So edges on rock, bark and leaves
+  are firm, greens lean to emerald, stone to violet, and the light is low and warm with purple shade, as in the hub (`ART_DIRECTION.md`).
+- **Signs of Fate in the land (proposed, shown in the trial):** trees that grow in a twist, and one place where the ground has let go: stones hanging in a
+  column, the largest highest, bound by two slow gold rings round a mint shard. Meant to be rare, so that each one is a landmark.
+- **Shadows need `Lighting.LightingStyle = Realistic`.** The default, Soft, drew no tree shadows. Rojo did not carry the setting into the file, so it is
+  set in Studio and saved.
+- **How it works in Studio, with nothing uploaded:** `MeshPart.TextureContent` multiplies the mesh's own colours. Leaves and grass use a `SurfaceAppearance`
+  with `AlphaMode.Transparency`, which ignores those colours, so their shading is painted in. Leaf normals must face the same way as the leaf, or
+  Roblox draws it white when lit from behind.
+- **Wind:** each tree has a bone per bough and four for flutter, each patch of grass has four and five more that single clumps follow. Every
+  bone has its own speed, strength, delay and heading, so nothing sways in step; one client script moves them in gusts with lulls between.
+  `Workspace` attribute `Wind` sets the strength.
+- **Placing trees:** not on a ledge their roots would hang over, and not inside a rock face.
+- **Cost on the owner's PC:** 60 frames a second, about 710,000 triangles in view plus 830,000 for shadows, 169 draw calls, wind about 1.2 ms a frame.
+  Not tried on a phone, and too heavy for one as it stands.
+- **Before it could go live:** the pictures would have to be uploaded (owner's word needed), and `ART_DIRECTION.md`, "No built-in Roblox materials", would change.
 
 ### Buildings on slopes
 

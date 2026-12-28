@@ -36,6 +36,37 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 258 — 2026-12-27 — Painted ground, new trees and wind, walkable in Studio
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed since 1,329 passing
+
+### Done
+- Owner: "Lets do the painted textures, just to see in game", trees "need an overhaul, their leaves should naturally blow in the wind", and grass and
+  other scenery too.
+- A separate place, `build/ground-trial.rbxl`: the Session 257 stretch with painted ground, five new trees, bushes, ferns, flowers, grass and wind.
+- Owner on the first version: "too grainy". Cause: small, strong marks of one size on every surface, and no tree shadows at all. Repainted turf, path,
+  rock, bark, leaves and grass with large quiet shapes, thinned the grass into clumps, and switched on real shadows.
+- Owner on the wind: "blowing everything at the exact same time". Every tree, bough and clump of grass now has its own speed, strength and delay.
+- Owner on the calmer look: "the softness and overall mood ... almost storybook". Firmer edges, deeper colours, low warm light with purple shade,
+  twisted trees, and hanging stones bound by gold rings (the "Fate-wrought" idea of `WORLD_FRAMEWORK.md`, tried in the land for the first time).
+- Fixed on the way: leaves drawn white when lit from behind, trees hanging over ledges, trunks swallowed by rock.
+
+### Decisions made
+- Painted surfaces, the new mood and the hanging stones are for this trial only so far. The owner has not approved rolling them out.
+
+### Checked
+Played in Studio with a 5-stud player: it builds in about 13 seconds, walking works, leaves and grass move, 60 frames a second on the owner's PC.
+**Not checked:** a phone, other times of day, every rock and trunk for collision, any other biome.
+
+### Next
+1. Owner: walk the trial, and say whether the look is right.
+2. If yes: move the recipe into `build_land.py`, `cover_tools.py`, `build_world.py` and `WorldMesh.luau`, with lighter distant trees and fewer
+   triangles, and build Verdant Valley with it.
+3. Known rough spots: a visible seam where the sample meets today's land, a turf edge that is jagged close to, and grass and
+   leaves that turn pale when seen against the sun.
+4. Still waiting from Session 256: Studio build of the smithy, then the rest of Wayhaven.
+
+**Leftovers:** none in the repo. The trial's scripts are only on the owner's PC, in this worktree's `build/ground_study/`.
+
 ## Session 257 — 2026-12-27 — A new ground for the open world: one sample, three ways
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed since 1,329 passing
 
