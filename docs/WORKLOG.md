@@ -36,6 +36,32 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 257 — 2026-12-27 — A new ground for the open world: one sample, three ways
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed since 1,329 passing
+
+### Done
+- Owner: "the ground of the open world needs a redesign", "very flat and looks slightly too low poly", with pictures for detail level and palette
+  (not style). Level ground for fights stays.
+- Cause: land triangles are about 15 studs wide, three times a player's height, each in one flat colour, with a hard-edged road.
+- One real stretch redesigned, the road west of Wayhaven round (-1290, 925), 440 studs square, and rendered from four places: as it is today, new
+  without textures, new with painted textures. What it is made of: `OPEN_WORLD.md`, "Ground redesign".
+
+### Decisions made
+- None yet. The owner has not chosen between plain and painted, or approved the layers.
+
+### Checked
+Blender renders beside today's built world, from the same cameras, with 5-stud figures. **Not checked:** nothing in Studio, no walking or collision,
+no phone test, one biome only.
+
+### Next
+1. Owner: painted or plain, and whether the layers are the right height.
+2. Then move the recipe into `build_land.py` and `cover_tools.py`, cut its triangles, and build Verdant Valley with it. Each other biome gets its own
+   version of the same layers.
+3. Still waiting from Session 256: Studio build of the smithy, then the rest of Wayhaven.
+
+**Leftovers:** none in the repo. The study's scripts and pictures are only on the owner's PC, in this worktree's `build/ground_study/` and
+`build/shots/ground/`.
+
 ## Session 256 — 2026-12-26 — Sized to the player: Wayhaven's smithy sets the bar
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail (on top of the seven-towns PR)   **Tests:** no game code changed since 1,329 passing
 

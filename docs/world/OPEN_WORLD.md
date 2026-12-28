@@ -206,6 +206,24 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 - Models stand on the exported land mesh, not on the formula behind it, so nothing floats over a facet.
 - **Terrain Editor:** last touch-ups only. A rebuild erases hand edits.
 
+### Ground redesign (proposed 2026-12-27, not approved, not built)
+
+Tried on one stretch of road west of Wayhaven. The owner chooses plain or painted, and whether the layers are right.
+
+| Layer | What it does | In the sample |
+|---|---|---|
+| Land | rounded shading and blended colours in place of flat triangles; darker in hollows, lighter on crests | about 8 times today's triangles near the player, today's land beyond |
+| Fighting ground | broad level floors | grass kept under about 1 stud |
+| Low banks | step the meadow down between floors, turf rolled over the edge, a stone here and there; they run out, so there is always a way up | 3.6 studs |
+| Rock shelves | sculpted rock where a hill is steep, mostly every other layer, so no hill is a staircase | roughly 6 to 20 studs, five large shapes reused |
+| Path | sunk 1 stud, edge wanders, turf hangs over it, wheel ruts, sunken paving in patches | surveyed road line kept |
+| Growth | fine grass lit like the ground it stands in, thick at edges and banks; flowers in drifts | round the player only |
+| Painted surfaces (optional) | three grey tiling pictures (turf, earth, rock) over the same colours | 1,024 pixels each |
+
+- **Cost:** about 520,000 triangles for the whole sample, over half of it grass and flowers. Too many for a phone as it stands.
+- **Painted surfaces need checking in Studio:** forum posts say colours stored in a mesh show under a Roblox *material*, not under a `SurfaceAppearance`,
+  so these would be custom materials. In the live game their pictures must be uploaded. They would also change `ART_DIRECTION.md`, "No built-in Roblox materials".
+
 ### Buildings on slopes
 
 Owner, 2026-12-23: buildings need "a natural way of fitting into the terrain". `props/plots.py` measures the ground under each
