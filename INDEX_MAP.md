@@ -974,8 +974,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (531) - LUCKBOUND — Project Status · 2026-12-26
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:106, 3. Decisions locked in:428, Why true RNG matters downstream:454, 4. Open items (one line each; details are in the archive und:467, 5. Environment:513, Startup:521
+- `docs/STATUS.md` (532) - LUCKBOUND — Project Status · 2026-12-27
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:107, 3. Decisions locked in:429, Why true RNG matters downstream:455, 4. Open items (one line each; details are in the archive und:468, 5. Environment:514, Startup:522
 
 ### docs/TESTING.md
 
@@ -1064,8 +1064,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9501) - LUCKBOUND — Work Log · 2026-12-26
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:39, Done:42, Decisions made:51, Checked:54, Next:58, Session 255 — 2026-12-25 — The seven other towns lose their :67, Done:70, Checked:79, Seen, not changed:84, Next:87, Session 254 — 2026-12-25 — All of Wayhaven and first models :92, Done:95, Decisions made:104, Stopped at:109, Next:113, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :124, Done:127, Decisions made:133, Stopped at:136, Next:139, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:145, Done:148, Decisions made:154, Stopped at:157, Next:160, Session 251 — 2026-12-24 — Dungeons become world events (des:168, Done:171, Decisions made:174, Stopped at:180, Next:183, Session 250 — 2026-12-24 — Land shaped for the framework, an:191, Done:194, Decisions made:204, Stopped at:211, ... +1296 more
+- `docs/WORKLOG.md` (9527) - LUCKBOUND — Work Log · 2026-12-27
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 257 — 2026-12-27 — A new ground for the open world: :39, Done:42, Decisions made:49, Checked:52, Next:56, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:65, Done:68, Decisions made:77, Checked:80, Next:84, Session 255 — 2026-12-25 — The seven other towns lose their :93, Done:96, Checked:105, Seen, not changed:110, Next:113, Session 254 — 2026-12-25 — All of Wayhaven and first models :118, Done:121, Decisions made:130, Stopped at:135, Next:139, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :150, Done:153, Decisions made:159, Stopped at:162, Next:165, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:171, Done:174, Decisions made:180, Stopped at:183, Next:186, Session 251 — 2026-12-24 — Dungeons become world events (des:194, Done:197, Decisions made:200, Stopped at:206, ... +1301 more
 
 ### docs/archive
 
@@ -1133,8 +1133,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/world
 
-- `docs/world/OPEN_WORLD.md` (278) - Open world and dungeon entrances · 2026-12-26
-  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:134, How the land is made:165, Buildings on slopes:209, Towns and shops:218, Moving parts:237, Before entrances reach the live game:245, Remaining scope, in order:263, Updating the tracker:275
+- `docs/world/OPEN_WORLD.md` (296) - Open world and dungeon entrances · 2026-12-27
+  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:134, How the land is made:165, Ground redesign (proposed 2026-12-27, not approved, not buil:209, Buildings on slopes:227, Towns and shops:236, Moving parts:255, Before entrances reach the live game:263, Remaining scope, in order:281, Updating the tracker:293
 - `docs/world/WORLD_FRAMEWORK.md` (202) - World framework · 2026-12-25
   - `WORLD_FRAMEWORK.md`: What the owner has said:10, What was measured:20, Proposal:41, 1. One journey round a central kingdom, in the order of the :43, 2. Town size, grandeur and defences:64, 3. Fill the empty land, do not shrink the full land:130, 4. Dungeons in every biome:139, 5. Room for people:152, 6. Detail in bands:170, 7. Rules every town must pass:179, 8. A second kingdom (idea, owner undecided):188, Order of work:197
 
