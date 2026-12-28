@@ -1064,8 +1064,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9563) - LUCKBOUND — Work Log · 2026-12-27
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 258 — 2026-12-27 — Painted ground, new trees and win:39, Done:42, Decisions made:58, Checked:61, Next:65, Session 257 — 2026-12-27 — A new ground for the open world: :75, Done:78, Decisions made:85, Checked:88, Next:92, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:101, Done:104, Decisions made:113, Checked:116, Next:120, Session 255 — 2026-12-25 — The seven other towns lose their :129, Done:132, Checked:141, Seen, not changed:146, Next:149, Session 254 — 2026-12-25 — All of Wayhaven and first models :154, Done:157, Decisions made:166, Stopped at:171, Next:175, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :186, Done:189, Decisions made:195, Stopped at:198, Next:201, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:207, Done:210, Decisions made:216, Stopped at:219, ... +1306 more
+- `docs/WORKLOG.md` (9591) - LUCKBOUND — Work Log · 2026-12-27
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 259 — 2026-12-27 — Verdant Valley walkable in Studio:39, Done:42, Decisions made:51, Stopped at:54, Next:58, Session 258 — 2026-12-27 — Painted ground, new trees and win:67, Done:70, Decisions made:86, Checked:89, Next:93, Session 257 — 2026-12-27 — A new ground for the open world: :103, Done:106, Decisions made:113, Checked:116, Next:120, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:129, Done:132, Decisions made:141, Checked:144, Next:148, Session 255 — 2026-12-25 — The seven other towns lose their :157, Done:160, Checked:169, Seen, not changed:174, Next:177, Session 254 — 2026-12-25 — All of Wayhaven and first models :182, Done:185, Decisions made:194, Stopped at:199, Next:203, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :214, Done:217, Decisions made:223, Stopped at:226, ... +1311 more
 
 ### docs/archive
 
@@ -1133,8 +1133,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/world
 
-- `docs/world/OPEN_WORLD.md` (345) - Open world and dungeon entrances · 2026-12-27
-  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:134, How the land is made:165, Ground redesign (trial in Studio 2026-12-27, not approved, n:209, Where the floating stones go (Verdant Valley planned 2026-12:249, Buildings on slopes:276, Towns and shops:285, Moving parts:304, Before entrances reach the live game:312, Remaining scope, in order:330, Updating the tracker:342
+- `docs/world/OPEN_WORLD.md` (348) - Open world and dungeon entrances · 2026-12-27
+  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:134, How the land is made:165, Ground redesign (trial in Studio 2026-12-27, not approved, n:209, Where the floating stones go (Verdant Valley planned 2026-12:252, Buildings on slopes:279, Towns and shops:288, Moving parts:307, Before entrances reach the live game:315, Remaining scope, in order:333, Updating the tracker:345
 - `docs/world/WORLD_FRAMEWORK.md` (202) - World framework · 2026-12-25
   - `WORLD_FRAMEWORK.md`: What the owner has said:10, What was measured:20, Proposal:41, 1. One journey round a central kingdom, in the order of the :43, 2. Town size, grandeur and defences:64, 3. Fill the empty land, do not shrink the full land:130, 4. Dungeons in every biome:139, 5. Room for people:152, 6. Detail in bands:170, 7. Rules every town must pass:179, 8. A second kingdom (idea, owner undecided):188, Order of work:197
 
