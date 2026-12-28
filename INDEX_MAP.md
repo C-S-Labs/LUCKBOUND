@@ -974,7 +974,7 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (533) - LUCKBOUND — Project Status · 2026-12-27
+- `docs/STATUS.md` (533) - LUCKBOUND — Project Status · 2026-12-28
   - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:108, 3. Decisions locked in:430, Why true RNG matters downstream:456, 4. Open items (one line each; details are in the archive und:469, 5. Environment:515, Startup:523
 
 ### docs/TESTING.md
@@ -1064,8 +1064,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9662) - LUCKBOUND — Work Log · 2026-12-28
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 264 — 2026-12-28 — Every valley plant modeled, then :39, Done:42, Stopped at:53, Next:56, Session 263 — 2026-12-28 — The oak's enchantment turned up o:64, Done:67, Stopped at:75, Next:78, Session 262 — 2026-12-28 — The carved oak reshaped, with a l:85, Done:88, Decisions made:97, Stopped at:100, Next:103, Session 259 — 2026-12-27 — Verdant Valley walkable in Studio:110, Done:113, Decisions made:122, Stopped at:125, Next:129, Session 258 — 2026-12-27 — Painted ground, new trees and win:138, Done:141, Decisions made:157, Checked:160, Next:164, Session 257 — 2026-12-27 — A new ground for the open world: :174, Done:177, Decisions made:184, Checked:187, Next:191, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:200, Done:203, Decisions made:212, Checked:215, Next:219, Session 255 — 2026-12-25 — The seven other towns lose their :228, ... +1324 more
+- `docs/WORKLOG.md` (9687) - LUCKBOUND — Work Log · 2026-12-28
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 265 — 2026-12-28 — The valley look accepted; night, :39, Done:42, Stopped at:52, Next:56, Session 264 — 2026-12-28 — Every valley plant modeled, then :64, Done:67, Stopped at:78, Next:81, Session 263 — 2026-12-28 — The oak's enchantment turned up o:89, Done:92, Stopped at:100, Next:103, Session 262 — 2026-12-28 — The carved oak reshaped, with a l:110, Done:113, Decisions made:122, Stopped at:125, Next:128, Session 259 — 2026-12-27 — Verdant Valley walkable in Studio:135, Done:138, Decisions made:147, Stopped at:150, Next:154, Session 258 — 2026-12-27 — Painted ground, new trees and win:163, Done:166, Decisions made:182, Checked:185, Next:189, Session 257 — 2026-12-27 — A new ground for the open world: :199, Done:202, Decisions made:209, Checked:212, Next:216, Session 256 — 2026-12-26 — Sized to the player: Wayhaven's s:225, Done:228, ... +1328 more
 
 ### docs/archive
 
@@ -1133,8 +1133,8 @@ _824 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/world
 
-- `docs/world/OPEN_WORLD.md` (348) - Open world and dungeon entrances · 2026-12-27
-  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:134, How the land is made:165, Ground redesign (trial in Studio 2026-12-27, not approved, n:209, Where the floating stones go (Verdant Valley planned 2026-12:252, Buildings on slopes:279, Towns and shops:288, Moving parts:307, Before entrances reach the live game:315, Remaining scope, in order:333, Updating the tracker:345
+- `docs/world/OPEN_WORLD.md` (360) - Open world and dungeon entrances · 2026-12-28
+  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:134, How the land is made:165, Ground redesign (look accepted 2026-12-28, still a separate :209, Where the floating stones go (Verdant Valley planned 2026-12:264, Buildings on slopes:291, Towns and shops:300, Moving parts:319, Before entrances reach the live game:327, Remaining scope, in order:345, Updating the tracker:357
 - `docs/world/WORLD_FRAMEWORK.md` (202) - World framework · 2026-12-25
   - `WORLD_FRAMEWORK.md`: What the owner has said:10, What was measured:20, Proposal:41, 1. One journey round a central kingdom, in the order of the :43, 2. Town size, grandeur and defences:64, 3. Fill the empty land, do not shrink the full land:130, 4. Dungeons in every biome:139, 5. Room for people:152, 6. Detail in bands:170, 7. Rules every town must pass:179, 8. A second kingdom (idea, owner undecided):188, Order of work:197
 
