@@ -469,6 +469,18 @@ describes."* This is the original vision's "stylized fantasy + cosmic mystery" a
 | Crystal cores | power: at the heart of a keep, a lamp, a lift, a workshop |
 | Runes | on what is powered or guarded, not as wallpaper |
 
+**Wayhaven's building parts** (2026-12-28, `props/townhouse.py`; use these for any building there):
+
+| Part | Built as | Not as |
+|---|---|---|
+| Walls | tall fitted panels with joints in line | laid stone blocks |
+| Openings | one smooth frame that runs to a point, a brass line inside it | separate arch stones, a keystone |
+| Windows | one clear pane, a forked brass stem, fins beside it | small panes in a grid, shutters |
+| Doors | a smooth inlaid leaf with a round window; overlapping plates on storehouses | planks and iron straps |
+| Lamps | a globe in the air, held by nothing, in brass claws or a crescent | lanterns on hooks |
+| Corners, posts | slim pointed fins with brass cuffs | corner stones, timber posts |
+| Tops | tower caps and chimney rings that have lifted off; a brass ring turning on some gables | |
+
 - **Do not** build a plain medieval town: timber frames, thatch, iron portcullises and bare stone keeps with nothing strange
   about them. A wall, a moat or a keep is fine as a *shape*. How it is held, lit and opened is what must be abnormal.
 - **The style does not change.** It is still the flat-colour, flat-shaded low-poly house style above: no textures, one

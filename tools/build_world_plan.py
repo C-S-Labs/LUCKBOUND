@@ -277,6 +277,17 @@ class Plan:
             a += turn + (16 / radius if last % 6 == 0 else 0)
         return k
 
+    def turn_to(self, square):
+        """A workshop that no shop stands behind would show the square its back wall, so it faces the square instead."""
+        for r in self.rows:
+            if r["radius"] != 130 or not r["outward"]:
+                continue
+            at = np.array(r["at"])
+            front = (square - at) / np.hypot(*(square - at))
+            behind = at + front * 28
+            if all(np.hypot(*(behind - q["at"])) > (q["wide"] + r["wide"]) / 2 for q in self.rows if q["radius"] == 102):
+                r.update(yaw=round(math.degrees(math.atan2(*front)), 2), outward=False, door=round(self.y(*(at + front * (r["deep"] / 2 + 3))), 1))
+
     def solid(self, at):
         return [t for t in self.taken if math.hypot(t[0] - at[0], t[1] - at[1]) < t[2] + 60]
 
@@ -455,6 +466,7 @@ class Plan:
         for radius, kinds, outward in ((102, market, False), (130, trade, True), (184, [("home", 28), ("craft", 34), ("home", 26), ("store", 32)], False),
                                        (212, homes, True), (266, [*homes, ("guard", 28), ("home", 26)], False), (294, [*homes, ("store", 32), ("faith", 34)], True)):
             made += self.terrace(middle, radius, kinds, outward, low)
+        self.turn_to(middle)
         self.part = "upper rows"
         for radius, kinds, outward in ((420, [("noble", 42), ("guild", 40), ("noble", 40), ("noble", 44), ("guild", 40), ("faith", 34)], False),
                                        (362, [("noble", 38), ("guild", 40), ("noble", 34)], True), (334, [("noble", 34), ("noble", 38), ("faith", 32)], False)):

@@ -15,6 +15,7 @@ from town_wayhaven import lathe, shade, star
 
 STONE, PALE, DARK = 0xBDB5CF, 0xEDE6DA, 0x5B5473
 INDIGO, VIOLET, GOLD = 0x443F9E, 0x7466CF, 0xE3AE45
+PANE = 0x33587A  # window glass, with only a little light behind it
 LIGHT, SLAB = 0x2C9FD6, 0xA8D8EA  # LIGHT is deep because Neon washes a pale colour out to white
 R = 214  # middle of the outer wall
 STEP = 7.5  # degrees of wall in one piece
@@ -105,7 +106,7 @@ def wall_light():
 
 def window_light():
     s = Shape()
-    s.hull([(x, h, z) for x, h in ((-2.9, 11.6), (2.9, 11.6), (2.9, 27), (-2.9, 27), (0, 32)) for z in (5.4, 6)], LIGHT)
+    s.hull([(x, h, z) for x, h in ((-2.9, 11.6), (2.9, 11.6), (2.9, 27), (-2.9, 27), (0, 32)) for z in (5.4, 6)], PANE)
     return s
 
 

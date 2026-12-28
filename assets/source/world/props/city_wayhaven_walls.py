@@ -12,10 +12,14 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 import castle_hill as hill
-from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, SLAB, STONE, VIOLET, crystal, face, hoop, horn, lathe, shade, star, tone
+import city_wayhaven_homes as homes
+import townhouse as th
+from fittings import pieces
+from sculpt_tools import mix
+from city_wayhaven import DARK, GOLD, INDIGO, PALE, SLAB, STONE, VIOLET, crystal, face, hoop, horn, lathe, shade, star, tone
 
+LIGHT = 0x2F7690  # quieter than the castle's own
 NIGHT, DEEP, SLATE = 0x2D2947, 0x3F3963, 0x514A70  # the upper wall's stone, darkest first
-LEAF, BLOOM = 0x4E7F6B, 0xB66FA8
 LOW_FOOT, HIGH_FOOT = 24, 27  # how far a wall piece reaches below its own zero
 RISE = 3.2  # the most one wall piece may stand above the next
 LOW_LONG, HIGH_LONG = (17.1, 18.3, 19.4, 21), (12.1, 13.4, 15.7)  # wall pieces are made in these lengths
@@ -43,61 +47,121 @@ def shard(s, x, z, low, high, wide, color, lean=0.0, deep=None):
                   + [(x + lean * 0.3, at, z + b) for b in (-d / 2, d / 2)] + [(x + lean, high, z)], color)
 
 
+def tube(s, line, color, sides=10, squash=1.0, steps=5):
+    """A bent, tapering limb through (x, y, z, radius) points; its rounds are joined, so it can be shaded smooth."""
+    p = np.array(line, float)
+    t = np.linspace(0, len(p) - 1, (len(p) - 1) * steps + 1)
+    k = np.clip(t.astype(int), 0, len(p) - 2)
+    f = (t - k)[:, None]
+    a, b, c, d = p[np.maximum(k - 1, 0)], p[k], p[k + 1], p[np.minimum(k + 2, len(p) - 1)]
+    q = 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f ** 2 + (3 * b - a - 3 * c + d) * f ** 3)
+    way = np.gradient(q[:, :3], axis=0)
+    way /= np.linalg.norm(way, axis=1)[:, None]
+    side = np.cross(way, (0.31, 0.11, 0.94) if abs(way[len(way) // 2][2]) < 0.8 else (1, 0, 0))
+    side /= np.linalg.norm(side, axis=1)[:, None]
+    up = np.cross(side, way)
+    ring = np.arange(sides) * 2 * math.pi / sides
+    pts = [q[i, :3] + (side[i] * math.cos(r) + up[i] * math.sin(r) * squash) * max(q[i, 3], 0.02) for i in range(len(q)) for r in ring]
+    faces = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(len(q) - 1) for j in range(sides)]
+    m = Shape().poly(pts, faces, color)
+    if sum(np.dot(np.cross(np.subtract(pts[g[1]], pts[g[0]]), np.subtract(pts[g[2]], pts[g[0]])), np.subtract(pts[g[0]], q[g[0] // sides, :3])) for g in faces) < 0:
+        m.faces = [g[::-1] for g in m.faces]
+    return s.add(m)
+
+
 # ---------------------------------------------------------------- the lower wall
-LOW_HORN = [(-24, 8.8, 7), (3, 6.6, 5.6), (13, 4.4, 4.6), (23, 2.6, 3.4), (31, 2.8, 3), (37, 4.6, 2.6), (42, 7.2, 1.8), (45.5, 8.4, 0.5)]
+LAID, IRONWORK = 0xA7A0BB, 0x3A4060
+
+
+def both(s, draw):
+    """The same work on the outer and the inner face of a wall."""
+    for yaw in (0, 180):
+        one = Shape()
+        draw(one, yaw == 0)
+        s.add(one, yaw=yaw)
 
 
 def low_post(s, x):
-    block(s, (x - 2.8, x + 2.8), (-LOW_FOOT, 2.4), (-8.6, 7.8), DARK, (1.8, -1.6))
-    block(s, (x - 2.3, x + 2.3), (2.4, 12.6), (-5.6, 5.6), PALE, (1.6, -1.6))
-    block(s, (x - 2.6, x + 2.6), (12.6, 13.8), (-4.8, 4.8), GOLD, (0.5, -0.5))
-    rib(s, x, LOW_HORN, 3.4, PALE)
-    rib(s, x, [(12, 3.6, 3), (20, 2.6, 2.6), (28, 3, 2.2), (34, 4.6, 0.5)], 2.6, PALE, back=True)
+    block(s, (x - 2.5, x + 2.5), (-LOW_FOOT, 1.6), (-7.6, 7.6), th.PLINTH, (1.2, -1.2))
+    block(s, (x - 2.0, x + 2.0), (1.6, 12.4), (-5.3, 5.3), LAID, (0.9, -0.9))
+    for yaw in (0, 180):
+        one = Shape()
+        for k in range(6):  # its own cut stones, long and short in turn
+            w = 2.35 if k % 2 else 1.95
+            th.slip(one, -w, w, 1.7 + 1.75 * k, 3.4 + 1.75 * k, 5.25 - 0.14 * k, 0.32, th.tone(th.STONE_PALE, 0.06), 0.1)
+        s.add(one, (x, 0, 0), yaw)
+    for y0, y1, w, q, c in ((12.4, 13.0, 2.5, 5.2, th.STONE_PALE), (13.0, 13.35, 2.2, 4.8, th.BRASS), (13.35, 14.6, 1.9, 4.4, th.STONE_PALE)):
+        block(s, (x - w, x + w), (y0, y1), (-q, q), c, (0.25, -0.25))
+
+
+def low_horns(s, x):
+    """What grows out of a post. Added after the shading of the stone, which would leave bands on it."""
+    tube(s, [(x, -2, 7.4, 1.7), (x, 6, 6.9, 1.6), (x, 13, 5.2, 1.35), (x, 23, 3.3, 1.05), (x, 31, 3.1, 0.9), (x, 37, 4.3, 0.72), (x, 42, 6.5, 0.45), (x, 45.8, 8.2, 0.06)], 0xDDD8E6, 8, 1.2, steps=3)
+    tube(s, [(x, 13, -3.4, 1.1), (x, 20, -2.4, 0.95), (x, 28, -2.6, 0.7), (x, 34, -4.4, 0.06)], 0xDDD8E6, 7, 1.2, steps=3)
+    for y, z, r in ((14.9, 4.8, 1.75), (24.4, 3.3, 1.35), (33.4, 3.5, 1.1)):
+        lathe(s, (x, y, z), [(r - 0.35, -0.36), (r, -0.2), (r, 0.2), (r - 0.35, 0.36)], th.BRASS, 10)
+    return s
 
 
 def low_wall(long, mark):
-    s, h, inner = Shape(), long / 2, long / 2 - 2.2
-    # The footing steps out as it goes down; on a slope several of its courses show.
-    for y0, y1, q, c in ((-LOW_FOOT, -12.4, 7.6, 0.8), (-12.4, -5.6, 6.9, 0.9), (-5.6, 1.6, 6.2, 1)):
-        block(s, (-h, h), (y0, y1 - 0.7), (-q, q), shade(DARK, c), (0.4, -0.4))
-        block(s, (-h, h), (y1 - 0.7, y1), (-q - 0.1, q + 0.1), shade(DARK, c * 1.22), (0.5, -0.5))
-    block(s, (-h, h), (1.6, 2.8), (-5.7, 5.7), PALE, (0.5, -0.5))
-    block(s, (-h, h), (2.8, 10.2), (-3.9, 3.9), shade(STONE, 0.84))
-    y = 2.9
-    for row, tall in enumerate((2.7, 2.4, 2.1)):  # uneven stones, each standing out by its own amount
-        cuts = [-inner, *(np.linspace(-inner, inner, 5)[1:-1] + (0.9 if row % 2 else -0.9) + rng.uniform(-0.5, 0.5, 3)), inner]
-        for a, b in zip(cuts, cuts[1:]):
-            block(s, (a + 0.12, b - 0.12), (y + 0.1, y + tall - 0.1), (3.8, 4.3 + rng.uniform(0.1, 0.8)), tone(STONE, 0.09))
-        for a, b in ((cuts[0], cuts[2 - row % 2]), (cuts[2 - row % 2], cuts[-1])):
-            block(s, (a + 0.12, b - 0.12), (y + 0.1, y + tall - 0.1), (-4.3 - rng.uniform(0, 0.5), -3.8), tone(STONE, 0.09))
-        y += tall
-    block(s, (-h, h), (10.2, 11.5), (-4.9, 4.9), PALE, (-0.7, 0.7))
-    block(s, (-h, h), (11.5, 12.3), (-1.5, 1.5), GOLD, (0.4, -0.4))
-    line = [(-h + long * t, 31.6 + 2.4 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 4)]
-    for (x0, y0), (x1, y1) in zip(line, line[1:]):  # a thin rail that the light hangs from
-        s.beam((x0, y0, 0), (x1, y1, 0), 0.8, GOLD)
-    s.hull([(x, 34 + a, z) for x, a, z in ((-1.7, 0, 0), (1.7, 0, 0), (0, 0, 0.8), (0, 0, -0.8), (0, 4.6, 0), (0, -2.6, 0))], INDIGO)
-    if mark:  # Fate's star between the strands
-        s.add(star(3.5, (GOLD, PALE), 8, 0.4, 0.9, flat=False), (0, 22, -0.45))
+    """Laid stone below, forged iron above it. The light that used to fill it is down to a few threads."""
+    s, h = Shape(), long / 2
+    for y0, y1, q in ((-LOW_FOOT, -5.6, 7.2), (-5.6, 1.5, 6.4), (1.5, 11.2, 4.1)):
+        block(s, (-h, h), (y0, y1), (-q, q), th.PLINTH if y1 < 2 else LAID)
+
+    def face_(one, outer):
+        th.stones(one, (-h, h), (-12, -5.7), 7.2, shade(th.PLINTH, 0.84), 2.0, 4.2, proud=0.3)
+        th.course(one, -h, h, -5.7, 0.7, 6.4, 1.0, th.tone(th.PLINTH), 4.0)
+        th.stones(one, (-h, h), (-5.0, 1.4), 6.4, th.PLINTH, 1.8, 3.6, proud=0.3, mossy=0x6F7F4E)
+        th.course(one, -h, h, 1.4, 0.8, 4.1, 2.6, th.STONE_PALE, 3.4)
+        th.stones(one, (-h, h), (2.2, 10.2), 4.1, LAID, 1.6, 3.0, proud=0.3, mossy=0x7E8A68 if outer else None)
+        th.course(one, -h, h, 10.2, 0.55, 4.1, 0.75, th.STONE_PALE, 2.6)
+        th.course(one, -h, h, 10.75, 0.75, 3.4, 1.8, th.STONE_PALE, 3.1, gold=th.BRASS)
+    both(s, face_)
+    block(s, (-h, h), (11.1, 11.7), (-3.6, 3.6), th.STONE_PALE, (0.6, -0.6))
+    top = lambda x: 29.4 + 2.2 * math.sin(math.pi * (x + h) / long)  # noqa: E731
+    line = np.linspace(-h, h, 7)
+    for d, w in ((0, 0.42), (-1.5, 0.26)):
+        th.rail(s, [(x, top(x) + d, 0) for x in line], w, w, IRONWORK, sharp=1)
+    for y in (13.0, 14.6):
+        th.rail(s, [(-h, y, 0), (h, y, 0)], 0.3, 0.3, IRONWORK, sharp=1)
+    n = round((long - 5) / 1.75)
+    xs = [-h + 2.6 + (long - 5.2) * k / n for k in range(n + 1)]
+    for k, x in enumerate(xs):
+        if mark and abs(x) < 3.4:
+            th.pole(s, (x, 11.6, 0), (x, 21.5 - math.sqrt(12.2 - x * x), 0), 0.15, IRONWORK, 5)
+            th.pole(s, (x, 21.5 + math.sqrt(12.2 - x * x), 0), (x, top(x), 0), 0.15, IRONWORK, 5)
+        else:
+            th.pole(s, (x, 11.6, 0), (x, top(x) + 0.5, 0), 0.15, IRONWORK, 5)
+        tall = 2.6 if k % 2 == 0 else 1.7  # a leaf-shaped point on each
+        y = top(x) + 0.3
+        s.hull([(x, y, 0), (x - 0.34, y + tall * 0.4, 0), (x + 0.34, y + tall * 0.4, 0), (x, y + tall * 0.4, 0.16), (x, y + tall * 0.4, -0.16), (x, y + tall, 0)], th.BRASS if k % 2 == 0 else IRONWORK)
+    for a, b in zip(xs, xs[1:]):  # small pointed arches under the rail and over the stone
+        m, w = (a + b) / 2, (b - a) / 2
+        for y, up in ((top(m) - 3.6, 1.9), (14.8, 1.7)):
+            if mark and abs(m) < 3 and y < 20:
+                continue
+            for q in (-1, 1):
+                th.pole(s, (m + q * w, y, 0), (m + q * w * 0.62, y + up * 0.65, 0), 0.09, IRONWORK, 4)
+                th.pole(s, (m + q * w * 0.62, y + up * 0.65, 0), (m, y + up, 0), 0.09, IRONWORK, 4)
+    if mark:  # Fate's star in a ring
+        ring = [(math.sin(t) * 3.5, 21.5 + math.cos(t) * 3.5, 0) for t in np.linspace(0, 2 * math.pi, 21)]
+        for a, b in zip(ring, ring[1:]):
+            th.pole(s, a, b, 0.2, th.BRASS, 5)
+        for yaw in (0, 180):
+            s.add(star(3.1, (th.BRASS, shade(th.BRASS, 0.8)), 8, 0.4, 0.3, flat=False), (0, 21.5, 0), yaw)
     low_post(s, -h)
     return s
 
 
 def barrier(long, mark):
-    """Strands of light: some rise from the stone, shorter ones hang from the rail between them. Never a closed sheet."""
+    """A few threads of light between the bars, and a small drop over each post."""
     s, h = Shape(), long / 2
-    n = round((long - 5) / 2.1)
-    for k in range(n):
-        x, t = -h + 3.4 + (long - 5.9) * k / (n - 1), k % 3
-        if mark and abs(x) < 4.4:
-            shard(s, x, 0, 12.4, 16.6 + abs(x) * 0.5, 0.9, LIGHT)
+    for k, x in enumerate((-h * 0.62, -h * 0.2, h * 0.3, h * 0.7)):
+        if mark and abs(x) < 4:
             continue
-        shard(s, x, 0, 12.4, 27.5 + (0, 2.6, 1.2)[t], 1.05, shade(LIGHT, (1, 0.86, 0.94)[t]), 0.7 if k % 2 else -0.7)
-    for k in range(n - 1):
-        x = -h + 3.4 + (long - 5.9) * (k + 0.5) / (n - 1)
-        top = 31.2 + 2.4 * math.sin(math.pi * (x + h) / long) - 0.2
-        shard(s, x, 0, top, top - (4.6 if k % 2 else 7.4) + (1.6 if mark and abs(x) < 3 else 0), 0.8, shade(LIGHT, 0.9))
-    s.add(crystal(1.0, 4.6), (-h, 36.6, 0.6))
+        shard(s, x, 0, 18.4 + k % 2, 25.4 + (k * 7) % 3, 0.32, LIGHT)
+    s.add(crystal(0.5, 2.2), (-h, 36.4, 1.2))
     return s
 
 
@@ -109,23 +173,7 @@ def low_end():
 
 
 # ---------------------------------------------------------------- the upper wall
-HIGH_HORN = [(-16, 13.4, 10), (2, 11.4, 9), (16, 9.2, 6), (29, 8.8, 5), (39, 11.4, 5.4), (48, 14.6, 4.6), (56, 16.2, 3), (63, 14.8, 0.7)]
 
-
-def plate(s, x0, x1, low, high, q, out, color, side=1):
-    """A slab with one sharp crease down it, like split obsidian. Its top runs up to one corner."""
-    m, up = x0 + (x1 - x0) * rng.uniform(0.3, 0.7), rng.uniform(-1.6, 1.6)
-    pts = [(x, y, q) for x, y in ((x0, low), (x1, low), (x0, high + up), (x1, high - up))]
-    pts += [(x, y, q + out * 0.45) for x, y in ((x0, low), (x1, low), (x0, high + up - 0.8), (x1, high - up - 0.8))]
-    pts += [(m, low, q + out), (m, high - 2.6, q + out * 0.85)]
-    s.hull([(x * side, y, z * side) for x, y, z in pts], color)
-
-
-def plates(s, half, side, out):
-    cuts = [-half, *(np.linspace(-half, half, 4)[1:-1] + rng.uniform(-0.8, 0.8, 2)), half]
-    for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
-        plate(s, a + 0.24, b - 0.24, 4.6, 26.6 + (1.2 if k == 1 else 0), 4.9, out * rng.uniform(0.85, 1.15), tone((SLATE, DEEP, SLATE)[k], 0.08), side)
-    return cuts
 
 
 EYE_Y, EYE_Q = 16.5, 7.0
@@ -148,46 +196,54 @@ def eye(s, wide, high, y, q):
 
 
 def high_wall(long, watching):
+    """Shut and heavy: courses of night stone, a crown carried out on corbels, merlons with a slit in each."""
     s, h, half = Shape(), long / 2, long / 2 - 2
-    block(s, (-h, h), (-HIGH_FOOT, 3.2), (-10.4, 10.4), NIGHT, (2.6, -2.6))
-    block(s, (-h, h), (3.2, 4.6), (-7.4, 7.4), DARK, (0.6, -0.6))
+    block(s, (-h, h), (-HIGH_FOOT, 3.2), (-9.6, 9.6), NIGHT, (2.2, -2.2))
+    block(s, (-h, h), (3.2, 4.6), (-7.2, 7.2), DARK, (0.6, -0.6))
     block(s, (-h, h), (4.6, 37), (-5, 5), NIGHT)  # nothing gets through this
+    block(s, (-h, h), (32.4, 41), (-6.6, 8.2), NIGHT)
+
+    def face_(one, outer):
+        th.stones(one, (-h, h), (4.6, 28.8), 5.0, SLATE, 2.4, 4.6, proud=0.42, spread=0.09)
+        th.course(one, -h, h, 28.6, 0.7, 5.0, 0.8, DEEP, 4.4)
+        z = 8.2 if outer else 6.6
+        for k in range(max(3, round(long / 2.6))):
+            n = max(3, round(long / 2.6))
+            th.corbel(one, -h + long * (k + 0.5) / n, 32.4, 5.0, z - 4.7, 3.3, 0.95, th.tone(DEEP, 0.07))
+        th.course(one, -h, h, 32.4, 0.8, z, 0.5, DEEP, 3.6, gold=th.BRASS)
+        th.stones(one, (-h, h), (33.2, 40.4), z, DEEP, 1.8, 3.2, proud=0.3, spread=0.08)
+        th.course(one, -h, h, 40.4, 0.9, z, 0.8, SLATE, 3.4)
+    both(s, face_)
+    block(s, (-h, h), (41, 41.4), (-7.2, 8.9), DARK)
+    block(s, (-h, h), (41.3, 43.2), (6.9, 8.5), DEEP)
+    block(s, (-h, h), (41.3, 43.6), (-7.0, -6.2), DEEP)
+    n = max(3, round((long - 3) / 3.6))
+    for k in range(n):  # merlons, each cut to a point, with a slit to look through
+        x, w = -h + 2.2 + (long - 2.4) * (k + 0.5) / n, 1.2
+        tall = 48.4 if k % 2 else 47.2
+        for q in (-1, 1):
+            s.hull([(x + a, y, z) for a in (q * 0.16, q * w) for y in (43.2, 46.2) for z in (6.9, 8.5)], th.tone(DEEP, 0.06))
+        s.hull([(x + a, y, z) for a in (-w, w) for y in (46.2, 46.6) for z in (6.9, 8.5)] + [(x, tall, 7.7)], th.tone(SLATE, 0.06))
+        block(s, (x - w - 0.12, x + w + 0.12), (46.0, 46.35), (6.75, 8.65), th.BRASS if k % 2 else SLATE)
     if watching:
-        for side in (-1, 1):
-            plate(s, side * half if side < 0 else half - 1.9, side * half + 1.9 if side < 0 else half, 4.6, 27, 4.9, 2.4, tone(DEEP))
-        block(s, (-half + 1.6, half - 1.6), (4.6, 28), (4.8, 6.5), SLATE, (0, -0.5))
-        for y in (7.4, 25.2):
-            block(s, (-half + 2.4, half - 2.4), (y - 0.5, y + 0.5), (6, 7.1 if y < 20 else 6.7), GOLD)
+        block(s, (-half + 1.6, half - 1.6), (8.4, 24.8), (4.8, 6.5), DEEP, (0, -0.2))
+        for y in (8.6, 24.2):
+            th.course(s, -half + 1.4, half - 1.4, y, 0.7, 6.3, 0.5, SLATE, 2.4, gold=th.BRASS)
         eye(s, 9.4, 7.4, EYE_Y, EYE_Q)
     else:
-        plates(s, half, 1, 3.2)
-    plates(s, half, -1, 1.9)
-    # The crown: a second wall that hovers over a line of light, with teeth of stone hanging before it.
-    block(s, (-h, h), (31.6, 41), (-6.6, 6.8), DEEP, (-0.6, 2))
-    block(s, (-h, h), (32.2, 33.1), (6.7, 7.6), GOLD, (0.2, 0.2))
-    n = max(3, round((long - 4) / 3.2))
-    for k in range(n):
-        x = -half + (k + 0.5) * 2 * half / n
-        s.hull([(x + a, y, z) for a, y, z in ((-1.35, 34.8, 7), (1.35, 34.8, 7), (-1.35, 34.8, 8.5), (1.35, 34.8, 8.5), (-1.2, 32.4, 7.6), (1.2, 32.4, 7.6), (0, 27.6 - k % 2 * 1.4, 7.9))], tone(SLATE, 0.07))
-    block(s, (-h, h), (41, 41.9), (-7.6, 9.4), DARK)
-    block(s, (-h, h), (41.9, 44.6), (7, 9.2), DEEP, (0.3, 0.5))
-    block(s, (-h, h), (41.9, 43.4), (-7.4, -6.6), DEEP)
-    for k, (x, tall, lean) in enumerate(((-half * 0.42, 8.6, 1.5), (half * 0.5, 6.4, -1.2))):  # broken blades, no two alike
-        w = half * 0.42
-        s.hull([(x + a, y, z) for a, y, z in ((-w, 44.7, 7.4), (w, 44.7, 7.4), (-w, 44.7, 9.6), (w, 44.7, 9.6), (-w * 0.8, 47, 10.4), (w * 0.8, 47, 10.4), (lean, 44.7 + tall, 11.4))], tone(INDIGO if k else NIGHT, 0.05))
-    rib(s, -h, HIGH_HORN, 5, DEEP)
-    for y, q in ((8, 10.9), (33, 9.9)):
-        block(s, (-h - 2.5, -h + 2.5), (y, y + 1.3), (4, q), GOLD, (0, -0.2))
-    block(s, (-h - 2.4, -h + 2.4), (8, 9.2), (-9.6, -4), GOLD, (0.2, 0))
-    block(s, (-h, h), (32.2, 33), (-7.2, -6.5), GOLD, (-0.1, -0.1))
-    rib(s, -h, [(-16, 11.4, 6), (3, 9.6, 5), (20, 7.8, 3), (34, 8.6, 3.4), (41.4, 9.8, 3), (47, 9.6, 0.6)], 4.6, DEEP, back=True)
+        for x in (-half * 0.36, half * 0.36):  # splinters of stone that grew out of it
+            tube(s, [(x, 1, 8.6, 1.5), (x, 9, 7.0, 1.2), (x, 18, 6.2, 0.85), (x, 26, 6.6, 0.06)], DEEP, 7, 1.1, steps=3)
+    tube(s, [(-h, -14, 10.6, 3.0), (-h, 2, 9.2, 2.7), (-h, 16, 7.4, 2.2), (-h, 29, 7.4, 1.8), (-h, 39, 9.8, 1.9), (-h, 48, 13.0, 1.5), (-h, 56, 14.8, 0.95), (-h, 63, 14.6, 0.08)], DEEP, 9, 1.15, steps=3)
+    tube(s, [(-h, -14, -8.8, 2.3), (-h, 3, -7.4, 2.0), (-h, 20, -6.0, 1.5), (-h, 34, -7.0, 1.3), (-h, 41.4, -8.4, 1.0), (-h, 47, -9.0, 0.08)], DEEP, 8, 1.15, steps=3)
+    for y, z, r in ((8.6, 8.4, 3.0), (33, 8.2, 2.35), (45, 12.2, 2.0)):
+        lathe(s, (-h, y, z), [(r - 0.5, -0.5), (r, -0.3), (r, 0.3), (r - 0.5, 0.5)], th.BRASS, 12)
     return s
 
 
 def high_light(long, watching):
     s, h, half = Shape(), long / 2, long / 2 - 2
     for q in ((4.8, 5.7), (-5.7, -4.8)):
-        block(s, (-h, h), (29.2, 30.6), q, LIGHT)
+        block(s, (-h, h), (29.8, 30.3), q, LIGHT)
     if watching:
         s.hull([(x, EYE_Y + y, EYE_Q + z) for x, y, z in ((0, 3.1, 0.3), (0, -3.1, 0.3), (0.75, 0, 0.3), (-0.75, 0, 0.3), (0, 1.6, 1.3), (0, -1.6, 1.3))], LIGHT)
         for side in (-1, 1):
@@ -214,117 +270,150 @@ def high_end():
 
 
 # ---------------------------------------------------------------- towers
-def low_tower():
-    """Pale and slender: a fluted stem that opens into five petals round a tall crystal."""
-    s, r = Shape(), 7.6
-    lathe(s, (0, 0, 0), [(4, -30), (9.8, -3), (9.8, 2.4)], lambda i, k: tone(DARK, 0.05), 16)
-    lathe(s, (0, 0, 0), [(9.9, 2.4), (10.2, 3.4), (9, 4.8)], lambda i, k: GOLD if i == 0 else PALE, 16)
-    lathe(s, (0, 0, 0), [(9, 4.7), (7.7, 9), (6.7, 18), (6.1, 28), (6.2, 36), (7.2, 42), (9.2, 46.5)], lambda i, k: tone(STONE if k // 2 % 2 else PALE, 0.05), 12, step=0.87)
-    for y, q in ((13, 7.9), (32, 7.0)):
-        lathe(s, (0, y, 0), [(q * 0.9, -0.9), (q, -0.4), (q, 0.4), (q * 0.9, 0.9)], GOLD, 16)
-    lathe(s, (0, 0, 0), [(9, 46.4), (10.4, 47.4), (10.4, 48.6), (7.4, 49.6), (3, 50.6)], lambda i, k: (PALE, GOLD, INDIGO, INDIGO)[i], 16)
+def round_courses(s, rings, color, count=14, high=1.55, proud=0.26):
+    """A round wall laid in courses. rings are (radius, y); the stones follow them."""
+    r_, y_ = np.array(rings).T
+    n = max(1, round((y_[-1] - y_[0]) / high))
+    lathe(s, (0, 0, 0), [(r - 0.06, y) for r, y in rings], shade(color, 0.62), count * 2)
+    for k in range(n):
+        y0, y1 = (y_[0] + (y_[-1] - y_[0]) * (k + e) / n for e in (0.03, 0.97))
+        a0, a1 = np.interp((y0, y1), y_, r_)
+        for i in range(count):
+            t0, t1 = (2 * math.pi * (i + e + 0.5 * (k % 2)) / count for e in (0.015, 0.985))
+            m, out = (t0 + t1) / 2, proud * rng.uniform(0.6, 1.15)
+            v = [(math.sin(t) * r, y, math.cos(t) * r) for y, r in ((y0, a0), (y1, a1)) for t in (t0, m, t1)]
+            v += [(math.sin(t) * (r + out), y, math.cos(t) * (r + out)) for y, r in ((y0 + 0.1, a0), (y1 - 0.1, a1)) for t in (t0 + 0.012, m, t1 - 0.012)]
+            f = [(6, 7, 10, 9), (7, 8, 11, 10), (0, 1, 7, 6), (1, 2, 8, 7), (9, 10, 4, 3), (10, 11, 5, 4), (0, 6, 9, 3), (8, 2, 5, 11)]
+            s.poly(v, f, th.tone(color, 0.08))
+
+
+def low_tower(glow=False):
+    """Pale and slender: a round stem of laid stone with a stair and windows in it, which opens into five petals round a crystal."""
+    s, g = Shape(), Shape()
+    lathe(s, (0, 0, 0), [(6, -30), (9.6, -3), (9.6, 1.4)], lambda i, k: th.tone(th.PLINTH, 0.05), 20)
+    round_courses(s, [(9.5, -4), (9.2, 2.2)], th.PLINTH, 16, 2.0, 0.32)
+    lathe(s, (0, 0, 0), [(9.2, 2.2), (10.0, 2.6), (10.0, 3.2), (9.2, 3.8), (8.4, 4.2)], lambda i, k: th.STONE_PALE if i != 1 else th.BRASS, 28)
+    round_courses(s, [(8.3, 4.2), (7.2, 9), (6.5, 18), (6.1, 31.6)], LAID, 13, 2.0)
+    lathe(s, (0, 0, 0), [(6.1, 31.5), (7.0, 31.9), (7.0, 32.6), (6.3, 33), (6.3, 36), (7.0, 40), (8.4, 44), (9.6, 46.4)], lambda i, k: (th.STONE_PALE, th.BRASS, th.STONE_PALE)[i] if i < 3 else (th.STONE_PALE if k // 2 % 2 else 0xC4BDD6), 32, step=0.94)
+    lathe(s, (0, 0, 0), [(9.4, 46.4), (10.4, 47.0), (10.4, 48.2), (9.8, 48.6), (3, 50.4)], lambda i, k: (th.STONE_PALE, th.BRASS, th.STONE_PALE, 0x5A548C)[i], 32)
+    for k in range(20):  # a low railing round the top
+        a = 2 * math.pi * k / 20
+        b = 2 * math.pi * (k + 1) / 20
+        th.pole(s, (math.sin(a) * 9.7, 48.4, math.cos(a) * 9.7), (math.sin(a) * 9.7, 51, math.cos(a) * 9.7), 0.13, IRONWORK, 4)
+        th.pole(s, (math.sin(a) * 9.7, 51, math.cos(a) * 9.7), (math.sin(b) * 9.7, 51, math.cos(b) * 9.7), 0.17, th.BRASS, 4)
+    for c, y in ((0, 10.5), (90, 15.5), (180, 20.5), (270, 25.5), (0, 24.5), (180, 9.5)):  # windows that climb with the stair
+        one, lit = Shape(), Shape()
+        z = float(np.interp(y, (4.2, 9, 18, 31.6), (8.3, 7.2, 6.5, 6.1))) + 0.2
+        th.window(one, lit, None, 0, y, 1.7, 3.0, z, LOW_LOOK, 0.9, (1, 2))
+        s.add(one, yaw=c)
+        g.add(lit, yaw=c)
     for c in range(5):
         one = Shape()
-        horn(one, 0, [(38, 7.2, 1.8), (46, 9.8, 3), (54, 12, 2.8), (63, 11.8, 2.2), (71, 8.6, 1.6), (77, 5.4, 0.5)], 3.2, PALE, radius=0, turn=0)
+        tube(one, [(0, 37, 6.4, 0.9), (0, 46, 9.2, 1.45), (0, 54, 11.2, 1.35), (0, 63, 11.2, 1.05), (0, 71, 8.4, 0.7), (0, 77, 5.2, 0.06)], 0xDDD8E6, 9, 1.35, steps=4)
+        lathe(one, (0, 50, 10.4), [(1.5, -0.36), (1.9, -0.2), (1.9, 0.2), (1.5, 0.36)], th.BRASS, 10)
         s.add(one, yaw=72 * c)
-    for c in range(4):  # brackets that sweep up from the foot
+    for c in range(4):
         one = Shape()
-        horn(one, 0, [(-4, 11.6, 5), (4, 10.6, 4.4), (12, 8.8, 2.4), (20, 7.4, 0.8)], 2.8, PALE, radius=0, turn=0)
+        tube(one, [(0, -4, 10.4, 1.9), (0, 4, 9.6, 1.6), (0, 12, 7.9, 0.95), (0, 20, 6.7, 0.06)], 0xDDD8E6, 8, 1.2, steps=3)
         s.add(one, yaw=90 * c + 45)
-    return s
+    return g if glow else s
 
 
 def low_tower_light():
-    s = Shape()
-    for c in range(4):
-        one = Shape()
-        for y, q, t in ((23, 6.1, 5.4), (39, 6.2, 2.6)):
-            one.hull([(x, y + b, z) for x, b in ((-0.75, -t * 0.4), (0.75, -t * 0.4), (0.75, t * 0.4), (-0.75, t * 0.4), (0, t), (0, -t)) for z in (q - 1.2, q + 0.75)], LIGHT)
-        s.add(one, yaw=90 * c)
-    return s
+    return low_tower(True)
+
+
+LOW_LOOK = th.look(0xD9D4E4, LAID, 0x3F3963, th.INDIGOS, 0x8C7BC4)
+HIGH_LOOK = th.look(SLATE, DEEP, 0x2D2947, (0x3A3560, 0x453E72, 0x322D54), 0x5C5490)
 
 
 def low_cap():
-    """Hangs over the petals; y = 0 is its rim."""
-    s = Shape()
-    lathe(s, (0, 0, 0), [(0.1, -3.4), (3.4, -0.6), (6.2, 0.2), (6.4, 1), (4.4, 3), (2.6, 6.6), (1.3, 12), (0.1, 23)], lambda i, k: (DARK, GOLD, GOLD, INDIGO, VIOLET, INDIGO, GOLD)[i], 10)
-    return s
+    """A tiled roof that hangs over the petals; y = 0 is its rim."""
+    s, body = Shape(), Shape()
+    th.cone(s, body, (0, 0.2, 0), 6.5, 19, LOW_LOOK, 14)
+    lathe(s, (0, 0, 0), [(0.1, -3.6), (0.5, -2.4), (2.2, -1.2), (5.2, 0.1), (6.0, 0.4)], lambda i, k: (th.BRASS, th.BRASS, 0x5A548C, 0x4A3F7C)[i], 20)
+    return s.add(body)
 
 
-def high_tower():
-    """A black monolith in two blocks. The upper one is turned and hovers on light; its claws close over a crystal."""
-    s, r = Shape(), 10.4
-    lathe(s, (0, 0, 0), [(5, -40), (r * 1.22, -5), (r * 1.22, 3.4)], lambda i, k: tone(NIGHT, 0.06), 6)
-    lathe(s, (0, 0, 0), [(r * 1.24, 3.4), (r * 1.24, 4.8), (r * 1.08, 6.4)], lambda i, k: GOLD if i == 0 else DARK, 6)
-    lathe(s, (0, 0, 0), [(r * 1.06, 6.3), (r * 0.98, 18), (r * 0.9, 30), (r * 1.02, 37.4)], lambda i, k: tone((SLATE, DEEP, SLATE)[(i + k) % 3], 0.07), 6)
-    for c in range(6):  # a buttress like a splinter on every edge
-        one = Shape()
-        horn(one, 0, [(-14, 15.4, 9), (4, 14.4, 7), (16, 12.6, 4), (28, 11.4, 3.4), (36, 12.8, 0.8)], 3.8, NIGHT, radius=0, turn=0)
-        s.add(one, yaw=60 * c)
-    lathe(s, (0, 0, 0), [(r * 0.62, 37.3), (r * 0.62, 43)], NIGHT, 6, 30)
-    lathe(s, (0, 0, 0), [(r * 0.5, 42.9), (r * 1.06, 45.6), (r * 1.12, 47), (r * 1.02, 58), (r * 1.16, 67), (r * 1.24, 68.6), (r * 1.24, 70), (r * 0.8, 71.4), (r * 0.3, 72.6)],
-          lambda i, k: (NIGHT, GOLD, tone(DEEP, 0.09), tone(SLATE, 0.07), DARK, GOLD, NIGHT, NIGHT)[i], 6, 30)
+def high_tower(glow=False):
+    """A dark keep in two blocks. The upper one is turned and hovers on light; its claws close over a crystal."""
+    s, g, r = Shape(), Shape(), 10.4
+    flat = math.cos(math.pi / 6)
+    lathe(s, (0, 0, 0), [(6, -40), (r * 1.2, -5), (r * 1.2, 3.4)], lambda i, k: tone(NIGHT, 0.06), 6)
+    lathe(s, (0, 0, 0), [(r * 1.22, 3.4), (r * 1.22, 4.6), (r * 1.05, 6.4)], lambda i, k: th.BRASS if i == 0 else DARK, 6)
+    lathe(s, (0, 0, 0), [(r, 6.3), (r, 37.4)], NIGHT, 6)
+    lathe(s, (0, 0, 0), [(r * 1.0, 35.2), (r * 1.09, 36), (r * 1.09, 37.2), (r * 0.9, 38)], lambda i, k: (SLATE, th.BRASS, SLATE)[i], 6)
+    lathe(s, (0, 0, 0), [(r * 0.6, 37.3), (r * 0.6, 43)], NIGHT, 6, 30)
+    lathe(s, (0, 0, 0), [(r * 0.45, 42.9), (r * 0.98, 45.6), (r * 1.08, 46), (r * 1.08, 47), (r, 47.4), (r, 67)], lambda i, k: (NIGHT, SLATE, th.BRASS, SLATE, NIGHT)[i], 6, 30)
+    lathe(s, (0, 0, 0), [(r, 66.6), (r * 1.14, 67.6), (r * 1.2, 68), (r * 1.2, 69.6), (r * 0.8, 71), (r * 0.3, 72)], lambda i, k: (SLATE, SLATE, th.BRASS, DEEP, NIGHT)[i], 6, 30)
     for c in range(6):
-        one, k = Shape(), c % 2
-        horn(one, 0, [(48, 11.6, 3), (58, 12, 4), (68, 14.8, 4.4), (79, 16.6, 3.8), (90, 14 - k * 2, 2.8), (100 + k * 7, 8.4 - k * 3, 0.7)], 4 - k * 0.6, DEEP, radius=0, turn=0)
+        for turn_, y0, y1, w, h, sills, color in ((0, 6.4, 35.2, 1.1, 4.4, (13.4, 24.6), SLATE), (30, 47.4, 66.6, 2.2, 6.4, (53.4,), DEEP)):
+            one, lit = Shape(), Shape()
+            e = r / 2 - 0.55
+            holes = [th.window(one, lit, None, 0, y, w, h, r * flat, HIGH_LOOK, w * 0.7, (1, 3)) for y in (sills if len(sills) == 1 or c % 2 else sills[:1])]
+            th.stones(one, (-e, e), (y0, y1), r * flat, color, 2.6, 4.8, holes=holes, proud=0.36, spread=0.09)
+            s.add(one, yaw=60 * c + 30 - turn_)
+            g.add(lit, yaw=60 * c + 30 - turn_)
+        one = Shape()
+        tube(one, [(0, -14, 13.4, 2.7), (0, 4, 12.6, 2.2), (0, 16, 11.2, 1.5), (0, 28, 10.6, 1.0), (0, 36, 12.2, 0.08)], DEEP, 8, 1.1, steps=3)
         s.add(one, yaw=60 * c)
-    return s
+        one, k = Shape(), c % 2
+        tube(one, [(0, 48, 10.6, 1.0), (0, 58, 11.4, 1.7), (0, 68, 14, 1.8), (0, 79, 15.8, 1.5), (0, 90, 13.4 - k * 2, 1.05), (0, 100 + k * 7, 8.4 - k * 3, 0.08)], DEEP, 9, 1.2, steps=4)
+        lathe(one, (0, 73, 15), [(1.7, -0.5), (2.15, -0.3), (2.15, 0.3), (1.7, 0.5)], th.BRASS, 10)
+        s.add(one, yaw=60 * c)
+    lathe(g, (0, 0, 0), [(6.6, 39.6), (6.6, 40.6)], LIGHT, 6, 30)
+    return g if glow else s
 
 
 def high_tower_light():
-    s = Shape()
-    lathe(s, (0, 0, 0), [(7.2, 39.4), (7.2, 41)], LIGHT, 6, 30)
-    for c in range(6):
-        one = Shape()
-        q, t = 9.8, 5.6
-        one.hull([(x, 57.5 + b, z) for x, b in ((-0.8, 0), (0.8, 0), (0, t), (0, -t)) for z in (q - 1.4, q + 0.55)], LIGHT)
-        s.add(one, yaw=60 * c)
-        one = Shape()
-        for y in (13, 21):
-            one.hull([(x, y + b, z) for x, b in ((-0.5, 0), (0.5, 0), (0, 2.8), (0, -2.8)) for z in (7.4, 9.35 - (y - 13) * 0.05)], LIGHT)
-        s.add(one, yaw=60 * c + 30)
-    return s
+    return high_tower(True)
 
 
 def high_cap():
-    """A splinter of night stone, as long below its band as it is sharp above."""
-    s = Shape()
-    lathe(s, (0, 0, 0), [(0.1, -5), (4, -1), (7.4, 0.4), (7.8, 1.6), (6, 3), (4.4, 9), (2.6, 19), (0.1, 36)], lambda i, k: (NIGHT, NIGHT, GOLD, GOLD, DEEP, tone(INDIGO), INDIGO)[i], 6)
-    for c in range(3):
-        one = Shape()
-        horn(one, 0, [(0.6, 7.6, 2.4), (5, 10, 2.4), (12, 10.4, 0.5)], 2.2, DEEP, radius=0, turn=0)
-        s.add(one, yaw=120 * c)
-    return s
+    """A steep dark roof, tiled above and drawn to a splinter below."""
+    s, body = Shape(), Shape()
+    th.cone(s, body, (0, 1.4, 0), 7.4, 32, HIGH_LOOK, 12)
+    lathe(s, (0, 0, 0), [(0.1, -6), (2.4, -2.4), (5.6, 0.2), (7.0, 1.2)], lambda i, k: (th.BRASS, NIGHT, DEEP)[i], 12)
+    return s.add(body)
 
 
 # ---------------------------------------------------------------- gates
 def low_arch():
-    """Stones that hang in a bow between the towers with nothing but light in the joints."""
-    s, n = Shape(), 9
+    """Cut stones that hang in a bow between the towers with nothing but air in the joints."""
+    s, n = Shape(), 17
     for k in range(n):
-        a0, a1 = (math.pi * (0.03 + 0.94 * (k + e) / n) for e in (0.07, 0.93))
+        a0, a1 = (math.pi * (0.03 + 0.94 * (k + e) / n) for e in (0.05, 0.95))
         mid, grow = k == n // 2, 1 + 0.5 * math.sin(math.pi * (k + 0.5) / n)
-        pts = [(-math.cos(a) * (22 + d), 29 + math.sin(a) * (15 + d), z) for a in (a0, a1) for d, deep in ((0, 3.4), (4 * grow, 5)) for z in (-deep, deep)]
-        s.hull(pts, tone(PALE if k % 2 else STONE, 0.04))
-        a, (cx, cy) = (a0 + a1) / 2, (0, 29)
-        x, y = cx - math.cos(a) * (22 + 4 * grow), cy + math.sin(a) * (15 + 4 * grow)
-        s.hull([(x - math.cos(a) * d + math.sin(a) * b, y + math.sin(a) * d + math.cos(a) * b, z) for d, b, z in
-                ((-0.4, -2, 2), (-0.4, 2, 2), (-0.4, -2, -2), (-0.4, 2, -2), (5 if mid else 3.6, 0, 0))], GOLD if mid else INDIGO)
+        far = 4 * grow + (1.6 if mid else 0.5 * (k % 2))
+        at = lambda a, d: (-math.cos(a) * (22 + d), 29 + math.sin(a) * (15 + d))  # noqa: E731
+        e = 0.012
+        pts = [(*at(a, d), z) for a in (a0, a1) for d, deep in ((0, 3.2), (far, 4.4)) for z in (-deep, deep)]
+        pts += [(*at(a, d), z) for a in (a0 + e, a1 - e) for d, deep in ((0.3, 3.5), (far - 0.3, 4.7)) for z in (-deep, deep)]
+        s.hull(pts, th.BRASS if mid else th.tone(th.STONE_PALE if k % 2 else LAID, 0.05))
+        if mid or k % 4 == 0:  # a finial on some
+            a = (a0 + a1) / 2
+            x, y = at(a, far)
+            w = np.array((-math.cos(a), math.sin(a)))
+            lean = math.degrees(math.atan2(-w[0], w[1]))
+            one = lathe(Shape(), (0, 0, 0), [(0.9, -0.3), (1.1, 0.1), (0.5, 0.5), (0.7, 1.1), (0.75, 1.5), (0.05, 5.6 if mid else 4)], lambda i, k: th.STONE_PALE if i < 2 else th.BRASS, 10)
+            c_, s_ = math.cos(math.radians(lean)), math.sin(math.radians(lean))
+            one.verts = [(p * c_ - q * s_, p * s_ + q * c_, o) for p, q, o in one.verts]
+            s.add(one, (x, y, 0))
     for z in (-1, 1):
-        s.add(star(4.4, (GOLD, PALE), 8, 0.4, 0.7, flat=False), (0, 47.4, z * 5.2), 0 if z > 0 else 180)
+        s.add(star(3.6, (th.BRASS, shade(th.BRASS, 0.8)), 8, 0.4, 0.5, flat=False), (0, 47.2, z * 4.8), 0 if z > 0 else 180)
     return s
 
 
 def low_curtain():
-    """The gate's own light: chips in the joints of the bow, and the barrier drawn up out of the way."""
-    s, n = Shape(), 9
-    for k in range(1, n):
+    """The gate's own light: a drop in every other joint of the bow, and a few threads drawn up out of the way."""
+    s, n = Shape(), 17
+    for k in range(2, n - 1, 3):
         a = math.pi * (0.03 + 0.94 * k / n)
-        s.add(crystal(0.8, 3), (-math.cos(a) * 24.6, 28.4 + math.sin(a) * 17.6, 0))
-    for k in range(-7, 8):
-        x = k * 2.5
-        top = 28.6 + 15 * math.sqrt(1 - (x / 22) ** 2)
-        shard(s, x, 0, top, max(25, top - (5 if k % 2 else 8.5)), 1.0, shade(LIGHT, 0.9 if k % 2 else 1))
+        s.add(crystal(0.45, 1.9), (-math.cos(a) * 24.4, 28.7 + math.sin(a) * 17.4, 0))
+    for k in range(-3, 4):
+        x = k * 5.0
+        top = 28.4 + 15 * math.sqrt(1 - (x / 22) ** 2)
+        shard(s, x, 0, top, top - (4.4 if k % 2 else 7), 0.42, LIGHT)
     return s
 
 
@@ -391,26 +480,43 @@ def keystone_light():
 
 
 # ---------------------------------------------------------------- plaza
+HORN = [(0, -4, 21.4, 1.9), (0, 3, 21.6, 1.75), (0, 10, 22.6, 1.4), (0, 19, 23.4, 1.15), (0, 28, 22.6, 0.95), (0, 36, 19.4, 0.75), (0, 43, 14.2, 0.55), (0, 47.5, 8.4, 0.12)]
+
+
 def basin():
+    """Two pools of cut stone, a fluted stem between them, and four horns that lean in over the heart and hold it there."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(17, -5), (18.8, 0.5), (18.8, 1.1), (17.8, 1.5), (18.2, 3), (18.8, 3.4), (18.8, 4), (16.6, 4), (16.4, 1.6)],
-          lambda i, k: (DARK, DARK, GOLD, tone(STONE), PALE, PALE, tone(PALE, 0.03), INDIGO)[i], 24)
-    lathe(s, (0, 0, 0), [(6, 1), (5.4, 3.6), (3, 6), (2.5, 9.4), (4.6, 12), (8.4, 14), (9, 14.6), (9, 15.4), (7.9, 15.4), (7.6, 14.2)],
-          lambda i, k: (DARK, tone(STONE), PALE, tone(STONE), tone(PALE), GOLD, PALE, PALE, INDIGO)[i], 16, step=0.92)
-    for k in range(4):  # four horns lean in over the heart and hold it there
+    for k in range(28):  # laid stones: a foot, the wall, and a broad coping people sit on
+        for y0, y1, r0, r1, c, half in ((-5, 0.55, 16, 18.9, th.PLINTH, 0), (0.55, 1.75, 16.2, 17.9, 0xA79FBC, 0.5), (1.75, 2.35, 15.9, 18.5, th.STONE_PALE, 0)):
+            t = [2 * math.pi * (k + half + e) / 28 for e in (0.012, 0.988)]
+            m = (t[0] + t[1]) / 2
+            s.hull([(math.sin(a) * r, y, math.cos(a) * r) for a in (t[0], m, t[1]) for r in (r0, r1) for y in (y0, y1 - 0.08)] + [(math.sin(a) * r, y1, math.cos(a) * r) for a in (t[0] + 0.004, m, t[1] - 0.004) for r in (r0 + 0.08, r1 - 0.08)], th.tone(c, 0.05))
+    lathe(s, (0, 0, 0), [(16.1, -1), (16.1, 0.2)], 0x54789A, 28)
+    lathe(s, (0, 0, 0), [(5.6, 0), (5.4, 1.2), (4.4, 1.5), (4.1, 2.2), (3.2, 3.0), (2.5, 4.4), (2.2, 6.6), (2.3, 8.6), (3.0, 9.8)], lambda i, k: shade(0xCFC9DC, 1 if k % 2 else 0.9) if i > 2 else th.STONE_PALE, 24, step=0.93)
+    lathe(s, (0, 0, 0), [(2.6, 9.6), (3.0, 9.9), (4.6, 10.6), (6.6, 11.8), (7.9, 13.2), (8.3, 14.3), (8.7, 14.5), (8.7, 14.95), (8.3, 15.1), (7.8, 14.9), (7.5, 14.1), (0.1, 13.7)],
+          lambda i, k: (th.BRASS, 0xD9D4E4, 0xD9D4E4, 0xCFC9DC, 0xD9D4E4, th.STONE_PALE, th.BRASS, th.STONE_PALE, 0x8E86A8, 0x54789A, 0x54789A)[i], 40)
+    for k in range(20):  # petals under the bowl
+        a = 2 * math.pi * k / 20
+        at = lambda r, y, d: (math.sin(a + d) * r, y, math.cos(a + d) * r)  # noqa: E731
+        s.hull([at(3.0, 9.9, -0.08), at(3.0, 9.9, 0.08), at(5.4, 10.7, -0.13), at(5.4, 10.7, 0.13), at(5.7, 11.5, -0.13), at(5.7, 11.5, 0.13), at(7.5, 12.5, 0)], shade(0xBDB3D4, 1 if k % 2 else 0.9))
+    lathe(s, (0, 0, 0), [(1.3, 13.6), (1.1, 15), (0.7, 16.2), (1.5, 17.3), (1.7, 17.8), (1.3, 18), (0.1, 17.7)], lambda i, k: (th.STONE_PALE, 0xCFC9DC, 0xCFC9DC, th.BRASS, th.BRASS, 0x54789A)[i], 18)
+    for k in range(4):
         one = Shape()
-        horn(one, 0, [(-4, 21, 4.6), (3, 21, 4), (10, 21.8, 3), (19, 23, 2.6), (28, 22.4, 2.4), (36, 19, 2.1), (43, 13.6, 1.7), (47.5, 8, 0.4)], 3, PALE, radius=0, turn=0)
-        for y, q0, q1 in ((5.2, 17.2, 21.8), (15.4, 19.6, 23)):
-            one.hull([(x, y + a, z) for x in (-1.9, 1.9) for z in (q0, q1) for a in (0, 1.1)], GOLD)
-        one.hull([(x, y, z) for x, y, z in ((-1, 6.4, 21.4), (1, 6.4, 21.4), (-0.8, 14, 22), (0.8, 14, 22), (0, 9.6, 24.2))], INDIGO)
+        tube(one, HORN, 0xDDD8E6, 12, 1.25)
+        tube(one, [(0, 4, 23.6, 0.1), (0, 10, 24.3, 0.34), (0, 19, 24.8, 0.3), (0, 28, 23.8, 0.26), (0, 36, 20.4, 0.1)], th.BRASS, 6)  # a gold line down its back
+        for x in (-1, 1):  # small thorns
+            for y, z in ((13, 23.0), (23, 23.3), (32, 21.4)):
+                tube(one, [(x * 0.8, y, z, 0.34), (x * 1.9, y + 0.9, z + 0.3, 0.22), (x * 2.4, y + 2.6, z + 0.2, 0.03)], 0xDDD8E6, 6)
+        for y, z, r in ((2.8, 21.6, 2.05), (5.0, 21.8, 1.9), (15.6, 23.2, 1.5), (28.2, 22.6, 1.2), (39, 17.6, 0.9)):
+            lathe(one, (0, y, z), [(r - 0.35, -0.42), (r, -0.28), (r + 0.08, 0), (r, 0.28), (r - 0.35, 0.42)], th.BRASS, 14)
         s.add(one, yaw=90 * k + 45)
     return s
 
 
 def pool():
     s = Shape()
-    lathe(s, (0, 0, 0), [(16.8, 2.0), (16.8, 3.1), (13, 3.24), (9, 3.12), (5, 3.3)], lambda i, k: shade(0x4FA9D8, (1, 1, 0.92, 1.06)[i] * (1.05 if k % 3 == 0 else 1)), 24)
-    lathe(s, (0, 0, 0), [(8.0, 14.3), (8.0, 14.9), (4, 15.05), (0.1, 14.95)], lambda i, k: shade(0x4FA9D8, 1.05 if k % 2 else 0.95), 16)
+    lathe(s, (0, 0, 0), [(16.1, 1.2), (16.1, 1.62), (13, 1.72), (9, 1.62), (5, 1.76)], lambda i, k: shade(0x5B9DB6, (1, 1, 0.94, 1.05)[i] * (1.03 if k % 3 == 0 else 1)), 40)
+    lathe(s, (0, 0, 0), [(7.7, 14.2), (7.7, 14.62), (4, 14.74), (0.1, 14.68)], lambda i, k: shade(0x5B9DB6, 1.04 if k % 2 else 0.97), 28)
     return s
 
 
@@ -420,69 +526,87 @@ def falls():
     for c in range(8):
         one, big = Shape(), c % 2 == 0
         for x, w, far in ((0, 1.25, 0.6), (-1.5, 0.75, 0), (1.5, 0.75, 0.25)) if big else ((0, 0.8, -0.5),):
-            path = [(8.4 + (4 + far) * t, 15.15 + 1.1 * t - 12.9 * t * t) for t in np.linspace(0, 1, 7)]
+            path = [(8.4 + (4 + far) * t, 14.95 + 1.1 * t - 14.4 * t * t) for t in np.linspace(0, 1, 7)]
             for k, ((r0, y0), (r1, y1)) in enumerate(zip(path, path[1:])):
                 grow = [1 - 0.55 * e / 6 for e in (k, k + 1)]
                 one.hull([(x * (1 + 0.12 * e) + a * w * g, y, r + d) for e, g, r, y in ((k, grow[0], r0, y0), (k + 1, grow[1], r1, y1)) for a, d in ((-1, 0), (1, 0), (0, 0.35))],
                          shade(SLAB, 0.86 + 0.05 * k))
         s.add(one, yaw=45 * c)
-    lathe(s, (0, 0, 0), [(1.1, 14.9), (0.6, 17), (1.5, 18.4), (0.1, 18.8)], SLAB, 8)
+    lathe(s, (0, 0, 0), [(1.0, 17.8), (0.45, 19.4), (0.8, 20.6), (0.1, 21.2)], SLAB, 12)
     return s
 
 
 def bench():
-    s = Shape()
-    for k in range(5):  # one curved seat, hollow side to the front
-        t = [math.radians((k + e - 2.5) * 9) for e in (0.03, 0.97)]
-        s.hull([(math.sin(a) * r, y, 14 - math.cos(a) * r) for a in t for r in (12.6, 15.4) for y in (2.1, 2.9)], tone(PALE, 0.04))
-        s.hull([(math.sin(a) * r, y, 14 - math.cos(a) * r) for a in t for r, y in ((15.0, 3.6), (15.4, 3.6), (15.8, 6.2 + 0.7 * (k % 2)), (16.1, 6.2 + 0.7 * (k % 2)))], INDIGO if k % 2 else shade(INDIGO, 1.15))
-    for x in (-3.6, 3.6):
-        z = 14 - math.sqrt(14 ** 2 - x * x)
-        s.hull([(x + a, y, z + b) for a, y, b in ((-0.9, -0.6, 0), (0.9, -0.6, 0), (0, -0.6, 0.9), (0, -0.6, -0.9), (-0.4, 2.15, 0), (0.4, 2.15, 0), (0, 2.15, 0.4), (0, 2.15, -0.4))], GOLD)
-        s.hull([(x + a, y, z - b) for a in (-0.3, 0.3) for y, b in ((2.2, 1.2), (2.2, 1.9), (5, 1.7), (5, 2.2))], GOLD)
-    return s
+    return th.settle_(homes.bench())
 
 
 def planter():
+    """A round stone tub with a broad rim to sit on, and a tree in it that has been there a long time."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(4.2, -3), (4.4, 0.4), (4.9, 0.8), (4.6, 2.2), (5.3, 2.9), (5.3, 3.5), (4.5, 3.5), (4.4, 3.0), (0.1, 3.3)], lambda i, k: (DARK, GOLD, tone(STONE), PALE, PALE, PALE, DARK, 0x3E5B4A)[i], 8)
-    path = [(0, 2.6, 0), (0.8, 5.4, 0.3), (0.2, 8.2, 0.9), (0.9, 11, 0.2)]
-    for k, (a, b) in enumerate(zip(path, path[1:])):
-        s.beam(a, b, 1.5 - 0.3 * k, shade(STONE, 0.72 - 0.05 * k), 6)
-    s.beam((0.3, 7.6, 0.8), (-2.2, 10.6, 1.4), 0.6, shade(STONE, 0.66), 5)
-    for k in range(9):
-        a, r = k * 2.4, 2.4 + 1.2 * (k % 2)
-        s.rock((math.sin(a) * r, 3.9 + 0.3 * (k % 3), math.cos(a) * r), (2.4, 2.1 + 0.5 * (k % 2), 2.4), shade(LEAF, (1, 0.86, 1.12)[k % 3]) if k % 4 else GOLD, k, 9)
+    n = 14
+    for k in range(n):  # laid stones round the tub
+        for y0, y1, r0, r1, c in ((-2.4, 0.42, 2.72, 2.9, th.PLINTH), (0.42, 1.34, 2.5, 2.66, 0xA79FBC), (1.34, 1.72, 2.2, 3.02, th.STONE_PALE)):
+            t = [2 * math.pi * (k + e + 0.5 * (y0 > 0 and y0 < 1)) / n for e in (0.02, 0.98)]
+            s.hull([(math.sin(a) * r, y, math.cos(a) * r) for a in t for r in (r0 - 0.5, r1) for y in (y0, y1)], th.tone(c, 0.05))
+    s.cylinder((0, 0.2, 0), 2.3, 1.25, 0x4A372B, 14)
+    trunk = [(0, 1.2, 0), (0.25, 3.0, 0.1), (0.05, 5.0, 0.35), (0.35, 6.6, 0.2)]
+    for k, (a, b) in enumerate(zip(trunk, trunk[1:])):
+        th.pole(s, a, b, 0.5 - 0.09 * k, 0x5B4A42, 8, 0.41 - 0.09 * k)
+    for k in range(5):  # roots
+        a = k * 1.26 + 0.4
+        th.pole(s, (0.1 * math.sin(a), 2.0, 0.1 * math.cos(a)), (0.95 * math.sin(a), 1.35, 0.95 * math.cos(a)), 0.3, 0x5B4A42, 6, 0.08)
+    for a, b in LIMBS:
+        th.pole(s, a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.25, (a[2] + b[2]) / 2), 0.25, 0x5B4A42, 6, 0.18)
+        th.pole(s, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.25, (a[2] + b[2]) / 2), b, 0.18, 0x5B4A42, 6, 0.07)
+    th.greens(s, [(math.sin(a) * 1.7, 1.5, math.cos(a) * 1.7) for a in np.linspace(0, 2 * math.pi, 13)], 70, 26, 0.7, 0.5)
     return s
 
 
+LIMBS = [((0.2, 5.0, 0.3), (2.6, 7.6, 1.0)), ((0.1, 4.6, 0.3), (-2.4, 7.2, 1.2)), ((0.2, 5.6, 0.3), (0.6, 8.0, -2.5)), ((0.3, 6.4, 0.2), (-1.2, 9.2, -0.8)), ((0.3, 6.4, 0.2), (1.3, 9.6, 0.6)), ((0.1, 5.2, 0.3), (0.2, 7.6, 2.8))]
+
+
 def crown_leaves():
-    s = Shape()
-    for k, (x, y, z, r) in enumerate(((0.9, 13.4, 0.2, 7), (-2.6, 11.8, 1.6, 5.4), (3.6, 11.6, -1.2, 5), (0.4, 11.4, -3, 4.6), (1.6, 11.2, 3.4, 4.8), (0.2, 16.4, 0.4, 4.6))):
-        s.rock((x, y, z), (r * 1.1, r * 0.8, r * 1.1), shade((VIOLET, BLOOM, VIOLET, BLOOM, VIOLET, BLOOM)[k], (1.06, 1, 0.92, 0.9, 1.12, 1.12)[k]), 40 + k, 16)
+    """Every leaf and petal modelled: clusters round the ends of the limbs, lit from above."""
+    s, q = Shape(), np.random.default_rng(8)
+    for k, (_, (x, y, z)) in enumerate(LIMBS):
+        r = (1.9, 1.8, 1.8, 1.7, 1.9, 1.7)[k]
+        s.rock((x, y + 0.35, z), (r * 1.15, r * 0.8, r * 1.15), 0x6E4F7A, 40 + k, 14)  # shade inside the cluster
+        for _ in range(210):
+            n = q.normal(size=3)
+            n /= np.linalg.norm(n)
+            at = np.array((x, y + 0.35, z)) + n * r * np.array((1.0, 0.72, 1.0)) * q.uniform(0.72, 1.06)
+            a = np.cross(n, q.normal(size=3))
+            a /= np.linalg.norm(a)
+            b = np.cross(n, a) + n * q.uniform(-0.5, 0.7)
+            w = q.uniform(0.2, 0.32)
+            c = mix(0x8A5F98, (0xD9A8C4, 0xE6C6D6, 0xB889C0, 0x7F9A62)[int(q.integers(4))], np.clip(0.55 + 0.45 * n[1] + q.uniform(-0.2, 0.2), 0, 1))
+            s.poly([at - a * w, at - b * w * 0.55, at + a * w, at + b * w * 0.55], [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.93), shade(c, 0.8), shade(c, 0.76)])
     return s
 
 
 # ---------------------------------------------------------------- street furniture
-def lamp():
-    """A horn that bows over the street and holds a drop of light in a small gold ring."""
-    s = Shape()
-    lathe(s, (0, 0, 0), [(1.5, -2.5), (1.6, 0.5), (1.2, 1), (0.9, 2.2), (0.5, 2.6)], lambda i, k: (DARK, DARK, GOLD, PALE)[i], 6)
-    path = [(0, 2.2, 0), (0, 6.4, -0.35), (0, 10, -0.2), (0, 12.8, 0.7), (0, 14.2, 2.1), (0, 13.8, 3.3)]
-    for k, (a, b) in enumerate(zip(path, path[1:])):
-        s.beam(a, b, 1.0 - 0.13 * k, GOLD if k == 4 else tone(PALE, 0.03), 5)
-    s.hull([(x, y, z) for x, y, z in ((-0.4, 12.4, 0.4), (0.4, 12.4, 0.4), (0, 13.6, 0.9), (0, 16.6, -0.8))], INDIGO)
-    lathe(s, (0, 6.6, -0.33), [(0.4, -0.5), (0.85, -0.25), (0.85, 0.25), (0.4, 0.5)], GOLD, 6)
-    return s.add(hoop(1.5, 0.3, 0, sides=6), (0, 10.8, 3.3))
+def lamp(glow=False):
+    """A slender post that opens into three claws. The globe between them hangs in the air and touches none of them."""
+    s, g = Shape(), Shape()
+    lathe(s, (0, 0, 0), [(0.95, -2.5), (0.95, 0.35), (0.7, 0.5), (0.5, 1.3), (0.3, 1.7), (0.2, 4.6), (0.16, 7.0), (0.3, 7.5), (0.34, 7.7), (0.1, 7.9)],
+          lambda i, k: (th.PLINTH, th.PLINTH, th.STONE_PALE, th.STONE_PALE, 0x3E4250, 0x3E4250, th.BRASS, th.BRASS, th.BRASS)[i], 8)
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        line = [(0.18, 7.6), (0.72, 8.0), (0.98, 8.7), (0.86, 9.5), (0.5, 10.1)]
+        for i, ((r0, y0), (r1, y1)) in enumerate(zip(line, line[1:])):
+            th.pole(s, (math.sin(a) * r0, y0, math.cos(a) * r0), (math.sin(a) * r1, y1, math.cos(a) * r1), (0.11, 0.13, 0.11, 0.08)[i], th.BRASS, 5, (0.13, 0.11, 0.08, 0.02)[i])
+    lathe(g, (0, 8.85, 0), [(0.06, -0.56), (0.44, -0.34), (0.58, 0.0), (0.44, 0.36), (0.06, 0.58)], lambda i, k: shade(0xC8842E, 0.9 + 0.08 * i), 8)
+    return g if glow else s
 
 
 def banner_post():
     s = Shape()
-    lathe(s, (0, 0, 0), [(2, -3), (2.1, 0.6), (1.5, 1.4), (1.1, 3.2), (0.5, 3.8)], lambda i, k: (DARK, DARK, GOLD, INDIGO)[i], 6)
-    s.beam((0, 3, 0), (0, 21, 0), 0.95, DARK, 6).beam((-3.7, 19.6, 0.75), (3.7, 19.6, 0.75), 0.55, GOLD, 5)
-    for side in (-1, 1):
-        s.hull([(side * x, y, z) for x, y, z in ((3.4, 19.3, 0.5), (3.4, 19.3, 1), (3.4, 20, 0.75), (4.8, 21.6, 0.75))], PALE)
-    s.hull([(a, y, b) for a, b, y in ((-0.9, 0, 21.6), (0.9, 0, 21.6), (0, 0.9, 21.6), (0, -0.9, 21.6), (0, 0, 20.6), (0, 0, 25.4))], GOLD)
+    lathe(s, (0, 0, 0), [(1.15, -3), (1.15, 0.4), (0.85, 0.6), (0.7, 1.5), (0.42, 1.8), (0.3, 2.1)], lambda i, k: (th.PLINTH, th.PLINTH, th.STONE_PALE, th.BRASS, 0x3E4250)[i], 8)
+    th.pole(s, (0, 2, 0), (0, 13.6, 0), 0.24, 0x3E4250, 8, 0.17)
+    th.pole(s, (-2.1, 12.5, 0.45), (2.1, 12.5, 0.45), 0.11, th.BRASS, 6)
+    for x in (-2.1, 2.1):
+        lathe(s, (x, 12.5, 0.45), [(0.03, -0.3), (0.2, 0), (0.03, 0.36)], th.BRASS, 6)
+    lathe(s, (0, 13.6, 0), [(0.17, 0), (0.34, 0.24), (0.26, 0.5), (0.03, 1.5)], th.BRASS, 6)
     return s
 
 
@@ -627,17 +751,17 @@ def compass():
     for r, w, count, pick in ((23, 3.6, 40, (INDIGO, shade(INDIGO, 1.2))), (35.5, 1.1, 72, (GOLD,)), (38.2, 2.6, 72, (STONE, PALE, STONE, VIOLET)), (55.4, 2, 104, (PALE, STONE))):
         for k in range(count):  # the rings lie just under the rays
             t = [base + 2 * math.pi * (k + e) / count for e in (0.03, 0.97)]
-            lay(s, [at(a, r + d) for a in t for d in (-w / 2, w / 2)], 0.13, tone(pick[k % len(pick)], 0.05))
+            lay(s, [at(a, r + d) for a in t for d in (-w / 2, w / 2)], 0.25, tone(pick[k % len(pick)], 0.05))
     for k in range(8):
         far, wide, pair = (53, 7.4, (GOLD, shade(GOLD, 0.78))) if k % 2 == 0 else (44, 6, (VIOLET, INDIGO))
         a, cut = base + math.pi * k / 4, np.linspace(start, far, 7)
         for r0, r1 in zip(cut, cut[1:]):
             w0, w1 = (math.atan(wide * (far - r) / (far - start) / r) for r in (r0, r1))
             for side in (-1, 1):
-                lay(s, [at(a, r0), at(a, r1), at(a + side * w0, r0)] + ([at(a + side * w1, r1)] if w1 > 0.002 else []), 0.26, pair[side > 0])
+                lay(s, [at(a, r0), at(a, r1), at(a + side * w0, r0)] + ([at(a + side * w1, r1)] if w1 > 0.002 else []), 0.36, pair[side > 0])
     for k in range(8):  # small stars between the rays
         a = base + math.pi * (k + 0.5) / 4
-        lay(s, [at(a, 44), at(a, 51), at(a - 0.035, 47), at(a + 0.035, 47)], 0.2, INDIGO)
+        lay(s, [at(a, 44), at(a, 51), at(a - 0.035, 47), at(a + 0.035, 47)], 0.3, INDIGO)
     return s
 
 
@@ -731,13 +855,13 @@ def main():
     # Both walls.
     for k, (long, mark) in enumerate(((LOW_LONG[0], True), (LOW_LONG[1], False), (LOW_LONG[2], True), (LOW_LONG[3], True), (LOW_LONG[2], False))):
         name = f"WL_LOW_{'ABCDE'[k]}"
-        kit.mesh(name, low_wall(long, mark))
+        kit.mesh(name, low_horns(th.settle_(low_wall(long, mark)), -long / 2), smooth=38)
         kit.mesh(f"{name}_GLOW", barrier(long, mark), solid=False)
         kit.fit(name, f"{name}_GLOW")
-    kit.mesh("WL_LOW_END", low_end())
+    kit.mesh("WL_LOW_END", low_horns(low_end(), 0), smooth=38)
     for k, (long, watching) in enumerate(((HIGH_LONG[0], False), (HIGH_LONG[1], False), (HIGH_LONG[2], False), (HIGH_LONG[2], True))):
         name = f"WL_HIGH_{'ABCD'[k]}"
-        kit.mesh(name, high_wall(long, watching))
+        kit.mesh(name, th.settle_(high_wall(long, watching)), smooth=38)
         kit.mesh(f"{name}_GLOW", high_light(long, watching), solid=False)
         kit.fit(name, f"{name}_GLOW")
     kit.mesh("WL_HIGH_END", high_end())
@@ -771,16 +895,16 @@ def main():
     put("WL_HIGH_END", e, corner["yaw"], corner["y"])
 
     # Towers.
-    kit.mesh("WL_LOW_TOWER", low_tower())
+    kit.mesh("WL_LOW_TOWER", th.settle_(low_tower()), smooth=38)
     kit.mesh("WL_LOW_TOWER_GLOW", low_tower_light(), solid=False)
-    kit.mesh("WL_LOW_TOWER_CAP", low_cap(), solid=False, anim="Float")
+    kit.mesh("WL_LOW_TOWER_CAP", low_cap(), smooth=30, solid=False, anim="Float")
     kit.fit("WL_LOW_TOWER", "WL_LOW_TOWER_GLOW")
     kit.fit("WL_LOW_TOWER", "WL_CORE_GLOW", (0, 60, 0), scale=1.05)
     kit.fit("WL_LOW_TOWER", "WL_RING", (0, 66, 0), scale=0.62)
     kit.fit("WL_LOW_TOWER", "WL_LOW_TOWER_CAP", (0, 75, 0))
-    kit.mesh("WL_HIGH_TOWER", high_tower())
+    kit.mesh("WL_HIGH_TOWER", th.settle_(high_tower()), smooth=38)
     kit.mesh("WL_HIGH_TOWER_GLOW", high_tower_light(), solid=False)
-    kit.mesh("WL_HIGH_TOWER_CAP", high_cap(), solid=False, anim="Float")
+    kit.mesh("WL_HIGH_TOWER_CAP", high_cap(), smooth=30, solid=False, anim="Float")
     kit.fit("WL_HIGH_TOWER", "WL_HIGH_TOWER_GLOW")
     kit.fit("WL_HIGH_TOWER", "WL_CORE_GLOW", (0, 82, 0), scale=1.35)
     kit.fit("WL_HIGH_TOWER", "WL_RING", (0, 84, 0), scale=0.92)
@@ -791,7 +915,7 @@ def main():
             put(name, t["at"], t["yaw"], max(t["y"], near["y"] - 1))
 
     # Gates. The road's way through lies between separate towers; what hangs over it starts at 25 studs or more.
-    kit.mesh("WL_LOW_ARCH", low_arch(), solid=False)
+    kit.mesh("WL_LOW_ARCH", low_arch(), smooth=30, solid=False)
     kit.mesh("WL_LOW_CURTAIN_GLOW", low_curtain(), solid=False)
     for g in city.part("lower wall", "gates"):
         a, y = math.radians(g["yaw"]), g["y"]
@@ -818,27 +942,31 @@ def main():
     # The plaza.
     base = float(ground(*P))
     up = face(hill.UP)
-    kit.mesh("WL_BASIN", basin())
-    kit.mesh("WL_POOL", pool(), solid=False, effect="Water")
-    kit.mesh("WL_FALLS", falls(), solid=False, effect="Fall", emit=(0, 9, 0))
-    for mesh in ("WL_BASIN", "WL_POOL", "WL_FALLS"):
+    basin_ = pieces(kit, "WL_BASIN", th.settle_(basin()), smooth=38)
+    kit.mesh("WL_POOL", pool(), solid=False, smooth=30, effect="Water")
+    kit.mesh("WL_FALLS", falls(), solid=False, smooth=60, effect="Fall", emit=(0, 9, 0))
+    for mesh in (*basin_, "WL_POOL", "WL_FALLS"):
         put(mesh, P, up, base)
-    put("WL_CORE_GLOW", P, up, base + 30, scale=1.7)
-    put("WL_RING", P, up, base + 27, scale=0.95)
+    heart = crystal(2.3, 11)
+    heart.colors = [mix(c, 0x3E6F96, 0.55) for c in heart.colors]
+    kit.mesh("WL_HEART_GLOW", heart, solid=False, anim="Hover", effect="Glow")
+    kit.mesh("WL_HALO", hoop(7.6, 0.42, 12, th.BRASS, sides=60), solid=False, anim="Spin", smooth=40)
+    put("WL_HEART_GLOW", P, up, base + 31)
+    put("WL_HALO", P, up, base + 30)
     put("WL_WHEEL", P, up, base + 32, scale=1.32)
     kit.mesh("WL_COMPASS", local(compass(), P, base), solid=False)
     put("WL_COMPASS", P, 0, base)
     kit.mesh("WL_PLANTER", planter())
-    kit.mesh("WL_BLOSSOM", crown_leaves(), solid=False, anim="Foliage", pivot=(0.9, 10, 0.2))
+    kit.mesh("WL_BLOSSOM", crown_leaves(), solid=False, anim="Foliage", pivot=(0.3, 6.4, 0.2))
     kit.fit("WL_PLANTER", "WL_BLOSSOM")
     kit.mesh("WL_BENCH", bench())
 
     kit.mesh("WL_LAMP", lamp())
-    kit.mesh("WL_LAMP_GLOW", crystal(0.95, 4.2), solid=False, anim="Hover", effect="Lamp")
-    kit.fit("WL_LAMP", "WL_LAMP_GLOW", (0, 10.4, 3.3))
+    kit.mesh("WL_LAMP_GLOW", lamp(True), solid=False, effect="Lamp")
+    kit.fit("WL_LAMP", "WL_LAMP_GLOW")
     kit.mesh("WL_BANNER_POST", banner_post())
     kit.mesh("WL_FLAG", flag(), solid=False, anim="Sway")
-    kit.fit("WL_BANNER_POST", "WL_FLAG", (0, 19.3, 0.75))
+    kit.fit("WL_BANNER_POST", "WL_FLAG", (0, 12.4, 0.5), 0, 0.62)
     kit.mesh("WL_RULER", ruler())
     kit.mesh("WL_SEER", seer())
     kit.mesh("WL_BEAST", beast())
@@ -860,13 +988,13 @@ def main():
     ring = lambda r, deg: P + r * np.array([math.sin(math.radians(deg)), math.cos(math.radians(deg))])  # noqa: E731
     # Seats, trees and lamps stand only between the ways in: every road into the plaza stays open.
     for deg in range(0, 360, 2):
-        tally("bench", stand("WL_BENCH", ring(43, deg), 4.8, deg + 180))
+        tally("bench", stand("WL_BENCH", ring(46, deg), 3.6, deg + 180))
     for deg in range(0, 360, 2):
-        tally("planter", stand("WL_PLANTER", ring(55.5, deg), 5.2, deg * 7))
+        tally("planter", stand("WL_PLANTER", ring(55.5, deg), 3.6, deg * 7))
     lamps = []
 
     def lamp_at(p, yaw, apart):
-        if all(np.hypot(*(np.array(p) - q)) > apart for q in lamps) and stand("WL_LAMP", p, 1.8, yaw):
+        if all(np.hypot(*(np.array(p) - q)) > apart for q in lamps) and stand("WL_LAMP", p, 1.3, yaw):
             lamps.append(np.array(p))
             return True
         return False

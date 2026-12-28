@@ -103,6 +103,9 @@ class Survey:
         towns = HERE / "towns.json"  # made by props/town_plan.py
         self.towns = json.loads(towns.read_text(encoding="utf-8")) if towns.exists() else []
         self.town = self.streets(at)
+        rows = HERE / "wayhaven.json"  # made by tools/build_world_plan.py
+        self.lots = np.array([r["at"] for r in json.loads(rows.read_text(encoding="utf-8"))["rows"]]) if rows.exists() else np.zeros((0, 2))
+        self.even = None  # made by even_city() when a tile needs it
 
     def widen(self, at):
         """Four towns were surveyed on narrow ridges with no room to grow. Their hilltop is broadened: it falls gently from the
@@ -149,6 +152,22 @@ class Survey:
         if extra:
             self.segs = np.concatenate([self.segs, extra])
         return mask
+
+    def even_city(self, x, z, land):
+        """Wayhaven's streets lie on one even slope: bumps smaller than a street are gone, so no paving humps up before a door."""
+        lots, step, reach = self.lots, 12, 560
+        if not len(lots) or x.max() < lots[:, 0].min() - 100 or x.min() > lots[:, 0].max() + 100 or z.max() < lots[:, 1].min() - 100 or z.min() > lots[:, 1].max() + 100:
+            return land
+        x0, z0 = lots.min(0) - reach / 2
+        if self.even is None:
+            gx, gz = np.meshgrid(np.arange(x0, lots[:, 0].max() + reach / 2, step), np.arange(z0, lots[:, 1].max() + reach / 2, step))
+            near = np.sqrt(np.min((gx[..., None] - lots[:, 0]) ** 2 + (gz[..., None] - lots[:, 1]) ** 2, -1))
+            self.even = blur(shape(self, gx, gz, city=False), 38 / step), 1 - ramp((near - 42) / 50)
+        u, v = np.clip((x - x0) / step, 0, self.even[0].shape[1] - 1.001), np.clip((z - z0) / step, 0, self.even[0].shape[0] - 1.001)
+        i, j = u.astype(int), v.astype(int)
+        a, b = u - i, v - j
+        level, much = ((g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b for g in self.even)
+        return land + (level - land) * much
 
     def off_plot(self, p, x, z):
         """Distance past the edge of one building's footprint, 0 inside, with rounded corners."""
@@ -217,7 +236,7 @@ class Survey:
 
 
 # ---------------------------------------------------------------- shape and colour: each biome's own file says how
-def shape(s, x, z):
+def shape(s, x, z, city=True):
     exact, base = s.surveyed(x, z), s.smooth(x, z)
     keep = np.clip(s.bilinear(s.free, x, z), 0, 1)
     free = keep * ramp((base - 6) / 34)
@@ -242,7 +261,8 @@ def shape(s, x, z):
     land = land + (s.bilinear(s.eased, x, z) - land) * s.bilinear(s.town, x, z)  # a town's hill is an even one
     land, built = s.settle(x, z, land)
     past, level = s.road(x, z)
-    return castle_hill.cut(x, z, level + (land - level) * ramp(past / (22 - 14 * built)))
+    land = level + (land - level) * ramp(past / (22 - 14 * built))
+    return castle_hill.cut(x, z, s.even_city(x, z, land)) if city else land
 
 
 # ---------------------------------------------------------------- tiles

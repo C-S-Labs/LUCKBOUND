@@ -36,6 +36,35 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 266 — 2026-12-28 — Wayhaven rebuilt at player size, then restyled away from medieval
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed; checked in Studio
+
+### Done
+- All of Wayhaven is modelled again for 5-stud players: nine house designs, open shops and workshops with rooms, the upper town's guilds and noble
+  houses, walls, wards, laid streets (`city_wayhaven_streets.py`) and the ground outside the walls (`city_wayhaven_outside.py`). Shared house parts
+  are in the new `townhouse.py`.
+- **Restyled after the owner asked "did you see my rule about no medieval towns".** Stone blocks, plank doors, shutters, timber frames and hanging
+  lanterns are gone: `ART_DIRECTION.md`, "Wayhaven's building parts". The smithy, storehouses and Hunters' guild follow it too.
+- The smithy faced away from the square. `turn_to()` in `tools/build_world_plan.py` turns a workshop with no shop behind it; only that lot moved.
+- The backs of homes and shrines that can be seen are now proper rear walls with doors. Benches and pots no longer sink into round towers.
+- The ground under the city is smoothed (`Survey.even_city` in `build_land.py`): lots with more than 1 stud of bump in front went from 33 to 0.
+
+### Checked
+- In Studio: walked into the smithy and the Hunters' guild and out again; 60 fps in the plaza on the owner's PC, no script errors.
+- The plaza draws 1.06 to 1.23 million triangles (about 508,000 before the rebuild). **A phone was not tried and this is the likeliest problem there.**
+- Not checked on foot: every other building. All 151 were photographed before the restyle, about 25 after it.
+
+### Stopped at
+`build/valley_oak.rbxl` holds it. Committed on this branch, not pushed. The owner has seen pictures of the new style but not judged it yet.
+
+### Next
+1. The owner walks Wayhaven and says whether the style is right.
+2. Try a phone; if it struggles, thin the smithy, walls and shop interiors first.
+3. Prepare Verdant Valley in writing only: the owner's partner is remodelling it, so the game stays untouched.
+
+**Leftovers:** none in the repository. Outside git: the pre-restyle scripts in `build/valley_study/old_style/`, and the files listed under Session 265.
+Remove them once the owner accepts the style.
+
 ## Session 265 — 2026-12-28 — The valley look accepted; night, shore and lower detail checked
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
 

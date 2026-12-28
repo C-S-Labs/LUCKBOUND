@@ -13,10 +13,13 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground
 import castle_hill as hill
-from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, SLAB, STONE, VIOLET, crystal, face, hoop, horn, rose, stair, tone
+import fittings as fit
+import townhouse as th
+from city_wayhaven import DARK, GOLD, INDIGO, STONE, VIOLET, crystal, face, hoop, horn, rose, stair, tone
 from town_wayhaven import lathe, shade, star
 
 IVORY, TEAL, ROSE_RED, MOSS, WARM = 0xF3EDE0, 0x3E8C97, 0xA8567E, 0x4F7D63, 0xE8792E
+LIGHT, GLASS = 0x2F7690, 0x36506A  # the glow of the place, and window glass with a little of it behind
 GRAIN, CLOTH, STEEL, SOIL = 0xD9B65C, 0x8E7FD6, 0x9AA3BF, 0x4A3F5E
 RISE = hill.INNER_Y - hill.OUTER_Y  # what the inner wall holds up
 WAY_IN = 138  # the inner gate's angle
@@ -140,8 +143,8 @@ def bay(s, light, turn, lit):
     for x, w, spring, tip in ((0, 1.55, 18.5, 23.4), (-4.3, 1.15, 14.5, 18.2), (4.3, 1.15, 14.5, 18.2)):
         frame(s, at, x, w, 6.2, spring, tip, 0.5, (2.9, 3.8), GOLD if x == 0 else shade(GOLD, 0.92))
         frame(s, at, x, w, 6.2, spring, tip, 0.5, (-4.3, -5.0), GOLD if x == 0 else IVORY)
-        lancet(light if lit else s, at, x, w, 6.2, spring, tip, (2.8, 3.35), LIGHT if lit else INDIGO)
-        lancet(light if lit else s, at, x, w, 6.2, spring, tip, (-4.2, -4.7), LIGHT if lit else VIOLET)
+        lancet(light if lit else s, at, x, w, 6.2, spring, tip, (2.8, 3.35), GLASS if lit else INDIGO)
+        lancet(light if lit else s, at, x, w, 6.2, spring, tip, (-4.2, -4.7), GLASS if lit else VIOLET)
     for low, high in ((4.4, 11), (11.3, 18.4), (18.7, 26.6)):
         for side in (-1, 1):
             for q in ((2.9, 3.25 + rng.uniform(0, 0.2)), (-4.65 - rng.uniform(0, 0.2), -4.3)):
@@ -386,37 +389,48 @@ EAVE = 1.2  # how far a roof passes its end walls: little, for the rows stand on
 def panel(long, royal, windows):
     """A straight wall, its outer face at z = 0 looking +Z, its room behind. Returns the wall and the light in its windows."""
     s, light, e = Shape(), Shape(), long / 2
-    body, trim = (shade(IVORY, 0.95), VIOLET) if royal else (shade(STONE, 0.94), DARK)
-    s.box((0, HIGH / 2 - 1, -THICK / 2), (long, HIGH + 2, THICK), body)
-    s.hull([(x, y, z) for x in (-e, e) for y, z in ((-2, 1.2), (2.4, 0.9), (-2, -1), (2.4, -1))], shade(STONE, 0.9) if royal else DARK)
-    s.box((0, 2.75, -0.1), (long, 0.7, 2.3), GOLD)
-    s.box((0, 15.9, -0.3), (long, 1.3, 2.36), IVORY).box((0, 17.35, -0.3), (long, 1.5, 2.6), GOLD if royal else IVORY)
-    s.box((0, 3, -THICK - 0.15), (long - 0.5, 4.6, 0.5), trim).box((0, 5.6, -THICK - 0.2), (long - 0.4, 0.6, 0.9), GOLD if royal else IVORY)
-    s.box((0, 16.6, -THICK - 0.2), (long - 0.6, 1.4, 0.8), IVORY)
-    for x in windows:
-        for q, sign in ((0.0, 1), (-THICK, -1)):
-            frame(s, flat, x, 1.7, 5.6 if sign > 0 else 7, 10.6, 14, 0.6, (q, q + sign * 0.7), GOLD if royal else IVORY)
-            lancet(light, flat, x, 1.7, 5.6 if sign > 0 else 7, 10.6, 14, (q - sign * 0.2, q + sign * 0.3), LIGHT)
-    n = max(2, round(long / 5.2))
-    for k in range(1, n):  # inside, slim pilasters break up the wall between the windows
-        x = -e + long * k / n
-        if all(abs(x - w) > 3 for w in windows):
-            s.box((x, 10.6, -THICK - 0.2), (1.1, 10.4, 0.7), IVORY if not royal else shade(STONE, 1.12))
-            s.hull([(x + a, y, -THICK - b) for a, y in ((-1, 15), (1, 15), (0, 12.4)) for b in (0, 0.85)], GOLD)
-    if royal:  # smooth inlaid panels between the windows
+    stone_, pale = (th.STONE_PALE, 0xE4DEEA) if royal else (0xA39DB4, 0xC9C3D6)
+    s.box((0, HIGH / 2 - 1, -THICK / 2), (long, HIGH + 2, THICK), shade(stone_, 0.9))
+    holes = [(x - 1.95, x + 1.95, 5.3, 14.2) for x in windows]
+    th.stones(s, (-e, e), (-2, 2.6), 0.35, 0x6B6580, 1.5, 3.4)  # plinth
+    s.box((0, 0.3, 0.1), (long, 4.6, 0.5), 0x6B6580)
+    th.course(s, -e, e, 2.6, 0.6, 0.3, 0.45, pale, 3.2, gold=GOLD if royal else None)
+    if royal:  # pale plaster between bands, with an inlaid star
+        th.plaster(s, (-e, e), (3.2, 15.2), 0.03, 0xDDD6E4, 3)
         cuts = sorted([-e + 0.8, e - 0.8, *(w + k * 3.2 for w in windows for k in (-1, 1))])
         for a, b in zip(cuts[::2], cuts[1::2]):
-            if b - a > 1.6:
-                s.hull([(x, y, z) for x, y in ((a, 4.4), (b, 4.4), (b, 13.4), (a, 13.4), ((a + b) / 2, 14.8)) for z in (-0.1, 0.32)], tone(VIOLET, 0.05))
-                s.hull([((a + b) / 2 + x, y, z) for x, y in ((-0.7, 9), (0.7, 9), (0, 11.4), (0, 6.6)) for z in (0.2, 0.65)], GOLD)
-    else:  # coursed blocks
-        for row in range(4):
-            y, n = 3.2 + row * 3, max(2, round(long / 5.4))
-            cuts = [-e, *(np.linspace(-e, e, n + 1)[1:-1] + (1.1 if row % 2 else -1.1) + rng.uniform(-0.3, 0.3, n - 1)), e]
-            for a, b in zip(cuts, cuts[1:]):
-                if all(b < w - 2.4 or a > w + 2.4 for w in windows):
-                    s.box(((a + b) / 2, y + 1.5, 0.1), (b - a - 0.24, 2.76, 0.4 + rng.uniform(0, 0.45)), tone(STONE, 0.09))
-    return s, light
+            if b - a > 3:
+                s.add(star(1.5, (GOLD, shade(GOLD, 0.8)), 8, 0.42, 0.2, flat=False), ((a + b) / 2, 9.4, 0.12))
+                th.tablet(s, [((a + b) / 2 + math.sin(q) * 2.0, 9.4 + math.cos(q) * 2.0) for q in np.arange(16)[::-1] * math.pi / 8], 0.03, 0.12, 0x5A4A8A, 0.05)
+    else:
+        th.stones(s, (-e, e), (3.2, 15.2), 0, stone_, 1.5, 3.0, holes=holes, mossy=th.MOSS)
+    th.course(s, -e, e, 15.2, 0.9, 0, 0.6, pale, 3.0, gold=GOLD)
+    th.course(s, -e, e, 16.1, 1.9, 0, 0.35, stone_, 3.4)
+    for x in windows:
+        for back in (0, 1):  # both faces of the wall
+            one, lit = Shape(), Shape()
+            sill, high = (7.0, 4.0) if back else (5.6, 5.2)
+            th.surround(one, 0, sill, 3.4, high, 2.6, 0, pale, GOLD if royal else pale, 0.7, 0.5, course_=1.2)
+            th.glass(lit, 0, sill, 3.4, high, 2.6, 0.18, GLASS, (3, 4))
+            th.bars(one, 0, sill, 3.4, high, 2.6, 0.2, 0x3A3F52, (3, 4))
+            th.slip(one, -2.4, 2.4, sill - 0.45, sill, 0, 0.8, pale, 0.08)
+            fit.put(s, one, (x, 0, -THICK if back else 0), 180 * back), fit.put(light, lit, (x, 0, -THICK if back else 0), 180 * back)
+    # Inside: panelling to the height of a rail, plaster over it, a cornice.
+    one = Shape()
+    n = max(2, round(long / 2.6))
+    th.slip(one, -e, e, FLOOR, FLOOR + 5.0, 0, 0.14, fit.OAK_DARK, 0.04)
+    for k in range(n):
+        a, b = -e + long * k / n, -e + long * (k + 1) / n
+        th.slip(one, a + 0.22, b - 0.22, FLOOR + 0.9, FLOOR + 4.5, 0.12, 0.14, fit.tone(0x6B4A3E if not royal else 0x5A466E, 0.05), 0.08)
+    th.slip(one, -e, e, FLOOR, FLOOR + 0.6, 0.1, 0.24, fit.OAK_DARK, 0.05), th.slip(one, -e, e, FLOOR + 4.8, FLOOR + 5.2, 0.1, 0.34, fit.OAK, 0.06)
+    th.plaster(one, (-e, e), (FLOOR + 5.2, 15.9), 0.02, 0xD6CCC4 if not royal else 0xDCD3E0, 3)
+    th.course(one, -e, e, 15.9, 1.0, 0, 0.6, pale, 4.0, gold=GOLD if royal else None)
+    m = max(2, round(long / 5.2))
+    for k in range(1, m):  # slim posts between the windows
+        x = -e + long * k / m
+        if all(abs(-x - w) > 3 for w in windows):
+            th.slip(one, x - 0.4, x + 0.4, FLOOR + 5.2, 15.9, 0, 0.45, fit.OAK_DARK if not royal else pale, 0.08), th.slip(one, x - 0.7, x + 0.7, 14.9, 15.9, 0, 0.7, GOLD, 0.1)
+    return fit.put(s, one, (0, 0, -THICK), 180), light
 
 
 def post(s, x, z, royal):
@@ -435,14 +449,12 @@ def walls(wide, royal):
         light.add(b, at, yaw)
     for side in (-1, 1):
         post(s, side * (wide / 2 - 1.1), BACK + 1.1, royal)
-    # What the roof hangs on: a band of light all round, and lamps over the room.
+    # What the roof rests on: a plain stone band all round.
     for x, z, w, d in ((0, BACK + 1.2, wide - 3, 0.8), (0, FRONT - 1.2, wide - 3, 0.8), (wide / 2 - 1.2, 1.5, 0.8, 20), (1.2 - wide / 2, 1.5, 0.8, 20)):
-        light.box((x, HIGH + 0.75, z), (w, 0.8, d), LIGHT)
+        s.box((x, HIGH + 0.75, z), (w, 0.8, d), shade(STONE, 0.9))
     for side in (-1, 1):
-        light.add(crystal(0.8, 3.2), (side * wide * 0.24, 14.4, 3))
-        for x in (JAMB / 2, ):
-            _, b = panel(JAMB, royal, (0,))
-            light.add(b, (side * (wide / 2 - x), 0, FRONT))
+        _, b = panel(JAMB, royal, (0,))
+        light.add(b, (side * (wide / 2 - JAMB / 2), 0, FRONT))
     return s, light
 
 
@@ -474,10 +486,19 @@ def cover(wide, trim=IVORY):
     return s
 
 
-def sweep(s, wide, steps, colors, cut=5.2):
-    """A roof in plates: (in from the ends, in from the front, y) for each course, from the eaves up."""
-    w, d = wide / 2 + EAVE - 0.6, (FRONT - BACK) / 2 + 2.6
-    return shell(s, [(w - a, d - b, y) for a, b, y in steps], lambda i: tone(colors[i % len(colors)], 0.06), (FRONT + BACK) / 2, cut)
+def sweep(s, wide, steps, colors):
+    """A tiled roof: (in from the ends, in from the front, y) for each bend of it, from the eaves up."""
+    w, d, z = wide / 2 + EAVE - 0.6, (FRONT - BACK) / 2 + 2.6, (FRONT + BACK) / 2
+    shell(s, [(w - a - 0.1, d - b - 0.1, y - 0.12) for a, b, y in steps], shade(colors[0], 0.7), z, 0)
+    rows = [(w - a, d - b, y) for a, b, y in steps]
+    for (w0, d0, y0), (w1, d1, y1) in zip(rows, rows[1:]):
+        for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # left and right as seen from outside
+            at = lambda a, b, y, e, sx=sx, sz=sz: (sx * a + sz * e * a, y, z + sz * b - sx * e * b)  # noqa: E731
+            th.slope(s, None, at(w0, d0, y0, -1), at(w0, d0, y0, 1), at(w1, d1, y1, -1), at(w1, d1, y1, 1), (*colors, shade(colors[0], 1.1)), 0.0, 1.8, 2.2)
+    for a in (-1, 1):
+        for b in (-1, 1):
+            fit.bar(s, [(a * w_, y + 0.2, z + b * d_) for w_, d_, y in rows], 0.36, GOLD, 6)
+    return s
 
 
 def corner_horns(s, wide, color=GOLD, high=7, reach=1.0):
@@ -596,12 +617,17 @@ def smith_roof():
 def skiff_roof():
     """An upturned hull with two sails of plate, for the skiffs and mounts."""
     s = cover(56)
-    for i, (y0, y1, a, b) in enumerate(((22, 25, 0, 1.6), (25, 29, 1.6, 5.2), (29, 32.5, 5.2, 11))):
-        for k in range(6):
-            x0, x1 = -30.4 + k * 60.8 / 6, -30.4 + (k + 1) * 60.8 / 6
+    line = [(np.interp(q, (0, 1, 2, 3), (22, 25, 29, 32.5)), np.interp(q, (0, 1, 2, 3), (0, 1.6, 5.2, 11))) for q in np.linspace(0, 3, 10)]
+    for i, ((y0, a), (y1, b)) in enumerate(zip(line, line[1:])):  # nine strakes of planks
+        for k in range(7):
+            x0, x1 = np.clip((-30.4 + (k - 0.5 * (i % 2)) * 60.8 / 6 + 0.06, -30.4 + (k + 1 - 0.5 * (i % 2)) * 60.8 / 6 - 0.06), -30.4, 30.4)
+            if x1 - x0 < 0.5:
+                continue
+            a_ = a - 0.35  # each laps over the one below
             for side in (-1, 1):
                 t = lambda x: 1 - 0.3 * (x / 31) ** 2  # noqa: E731  narrower towards bow and stern
-                s.hull([(x, y, 1.5 + side * q * t(x)) for x in (x0, x1) for y, q in ((y0, 14 - a), (y1, 14 - b), (y0, 0), (y1, 0))], tone((MOSS, shade(MOSS, 1.12), shade(TEAL, 0.9))[i], 0.06))
+                s.hull([(x, y, 1.5 + side * q * t(x)) for x in (x0, x1) for y, q in ((y0, 14 - a_), (y1, 14 - b), (y0, 13 - a), (y1, 13 - b))], tone((MOSS, shade(MOSS, 1.12), shade(TEAL, 0.9))[i // 3], 0.09))
+    s.hull([(x, y, 1.5 + z) for x, k in ((-30.2, 0.7), (0, 0.98), (30.2, 0.7)) for y, z in ((22, 13.2 * k), (22, -13.2 * k), (25, 11.6 * k), (25, -11.6 * k), (29, 8 * k), (29, -8 * k), (32.4, 2.4 * k), (32.4, -2.4 * k))], shade(MOSS, 0.7))
     s.hull([(x, y, 1.5 + z) for x, y, z in ((-27, 32.4, 1), (27, 32.4, 1), (-27, 32.4, -1), (27, 32.4, -1), (-33, 36, 0), (33, 36, 0), (-20, 34, 0), (20, 34, 0))], GOLD)
     for x, high in ((-11, 17), (9, 21)):
         for k in range(3):
@@ -615,6 +641,14 @@ def skiff_roof():
             s.hull([p + (side * x, y, z) for x, y in ((0.4, -1.8 + k * 0.9), (0.4, -0.6 + k * 0.9), (5.4 + k * 1.1, 0.4 + k * 1.9), (4.2 + k * 1.1, -0.9 + k * 1.7)) for z in (0.1 + k * 0.16, 0.6 + k * 0.16)], IVORY if k % 2 else GOLD)
     s.add(crystal(1.2, 6), p + (0, 0, 0.8))
     return s
+
+
+def crate(s, at, size, yaw=0, color=IVORY):
+    """The strong-box on the storehouse's roof: gold corners and a band of colour."""
+    s.box((at[0], at[1] + size / 2, at[2]), (size * 0.92, size * 0.92, size * 0.92), color, yaw)
+    for h in (0.09, 0.91):
+        s.box((at[0], at[1] + size * h, at[2]), (size, size * 0.18, size), GOLD if h > 0.5 else DARK, yaw)
+    return s.box((at[0], at[1] + size / 2, at[2]), (size * 0.98, size * 0.2, size * 0.98), INDIGO, yaw)
 
 
 def store_roof():
@@ -640,7 +674,7 @@ def granary_roof():
     sweep(s, 46, [(-0.6, -0.6, 22), (2.4, 3, 23.6), (4.4, 6.4, 26)], (shade(GRAIN, 0.72), GOLD))
     for x, k in ((-14, 0.88), (0, 1.12), (14, 0.88)):
         rings = [(5, 0), (6.6, 3), (6.8, 6.4), (5.4, 10), (5.4, 10.8), (7, 11.2), (7.2, 12), (4.4, 15), (1.8, 19), (0.05, 25)]
-        lathe(s, (x, 25.4, 1.5), [(a * k, b * k) for a, b in rings], lambda i, j: (IVORY, tone(IVORY, 0.04) if j % 2 else tone(GRAIN, 0.05), IVORY, GOLD, DARK, GOLD, shade(ROSE_RED, 0.8), shade(ROSE_RED, 0.92), GOLD)[i], 10)
+        lathe(s, (x, 25.4, 1.5), [(a * k, b * k) for a, b in rings], lambda i, j: (IVORY, tone(IVORY, 0.04) if j % 2 else tone(GRAIN, 0.05), IVORY, GOLD, DARK, GOLD, shade(ROSE_RED, 0.8), shade(ROSE_RED, 0.92), GOLD)[i], 20)
     corner_horns(s, 46)
     p = crest(s, 4.6, 24.4, shade(MOSS, 0.75))
     for x, high in ((-2.2, 4.4), (0, 6), (2.2, 4.4)):  # ears of corn
@@ -658,7 +692,7 @@ def royal_roof():
     sweep(s, 52, [(-0.6, -0.6, 22), (1.6, 2.2, 23.8), (3.4, 4.6, 26.6)], (INDIGO, VIOLET))
     for x, k in ((-14.5, 0.86), (14.5, 0.86), (0, 1.2)):
         rings = [(9, 0), (9.4, 1), (9.6, 4), (8.4, 7.4), (5.4, 10.6), (2.4, 13.6), (0.9, 18), (0.05, 24)]
-        lathe(s, (x, 26, 1.5), [(a * k, b * k) for a, b in rings], lambda i, j: GOLD if i in (0, 5, 6) else shade((INDIGO, VIOLET)[(j + (x == 0)) % 2], 1 + 0.03 * i), 12)
+        lathe(s, (x, 26, 1.5), [(a * k, b * k) for a, b in rings], lambda i, j: GOLD if i in (0, 5, 6) else tone(shade((INDIGO, VIOLET)[(j // 2 + (x == 0)) % 2], 1 + 0.03 * i), 0.04), 24)
     corner_horns(s, 52)
     p = crest(s, 5, 25)
     s.hull([p + (x, y, z) for x, y in ((-4, -2.6), (4, -2.6), (4.4, -0.8), (-4.4, -0.8)) for z in (0.1, 1.3)], GOLD)
@@ -691,252 +725,377 @@ def guest_roof():
 
 # ---------------------------------------------------------------- floors and what stands on them
 def base(wide, dark=STONE, pale=IVORY):
-    """Footing, step and floor. Everything fixed in the room is added to it."""
+    """Footing, step and floor."""
     s, w, d, z = Shape(), wide / 2, (FRONT - BACK) / 2, (FRONT + BACK) / 2
     shell(s, [(w + 0.9, d + 1.8, -9), (w + 0.9, d + 1.6, -0.6), (w + 0.7, d + 1.2, 0.2), (w + 0.7, d + 1.2, 0.5)], lambda i: DARK if i < 2 else GOLD, z, 0)
     s.box((0, 0.05, z), (wide - 0.6, 1.3, 2 * d - 0.6), shade(DARK, 0.9))
     door = door_wide(wide)
     s.box((0, -1.8, FRONT + 3), (door + 9, 4.5, 6.4), dark).box((0, -1.42, FRONT + 6.2), (door + 9.4, 3.9, 0.8), GOLD)  # the step before the door
-    nx, nz = round(wide / 6), 4
+    nx, nz = round(wide / 3), 8
     for i in range(nx):
         for k in range(nz):
             x = (-w + THICK + (wide - 2 * THICK) * i / nx, -w + THICK + (wide - 2 * THICK) * (i + 1) / nx)
             y = (BACK + THICK + (2 * d - THICK) * k / nz, BACK + THICK + (2 * d - THICK) * (k + 1) / nz)
-            s.hull([(a, h, b) for a in (x[0] + 0.1, x[1] - 0.1) for b in (y[0] + 0.1, y[1] - 0.1) for h in (0.5, FLOOR)], tone(dark if i in (0, nx - 1) or k in (0, nz - 1) else pale if (i + k) % 2 else shade(pale, 0.88), 0.03))
+            c = dark if i in (0, nx - 1) or k in (0, nz - 1) else shade(pale, 0.86) if (i + k) % 2 else shade(pale, 0.78)
+            s.hull([(a, h, b) for a in (x[0] + 0.05, x[1] - 0.05) for b in (y[0] + 0.05, y[1] - 0.05) for h in (0.5, FLOOR)], tone(c, 0.05))
     return s
 
 
-def rug(s, x, z, w, d, color, edge=GOLD):
-    s.box((x, FLOOR + 0.05, z), (w, 0.14, d), edge)
-    return s.box((x, FLOOR + 0.1, z), (w - 1, 0.16, d - 1), color)
-
-
-def crate(s, at, size, yaw=0, color=IVORY):
-    """A strong-box: gold corners and a band of colour, not planks."""
-    s.box((at[0], at[1] + size / 2, at[2]), (size * 0.92, size * 0.92, size * 0.92), color, yaw)
-    for h in (0.09, 0.91):
-        s.box((at[0], at[1] + size * h, at[2]), (size, size * 0.18, size), GOLD if h > 0.5 else DARK, yaw)
-    return s.box((at[0], at[1] + size / 2, at[2]), (size * 0.98, size * 0.2, size * 0.98), INDIGO, yaw)
-
-
-def jar(s, x, z, r, high, color, y=FLOOR):
-    return lathe(s, (x, y, z), [(r * 0.7, 0), (r, high * 0.3), (r * 0.95, high * 0.65), (r * 0.6, high * 0.85), (r * 0.72, high * 0.9), (r * 0.66, high)], lambda i, k: (DARK, color, shade(color, 1.08), GOLD, GOLD)[i], 8)
-
-
-def table(s, x, z, w, d, top=IVORY, high=3.0, yaw=0):
+# What stands in the rooms is drawn on y = 0, their floor: the back wall is at z = -7.6, the front one at 10.6, the ceiling 17 up.
+def chandelier(s, g, x, z, y=9.6, r=2.6):
+    """A brass ring of eight candles on three chains."""
     one = Shape()
-    one.box((0, high - 0.25, 0), (w, 0.5, d), top).box((0, high - 0.7, 0), (w - 0.8, 0.4, d - 0.8), GOLD)
-    for side in (-1, 1):
-        one.hull([(side * (w / 2 - a), y, b) for a, y in ((1, 0), (2.2, 0), (0.7, high - 0.8), (1.6, high - 0.8)) for b in (-d * 0.32, d * 0.32)], INDIGO)
-    return s.add(one, (x, FLOOR, z), yaw)
+    fit.hoop(one, (0, 0, 0), r, 0.18, 0.34, fit.BRASS, 24)
+    fit.turned(one, (0, 2.2, 0), [(0.1, 0), (0.4, 0.3), (0.2, 0.7), (0.3, 1.1), (0.05, 1.4)], fit.BRASS, 10)
+    for k in range(3):
+        a = k * math.pi * 2 / 3
+        fit.bar(one, [(math.sin(a) * r, 0.3, math.cos(a) * r), (0, 2.6, 0)], 0.05, fit.IRON, 5)
+    fit.chain(one, (0, 3.4, 0), (0, 17 - y, 0), 0.34)
+    fit.put(s, one, (x, y, z))
+    for k in range(8):
+        a = (k + 0.5) * math.pi / 4
+        fit.turned(s, (x + math.sin(a) * r, y + 0.3, z + math.cos(a) * r), [(0.12, 0), (0.34, 0.12), (0.36, 0.2)], fit.BRASS, 8)
+        fit.candle(s, g, (x + math.sin(a) * r, y + 0.46, z + math.cos(a) * r), 0.6)
 
 
-def seat(s, x, z, r=1.1, color=VIOLET):
-    return lathe(s, (x, FLOOR, z), [(r * 0.8, 0), (r * 0.4, 0.8), (r, 1.5), (r, 1.9), (r * 0.8, 2.1)], lambda i, k: (GOLD, GOLD, color, color)[i], 8)
+def armour(s, at, yaw=0, cloth=0x4B467F, k=1.0):
+    """A suit of plate on its stand, as tall as who would wear it."""
+    one, steel = Shape(), fit.STEEL
+    for a in (0, 90):
+        fit.block(one, (0, 0.05, 0), (2.0, 0.24, 0.34), fit.OAK_DARK, 0.05, a)
+    fit.turned(one, (0, 0.2, 0), [(0.14, 0), (0.12, 4.4)], fit.OAK_DARK, 8)
+    fit.turned(one, (0, 2.35, 0), [(0.62, 0), (0.6, 0.35), (0.86, 1.1), (0.94, 1.6), (0.7, 2.05), (0.3, 2.25)], steel, 14, squash=0.68)
+    fit.turned(one, (0, 2.5, 0), [(0.68, 0), (0.68, 0.16)], fit.LEATHER, 14, squash=0.7)
+    for x in (-0.42, 0.42):  # tassets and greaves
+        for q in range(3):
+            fit.block(one, (x, 2.02 - 0.3 * q, 0.12), (0.72 - 0.05 * q, 0.36, 0.7 - 0.04 * q), shade(steel, 1.06 - 0.06 * q), 0.08)
+        fit.turned(one, (x * 0.8, 0.3, 0), [(0.2, 0), (0.24, 0.3), (0.19, 0.95), (0.27, 1.2)], shade(steel, 0.95), 9)
+    for x in (-1, 1):
+        for q in range(3):
+            fit.turned(one, (x * (0.98 + 0.07 * q), 4.05 - 0.26 * q, 0), [(0.46 - 0.03 * q, 0), (0.44 - 0.03 * q, 0.18), (0.2, 0.36)], shade(steel, 1.08 - 0.07 * q), 10)
+        fit.bar(one, [(x * 1.12, 3.6, 0), (x * 1.2, 2.9, 0.1), (x * 1.08, 2.1, 0.25)], 0.2, shade(steel, 0.92), 8)
+    one.hull([(x, y, z) for x, y in ((-0.5, 3.9), (0.5, 3.9), (0.62, 1.2), (-0.62, 1.2)) for z in (-0.72, -0.64)], cloth)
+    fit.block(one, (0, 3.35, 0.66), (0.34, 0.34, 0.08), fit.BRASS, 0.03, 0, 0, 45)
+    fit.helmet(one, (0, 4.62, 0))
+    return fit.put(s, one, at, yaw, k=k)
 
 
-def bed(s, x, z, w, long, cloth, yaw=0, grand=False):
-    """Head at -Z. A grand one has a canopy that hangs on two horns."""
-    one = Shape()
-    one.hull([(a * (w / 2 + e), y, b * (long / 2 + e)) for a in (-1, 1) for b in (-1, 1) for y, e in ((0, -0.6), (1.4, 0.3))], IVORY)
-    one.box((0, 1.65, 0), (w + 0.7, 0.5, long + 0.7), GOLD).box((0, 2.2, 0.2), (w, 0.9, long - 0.3), 0xF7F2EA)
-    one.box((0, 2.45, long * 0.14), (w + 0.35, 0.7, long * 0.68), cloth).box((0, 2.6, long * -0.16), (w + 0.8, 0.55, long * 0.1), shade(cloth, 1.25))
-    for k in ((-0.25, 0.25) if w > 5 else (0,)):
-        one.box((k * w, 2.95, -long * 0.38), (w * (0.42 if w > 5 else 0.7), 0.8, 1.6), PALE)
-    one.hull([(a, y, -long / 2 + b) for a, y in ((-w / 2, 0.8), (w / 2, 0.8), (-w / 2, 4.2), (w / 2, 4.2), (0, 6.4)) for b in (-0.9, -0.2)], INDIGO)
-    if grand:
-        for side in (-1, 1):
-            tube(one, [(side * (w / 2 + 0.4), 0, -long / 2, 0.6), (side * (w / 2 + 1), 6, -long / 2, 0.45), (side * (w / 2 + 0.2), 10.6, -long / 2 + 1.6, 0.35), (side * w * 0.3, 12.4, -long / 2 + 5, 0.15)], GOLD)
-        one.hull([(a, y, b) for a, y, b in ((-w / 2, 11, -long / 2 + 0.4), (w / 2, 11, -long / 2 + 0.4), (-w * 0.4, 11.6, 1), (w * 0.4, 11.6, 1), (0, 13, -long / 2 + 1), (0, 12.6, 0))], cloth)
-    return s.add(one, (x, FLOOR, z), yaw)
-
-
-def bunk(s, x, z):
-    """Two beds, the upper on a slab that hangs between gold posts."""
-    bed(s, x, z, 3.9, 7.4, INDIGO)
-    s.box((x, FLOOR + 6.6, z), (4.4, 0.6, 7.8), IVORY).box((x, FLOOR + 7.2, z), (3.9, 0.7, 7.4), PALE)
-    s.box((x, FLOOR + 7.5, z + 1), (4.1, 0.6, 5), VIOLET)
+def bunk(s, x, z, cloth):
+    """Two beds and a ladder."""
+    fit.bed(s, (x, 0, z), cover=cloth, wide=3.0)
+    fit.bed(s, (x, 4.5, z), cover=shade(cloth, 1.12), wide=3.0)
     for a in (-1, 1):
         for b in (-1, 1):
-            s.beam((x + a * 2.3, FLOOR, z + b * 3.9), (x + a * 2.3, FLOOR + 9.6, z + b * 3.9), 0.5, GOLD)
+            fit.block(s, (x + a * 1.62, 0, z + b * 3.1), (0.34, 7.0, 0.34), fit.OAK_DARK, 0.05)
+            fit.turned(s, (x + a * 1.62, 7.0, z + b * 3.1), [(0.12, 0), (0.24, 0.2), (0.05, 0.46)], fit.BRASS, 8)
+    for a in (-0.5, 0.5):
+        fit.bar(s, [(x + 0.7 + a, 0, z + 3.9), (x + 0.7 + a, 5.6, z + 3.3)], 0.1, fit.OAK, 6)
+    for q in range(5):
+        fit.bar(s, [(x + 0.2, 0.8 + q * 0.95, z + 3.82 - q * 0.1), (x + 1.2, 0.8 + q * 0.95, z + 3.82 - q * 0.1)], 0.08, fit.OAK_LIGHT, 6)
 
 
-def shelf(s, x, z, w, yaw=0, rows=(2.6, 5.8, 9), deep=2.2, load=None):
-    """Boards on two swept uprights. load is a list of colours for books and boxes standing on it."""
+def form(s, at, wide, yaw=0):
+    """A long bench."""
     one = Shape()
-    for side in (-1, 1):
-        one.hull([(side * (w / 2 + a), y, b) for a in (-0.35, 0.35) for y, b in ((0, deep / 2), (0, -deep / 2), (rows[-1] + 1.6, -deep / 2), (rows[-1] + 0.6, deep * 0.2))], INDIGO)
-    for y in rows:
-        one.box((0, y, 0), (w, 0.4, deep), IVORY)
-        x0 = -w / 2 + 0.8
-        while load and x0 < w / 2 - 1.6:
-            wide, high = rng.uniform(0.5, 1.3), rng.uniform(1.3, 2.3)
-            if rng.random() < 0.85:
-                one.box((x0 + wide / 2, y + 0.2 + high / 2, -0.2), (wide - 0.08, high, deep * 0.62), load[int(rng.integers(len(load)))])
-            x0 += wide
-    return s.add(one, (x, FLOOR, z), yaw)
+    for q in range(2):
+        fit.block(one, (0, 1.2, -0.27 + 0.54 * q), (wide, 0.18, 0.5), fit.tone(fit.OAK), 0.04)
+    for x in (-wide / 2 + 0.6, wide / 2 - 0.6):
+        fit.block(one, (x, 0, 0), (0.24, 1.2, 0.9), fit.OAK_DARK, 0.05)
+    fit.block(one, (0, 0.5, 0), (wide - 1.2, 0.2, 0.2), fit.OAK_DARK, 0.03)
+    return fit.put(s, one, at, yaw)
+
+
+def round_table(s, at, r, color=fit.OAK):
+    fit.turned(s, at, [(1.5, 0), (1.5, 0.2), (0.7, 0.45), (0.5, 0.8), (0.75, 1.4), (0.5, 1.8), (1.3, 2.0)], fit.OAK_DARK, 14)
+    fit.turned(s, (at[0], at[1] + 1.98, at[2]), [(r - 0.12, 0), (r, 0.08), (r, 0.2), (r - 0.06, 0.26)], color, 28)
+    fit.hoop(s, (at[0], at[1] + 2.0, at[2]), r, 0.06, 0.14, fit.BRASS, 28)
 
 
 def rack():
-    """Stands against a wall, facing +Z: three arms for blades and one for a shield. What hangs there is shown by the game."""
+    """Stands against a wall, facing +Z: three rests for blades and one for a shield. What hangs there is shown by the game."""
     s = Shape()
-    s.hull([(x, y, z) for x in (-4.6, 4.6) for y, z in ((0, -0.9), (0, 1.3), (0.9, -0.9), (0.9, 0.9))], DARK)
-    s.hull([(x, y, z) for x, y in ((-4.2, 0.9), (4.2, 0.9), (4.6, 8), (-4.6, 8), (0, 10.4)) for z in (-0.9, -0.4)], INDIGO)
-    s.box((0, 2.4, 0.1), (8.8, 0.5, 1.3), GOLD).box((0, 7, -0.05), (9, 0.5, 0.9), GOLD)
-    s.box((0, 4.6, -0.95), (6.4, 5.4, 0.35), VIOLET).box((0, 7.8, -0.95), (8.9, 0.5, 0.5), GOLD)  # its back, for racks that stand free
-    for side in (-1, 1):
-        tube(s, [(side * 4.6, 0, 0, 0.55), (side * 5, 6, 0, 0.45), (side * 4.7, 10, 0.2, 0.3), (side * 3.8, 12, 0.5, 0.08)], IVORY)
-    return s.add(star(1.3, (GOLD, IVORY), 4, 0.35, 0.3, flat=False), (0, 8.9, -0.4))
+    for x in (-3.6, 3.6):
+        fit.block(s, (x, 0, 0), (0.4, 6.2, 0.4), fit.OAK_DARK, 0.06), fit.block(s, (x, 0, 0.3), (0.5, 0.36, 1.8), fit.OAK_DARK, 0.08)
+        fit.turned(s, (x, 6.2, 0), [(0.14, 0), (0.3, 0.25), (0.06, 0.6)], fit.BRASS, 9)
+    for k in range(9):
+        fit.block(s, (-3.0 + 0.75 * k, 0.7, -0.14), (0.7, 5.0, 0.14), fit.tone(fit.OAK, 0.09), 0.04)
+    for y in (0.9, 3.9, 5.5):
+        fit.block(s, (0, y, 0.08), (7.0, 0.36, 0.34), fit.OAK_DARK, 0.06)
+    fit.block(s, (-1.2, 1.2, 0.42), (4.2, 0.2, 0.7), fit.OAK_DARK, 0.05)  # the points stand here
+    for x in (-2.8, -1.5, -0.2):
+        for a in (-0.2, 0.2):
+            fit.bar(s, [(x + a, 4.05, 0.2), (x + a, 4.0, 0.62), (x + a, 4.2, 0.72)], 0.05, fit.BRASS, 5)
+    for y in (2.0, 4.1):
+        fit.bar(s, [(2.0, y, 0.1), (2.0, y - 0.05, 0.34), (2.0, y + 0.15, 0.4)], 0.07, fit.BRASS, 6)
+    return s
 
 
-RACK_SLOTS = (("BLADE_1", -3.1, "WD_STAND_IN_BLADE"), ("BLADE_2", -1.2, "WD_STAND_IN_BLADE"), ("BLADE_3", 0.7, "WD_STAND_IN_BLADE"), ("SHIELD", 3, "WD_STAND_IN_SHIELD"))
+RACK_SLOTS = (("BLADE_1", -2.8, "WD_STAND_IN_BLADE"), ("BLADE_2", -1.5, "WD_STAND_IN_BLADE"), ("BLADE_3", -0.2, "WD_STAND_IN_BLADE"), ("SHIELD", 2.0, "WD_STAND_IN_SHIELD"))
 
 
 def barracks_room():
-    s = base(52)
-    for x in (-20.4, -13.6, 13.6, 20.4):
-        bunk(s, x, -3.4)
-        s.box((x + 3.4 * (1 if x < 0 else -1), FLOOR + 0.9, -5.8), (2, 1.8, 2.6), VIOLET).box((x + 3.4 * (1 if x < 0 else -1), FLOOR + 1.9, -5.8), (2.2, 0.4, 2.8), GOLD)
-    for x in (-17,):
-        table(s, x, 5.6, 10, 3.2)
-        for k in (-3.4, 0, 3.4):
-            for z in (3, 8.2):
-                seat(s, x + k, z, 0.9, INDIGO)
-    rug(s, 0, 1, 11, 14, INDIGO)
-    s.add(star(4, (GOLD, IVORY), 8, 0.36, 0.06), (0, FLOOR + 0.18, 1))
-    return s
+    s, g = Shape(), Shape()
+    for k, x in enumerate((-20.4, -14.6, -8.8, 8.8, 14.6, 20.4)):
+        c = (0x4B467F, 0x3F7F86, 0x7B3F4E)[k % 3]
+        bunk(s, x, -4.2, c)
+        fit.chest(s, (x - 0.9, 0, 0.7), 0, 1.7)
+    for x in (-19.6, -11.6):
+        fit.table(s, (x, 0, 6.6), 6.6, 2.6)
+        form(s, (x, 0, 4.6), 6.0), form(s, (x, 0, 8.6), 6.0)
+        fit.candle(s, g, (x, 2.24, 6.6))
+        for q, z in ((-2.2, 6.0), (1.9, 7.2), (0.9, 5.9)):
+            fit.mug(s, (x + q, 2.24, z))
+    fit.plate(s, (-18.4, 2.24, 7.0)), fit.loaf(s, (-18.4, 2.3, 7.0)), fit.plate(s, (-12.8, 2.24, 6.2))
+    armour(s, (12.2, 0, 7.4), -160), armour(s, (16.2, 0, 8.2), -175, 0x7B3F4E)
+    fit.barrel(s, (22.0, 0, 9.0), 0.9), fit.stool(s, (8.6, 0, 8.4)), fit.grindstone(s, (20.4, 0, 7.4), 200)
+    fit.rug(s, (0, 0.06, 1.8), 7.6, 12, (0x4B467F, 0xC79C54, 0x7B3F4E))
+    chandelier(s, g, -14, 4.5), chandelier(s, g, 13, 4.5)
+    return base(52), s, g
 
 
 def hall_room():
     """The wardens meet round a table that shows the land."""
-    s = base(46, shade(TEAL, 0.8))
-    rug(s, 0, 1.4, 19, 17, shade(TEAL, 0.62))
-    lathe(s, (0, FLOOR, 0.6), [(3, 0.2), (1.8, 1.2), (4.6, 2.5), (5, 2.8), (5, 3.3), (4.4, 3.35)], lambda i, k: (DARK, INDIGO, GOLD, GOLD, IVORY)[i], 12)
-    s.add(star(4, (GOLD, VIOLET), 8, 0.4, 0.1), (0, FLOOR + 3.36, 0.6))
-    for k in range(7):
-        a = math.radians(-135 + 45 * k)
-        seat(s, math.sin(a + math.pi) * 7.6, 0.6 + math.cos(a + math.pi) * 6.6, 1.1, TEAL)
+    s, g = Shape(), Shape()
+    fit.rug(s, (0, 0.06, 1.0), 17, 14, (0x2F5F66, 0xC79C54, 0x3F7F86))
+    round_table(s, (0, 0, 1.0), 4.4)
+    fit.turned(s, (0, 2.24, 1.0), [(3.5, 0), (3.5, 0.05)], 0xD9C99A, 26)  # the map, its hills and towns in the round
+    q = np.random.default_rng(4)
+    for k in range(26):
+        a, r = q.uniform(0, 6.28), 3.1 * math.sqrt(q.uniform(0.02, 1))
+        x, z = math.sin(a) * r, 1.0 + math.cos(a) * r
+        if k % 3 == 0:
+            fit.turned(s, (x, 2.28, z), [(q.uniform(0.3, 0.6), 0), (0.2, 0.2), (0.02, q.uniform(0.3, 0.7))], (0x7E8A62, 0x8D8798, 0xA9825A)[k // 3 % 3], 7)
+        else:
+            fit.block(s, (x, 2.28, z), (0.16, 0.16, 0.16), (0x7B3F4E, 0x4B467F)[k % 2], 0.02, q.uniform(0, 90))
+    for k in range(8):
+        a = (k + 0.5) * math.pi / 4
+        fit.chair(s, (math.sin(a) * 5.7, 0, 1.0 + math.cos(a) * 5.7), math.degrees(a) + 180, cover=0x3F7F86)
     for side in (-1, 1):
-        shelf(s, side * 19.2, 2, 13, -side * 90, load=(INDIGO, VIOLET, TEAL, GOLD, IVORY))
-        lathe(s, (side * 14, FLOOR, -5.8), [(1.6, 0), (1.6, 1), (1, 1.4), (1.3, 4.6), (1.8, 6), (0.9, 7), (1, 8.4), (0.1, 9.4)], lambda i, k: (DARK, GOLD, STEEL, STEEL, GOLD, STEEL, STEEL)[i], 8)  # suits of the old wardens
-    shield(s, (0, 9.4, -7.5), 4.4, shade(TEAL, 0.8))
-    return s
+        for z in (-3.4, 1.0, 5.4):
+            fit.shelves(s, (side * 19.4, 0, z), 4.2, 6.2, 1.2, -90 * side)
+        armour(s, (side * 11.4, 0, -5.9), 0, 0x2F5F66), armour(s, (side * 15.2, 0, -5.9), 0, 0x7B3F4E)
+        fit.table(s, (side * 13.6, 0, 5.4), 4.0, 2.2, 90), fit.chair(s, (side * 11.6, 0, 5.4), 90 * side, cover=0x3F7F86)
+        fit.candle(s, g, (side * 13.6, 2.24, 4.2)), fit.book(s, (side * 13.6, 2.3, 5.8), (0.9, 0.2, 1.2), 0x7B3F4E)
+    fit.shield(s, (0, 6.6, -6.95), 0, 0, 0, 0x2F5F66, k=2.0)
+    for side in (-1, 1):
+        fit.sword(s, (side * 4.6, 7.0, -6.95)), fit.axe(s, (side * 6.8, 7.2, -6.95))
+    chandelier(s, g, 0, 1.0, 10.4, 3.6)
+    return base(46, shade(TEAL, 0.8)), s, g
 
 
 def armoury_room():
-    s = base(46, shade(STEEL, 0.9))
-    for x in (-8, 8):  # armour on its stand
-        lathe(s, (x, FLOOR, 1.5), [(2.4, 0), (2.4, 0.8), (0.5, 1.2), (0.5, 3), (1.3, 3.6), (2, 6), (0.7, 6.7), (1.15, 7.2), (1.2, 8.7), (0.3, 9.8)], lambda i, k: (DARK, GOLD, INDIGO, STEEL, STEEL, INDIGO, GOLD, STEEL, STEEL)[i], 8)
-        s.box((x, FLOOR + 8, 2.6), (1.5, 0.35, 0.4), DARK).hull([(x + a, FLOOR + y, 1.5 + z) for a in (-0.2, 0.2) for y, z in ((8.6, 1.3), (8.8, -1.2), (11, 0.6), (11.4, -1.4), (9.6, -2.2))], VIOLET)
-        for side in (-1, 1):
-            s.hull([(x + side * a, FLOOR + y, 1.5 + z) for a, y in ((1.4, 6.4), (3, 6), (2.8, 5), (1.6, 5)) for z in (-0.9, 0.9)], GOLD)
-    table(s, 0, -4.4, 9, 3, shade(STEEL, 1.1))
-    return s
+    s, g = Shape(), Shape()
+    for k, (x, z) in enumerate(((-9.6, 2.6), (-4.6, 0.6), (4.6, 0.6), (9.6, 2.6))):
+        fit.block(s, (x, 0, z), (3.0, 0.5, 3.0), 0x6B6580, 0.1), fit.block(s, (x, 0.5, z), (2.6, 0.2, 2.6), fit.BRASS, 0.05)
+        armour(s, (x, 0.7, z), (-1 if x > 0 else 1) * 14, (0x4B467F, 0x7B3F4E, 0x3F7F86, 0x9C7A3A)[k])
+    fit.workbench(s, (0, 0, -6.4), 8.0)
+    fit.tool_board(s, (0, 4.4, -6.95), 7.0)
+    for x in (-6.4, 6.4):
+        fit.barrel(s, (x, 0, -6.4), 0.9)
+        for k in range(4):  # spears and swords stand in the barrels
+            fit.sword(s, (x + 0.3 * math.sin(k * 1.6), 2.0, -6.4 + 0.3 * math.cos(k * 1.6)), 50 * k, 8, 6 - 4 * k)
+    for x in (-15.6, 15.6):
+        fit.chest(s, (x, 0, 8.4), 180), fit.crate(s, (x + 3.0, 0, 8.4), 2.0, 12)
+    for k, x in enumerate((-10.0, -7.8, 7.8, 10.0)):
+        fit.shield(s, (x, 7.0, -6.95), field=(0x7B3F4E, 0x3F7F86, 0x4B467F, 0x5E8450)[k])
+    fit.rug(s, (0, 0.06, 6.6), 12, 5, (0x4B467F, 0xC79C54, 0x2F3A5C))
+    chandelier(s, g, -9, 3.4), chandelier(s, g, 9, 3.4)
+    return base(46, shade(STEEL, 0.9)), s, g
 
 
 def smith_room():
     """Hearth at the back, with a hood that goes up into the chimney; anvils in reach of it."""
-    s = base(46, shade(DARK, 1.2), STONE)
-    s.hull([(x, FLOOR + y, z) for x, z in ((-6, -7.3), (6, -7.3), (5, -0.6), (-5, -0.6)) for y in (0, 2.6)], DARK)
-    s.box((0, FLOOR + 2.9, -4.6), (11.6, 0.6, 5.8), GOLD)
+    s, g, pale = Shape(), Shape(), 0x8F899A
+    s.box((0, 1.2, -5.2), (8.6, 2.4, 4.4), 0x55506A)
+    th.stones(s, (-4.4, 4.4), (0, 2.2), -3.0, pale, 1.0, 1.9)
     for side in (-1, 1):
-        s.hull([(side * x, FLOOR + y, z) for x in (4.6, 6.2) for y, z in ((3.2, -7.3), (3.2, -2.6), (9, -7.3), (9, -3.4))], tone(STONE))
-    s.hull([(x, FLOOR + y, z) for x, y, z in ((-7, 9, -7.3), (7, 9, -7.3), (-7, 9, -1.4), (7, 9, -1.4), (-3, 16.6, -5.6), (3, 16.6, -5.6), (-3, 16.6, -2), (3, 16.6, -2))], shade(STONE, 0.9))
-    s.box((0, FLOOR + 9.2, -4.3), (14.6, 0.8, 6.4), GOLD)
-    for x in (-7.6, 7.6):  # anvils
-        s.hull([(x + a, FLOOR + y, 3 + b) for a, y in ((-1.3, 0), (1.3, 0), (0.9, 1.7), (-0.9, 1.7)) for b in (-0.9, 0.9)], DARK)
-        s.hull([(x + a, FLOOR + y, 3 + b) for a, y in ((-3.1, 3), (2, 3), (2, 2.2), (0.9, 1.7), (-1, 1.7)) for b in (-0.85, 0.85)], STEEL)
-    s.box((14.4, FLOOR + 1.1, 1), (3, 2.2, 8), IVORY).box((14.4, FLOOR + 2.05, 1), (2.2, 0.4, 7.2), LIGHT)  # quench trough
-    table(s, -15.6, -4.6, 9, 3.4, shade(STONE, 1.1))
-    for k in range(4):
-        s.box((-18.4 + k * 1.9, FLOOR + 3.3, -4.6), (0.6, 0.5, 2.4), (STEEL, GOLD)[k % 2], yaw=20 * k)
-    return s
+        one = Shape()
+        th.stones(one, (-2.3, 2.3), (0, 2.2), 0, pale, 1.0, 1.9)
+        fit.put(s, one, (side * 4.4, 0, -5.3), 90 * side)
+        fit.block(s, (side * 4.0, 2.6, -6.6), (1.0, 4.4, 1.8), pale, 0.1), fit.block(s, (side * 4.0, 2.6, -3.6), (0.7, 4.0, 0.7), fit.OAK_DARK, 0.08)
+    th.course(s, -4.7, 4.7, 2.2, 0.4, -3.0, 0.3, 0xB9B2C8, 1.9)
+    s.box((0, 2.4, -5.3), (7.0, 0.3, 3.6), 0x201C28)
+    fit.heap(s, (0, 2.5, -5.2), 5.6, 0.7, 2.8, fit.COAL, 70, 0.55)
+    s.hull([(x, y, z) for x, y, z in ((-4.8, 7.0, -7.4), (4.8, 7.0, -7.4), (-4.8, 7.0, -2.8), (4.8, 7.0, -2.8), (-2.0, 13.0, -7.0), (2.0, 13.0, -7.0), (-2.0, 13.0, -3.8), (2.0, 13.0, -3.8))], 0x7C768C)
+    fit.block(s, (0, 6.6, -5.1), (10.2, 0.5, 4.9), fit.OAK_DARK, 0.1), s.box((0, 15, -5.4), (4.0, 4.4, 3.2), 0x7C768C)
+    fit.bellows(s, (-6.8, 1.9, -5.0), 90)
+    for x, yaw in ((-3.4, 20), (4.6, -30)):
+        fit.anvil_on_stump(s, (x, 0, 1.4), yaw)
+    fit.hammer(s, (4.7, 2.4, 1.4), 40, 90), fit.tongs(s, (-3.0, 2.42, 1.2), 70)
+    fit.barrel(s, (8.2, 0, -3.4), 1.1, inside=0x35506E), fit.bucket(s, (6.6, 0, -1.0), inside=0x35506E)
+    fit.workbench(s, (-14.0, 0, -6.4), 8.0), fit.tool_board(s, (9.2, 4.6, -6.95), 5.4)
+    fit.grindstone(s, (13.2, 0, 3.0), -60)
+    fit.ingots(s, (10.6, 0, -6.2)), fit.ingots(s, (-8.6, 0, -6.0), 90, 0xB98A3E)
+    fit.logs(s, (-18.8, 0, -1.0), 4, 3.0, yaw=90), fit.crate(s, (18.4, 0, 8.6), 2.2, 10), fit.crate(s, (15.8, 0, 8.8), 1.8, -8)
+    fit.sack(s, (19.0, 0, 5.8)), fit.stool(s, (-10.8, 0, -3.4))
+    for k in range(5):
+        fit.horseshoe(s, (-11.6 + 1.0 * k, 8.4, -6.95), 0, 0, 0)
+    for x in (-9.5, 9.5):
+        chandelier(s, g, x, 3.6, 10)
+    return base(46, shade(DARK, 1.2), STONE), s, g
 
 
 def mounts_room():
-    """Two stalls on the left; the skiff's cradle of rings on the right."""
-    s = base(56, shade(MOSS, 0.9))
-    for z in (-7.4 + 8.4,):
-        s.hull([(x, FLOOR + y, z + b) for x, y in ((-25.4, 0), (-13, 0), (-13, 4), (-25.4, 6.6)) for b in (-0.35, 0.35)], IVORY)
-        s.beam((-25.4, FLOOR + 6.9, z), (-12.8, FLOOR + 4.3, z), 0.9, GOLD)
-    for z in (1, 9.6):
-        lathe(s, (-13, FLOOR, z), [(0.8, 0), (0.6, 5), (1, 5.6), (0.1, 7.6)], lambda i, k: (IVORY, GOLD, INDIGO)[i], 8)
-    for z in (-3.6, 5.6):
-        s.hull([(x, FLOOR + y, z + b * k) for x, y, k in ((-25.4, 1, 0.8), (-23.4, 1, 0.8), (-25.4, 3.2, 1), (-22.6, 3.2, 1)) for b in (-2.6, 2.6)], INDIGO)
-        s.hull([(-24 + a, FLOOR + y, z + b) for a, y, b in ((-1, 3.1, -2), (1, 3.1, -2), (-1, 3.1, 2), (1, 3.1, 2), (0, 4.2, 0))], GRAIN)
-        rug(s, -18, z, 7, 6.4, GRAIN, shade(GRAIN, 0.85))
-    for z in (-3.6, 6.4):
-        s.hull([(14 + x, FLOOR + y, z + b) for x, y in ((-4.4, 0), (4.4, 0), (3, 1), (-3, 1)) for b in (-0.9, 0.9)], DARK)
+    """Two stalls on the left; the skiff's cradle on the right."""
+    s, g = Shape(), Shape()
+    for z in (-7.2, 1.2, 9.8):  # the stalls: posts, boards and a rail
+        for x in (-25.2, -19.2, -13.2):
+            fit.block(s, (x, 0, z), (0.5, 5.4 if x > -20 else 6.4, 0.5), fit.OAK_DARK, 0.07)
+        for q in range(4):
+            fit.block(s, (-19.2, 0.4 + 0.95 * q, z), (12.0, 0.8, 0.22), fit.tone(fit.OAK, 0.09), 0.05)
+        fit.block(s, (-19.2, 4.4, z), (12.4, 0.34, 0.5), fit.OAK_DARK, 0.07)
+        fit.turned(s, (-13.2, 5.4, z), [(0.2, 0), (0.4, 0.3), (0.08, 0.8)], fit.BRASS, 9)
+    for z in (-3.0, 5.6):
+        for q in range(3):  # a manger with hay
+            fit.block(s, (-22.9, 1.0 + 0.5 * q, z), (0.2, 0.46, 5.4), fit.tone(fit.OAK, 0.08), 0.04)
+        fit.block(s, (-24.0, 0.9, z), (2.2, 0.2, 5.4), fit.OAK_DARK, 0.04)
+        fit.heap(s, (-24.0, 1.6, z), 2.0, 1.2, 5.0, 0xC9A44E, 60, 0.5)
+        fit.heap(s, (-18.4, 0, z), 7.4, 0.28, 5.4, 0xBE9C50, 90, 0.7, seed=3)
+        fit.bucket(s, (-14.4, 0, z + 2.4), inside=0x35506E)
+    fit.bar(s, [(-13.2, 3.2, -7.0), (-13.2, 2.9, -3.0), (-13.2, 3.2, 1.0)], 0.12, fit.ROPE, 6)
+    for z in (-2.6, 5.4):  # the cradle
+        fit.block(s, (14, 0, z), (9.4, 0.5, 1.2), fit.OAK_DARK, 0.1), fit.block(s, (14, 0.5, z), (5.0, 0.4, 0.9), fit.OAK, 0.08)
         for side in (-1, 1):
-            tube(s, [(14 + side * 3.4, FLOOR + 0.8, z, 0.6), (14 + side * 4.6, FLOOR + 3, z, 0.5), (14 + side * 4.2, FLOOR + 5.2, z, 0.12)], GOLD)
-    shelf(s, 1, -6.2, 12, load=(MOSS, TEAL, IVORY, GOLD))
-    return s
+            fit.bar(s, [(14 + side * 3.2, 0.6, z), (14 + side * 4.4, 2.4, z), (14 + side * 4.0, 4.8, z)], 0.24, fit.OAK, 8), fit.bar(s, [(14 + side * 4.4, 0.4, z), (14 + side * 3.7, 1.6, z)], 0.16, fit.OAK_DARK, 6)
+            fit.turned(s, (14 + side * 4.0, 4.7, z), [(0.34, 0), (0.34, 0.24), (0.1, 0.6)], fit.BRASS, 10)
+    fit.shelves(s, (-3.6, 0, -6.3), 6.0, 7.4, 1.4, 0), fit.shelves(s, (3.4, 0, -6.3), 6.0, 7.4, 1.4, 0)
+    fit.workbench(s, (22.4, 0, -5.6), 6.0, 0), fit.barrel(s, (24.2, 0, 1.0)), fit.barrel(s, (24.0, 0, 3.4), 0.85), fit.crate(s, (23.6, 0, 8.8), 2.2, 9)
+    fit.bar(s, [(-10.8, 2.7, 8.4), (-3.2, 2.7, 8.4)], 0.24, fit.OAK, 8)  # saddles on a trestle
+    for x in (-10.2, -3.8):
+        for a in (-1, 1):
+            fit.bar(s, [(x, 2.7, 8.4), (x, 0, 8.4 + a * 1.1)], 0.17, fit.OAK_DARK, 6)
+    for k in range(3):
+        x, c = -8.9 + 1.9 * k, (fit.LEATHER, 0x7A4A30)[k % 2]
+        for a in (-1, 1):  # flap, girth and stirrup
+            fit.block(s, (x, 1.5, 8.4 + a * 0.42), (1.3, 1.5, 0.14), shade(c, 0.85), 0.05, 0, a * -12)
+            fit.bar(s, [(x + 0.1, 1.9, 8.4 + a * 0.62), (x + 0.1, 0.9, 8.4 + a * 0.72)], 0.05, fit.OAK_DARK, 5)
+            fit.hoop(s, (x + 0.1, 0.7, 8.4 + a * 0.72), 0.2, 0.05, 0.12, fit.STEEL, 10, 0, 90)
+        for q, (w, h) in enumerate(((0.55, 0.62), (0.5, 0.3), (0.5, 0.28), (0.55, 0.44))):  # seat, dipped between pommel and cantle
+            fit.block(s, (x - 0.6 + 0.4 * q, 2.78, 8.4), (w, h, 1.15 - 0.08 * (q == 0)), c, 0.12)
+    fit.sack(s, (-9.8, 0, -6.0), open_=GRAIN), fit.sack(s, (-8.2, 0, -5.4))
+    fit.lantern(s, g, (-13.2, 8.6, 1.2), 1.4), fit.chain(s, (-13.2, 8.6, 1.2), (-13.2, 17, 1.2), 0.3)
+    chandelier(s, g, 4, 3.0, 11)
+    return base(56, shade(MOSS, 0.9)), s, g
 
 
 def store_room():
-    s = base(46, shade(VIOLET, 0.8))
-    for x, z, r, yaw, c in ((-17.6, -4.6, 5, 0, IVORY), (-17.4, 1.4, 4.4, 12, STONE), (-12, -5, 4, -8, CLOTH), (17.4, 7, 4.6, 6, IVORY), (17.6, 1.6, 4.2, -10, CLOTH), (12.8, -4.8, 4.2, 9, STONE), (17.8, -4.8, 5, 0, IVORY)):
-        crate(s, (x, FLOOR, z), r, yaw, c)
-    crate(s, (-17.2, FLOOR + 5.05, -4.4), 4, 20, CLOTH)
-    crate(s, (17.8, FLOOR + 5.05, -4.6), 3.8, -14, STONE)
-    for x, z in ((-13, 7.4), (-16.6, 7.6)):
-        jar(s, x, z, 1.6, 4.4, (ROSE_RED, TEAL)[x > -14])
-    shelf(s, 0, -6.2, 16, rows=(1.6, 5.6, 9.6), deep=2.6)
-    return s
+    s, g = Shape(), Shape()
+    for x in (-8.1, -2.7, 2.7, 8.1):  # a heavy rack: what lies on it is shown by the game
+        for z in (-7.2, -5.2):
+            fit.block(s, (x, 0, z), (0.4, 7.2, 0.4), fit.OAK_DARK, 0.06)
+    for y in (0.5, 3.6, 6.7):
+        for q in range(4):
+            fit.block(s, (0, y - 0.2, -7.05 + 0.55 * q), (16.8, 0.2, 0.5), fit.tone(fit.OAK, 0.08), 0.04)
+    q = np.random.default_rng(8)
+    for x, z, n in ((-18.6, -5.8, 3), (-15.8, -6.0, 2), (-18.8, -3.0, 2), (18.6, -5.8, 3), (16.0, -6.0, 2), (18.8, -3.0, 1), (18.4, 8.6, 2), (-18.6, 8.6, 1)):
+        y = 0
+        for _ in range(n):
+            w = q.uniform(1.9, 2.5)
+            fit.crate(s, (x + q.uniform(-0.15, 0.15), y, z + q.uniform(-0.15, 0.15)), w, q.uniform(-12, 12), (fit.OAK_LIGHT, fit.OAK, 0x9A7450)[int(q.integers(3))])
+            y += w
+    for x, z, r in ((-12.4, -6.0, 1.0), (-12.2, -3.4, 0.9), (12.2, -6.0, 1.0), (12.8, -3.6, 0.9), (-19.4, 2.0, 1.0), (-19.2, 4.4, 1.0), (19.2, 1.6, 1.0)):
+        fit.barrel(s, (x, 0, z), r)
+    for x, z in ((15.6, 8.6), (13.6, 8.0), (-15.6, 8.4), (19.0, 4.6)):
+        fit.sack(s, (x, 0, z), 0.8, yaw=q.uniform(0, 360))
+    fit.table(s, (-9.6, 0, 6.2), 4.4, 2.4, 12), fit.stool(s, (-9.6, 0, 8.6)), fit.candle(s, g, (-11.0, 2.24, 6.4)), fit.book(s, (-9.4, 2.3, 6.2), (1.3, 0.16, 1.5), 0x7B3F4E)
+    for k, (x, c) in enumerate(((9.0, 0xA8567E), (10.6, 0x3E8C97), (12.0, 0x8E6A48))):
+        fit.jar(s, (x, 0, 8.8), 0.65, 2.0 - 0.2 * k, c)
+    chandelier(s, g, 0, 3.4)
+    return base(46, shade(VIOLET, 0.8)), s, g
 
 
 def granary_room():
     """Bins of grain inside, and a tall jar beside the building that feeds them."""
-    s = base(46, shade(GRAIN, 0.8))
-    for x in (-15, 15):
-        for z in (-3.2, 5):
-            prism(s, [(x + math.sin(a) * 3.7, z + math.cos(a) * 3.7) for a in np.arange(6) * math.pi / 3], (FLOOR, FLOOR + 4.2), IVORY, (-0.4, 0))
-            prism(s, [(x + math.sin(a) * 3.7, z + math.cos(a) * 3.7) for a in np.arange(6) * math.pi / 3], (FLOOR + 3.6, FLOOR + 4.4), GOLD, (0.3, 0.3))
-            lathe(s, (x, FLOOR + 4.3, z), [(3.1, 0), (2, 0.8), (0.1, 1.9)], GRAIN, 8)
-    for x, z in ((-7.6, -5.8), (-4.4, -6), (-6, -3.4), (7.4, -5.8), (4.6, -5.4)):  # sacks
-        lathe(s, (x, FLOOR, z), [(1.3, 0), (1.6, 1), (1.3, 2.4), (0.4, 2.9), (0.8, 3.5)], lambda i, k: (PALE, IVORY, GRAIN, GOLD)[i], 7)
+    s, g = Shape(), Shape()
+    for x, z, c in ((-17.4, -4.4, 0xD2AC55), (-11.0, -4.4, 0xC99A44), (11.0, -4.4, 0xDBBE74), (17.4, -4.4, 0xC99A44), (-17.4, 5.8, 0xDBBE74), (17.4, 5.8, 0xD2AC55)):
+        for a in (-1, 1):
+            for b in (-1, 1):
+                fit.block(s, (x + a * 2.7, 0, z + b * 2.7), (0.44, 3.4, 0.44), fit.OAK_DARK, 0.06)
+            for q in range(3):
+                fit.block(s, (x + a * 2.62, 0.1 + 0.98 * q, z), (0.24, 0.92, 5.2), fit.tone(fit.OAK, 0.09), 0.05), fit.block(s, (x, 0.1 + 0.98 * q, z + a * 2.62), (5.2, 0.92, 0.24), fit.tone(fit.OAK, 0.09), 0.05)
+        s.box((x, 1.1, z), (5.1, 2.2, 5.1), shade(c, 0.8))
+        fit.heap(s, (x, 2.1, z), 4.9, 1.1, 4.9, c, 150, 0.42, seed=int(x + 40))
+    q = np.random.default_rng(9)
+    for x, z, y in ((-6.6, -6.4, 0), (-4.9, -6.5, 0), (-3.2, -6.3, 0), (-5.8, -6.4, 1.25), (4.2, -6.4, 0), (5.9, -6.2, 0), (-13.0, 8.4, 0), (-11.4, 8.8, 0), (12.6, 8.6, 0)):
+        fit.sack(s, (x, y, z), 0.84, yaw=q.uniform(0, 360))
+    fit.sack(s, (7.4, 0, -4.4), 0.8, open_=0xD2AC55), fit.sack(s, (10.8, 0, 8.0), 0.8, open_=0xDBBE74)
+    fit.table(s, (0, 0, -5.8), 4.6, 2.2), fit.basket(s, (1.4, 2.24, -5.8), 0.6, 0.6, inside=0xD2AC55), fit.candle(s, g, (-1.8, 2.24, -5.6))
+    fit.turned(s, (-0.3, 2.24, -5.8), [(0.5, 0), (0.12, 0.2), (0.09, 1.6), (0.16, 1.7)], fit.BRASS, 10), fit.bar(s, [(-1.1, 3.8, -5.8), (0.5, 3.8, -5.8)], 0.06, fit.BRASS, 6)  # the scales
+    for x in (-1.1, 0.5):
+        fit.turned(s, (x, 2.9, -5.8), [(0.06, 0), (0.36, 0.12), (0.38, 0.18)], fit.BRASS, 12), fit.bar(s, [(x, 3.0, -5.8), (x, 3.8, -5.8)], 0.025, fit.IRON, 4)
+    fit.barrel(s, (8.6, 0, -6.4), 0.9, inside=0xC99A44), fit.bucket(s, (-8.4, 0, 8.6), inside=0xD2AC55)
+    chandelier(s, g, 0, 3.0)
+    floor = base(46, shade(GRAIN, 0.8))
     for side in (1, ):  # on the side away from the storehouse, which stands close
         x = side * 29.4
         rings = [(4, -8), (4.8, 1), (4.8, 2), (4.2, 3), (4.7, 12), (4.4, 22), (3.6, 27), (3.6, 28), (4.9, 28.6), (5.1, 29.4), (3, 32.6), (1.2, 37), (0.05, 43)]
-        lathe(s, (x, 0, 2), rings, lambda i, k: {0: DARK, 1: GOLD, 6: GOLD, 7: DARK, 8: GOLD, 9: shade(ROSE_RED, 0.8), 10: ROSE_RED, 11: GOLD}.get(i, tone(IVORY if k % 2 else GRAIN, 0.05)), 10)
-        tube(s, [(x - side * 2, 21, 2, 1.1), (x - side * 5, 19.5, 2, 1), (side * 21.4, 16.5, 2, 0.9)], GOLD)
-    return s
+        lathe(floor, (x, 0, 2), rings, lambda i, k: {0: DARK, 1: GOLD, 6: GOLD, 7: DARK, 8: GOLD, 9: shade(ROSE_RED, 0.8), 10: ROSE_RED, 11: GOLD}.get(i, tone(IVORY if k % 2 else GRAIN, 0.05)), 10)
+        tube(floor, [(x - side * 2, 21, 2, 1.1), (x - side * 5, 19.5, 2, 1), (side * 21.4, 16.5, 2, 0.9)], GOLD)
+    return floor, s, g
 
 
 def royal_room():
-    s = base(52, shade(VIOLET, 0.9))
-    rug(s, 1, 2.2, 20, 14, INDIGO)
-    s.add(star(5, (GOLD, IVORY), 8, 0.36, 0.06), (1, FLOOR + 0.18, 2.6))
-    bed(s, 0, -2.6, 7.6, 9, shade(ROSE_RED, 0.95), grand=True)
-    for side in (-1, 1):
-        lathe(s, (side * 6.6, FLOOR, -5.8), [(1.3, 0), (0.6, 1), (1.4, 2.4), (1.4, 2.8)], lambda i, k: (GOLD, IVORY, GOLD)[i], 8)
-    s.hull([(x, FLOOR + y, z) for x, y in ((14, 0), (22.6, 0), (22.6, 9), (14, 9), (18.3, 11)) for z in (-7.2, -4.4)], IVORY)  # wardrobe
-    for x in (16.1, 20.5):
-        lancet(s, flat, x, 1.7, FLOOR + 1, FLOOR + 7, FLOOR + 8.8, (-4.6, -4.1), VIOLET)
-    table(s, -19.4, 1, 8, 3.2, yaw=90)
-    s.hull([(-23, FLOOR + y, z) for y, z in ((3, -1.6), (3, 3.6), (8, 3.6), (8, -1.6), (10.4, 1))] + [(-22.6, FLOOR + 6, 1)], SLAB)  # mirror
-    seat(s, -16.2, 1, 1.3, ROSE_RED)
-    for z, yaw in ((4.4, 0),):  # a couch by the window
-        s.box((18.6, FLOOR + 1.1, z), (8, 1.6, 3), VIOLET).box((18.6, FLOOR + 0.35, z), (8.4, 0.6, 3.4), GOLD)
-        s.hull([(18.6 + a, FLOOR + y, z + b) for a, y in ((-4, 1.9), (4, 1.9), (4.4, 4), (-4.4, 4.8)) for b in (-1.9, -1.1)], INDIGO)
-    shelf(s, -16.6, -6.4, 9, load=(INDIGO, ROSE_RED, GOLD, TEAL))
-    return s
+    s, g = Shape(), Shape()
+    fit.rug(s, (0, 0.06, 2.0), 18, 13, (0x3E3870, 0xC79C54, 0x7B3F4E))
+    fit.block(s, (0, 0, -3.6), (8.4, 0.5, 8.0), 0x4A3A6E, 0.1), fit.block(s, (0, 0.5, -3.6), (7.8, 0.16, 7.4), fit.BRASS, 0.05)
+    fit.bed(s, (0, 0.66, -3.8), wide=5.2, cover=0x7B3F5E)
+    for a in (-1, 1):  # a canopy on four turned posts, its curtains tied back
+        for z in (-7.0, -0.7):
+            fit.turned(s, (a * 3.1, 0.6, z), [(0.34, 0), (0.24, 0.5), (0.34, 1.0), (0.2, 1.5), (0.17, 6.4), (0.3, 6.8), (0.16, 7.2)], fit.OAK_DARK, 10)
+            for q in range(4):
+                fit.turned(s, (a * (3.06 - 0.02 * q), 3.4, z + (0.34 + 0.34 * q) * (1 if z < -3 else -1)), [(0.2, 0), (0.26, 1.0), (0.3, 4.2)], tone(0x5A4A8A, 0.05), 7)
+    fit.block(s, (0, 7.7, -3.85), (7.0, 0.5, 7.0), 0x5A4A8A, 0.12), fit.block(s, (0, 8.1, -3.85), (7.4, 0.24, 7.4), fit.BRASS, 0.06)
+    for q in range(9):
+        fit.block(s, (-3.1 + 0.775 * q, 7.0, -0.34), (0.7, 0.8 + 0.2 * (q % 2), 0.14), (0x5A4A8A, 0x7B3F5E)[q % 2], 0.04)
+    for a in (-1, 1):
+        fit.block(s, (a * 5.6, 0, -6.4), (1.9, 1.9, 1.7), fit.OAK_DARK, 0.08), fit.block(s, (a * 5.6, 1.9, -6.4), (2.1, 0.16, 1.9), fit.OAK, 0.05), fit.turned(s, (a * 5.6, 1.2, -5.5), [(0.09, 0), (0.09, 0.14)], fit.BRASS, 7)
+        fit.candle(s, g, (a * 5.6, 2.06, -6.4), 0.7)
+    fit.block(s, (17.4, 0, -5.9), (6.0, 7.2, 2.2), fit.OAK_DARK, 0.1), fit.block(s, (17.4, 7.2, -5.9), (6.6, 0.4, 2.6), fit.OAK, 0.1)  # wardrobe
+    for x in (16.0, 18.8):
+        for y, h in ((0.6, 2.6), (3.5, 3.3)):
+            fit.block(s, (x, y, -4.78), (2.5, h, 0.14), 0x6B3F52, 0.06), fit.block(s, (x, y + 0.3, -4.7), (1.8, h - 0.6, 0.12), 0x7E4C60, 0.05)
+    for x in (17.2, 17.6):
+        fit.turned(s, (x, 3.6, -4.6), [(0.1, 0), (0.1, 0.3)], fit.BRASS, 7)
+    fit.table(s, (-22.0, 0, 2.0), 5.0, 2.0, 90), fit.stool(s, (-19.8, 0, 2.0), cover=0x7B3F5E)  # a table with a glass
+    ring = [(math.sin(t) * 1.3, 4.5 + math.cos(t) * 1.7) for t in np.arange(20)[::-1] * math.pi / 10]
+    one = Shape()
+    th.tablet(one, ring, 0, 0.2, fit.BRASS, 0.08), th.tablet(one, [(x * 0.86, 4.5 + (y - 4.5) * 0.88) for x, y in ring], 0.2, 0.04, 0xB9C6D8, 0.02)
+    fit.put(s, one, (-22.95, 0, 2.0), 90)
+    for z, c in ((0.6, 0x3F7F86), (3.2, 0x7B3F4E), (3.8, 0x9C7A3A)):
+        fit.bottle(s, (-22.2, 2.24, z), 0.7, c)
+    fit.chest(s, (0, 0, 3.0), 0, 3.4)
+    for x in (18.6,):  # a couch by the window
+        fit.block(s, (x, 0.4, 5.6), (7.4, 0.9, 2.6), 0x4B467F, 0.16), fit.block(s, (x, 1.2, 6.8), (7.4, 1.9, 0.6), 0x4B467F, 0.18)
+        for a in (-1, 1):
+            fit.block(s, (x + a * 3.7, 0.4, 5.7), (0.6, 1.7, 2.8), 0x3E3870, 0.14), fit.block(s, (x + a * 1.4, 1.35, 6.2), (1.7, 1.3, 0.5), (0x7B3F5E, 0xC79C54)[a > 0], 0.16, a * 10, -14)
+            for z in (4.6, 6.8):
+                fit.turned(s, (x + a * 3.3, 0, z), [(0.1, 0), (0.18, 0.4)], fit.BRASS, 7)
+    round_table(s, (18.4, 0, 2.2), 1.5), fit.candle(s, g, (18.0, 2.24, 2.2)), fit.mug(s, (19.0, 2.24, 2.4))
+    for x in (-19.4, -14.6, -9.8):
+        fit.shelves(s, (x, 0, -6.35), 4.4, 8.4, 1.2, 0)
+    fit.table(s, (-12.0, 0, 6.6), 5.2, 2.6, 180), fit.chair(s, (-12.0, 0, 8.8), 180, cover=0x4B467F), fit.candle(s, g, (-14.0, 2.24, 6.6)), fit.book(s, (-11.6, 2.3, 6.8), (1.3, 0.16, 1.6), 0x3F7F86)
+    chandelier(s, g, 0, 4.6, 11, 3.2), chandelier(s, g, -16, 2.4, 11), chandelier(s, g, 16, 2.4, 11)
+    return base(52, shade(VIOLET, 0.9)), s, g
 
 
 def guest_room():
-    """Three beds, each with its own screen, chest and lamp stand."""
-    s = base(46, shade(ROSE_RED, 0.9))
-    for x, c in ((-15, TEAL), (0, VIOLET), (15, ROSE_RED)):
-        bed(s, x, -2.8, 5, 8, c)
-        rug(s, x, 4.6, 7, 5, shade(c, 0.85))
-        s.box((x + 4.2, FLOOR + 1, -5.6), (2, 2, 2.6), IVORY).box((x + 4.2, FLOOR + 2.1, -5.6), (2.3, 0.3, 2.9), GOLD)
-    for x in (-7.8, 7.6):
-        for k in range(3):
-            z = -6.4 + k * 2.8
-            s.hull([(x + (0.5 if (k + j) % 2 else -0.5) + e, FLOOR + y, z + j * 2.7) for j in (0, 1) for e in (-0.12, 0.12) for y in (0.3, 7.6 - k * 0.8 - j * 0.8)], IVORY if k % 2 else shade(ROSE_RED, 1.25))
-    table(s, -17.6, 7.6, 6, 2.6)
-    table(s, 17.6, 7.6, 6, 2.6)
-    return s
+    """Three beds, each with its own screen, chest and table."""
+    s, g = Shape(), Shape()
+    for x, c in ((-15, 0x3F7F86), (0, 0x5A4A8A), (15, 0x8A4A66)):
+        fit.bed(s, (x, 0, -4.2), wide=3.6, cover=c)
+        fit.rug(s, (x, 0.06, 2.0), 6.6, 5.0, (c, 0xC79C54, shade(c, 0.7)))
+        fit.chest(s, (x, 0, 0.2), 0, 2.6)
+        fit.block(s, (x + 3.0, 0, -6.6), (1.5, 1.9, 1.4), fit.OAK, 0.07), fit.candle(s, g, (x + 3.0, 1.9, -6.6))
+        fit.table(s, (x, 0, 8.6), 4.0, 2.0), fit.chair(s, (x, 0, 6.6), 0, cover=c), fit.candle(s, g, (x - 1.4, 2.24, 8.6)), fit.jar(s, (x + 1.2, 2.24, 8.6), 0.3, 0.8, c)
+        fit.shelves(s, (x - 3.6, 0, -6.4), 2.6, 5.4, 1.0, 0)
+    for x in (-6.95, 7.4):  # folding screens
+        for k in range(4):
+            fit.block(s, (x + (0.36 if k % 2 else -0.36) * 0, 0.2, -6.2 + 2.0 * k), (0.16, 6.0, 2.06), 0xB9A5C8, 0.04, 20 if k % 2 else -20)
+            for y in (0.2, 3.0, 5.9):
+                fit.block(s, (x, y, -6.2 + 2.0 * k), (0.28, 0.26, 2.1), fit.OAK_DARK, 0.04, 20 if k % 2 else -20)
+    for x in (-15, 0, 15):
+        chandelier(s, g, x, 3.4, 10.4, 2.0)
+    return base(46, shade(ROSE_RED, 0.9)), s, g
 
 
 BUILDINGS = {  # JSON name: (mesh, width, royal, roof, room, (moved forward, moved to its left along the row),
@@ -946,7 +1105,7 @@ BUILDINGS = {  # JSON name: (mesh, width, royal, roof, room, (moved forward, mov
     "Royal armoury": ("ARMOURY", 46, False, armoury_roof, armoury_room, (4, 0), ((-14, -6.6, 0), (14, -6.6, 0), (-19.4, 2.6, 90), (19.4, 2.6, -90)), ()),
     "Royal smith": ("SMITH", 46, False, smith_roof, smith_room, (4, -1), ((-19.4, 4, 90), (15.4, -6.6, 0)), ()),
     "Mounts and skiffs": ("MOUNTS", 56, False, skiff_roof, mounts_room, (3, 3), (), ()),
-    "Storehouse": ("STORE", 46, False, store_roof, store_room, (3, -1.6), (), [(x, y) for y in (1.8, 5.8) for x in (-5.4, 0, 5.4)]),
+    "Storehouse": ("STORE", 46, False, store_roof, store_room, (3, -1.6), (), [(x, y) for y in (0.55, 3.65) for x in (-5.4, 0, 5.4)]),
     "Granary": ("GRANARY", 46, False, granary_roof, granary_room, (3.6, 2), (), ()),
     "Royal rooms": ("ROYAL", 52, True, royal_roof, royal_room, (3, 0), (), ()),
     "Guest rooms": ("GUEST", 46, True, guest_roof, guest_room, (0.3, 0.6), (), ()),
@@ -1349,44 +1508,50 @@ def main():
         put("WD_RAMP", at(I, RAMP_R, a), face(out(a)), O + 0.2 + (k + 0.5) * RAMP_LIFT)
 
     # Ward buildings.
-    kit.mesh("WD_STAND_IN_BLADE", sword(Shape(), (0, 0.2, 0), 6.4), solid=False)
-    kit.mesh("WD_STAND_IN_SHIELD", shield(Shape(), (0, 1.8, 0), 1.45, VIOLET), solid=False)
-    kit.mesh("WD_STAND_IN_CRATE", crate(Shape(), (0, 0, 0), 2.4, 0, CLOTH), solid=False)
+    kit.mesh("WD_STAND_IN_BLADE", fit.sword(Shape()), solid=False)
+    kit.mesh("WD_STAND_IN_SHIELD", fit.shield(Shape()), solid=False)
+    kit.mesh("WD_STAND_IN_CRATE", fit.crate(Shape(), (0, 0, 0), 2.1), solid=False)
     kit.mesh("WD_RACK", rack())
     for slot, x, thing in RACK_SLOTS:
-        kit.show("WD_RACK", slot, (x, 2.7, 0.2) if thing.endswith("BLADE") else (x - 0.2, 3, 0.5), (1.7, 6.6, 1), thing, kind="weapon")
+        kit.show("WD_RACK", slot, (x, 1.4, 0.42) if thing.endswith("BLADE") else (x, 1.9, 0.36), (1.3, 3.8, 0.8), thing, kind="weapon")
     for royal, name in ((False, "WD_JAMB"), (True, "WD_JAMB_ROYAL")):
         kit.mesh(name, jamb(royal))
     shells = {}
     for wide, royal in ((46, False), (46, True), (52, False), (52, True), (56, False)):
         name = f"WD_WALLS_{wide}{'_ROYAL' if royal else ''}"
         s, light = walls(wide, royal)
-        kit.mesh(name, s)
+        shells[wide, royal] = fit.pieces(kit, name, s)
         if f"WD_LIGHT_{wide}_GLOW" not in kit.meshes:
             kit.mesh(f"WD_LIGHT_{wide}_GLOW", light, solid=False, effect="Lamp", emit=(0, 13, 1))
-        shells[wide, royal] = name
     kit.mesh("WD_FIRE_GLOW", fire(), solid=False, anim="Flicker", effect="Fire")
     kit.mesh("WD_SKIFF", skiff(), solid=False, anim="Float")
     rows = {w["name"]: w for w in plan["wards"]}
     doors = {}
     for label, (name, wide, royal, roof, room, (forward, left), racks, loads) in BUILDINGS.items():
         host, kind = f"WD_{name}", "WD_JAMB_ROYAL" if royal else "WD_JAMB"
-        kit.mesh(host, room())
-        kit.mesh(f"{host}_ROOF", roof())
-        kit.fit(host, shells[wide, royal])
+        floor, things, lamps = room()
+        kit.mesh(host, floor)
+        for made in fit.pieces(kit, f"{host}_INSIDE", th.settle_(things, fit.tree_of([floor], 0))):
+            kit.fit(host, made, (0, FLOOR, 0))
+        kit.mesh(f"{host}_INSIDE_GLOW", lamps, solid=False, effect="Lamp", emit=(0, 10, 3))
+        kit.fit(host, f"{host}_INSIDE_GLOW", (0, FLOOR, 0))
+        tops = fit.pieces(kit, f"{host}_ROOF", roof())
+        for side_ in shells[wide, royal]:
+            kit.fit(host, side_)
         kit.fit(host, f"WD_LIGHT_{wide}_GLOW")
         for side in (-1, 1):
             kit.fit(host, kind, (side * (wide / 2 - JAMB / 2), 0, FRONT))
-        kit.fit(host, f"{host}_ROOF")
+        for top in tops:
+            kit.fit(host, top)
         for x, z, turn in racks:
             kit.fit(host, "WD_RACK", (x, FLOOR, z), turn)
         for k, (x, y) in enumerate(loads):
-            kit.show(host, f"SHELF_{k + 1}", (x, FLOOR + y, -6.2), (4.6, 3.4, 2.4), "WD_STAND_IN_CRATE", kind="stores")
+            kit.show(host, f"SHELF_{k + 1}", (x, FLOOR + y, -6.2), (4.6, 2.8, 2.2), "WD_STAND_IN_CRATE", kind="stores")
         if name == "SMITH":
-            kit.fit(host, "WD_FIRE_GLOW", (0, FLOOR + 3.2, -4.4))
+            kit.fit(host, "WD_FIRE_GLOW", (0, FLOOR + 2.9, -5.2), scale=0.7)
             kit.fit(host, "WD_FIRE_GLOW", (0, 46, -1), scale=1.7)
         if name == "MOUNTS":
-            kit.fit(host, "WD_SKIFF", (14, FLOOR + 3.6, 1.4))
+            kit.fit(host, "WD_SKIFF", (14, FLOOR + 3.0, 1.4))
         row = rows[label]
         a = math.radians(row["yaw"])
         ahead = np.array([math.sin(a), math.cos(a)])

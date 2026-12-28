@@ -1,0 +1,678 @@
+"""The ground outside Wayhaven's lower wall: what a city leaves round itself.
+
+A planted bank lies against the foot of the wall, a path that the watch has worn goes round it, and every gate has a proper approach with lamps, a
+sentry's box and somewhere to tie a horse. Beside the gates people grow and store things: a kitchen garden, an orchard, a hay meadow, and a camp of
+traders who came too late to be let in. Positions follow continent/wayhaven.json; the four plots (PLOTS) stand on the flattest ground there is.
+
+Everything is sized for a 5-stud player. Nothing here is strange but one thing: the scarecrow's hat has never touched its head.
+"""
+import math, pathlib, sys
+sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
+import numpy as np
+from prop_tools import Set, Shape, ground, turn
+import castle_hill as hill  # prop_tools puts the continent folder on the path
+import city_wayhaven_streets as streets
+import city_wayhaven_walls as walls
+import townhouse as th
+from fittings import (BRASS, IRON, OAK, OAK_DARK, OAK_LIGHT, barrel, basket, block, bucket, crate, logs, pieces, put, sack, shade,
+                      stool, tone, turned)
+from sculpt_tools import mix
+from city_wayhaven_trades import wheel_of_wood
+
+EARTH, GRASS, GRASS_DRY, MOSS, FIELD_STONE = 0x7A6450, 0x5C7A3F, 0x8A8F55, 0x66794A, 0x99929F
+STRAW, CLOTHS = 0xCDAF66, (0x9C4A5E, 0x3F7480, 0x5C4A84)
+BANK = (6.6, 13.4)  # studs out from the middle of the wall
+PATH, PATH_HALF = 22.0, 2.9
+PLOTS = dict(garden=((-187, 803), 112), orchard=((-771, 1057), -58), meadow=((-830, 958), -80), camp=((-751, 424), -120))
+rng = np.random.default_rng(58)
+
+
+# ---------------------------------------------------------------- against the wall
+def line_of_wall():
+    """(angle, radius) round the plaza of the wall's middle, every 3 studs, in the stretches where there is a wall outside the castle's."""
+    out = []
+    a = np.arange(-math.pi, math.pi, 3 / 380)
+    r = np.interp(a, *np.r_[[streets.WALL[-1] - (2 * math.pi, 0)], streets.WALL, [streets.WALL[0] + (2 * math.pi, 0)]].T)
+    known = streets.WALL[:, 0]
+    for x, y in zip(a, r):
+        gap = np.abs((known - x + math.pi) % (2 * math.pi) - math.pi).min()
+        out.append((x, y, gap * y < 14))
+    return out
+
+
+def at(a, r):
+    return hill.PLAZA + r * np.array([math.sin(a), math.cos(a)])
+
+
+def strips(inner, outer, rows, rise, color, line, keep, wobble=0.0):
+    """A band that follows the wall, in runs of joined quads. rise(t, x) is its height over the land across it (t from 0 to 1)."""
+    cells = {}
+    q = np.random.default_rng(3)
+    phase = q.uniform(0, 6.28, 3)
+    grid = []
+    for k, (a, r, ok) in enumerate(line):
+        side = wobble * (math.sin(k * 0.19 + phase[0]) + 0.6 * math.sin(k * 0.071 + phase[1]))
+        wide = 1 + 0.16 * math.sin(k * 0.33 + phase[2]) + q.uniform(-0.05, 0.05)
+        mid, half = (inner + outer) / 2, (outer - inner) / 2 * wide
+        row = []
+        for t in np.linspace(0, 1, rows + 1):
+            p = at(a, r + side + mid + (t * 2 - 1) * half)
+            row.append((p[0], ground(*p) + rise(t, k * 3) if ok else 0, p[1]))
+        grid.append((row, ok and keep(at(a, r + side + mid))))
+    n = len(grid)
+    for k in range(n):
+        (a, ok), (b, ok2) = grid[k], grid[(k + 1) % n]
+        if not (ok and ok2):
+            continue
+        s = cells.setdefault((int(a[0][0] // 96), int(a[0][2] // 96)), Shape())
+        for i in range(rows):
+            pts = [a[i], b[i], b[i + 1], a[i + 1]]
+            u, v = np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0])
+            c = color(i / max(rows - 1, 1), k)
+            s.poly(pts, [(0, 1, 2), (0, 2, 3)] if np.cross(u, v)[1] > 0 else [(2, 1, 0), (3, 2, 0)], [c, shade(c, 0.97)])
+    return cells
+
+
+def clump(seed, high=2.0, wide=2.6, blooms=8):
+    """A bush of modelled leaves, for the foot of a wall."""
+    v, q = Shape(), np.random.default_rng(seed)
+    v.rock((0, high * 0.38, 0), (wide * 0.95, high * 0.85, wide * 0.85), 0x3B5232, seed, 16)
+    for k in range(90 + blooms):
+        n = q.normal(size=3)
+        n[1] = abs(n[1])
+        n /= np.linalg.norm(n)
+        o = n * (wide / 2, high * 0.92, wide / 2) * q.uniform(0.82, 1.08)
+        a = np.cross(n, q.normal(size=3))
+        a /= np.linalg.norm(a)
+        b = np.cross(n, a) + n * q.uniform(0, 0.8)
+        r = q.uniform(0.24, 0.4)
+        if k < 90:
+            c = mix(0x46663A, 0x8FA65A, np.clip(0.2 + 0.7 * n[1] + q.uniform(-0.2, 0.2), 0, 1))
+            v.poly([o - a * r, o - b * r * 0.45, o + a * r, o + b * r * 0.45], [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.9), shade(c, 0.75), shade(c, 0.7)])
+        else:
+            c = (0xD9CBE4, 0xC790B4, 0xE2C98A)[seed % 3]
+            o = o + n * 0.12
+            v.poly([o, *[o + (a * math.cos(t) + b * math.sin(t)) * r * 0.55 for t in np.arange(5) * 1.2566]], [(0, i, i % 5 + 1) for i in range(1, 6)] + [(0, i % 5 + 1, i) for i in range(1, 6)], c)
+    return v
+
+
+def tuft(seed):
+    """Long grass that nobody cuts."""
+    v, q = Shape(), np.random.default_rng(seed)
+    for k in range(26):
+        a, r = q.uniform(0, 6.28), 0.7 * math.sqrt(q.random())
+        x, z, tall, lean = math.sin(a) * r, math.cos(a) * r, q.uniform(0.9, 2.1), q.uniform(0.15, 0.7)
+        w, d = q.uniform(0.05, 0.09), np.array((math.sin(a), math.cos(a)))
+        s_ = np.array((d[1], -d[0])) * w
+        c = mix(GRASS, GRASS_DRY, q.random())
+        p = [(x - s_[0], 0, z - s_[1]), (x + s_[0], 0, z + s_[1]), (x + d[0] * lean * 0.4 + s_[0] * 0.8, tall * 0.6, z + d[1] * lean * 0.4 + s_[1] * 0.8), (x + d[0] * lean * 0.4 - s_[0] * 0.8, tall * 0.6, z + d[1] * lean * 0.4 - s_[1] * 0.8), (x + d[0] * lean, tall, z + d[1] * lean)]
+        v.poly(p, [(0, 1, 2, 3), (3, 2, 4), (3, 2, 1, 0), (4, 2, 3)], [shade(c, 0.85), c, shade(c, 0.8), shade(c, 0.9)])
+    return v
+
+
+def rubble(seed):
+    """Stones that came off the wall, or never got as far as it."""
+    s, q = Shape(), np.random.default_rng(seed)
+    for k in range(7):
+        a, r, w = q.uniform(0, 6.28), 1.9 * math.sqrt(q.random()), q.uniform(0.5, 1.7) * (1.2 if k == 0 else 0.75)
+        if k % 3 == 0:  # some of them were cut
+            block(s, (math.sin(a) * r, -0.15 * w, math.cos(a) * r), (w * 1.5, w * 0.8, w), tone(walls.LAID, 0.06), 0.09, q.uniform(0, 180), q.uniform(-14, 14), q.uniform(-14, 14))
+        else:
+            s.rock((math.sin(a) * r, w * 0.22, math.cos(a) * r), (w * 1.4, w, w * 1.2), tone(mix(FIELD_STONE, MOSS, q.uniform(0, 0.35)), 0.05), int(q.integers(999)), 18)
+    return s
+
+
+def ivy(seed):
+    """Goes up the outer face of one wall piece; z = 0 is the face, y = 0 the foot of the coping."""
+    th.reseed(seed)
+    v = Shape()
+    for x, high in ((-2.6, 6.5), (0.4, 8.6), (2.8, 5.4)):
+        th.climber(v, x, 0, 0.1, high, 2.4, 95)
+    return v
+
+
+# ---------------------------------------------------------------- at the gates
+def sentry_box():
+    """Just wide enough for one of the watch, with a tiled hat."""
+    s, k = Shape(), walls.LOW_LOOK
+    block(s, (0, -1.6, 0), (4.3, 1.85, 4.3), th.PLINTH, 0.1)
+    for x, z, w, d in ((-1.75, 0, 0.35, 3.6), (1.75, 0, 0.35, 3.6), (0, -1.75, 3.6, 0.35)):
+        for i in range(6 if d > 1 or w > 1 else 1):
+            n = 5
+            for j in range(n):
+                q = -1.6 + 3.2 * (j + 0.5) / n
+                if i == 0:
+                    block(s, (x if d > 1 else q, 0.25, q if d > 1 else z), (w if d > 1 else 0.62, 7.2, 0.62 if d > 1 else d), tone(0x4A5578, 0.07), 0.04)
+    for x in (-1.75, 1.75):
+        for z in (-1.75, 1.75):
+            block(s, (x, 0.25, z), (0.5, 7.5, 0.5), OAK_DARK, 0.06)
+    for y in (0.3, 7.3):
+        block(s, (0, y, -1.95), (4.0, 0.4, 0.16), BRASS, 0.04)
+    block(s, (0, 7.45, 0), (4.5, 0.4, 4.5), OAK_DARK, 0.06)
+    body = Shape()
+    th.cone(s, body, (0, 7.85, 0), 3.5, 4.6, k, 8, 0.3, 0.8)
+    block(s, (0, 2.1, -1.35), (2.8, 0.25, 0.9), OAK, 0.04)
+    return s.add(body)
+
+
+def notice_board():
+    s = Shape()
+    for x in (-2.5, 2.5):
+        block(s, (x, -1.2, 0), (0.42, 8.0, 0.42), OAK_DARK, 0.07)
+    for k in range(6):
+        block(s, (0, 2.6 + k * 0.62, 0), (4.8, 0.6, 0.2), tone(OAK, 0.08), 0.03)
+    for side in (-1, 1):  # a little roof
+        for k in range(8):
+            block(s, (-2.8 + 0.8 * k, 6.75 - 0.0, side * 0.62), (0.78, 0.12, 1.5), tone(th.INDIGOS[k % len(th.INDIGOS)], 0.06), 0.03, 0, side * 34)
+    q = np.random.default_rng(6)
+    for side in (1, -1):
+        one = Shape()
+        for x, y, w, h in ((-1.6, 4.3, 1.1, 1.5), (-0.3, 3.4, 1.0, 1.3), (0.2, 4.9, 1.2, 0.9), (1.5, 3.6, 1.2, 1.7), (1.4, 5.4, 0.8, 0.6), (-1.5, 3.1, 0.9, 0.8)):
+            t = q.uniform(-0.12, 0.12)
+            pts = [(x + a * math.cos(t) - b * math.sin(t), y + a * math.sin(t) + b * math.cos(t)) for a, b in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+            th.tablet(one, pts, 0.1, 0.05, tone(0xE6DCC0, 0.06), 0.02)
+            for j in range(3):
+                th.slip(one, x - w * 0.32, x + w * (0.3 - 0.1 * (j == 2)), y + h * (0.22 - 0.2 * j) - 0.03, y + h * (0.22 - 0.2 * j) + 0.03, 0.15, 0.02, 0x6B5A4A, 0.005)
+        put(s, one, (0, 0, 0), 0 if side > 0 else 180)
+    return s
+
+
+def hitching():
+    """A rail to tie a horse to, and the stone trough in front of it."""
+    s = Shape()
+    for x in (-4, 0, 4):
+        block(s, (x, -1.2, 0), (0.5, 4.8, 0.5), OAK_DARK, 0.08)
+    th.pole(s, (-4.7, 3.3, 0), (4.7, 3.3, 0), 0.2, OAK, 8, 0.17)
+    for x in (-2.2, 1.7, 2.6):  # rope ends
+        turned(s, (x, 3.12, 0), [(0.27, 0), (0.3, 0.2), (0.27, 0.4)], STRAW, 8, roll=90)
+        th.pole(s, (x, 3.1, 0.24), (x + 0.1, 1.9, 0.3), 0.06, STRAW, 5)
+    for x, z, w, d in ((0, 1.6, 6.4, 0.45), (0, 3.4, 6.4, 0.45), (-3.0, 2.5, 0.45, 1.6), (3.0, 2.5, 0.45, 1.6)):
+        block(s, (x, -0.7, z), (w, 2.4, d), tone(walls.LAID, 0.05), 0.12)
+    block(s, (0, 0.2, 2.5), (5.8, 1.05, 1.5), 0x4F86A0, 0.02)
+    return s
+
+
+def waystone():
+    """The distance to everywhere, by somebody's reckoning."""
+    s = Shape()
+    block(s, (0, -1.4, 0), (3.0, 1.8, 2.4), th.PLINTH, 0.14)
+    s.hull([(x, y, z) for x, y, z in ((-1.1, 0.3, -0.7), (1.1, 0.3, -0.7), (-1.1, 0.3, 0.7), (1.1, 0.3, 0.7), (-0.95, 5.6, -0.5), (0.95, 5.4, -0.5), (-0.95, 5.6, 0.5), (0.95, 5.4, 0.5), (0.1, 6.7, 0))], walls.LAID)
+    s.add(walls.star(1.5, (BRASS, shade(BRASS, 0.8)), 8, 0.4, 0.12, flat=False), (0, 4.6, 0.55))
+    for k in range(4):
+        th.slip(s, -0.7, 0.7 - 0.2 * (k % 2), 2.9 - 0.55 * k, 3.05 - 0.55 * k, 0.6, 0.05, shade(walls.LAID, 0.6), 0.02)
+    return s
+
+
+# ---------------------------------------------------------------- on the plots
+def hurdle(long=8.0):
+    """A length of split-rail fence; a post at its left end."""
+    s = Shape()
+    block(s, (-long / 2, -1.2, 0), (0.5, 5.0, 0.5), tone(OAK_DARK), 0.09)
+    block(s, (0, -1.2, 0), (0.42, 4.5, 0.42), tone(OAK_DARK), 0.09)
+    for y, tip in ((1.1, 0.12), (2.15, -0.1), (3.1, 0.06)):
+        th.pole(s, (-long / 2, y + tip, 0.06), (long / 2, y - tip, -0.04), 0.19, tone(OAK_LIGHT, 0.08), 6, 0.15)
+    return s
+
+
+def dry_wall(long=8.0):
+    """Field stones, laid without mortar, with a row set on edge along the top."""
+    s, q = Shape(), np.random.default_rng(12)
+    block(s, (0, -1.4, 0), (long, 3.6, 0.6), shade(FIELD_STONE, 0.55), 0.1)
+    for row in range(4):
+        x = -long / 2 + (0.0 if row % 2 else -0.3)
+        while x < long / 2 - 0.2:
+            w = q.uniform(0.9, 1.7)
+            s.rock((min(x + w / 2, long / 2 - 0.3), 0.15 + row * 0.62, 0), (w * 1.3, 1.02, 2.0 - row * 0.14), tone(mix(FIELD_STONE, MOSS, q.choice((0, 0, 0.3))), 0.07), int(q.integers(999)), 26)
+            x += w
+    for k in range(round(long / 0.62)):
+        x = -long / 2 + 0.31 + k * 0.62
+        block(s, (x, 2.3, 0), (0.44, q.uniform(0.7, 1.0), 1.15), tone(FIELD_STONE, 0.08), 0.1, q.uniform(-6, 6), 0, q.uniform(4, 16))
+    return s
+
+
+def bed_row(kind, long=9.0):
+    """One raised row of a kitchen garden: earth, and what grows in it."""
+    s, v, q = Shape(), Shape(), np.random.default_rng(20 + kind)
+    n = 9
+    for k in range(n):
+        x0, x1 = -long / 2 + long * k / n, -long / 2 + long * (k + 1) / n
+        s.hull([(x, y, z) for x in (x0, x1) for y, z in ((-0.6, -0.95), (-0.6, 0.95), (0.42, -0.5), (0.5, 0.0), (0.42, 0.5))], tone(0x5D4838, 0.08))
+    for k in range(6 if kind == 0 else 8 if kind == 1 else 5):
+        x = -long / 2 + long * (k + 0.5) / (6 if kind == 0 else 8 if kind == 1 else 5)
+        if kind == 0:  # cabbages
+            v.rock((x, 0.85, 0), (0.75, 0.7, 0.75), 0xA9C08A, k, 20)
+            for j in range(11):
+                a, up = j * 2.4, 0.25 + 0.05 * j
+                d = np.array((math.sin(a), 0, math.cos(a)))
+                e = np.array((d[2], 0, -d[0]))
+                o = np.array((x, 0.5, 0))
+                pts = [o + d * 0.2, o + d * 0.55 + e * 0.36 + (0, up * 0.7, 0), o + d * (0.85 - 0.03 * j) + (0, up, 0), o + d * 0.55 - e * 0.36 + (0, up * 0.7, 0)]
+                c = tone(mix(0x5F8A58, 0xA9C08A, j / 11), 0.05)
+                v.poly(pts, [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.93), shade(c, 0.8), shade(c, 0.8)])
+        elif kind == 1:  # carrots, a fan of thin leaves
+            for j in range(9):
+                a = q.uniform(0, 6.28)
+                t = np.array((math.sin(a) * 0.5, q.uniform(0.9, 1.5), math.cos(a) * 0.5))
+                th.pole(v, (x, 0.45, 0), (x + t[0], 0.45 + t[1], t[2]), 0.05, tone(0x6E9A4A, 0.08), 3, 0.09)
+            turned(s, (x, 0.42, 0), [(0.13, 0), (0.15, 0.12), (0.05, 0.2)], 0xC9743A, 7)
+        else:  # beans on poles
+            for z in (-0.45, 0.45):
+                th.pole(s, (x, 0, z), (x, 5.4, -z * 0.35), 0.07, OAK_LIGHT, 5)
+            th.greens(v, [(x, 0.5, 0.45), (x, 2.5, 0.2), (x, 4.6, 0)], 60, 9, 0.75, 0.36)
+    return s, v
+
+
+def scarecrow():
+    s = Shape()
+    th.pole(s, (0, -1, 0), (0, 5.0, 0), 0.16, OAK, 6)
+    th.pole(s, (-2.0, 3.7, 0), (2.0, 3.9, 0), 0.13, OAK, 6)
+    walls.lathe(s, (0, 0, 0), [(1.0, 1.5), (0.8, 2.6), (0.62, 3.6), (0.45, 4.2)], lambda i, k: tone(0x5C4A84 if k % 3 else 0x7E5E8E, 0.06), 12, step=0.9)
+    for q in (-1, 1):
+        s.hull([(q * x, y, z) for x, y, z in ((0.4, 4.2, 0.3), (0.4, 4.2, -0.3), (0.4, 3.3, 0.35), (0.4, 3.3, -0.35), (1.8, 4.05, 0.22), (1.8, 4.05, -0.22), (1.75, 3.1, 0.3), (1.75, 3.1, -0.3))], tone(0x5C4A84))
+        for j in range(6):
+            th.pole(s, (q * 1.75, 3.75, 0.05 * (j - 3)), (q * 2.35, 3.4 + 0.12 * j, 0.14 * (j - 3)), 0.05, STRAW, 4, 0.02)
+    turned(s, (0, 4.2, 0), [(0.3, 0), (0.55, 0.3), (0.6, 0.7), (0.4, 1.1), (0.05, 1.2)], 0xD6C39A, 12)
+    for x in (-0.22, 0.22):
+        turned(s, (x, 4.85, 0.52), [(0.09, 0), (0.05, 0.09)], 0x2D2947, 6, pitch=90)
+    return s
+
+
+def hat():
+    """It hovers a hand above the scarecrow, whatever the wind does."""
+    s = turned(Shape(), (0, 0, 0), [(1.25, 0), (1.3, 0.08), (0.62, 0.2), (0.56, 0.7), (0.4, 1.3), (0.12, 1.9), (0.02, 2.0)], STRAW, 14)
+    return turned(s, (0, 0.18, 0), [(0.64, 0), (0.62, 0.22)], 0x9C4A5E, 14)
+
+
+def hive():
+    s = Shape()
+    for x in (-0.7, 0.7):
+        for z in (-0.6, 0.6):
+            block(s, (x, -0.8, z), (0.2, 2.3, 0.2), OAK_DARK, 0.04)
+    block(s, (0, 1.45, 0), (2.2, 0.2, 1.9), OAK, 0.05)
+    for k in range(7):  # coils of straw
+        r = 0.98 * math.cos(k * 0.2) ** 0.7
+        turned(s, (0, 1.65 + 0.24 * k, 0), [(r * 0.95, 0), (r, 0.12), (r * 0.93, 0.24)], tone(STRAW, 0.06), 14)
+    turned(s, (0, 3.3, 0), [(0.3, 0), (0.16, 0.25), (0.04, 0.5)], STRAW, 8)
+    return turned(s, (0, 1.72, 0.93), [(0.22, 0), (0.2, 0.08)], 0x3A2B22, 8, pitch=90)
+
+
+def hayrick():
+    """Dry hay round a pole, combed down so that the rain runs off."""
+    s, q = Shape(), np.random.default_rng(4)
+    th.pole(s, (0, -1, 0), (0, 10.4, 0), 0.16, OAK_DARK, 6, 0.09)
+    walls.lathe(s, (0, 0, 0), [(2.7, -0.6), (3.0, 1.0), (3.25, 3.0), (3.1, 4.4), (2.2, 6.6), (1.1, 8.4), (0.25, 9.6)], shade(STRAW, 0.72), 18)
+    for _ in range(420):
+        y = q.uniform(0.2, 9.2)
+        r = np.interp(y, (0, 1.6, 3.6, 5.0, 7.2, 9.0, 9.8), (2.75, 3.0, 3.25, 3.1, 2.2, 1.1, 0.3)) + 0.02
+        a, w, h = q.uniform(0, 6.28), q.uniform(0.09, 0.17), q.uniform(0.9, 1.7)
+        d, e = np.array((math.sin(a), 0, math.cos(a))), np.array((math.cos(a), 0, -math.sin(a)))
+        lo = np.interp(max(y - h, 0), (0, 1.6, 3.6, 5.0, 7.2, 9.0, 9.8), (2.75, 3.0, 3.25, 3.1, 2.2, 1.1, 0.3)) + q.uniform(0.14, 0.34)
+        lean = e * q.uniform(-0.3, 0.3)
+        c = tone(mix(STRAW, 0xE2CD8C, q.random()), 0.06)
+        s.poly([d * r + e * w + (0, y, 0), d * r - e * w + (0, y, 0), d * lo - e * w + lean + (0, max(y - h, 0), 0), d * lo + e * w + lean + (0, max(y - h, 0), 0)], [(0, 1, 2, 3), (3, 2, 1, 0)], [c, c])
+    for y, r in ((3.6, 3.42), (6.0, 2.75)):  # ropes
+        turned(s, (0, y, 0), [(r, -0.09), (r + 0.09, 0), (r, 0.09)], 0x8E6A4A, 18)
+    return s
+
+
+APPLE = [((0.1, 4.4, 0.2), (3.6, 7.4, 1.2)), ((0.0, 4.1, 0.2), (-3.4, 7.0, 1.5)), ((0.2, 4.9, 0.1), (0.8, 8.0, -3.4)), ((0.2, 5.6, 0.1), (-1.6, 10.0, -1.2)), ((0.2, 5.6, 0.1), (1.8, 10.4, 0.8)), ((0.1, 4.6, 0.3), (0.3, 7.4, 3.6))]
+
+
+def apple_tree():
+    s, v, q = Shape(), Shape(), np.random.default_rng(15)
+    walls.tube(s, [(0, -1, 0, 0.85), (0.25, 1.6, 0.05, 0.56), (0.0, 3.6, 0.25, 0.48), (0.25, 5.9, 0.1, 0.4)], 0x6B574A, 9, steps=3)
+    for (a, b) in APPLE:
+        m = (np.array(a) + b) / 2 + (0, 0.5, 0)
+        walls.tube(s, [(*a, 0.3), (*m, 0.2), (*b, 0.08)], 0x6B574A, 6, steps=3)
+    for k, (_, b) in enumerate(APPLE):
+        c0 = np.array(b) + (0, 0.3, 0)
+        r = (2.3, 2.2, 2.2, 2.0, 2.1, 2.2)[k]
+        v.rock(c0, (r * 1.2, r * 0.9, r * 1.2), 0x3C5A34, 70 + k, 14)
+        for j in range(200):
+            n = q.normal(size=3)
+            n /= np.linalg.norm(n)
+            o = c0 + n * r * np.array((1, 0.74, 1)) * q.uniform(0.7, 1.06)
+            a = np.cross(n, q.normal(size=3))
+            a /= np.linalg.norm(a)
+            e = np.cross(n, a) + n * q.uniform(-0.4, 0.7)
+            w = q.uniform(0.24, 0.38)
+            c = mix(0x44683A, 0x9DB35E, np.clip(0.45 + 0.45 * n[1] + q.uniform(-0.18, 0.18), 0, 1))
+            v.poly([o - a * w, o - e * w * 0.5, o + a * w, o + e * w * 0.5], [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.93), shade(c, 0.78), shade(c, 0.74)])
+        for j in range(4):
+            n = q.normal(size=3)
+            n[1] = -abs(n[1]) * 0.5
+            n /= np.linalg.norm(n)
+            v.rock(c0 + n * r * np.array((1.02, 0.8, 1.02)), (0.42, 0.42, 0.42), 0xB5443A, j, 14)
+    return s, v
+
+
+def round_seat():
+    """A bench round the trunk of a tree, on a ring of stone."""
+    s = Shape()
+    for k in range(10):
+        a, w = k * math.pi / 5, math.pi / 5
+        for i, (r0, r1, y0, y1, c) in enumerate(((1.7, 3.5, -1.2, 0.16, 0xA39DB4), (1.95, 2.5, 1.18, 1.36, OAK), (2.56, 3.1, 1.18, 1.36, OAK))):
+            s.hull([(math.sin(a + e * w * 0.485) * r, y, math.cos(a + e * w * 0.485) * r) for e in (-1, 1) for r in (r0, r1) for y in (y0, y1)], tone(c, 0.07))
+        turned(s, (math.sin(a) * 2.5, 0.1, math.cos(a) * 2.5), [(0.2, 0), (0.12, 0.3), (0.12, 0.8), (0.3, 1.08)], IRON, 7)
+    return s
+
+
+def flower_bed():
+    """An oval of laid stone with low flowers in drifts."""
+    s, v, q = Shape(), Shape(), np.random.default_rng(23)
+    n = 22
+    for k in range(n):
+        a, w = 2 * math.pi * k / n, math.pi / n
+        s.hull([(math.sin(a + e * w * 0.94) * r * 1.5, y, math.cos(a + e * w * 0.94) * r) for e in (-1, 1) for r in (3.0, 3.6) for y in (-1.2, 0.62 + 0.05 * (k % 2))], tone(0xB9B2C8, 0.07))
+    s.hull([(math.sin(a) * r * 1.5, y, math.cos(a) * r) for a in np.arange(16) * math.pi / 8 for r, y in ((3.0, 0.3), (2.0, 0.62))], 0x4A3A30)
+    for k in range(230):
+        a, r = q.uniform(0, 2 * math.pi), 2.85 * math.sqrt(q.uniform(0, 1))
+        x, z = math.sin(a) * r * 1.5, math.cos(a) * r
+        y, high, c = 0.62 - 0.1 * r, q.uniform(0.35, 0.95), (0xE4DCEC, 0x8C6FB4, 0xC98BA6, 0x6F79B8)[int((math.sin(x * 0.9) + math.cos(z * 1.1 + x * 0.3) + 2) * 0.99)]
+        d = q.uniform(0, math.pi)
+        for e in (d, d + 1.9):
+            o, w = np.array((x, y, z)), np.array((math.cos(e), 0, math.sin(e))) * 0.13
+            g = mix(0x46683A, 0x7E9A50, q.uniform(0, 1))
+            v.poly([o - w * 2, o + w * 2, o + (w[2] * 2, high * 0.8, -w[0] * 2)], [(0, 1, 2), (2, 1, 0)], [g, shade(g, 0.85)])
+        if k % 2:
+            v.rock((x, y + high, z), (0.3, 0.22, 0.3), tone(c, 0.08), k, 7)
+    return s, v
+
+
+def ladder():
+    s = Shape()
+    for x in (-0.75, 0.75):
+        th.pole(s, (x, 0, 0), (x * 0.72, 8.6, -2.6), 0.13, OAK_LIGHT, 6)
+    for k in range(8):
+        t = (k + 0.7) / 8.4
+        w = 0.75 * (1 - 0.28 * t)
+        th.pole(s, (-w, 8.6 * t, -2.6 * t), (w, 8.6 * t, -2.6 * t), 0.09, tone(OAK), 5)
+    return s
+
+
+def cart(load=None):
+    """Two wheels and a bed of planks, tipped onto its shafts."""
+    s = Shape()
+    for x in (-2.35, 2.35):
+        put(s, wheel_of_wood(1.75), (x, 1.75, 0), 90)
+    th.pole(s, (-2.5, 1.75, 0), (2.5, 1.75, 0), 0.16, IRON, 6)
+    one = Shape()
+    for k in range(6):
+        block(one, (-1.5 + 0.6 * k, 0, 0), (0.57, 0.2, 6.4), tone(OAK, 0.08), 0.03)
+    for x in (-1.95, 1.95):
+        for k in range(3):
+            block(one, (x, 0.15 + 0.62 * k, 0), (0.18, 0.56, 6.4), tone(OAK, 0.08), 0.03)
+        for z in (-2.9, 0, 2.9):
+            block(one, (x * 1.06, -0.3, z), (0.22, 2.5, 0.3), OAK_DARK, 0.04)
+        th.pole(one, (x * 0.8, -0.1, 2.8), (x * 0.62, -0.1, 7.6), 0.15, OAK_DARK, 6, 0.11)
+    for k in range(3):
+        block(one, (0, 0.15 + 0.62 * k, -3.2), (3.9, 0.56, 0.18), tone(OAK, 0.08), 0.03)
+    if load == "hay":
+        q = np.random.default_rng(9)
+        one.rock((0, 1.5, -0.2), (4.6, 3.6, 6.6), shade(STRAW, 0.8), 3, 30)
+        for _ in range(200):
+            p = np.array((q.uniform(-2.1, 2.1), 0, q.uniform(-3.2, 2.9)))
+            p[1] = 3.1 - 0.28 * p[0] ** 2 - 0.12 * p[2] ** 2 + q.uniform(-0.1, 0.2)
+            d = q.normal(size=3) * (1, 0.35, 1)
+            d /= np.linalg.norm(d)
+            e = np.cross(d, (0, 1, 0)) * 0.12
+            one.poly([p - d * 0.7 + e, p - d * 0.7 - e, p + d * 0.7 - e, p + d * 0.7 + e], [(0, 1, 2, 3), (3, 2, 1, 0)], tone(STRAW, 0.1))
+    elif load:
+        crate(one, (-0.7, 0.2, -1.8), 1.9), crate(one, (0.9, 0.2, 0.4), 1.8, 12), sack(one, (-0.8, 0.2, 0.6), 0.9), sack(one, (0.8, 0.2, -1.9), 0.8, yaw=40), barrel(one, (-0.6, 0.2, 2.2), 0.85, 2.0)
+    put(s, one, (0, 1.95, 0), 0, 13)
+    return s
+
+
+def tent(color):
+    """Striped cloth over a ridge pole, open at the front."""
+    s, half, high, deep = Shape(), 4.2, 7.0, 5.0
+    for z in (-deep, deep):
+        for q in (-1, 1):
+            th.pole(s, (q * (half + 0.2), -0.6, z), (-q * 0.35, high + 0.7, z), 0.15, OAK, 6)
+    th.pole(s, (0, high + 0.05, -deep - 0.8), (0, high + 0.05, deep + 0.8), 0.15, OAK_DARK, 6)
+    for q in (-1, 1):
+        for k in range(10):
+            z0, z1 = -deep + 1.0 * k, -deep + 1.0 * (k + 1)
+            c = tone(color if k % 2 else 0xE2D9C6, 0.03)
+            line = [(0, high + 0.22), (q * half * 0.36, high * 0.6), (q * half * 0.72, high * 0.25), (q * half * 1.02, 0.05)]
+            for (x0, y0), (x1, y1) in zip(line, line[1:]):
+                pts = [(x0, y0, z0), (x0, y0, z1), (x1, y1, z1), (x1, y1, z0)]
+                s.poly(pts + [(x * 0.97, y - 0.1, z) for x, y, z in pts], [(0, 1, 2, 3), (7, 6, 5, 4)] if q > 0 else [(3, 2, 1, 0), (4, 5, 6, 7)], [c, shade(c, 0.72)])
+        for z in (-deep, 0, deep):  # guy lines and pegs
+            th.pole(s, (q * half * 0.72, high * 0.25, z), (q * (half + 2.2), 0, z), 0.04, STRAW, 4)
+            th.pole(s, (q * (half + 2.15), -0.5, z), (q * (half + 2.35), 0.55, z), 0.1, OAK_DARK, 5)
+    for k in range(6):  # the back is closed
+        x0, x1 = -half * 0.98 + half * 1.96 * k / 6, -half * 0.98 + half * 1.96 * (k + 1) / 6
+        y0, y1 = (max(0.05, (high - 0.1) * (1 - abs(x) / half) ** 1.15) for x in (x0, x1))
+        s.poly([(x0, 0, -deep + 0.1), (x1, 0, -deep + 0.1), (x1, y1, -deep + 0.1), (x0, y0, -deep + 0.1)], [(0, 1, 2, 3), (3, 2, 1, 0)], tone(shade(color, 0.8), 0.04))
+    block(s, (0, 0.02, 0.4), (6.2, 0.1, 7.8), shade(color, 0.7), 0.03)
+    for x in (-1.9, 1.9):  # bedrolls
+        block(s, (x, 0.1, -0.6), (1.9, 0.35, 5.6), tone(0xB9A98A), 0.12)
+        turned(s, (x - 0.9, 0.75, -2.9), [(0.42, 0), (0.46, 0.4), (0.46, 1.4), (0.42, 1.8)], tone(0x8E6A7A), 10, roll=-90)
+    return s
+
+
+def campfire():
+    s, g = Shape(), Shape()
+    for k in range(11):
+        a = k * 2 * math.pi / 11
+        s.rock((math.sin(a) * 1.6, 0.18, math.cos(a) * 1.6), (0.8, 0.75, 0.75), tone(FIELD_STONE, 0.08), k, 16)
+    s.cylinder((0, -0.3, 0), 1.45, 0.4, 0x3A3330, 14)
+    for k in range(6):
+        a = k * math.pi / 3 + 0.2
+        th.pole(s, (math.sin(a) * 1.15, 0.12, math.cos(a) * 1.15), (-math.sin(a) * 0.1, 1.15, -math.cos(a) * 0.1), 0.17, 0x4A3A30, 6, 0.12)
+    for q in (-1, 1):  # a pot on a bar
+        th.pole(s, (q * 2.2, -0.4, 0.5), (q * 2.0, 4.0, 0), 0.11, IRON, 5), th.pole(s, (q * 2.2, -0.4, -0.5), (q * 2.0, 4.0, 0), 0.11, IRON, 5)
+    th.pole(s, (-2.4, 3.9, 0), (2.4, 3.9, 0), 0.1, IRON, 6), th.pole(s, (0, 3.9, 0), (0, 3.1, 0), 0.05, IRON, 4)
+    turned(s, (0, 1.9, 0), [(0.35, 0), (0.75, 0.25), (0.85, 0.7), (0.72, 1.1), (0.8, 1.2), (0.66, 1.2), (0.6, 0.95)], 0x3E4250, 14)
+    for k in range(5):
+        a = k * 1.2566
+        x, z, h = math.sin(a) * 0.4, math.cos(a) * 0.4, 1.0 + 0.5 * (k % 2)
+        g.hull([(x * 1.6, 0.25, z * 1.6), (x + 0.24, 0.6, z), (x - 0.24, 0.6, z), (x, 0.6, z + 0.24), (x, 0.6, z - 0.24), (x * 0.4, h + 0.5, z * 0.4)], (0xB5571E, 0xC8842E)[k % 2])
+    return s, g
+
+
+# ---------------------------------------------------------------- the set
+def main():
+    kit, city, line = Set("city_wayhaven_outside"), walls.City(), line_of_wall()
+    clear = lambda p, r=0.0: streets.paved(np.array([p]))[0] < -0.6 - r  # noqa: E731
+
+    def near_gate(p):
+        return min(np.hypot(*(p - g)) for g in streets.GATES)
+
+    for i, (kind, cells) in enumerate((
+            ("BANK", strips(*BANK, 4, lambda t, k: 2.1 * (1 - t) ** 1.5 - 0.25 * t + 0.25 * math.sin(k * 0.21 + 3 * t), lambda t, k: tone(mix(EARTH, mix(MOSS, GRASS, t), 0.25 + 0.75 * t), 0.05), line, lambda p: near_gate(p) > 40)),
+            ("PATH", strips(PATH - PATH_HALF, PATH + PATH_HALF, 4, lambda t, k: 0.13 - 0.24 * abs(2 * t - 1) ** 3, lambda t, k: tone(mix(EARTH, 0x9A8468, 1 - abs(2 * t - 1)), 0.05), line, lambda p: clear(p, -1), 1.3)))):
+        for (a, b), s in sorted(cells.items()):
+            o = np.array([(a + 0.5) * 96, round(float(np.mean([v[1] for v in s.verts]))), (b + 0.5) * 96])
+            s.verts = [tuple(np.subtract(v, o)) for v in s.verts]
+            kit.mesh(f"WO_{kind}_{a + 20:02}_{b + 20:02}", s, solid=kind == "BANK", smooth=60, seat="free")
+            kit.place(f"WO_{kind}_{a + 20:02}_{b + 20:02}", o[0], o[2], 0, y=float(o[1]))
+
+    for k in range(3):
+        kit.mesh(f"WO_BUSH_{k}", clump(30 + k, (2.0, 2.7, 1.6)[k], (2.8, 3.2, 2.4)[k], (10, 0, 14)[k]), solid=False, anim="Sway")
+        kit.mesh(f"WO_RUBBLE_{k}", rubble(40 + k))
+        kit.mesh(f"WO_TUFT_{k}", tuft(50 + k), solid=False, anim="Sway")
+    for k in range(2):
+        kit.mesh(f"WO_IVY_{k}", ivy(60 + k), solid=False)
+    # Along the bank: bushes and stones in loose groups, with bare lengths between them.
+    count = 0
+    for k, (a, r, ok) in enumerate(line):
+        p = at(a, r + rng.uniform(9, 13.5))
+        thick = 0.5 + 0.5 * math.sin(k * 0.083) * math.sin(k * 0.031 + 1)
+        if not ok or near_gate(p) < 44 or not clear(p, 2) or rng.random() > 0.62 * thick:
+            continue
+        what = rng.choice(("BUSH", "RUBBLE", "TUFT", "TUFT"), p=(0.3, 0.2, 0.3, 0.2))
+        kit.place(f"WO_{what}_{rng.integers(3)}", *p, rng.uniform(0, 360), sink=0.12, scale=round(rng.uniform(0.75, 1.2), 2))
+        count += 1
+    for k, (a, r, ok) in enumerate(line):  # grass and a few stones beside the path
+        p = at(a, r + PATH + rng.choice((-1, 1)) * rng.uniform(3.8, 6.5))
+        if ok and k % 3 == 0 and clear(p, 1.5) and rng.random() < 0.55:
+            kit.place(f"WO_{'RUBBLE' if rng.random() < 0.12 else 'TUFT'}_{rng.integers(3)}", *p, rng.uniform(0, 360), sink=0.1, scale=round(rng.uniform(0.55, 0.95), 2))
+    n = 0
+    for run in walls.runs(city.part("lower wall", "walls")):
+        for i, w in enumerate(run):
+            if i % 5 in (1, 2) and near_gate(np.array(w["at"])) > 60:
+                a = math.radians(w["yaw"])
+                kit.place(f"WO_IVY_{i % 2}", w["at"][0] + math.sin(a) * 4.5, w["at"][1] + math.cos(a) * 4.5, w["yaw"], y=w["y"] + 2.0)
+                n += 1
+
+    # The approaches.
+    kit.mesh("WO_SENTRY", sentry_box())
+    kit.mesh("WO_NOTICES", notice_board())
+    kit.mesh("WO_HITCHING", hitching())
+    kit.mesh("WO_WAYSTONE", waystone(), smooth=30)
+    kit.mesh("WO_LAMP", walls.lamp(), smooth=40)
+    kit.mesh("WO_LAMP_GLOW", walls.lamp(True), solid=False, effect="Lamp")
+    kit.fit("WO_LAMP", "WO_LAMP_GLOW")
+    stood = []
+
+    def stand(mesh, p, yaw, r):
+        """Beside a road, never on it or in anything's way."""
+        if not clear(p, r) or any(np.hypot(*(p - q)) < r + d for q, d in stood) or (np.hypot(city.roads[:, 0] - p[0], city.roads[:, 1] - p[1]) - city.roads[:, 2]).min() < r + 0.6:
+            return False
+        stood.append((p, r))
+        kit.place(mesh, *p, yaw, sink=0.08)
+        return True
+    placed = {}
+    for g in city.part("lower wall", "gates"):
+        o, a = np.array(g["at"]), math.radians(g["yaw"])
+        out, along = np.array([math.sin(a), math.cos(a)]), np.array([math.cos(a), -math.sin(a)])
+        for mesh, r, turned_, spots in (("WO_SENTRY", 2.9, 0, ((1, 22), (-1, 22))), ("WO_LAMP", 1.2, None, ((1, 34), (-1, 34))), ("WO_LAMP", 1.2, None, ((1, 56), (-1, 56))), ("WO_NOTICES", 3, -90, ((1, 42), (1, 46))),
+                                        ("WO_HITCHING", 5, 90, ((-1, 45), (-1, 49))), ("WO_WAYSTONE", 1.9, -60, ((-1, 63), (1, 66)))):
+            for side, ahead in spots:
+                for off in np.arange(10, 40, 0.8):  # as near the road as there is room
+                    p = o + out * ahead + along * side * off
+                    yaw = g["yaw"] + ((-90 * side) if turned_ is None else turned_ if mesh != "WO_NOTICES" else -90 * side)
+                    if stand(mesh, p, yaw, r):
+                        placed[mesh] = placed.get(mesh, 0) + 1
+                        break
+                else:
+                    continue
+                if mesh != "WO_LAMP" and mesh != "WO_SENTRY":
+                    break
+
+    # The lawns inside the walls: a tree to sit under, a bed of flowers, and a good deal of grass left open.
+    s, v = apple_tree()
+    kit.mesh("WO_SHADE", s, smooth=50)
+    for m in pieces(kit, "WO_SHADE_LEAVES", v, solid=False, anim="Foliage", pivot=(0.2, 6, 0.1)):
+        kit.fit("WO_SHADE", m)
+    kit.mesh("WO_SEAT", round_seat())
+    s, v = flower_bed()
+    kit.mesh("WO_FLOWERS", s)
+    for m in pieces(kit, "WO_FLOWERS_GREEN", v, solid=False, anim="Sway"):
+        kit.fit("WO_FLOWERS", m)
+    lawn = {}
+    lots = np.array([at_ for at_, *_ in streets.LOTS])
+    spots = np.array([(x, z) for x in range(-860, -200, 9) for z in range(470, 1150, 9)], float)
+    spots = rng.permutation(spots + rng.uniform(-3, 3, spots.shape))
+    q = spots - hill.PLAZA
+    angle, wall = np.arctan2(*q.T), np.array(line)[:, :2]
+    ok = (np.hypot(*q.T) < np.interp(angle, *wall.T) - 17) & (np.hypot(*(spots - hill.HILL).T) > 470) & (streets.paved(spots) < -6.1)
+    ok &= np.min([np.hypot(*(spots - o).T) for o in lots], 0) > 21
+    for r in streets.PLAN["rows"]:  # a shrine is seen from across its street, with no tree before it
+        if r["kind"] == "faith":
+            t, d = math.radians(r["yaw"]), spots - np.array(r["at"])
+            ok &= (np.abs(d[:, 0] * math.cos(t) - d[:, 1] * math.sin(t)) > 22) | (np.abs(d[:, 0] * math.sin(t) + d[:, 1] * math.cos(t) - 35) > 35)
+    for p, a in zip(spots[ok], angle[ok]):
+        kind = "WO_FLOWERS" if len(stood) % 3 == 2 else "WO_SHADE"
+        if all(np.hypot(*(p - q)) > 33 + d for q, d in stood):
+            stood.append((p, 5))
+            grow = round(rng.uniform(1.25, 1.55), 2)
+            kit.place(kind, *p, math.degrees(a) + (90 if kind == "WO_FLOWERS" else rng.uniform(0, 360)), sink=0.05, scale=1.0 if kind == "WO_FLOWERS" else grow)
+            if kind == "WO_SHADE" and rng.random() < 0.6:
+                kit.place("WO_SEAT", *p, 0, sink=0.05)
+            lawn[kind] = lawn.get(kind, 0) + 1
+    print("LAWN TRADES", lawn)
+
+    # The four plots.
+    kit.mesh("WO_HURDLE", hurdle())
+    kit.mesh("WO_DRY_WALL", dry_wall())
+    for k in range(3):
+        s, v = bed_row(k)
+        kit.mesh(f"WO_ROW_{k}", s)
+        kit.mesh(f"WO_ROW_{k}_GREEN", v, solid=False, anim="Sway")
+        kit.fit(f"WO_ROW_{k}", f"WO_ROW_{k}_GREEN")
+    kit.mesh("WO_SCARECROW", scarecrow())
+    kit.mesh("WO_HAT", hat(), solid=False, anim="Hover")
+    kit.fit("WO_SCARECROW", "WO_HAT", (0, 5.75, 0))
+    kit.mesh("WO_HIVE", hive())
+    pieces(kit, "WO_RICK", hayrick())
+    s, v = apple_tree()
+    kit.mesh("WO_APPLE", s, smooth=50)
+    leaves = pieces(kit, "WO_APPLE_LEAVES", v, solid=False, anim="Foliage", pivot=(0.2, 6, 0.1))
+    for m in leaves:
+        kit.fit("WO_APPLE", m)
+    kit.mesh("WO_LADDER", ladder())
+    kit.mesh("WO_CART", cart("goods"))
+    kit.mesh("WO_HAY_CART", cart("hay"))
+    for k, c in enumerate(CLOTHS):
+        kit.mesh(f"WO_TENT_{k}", tent(c))
+    s, g = campfire()
+    kit.mesh("WO_FIRE", s)
+    kit.mesh("WO_FIRE_GLOW", g, solid=False, anim="Flicker", effect="Fire", pivot=(0, 0.3, 0))
+    kit.fit("WO_FIRE", "WO_FIRE_GLOW")
+    one = Shape()
+    basket(one, (0, 0, 0), 0.8, 0.9, inside=0xB5443A), basket(one, (1.8, 0, 0.5), 0.7, 0.8, inside=0xB5443A), crate(one, (0.7, 0, -1.7), 1.7, 14)
+    kit.mesh("WO_PICKED", one)
+    one = Shape()
+    barrel(one, (0, 0, 0)), crate(one, (2.2, 0, 0.3), 2.0, 8), sack(one, (0.6, 0, 1.9), 0.9), sack(one, (2.2, 0, 2.1), 0.8, yaw=50), bucket(one, (-1.6, 0, 1.2))
+    kit.mesh("WO_STORES", one)
+    one = Shape()
+    logs(one, (0, 0, 0), 5, 4.0, 0.42)
+    kit.mesh("WO_LOGS", one)
+    kit.mesh("WO_STOOL", stool(Shape(), (0, 0, 0)))
+
+    def plot(name):
+        (x, z), yaw = PLOTS[name]
+
+        def stand_(mesh, a, b, turn_=0, scale=1.0, sink=0.1):
+            p = turn((a, 0, b), yaw)
+            q = np.array((x + p[0], z + p[2]))
+            if clear(q, 1):
+                kit.place(mesh, *q, yaw + turn_, sink=sink, scale=scale)
+        return stand_
+
+    def fence(stand_, mesh, half, deep, gap):
+        """Round a plot, open at the front between -gap and gap."""
+        for a in np.arange(-half + 4, half, 8):
+            stand_(mesh, a, -deep)
+            if abs(a) > gap:
+                stand_(mesh, a, deep, 180)
+        for b in np.arange(-deep + 4, deep, 8):
+            stand_(mesh, -half, b, 90), stand_(mesh, half, b, -90)
+
+    t = plot("garden")
+    fence(t, "WO_HURDLE", 20, 16, 3)
+    for k, b in enumerate((-12.4, -8.4, -4.4, -0.4, 3.6, 7.6)):
+        for a in (-13.6, -3.6, 6.4):
+            t(f"WO_ROW_{(k + (a > 0)) % 3}", a, b, 180 * (k % 2))
+    t("WO_SCARECROW", 1.4, -10.4, 14), t("WO_STORES", 14.6, 10.8, 20), t("WO_CART", -14.6, 12.0, 74)
+    for k in range(3):
+        t("WO_HIVE", 15.4, -11.4 + 4.2 * k, -90)
+    t = plot("orchard")
+    fence(t, "WO_DRY_WALL", 28, 20, 5)
+    for i, a in enumerate((-21, -10.5, 0, 10.5, 21)):
+        for j, b in enumerate((-13, -0.5, 11.5)):
+            if (i, j) != (2, 2):
+                t("WO_APPLE", a + rng.uniform(-1.2, 1.2), b + rng.uniform(-1.2, 1.2), rng.uniform(0, 360), round(rng.uniform(0.88, 1.15), 2), 0.3)
+    t("WO_LADDER", -10.4, 3.4, 176), t("WO_PICKED", -7.0, 5.2, 30), t("WO_CART", 4.6, 13.4, -30)
+    t = plot("meadow")
+    fence(t, "WO_HURDLE", 28, 16, 5)
+    for a, b, k in ((-19, -7.5, 1.05), (-8.6, -9.5, 0.95), (3.5, -7.6, 1.1), (15.5, -9, 0.9), (20.6, 3.4, 1.0)):
+        t("WO_RICK", a, b, 47 * a, k, 0.3)
+    t("WO_HAY_CART", -6.4, 4.6, 118), t("WO_STORES", 11.0, 9.6, -30)
+    for k in range(26):
+        t(f"WO_TUFT_{k % 3}", rng.uniform(-26, 26), rng.uniform(-3, 14), rng.uniform(0, 360), 0.8)
+    t = plot("camp")
+    t("WO_TENT_0", -13.5, -5, 24), t("WO_TENT_1", 0, -10.5, 0), t("WO_TENT_2", 13.5, -5.4, -26)
+    t("WO_FIRE", 0, 3.6, 12), t("WO_CART", -19, 9.4, 150), t("WO_CART", 19.4, 10.6, -140), t("WO_STORES", 8.4, 2.4, 10), t("WO_LOGS", -7.6, 1.6, 70), t("WO_HITCHING", 2, 16.4, 180)
+    for a in (0.6, 2.2, 3.9, 5.4):
+        t("WO_STOOL", math.sin(a) * 4.2, 3.6 + math.cos(a) * 4.2, 30 * a)
+    kit.free(*[m for m in kit.meshes if m.startswith(("WO_BANK", "WO_PATH", "WO_IVY"))])
+    print("STANDING", placed, "on the bank", count, "ivy", n)
+    kit.finish()
+
+
+if __name__ == "__main__":
+    main()

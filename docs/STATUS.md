@@ -19,14 +19,14 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built; Wayhaven's is approved, the other seven wait for the owner's walk. Every one of
   the 57 land entrance spots passes the terrain screen (43 as surveyed, 14 turned a quarter); 35 have 3 to 7 dungeons to choose from, 8 have one,
   14 have none yet. Picking and swapping dungeons is not built. Known faults: 46 of
-  98 shops are hard to see into, shop floors clip the ground in Wayhaven, one Highwatch street is blocked near (2117, -3491). Open world comes before
+  98 shops are hard to see into, one Highwatch street is blocked near (2117, -3491). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
   direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill behind
   seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns are
   **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
   bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
-  Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25); only the smithy is sized for that yet,
-  every other building in the eight towns is too big.** The live game does not scale players yet. A new
+  Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25). All of Wayhaven is sized for that and restyled (2026-12-28, Session 266,
+  waiting for the owner's walk; the plaza draws up to 1.2 million triangles, no phone test); buildings in the other seven towns are still too big.** The live game does not scale players yet. A new
   ground (layers, worn paths, sculpted rock, painted surfaces) with new wind-blown trees and grass is walkable for all of Verdant Valley; every plant is a
   modeled shape and **the owner accepted the look on 2026-12-28** (Session 265). Not in the game yet: `OPEN_WORLD.md`, "Ground redesign". **To build it all from a
   fresh checkout: `docs/world/OPEN_WORLD.md`, "Rebuild it from a fresh checkout".**

@@ -12,11 +12,12 @@ mesh sets the whole house. Solid cores are plain; the stones and tiles over them
 import math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
+import townhouse as th
 from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, STONE, VIOLET
 from city_wayhaven_trades import rows
 from fittings import (BRASS, COAL, IRON, LEATHER, OAK, OAK_DARK, OAK_LIGHT, ROPE, SIZE, STEEL, anvil_on_stump, arch_line, arched, axe, bar, barrel, basket, bed,
                       bellows, block, boards, book, bottle, bucket, candle, chain, chair, chest, crate, grindstone, hammer, heap, helmet, hoop, horseshoe,
-                      ingots, lantern, loaf, logs, masonry, mug, over_arch, pane, pieces, plate, put, rivet, rug, sack, settle, shade, shelves, shield, shingles, stack,
+                      ingots, lantern, loaf, logs, masonry, mug, over_arch, pieces, plate, put, rivet, rug, sack, settle, shade, shelves, shield, shingles, stack,
                       stool, sword, table, tone, tongs, tool_board, tree_of, turned, wheel, workbench)
 from prop_tools import Set, Shape, ground, turn
 from sculpt_tools import curve, leaf, mix, stone, tube
@@ -26,6 +27,7 @@ LAVENDER, CREAM, MOSS, SOOT = 0xB9B0D4, 0xE3D8C2, 0x6F8A4E, 0x3A3644
 WALL_STONE = 0xA79FBC
 L, R, F, B = -16.4, 4.6, 10.5, -10.8  # the house: left, right, front, back
 YARD = 16.4
+TRIM = dict(stone=PALE, trim=INDIGO, key=GOLD, frame=PALE)
 UP = 11.6  # the loft's floor
 EAVE, RIDGE, MID = 17.4, 28.6, 0.2
 ARCHES = ((-10.9, 4.3), (-0.7, 4.0))  # middle and half width: the counter, and the way in
@@ -65,6 +67,18 @@ def plaster(s, x, y, z, color, holes=(), cell=1.3, stain=None):
     return s
 
 
+def panels(s, x, y, z, color, high=1.1, long=2.2, holes=(), proud=0.16, mossy=None):
+    """The fitted wall every house in the city has."""
+    return th.stones(s, x, y, z, color, 1.3, 2.7, [(a, b, c, d) for a, b, c, d in holes], 0.2)
+
+
+def sheet(s, g, at, size, yaw=0, arch=0.95, light=None, fins=False):
+    """The city's window: one clear pane in a pointed frame. at is the middle of its sill, on the wall."""
+    one, lit = Shape(), Shape()
+    th.window(one, lit, None, 0, 0, *size, 0, TRIM, arch, shutters=fins, light=light or th.WARM)
+    put(s, one, at, yaw), put(g, lit, at, yaw)
+
+
 # ---------------------------------------------------------------- the house itself
 def foot():
     """Footing, floor and steps, solid. It goes deep, because the land falls away behind one of the two."""
@@ -81,10 +95,10 @@ def foot():
 def foot_skin():
     s = Shape()
     for x in ((L - 0.4, -6.6), (4.6, 6.2), (15.4, YARD)):
-        masonry(s, x, (-8, -0.25), F + 0.6, shade(WALL_STONE, 0.8), 1.3, 2.2, proud=0.22)
-    facing(s, lambda o: masonry(o, (-YARD, -L + 0.4), (-11, -0.25), 0, shade(WALL_STONE, 0.76), 1.5, 2.6, proud=0.24), (0, 0, B - 0.4), 180)
+        panels(s, x, (-8, -0.25), F + 0.6, shade(WALL_STONE, 0.8), 1.3, 2.2, proud=0.22)
+    facing(s, lambda o: panels(o, (-YARD, -L + 0.4), (-11, -0.25), 0, shade(WALL_STONE, 0.76), 1.5, 2.6, proud=0.24), (0, 0, B - 0.4), 180)
     for x, yaw, a, b in ((L - 0.4, -90, B - 0.4, F + 0.6), (YARD, 90, -F - 0.6, -B + 0.4)):
-        facing(s, lambda o, a=a, b=b: masonry(o, (a, b), (-9, -0.25), 0, shade(WALL_STONE, 0.78), 1.5, 2.6, proud=0.2), (x, 0, 0), yaw)
+        facing(s, lambda o, a=a, b=b: panels(o, (a, b), (-9, -0.25), 0, shade(WALL_STONE, 0.78), 1.5, 2.6, proud=0.2), (x, 0, 0), yaw)
     for k in range(7):  # treads worn hollow in the middle
         cuts = np.linspace(-6.4, 4.4, 6) + np.r_[0, rng.uniform(-0.5, 0.5, 4), 0]
         for a, b in zip(cuts, cuts[1:]):
@@ -140,7 +154,7 @@ def cores():
 
 def front():
     """Two arches in the street front."""
-    s, c = Shape(), shade(WALL_STONE, 0.62)
+    s, c = Shape(), WALL_STONE
     for a, b in ((L, ARCHES[0][0] - ARCHES[0][1] - 0.3), (ARCHES[0][0] + ARCHES[0][1] + 0.3, ARCHES[1][0] - ARCHES[1][1] - 0.3), (ARCHES[1][0] + ARCHES[1][1] + 0.3, R)):
         slab(s, (a, b), (-0.3, UP - 0.5), (F - 1.0, F), c)
     for x, half in ARCHES:
@@ -150,50 +164,48 @@ def front():
 
 
 def skin():
-    """Stones over the street front and the outer walls."""
-    s = Shape()
+    """The street front: two smooth pointed arches, fitted panels, and the blades that carry the loft."""
+    s, holes = Shape(), []
     for x, half in ARCHES:
-        arched(s, x, half - 0.35, 0, SPRING, RISE - 0.3, (F - 1.25, F + 0.35), 0.75, PALE, GOLD if x > -5 else VIOLET)
-    holes = []
-    for x, half in ARCHES:
-        for (a, h), (b, i) in zip(*(lambda n: (n, n[1:]))(arch_line(half + 0.55, SPRING, RISE + 0.6, 5))):
-            holes.append((x + a, x + b, -1, min(h, i) + 0.35))
-    masonry(s, (L - 0.05, R + 0.05), (0, 2.6), F, shade(WALL_STONE, 0.86), 1.25, 2.0, holes, 0.26, mossy=MOSS)
-    masonry(s, (L - 0.05, R + 0.05), (2.6, UP - 1.1), F, WALL_STONE, 1.0, 1.9, holes, 0.18)
-    for k in range(9):  # the course the loft sits on, and its corbels
-        w = (R - L + 0.7) / 9
-        block(s, (L - 0.35 + (k + 0.5) * w, UP - 1.05, F + 0.3), (w - 0.04, 0.6, 1.0), tone(PALE, 0.05), 0.1)
-    for x in np.linspace(L + 0.7, R - 0.7, 8):
-        s.hull([(x + a, y, z) for a in (-0.32, 0.32) for y, z in ((UP - 0.45, F), (UP - 0.45, F + 1.25), (UP - 0.95, F + 1.15), (UP - 1.9, F + 0.35), (UP - 2.2, F))], tone(PALE, 0.05))
+        w, top = half - 0.35, RISE - 0.3
+        th.surround(s, x, 0, 2 * w, SPRING, top, F, PALE, GOLD, 0.8, 0.5)
+        inner = [(-w, 0), *arch_line(w, SPRING, top, 5), (w, 0)]
+        outer = [(-w - 0.66, 0), *arch_line(w + 0.66, SPRING, top + 0.6, 5), (w + 0.66, 0)]
+        for a, b, c, d in zip(inner, inner[1:], outer, outer[1:]):  # as deep as the wall is thick
+            s.hull([(x + p, q, z) for p, q in (a, b, c, d) for z in (F - 1.2, F + 0.02)], shade(PALE, 0.86))
+        holes.append((x - half - 0.1, x + half + 0.1, -1, SPRING + 0.2))
+        for i in range(4):
+            t0, t1 = i / 4, (i + 1) / 4
+            reach = half * (1 - t0 ** 2.2) + 0.1
+            holes.append((x - reach, x + reach, SPRING + RISE * t0, SPRING + RISE * t1 + 0.3))
+    panels(s, (L + 0.9, R - 0.9), (0, UP - 1.1), F, WALL_STONE, holes=holes)
+    for x, side in ((L - 0.05, -1), (R + 0.05, 1)):
+        th.quoins(s, x, (0, UP - 1.1), F, PALE, side)
+    th.course(s, L - 0.35, R + 0.35, UP - 1.05, 0.6, F - 0.2, 1.0, PALE)
+    for x in np.linspace(L + 0.7, R - 0.7, 6):
+        th.corbel(s, x, UP - 0.45, F, 1.2, 1.8, 0.6, PALE)
     return s
 
 
 def side_skin():
     s = Shape()
+    facing(s, lambda o: panels(o, (B, F), (0, UP - 0.9), 0, WALL_STONE, holes=HOLES_L), (L, 0, 0), -90)
 
-    def left(o):
-        masonry(o, (B, F), (0, 2.6), 0, shade(WALL_STONE, 0.84), 1.25, 2.3, HOLES_L, 0.24, mossy=MOSS)
-        masonry(o, (B, F), (2.6, UP - 0.6), 0, WALL_STONE, 1.1, 2.3, [(-6.4, -1.8, 2.8, 8.8)], 0.17)
-    facing(s, left, (L, 0, 0), -90)
-    facing(s, lambda o: masonry(o, (-R, -L), (0, UP - 0.6), 0, shade(WALL_STONE, 0.93), 1.2, 2.4, (), 0.18, mossy=MOSS), (0, 0, B), 180)
-    for k in range(9):  # the back gets its course and corner stones too: the next row looks at it
-        w = (R - L + 0.7) / 9
-        block(s, (L - 0.35 + (k + 0.5) * w, UP - 0.75, B - 0.3), (w - 0.04, 0.62, 0.8), tone(PALE, 0.05), 0.1)
-    for x in (L, R):
-        for k in range(13):
-            w = 1.0 if k % 2 else 1.7
-            block(s, (x + (w / 2 - 0.2) * (1 if x < 0 else -1), k * 0.83, B - 0.12), (w, 0.79, 0.7), tone(PALE, 0.06), 0.08)
-    for x in (L + 0.12, R - 0.12):
-        for z in np.arange(B + 1.2, F, 2.2):
-            block(s, (x + (-0.4 if x < 0 else 0.4), UP - 0.75, z), (0.8, 0.62, 2.14), tone(PALE, 0.05), 0.1)
-    # The wall that looks onto the yard, with the stones of its doorway.
-    door = [(-9.9, -3.6, 0, 8.6)]
-    facing(s, lambda o: masonry(o, (-F, -B), (0, UP - 0.6), 0, shade(WALL_STONE, 0.97), 1.15, 2.2, door, 0.16), (R, 0, 0), 90)
+    def rear(o):
+        panels(o, (-R + 0.9, -L - 0.9), (0, UP - 0.9), 0, WALL_STONE)
+        th.quoins(o, -R, (0, UP - 0.9), 0, PALE, -1), th.quoins(o, -L, (0, UP - 0.9), 0, PALE, 1)
+        th.course(o, -R - 0.3, -L + 0.3, UP - 0.75, 0.62, 0, 0.7, PALE)
+    facing(s, rear, (0, 0, B), 180)
+    for x, yaw, a, b in ((L, -90, B, F), (R, 90, -F, -B)):
+        facing(s, lambda o: th.course(o, a, b, UP - 0.75, 0.62, 0, 0.5, PALE), (x, 0, 0), yaw)
+
+    def yard_side(o):  # the wall that looks onto the yard, with its doorway
+        panels(o, (-F, -B), (0, UP - 0.9), 0, WALL_STONE, holes=[(-9.75, -3.75, -1, 8.2)])
+        th.surround(o, -6.75, 0, 5.1, 8.0, 0, 0, PALE, GOLD, 0.6, 0.45)
+    facing(s, yard_side, (R, 0, 0), 90)
     for z in (4.2, 9.3):
-        for k in range(7):
-            block(s, (R - 0.45, k * 1.14, z + (0.05 if z > 5 else -0.05)), (1.35, 1.1, 0.75 if k % 2 else 1.05), tone(PALE, 0.06), 0.08)
-    for k in range(5):
-        block(s, (R - 0.45, 8.0, 4.25 + (k + 0.5) * 1.02), (1.4, 0.8 + 0.25 * (k == 2), 0.98), tone(PALE, 0.05), 0.09)
+        slab(s, (R - 1.0, R + 0.02), (0, 8.0), (z - 0.06, z + 0.06), PALE)
+    slab(s, (R - 1.0, R + 0.02), (7.94, 8.06), (4.2, 9.3), PALE)
     return s
 
 
@@ -305,19 +317,14 @@ def loft_skin():
     s = Shape()
     g, half, peak = GABLE
     holes = [(x - w / 2 - 0.5, x + w / 2 + 0.5, y - 0.3, y + h + 0.6) for x, y, w, h in WINDOWS] + [(g - 3.4, g + 3.4, 13.0, 20.9)]
-    plaster(s, (L + 0.9, R - 0.9), (UP + 0.1, EAVE), LOFT_F + 0.02, LAVENDER, [*holes, (-5.2, -3.6, UP + 0.3, 13.4)], stain=shade(LAVENDER, 0.6))
-    masonry(s, (-5.2, -3.6), (UP + 0.3, 13.4), LOFT_F, WALL_STONE, 0.5, 0.9, proud=0.09)
+    plaster(s, (L + 0.5, R - 0.5), (UP + 0.1, EAVE), LOFT_F + 0.02, LAVENDER, holes, cell=2.4)
     for y in np.arange(EAVE, peak - 1.2, 0.72):  # up into the gable, row by row
         w = (half - 0.5) * (1 - (y + 0.5 - EAVE) / (peak - EAVE))
         if w > 0.4:
-            plaster(s, (g - w, g + w), (y, y + 0.72), LOFT_F + 0.02, LAVENDER, [(g - 3.4, g + 3.4, 13.0, 20.9)], cell=1.1)
-    for x in (L - 0.05, R - 0.75):  # corner stones
-        for k in range(7):
-            w = 0.8 if k % 2 else 1.25
-            block(s, (x + (w / 2 if x < 0 else 0.8 - w / 2), UP + 0.12 + k * 0.82, LOFT_F - 0.3), (w, 0.78, 0.95), tone(PALE, 0.06), 0.08)
-    for k in range(9):
-        w = (R - L + 0.5) / 9
-        block(s, (L - 0.25 + (k + 0.5) * w, UP - 0.42, LOFT_F - 0.1), (w - 0.03, 0.52, 0.85), tone(INDIGO, 0.08), 0.07)
+            plaster(s, (g - w, g + w), (y, y + 0.72), LOFT_F + 0.02, LAVENDER, [(g - 3.4, g + 3.4, 13.0, 20.9)], cell=2.4)
+    for x, side in ((L - 0.05, -1), (R + 0.05, 1)):
+        th.quoins(s, x, (UP + 0.1, EAVE - 0.2), LOFT_F, PALE, side)
+    th.course(s, L - 0.25, R + 0.25, UP - 0.42, 0.55, LOFT_F - 0.3, 0.7, INDIGO)
     # The gable ends and the back.
     for x, yaw in ((L, -90), (R, 90)):
         def end(o, m=1 if yaw < 0 else -1):
@@ -443,42 +450,22 @@ def roof_trim():
 
 
 def gable_window(s, g):
-    """The large window in the gable: three lights and a pointed head, on a sill with a flower box."""
+    """The large window in the gable, on a sill with a flower box, and every other window of the loft."""
     x, _, _ = GABLE
-    w, y0, y1 = 5.6, 13.6, 18.0
-    for k in range(4):
-        block(s, (x - w / 2 + k * w / 3, y0, LOFT_F - 0.15), (0.26, y1 - y0, 0.5), PALE, 0.05)
-    for y in (y0 + 1.6, y0 + 3.1):
-        block(s, (x, y, LOFT_F - 0.15), (w, 0.14, 0.24), PALE, 0.03)
-    for i in range(3):
-        for j in range(3):
-            for h in range(2):
-                g.box((x - w / 2 + (i + 0.27 + 0.46 * h) * w / 3, y0 + 0.75 + j * 1.5, LOFT_F - 0.2), (w / 6 - 0.16, 1.3, 0.08), shade(WARM, rng.uniform(0.74, 1.06)))
-        bar(s, [(x - w / 2 + (i + 0.5) * w / 3, y0, LOFT_F - 0.12), (x - w / 2 + (i + 0.5) * w / 3, y1, LOFT_F - 0.12)], 0.045, IRON, 5)
-    block(s, (x, y1, LOFT_F - 0.15), (w + 0.3, 0.26, 0.5), PALE, 0.05)
-    line = arch_line(w / 2, y1 + 0.2, 2.3, 5, 0.6)
-    g.hull([(x + p * 0.97, y - 0.05, z) for p, y in line for z in (LOFT_F - 0.24, LOFT_F - 0.16)], shade(WARM, 0.88))
-    for a in (-0.62, -0.2, 0.2, 0.62):
-        bar(s, [(x, y1 + 0.2, LOFT_F - 0.1), (x + a * w * 0.42, y1 + 0.2 + 2.2 * math.sqrt(1 - a * a) * 0.92, LOFT_F - 0.1)], 0.06, PALE, 5)
-    arched(s, x, w / 2, y0, y1 + 0.2, 2.3, (LOFT_F - 0.45, LOFT_F + 0.4), 0.55, PALE, GOLD, 0.6)
-    for k in range(5):
-        block(s, (x + (k - 2) * 1.52, 13.0, LOFT_F + 0.2), (1.5, 0.5, 1.2), tone(PALE, 0.05), 0.09)
-    for px, py, pw, ph in WINDOWS:
-        pane(s, g, (px, py, LOFT_F - 0.1), (pw - 0.5, ph - 0.3), PALE, WARM, (2, 3), stone_=PALE, sill=PALE)
-        for side in (-1, 1):  # shutters, folded back
-            one = Shape()
-            block(one, (0, 0, 0), (1.05, ph - 0.1, 0.12), INDIGO, 0.03)
-            for k in range(5):
-                block(one, (0, 0.16 + k * 0.44, 0.09), (0.8, 0.3, 0.06), tone(VIOLET, 0.07), 0.02, pitch=-14)
-            for y in (0.3, ph - 0.55):
-                block(one, (-0.1 * side, y, 0.13), (0.8, 0.1, 0.05), IRON, 0.01)
-            if (px, side) not in ((-2.0, 1), (2.0, -1)):
-                put(s, one, (px + side * (pw / 2 + 0.85), py - 0.05, LOFT_F + 0.2), side * -9)
+    w, y0, y1 = 5.6, 13.6, 17.6
+    th.glass(g, x, y0, w, y1 - y0, 2.5, LOFT_F - 0.3, th.WARM)
+    for side in (-1, 1):  # two stems that lean together and part again
+        for (a, b), (c, d) in zip(((1.5, y0), (0.55, y0 + 2.4), (0.9, y1)), ((0.55, y0 + 2.4), (0.9, y1), (1.9, y1 + 1.3))):
+            th.pole(s, (x + side * a, b, LOFT_F - 0.12), (x + side * c, d, LOFT_F - 0.12), 0.1, BRASS, 5)
+    th.surround(s, x, y0, w, y1 - y0, 2.5, LOFT_F, PALE, GOLD, 0.65, 0.45)
+    th.slip(s, x - w / 2 - 1.1, x + w / 2 + 1.1, 13.0, 13.55, LOFT_F, 1.0, PALE, 0.12)
+    for k, (px, py, pw, ph) in enumerate(WINDOWS):
+        sheet(s, g, (px, py, LOFT_F - 0.05), (pw - 0.5, ph + 0.1))
     for side, yaw in ((L, -90), (R, 90)):
-        pane(s, g, (side + (0.15 if side < 0 else -0.15), 14.2, 0), (2.5, 2.8), PALE, WARM, (2, 3), yaw, arch=1.4, stone_=PALE, sill=PALE)
+        sheet(s, g, (side, 14.2, 0), (2.5, 2.8), yaw, 1.4)
     for x in BACK_WINDOWS:  # and two at the back of the loft
-        pane(s, g, (x, 13.4, B - 0.2), (2.3, 2.6), PALE, WARM, (2, 3), 180, arch=1.0, stone_=PALE, sill=PALE)
-    pane(s, g, (L + 0.2, 3.6, -4.1), (2.3, 4.0), IRON, shade(WARM, 0.8), (3, 5), -90, stone_=PALE, sill=PALE)
+        sheet(s, g, (x, 13.4, B - 0.3), (2.3, 2.6), 180, 1.0)
+    sheet(s, g, (L, 3.6, -4.1), (2.3, 3.4), -90, 0.95)
 
 
 def flowers(s, x, y, z, wide, seed=1):
@@ -593,25 +580,24 @@ def flames():
 
 
 def chimney():
-    """The breast that goes up through the loft and out of the back slope."""
-    s = Shape()
-    z = B + 2.3
-    slab(s, (FX - 1.5, FX + 1.5), (UP - 0.4, 26.4), (z - 1.4, z + 1.4), shade(SOOT, 1.2))
-    for yaw, at, w in ((0, (FX, 0, z + 1.4), 1.5), (180, (FX, 0, z - 1.4), 1.5), (90, (FX + 1.5, 0, z), 1.4), (-90, (FX - 1.5, 0, z), 1.4)):
-        facing(s, lambda o, w=w: masonry(o, (-w - 0.06, w + 0.06), (UP, 26.3), 0, 0x9A90AC, 0.8, 1.3, proud=0.14), at, yaw)
-    for y, w, c in ((26.2, 3.9, PALE), (26.75, 3.5, GOLD), (27.1, 3.9, PALE)):
-        block(s, (FX, y, z), (w, 0.5, w - 0.2), c, 0.1)
+    """The flue that goes up through the loft and out of the back slope: smooth stone between four fins."""
+    s, z = Shape(), B + 2.3
+    turned(s, (FX, UP - 0.4, z), [(1.75, 0), (1.6, 8.0), (1.3, 15.4), (1.0, 15.4)], 0x9A90AC, 8, yaw=22.5)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        c, d = math.sin(a), math.cos(a)
+        s.hull([(FX + c * q + d * w, UP - 0.4 + h, z + d * q - c * w) for q, h in ((1.2, 0), (2.2, 0), (1.9, 11.5), (1.1, 15.6), (1.5, 17.0)) for w in (-0.16, 0.16)], PALE)
+    for y in (UP + 9.4, UP + 13.4):
+        turned(s, (FX, y, z), [(1.5, 0), (1.72, 0.2), (1.5, 0.42)], BRASS, 8, yaw=22.5)
     return s
 
 
 def loose_top(k):
-    """A piece of the chimney that came loose and stayed."""
+    """A length of the flue that came loose and stayed, cuffed in brass."""
     s, y = Shape(), (28.7, 31.0)[k]
-    w = (3.0, 2.5)[k]
-    s.box((FX, y, B + 2.3), (w - 0.5, 1.2, w - 0.6), shade(SOOT, 1.2), yaw=(9, -14)[k])
-    for yaw in range(0, 360, 90):
-        facing(s, lambda o: masonry(o, (-w / 2, w / 2), (y - 0.75, y + 0.65), w / 2 - 0.1, 0x9A90AC, 0.7, 1.1, proud=0.12), (FX, 0, B + 2.3), yaw + (9, -14)[k])
-    block(s, (FX, y + 0.6, B + 2.3), (w + 0.5, 0.3, w + 0.4), GOLD if k else PALE, 0.09, yaw=(9, -14)[k])
+    r = (1.35, 1.05)[k]
+    turned(s, (FX, y - 0.75, B + 2.3), [(r * 0.7, 0), (r, 0.1), (r * 0.94, 1.3), (r * 0.66, 1.4)], 0x9A90AC, 8, yaw=(32, 9)[k])
+    turned(s, (FX, y - 0.2, B + 2.3), [(r * 0.98, 0), (r * 1.14, 0.18), (r * 0.98, 0.36)], BRASS, 8, yaw=(32, 9)[k])
     return s
 
 
@@ -833,37 +819,34 @@ def yard():
     """Posts, rails and a wall at the back: what can be bumped into."""
     s = Shape()
     for x, z in POSTS:
-        y = float(np.interp(x, [4.7, 11, 16.9], [10.9, 9.4, 7.9])) - 0.7
-        block(s, (x, 0, z), (0.95, 0.8, 0.95), tone(PALE, 0.05), 0.1)
-        block(s, (x, 0.75, z), (0.5, y - 0.75, 0.5), tone(OAK_DARK), 0.07)
-        for d in (-1, 1):
-            if YZ[0] - 0.5 < z + d * 1.8 < YZ[1] + 0.5 and x > 6:
-                s.beam((x, y - 1.9, z), (x, y - 0.1, z + d * 1.7), 0.3, tone(OAK))
-        if x > 6:
-            s.beam((x, y - 1.9, z), (x - 1.7, y + 0.25, z), 0.3, tone(OAK))
-    block(s, (15.6, 7.35, (YZ[0] + YZ[1]) / 2), (0.5, 0.6, YZ[1] - YZ[0] + 1.4), OAK_DARK, 0.07)
+        y = float(np.interp(x, [4.7, 11, 16.9], [10.9, 9.4, 7.9])) - 0.45
+        block(s, (x, 0, z), (0.95, 0.7, 0.95), PALE, 0.12)
+        turned(s, (x, 0.65, z), [(0.36, 0), (0.22, 1.6), (0.18, y - 2.6), (0.3, y - 1.2)], PALE, 8)
+        for q in (0.75, y - 1.6):
+            turned(s, (x, q, z), [(0.34, 0), (0.42, 0.12), (0.34, 0.26)], BRASS, 8)
+        for d in (-1, 1):  # it opens like a hand under the roof
+            for e in (-1, 1):
+                if YZ[0] - 1.2 < z + d * 1.2 < YZ[1] + 1.2:
+                    end = x + e * 1.1
+                    th.pole(s, (x, y - 0.7, z), (end, float(np.interp(end, [4.7, 11, 16.9], [10.9, 9.4, 7.9])) - 0.2, z + d * 1.2), 0.2, PALE, 6, 0.09)
     slab(s, (R, YARD), (-0.3, 4.6), (B, B + 0.8), shade(WALL_STONE, 0.62))
-    masonry(s, (R, YARD), (0, 4.6), B + 0.8, shade(WALL_STONE, 0.95), 0.95, 1.8, proud=0.15, mossy=MOSS)
-    facing(s, lambda o: masonry(o, (-YARD, -R), (0, 4.6), 0, shade(WALL_STONE, 0.95), 1.0, 1.9, proud=0.16), (0, 0, B), 180)
-    for k in range(8):
-        w = (YARD - R) / 8
-        block(s, (R + (k + 0.5) * w, 4.55, B + 0.4), (w - 0.03, 0.4, 1.25), tone(PALE, 0.05), 0.09)
+    panels(s, (R, YARD), (0, 4.6), B + 0.8, WALL_STONE)
+    facing(s, lambda o: panels(o, (-YARD, -R), (0, 4.6), 0, WALL_STONE), (0, 0, B), 180)
+    slab(s, (R, YARD + 0.1), (4.55, 4.95), (B - 0.25, B + 1.05), PALE)
     for a, b in ((-0.5, YZ[1]),):  # a rail along the open side
         for y in (1.4, 2.7):
-            block(s, (15.6, y, (a + b) / 2), (0.2, 0.3, b - a), tone(OAK), 0.05)
+            th.pole(s, (15.6, y, a), (15.6, y, b), 0.1, BRASS, 6)
     return s
 
 
 def yard_roof():
-    s = Shape()
-    one = Shape()
-    shingles(one, [(x, y + 0.15) for x, y in YARD_LINE], (-YZ[1] - 1.2, -B + 0.2), (0x5E7F78, 0x6C8C80, 0x55706E, 0x7A9A86), 7, 1.1, 0.12, VIOLET)
-    put(s, one, (0, 0, 0), 90)
-    for z in np.arange(B + 0.8, YZ[1] + 0.6, 2.05):
-        for (x0, y0), (x1, y1) in zip(YARD_LINE, YARD_LINE[1:]):
-            s.hull([(x, y + d, z + a) for x, y in ((x0, y0), (x1, y1)) for d in (-0.5, -0.12) for a in (-0.17, 0.17)], tone(OAK_DARK))
-    for (x0, y0), (x1, y1) in zip(YARD_LINE, YARD_LINE[1:]):
-        s.hull([(x, y + d, z) for x, y in ((x0, y0), (x1, y1)) for d in (-0.13, -0.02) for z in (B - 0.1, YZ[1] + 1.1)], shade(0x7B5B40, 0.9))
+    s, (low, high) = Shape(), (YARD_LINE[0], YARD_LINE[-1])
+    front, back = YZ[1] + 1.2, B - 0.2
+    th.slope(s, None, (low[0], low[1] + 0.1, front), (low[0], low[1] + 0.1, back), (high[0], high[1] + 0.1, front), (high[0], high[1] + 0.1, back), (0x5E7F78, 0x6C8C80, 0x55706E), 0.0, 1.2, 1.5)
+    for (x0, y0), (x1, y1) in zip(YARD_LINE, YARD_LINE[1:]):  # smooth and pale under, a brass edge at either end
+        s.hull([(x, y + d, z) for x, y in ((x0, y0), (x1, y1)) for d in (-0.22, -0.02) for z in (back + 0.1, front - 0.1)], shade(PALE, 0.9))
+        for z in (back + 0.05, front - 0.05):
+            th.pole(s, (x0, y0 - 0.12, z), (x1, y1 - 0.12, z), 0.14, BRASS, 6)
     return s
 
 

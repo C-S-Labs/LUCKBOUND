@@ -1,37 +1,34 @@
 """Where Wayhaven's people live: the homes of the lower city, its guard houses and its shrines of Fate.
 
-Homes stand joined in curved rows. Nine designs share two widths (26 and 32) and are scaled a little to the width each lot has, so
-few meshes make a street in which no two neighbours match. The twelve nearest the plaza can be entered: their ground floor is made
-of separate walls round a real room, and only the storey above and the roof differ. Guard houses use the same ground floor.
+Homes stand joined in curved rows, drawn with townhouse.py at the size of a 5-stud player. Nine designs share two widths (26 and 32), each in two
+colourings, and are scaled by a few hundredths to the width each lot has, so that a street has no two neighbours alike. The twelve nearest the plaza and
+the guard houses can be entered: the same houses with a hollow ground floor and a room someone uses.
 
-A house faces +Z; local Y = 0 is its floor. The floor stands just over the highest ground along its front, a flight of steps runs
-down from the doorstep and into the ground wherever the street lies, and a dark footing goes far below. Where things stand comes
-from continent/wayhaven.json (tools/build_world_plan.py). Windows are warm because someone is home; what Fate holds up is cyan.
+A house faces +Z; local Y = 0 is its floor. The floor stands just over the highest ground along its front, steps run down from the door into the ground
+wherever the street lies, and a dark footing goes far below. Where things stand comes from continent/wayhaven.json (tools/build_world_plan.py). What is
+strange here is quiet: a bay with nothing under it, a floor that came loose and stayed, chimney tops that hover.
 """
 import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 import castle_hill as hill  # prop_tools puts the continent folder on the path
-from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, STONE, VIOLET, crystal, hoop, horn, rose, tone
+import townhouse as th
+from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, STONE, VIOLET, crystal, hoop, horn, tone
+from fittings import (BRASS, OAK, OAK_DARK, arch_line, barrel, basket, bed, block, candle, chair, chest, crate, helmet, lantern,
+                      loaf, logs, mug, pieces, plate, put, rug, sack, shield, shelves, stool, sword, table, things, tree_of, workbench)
+from sculpt_tools import mix
 from town_wayhaven import lathe, shade, star
+from townhouse import B, BROAD, F, GROUND, INDIGOS, NARROW, SEAS, UPPER, VIOLETS, House, look
 
-WARM = 0xA2651F  # lamplight behind a window; deep, because Neon washes colours out
-CREAM, MIST, BLUSH, SAGE = 0xE4DACB, 0xC3C9E0, 0xD3BFCF, 0xBCCCC6
-# Homes are a step humbler than the castle: coloured walls, and gold only on the door and the clamps that hold the roof.
-LAVENDER, SAND, SLATE, ROSE, TEAL, FAIR = 0xA79BCB, 0xE6D2AE, 0x807BB0, 0xC58FA5, 0x74A5A4, 0xE4DEE8
-PLUM, DUSK, SEA = 0x57498F, 0x6E628F, 0x2F6C79  # trims, and the third roof colour
-CLAMP = GOLD + 1  # gold that humble() leaves alone
-LEAF, BLOOM, WOOD, CLOTH = 0x4F8A6B, 0xB06FB4, 0x8C6B72, 0xB65C78
-STOREY = 16.4  # top of the ground floor; a door with its arch fits under it
-NARROW_HALF, BROAD_HALF = 12.95, 15.95  # half the front of the two house widths
-ZF = 10.4  # front wall of a straight house; bays, balconies and eaves use the rest of the 24 studs
-CEILING, DOOR_HALF, DOOR_HIGH = 16.75, 4.2, 12.6  # of the homes that can be entered, before scaling
-RISE, RUN = 1.15, 1.5  # one step; scaled for the widest lot it is still under 1.3
+MIST, CLOTH, BLOOM = 0xC3C9E0, 0xB65C78, 0xB06FB4
+ZF = 10.4  # front wall of a shrine
+WALL, SHRINE = 1.3, 16.9
+RISE, RUN = 1.15, 1.5  # a shrine's steps are broad and slow
 rng = np.random.default_rng(7)
 
 
-# ---------------------------------------------------------------- walls that follow a plan
+# ---------------------------------------------------------------- the shrines of Fate, larger than life on purpose
 class Front:
     """A wall line seen from outside, given left to right as (x, z). u runs along it from 0 at x = 0; q is the distance out."""
 
@@ -110,56 +107,6 @@ class Front:
                     self.stone(s, c0 + 0.09, c1 - 0.09, low, top, proud + rng.uniform(-0.1, 0.12), tone(color, spread))
 
 
-def window(w, h, light=WARM, frame=PALE, point=0.6, bars=True):
-    """A tall pointed window facing +Z; y = 0 is its sill. Returns its frame and its light."""
-    s, g, t, p = Shape(), Shape(), 0.5, w * point
-    line = [(-w / 2, 0), (-w / 2, h), (0, h + p), (w / 2, h), (w / 2, 0)]
-    edge = [(-w / 2 - t, 0), (-w / 2 - t, h), (0, h + p + t * 1.5), (w / 2 + t, h), (w / 2 + t, 0)]
-    pts = [(x, y, z) for (x, y), (u, v) in zip(line, edge) for x, y, z in ((x, y, -0.3), (x, y, 0.8), (u, v, 0.8), (u, v, -0.3))]
-    s.poly(pts, [(k + j, k + j + 1, k + j + 5, k + j + 4) for k in range(0, 16, 4) for j in range(3)], frame)  # no back: it is in the wall
-    s.box((0, -0.35, 0.42), (w + 1.9, 0.7, 1.5), GOLD)
-    if bars:
-        for x, y, z in ((0.15, h + p - 0.15, 0.24), (w / 2, 0.15, 0.2)):
-            y0, y1 = (0, y) if x < 1 and y > 1 else (h * 0.62 - y, h * 0.62 + y)
-            s.poly([(a, b, z) for a, b in ((-x, y0), (x, y0), (x, y1), (-x, y1))], [(0, 1, 2, 3)], INDIGO)
-    g.poly([(x, y, 0.1) for x, y in ((-w / 2, 0), (w / 2, 0), (w / 2, h), (0, h + p), (-w / 2, h))], [(0, 1, 2, 3, 4)], light)
-    return s, g
-
-
-def porthole(r, light=WARM):
-    s, n = Shape(), 8
-    for k in range(n):
-        t = [2 * math.pi * (k + e) / n for e in (0, 1)]
-        s.hull([(math.sin(a) * q, math.cos(a) * q, z) for a in t for q in (r, r + 0.6) for z in (-0.3, 0.75)], GOLD if k % 2 else PALE)
-    g = Shape().hull([(math.sin(2 * math.pi * k / n) * r, math.cos(2 * math.pi * k / n) * r, z) for k in range(n) for z in (-0.4, 0.1)], light)
-    s.box((0, 0, 0.2), (0.26, 2 * r, 0.36), INDIGO)
-    return s, g
-
-
-def arch(wall, half=DOOR_HALF + 0.1, spring=12.0, peak=15.7, deep=2.6):
-    """The pointed head of a doorway with the wall over it, up to the storey line."""
-    s = Shape()
-    curve = [(half, spring), (half * 0.86, spring + (peak - spring) * 0.42), (half * 0.45, spring + (peak - spring) * 0.72), (0, peak)]
-    for side in (-1, 1):
-        for k, ((x0, y0), (x1, y1)) in enumerate(zip(curve, curve[1:])):
-            s.hull([(side * x, y, z) for x, y in ((x0, y0), (x1, y1), (x0, STOREY), (x1, STOREY)) for z in (-deep, 0)], wall)
-            d = np.array((y1 - y0, x0 - x1)) / math.hypot(y1 - y0, x0 - x1) * 0.95
-            s.hull([(side * x, y, z) for x, y in ((x0, y0), (x1, y1), (x0 + d[0], y0 + d[1]), (x1 + d[0], min(y1 + d[1], STOREY + 0.2))) for z in (-deep * 0.6, 0.95)], (PALE, GOLD, PALE)[k])
-        s.box((side * (half + 0.55), spring / 2 + 0.6, -0.85), (1.1, spring - 1.2, 3.6), PALE)
-        s.box((side * (half + 0.62), 0.6, -0.8), (1.5, 1.3, 4), INDIGO).box((side * (half + 0.6), spring - 0.35, -0.8), (1.4, 0.7, 4), GOLD)
-    return s
-
-
-def fanlight(deep=2.6):
-    return Shape().hull([(x, y, z) for x, y in ((-4, 12.9), (4, 12.9), (-3.5, 13.6), (3.5, 13.6), (-1.7, 14.5), (1.7, 14.5), (0, 15.3)) for z in (-deep - 0.05, -deep + 0.35)], WARM)
-
-
-def lamp():
-    """A light on a gold hook, over a door."""
-    s = Shape().beam((0, 17.6, 0.3), (0, 17.9, 2.4), 0.35, GOLD).beam((0, 17.9, 2.4), (0, 16.9, 2.4), 0.25, GOLD)
-    return s, Shape().add(crystal(0.75, 2.6), (0, 15.9, 2.4))
-
-
 def flight(s, x, z, wide, count, color=PALE):
     """Steps going down and out from z. Where the ground is higher they simply lie in it, so one flight fits every street."""
     for k in range(1, count + 1):
@@ -170,48 +117,6 @@ def flight(s, x, z, wide, count, color=PALE):
         s.hull([(x + side * (wide / 2 + a), y, z + b) for a in (-0.15, 1.4) for y, b in ((1.2, -0.6), (0.8, -0.6), (1.2 - drop, run + 0.1), (0.8 - drop, run + 0.1))], GOLD)
 
 
-def bud(r, high, color):
-    """A bush clipped to the shape of a crystal, as the people here like them."""
-    s = crystal(r, high)
-    s.colors = [shade(color, 1.12 - 0.07 * (k % 6)) for k in range(len(s.colors))]
-    return s
-
-
-def pot(high=1.6, bloom=BLOOM):
-    s = Shape().box((0, high / 2, 0), (2, high, 2), INDIGO, top=0.8).box((0, high + 0.1, 0), (2.2, 0.35, 2.2), GOLD)
-    return s.add(bud(1.35, 3.6, LEAF), (0, high + 1.5, 0)).add(bud(0.6, 1.5, bloom), (0, high + 3.7, 0))
-
-
-def doorstep(s, x, z, deep, steps=5, wide=9.6):
-    """The slab before a door, reaching back into the recess, a pot on each side, and its steps."""
-    s.box((x, -0.95, z - deep / 2 + 0.05), (2 * DOOR_HALF + 0.3, 2, deep + 0.2), tone(PALE, 0.03))
-    s.box((x, -3.95, z + 1.75), (14, 8, 3.3), tone(STONE, 0.05)).box((x, -0.15, z + 1.85), (14.6, 0.4, 3.5), PALE)
-    for side in (-1, 1):
-        s.add(pot(bloom=BLOOM if side < 0 else CLOTH), (x + side * 6, 0.05, z + 2))
-    flight(s, x, z + 3.55, wide, steps)
-
-
-def blade(s, at, points, wide, color, tip, yaw=0, bare=2):
-    """The castle's horn() at half the triangles: one skin from foot to tip, without a back until the last `bare` lengths, where it
-    leaves the wall. points are (y, outwards, depth)."""
-    n, pts, faces, cols = len(points), [], [], []
-    for k, (y, q, d) in enumerate(points):
-        w = wide * (1 - 0.8 * (k / (n - 1)) ** 2) / 2
-        pts += [(-w, y, q - d), (-w, y, q), (w, y, q), (w, y, q - d)]
-        if k:
-            i = 4 * k - 4
-            sides_ = [(i + j, i + (j + 1) % 4, i + (j + 1) % 4 + 4, i + j + 4) for j in range(4 if k >= n - bare else 3)]
-            faces += sides_
-            cols += [tip if k == n - 1 else tone(color, 0.03)] * len(sides_)
-    i = len(pts) - 4
-    return s.add(Shape().poly(pts, [*faces, (i, i + 1, i + 2, i + 3)], [*cols, tip]), at, yaw)
-
-
-def rib(s, x, z, T, reach=14.9, wide=2.2, foot=-16, color=STONE):
-    """Sweeps up a front corner and round the eave like the castle's ribs, so the roof seems held in a claw."""
-    blade(s, (x, 0, 0), [(foot, z + 2.4, 3.6), (0.5, z + 1.7, 2.9), (T * 0.5, z + 1.15, 2.2), (T - 5, z + 1.6, 2.4), (T - 0.6, z + 3.2, 2.4), (T + 2.6, reach, 1.5), (T + 7, reach - 1.6, 0.5)], wide, color, GOLD, bare=3)
-
-
 def footing(s, front, back, down=-22):
     """Dark stone from the floor down into the hill, with courses that show where the ground falls away."""
     base = [(*front.at(u, 0.45), y) for u in front.u for y in (down, -0.35)] + [(x, z, y) for x, z in back for y in (down, -0.35)]
@@ -220,152 +125,6 @@ def footing(s, front, back, down=-22):
     front.line(s, -9.6, -8.7, 0, 1.2, STONE)
 
 
-def sides(front, back):
-    """The two party walls as wall lines. They show at the ends of a row and beside an alley."""
-    l, r = front.at(front.a, -2.6), front.at(front.b, -2.6)
-    return Front([back[1], l]), Front([r, back[0]])
-
-
-def home(front, T, door, windows, low, high, half_back=11.4, thick=2.6, core=None, ribs=(), rows=4, crown=True, down=-22, steps=7):
-    """A closed house. windows are (u, y, wide, high, light) or, with high = 0, a round one. Returns body and light."""
-    s, g = Shape(), Shape()
-    back = [(half_back, -12), (-half_back, -12)]
-    footing(s, front, back, down)
-    inner = [tuple(front.at(u, -thick)) for u in front.u] if core is None else core
-    for y0, y1, c in ((-0.4, STOREY, shade(low, 0.9)), (STOREY, T, shade(high, 0.93))):
-        if y1 - y0 > 0.5:
-            s.hull([(x, y, z) for x, z in [*inner, *back] for y in (y0, y1)], c)
-    holes = [(door - 5.9, door + 5.9, -1, STOREY)]
-    for u, y, w, h, *_ in windows:
-        holes.append((u - w / 2 - 0.75, u + w / 2 + 0.75, y - 0.8 - (0 if h else w / 2 + 0.2), y + h + w * 0.6 if h else y + w / 2 + 0.6))
-    for a, b in ((front.a, door - DOOR_HALF - 0.1), (door + DOOR_HALF + 0.1, front.b)):
-        front.block(s, a, b, -0.4, STOREY, -thick, 0, shade(low, 0.84))
-    front.put(s, arch(shade(low, 0.84), deep=thick), door)
-    front.put(g, fanlight(thick), door)
-    hook, light = lamp()
-    front.put(s, hook, door)
-    front.put(g, light, door)
-    x, z = front.at(door)
-    s.box((x, 12.62, z - thick + 0.2), (8.4, 0.5, 0.9), GOLD)
-    doorstep(s, x, z, thick, steps)
-    if T > STOREY + 1:
-        front.line(s, STOREY, T, -thick, 0, shade(high, 0.86))
-    for a, b in ((front.a, door - 5.4), (door + 5.4, front.b)):
-        if b - a > 0.5:
-            front.block(s, a, b, -0.3, 1.2, -0.4, 0.75, INDIGO, -0.2)
-    front.stones(s, 1.3, STOREY - 0.1, rows, holes, low)
-    front.line(s, STOREY + 0.05, STOREY + 0.9, -0.5, 0.8, PALE, 0.25)
-    if T > STOREY + 4:
-        front.stones(s, STOREY + 1.1, T - 2.2, max(1, round((T - STOREY - 3) / 3.7)), holes, high, 7.5, 0.22, 0.045)
-        front.line(s, T - 2.1, T - 1.6, -0.3, 0.45, GOLD)
-    front.line(s, T - 1.5, T + 0.12, -1, 0.5, PALE, 0.9)
-    for u, y, w, h, *light in windows:
-        frame, pane = window(w, h, *light) if h else porthole(w / 2, *light)
-        front.put(s, frame, u, y)
-        front.put(g, pane, u, y)
-    for wall in (*sides(front, back), Front(back)):  # quiet, but never blank
-        q = 0.22
-        wall.line(s, STOREY + 0.05, STOREY + 0.75, -0.3, q, PALE)
-        wall.line(s, T - 1.4, T + 0.06, -0.3, q, PALE)
-        if T > STOREY + 5:  # below, a neighbour or an end_wall() covers it
-            m = (wall.a + wall.b) / 2
-            wall.stones(s, STOREY + 1, T - 1.6, max(1, round((T - STOREY) / 4.5)), [(m - 1.9, m + 1.9, STOREY, STOREY + 7.4)], shade(high, 0.95), 8, 0.16, 0.08)
-            frame, pane = window(2.2, 3.6, bars=False)
-            wall.put(s, frame, m, STOREY + 2.4, -0.55)
-            wall.put(g, pane, m, STOREY + 2.4, -0.03)
-    for x, z, out in ribs:
-        rib(s, x, z, T, out, color=shade(low, 1.1))
-    if crown:  # the light the roof rides on, and the clamps that stop it going further
-        ring = [front.at(u, -1.6) for u in front.u] + [np.array(b) * (0.9, 0.9) for b in back]
-        g.hull([(x * 0.95, y, z) for x, z in ring for y in (T + 0.15, T + 1.75)], LIGHT)
-        for u in (front.a * 0.55, front.b * 0.55):
-            one = Shape().box((0, T + 0.6, 0.6), (1.5, 3.6, 0.9), CLAMP).box((0, T + 2.1, -0.4), (1.1, 0.5, 2.6), CLAMP)
-            front.put(s, one, u, 0, 0.9)
-    return s, g
-
-
-def humble(s, trim):
-    """The same shape with its gold turned to a plain trim, for a home. A clamp or a door emblem keeps its gold."""
-    swap = {shade(GOLD, k): shade(trim, k) for k in (1, 0.97, 0.88)}
-    s.colors = [swap.get(c, c) for c in s.colors]
-    return s
-
-
-def end_wall():
-    """Stands against a side or back wall that no neighbour covers: courses of stone, two lit windows and a rib. Faces +Z."""
-    s, g, wall, wide = Shape(), Shape(), Front([(-9.8, 0), (9.8, 0)]), 9.8
-    wall.stones(s, -9.6, -0.5, 2, [], shade(DARK, 1.12), 7, 0.75, 0.1)
-    wall.line(s, -0.4, 1, -0.3, 0.7, DUSK, -0.2)
-    wall.stones(s, 1.2, 15, 4, [(x - 2.4, x + 2.4, 3.8, 12.6) for x in (-5, 5)] + [(-1, 1, 0, 16)], STONE, 5.4, 0.42, 0.1)
-    wall.line(s, 15.1, 16, -0.3, 0.6, shade(STONE, 1.15), 0.25)
-    for x in (-5, 5):
-        frame, pane = window(2.8, 5.4)
-        s.add(frame, (x, 4.8, 0.1))
-        g.add(pane, (x, 4.8, 0.2))
-    blade(s, (0, 0, 0), [(-14, 2.4, 3), (0.5, 1.7, 2.2), (8, 1.1, 1.6), (13, 1.3, 1.6), (16.8, 2.6, 0.6)], 1.8, STONE, DUSK, bare=1)
-    return humble(s, DUSK), g
-
-
-# ---------------------------------------------------------------- what is hung on a front
-def balcony(s, g, front, a, b, y, out=3.2):
-    """A slab on brackets with a rail of light."""
-    front.block(s, a, b, y - 0.8, y, -0.3, out, PALE, 0.2)
-    front.block(s, a + 0.2, b - 0.2, y - 1.25, y - 0.9, -0.3, out - 0.5, GOLD)
-    for u in np.linspace(a + 0.9, b - 0.9, max(2, round((b - a) / 5))):
-        one = Shape().hull([(x, h, z) for x in (-0.45, 0.45) for h, z in ((-1.2, 0), (-1.2, out - 0.8), (-2.1, out - 1.2), (-4.6, 0.1))], PALE)
-        front.put(s, one, u, y)
-    for u in np.linspace(a + 0.35, b - 0.35, max(2, round((b - a) / 5)) + 1):
-        one = Shape().hull([(x, h, z) for h, w, z in ((0, 0.4, out - 0.3), (3.5, 0.24, out + 0.3)) for x in (-w, w) for z in (z - 0.35, z + 0.25)], PALE)
-        front.put(s, one, u, y)
-    front.block(s, a + 0.2, b - 0.2, y + 2.5, y + 2.8, out - 0.25, out + 0.25, GOLD)
-    front.block(g, a + 0.4, b - 0.4, y + 1.5, y + 1.8, out - 0.15, out + 0.1, LIGHT)
-
-
-def oriel(s, g, x, y, high, half=3.6, z=ZF, out=2.6, wall=PALE, cap=INDIGO, light=WARM):
-    """A bay hung on the wall, narrowing below to a gold drop."""
-    line = Front([(x - half, z - 0.4), (x - half * 0.62, z + out), (x + half * 0.62, z + out), (x + half, z - 0.4)])
-    for y0, y1, k0, k1, c in ((y, y + high, 1, 1, wall), (y - 3.4, y - 0.1, 0.25, 1.05, tone(PALE)), (y + high + 0.5, y + high + 3.4, 1.2, 0.2, cap)):
-        s.hull([(x + (p - x) * k, h, z - 0.4 + (q - z + 0.4) * k) for p, q in line.p for h, k in ((y0, k0), (y1, k1))], c)
-    for u, w in ((line.u[1] / 2 + line.a / 2, 1.5), (0 if abs(x) < 0.01 else (line.u[1] + line.u[2]) / 2, half * 0.8), (line.u[2] / 2 + line.b / 2, 1.5)):
-        frame, pane = window(w, high - 3.4 - w * 0.5, light, bars=w > 2)
-        line.put(s, frame, u, y + 1.4)
-        line.put(g, pane, u, y + 1.4)
-    line.line(s, y - 0.1, y + 0.5, -0.4, 0.5, GOLD)
-    line.line(s, y + high - 0.6, y + high + 0.5, -0.4, 0.6, PALE, 0.4)
-    s.hull([(x + a, h, z + b) for a, h, b in ((-0.6, y - 3.3, 0), (0.6, y - 3.3, 0), (0, y - 3.3, 1), (0, y - 5, 0.3))], GOLD)
-
-
-def garden(s, g, front, T, half_back=11.4, seed=0):
-    """A terrace under the sky: breast wall, planters, a blossom tree and an arbour of horns that holds a light."""
-    r = np.random.default_rng(seed)
-    front.line(s, T + 0.1, T + 2.4, -1.4, 0.2, STONE, 0.4)
-    front.line(s, T + 2.4, T + 3, -1.6, 0.9, PALE, 0.2)
-    front.line(g, T + 1.2, T + 1.55, -0.4, 0.42, LIGHT)
-    back = [(half_back, -12), (-half_back, -12)]
-    for wall in (*sides(front, back), Front(back)):
-        wall.line(s, T + 0.05, T + 2.5, -1.2, 0, tone(STONE), a=wall.a + 0.05, b=wall.b - 0.05)
-        wall.line(s, T + 2.5, T + 2.95, -1.4, 0.15, PALE)
-    wide = front.at(front.b)[0]
-    for side in (-1, 1):  # beds of green that spill over the front
-        x = side * wide * 0.56
-        s.box((x, T + 1.6, ZF - 3.4), (wide * 0.62, 3, 2.6), INDIGO).box((x, T + 3.2, ZF - 3.4), (wide * 0.66, 0.4, 3), GOLD)
-        for k in range(4):
-            c = (LEAF, shade(LEAF, 1.2), BLOOM, shade(LEAF, 0.85))[k]
-            s.rock((x + (k - 1.5) * wide * 0.15, T + 4.2 + r.uniform(0, 0.7), ZF - 3 + r.uniform(-0.4, 0.5)), (3.4, 3.2, 3.2), c, int(r.integers(99)), 9)
-    x = -wide * 0.5
-    for a, b, t in (((x, T, -5), (x + 0.8, T + 4.5, -4.6), 1.3), ((x + 0.8, T + 4.4, -4.6), (x - 0.6, T + 8, -5), 0.9), ((x + 0.8, T + 4.4, -4.6), (x + 2.8, T + 7.6, -3.8), 0.6)):
-        s.beam(a, b, t, PALE, 5)
-    for k, (p, q, h) in enumerate(((-0.8, -5.2, 9.4), (2.6, -3.6, 8.6), (0.8, -6.4, 10.8), (-2.8, -3.4, 8.0))):
-        s.rock((x + p, T + h, q), (6.2, 4.4, 5.8), (BLOOM, shade(BLOOM, 1.15), shade(BLOOM, 0.88), shade(VIOLET, 1.1))[k], int(r.integers(99)), 11)
-    x = wide * 0.45
-    for k in range(4):
-        blade(s, (x, T, -4), [(0, 4.6, 0.8), (4, 5.2, 0.9), (8, 3.8, 0.8), (10.5, 1.4, 0.5)], 1, PALE, GOLD, 45 + 90 * k, 3)
-    s.add(hoop(3.6, 0.5, 0, sides=10), (x, T + 8.6, -4))
-    s.box((x, T + 1, -4), (3.4, 0.4, 3.4), PALE).box((x, T + 0.45, -4), (1, 0.9, 1), INDIGO)
-    g.add(crystal(1.1, 3.6), (x, T + 6.6, -4))
-
-
-# ---------------------------------------------------------------- roofs
 def eaves(half, half_back, front=13.5, back=-12.9, bow=0.0):
     """Outline of a roof, front left to right and round the back."""
     f = [(half * k, front - bow * abs(k) ** 1.6) for k in (-1, -0.82, -0.45, 0, 0.45, 0.82, 1)]
@@ -424,365 +183,8 @@ def crown(outline, high, ridge, color, courses=3, lift=2.0, centre=(0, 0), swoop
     return s
 
 
-def chimney(s, x, y, z, high=7):
-    """A leaning horn that lets the hearth's light out."""
-    blade(s, (x, y, z), [(0, 1.3, 2.6), (high * 0.45, 1.1, 2.1), (high * 0.8, 1.6, 1.8), (high, 2.3, 1.5)], 2.4, STONE, PALE, bare=3)
-    s.cylinder((x, y + high * 0.6, z + 0.2), 1.5, 0.5, GOLD, 6)
-
-
-# ---------------------------------------------------------------- the nine closed homes
 def straight(half):
     return Front([(-half, ZF), (half, ZF)])
-
-
-def crescent(low, high):
-    """A bowed front, a balcony that follows it, and eaves that bow with it."""
-    front, T = Front([(-NARROW_HALF, 7.4), (-9.3, 9.7), (-5.5, 10.9), (5.5, 10.9), (9.3, 9.7), (NARROW_HALF, 7.4)]), 27
-    a, b = (front.u[1] + front.u[2]) / 2, (front.u[0] + front.u[1]) / 2
-    rooms = [(k * a, 4, 2.6, 6.6) for k in (-1, 1)] + [(k * b, 4, 2.4, 6.6) for k in (-1, 1)]
-    rooms += [(0, 18.2, 3.4, 5), (-3.9, 18.2, 2, 4.4), (3.9, 18.2, 2, 4.4)] + [(k * a, 18.6, 2.4, 3.8) for k in (-1, 1)] + [(k * b, 18.6, 2.2, 3.8) for k in (-1, 1)]
-    s, g = home(front, T, 0, rooms, low, high, ribs=((-11.9, 7.6, 13.4), (11.9, 7.2, 13.0)))
-    balcony(s, g, front, front.u[1] + 0.4, front.u[-2] - 0.4, 17.9, 2.4)
-    return s, g
-
-
-def needle(low, high):
-    """Narrow and tall: a bay runs up the middle under a spire."""
-    s, g = home(straight(NARROW_HALF), 30, 0, [(k * 8.6, 4, 3, 7) for k in (-1, 1)] + [(k * 8.4, 19, 2.8, 6) for k in (-1, 1)],
-                low, high, ribs=((-11.9, ZF, 14.9), (11.7, ZF - 0.4, 14.5)))
-    oriel(s, g, 0, 19.6, 8.6, 4.4, out=2.9, wall=shade(low, 1.1))
-    for x in (-5.6, 5.6):
-        rib(s, x, ZF - 0.6, 30, 14.4, 1.4, STOREY + 0.6, shade(low, 1.1))
-    return s, g
-
-
-def rounded(low, high):
-    """One corner turned in a curve of windows; the door stands at the other end."""
-    front, T = Front([(-NARROW_HALF, ZF), (4.2, ZF), (8.2, 9.3), (11.2, 6.4), (12.6, 2.6), (12.7, -1.6)]), 24
-    u = front.u
-    curve = [((u[k] + u[k + 1]) / 2, y, 2.7, h) for k in (1, 2, 3, 4) for y, h in ((4, 6.8), (18.4, 2.6))]
-    s, g = home(front, T, -5.4, [*curve, (2.2, 4, 2.2, 6.8), (-8.6, 18.4, 2.6, 2.4), (-2.6, 18.4, 2.6, 2.4), (2, 18.4, 2.2, 2.4)], low, high, ribs=((-11.9, ZF, 14.9),))
-    for k in (1, 2, 3, 4):  # slim ribs between the lights of the curve
-        x, z = front.at(u[k])
-        blade(s, (x, 0, z), [(1, 1.2, 1.2), (12, 0.9, 1.1), (T - 3, 1.2, 1.2), (T + 0.8, 2.4, 1)], 0.9, PALE, PALE, (front.yaw(u[k] - 0.1) + front.yaw(u[k] + 0.1)) / 2, 1)
-    return s, g
-
-
-def baywindow(low, high):
-    """The door to one side with a balcony over it, and a deep bay on the other."""
-    front = straight(NARROW_HALF)
-    s, g = home(front, 24, 5.6, [(-6.4, 4, 5.4, 6), (5.4, 18.6, 3, 2.8), (9.4, 18.6, 2, 2.6)], low, high, ribs=((-11.9, ZF, 14.9), (11.9, ZF - 0.4, 14.5)))
-    oriel(s, g, -5.4, 17.9, 5.4, 4, out=2.4, wall=shade(low, 1.12), cap=VIOLET)
-    balcony(s, g, front, 1.2, 10.4, 17.8, 2.6)
-    return s, g
-
-
-def skyroom(low, high):
-    """A low house whose top room has left it: it hangs over the terrace with a ring round its foot."""
-    front, T = straight(NARROW_HALF), 17.6
-    s, g = home(front, T, -5.2, [(6, 4, 4, 6.4), (2, 4.6, 1.8, 5.6), (10, 4.6, 1.8, 5.6)], low, high, ribs=((-11.9, ZF, 14.3), (11.9, ZF - 0.4, 13.9)), crown=False)
-    front.line(s, T + 0.1, T + 2.2, -1.2, 0.2, STONE, 0.4)
-    front.line(s, T + 2.2, T + 2.8, -1.5, 0.9, PALE, 0.2)
-    front.line(g, T + 1.1, T + 1.45, -0.4, 0.42, LIGHT)
-    back = [(11.4, -12), (-11.4, -12)]
-    for wall in (*sides(front, back), Front(back)):
-        wall.line(s, T + 0.05, T + 2.4, -1.2, 0, tone(STONE), a=wall.a + 0.05, b=wall.b - 0.05)
-    c, y = (1.6, -0.6), T + 5.4  # the room in the air
-    ring = Front([(math.sin(math.radians(a)) * 7 + c[0], math.cos(math.radians(a)) * 7 + c[1]) for a in range(-180, 181, 45)])
-    lathe(s, (c[0], y, c[1]), [(0.4, -3.6), (3, -2.2), (7.4, -0.2), (7.7, 0.5), (7, 0.9), (7, 7.4), (7.9, 8), (7.9, 8.5)], lambda i, k: (GOLD, DARK, PALE, GOLD, shade(high, 0.98 + 0.05 * (k % 2)), PALE, PALE)[i], 8, yaw=0)
-    for k in range(8):
-        frame, pane = window(2.5, 3.2, bars=False)
-        if k in (0, 1, 2, 5, 6, 7):
-            t = math.radians(45 * k + 22.5 + 22.5)
-            at = (c[0] + math.sin(t) * 6.5, y + 2.1, c[1] + math.cos(t) * 6.5)
-            s.add(frame, at, math.degrees(t))
-            g.add(pane, at, math.degrees(t))
-    s.add(hoop(9, 0.7, 6, sides=16), (c[0], y - 1.4, c[1]))
-    g.add(crystal(1.3, 4), (c[0], T + 1.6, c[1]))
-    o = [(math.sin(t) * 9.4, math.cos(t) * 9.4) for t in np.radians(np.arange(-180, 180, 30))]
-    s.add(crown(o, 8.4, (0.06, 0.06), (SEA, shade(SEA, 1.2)) if low == SKY_TEAL else (VIOLET, INDIGO), 3, 0), (c[0], y + 9.6, c[1]))
-    g.hull([(c[0] + math.sin(t) * 6.6, y + h, c[1] + math.cos(t) * 6.6) for t in np.radians(np.arange(0, 360, 45)) for h in (8.6, 9.9)], LIGHT)
-    for k in range(4):  # steps of light stone up to it
-        s.box((-9.4 + k * 1.1, T + 1.1 + k * 1.15, 5.6 - k * 1.9), (3.4, 0.5, 1.7), PALE, yaw=-28)
-    s.add(pot(), (9.6, T, 6.4)).add(pot(bloom=CLOTH), (-9.4, T, -7))
-    return s, g
-
-
-def terrace_home(low, high):
-    """One storey and a garden on top."""
-    front = straight(NARROW_HALF)
-    s, g = home(front, 18, 0, [(k * 8.6, 4.4, 3.2, 6.6) for k in (-1, 1)], low, high, ribs=((-11.9, ZF, 14.3), (11.9, ZF - 0.4, 13.9)), crown=False)
-    garden(s, g, front, 18, seed=3)
-    return s, g
-
-
-def gallery(low, high):
-    """Broad: a long gallery under deep eaves, the door at one end."""
-    front, T = straight(BROAD_HALF), 22.6
-    s, g = home(front, T, -6.6, [(5.4, 4, 4.4, 6), (1.2, 4.4, 2, 5.4), (9.6, 4.4, 2, 5.4), (13, 9.4, 2, 0)] + [(u, 18.2, 2.6, 2) for u in (-12, -7.4, -2.6, 2.6, 7.4, 12)],
-                low, high, 14.2, ribs=((-14.9, ZF, 14.9), (14.9, ZF - 0.4, 14.5)))
-    balcony(s, g, front, -13.2, 13.2, 17.8, 3)
-    return s, g
-
-
-def twins(low, high):
-    """Broad and tall: two houses that grew together, each with its own roof, and a bridge between them."""
-    front = Front([(-BROAD_HALF, 11.4), (-6.9, 11.4), (-6, 9.2), (6, 9.2), (6.9, 11.4), (BROAD_HALF, 11.4)])
-    T, m = 28.6, (front.u[0] + front.u[1]) / 2
-    s, g = home(front, T, 0, [(k * m, 3.6, 4, 7) for k in (-1, 1)] + [(k * m - d, 18.6, 2.4, 5) for k in (-1, 1) for d in (-1.9, 1.9)] + [(0, 18.8, 3, 4.6)],
-                low, high, 14.2, 2.4, [(-BROAD_HALF, 6.8), (BROAD_HALF, 6.8)], ((-14.9, 11.4, 15), (14.9, 11, 14.6)), crown=False)
-    for side in (-1, 1):  # behind each half's front, which stands further out than the door
-        for y0, y1, c in ((-0.35, STOREY - 0.05, low), (STOREY + 0.02, T - 0.05, high)):
-            s.hull([(side * x, y, z) for x in (6.9, BROAD_HALF - 0.05) for y in (y0, y1) for z in (6.7, 9.1)], c)
-    balcony(s, g, Front([(-6, 9.2), (6, 9.2)]), -5.6, 5.6, 17.9, 2.6)
-    for side in (-1, 1):
-        g.hull([(side * x, y, z) for x in (3.8, 14.4) for y in (T + 0.15, T + 1.75) for z in (-9, 10)], LIGHT)
-        s.box((side * 9.6, T + 0.6, 12.9), (1.5, 3.6, 0.9), CLAMP).box((side * 9.6, T + 2.1, 12), (1.1, 0.5, 2.6), CLAMP)
-    s.add(hoop(2.2, 0.45, 4, flat=False, sides=10), (0, T + 3.6, 6)).beam((0, T, 6), (0, T + 1.3, 6), 0.7, PALE)
-    g.add(crystal(0.9, 3), (0, T + 3.4, 6))
-    return s, g
-
-
-def broad_garden(low, high):
-    front = straight(BROAD_HALF)
-    s, g = home(front, 18, 6, [(-4.6, 4, 5, 6), (-10.8, 4.4, 2.6, 6)], low, high, 14.2, ribs=((-14.9, ZF, 14.3), (14.9, ZF - 0.4, 13.9)), crown=False)
-    garden(s, g, front, 18, 14.2, 11)
-    return s, g
-
-
-# ---------------------------------------------------------------- the ground floor that can be entered
-WALL = 1.3
-
-
-def room_floor():
-    """Footing, floor, doorstep and steps: nothing here stands higher than the floor."""
-    s, front = Shape(), straight(NARROW_HALF)
-    footing(s, front, [(11.4, -12), (-11.4, -12)])
-    for k in range(6):  # boards of pale stone, laid the way one walks in
-        for j, (z0, z1) in enumerate(((-10.6, -1.4), (-1.4, 8.2))):
-            x = -11.4 + k * 3.8
-            s.box((x + 1.9, -0.2, (z0 + z1) / 2), (3.7, 0.4, z1 - z0 - 0.1), tone((STONE, PALE)[(k + j) % 2], 0.05))
-    doorstep(s, 0, ZF, 2.4, 8)
-    for side in (-1, 1):
-        front.block(s, *sorted((side * 5.6, side * 12.9)), -0.3, 1.2, -0.4, 0.75, INDIGO, -0.2)
-    return s
-
-
-def room_side(side, wall):
-    """One party wall and the front beside the door."""
-    s, front, T = Shape(), straight(NARROW_HALF), CEILING
-    flank = Front([(-11.4, -12), (-NARROW_HALF, ZF)]) if side < 0 else Front([(NARROW_HALF, ZF), (11.4, -12)])
-    flank.block(s, flank.a, flank.b, -0.38, T, -WALL, 0, wall)
-    a, b = sorted((side * 12.9, side * (DOOR_HALF + 0.06)))
-    front.block(s, a, b, -0.36, T, -2.4, 0, shade(wall, 0.86))
-    front.stones(s, 1.3, T - 0.5, 4, [(side * 8.6 - 2.4, side * 8.6 + 2.4, 3, 13.4)], wall, a=min(a, b) if side < 0 else 5.5, b=-5.5 if side < 0 else max(a, b))
-    frame, _ = window(3.2, 6.8)
-    s.add(frame, (side * 8.6, 4, ZF))
-    x = side * (DOOR_HALF + 0.7)
-    s.box((x, 6.6, ZF - 0.85), (1.2, 12, 3.7), PALE).box((x, 0.65, ZF - 0.8), (1.5, 1.3, 4.1), INDIGO).box((x, 12.3, ZF - 0.8), (1.45, 0.7, 4.1), GOLD)
-    if side > 0:  # inside: the window shows on this side too; the open door covers the other
-        for k in (-1, 1):
-            s.box((side * 8 + k * 1.9, 7.6, 7.85), (0.5, 7.4, 0.7), PALE)
-        s.box((side * 8, 3.8, 7.6), (4.8, 0.5, 1.4), GOLD)
-    s.box((side * 11.1, 8, -9.6), (0.9, 16.2, 0.9), PALE).box((side * 11.4, 8, 7.4), (0.8, 16.2, 0.9), PALE)
-    rib(s, side * 11.9, ZF - (0.4 if side > 0 else 0), 18.4, 14.4 - (0.4 if side > 0 else 0), color=shade(wall, 1.1))
-    return s
-
-
-def room_back():
-    """The back wall with its chimney breast: horns that lean together over the hearth."""
-    s, wall = Shape(), CREAM
-    s.hull([(x, y, z) for x in (-10.05, 10.05) for y in (-0.37, CEILING - 0.02) for z in (-11.9, -10.7)], wall)
-    s.box((0, 0.5, -9.4), (9, 1.2, 3), INDIGO).box((0, 1.25, -9.3), (9.6, 0.35, 3.4), PALE)
-    for side in (-1, 1):
-        s.hull([(side * x, y, z) for x, y in ((3.2, 1.4), (4.6, 1.4), (3.2, 7), (4.6, 7), (1.2, 10.5), (3.2, 10.5)) for z in (-10.8, -8.4)], PALE)
-        s.box((side * 7.4, 12.6, -10.4), (3.4, 0.35, 1.6), GOLD).box((side * 7.4, 13.2, -10.3), (1, 1, 0.9), (INDIGO, CLOTH)[side > 0])
-    s.hull([(x, y, z) for x, y in ((-3.6, 10.4), (3.6, 10.4), (-2, 16.6), (2, 16.6)) for z in (-10.8, -8.9)], STONE)
-    s.box((0, 10.3, -9.3), (8.2, 0.7, 2.6), GOLD)
-    return s.add(star(1.5, (GOLD, PALE), 8, 0.4, 0.25, flat=False), (0, 13, -8.9))
-
-
-def room_light():
-    g = Shape()
-    for side in (-1, 1):
-        _, pane = window(3.2, 6.8)
-        g.add(pane, (side * 8.6, 4, ZF))
-    g.box((8, 7.6, 7.9), (3.3, 7.2, 0.3), WARM)
-    g.box((0, 15.5, 1), (1.2, 0.9, 1.2), LIGHT, 45, top=0.5)  # hangs under the ceiling
-    _, light = lamp()
-    return g.add(light, (0, 0, ZF)).add(Shape().hull([(x, y, z) for x, y in ((-4, 12.95), (4, 12.95), (-1.6, 14.6), (1.6, 14.6), (0, 15.4)) for z in (8.3, 8.7)], WARM))
-
-
-def hearth_light():
-    """A fire of light, standing on nothing."""
-    s = Shape()
-    for x, z, h, r in ((0, 0, 4.2, 0.9), (-1.2, 0.2, 2.8, 0.6), (1.1, -0.2, 3.1, 0.6), (0.3, 0.7, 2, 0.45)):
-        s.add(crystal(r, h), (x, h * 0.38, z))
-    return s
-
-
-def over(T, kind):
-    """The storey above a room: ceiling, the wall over the door, and its own front. kind is garden, bay, balcony or guard."""
-    s, g, front, back, half = Shape(), Shape(), straight(NARROW_HALF), [(11.4, -12), (-11.4, -12)], 11.4
-    wall = dict(garden=ROSE, bay=TEAL, balcony=SLATE, guard=STONE)[kind]
-    s.hull([(x, y, z) for x, z in ((-12.9, ZF - 0.1), (12.9, ZF - 0.1), *back) for y in (CEILING, T)], shade(wall, 0.86))
-    for z in (-7, -1.5, 4):
-        s.box((0, CEILING - 0.35, z), (21.6, 0.8, 1), PALE)
-    s.box((0, (DOOR_HIGH + CEILING) / 2 + 0.05, ZF - 2), (8.3, CEILING - DOOR_HIGH - 0.1, 0.8), CREAM)
-    for side in (-1, 1):  # the pointed head of the door
-        s.hull([(side * x, y, z) for x, y in ((4.15, DOOR_HIGH + 0.1), (4.15, CEILING), (0.02, CEILING), (0.02, 15.7), (2.4, 14.8)) for z in (ZF - 1.4, ZF + 0.9)], PALE)
-        s.hull([(side * x, y, z) for x, y in ((4.9, 12.7), (4.9, 13.8), (0, 16.9), (0, 15.8)) for z in (ZF - 0.5, ZF + 1.3)], GOLD)
-    hook, _ = lamp()
-    s.add(hook, (0, 0, ZF))
-    front.line(s, STOREY + 0.45, STOREY + 1.3, -0.5, 0.85, PALE, 0.25)
-    holes = []
-
-    def put(u, y, w, h, light=WARM):
-        frame, pane = window(w, h, light)
-        front.put(s, frame, u, y)
-        front.put(g, pane, u, y)
-        holes.append((u - w / 2 - 0.75, u + w / 2 + 0.75, y - 0.8, y + h + w * 0.6))
-    if kind == "bay":
-        for u in (-9, 9):
-            put(u, 19, 2.6, 1.9)
-        oriel(s, g, 0, 19.4, T - 21, 4.6, out=2.6, wall=shade(wall, 1.05))
-        holes.append((-4.8, 4.8, 17, T))
-    elif kind == "balcony":
-        for u in (-8.8, 0, 8.8):
-            put(u, 18.9, 3, 5)
-        balcony(s, g, front, -5.4, 5.4, 18.3, 2.8)
-    elif kind == "guard":
-        for u in (-9.4, -6.6, 6.6, 9.4):
-            put(u, 18.6, 1, 1.6, LIGHT)
-        s.add(rose(3.4), (0, T - 2.6, ZF + 0.6))
-        holes.append((-4, 4, 17, T))
-    if T > 20:
-        front.stones(s, STOREY + 1.6, T - 2.2, max(1, round((T - STOREY - 3) / 3.7)), holes, wall, 7.5, 0.22, 0.05)
-        front.line(s, T - 2.1, T - 1.6, -0.3, 0.45, GOLD)
-    front.line(s, T - 1.5, T + 0.12, -1, 0.5, PALE, 0.9)
-    for w in (*sides(front, back), Front(back)):
-        w.line(s, CEILING + 0.1, CEILING + 0.9, -0.3, 0.2, PALE)
-        w.line(s, T - 1.2, T + 0.06, -0.3, 0.2, PALE)
-        if T > 21:
-            w.stones(s, CEILING + 1.1, T - 1.4, max(1, round((T - CEILING) / 4.5)), [], shade(wall, 0.95), 8, 0.16, 0.08)
-    if kind == "garden":
-        garden(s, g, front, T, half, 5)
-    elif kind == "guard":  # leaning blades, as on the castle wall, round a deck under the watch lantern
-        front.line(s, T + 0.1, T + 2.2, -1.4, 0.4, PALE, 0.6)
-        for u in (-10, -5, 0, 5, 10):
-            one = Shape().hull([(x, y, z) for x, y, z in ((-1.7, 2.2, -0.6), (1.7, 2.2, -0.6), (-1.7, 2.2, 1), (1.7, 2.2, 1), (-1.7, 5, 0.6), (1.7, 5, 0.6), (0, 8, 1.8))], INDIGO)
-            front.put(s, one, u, T)
-            front.put(s, Shape().box((0, 2.35, 0.3), (4, 0.5, 2.2), GOLD), u, T)
-        lathe(s, (0, T, -2), [(6.5, 0.1), (6.5, 0.9), (5, 1.1), (4.4, 1.8)], lambda i, k: (PALE, GOLD, INDIGO)[i], 10)
-        g.add(crystal(1.6, 5), (0, T + 4, -2))
-        front.line(g, T + 1, T + 1.35, 0.3, 0.78, LIGHT)
-    else:
-        for x, z in ((-11.9, ZF), (11.9, ZF - 0.4)):
-            rib(s, x, z, T, z + 4.5, 2, STOREY + 1.5, shade(wall, 1.1))
-        g.hull([(x, y, z) for x, z in ((-11, 8.6), (11, 8.6), (9.8, -10.8), (-9.8, -10.8)) for y in (T + 0.15, T + 1.75)], LIGHT)
-        for u in (-7, 7):
-            front.put(s, Shape().box((0, T + 0.6, 0.6), (1.5, 3.6, 0.9), CLAMP).box((0, T + 2.1, -0.4), (1.1, 0.5, 2.6), CLAMP), u, 0, 0.9)
-    return s, g
-
-
-def leaf():
-    """A door. Its hinge is at x = 0; closed, it reaches to +X and faces +Z."""
-    s, w, h = Shape(), 2 * DOOR_HALF - 0.12, 12.42
-    s.box((w / 2, h / 2 + 0.06, 0), (w, h, 0.45), INDIGO)
-    for k in range(3):
-        x, half = w * (k + 0.5) / 3, w / 6 - 0.17
-        s.poly([(x + a, b, 0.34) for a, b in ((-half, 0.8), (half, 0.8), (half, h - 0.7), (-half, h - 0.7))], [(0, 1, 2, 3)], tone(VIOLET, 0.05))
-    for y in (2, 9.8):
-        s.box((w * 0.46, y, 0), (w * 0.9, 0.55, 1.0), GOLD)
-    s.add(star(1.5, (CLAMP, PALE), 4, 0.34, 1.2, flat=False), (w / 2, 6.6, -0.6))
-    return humble(s.box((w - 0.9, 5.6, 0), (0.45, 1.5, 1.5), CLAMP), PLUM)
-
-
-# ---------------------------------------------------------------- furniture
-def bunk(s, x, z, cover, yaw=0, levels=(1.7, 7.2)):
-    """Beds one over the other, 4 wide and 8.6 long, the head at -Z."""
-    one = Shape()
-    for y, c in zip(levels, cover):
-        one.box((0, y, 0), (4.3, 0.5, 8.8), PALE).box((0, y + 0.6, 0.1), (3.9, 0.7, 8.2), CREAM)
-        one.box((0, y + 0.8, 1.4), (4.1, 0.8, 5.6), c).box((0, y + 1.2, -3), (3, 0.6, 1.8), PALE)
-        one.box((0, y + 1.25, -1.4), (4.15, 0.25, 0.7), shade(c, 1.25))
-    top = levels[-1] + 2.6
-    for a in (-1, 1):
-        for b in (-1, 1):
-            one.box((a * 2.1, top / 2, b * 4.35), (0.45, top, 0.45), INDIGO).cylinder((a * 2.1, top, b * 4.35), 0.4, 0.8, GOLD, 5, top=0)
-    if len(levels) > 1:
-        for y in (3, 4.4, 5.8):
-            one.box((-2.3, y, 2.6), (0.3, 0.3, 2.2), GOLD)
-    s.add(one, (x, 0, z), yaw)
-
-
-def beds():
-    """A bunk and a chest by the wall, a rug before the hearth."""
-    s = Shape()
-    bunk(s, 8.05, -6, (INDIGO, CLOTH), 180)  # its ladder faces the room
-    s.box((-7.8, 1, -9.2), (3.6, 1.9, 2.2), WOOD).box((-7.8, 2.1, -9.2), (3.9, 0.4, 2.5), GOLD)
-    lathe(s, (0, 0.03, -3.6), [(3.6, 0), (3.6, 0.1), (2.6, 0.14), (2.6, 0.18), (0.5, 0.2)], lambda i, k: (INDIGO, INDIGO, GOLD, VIOLET)[i], 12)
-    return s
-
-
-def table():
-    """Table, two stools and the kitchen shelves."""
-    s = Shape()
-    lathe(s, (8, 0, 3.6), [(1.2, 0), (0.5, 0.5), (0.4, 2.2), (1.2, 2.7)], INDIGO, 6)
-    lathe(s, (8, 0, 3.6), [(2.3, 2.7), (2.5, 2.9), (2.4, 3.15)], lambda i, k: GOLD if i == 0 else PALE, 10)
-    for x, z in ((5, 5.2), (7, 0)):
-        s.cylinder((x, 0, z), 0.7, 1.7, INDIGO, 6, top=0.95).cylinder((x, 1.7, z), 1.1, 0.35, CLOTH, 6)
-    for a, r, h, c in (((7.4, 3.15, 3), 0.45, 0.6, CLOTH), ((8.8, 3.15, 3.4), 0.4, 0.9, VIOLET), ((8.2, 3.15, 4.6), 0.7, 0.35, WOOD)):
-        s.cylinder(a, r, h, c, 6)
-    x = -9.6
-    s.box((x, 1.5, -3.6), (2.6, 3, 6.6), INDIGO).box((x + 0.05, 3.15, -3.6), (3, 0.35, 7), PALE)
-    for y in (6, 8.8):
-        s.box((x - 0.3, y, -3.6), (1.8, 0.35, 6.6), PALE)
-        for k in range(4):
-            s.cylinder((x - 0.2, y + 0.18, -6 + k * 1.6), 0.5, float(rng.uniform(0.7, 1.4)), (CLOTH, WOOD, SAGE, VIOLET)[(k + round(y)) % 4], 6)
-    for z in (-6.8, -0.4):
-        s.box((x - 0.3, 6.6, z), (1.5, 6.4, 0.35), INDIGO)
-    return s
-
-
-def guard_beds():
-    """Two bunks for four, and a table for the watch."""
-    s = Shape()
-    bunk(s, 8.05, -6, (INDIGO, VIOLET), 180)
-    bunk(s, 8.3, 3.2, (VIOLET, INDIGO), 180)
-    s.box((-8.7, 2.7, -8.4), (3.6, 0.4, 3.6), PALE).box((-8.7, 1.3, -8.4), (1.2, 2.5, 1.2), INDIGO)
-    return s.box((-5.6, 1.6, -8.3), (1.7, 0.35, 1.7), CLOTH).box((-5.6, 0.8, -8.3), (0.9, 1.5, 0.9), INDIGO)
-
-
-def rack():
-    """Stands against a wall behind it, facing +Z: four arms for weapons."""
-    s = Shape().box((0, 0.35, 0), (8.4, 0.7, 2), INDIGO)
-    for x in (-4, 4):
-        s.box((x, 4, -0.5), (0.5, 7.6, 0.6), PALE).cylinder((x, 7.8, -0.5), 0.45, 1, GOLD, 5, top=0)
-    for y in (2.2, 5.8):
-        s.box((0, y, -0.4), (8, 0.45, 0.45), GOLD)
-    return s
-
-
-def weapon():
-    s = Shape().box((0, 1.1, 0), (0.35, 2, 0.35), INDIGO).box((0, 2.2, 0), (1.5, 0.35, 0.45), GOLD)
-    return s.hull([(x, y, z) for x, y, z in ((-0.42, 2.4, 0), (0.42, 2.4, 0), (0, 2.4, 0.16), (0, 2.4, -0.16), (-0.35, 5.6, 0), (0.35, 5.6, 0), (0, 6.6, 0))], PALE)
-
-
-def watch():
-    """The watch lantern's cradle: it has risen off the guard house and hangs over it."""
-    s = Shape()
-    lathe(s, (0, 0, 0), [(0.2, -5), (1.6, -3), (3.6, -0.6), (4.6, 0), (4.6, 0.7), (3.4, 1.1)], lambda i, k: (GOLD, DARK, STONE, GOLD, PALE)[i], 10)
-    for k in range(5):
-        one = Shape()
-        horn(one, 0, [(0.4, 3.6, 1.2), (4, 5.2, 1.5), (8, 5, 1.3), (11.5, 3, 0.4)], 1.5, PALE, radius=0, turn=0)
-        s.add(one, yaw=72 * k)
-    o = [(math.sin(t) * 5.6, math.cos(t) * 5.6) for t in np.radians(np.arange(-180, 180, 36))]
-    return s.add(crown(o, 7, (0.05, 0.05), (INDIGO, VIOLET), 2, 0), (0, 12.6, 0))
-
-
-# ---------------------------------------------------------------- shrines of Fate, 34 wide, open to the street
-SHRINE = 16.9
 
 
 def shrine_floor():
@@ -830,6 +232,23 @@ def shrine_back():
     return s
 
 
+def shrine_outside():
+    """The shrine's back as the street behind it sees it: laid stone, two half pillars and the same star, cut in the wall."""
+    one, e = Shape(), 14.7
+    th.stones(one, (-e, e), (-9.5, -0.4), 0.1, shade(th.PLINTH, 0.8), 1.8, 3.6)
+    th.course(one, -e, e, -0.4, 1.2, 0, 0.5, th.PLINTH, 3.4)
+    th.stones(one, (-e, e), (0.8, 18.8), 0, MIST, 1.8, 3.4, holes=[(-6.6, 6.6, 3.4, 16.6)], mossy=th.MOSS)
+    th.plaster(one, (-6.6, 6.6), (3.4, 16.6), 0.02, shade(MIST, 0.94), 3)
+    for r, c, z in ((6.4, PALE, 0.4), (5.5, VIOLET, 0.55)):
+        th.tablet(one, [(math.sin(t) * r, 10 + math.cos(t) * r) for t in np.arange(20)[::-1] * math.pi / 10], 0, z, c, 0.12)
+    one.add(star(4.6, (GOLD, shade(GOLD, 0.8)), 8, 0.42, 0.25, flat=False), (0, 10, 0.55))
+    for x in (-10.6, 10.6):
+        th.slip(one, x - 1, x + 1, 0.8, 18.8, 0, 0.7, PALE, 0.12)
+        th.slip(one, x - 1.4, x + 1.4, 0.8, 2.4, 0, 1.0, INDIGO, 0.12), th.slip(one, x - 1.4, x + 1.4, 17.8, 18.8, 0, 1.0, GOLD, 0.12)
+    th.course(one, -e, e, 18.8, 1.0, 0, 0.7, PALE, 3.2, gold=GOLD)
+    return put(Shape(), one, (0, 0, -11.93), 180)
+
+
 def shrine_light():
     g = Shape()
     for side in (-1, 1):
@@ -861,47 +280,438 @@ def symbol():
     return s
 
 
+def blade(s, at, points, wide, color, tip, yaw=0, bare=2):
+    """The castle's horn() at half the triangles: one skin from foot to tip, without a back until the last `bare` lengths, where it
+    leaves the wall. points are (y, outwards, depth)."""
+    n, pts, faces, cols = len(points), [], [], []
+    for k, (y, q, d) in enumerate(points):
+        w = wide * (1 - 0.8 * (k / (n - 1)) ** 2) / 2
+        pts += [(-w, y, q - d), (-w, y, q), (w, y, q), (w, y, q - d)]
+        if k:
+            i = 4 * k - 4
+            sides_ = [(i + j, i + (j + 1) % 4, i + (j + 1) % 4 + 4, i + j + 4) for j in range(4 if k >= n - bare else 3)]
+            faces += sides_
+            cols += [tip if k == n - 1 else tone(color, 0.03)] * len(sides_)
+    i = len(pts) - 4
+    return s.add(Shape().poly(pts, [*faces, (i, i + 1, i + 2, i + 3)], [*cols, tip]), at, yaw)
+
+
+# ---------------------------------------------------------------- the houses
+def gable_home(k, plan=None):
+    """Its gable faces the street, and the floors above lean out."""
+    h = House(NARROW, k, (GROUND, UPPER), plan)
+    h.footing()
+    h.low(-6.6, [(5.2, 5.4, 4.0, 1.7, True)])
+    front = F + 1.3
+    h.jetty(h.y[1], front)
+    h.high(1, [(-6.6, 3.2, 4.2, 0, True, True), (6.6, 3.2, 4.2, 0, True, True), (0, 3.0, 4.2, 1.2, False, False)], front)
+    y, top = h.y[2], h.y[2] + 13.4
+    edge = th.gable_front(h.skin, h.body, (-h.edge, h.edge), front, B, y, top, k, 0.5)
+    th.plaster(h.skin, (-h.half, h.half), (y, y + 0.2), front + 0.03, k["wall"], 2.6, edge)
+    th.window(h.skin, h.glow, h.green, 0, y + 1.6, 4.4, 3.4, front, k, 2.0, (2, 2), box=True)
+    h.band(y + 0.5, front, 0.4)
+    th.chimney(h.skin, h.glow, 7.2, -5.5, y + 2, 9.5, k)
+    th.climber(h.green, 11.4, -0.5, F + 0.4, 13, 1.6)
+    return h
+
+
+def dormer_home(k, plan=None):
+    """A ridge along the street, two dormers, and a balcony over a door in the middle."""
+    h = House(NARROW, k, (GROUND, UPPER), plan)
+    h.footing()
+    h.low(0, [(-7.6, 3.6, 4.0, 1.2, True), (7.6, 3.6, 4.0, 1.2, True)])
+    h.band(h.y[1] + 0.05)
+    y = h.y[1]
+    h.high(1, [(-8, 3.0, 4.4, 0, False, True), (8, 3.0, 4.4, 0, False, True)])
+    th.glass(h.glow, 0, y + 0.3, 4.4, 6.0, 1.4, F + 0.08, grid=(2, 3))
+    th.bars(h.skin, 0, y + 0.3, 4.4, 6.0, 1.4, F + 0.06, k["frame"], (2, 3))
+    th.surround(h.skin, 0, y + 0.3, 4.4, 6.0, 1.4, F, k["stone"], k["key"])
+    th.balcony(h.skin, h.green, h.body, 0, y, F, 9.4, 2.5, k)
+    y, top = h.y[2], h.y[2] + 11
+    h.band(y, proud=0.6)
+    f = th.gable_side(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, top, k)
+    th.eaves(h.skin, f(0, 0), f(1, 0), k, 0.96, h.y[2] - 1)
+    for x in (-6.2, 6.2):
+        th.dormer(h.skin, h.glow, h.body, x, y + 1.4, F - 1.2, 0, 4.8, 4.6, k)
+    th.chimney(h.skin, h.glow, -10.2, -3, y + 5, 8.5, k)
+    return h
+
+
+def turret_home(k, plan=None):
+    """A round tower stands in its corner."""
+    h = House(NARROW, k, (GROUND, UPPER), plan)
+    h.footing()
+    h.low(-5.2, [(-10.6, 1.7, 4.0, 0.9, False), (1.6, 3.2, 4.0, 1.2, True)])
+    h.band(h.y[1] + 0.05)
+    h.high(1, [(-8.4, 3.0, 4.4, 1.1, True, False), (-1.6, 3.0, 4.4, 1.1, True, False)])
+    y, top = h.y[2], h.y[2] + 11
+    h.band(y, proud=0.6)
+    f = th.gable_side(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, top, k)
+    th.eaves(h.skin, f(0, 0), f(0.62, 0), k, 0.04, h.y[2] - 1)
+    th.round_tower(h, (8.0, F - 2.6), 4.55, y + 7.2, 12.5)
+    th.chimney(h.skin, h.glow, -8.5, -4, y + 5, 7.5, k)
+    return h
+
+
+def oriel_home(k, plan=None):
+    """Three floors, a bay that nothing holds, and a roof with four slopes."""
+    h = House(NARROW, k, (GROUND, UPPER, UPPER - 1), plan)
+    h.footing()
+    h.low(-7.4, [(4.6, 3.4, 4.0, 1.2, True), (-1.2, 1.7, 4.0, 0.9, False)])
+    h.band(h.y[1] + 0.05)
+    h.high(1, [(-7.4, 3.0, 4.4, 1.1, True, False)])
+    h.high(2, [(-7.4, 3.0, 3.9, 0, False, True), (-1.6, 2.2, 3.9, 0, False, False)])
+    h.band(h.y[2] + 0.05, proud=0.34, high=0.55)
+    th.oriel(h.skin, h.glow, h.green, h.body, 5.4, h.y[1] + 1.6, F, 8.6, 12.6, 2.6, k, loose=0.9, h=4.0, w=2.6)
+    y = h.y[3]
+    h.band(y, proud=0.6)
+    th.hip(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 10.5, k, 0.34)
+    th.eaves(h.skin, (-h.edge, y, F + 1.3), (h.edge, y, F + 1.3), k, 0.03, y - 1)
+    th.chimney(h.skin, h.glow, 6.6, -6, y + 2, 9, k)
+    return h
+
+
+def terrace_home(k, plan=None):
+    """A garden where other houses have a roof."""
+    h = House(NARROW, k, (GROUND, UPPER), plan)
+    h.footing()
+    h.low(6.4, [(-1.6, 2.6, 4.0, 1.0, True), (-8.2, 2.6, 4.0, 1.0, True)])
+    h.band(h.y[1] + 0.05)
+    h.high(1, [(x, 3.0, 4.4, 1.2, q, not q) for x, q in ((-8, False), (0, True), (8, False))])
+    y = h.y[2]
+    s, v = h.skin, h.green
+    h.band(y + 0.1, proud=0.7, high=1.0)
+    for q in ((F - 0.5, F + 0.3), (B - 0.1, B + 0.6)):
+        h.core((-h.half, h.half), (y, y + 2.6), q)
+    for q in (-1, 1):
+        h.core(sorted((q * h.half, q * (h.half - 0.7))), (y, y + 2.6), (B, F))
+    th.course(s, -h.half - 0.1, h.half + 0.1, y + 2.5, 0.55, F + 0.24, 0.3, k["stone"], gold=k["key"])
+    th.plaster(s, (-h.half, h.half), (y + 0.1, y + 2.5), F + 0.31, k["wall"], 3)
+    s.poly([(-h.half, y + 0.06, F), (h.half, y + 0.06, F), (h.half, y + 0.06, B), (-h.half, y + 0.06, B)], [(0, 1, 2, 3)], 0xA8839A)
+    for x in (-8.5, 0, 8.5):
+        th.flowers(s, v, x, y + 2.0, F + 0.4, 5.2, k["trim"])
+    for x in (-7.6, -0.6):  # an arbour, half eaten by what grows on it
+        for z in (3.4, -3.6):
+            th.pole(s, (x, y, z), (x, y + 7.2, z), 0.24, k["frame"], 6)
+        th.rail(s, [(x, y + 7.2, 6.0), (x, y + 7.2, -6.2)], 0.36, 0.42, k["frame"], sharp=1)
+    for z in np.arange(-5.4, 5.6, 1.8):
+        th.rail(s, [(-9.8, y + 7.6, z), (1.6, y + 7.6, z)], 0.26, 0.3, k["frame"], sharp=1)
+        th.greens(v, [(-9.4, y + 7.9, z), (1.2, y + 7.9, z)], 20, 4, 1.0, 0.62)
+    h.core((4.6, 11.6), (y, y + 7.6), (B + 0.4, -3.4), k["wall"])  # the stair comes up here
+    th.plaster(s, (4.6, 11.6), (y, y + 7.6), -3.36, k["wall"], 3.4)
+    th.window(s, h.glow, v, 8.1, y + 2.4, 2.6, 3.0, -3.38, k, 1.0)
+    th.hip(s, h.body, (3.9, 12.3), -2.6, B - 0.6, y + 7.6, y + 13.5, k, 0.0)
+    return h
+
+
+def split_home(k, plan=None):
+    """The top of it came away one night and has stayed put since. The people who live there did not move out."""
+    h = House(NARROW, k, (GROUND, UPPER, UPPER - 1), plan)
+    h.footing()
+    h.low(6.8, [(-6.2, 5.0, 4.0, 1.7, True)])
+    h.band(h.y[1] + 0.05)
+    h.high(1, [(-8.2, 2.8, 4.2, 0, False, True), (0, 2.8, 4.2, 0, False, True), (8.2, 2.8, 4.2, 0, False, True)])
+    gap, y = 1.9, h.y[2]
+    r = np.random.default_rng(4)
+    h.core((-h.half, h.half), (y, y + 0.3), (B, F), k["wall_stone"])
+    for x in np.arange(-h.half, h.half - 1, 1.55):  # the broken edge on both sides, and what hangs between
+        a, b = r.uniform(0.1, 0.75), r.uniform(0.1, 0.7)
+        th.slip(h.skin, x + 0.03, x + 1.5, y - 0.5, y + a, F - 0.1, 0.5, tone(k["wall_stone"]))
+        th.slip(h.skin, x + 0.03, x + 1.5, y + gap - b, y + gap + 0.4, F - 0.1, 0.5, tone(k["wall_stone"]))
+        if r.random() < 0.45:
+            h.skin.box((x + 0.7, y + gap / 2 + r.uniform(-0.2, 0.2), F + r.uniform(-1.5, 1.2)), (r.uniform(0.4, 0.9), 0.4, 0.6), tone(k["wall_stone"]), *r.uniform(-40, 40, 3))
+    h.glow.hull([(a, b, c) for a in (-h.half + 0.9, h.half - 0.9) for b in (y + 0.7, y + gap - 0.5) for c in (B + 1, F - 1)], th.SOFT)
+    h.y = [v + (gap if n > 1 else 0) for n, v in enumerate(h.y)]
+    h.high(2, [(-7.4, 3.0, 3.9, 1.0, True, False), (0, 3.0, 3.9, 1.0, True, False), (7.4, 3.0, 3.9, 1.0, True, False)])
+    y = h.y[3]
+    h.band(y, proud=0.6)
+    f = th.gable_side(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 10.5, k)
+    th.eaves(h.skin, f(0, 0), f(1, 0), k)
+    th.dormer(h.skin, h.glow, h.body, 0, y + 1.4, F - 1.2, 0, 5.4, 4.6, k, round_=True)
+    th.chimney(h.skin, h.glow, 9.4, -4, y + 4, 8, k)
+    return h
+
+
+def arcade_home(k, plan=None):
+    """A walk under arches, and the house over it."""
+    h = House(BROAD, k, (GROUND, UPPER), plan)
+    s, g, v, e = h.skin, h.glow, h.green, h.half
+    h.footing()
+    back = F - 5.0
+    h.core((-e, e), (0, GROUND), (B, back), k["wall_stone"])
+    h.core((-e, e), (GROUND - 1.5, GROUND), (back, F))
+    one, lit = Shape(), Shape()
+    holes = [th.doorway(one, lit, -5.2, 0, k), th.window(one, lit, None, 3.4, 3.0, 3.4, 4.0, 0, k, 1.2), th.window(one, lit, None, 10.6, 3.0, 3.4, 4.0, 0, k, 1.2), th.window(one, lit, None, -12, 3.0, 2.4, 4.0, 0, k, 1.0)]
+    th.stones(one, (-e, e), (0, GROUND - 1.5), 0, k["wall_stone"], holes=holes)
+    s.add(one, (0, 0, back))
+    g.add(lit, (0, 0, back))
+    h.door, h.door_z = -5.2, back
+    s.poly([(-e, 0.03, back), (-e, 0.03, F), (e, 0.03, F), (e, 0.03, back)], [(0, 1, 2, 3)], 0xB9B2C8)
+    s.poly([(-e, GROUND - 1.52, back), (e, GROUND - 1.52, back), (e, GROUND - 1.52, F), (-e, GROUND - 1.52, F)], [(0, 1, 2, 3)], shade(OAK, 0.8))
+    piers, half = (-e, -e / 3, e / 3, e), (2 * e / 3 - 1.7) / 2
+    for x in piers:
+        a, b = max(-e, x - 0.85), min(e, x + 0.85)
+        h.core((a, b), (0, GROUND - 1.5), (F - 1.7, F), k["wall_stone"])
+        th.slip(s, a - 0.05, b + 0.05, 0.03, 5.8, F, 0.3, k["stone"], 0.16)
+        for y in (0.7, 5.3):
+            th.slip(s, a - 0.09, b + 0.09, y, y + 0.26, F, 0.4, BRASS, 0.06)
+    for a, b in zip(piers, piers[1:]):
+        m = (a + b) / 2
+        line = arch_line(half + 0.05, 6.0, 2.9, 5, 0.35)
+        for (p, u), (q, w) in zip(line, line[1:]):
+            h.body.hull([(m + c, d, z) for c, d in ((p, u), (q, w), (p, GROUND - 1.4), (q, GROUND - 1.4)) for z in (F - 1.7, F)], k["wall"])
+        th.surround(s, m, 5.9, 2 * half + 0.1, 0.1, 2.9, F, k["stone"], k["key"], 0.7, 0.36, 0.35)
+        th.lamp(s, g, m, 5.6, F - 3.2, 1.2, held=False)
+    th.flight(h.body, 0, F, 9.0, 2, k["stone"])
+    h.sides(0, GROUND)
+    h.band(GROUND + 0.05, proud=0.6)
+    h.high(1, [(x, 2.9, 4.4, 1.1, abs(x) > 5, False) for x in (-12, -6.6, 6.6, 12)] + [(0, 3.6, 4.6, 1.5, True, False)])
+    y, top = h.y[2], h.y[2] + 11.5
+    h.band(y, proud=0.6)
+    f = th.gable_side(s, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, top, k, skip=lambda p: abs(p[0]) < 4.6 - (p[1] - y) * 0.55 and p[2] > 0)
+    th.eaves(s, f(0, 0), f(0.33, 0), k, 0.05, y - 1)
+    th.eaves(s, f(0.67, 0), f(1, 0), k)
+    edge = th.gable_front(s, h.body, (-5.4, 5.4), F + 0.3, -1, y, y + 9.6, {**k, "patch": None}, 0.4, 0.9)
+    th.plaster(s, (-5, 5), (y, y + 0.1), F + 0.34, k["wall"], 2.4, edge)
+    th.porthole(s, g, 0, y + 3.6, 1.5, F + 0.3, k)
+    for x in (-10.6, 10.6):
+        th.dormer(s, g, h.body, x, y + 1.4, F - 1.2, 0, 4.6, 4.4, k)
+    th.chimney(s, g, 13, -4, y + 4, 9, k)
+    return h
+
+
+def twin_home(k, plan=None):
+    """Two gables of different heights, one family."""
+    h = House(BROAD, k, (GROUND, UPPER), plan)
+    s, g, v, e = h.skin, h.glow, h.green, h.half
+    h.footing()
+    h.low(-1.2, [(-9.6, 5.0, 4.0, 1.7, True), (5.0, 2.6, 4.0, 1.0, False), (11.2, 2.6, 4.0, 1.0, False)])
+    left, front = 3.0, F + 1.3
+    y = h.y[1]
+    h.jetty(y, front, 8)
+    h.high(1, [(-11, 2.9, 4.2, 0, False, True), (-3, 2.9, 4.2, 0, False, True), (6.4, 2.6, 4.2, 1.1, True, False), (12, 2.6, 4.2, 1.1, True, False)], front)
+    y = h.y[2]
+    h.core((-e, left), (y, y + 6.4), (B, front))
+    th.plaster(s, (-e, left), (y, y + 6.4), front + 0.02, k["wall"], 2.9)
+    th.quoins(s, -e, (y, y + 6.4), front, k["corner"], -1, 1.2)
+    th.quoins(s, left, (y, y + 6.4), front, k["corner"], 1, 1.2)
+    th.window(s, g, v, (left - e) / 2, y + 1.6, 5.0, 4.6, front, k, 2.2, (2, 2), box=True)
+    one = Shape()
+    th.plaster(one, (-(front - B) / 2, (front - B) / 2), (y, y + 6.4), 0.03, k["wall"], 5)
+    put(s, one, (left, 0, (front + B) / 2), 90)
+    put(s, one, (-e, 0, (front + B) / 2), -90)
+    edge = th.gable_front(s, h.body, (-h.edge, left + 0.9), front, B, y + 6.4, y + 17.6, k, 0.5)
+    th.plaster(s, (-e, left), (y + 6.4, y + 6.5), front + 0.03, k["wall"], 2.6, edge)
+    th.porthole(s, g, (left - e) / 2, y + 11.2, 1.1, front, k)
+    edge = th.gable_front(s, h.body, (left - 0.2, h.edge), front - 0.4, B, y, y + 9.6, k, 0.45)
+    th.plaster(s, (left, e), (y, y + 0.1), front - 0.36, k["wall"], 2.6, edge)
+    th.porthole(s, g, (left + e) / 2, y + 3.4, 1.3, front - 0.4, k)
+    h.band(y + 0.2, front, 0.36, 0.5)
+    th.chimney(s, g, 9.4, -6, y + 4, 9, k)
+    th.climber(v, -15.0, -0.5, F + 0.4, 12, 1.4)
+    return h
+
+
+def mansard_home(k, plan=None):
+    """Steep below and flat on top, with round windows; the upper half of its roof hangs on a breath of light."""
+    h = House(BROAD, k, (GROUND, UPPER), plan)
+    s, g, v, e = h.skin, h.glow, h.green, h.half
+    h.footing()
+    h.low(10.4, [(-11.2, 2.8, 4.0, 1.1, True), (-4.4, 2.8, 4.0, 1.1, False), (2.6, 2.8, 4.0, 1.1, True)])
+    h.band(h.y[1] + 0.05)
+    h.high(1, [(-11.4, 2.8, 4.4, 1.1, False, False), (11.2, 2.8, 4.4, 1.1, True, False), (5.4, 2.8, 4.4, 1.1, True, False)])
+    th.oriel(s, g, v, h.body, -4.2, h.y[1] + 1.2, F, 7.6, 7.2, 2.3, k, h=3.6, w=2.4, cap=2.2)
+    y = h.y[2]
+    h.band(y, proud=0.7)
+    q = 2.6
+    for a, b, c, d in ((((-h.edge, y, F + 1.2), (h.edge, y, F + 1.2)), None, ((-h.edge + q, y + 8.2, F - q), (h.edge - q, y + 8.2, F - q)), None), (((h.edge, y, B - 1), (-h.edge, y, B - 1)), None, ((h.edge - q, y + 8.2, B + q), (-h.edge + q, y + 8.2, B + q)), None),
+                       (((h.edge, y, F + 1.2), (h.edge, y, B - 1)), None, ((h.edge - q, y + 8.2, F - q), (h.edge - q, y + 8.2, B + q)), None), (((-h.edge, y, B - 1), (-h.edge, y, F + 1.2)), None, ((-h.edge + q, y + 8.2, B + q), (-h.edge + q, y + 8.2, F - q)), None)):
+        f = th.slope(s, h.body, *a, *c, k["roof"], 0.55, *((1.4, 1.7) if a[0][2] > 0 and a[1][2] > 0 else (2.0, 2.6)), patch=k["patch"])
+        th.horn(s, [f(0, t) for t in np.linspace(1, 0, 5)], k, 0.5, 0.5, 1.2, 1.4)
+    h.body.poly([(-h.edge + q, y + 8.2, F - q), (h.edge - q, y + 8.2, F - q), (h.edge - q, y + 8.2, B + q), (-h.edge + q, y + 8.2, B + q)], [(0, 1, 2, 3)], k["trim"])
+    th.course(s, -h.edge + q, h.edge - q, y + 7.9, 0.6, F - q, 0.4, k["stone"], gold=k["key"])
+    g.hull([(a, b, c) for a in (-h.edge + q + 0.8, h.edge - q - 0.8) for b in (y + 8.5, y + 9.2) for c in (B + q + 0.8, F - q - 0.8)], th.SOFT)
+    th.hip(s, h.body, (-h.edge + q - 0.5, h.edge - q + 0.5), F - q + 0.6, B + q - 0.6, y + 9.6, y + 15, k, 0.5, 0.35)
+    th.eaves(s, (-h.edge, y, F + 1.2), (h.edge, y, F + 1.2), k, 0.97, y - 1)
+    for x in (-10, 0, 10):
+        th.dormer(s, g, h.body, x, y + 1.2, F - 0.4, 3, 4.6, 4.6, k, round_=x == 0)
+    return h
+
+
+HOMES = dict(GABLE=(gable_home, NARROW, 27), DORMER=(dormer_home, NARROW, 24), TURRET=(turret_home, NARROW, 26), ORIEL=(oriel_home, NARROW, 32), TERRACE=(terrace_home, NARROW, 20), SPLIT=(split_home, NARROW, 34),
+             ARCADE=(arcade_home, BROAD, 25), TWIN=(twin_home, BROAD, 29), MANSARD=(mansard_home, BROAD, 28))
+LOOKS = dict(
+    GABLE=(look(0xD8CBB4, 0x9A93AE, 0x4B3F7E, INDIGOS, 0x8C7BC4), look(0xB79AAE, 0x8D869F, 0x3F5F6C, SEAS, 0x7FA9A6)),
+    DORMER=(look(0xB3ABCB, 0x9A93AE, 0x4A3B66, INDIGOS, 0x8C7BC4), look(0xD9CFC2, 0xA39A9F, 0x35646E, VIOLETS, 0x9C86C8)),
+    TURRET=(look(0xAFC0BC, 0x8F92A6, 0x57407C, VIOLETS, 0x9C86C8), look(0xDCD2BE, 0xA29AAE, 0x3D3A78, INDIGOS, 0x8C7BC4),
+            look(0xB9BCCB, 0x7F7C96, 0x37406F, INDIGOS, 0x8C7BC4)),  # the third is the watch's: dark stone and blue
+    ORIEL=(look(0xC6A9B4, 0x9A93AE, 0x4B3F7E, SEAS, 0x7FA9A6), look(0xBFC4D8, 0x8B8AA6, 0x5C3F6E, INDIGOS, 0x8C7BC4)),
+    TERRACE=(look(0xDDD0BE, 0xA09AB0, 0x5A447F, VIOLETS, None), look(0xA9B9BE, 0x8D8FA4, 0x7A4A62, SEAS, None)),
+    SPLIT=(look(0xCFC6DA, 0x928BAA, 0x46407C, INDIGOS, 0x8C7BC4), look(0xD6C2A8, 0x9C93A2, 0x3A6470, SEAS, 0x7FA9A6)),
+    ARCADE=(look(0xD9CBB8, 0xA39CB4, 0x54407E, INDIGOS, 0x8C7BC4), look(0xB7AEC9, 0x918BA6, 0x37646F, VIOLETS, 0x9C86C8)),
+    TWIN=(look(0xBFCAC8, 0x9793AB, 0x4A3F7C, VIOLETS, 0x9C86C8), look(0xD8C5AC, 0x9E97A8, 0x6B4158, INDIGOS, 0x8C7BC4)),
+    MANSARD=(look(0xC5B2C6, 0x968FAA, 0x413C78, SEAS, 0x7FA9A6), look(0xDAD2C6, 0xA19BB0, 0x5A3F72, INDIGOS, 0x8C7BC4)),
+)
+DOORS = (0x6B3F52, 0x3F5C78, 0x4E6B52, 0x7A5638)
+
+
+# ---------------------------------------------------------------- the rooms
+def hearth(s, body, g, fire, x, z, k):
+    """A fireplace standing out from a wall that faces +Z at z."""
+    for a, b, c, d in ((-3.0, -1.5, 0, 4.0), (1.5, 3.0, 0, 4.0), (-3.0, 3.0, 4.0, 9.6)):
+        body.hull([(x + p, y, z + q) for p in (a, b) for y in (c, d) for q in (0, 1.7)], k["wall_stone"])
+    th.stones(s, (x - 3.0, x + 3.0), (0, 9.6), z + 1.7, k["wall_stone"], 1.0, 1.9, holes=[(x - 1.5, x + 1.5, -1, 3.95)])
+    s.poly([(x - 1.5, 0, z + 0.1), (x + 1.5, 0, z + 0.1), (x + 1.5, 4, z + 0.1), (x - 1.5, 4, z + 0.1)], [(0, 1, 2, 3)], 0x2B2630)
+    block(s, (x, 4.0, z + 1.5), (7.2, 0.5, 1.5), OAK_DARK, 0.08)
+    block(s, (x, 0, z + 1.9), (6.6, 0.22, 2.6), k["stone"], 0.06)
+    things(s, (x - 3.0, x + 2.9), 4.5, z + 1.75, 0.9, 5)
+    for e in (-0.5, 0.45):
+        th.pole(s, (x - 0.9, 0.35, z + 0.8 + e * 0.5), (x + 0.9, 0.4 + e * 0.2, z + 0.8 - e * 0.4), 0.2, 0x4A372B, 6)
+    for i in range(7):
+        a, h = x + (i - 3) * 0.27, 0.9 + 0.55 * ((i * 7) % 4)
+        fire.poly([(a - 0.24, 0.35, z + 0.8), (a + 0.24, 0.35, z + 0.86), (a + 0.05, 0.4 + h, z + 0.8)], [(0, 1, 2), (2, 1, 0)], (0xD2571A, 0xE7902C)[i % 2])
+
+
+def stairs(body, s, x, z, wide, high, color=OAK):
+    """A steep stair along the right-hand wall, up to a hatch."""
+    n = round(high / 0.8)
+    for i in range(n):
+        body.hull([(x + a, y, z - i * 0.78 - b) for a in (-wide / 2, wide / 2) for y in (i * 0.8, (i + 1) * 0.8) for b in (0, 0.95)], tone(color))
+    for a in (-wide / 2 - 0.08,):
+        th.rail(s, [(x + a, 3.0, z), (x + a, high + 2.2, z - n * 0.78)], 0.2, 0.22, OAK_DARK, sharp=1)
+        for i in range(0, n, 2):
+            th.pole(s, (x + a, (i + 1) * 0.8, z - i * 0.78 - 0.45), (x + a, (i + 1) * 0.8 + 2.7, z - i * 0.78 - 0.45), 0.07, OAK_DARK, 4)
+
+
+def furnish(kind, k):
+    """What stands in a room: solid things, light, fire. The room is 23 wide and 19 deep; the door is in its front wall."""
+    s, body, g, fire = Shape(), Shape(), Shape(), Shape()
+    z = B + 0.8
+    if kind == "guard":
+        for side, y in ((-1, 0), (-1, 3.4)):  # two bunks, one over the other
+            bed(s, (-9.4, y, -5.4), 0, 2.8, OAK_DARK, 0x46508C)
+        for a in (-10.8, -8.0):
+            for b in (-8.6, -2.3):
+                block(s, (a, 0, b), (0.3, 7.2, 0.3), OAK_DARK, 0.05)
+        block(s, (0.5, 5.6, z + 0.2), (9.4, 0.4, 0.4), OAK, 0.06)
+        block(s, (0.5, 1.2, z + 0.4), (9.4, 0.35, 0.9), OAK, 0.06)
+        for i in range(4):
+            sword(s, (-3.4 + i * 1.3, 1.5, z + 0.6), 0, -6, 0)
+        for i in range(2):
+            shield(s, (2.4 + i * 2.1, 4.4, z + 0.65), field=0x46508C)
+        block(s, (0.5, 7.4, z + 0.45), (9.4, 0.25, 1.0), OAK, 0.05)
+        for i in range(4):
+            helmet(s, (-3.0 + i * 2.2, 7.65, z + 0.5), 10 * i - 15)
+        table(s, (1.0, 0, 1.4), 4.4, 2.6)
+        stool(s, (-0.6, 0, 3.6)), stool(s, (2.6, 0, 3.4)), stool(s, (1.0, 0, -0.8))
+        mug(s, (0.2, 2.2, 1.7)), mug(s, (2.0, 2.2, 1.0), yaw=60), loaf(s, (1.1, 2.2, 1.3), 30)
+        chest(s, (-9.4, 0, 1.0), 90)
+        crate(s, (9.4, 0, 6.6), 2.0, 8), barrel(s, (9.6, 0, 4.0))
+    else:
+        hearth(s, body, g, fire, -1.5, z, k)
+        rug(s, (-1.4, 0.07, -0.6), 7.0, 5.0, (0x7B4C6E, 0x4B467F, 0xC79C54))
+        if kind == "family":
+            table(s, (-1.4, 0, -0.4), 4.2, 2.4)
+            chair(s, (-3.0, 0, 1.6), 170), chair(s, (0.4, 0, 1.7), 195), chair(s, (-1.4, 0, -2.6), 5)
+            for a, b in ((-2.6, 0.2), (-0.3, 0.3), (-1.4, -1.0)):
+                plate(s, (a, 2.2, b))
+            loaf(s, (-1.5, 2.2, -0.2), 20), mug(s, (-3.0, 2.2, -0.6)), mug(s, (0.3, 2.2, -0.5), yaw=80)
+            candle(s, g, (-0.7, 2.2, -0.2))
+            shelves(s, (-10.9, 0, -3.0), 5.0, 6.6, 1.0, 90)
+            bed(s, (-9.3, 0, 4.6), 0, cover=0x7B4C6E)
+            basket(s, (5.6, 0, z + 1.4)), barrel(s, (7.4, 0, z + 1.4), 0.9), sack(s, (5.2, 0, z + 3.0))
+        elif kind == "scholar":
+            block(s, (-1.4, 2.1, -0.8), (5.6, 0.22, 2.6), OAK, 0.05)
+            for a in (-3.7, 0.9):
+                block(s, (a, 0, -0.8), (0.9, 2.1, 2.2), OAK_DARK, 0.06)
+            chair(s, (-1.4, 0, 1.4), 180)
+            for i, c in enumerate((0x7B4C6E, 0x3F5F6C, 0x8A6A3E)):
+                block(s, (-3.0, 2.32 + 0.25 * i, -0.8), (0.8, 0.22, 1.1), c, 0.03, yaw=12 * i)
+            candle(s, g, (0.4, 2.32, -1.2), 0.7)
+            shelves(s, (-10.9, 0, -5.6), 5.4, 8.2, 1.0, 90, rows=5), shelves(s, (-10.9, 0, 0.4), 5.4, 8.2, 1.0, 90, rows=5)
+            chest(s, (5.6, 0, z + 1.2)), chair(s, (-6.4, 0, z + 3.4), 40, cover=0x4B467F)
+            s.poly([(4.2, 4.4, z + 0.1), (8.4, 4.2, z + 0.1), (8.5, 7.0, z + 0.1), (4.1, 7.2, z + 0.1)], [(0, 1, 2, 3)], 0xD9C79C)  # a map of somewhere
+        else:
+            workbench(s, (-10.4, 0, -2.6), 6.2, 90), stool(s, (-7.9, 0, -2.6))
+            table(s, (-1.4, 0, 0.0), 3.6, 2.2), stool(s, (-3.4, 0, 0.4)), stool(s, (0.8, 0, 0.6))
+            mug(s, (-1.8, 2.2, 0.2)), candle(s, g, (-0.8, 2.2, -0.2))
+            crate(s, (-10.4, 0, 6.4), 2.2, 6), basket(s, (-10.2, 0, 3.4)), barrel(s, (5.8, 0, z + 1.5)), logs(s, (3.6, 0, z + 1.3), 3, 2.2, 0.26, 90)
+    stairs(body, s, 10.2, 5.2, 2.6, GROUND - 0.7)
+    for a, b in ((-5.6, 3.4), (4.2, -2.4)):  # they hang a hand below the beam, from nothing
+        lantern(s, g, (a, 7.6, b), 1.1)
+    return s, body, g, fire
+
+
 # ---------------------------------------------------------------- life at the doorsteps
+def end_wall():
+    """For a side wall with no neighbour: its lower two floors as the front has them, drawn on z = 0, 21 studs wide."""
+    s, g, v = Shape(), Shape(), Shape()
+    k = look(0xCFC6DA, 0x9A93AE, 0x4B3F7E, INDIGOS)
+    e = (F - B) / 2 - 0.05
+    holes = [th.window(s, g, v, x, 3.0, 2.8, 4.0, 0, k, 1.0, box=x < 0, shutters=x > 0) for x in (-5.2, 5.0)]
+    th.stones(s, (-e + 0.9, e - 0.9), (0, GROUND - 0.7), 0, k["wall_stone"], holes=holes, mossy=0x6F8A4E)
+    for side in (-1, 1):
+        th.quoins(s, side * e, (0, GROUND - 0.7), 0, k["corner"], side)
+    th.course(s, -e, e, GROUND - 0.7, 0.75, 0, 0.45, k["stone"])
+    for x in (-5.2, 5.0):
+        th.window(s, g, v, x, GROUND + 2.7, 2.7, 4.0, 0.06, k, shutters=True)
+    th.course(s, -e, e, -1.1, 1.1, 0.1, 0.3, th.PLINTH, 3.4)
+    th.stones(s, (-e, e), (-9.5, -1.1), 0.1, shade(th.PLINTH, 0.8), 1.7, 3.6)
+    th.climber(v, 0.2, -1.0, 0.3, 14, 3.4, 130)
+    return s, g, v
+
+
 def planter():
-    s = Shape().box((0, 0.6, 0), (4.4, 3, 1.8), INDIGO, top=1.12).box((0, 2.2, 0), (5.2, 0.35, 2.3), GOLD)
-    for k in range(3):
-        s.add(bud(0.95, 2.6 + 0.8 * (k % 2), (LEAF, shade(LEAF, 1.2), BLOOM)[k]), (-1.5 + k * 1.5, 3.2 + 0.3 * (k % 2), 0))
-    return s
+    s, v = Shape(), Shape()
+    lathe(s, (0, 0, 0), [(1.15, 0), (1.3, 0.3), (1.1, 0.5), (1.35, 1.7), (1.5, 1.75), (1.5, 2.05), (1.2, 2.05), (1.1, 1.8)], lambda i, k: (th.PLINTH, th.PLINTH, th.STONE_PALE, th.STONE_PALE, th.STONE_PALE, th.STONE_PALE, 0x4A372B)[i], 10)
+    tube_ = [(0, 1.8, 0), (0.1, 3.4, 0.05), (-0.05, 4.6, 0)]
+    for a, b in zip(tube_, tube_[1:]):
+        th.pole(v, a, b, 0.14, 0x5B4632, 5, 0.1)
+    r = np.random.default_rng(3)
+    for y, q in ((5.3, 1.25), (6.6, 0.95), (7.6, 0.55)):  # a small clipped tree
+        for i in range(70 if q > 1 else 46 if q > 0.6 else 24):
+            n = r.normal(size=3)
+            n /= np.linalg.norm(n)
+            a = np.cross(n, r.normal(size=3))
+            a /= np.linalg.norm(a)
+            b, o, c = np.cross(n, a), np.array((0, y, 0)) + n * q, mix(0x3F6A41, 0x86A352, 0.5 + 0.4 * n[1] + r.uniform(-0.15, 0.15))
+            v.poly([o - a * 0.42, o - b * 0.24 + n * 0.1, o + a * 0.42, o + b * 0.24 + n * 0.1], [(0, 1, 2), (0, 2, 3)], [c, shade(c, 0.88)])
+    th.greens(v, [(-0.9, 2.1, 0.6), (0.9, 2.1, 0.6)], 14, 6, 0.6, 0.4)
+    th.greens(v, [(-0.9, 2.1, -0.4), (0.9, 2.1, -0.4)], 10, 3, 0.6, 0.4)
+    return s, v
 
 
 def bench():
-    s = Shape().box((0, 1.85, 0), (6, 0.35, 1.8), PALE).box((0, 3.2, -0.9), (6, 1.1, 0.3), VIOLET, pitch=-8)
-    for x in (-2.4, 2.4):
-        s.hull([(x + a, y, z) for a in (-0.25, 0.25) for y, z in ((-1.4, 0.8), (-1.4, -0.8), (1.7, 0.7), (4, -1), (4, -0.7), (1.7, -0.9))], INDIGO)
-    return s.cylinder((-1.6, 2, 0), 0.45, 0.8, CLOTH, 6)
-
-
-def barrel():
-    """Light kept for the night, in a gold-bound cask."""
+    """Two stone feet and slats; the back one a little bowed."""
     s = Shape()
-    for y0, y1, a, b, c in ((-1.2, 0.8, 1.2, 1.55, PALE), (0.8, 1.2, 1.7, 1.7, GOLD), (2.6, 3, 1.7, 1.7, GOLD), (3, 4, 1.55, 1.2, PALE), (4, 4.4, 0.9, 0.6, INDIGO)):
-        lathe(s, (0, 0, 0), [(a, y0), (b, y1)], c, 8)
-    for k in range(4):
-        s.box((math.sin(k * math.pi / 2) * 1.45, 1.9, math.cos(k * math.pi / 2) * 1.45), (0.35, 1.5, 0.35), INDIGO, yaw=k * 90)
+    for x in (-2.1, 2.1):
+        s.hull([(x + a, y, z) for a in (-0.2, 0.2) for y, z in ((0, 0.75), (0, -0.75), (1.2, 0.8), (1.2, -0.8))], th.PLINTH)
+        th.rail(s, [(x, 1.1, -0.7), (x, 2.2, -0.95), (x, 3.0, -1.1), (x, 3.5, -1.12)], 0.3, 0.26, BRASS)
+    for i in range(4):
+        block(s, (0, 1.2, -0.6 + i * 0.42), (5.4, 0.15, 0.36), tone(OAK), 0.04)
+    for i in range(3):
+        block(s, (0, 1.75 + i * 0.44, -0.86 - i * 0.1), (5.4, 0.36, 0.13), tone(OAK), 0.04, pitch=-12)
     return s
 
 
 def bunting(long=17):
     """Little flags on a line across an alley, along X, tied at y = 0."""
-    s = Shape()
-    pts = [(long * (k / 8 - 0.5), -2.4 * math.sin(math.pi * k / 8), 0) for k in range(9)]
+    s, n = Shape(), 16
+    pts = [(long * (k / n - 0.5), -2.2 * math.sin(math.pi * k / n), 0) for k in range(n + 1)]
     for k, (a, b) in enumerate(zip(pts, pts[1:])):
-        s.beam(a, b, 0.16, GOLD, 3)
-        m = (np.array(a) + b) / 2
-        s.hull([m + p for p in ((-0.75, 0, 0.08), (0.75, 0, 0.08), (-0.75, 0, -0.08), (0.75, 0, -0.08), (0, -2.2, 0))], (INDIGO, CLOTH, PALE, VIOLET)[k % 4])
+        th.pole(s, a, b, 0.05, 0x7A6A5A, 3)
+        m, c = (np.array(a) + b) / 2, (0x4B467F, 0xA8627C, 0xE2D9C6, 0x6D559A, 0x3F7480)[k % 5]
+        s.poly([m + (-0.42, 0, 0), m + (0.42, 0, 0), m + (0, -1.05, 0.08)], [(0, 2, 1), (0, 1, 2)], c)
     return s
 
 
 def washing(long=17):
-    s = Shape().beam((-long / 2, 0, 0), (0, -1, 0), 0.16, PALE, 3).beam((0, -1, 0), (long / 2, 0, 0), 0.16, PALE, 3)
-    for x, w, h, c in ((-5.6, 2.6, 3.4, CREAM), (-2.4, 2, 2.4, CLOTH), (0.6, 3, 3.8, MIST), (4.2, 1.8, 2.6, VIOLET), (6.4, 1.4, 2, SAGE)):
-        y = -1 + abs(x) * 2 / long
-        s.hull([(x + a * w / 2, y + b, z) for a, b, z in ((-1, 0, 0.09), (1, 0, 0.09), (-1, 0, -0.09), (1, 0, -0.09), (-0.9, -h, 0.35), (0.9, -h, 0.2), (-0.9, -h, 0.2), (0.9, -h, 0.05))], c)
+    s = Shape()
+    th.pole(s, (-long / 2, 0, 0), (0, -0.8, 0), 0.05, 0x7A6A5A, 3), th.pole(s, (0, -0.8, 0), (long / 2, 0, 0), 0.05, 0x7A6A5A, 3)
+    for x, w, h, c in ((-6.4, 1.5, 2.2, 0xE9DFCC), (-4.6, 1.2, 1.5, 0xA8627C), (-2.6, 1.9, 2.6, 0xC9CEDD), (-0.4, 1.0, 1.4, 0x6D559A), (1.6, 2.1, 2.4, 0xE9DFCC), (4.0, 1.1, 1.7, 0x3F7480), (5.8, 1.3, 1.9, 0xD9C6A0)):
+        y = -0.8 + abs(x) * 1.6 / long
+        p = [(x + (i / 4 - 0.5) * w, y - h * j, 0.1 * math.sin(i * 1.9 + j) * (0.4 + j)) for j in (0, 1) for i in range(5)]
+        s.poly(p, [f for i in range(4) for f in ((i, 5 + i, 6 + i, 1 + i), (1 + i, 6 + i, 5 + i, i))], [shade(c, 0.94 + 0.08 * (i % 2)) for i in range(4) for _ in (0, 1)])
     return s
 
 
@@ -938,127 +748,99 @@ def neighbours(rows):
                         a["next"][side] = b
                     elif far < 22:
                         a["alley"][side] = b
-        a["behind"] = 3 == sum(abs(c[0]) < b["wide"] / 2 and abs(c[2]) < 12 for b in rows if b is not a for x in (-8, 0, 8)
-                          for c in [turn((spot(a, x, -19)[0] - b["at"][0], 0, spot(a, x, -19)[1] - b["at"][1]), -b["yaw"])])
+        a["behind"] = []  # at its left, middle and right: does another house stand right behind it
+        for x in (-8, 0, 8):
+            p = spot(a, x, -19)
+            near = [turn((p[0] - b["at"][0], 0, p[1] - b["at"][1]), -b["yaw"]) for b in rows if b is not a]
+            a["behind"].append(any(abs(c[0]) < b["wide"] / 2 and abs(c[2]) < 12 for c, b in zip(near, [b for b in rows if b is not a])))
 
 
 ENTER = 12  # homes that can be entered
-SKY_TEAL = shade(FAIR, 0.97)  # the sky room whose roof is teal
-# Closed designs: the builder, model width, height of its eave, where its door is, its roof and that roof's colour, and its two colourings:
-# a name for the wall's colour, the wall below and above, and the trim.
-HOMES = dict(
-    TERRACE=(terrace_home, 26, 18, 0, None, "", (("rose", ROSE, ROSE, PLUM), ("slate", SLATE, SLATE, STONE))),
-    SKYROOM=(skyroom, 26, 21, -5.2, None, "", (("lavender", LAVENDER, CREAM, PLUM), ("fair", SKY_TEAL, BLUSH, DUSK))),
-    ROUNDED=(rounded, 26, 24, -5.4, "ROUNDED", "sea", (("sand", SAND, FAIR, DUSK), ("rose", ROSE, shade(ROSE, 1.18), PLUM))),
-    BAY=(baywindow, 26, 24, 5.6, None, "", (("teal", TEAL, SAGE, DUSK), ("sand", SAND, SAND, PLUM))),
-    CRESCENT=(crescent, 26, 27, 0, "CRESCENT", "violet", (("sand", SAND, CREAM, DUSK), ("teal", TEAL, shade(TEAL, 1.2), PLUM))),
-    NEEDLE=(needle, 26, 30, 0, "SPIRE", "indigo", (("slate", SLATE, MIST, STONE), ("fair", FAIR, LAVENDER, DUSK))),
-    GARDEN=(broad_garden, 32, 18, 6, None, "", (("fair", FAIR, FAIR, DUSK), ("teal", TEAL, TEAL, PLUM))),
-    GALLERY=(gallery, 32, 22.6, -6.6, "GALLERY", "indigo", (("rose", ROSE, BLUSH, PLUM), ("slate", SLATE, MIST, STONE))),
-    TWINS=(twins, 32, 28.6, 0, "TWINS", "violet", (("lavender", LAVENDER, MIST, PLUM), ("sand", SAND, CREAM, DUSK))),
-)
-HIPS = ("indigo", "violet", "sea")  # colours of the roof that several houses share
+ROOMS = ("family", "scholar", "maker")
 
 
-def choose(r, scale, used):
-    """The design, colouring and roof for a closed home: near the height the plan asks for, unlike both neighbours, and used evenly."""
-    best = None
-    beside = [n for n in r["next"].values() if n]
-    for name, (_, width, high, _, roof, colour, looks) in HOMES.items():
-        if (width == 26) != (r["wide"] <= 28) or abs(high * scale - r["tall"]) > 4.6:
+def choose(r, used):
+    """The design and colouring for a home: near the height the plan asks for, unlike both neighbours, and used evenly."""
+    beside, best = [n for n in r["next"].values() if n], None
+    for name, (_, wide, high) in HOMES.items():
+        if (wide == NARROW) != (r["wide"] <= 28):
             continue
-        if name == "ROUNDED" and r["next"][1]:
-            continue  # its round corner is for the end of a row
-        for k, look in enumerate(looks):
-            for top in ([colour] if roof or name in ("TERRACE", "SKYROOM", "GARDEN") else HIPS):
-                cost = 0.5 * abs(high * scale - r["tall"]) + 0.45 * used.get(name, 0) + 0.2 * used.get((name, k), 0) + 0.1 * used.get(top, 0) * (name == "BAY")
-                cost += sum(9 * (n.get("design") == name) + 7 * (n.get("wall") == look[0]) + 3 * (bool(top) and n.get("roof") == top) for n in beside)
-                if best is None or cost < best[0]:
-                    best = (cost, name, k, look[0], top)
-    _, name, k, wall, top = best
-    for key in (name, (name, k), top):
+        for k in (0, 1):
+            cost = 0.16 * abs(high - r["tall"]) + 0.5 * used.get(name, 0) + 0.25 * used.get((name, k), 0) + sum(9 * (n.get("design") == name) + 2 * (LOOKS[n["design"]][n["k"]]["roof"] == LOOKS[name][k]["roof"]) for n in beside if n.get("design") in HOMES)
+            if best is None or cost < best[0]:
+                best = (cost, name, k)
+    for key in (best[1], best[1:]):
         used[key] = used.get(key, 0) + 1
-    return name, "AB"[k], wall, top
+    return best[1:]
 
 
 def main():
-    kit = Set("city_wayhaven_homes")
+    kit, parts = Set("city_wayhaven_homes"), {}
+    House.lit_back = False
+    for i, c in enumerate(DOORS):
+        kit.mesh(f"WM_DOOR_{i + 1}", th.leaf_(c))
+    steps = Shape()
+    th.flight(steps, 0, 0, 6.3, 9, th.STONE_PALE)
+    kit.mesh("WM_STEPS", steps)
 
-    def pair(name, made):
-        kit.mesh(name, made[0])
-        kit.mesh(f"{name}_GLOW", made[1], solid=False)
-        kit.fit(name, f"{name}_GLOW")
+    def build(name, k, plan=None, tag=""):
+        """Meshes for one house; returns its door."""
+        key = f"WM_{name}_{'ABC'[k]}{tag}"
+        if key not in parts:
+            th.reseed(len(parts) + 11)
+            h = HOMES[name][0](LOOKS[name][k], plan)
+            shapes = [h.body, h.skin, h.glow, h.green, h.room, h.inner_glow]
+            th.taper(shapes, F, B, 0.06)
+            made = pieces(kit, f"{key}_WALLS", h.body)
+            made += pieces(kit, f"{key}_SKIN", th.settle_(h.skin, tree_of([h.body], -3)), solid=False)
+            made += pieces(kit, f"{key}_GLOW", h.glow, solid=False)
+            if h.green.verts:
+                made += pieces(kit, f"{key}_GREEN", h.green, solid=False)
+            if h.room.verts:
+                made += pieces(kit, f"{key}_INSIDE", h.room, solid=False)
+                kit.mesh(f"{key}_INSIDE_GLOW", h.inner_glow, solid=False)
+                made.append(f"{key}_INSIDE_GLOW")
+            parts[key] = (made, h.door, h.door_z)
+        return parts[key]
 
-    # Closed homes: body in two colourings, light, roof and door.
-    kit.mesh("WM_DOOR", leaf())
-    hip, two = eaves(12.6, 11.4), eaves(15.6, 14.2)
-    for name, c in (("INDIGO", INDIGO), ("VIOLET", VIOLET), ("SEA", SEA)):
-        a = crown(hip, 12, (0.42, 0.03) if name != "VIOLET" else (0.03, 0.34), (c, shade(c, 1.16 if name != "VIOLET" else 0.86)))
-        chimney(a, -7.4, 5.2, -4)
-        kit.mesh(f"WM_ROOF_{name}", humble(a, DUSK))
-    kit.mesh("WM_ROOF_SPIRE", humble(crown(hip, 19, (0.05, 0.05), (INDIGO, VIOLET), 4, 2.6, swoop=0.2), DUSK))
-    a = crown(eaves(12.6, 11.4, 13.9, bow=3.4), 10.5, (0.5, 0.04), (shade(VIOLET, 0.94), INDIGO))
-    chimney(a, 6.6, 5, -5)
-    kit.mesh("WM_ROOF_CRESCENT", humble(a, PLUM))
-    round_ = [(-12.6, 13.5), (-10, 13.5), (-5, 13.5), (0, 13.5), (5, 13.4), (9, 11.8), (11.6, 8.6), (12.6, 4), (12.6, -1), (11.4, -12.9), (4, -12.9), (-4, -12.9), (-11.4, -12.9), (-12, 0)]
-    a = crown(round_, 13.5, (0.05, 0.05), (SEA, shade(SEA, 1.2)), 3, 1.2, (2.5, 0))
-    chimney(a, -7, 4.6, -5)
-    kit.mesh("WM_ROOF_ROUNDED", humble(a, DUSK))
-    a = crown(two, 11, (0.5, 0.03), (INDIGO, VIOLET))
-    for x in (-6.4, 6.4):  # dormers
-        a.box((x, 4.2, 6.6), (4.2, 5.4, 5), PALE).add(crown([(-3.2, 4), (0, 4.4), (3.2, 4), (3, -3), (-3, -3)], 3.4, (0.05, 0.6), (VIOLET, VIOLET), 1, 0.7, tips=False), (x, 6.9, 6.4))
-        a.add(window(2, 1.9, bars=False)[0], (x, 3.6, 9.1))
-    chimney(a, 11, 4.4, -4, 8)
-    kit.mesh("WM_ROOF_GALLERY", humble(a, PLUM))
-    a = Shape()
-    for side in (-1, 1):
-        a.add(crown(eaves(6.3, 5.6, 14.3), 13 + side, (0.05, 0.3), (INDIGO, VIOLET) if side < 0 else (VIOLET, INDIGO), 3, 1.6), (side * 9.2, 0, 0))
-    kit.mesh("WM_ROOF_TWINS", humble(a, DUSK))
-    for name, (build, _, high, door, top, _, looks) in HOMES.items():
-        for k, (_, low, up, trim) in zip("AB", looks):
-            body, light = build(low, up)
-            kit.mesh(f"WM_{name}_{k}", humble(body, trim))
-            if k == "A":
-                kit.mesh(f"WM_{name}_GLOW", light, solid=False)
-            kit.fit(f"WM_{name}_{k}", f"WM_{name}_GLOW")
-            z = dict(CRESCENT=10.9, TWINS=9.2 + 0.2).get(name, ZF) - 2.2
-            kit.fit(f"WM_{name}_{k}", "WM_DOOR", (door - DOOR_HALF + 0.06, 0.02, z))
-            if top:
-                kit.fit(f"WM_{name}_{k}", f"WM_ROOF_{top}", (0, high + 1.95, 0))
-    pair("WM_END", end_wall())
-    kit.mesh("WM_CRYSTAL_GLOW", crystal(0.9, 3.4), solid=False, anim="Hover")
+    rooms = {}
 
-    # Homes and guard houses with a room.
-    for name, made in dict(FLOOR=humble(room_floor(), DUSK), BACK=room_back()).items():
-        kit.mesh(f"WM_ROOM_{name}", made)
-    for k, wall in (("A", FAIR), ("B", SAND), ("C", LAVENDER)):
-        for side, name in ((-1, "LEFT"), (1, "RIGHT")):
-            kit.mesh(f"WM_ROOM_{name}_{k}", humble(room_side(side, wall), DUSK))
-    kit.mesh("WM_ROOM_LIGHT_GLOW", room_light(), solid=False)
-    kit.mesh("WM_HEARTH_GLOW", hearth_light(), solid=False, anim="Flicker", effect="Lamp")
-    kit.mesh("WM_BEDS", beds())
-    kit.mesh("WM_TABLE", table())
-    made = over(18.3, "garden")
-    pair("WM_OVER_GARDEN", (humble(made[0], PLUM), made[1]))
-    made = over(23.4, "bay")
-    pair("WM_OVER_BAY", (humble(made[0], PLUM), made[1]))
-    made = over(28.4, "balcony")
-    pair("WM_OVER_BALCONY", (humble(made[0], PLUM), made[1]))
-    pair("WM_OVER_GUARD", over(22.4, "guard"))
-    kit.mesh("WM_WATCH", watch(), solid=False)
-    kit.mesh("WM_WATCH_GLOW", crystal(2.6, 9), solid=False, anim="Hover", effect="Lamp")
-    kit.fit("WM_WATCH", "WM_WATCH_GLOW", (0, 5.4, 0))
-    kit.mesh("WM_GUARD_BEDS", guard_beds())
-    kit.mesh("WM_RACK", rack())
-    kit.mesh("WM_WEAPON", weapon(), solid=False)
-    for k in range(4):
-        kit.show("WM_RACK", f"WEAPON_{k + 1}", (-2.7 + 1.8 * k, 0.72, 0.15), (1.7, 7, 1.2), "WM_WEAPON", kind="weapon")
+    def room(kind):
+        if kind not in rooms:
+            s, body, g, fire = furnish(kind, LOOKS["ORIEL"][0])
+            made = pieces(kit, f"WM_{kind.upper()}_INSIDE", th.settle_(s, tree_of([body])))
+            kit.mesh(f"WM_{kind.upper()}_INSIDE_STAIR", body)
+            kit.mesh(f"WM_{kind.upper()}_INSIDE_LAMPS_GLOW", g, solid=False, effect="Lamp")
+            made += [f"WM_{kind.upper()}_INSIDE_STAIR", f"WM_{kind.upper()}_INSIDE_LAMPS_GLOW"]
+            if fire.verts:
+                kit.mesh(f"WM_{kind.upper()}_INSIDE_FIRE_GLOW", fire, solid=False, anim="Flicker", effect="Fire", pivot=(-1.5, 0.4, B + 1.6))
+                made.append(f"WM_{kind.upper()}_INSIDE_FIRE_GLOW")
+            rooms[kind] = made
+        return rooms[kind]
+
+    backs = {}
+
+    def back(r, door):
+        key = (NARROW if r["wide"] <= 28 else BROAD, 3 if r["design"] in ("ORIEL", "SPLIT") else 2, door)
+        if key not in backs:
+            name = f"WM_BACK_{'NB'[key[0] == BROAD]}{key[1]}{'D' if door else ''}"
+            s, g, v = th.back_wall(*key[:2], look(0xCFC6DA, 0x9A93AE, 0x4B3F7E, INDIGOS), door)
+            backs[key] = pieces(kit, name, th.settle_(s), solid=False) + pieces(kit, f"{name}_GLOW", g, solid=False) + pieces(kit, f"{name}_GREEN", v, solid=False)
+        return backs[key]
+
+    kit.mesh("WM_DIAL", hoop(2.3, 0.3, 6, color=BRASS, flat=False, sides=24), solid=False, anim="Roll")  # turns slowly round the point of a gable
+
+    s, g, v = end_wall()
+    kit.mesh("WM_END", th.settle_(s), solid=False)
+    kit.mesh("WM_END_GLOW", g, solid=False)
+    kit.mesh("WM_END_GREEN", v, solid=False)
 
     # Shrines.
     kit.mesh("WM_SHRINE_FLOOR", shrine_floor())
     for side, name in ((-1, "LEFT"), (1, "RIGHT")):
         kit.mesh(f"WM_SHRINE_{name}", shrine_side(side))
     kit.mesh("WM_SHRINE_BACK", shrine_back())
+    kit.mesh("WM_SHRINE_OUTSIDE", shrine_outside(), solid=False)
     kit.mesh("WM_SHRINE_GLOW", shrine_light(), solid=False)
     kit.mesh("WM_SHRINE_ROOF", crown(eaves(16.4, 15, 11.9), 9.5, (0.34, 0.3), (INDIGO, VIOLET), 2, 1.6, swoop=0.5, tips=False))
     o = [(math.sin(t) * 7, math.cos(t) * 7) for t in np.radians(np.arange(-180, 180, 30))]
@@ -1066,161 +848,109 @@ def main():
     kit.mesh("WM_SHRINE_RING", hoop(6.2, 0.7, 8, flat=False, sides=28), solid=False, anim="Roll")
     kit.mesh("WM_SYMBOL", symbol(), solid=False, anim="Hover")
     kit.mesh("WM_BOWL", bowl())
-    kit.fit("WM_SHRINE_FLOOR", "WM_SHRINE_LEFT")
-    kit.fit("WM_SHRINE_FLOOR", "WM_SHRINE_RIGHT")
-    kit.fit("WM_SHRINE_FLOOR", "WM_SHRINE_BACK")
-    kit.fit("WM_SHRINE_FLOOR", "WM_SHRINE_GLOW")
-    kit.fit("WM_SHRINE_FLOOR", "WM_SHRINE_ROOF", (0, 22.9, 0))
-    kit.fit("WM_SHRINE_FLOOR", "WM_SYMBOL", (0, 11.4, -7.4))
-    kit.fit("WM_SHRINE_FLOOR", "WM_SHRINE_RING", (0, 11.4, -7.4))
-    kit.fit("WM_SHRINE_FLOOR", "WM_BOWL", (0, 0.02, -1))
-    kit.fit("WM_SHRINE_FLOOR", "WM_HEARTH_GLOW", (0, 5, -1))
+    kit.mesh("WM_WATCH_GLOW", crystal(2.6, 9), solid=False, anim="Hover", effect="Lamp")
+    for part, at in dict(WM_SHRINE_LEFT=(0, 0, 0), WM_SHRINE_RIGHT=(0, 0, 0), WM_SHRINE_BACK=(0, 0, 0), WM_SHRINE_GLOW=(0, 0, 0), WM_SHRINE_ROOF=(0, 22.9, 0), WM_SYMBOL=(0, 11.4, -7.4), WM_SHRINE_RING=(0, 11.4, -7.4), WM_BOWL=(0, 0.02, -1)).items():
+        kit.fit("WM_SHRINE_FLOOR", part, at)
 
     # The street's own things.
-    kit.mesh("WM_PLANTER", planter())
+    s, v = planter()
+    kit.mesh("WM_PLANTER", s)
+    kit.mesh("WM_PLANTER_GREEN", v, solid=False, anim="Sway")
+    kit.fit("WM_PLANTER", "WM_PLANTER_GREEN")
     kit.mesh("WM_BENCH", bench())
-    kit.mesh("WM_BARREL", barrel())
-    kit.mesh("WM_BARREL_GLOW", Shape().cylinder((0, 0.9, 0), 1.35, 2, LIGHT, 8), solid=False)
-    kit.fit("WM_BARREL", "WM_BARREL_GLOW")
+    kit.mesh("WM_BARREL", barrel(Shape(), (0, 0, 0)))
     kit.mesh("WM_BUNTING", bunting(), solid=False, anim="Sway")
     kit.mesh("WM_WASHING", washing(), solid=False, anim="Sway")
-    kit.free(*[m for m in kit.meshes if m not in ("WM_PLANTER", "WM_BENCH", "WM_BARREL")])  # they stand at the heights worked out here
 
     every = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))["rows"]
     every = [r for r in every if r["row"] == "lower rows"]
     neighbours(every)
-    rows, used, log = lots(every), {}, []
+    rows, used = lots(every), {}
     homes = [r for r in rows if r["kind"] == "home"]
     enter = [r for r in homes if r["wide"] <= 28][:ENTER]
 
-    def put(mesh, r, y, scale=1.0, at=(0, 0, 0), yaw=0):
+    def put_(mesh, r, y, scale=1.0, at=(0, 0, 0), yaw=0):
         x, z = spot(r, at[0] * scale, at[2] * scale)
         kit.place(mesh, x, z, r["yaw"] + yaw, y=y + at[1] * scale, scale=round(scale, 4))
 
-    def room(r, floor, scale, look):
-        for part in ("FLOOR", f"LEFT_{look}", f"RIGHT_{look}", "BACK", "LIGHT_GLOW"):
-            put(f"WM_ROOM_{part}", r, floor, scale)
-        put("WM_DOOR", r, floor, scale, (-DOOR_HALF + 0.1, 0.02, 7.6), 138)  # standing open
-        put("WM_HEARTH_GLOW", r, floor, scale, (0, 2.4, -9.2))
-
-    ends = 0
-    for r in sorted(rows, key=lambda r: (r not in enter, r["radius"], r["yaw"])):
-        wide = r["wide"]
-        r["scale"] = scale = wide / 26 if wide <= 28 else wide / 32
-        beside = [n for n in r["next"].values() if n]
+    drops, ends, seen = [], 0, 0
+    for n, r in enumerate(sorted(rows, key=lambda r: (r not in enter, r["radius"], r["yaw"]))):
         if r["kind"] == "faith":
-            r["floor"], r["scale"], r["design"] = r["high"] + 0.35, 1.0, "SHRINE"
-            put("WM_SHRINE_FLOOR", r, r["floor"])
-            put("WM_SHRINE_SPIRE", r, r["floor"], at=(0, r["tall"] - 4.5, 0))
-            put("WM_WATCH_GLOW", r, r["floor"], at=(0, (r["tall"] - 4.5 + 32.4) / 2 - 0.6, 0))
+            floor = r["high"] + 0.35
+            put_("WM_SHRINE_FLOOR", r, floor)
+            if not all(r["behind"]):
+                put_("WM_SHRINE_OUTSIDE", r, floor)
+            put_("WM_SHRINE_SPIRE", r, floor, at=(0, r["tall"] - 4.5, 0))
+            put_("WM_WATCH_GLOW", r, floor, at=(0, (r["tall"] - 4.5 + 32.4) / 2 - 0.6, 0))
             continue
+        wide = NARROW if r["wide"] <= 28 else BROAD
+        scale = r["wide"] / wide
+        plan = "room" if r in enter or r["kind"] == "guard" else None
         if r["kind"] == "guard":
-            r["floor"], r["design"], r["wall"] = max(r["high"], front_ground(r)) + 0.35, "GUARD", "fair"
-            room(r, r["floor"], scale, "A")
-            put("WM_OVER_GUARD", r, r["floor"], scale)
-            put("WM_WATCH", r, r["floor"], scale, (0, (r["tall"] + 11) / scale, -2))
-            put("WM_GUARD_BEDS", r, r["floor"], scale)
-            put("WM_RACK", r, r["floor"], scale, (-10.2, 0.02, -2.4), 90)
-        elif r in enter:
-            r["floor"] = max(r["high"], front_ground(r)) + 0.35
-            top, high = min((("GARDEN", 18.3), ("BAY", 23.4), ("BALCONY", 28.4)), key=lambda t: abs(t[1] * scale - r["tall"]))
-            looks = [k for k in (("A", "fair"), ("B", "sand"), ("C", "lavender")) if all(n.get("wall") != k[1] for n in beside)]
-            look, r["wall"] = min(looks, key=lambda k: used.get(k, 0))
-            used[look, r["wall"]] = used.get((look, r["wall"]), 0) + 1
-            r["design"] = f"ROOM {top}"
-            room(r, r["floor"], scale, look)
-            put(f"WM_OVER_{top}", r, r["floor"], scale)
-            if top != "GARDEN":
-                r["roof"] = min(HIPS, key=lambda c: used.get(c, 0) + 9 * any(n.get("roof") == c for n in beside))
-                used[r["roof"]] = used.get(r["roof"], 0) + 1
-                put(f"WM_ROOF_{r['roof'].upper()}", r, r["floor"], scale, (0, high + 1.95, 0))
-            put("WM_BEDS", r, r["floor"], scale)
-            put("WM_TABLE", r, r["floor"], scale)
+            r["design"], r["k"] = "TURRET", 2
+        elif plan:
+            pick = [d for d in ("GABLE", "DORMER", "ORIEL") if all(n_.get("design") != d for n_ in r["next"].values() if n_)]
+            r["design"] = min(pick, key=lambda d: used.get(d, 0))
+            r["k"] = used.get(r["design"], 0) % 2
+            used[r["design"]] = used.get(r["design"], 0) + 1
         else:
-            r["floor"] = front_ground(r) + 0.35
-            r["design"], look, r["wall"], r["roof"] = choose(r, scale, used)
-            put(f"WM_{r['design']}_{look}", r, r["floor"], scale)
-            if r["design"] == "BAY":
-                put(f"WM_ROOF_{r['roof'].upper()}", r, r["floor"], scale, (0, 25.95, 0))
-            if r["design"] == "NEEDLE" and look == "A":
-                put("WM_CRYSTAL_GLOW", r, r["floor"], scale, (0, 57.5, 0))
-        half, half_back, slant = (NARROW_HALF, 11.4, 4.0) if wide <= 28 else (BROAD_HALF, 14.2, 5.0)
-        for side in (-1, 1):  # a wall nobody stands against gets its own face
-            if not r["next"][side] and not (r["design"] == "ROUNDED" and side > 0):
-                put("WM_END", r, r["floor"], scale, (side * ((half + half_back) / 2 + 0.05), 0, -1.6), side * (90 + slant))
+            r["design"], r["k"] = choose(r, used)
+        k = r["k"]
+        r["floor"] = floor = max(r["high"] if plan else -1e9, front_ground(r)) + 0.35
+        made, door, dz = build(r["design"], k, plan, "_ROOM" if plan else "")
+        r["door"] = door
+        for m in made:
+            put_(m, r, floor, scale)
+        if plan:
+            for m in room("guard" if r["kind"] == "guard" else ROOMS[n % 3]):
+                put_(m, r, floor, scale)
+        if r["design"] == "GABLE":
+            put_("WM_DIAL", r, floor, scale, (0, GROUND + UPPER + 16.0, F + 2.2))
+        w = th.DOOR[0]
+        put_(f"WM_DOOR_{(n * 7 + k) % 4 + 1}", r, floor, scale, (door - w / 2 + 0.03, 0.05, dz - 0.3 if plan else dz + 0.02), 104 if plan else 0)
+        low = min(ground(*spot(r, door * scale, z * scale)) for z in (F + 3, F + 6, F + 9))
+        for i in range(max(0, math.ceil((floor - low - 1.1) / 5.6))):  # 9 steps at a time, down into the street
+            put_("WM_STEPS", r, floor, scale, (door if dz == F else 0, -(2 + 9 * i) * th.SIZE["step"][0], F + 2 + 9 * i))
+            drops.append(round(floor - low, 1))
+        for side in (-1, 1):
+            if not r["next"][side]:
+                half = (wide / 2 - 0.5) * 0.97
+                for m in ("WM_END", "WM_END_GLOW", "WM_END_GREEN"):
+                    put_(m, r, floor, scale, (side * (half + 0.03), 0, (F + B) / 2), side * (90 + math.degrees(math.atan(wide / 2 * 0.06 / (F - B)))))
                 ends += 1
-        if not r["behind"]:
-            put("WM_END", r, r["floor"], scale, (0, 0, -12.05), 180)
-            ends += 1
-    print("ENDS", ends)
+        if not all(r["behind"]):
+            yard = [ground(*spot(r, x * scale, (B - q) * scale)) for x in (-3, 0, 3) for q in (1, 4, 7)]
+            door = max(yard) < floor + 0.2 and not r["behind"][1]
+            for m in back(r, door):
+                put_(m, r, floor, scale, (0, 0, B - 0.02), 180)
+            if door:
+                put_(f"WM_DOOR_{(n * 5 + k) % 4 + 1}", r, floor, scale, (w / 2 - 0.03, 0.05, B - 0.04), 180)
+                for i in range(max(0, math.ceil((floor - min(yard)) / 5.6))):
+                    put_("WM_STEPS", r, floor, scale, (0, -9 * i * th.SIZE["step"][0], B - 9 * i), 180)
+            seen += 1
+    print("ENDS", ends, "BACKS", seen, {k: len(v) for k, v in backs.items()}, "USED", {k: v for k, v in used.items() if isinstance(k, str)}, "LONGEST WAY DOWN", max(drops, default=0))
 
-    # Benches, planters and casks against the fronts, well clear of every door and step; lines across the alleys.
-    doors = {name: row[3] for name, row in HOMES.items()}
-    for k, r in enumerate(homes):
-        half, door = r["wide"] / 2 / r["scale"], doors.get(r["design"], 0)
-        side = -1 if door > 0 else 1 if door < 0 else (1, -1)[k % 2]
-        room_ = half - 3.2 - abs(door) if door == 0 else half + abs(door)
-        x = side * (half - 4.6) if door else 0
-        what = ("WM_BENCH", None, "WM_PLANTER", "WM_BARREL", None)[k % 5]
-        if not door or not what or room_ < 12:  # a middle door leaves no free front beside its steps
-            continue
-        p, q = spot(r, x * r["scale"], 13.6 * r["scale"]), spot(r, x * r["scale"], 15.4 * r["scale"])
-        if abs(ground(*p) - ground(*q)) < 1:
-            kit.place(what, *p, r["yaw"])
+    # Benches, tubs and casks against the fronts, clear of every door and step; lines across the alleys.
+    for n, r in enumerate(homes):
+        half, door, scale = r["wide"] / 2, r["door"], r["wide"] / (NARROW if r["wide"] <= 28 else BROAD)
+        what = ("WM_BENCH", "WM_PLANTER", None, "WM_BARREL", "WM_PLANTER")[n % 5]
+        if r["design"] == "GABLE" and what == "WM_PLANTER":
+            what = "WM_BENCH"  # a climber grows in that corner
+        x = (-1 if door > 0 else 1) * (half - (4.4 if what == "WM_BENCH" else 2.6))  # tubs and casks stand at the corner, clear of the window
+        if what and abs(x - door * scale) > 7 and r["design"] not in ("ARCADE", "TURRET"):  # no room beside a tower
+            p, q = spot(r, x, (F + 1.9) * scale), spot(r, x, (F + 3.4) * scale)
+            if abs(ground(*p) - ground(*q)) < 0.8:
+                kit.place(what, *p, r["yaw"], sink=0.06)
     strung = 0
     for a in homes:
         b = a["alley"].get(1)
         if b:
             p, q = np.array(spot(a, a["wide"] / 2 - 0.3, 6)), np.array(spot(b, -b["wide"] / 2 + 0.3, 6))
-            long, y = float(np.hypot(*(q - p))), max(ground(*p), ground(*q)) + 13.4
+            long, y = float(np.hypot(*(q - p))), max(ground(*p), ground(*q)) + 14
             kit.place(("WM_BUNTING", "WM_WASHING")[strung % 2], *((p + q) / 2), math.degrees(math.atan2(-(q - p)[1], (q - p)[0])), y=y, scale=round(long / 17, 3))
             strung += 1
-    for r in rows:
-        log.append(dict(kind=r["kind"], wall=r.get("wall"), roof=r.get("roof"), design=r["design"], at=r["at"], yaw=r["yaw"], wide=r["wide"], tall=r["tall"], floor=round(r["floor"], 2), scale=round(r["scale"], 4), enter=r["kind"] != "home" or r in enter,
-                        low=r["low"], high=r["high"], door=doors.get(r["design"], 0), ground=round(ground(*spot(r, doors.get(r["design"], 0) * r["scale"], 15)), 2)))
-    views(kit, rows, enter)
+    kit.free(*[m for m in kit.meshes if m not in ("WM_PLANTER", "WM_BENCH", "WM_BARREL")])  # they stand at the heights worked out here
     kit.finish()
-    if kit.args.render:  # for checking by numbers
-        count = {}
-        for p in kit.placements:
-            count[p["mesh"]] = count.get(p["mesh"], 0) + 1
-        print("COUNTS", sorted(((kit.meshes[m]["triangles"] * n, kit.meshes[m]["triangles"], n, m) for m, n in count.items()), reverse=True))
-        (pathlib.Path(kit.args.render) / "homes.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
-
-
-def views(kit, rows, enter):
-    """Pictures from where a player stands, and one from the air."""
-    def eye(r, x, z, up=5.5):
-        p = spot(r, x, z)
-        return p[0], max(ground(*p) + up, r["floor"] + up - 2), p[1]
-
-    def look(name, r, a, b, y=11.0, up=5.5):
-        p = spot(r, *b)
-        kit.view(name, eye(r, *a, up), (p[0], r["floor"] + y, p[1]))
-    near = lambda x, z, *kinds: min((r for r in rows if not kinds or r["design"] in kinds or r["kind"] in kinds), key=lambda r: math.hypot(r["at"][0] - x, r["at"][1] - z))  # noqa: E731
-    r = near(-655, 596)
-    look("street", r, (-24, 26), (40, 14), 9)
-    look("close_a", near(-550, 1037, "CRESCENT", "NEEDLE"), (12, 33), (-3, 10), 17)
-    look("close_b", near(-435, 618, "SKYROOM", "TERRACE"), (-13, 32), (4, 10), 14)
-    look("close_c", near(-670, 510, "ROUNDED", "BAY", "GALLERY"), (12, 32), (-2, 10), 15)
-    r = enter[0]
-    p, q = spot(r, 0, 7.6), spot(r, 0.5, -9)
-    kit.view("room", (p[0], r["floor"] + 7, p[1]), (q[0], r["floor"] + 4, q[1]))
-    look("enter", r, (6, 34), (0, 10), 13)
-    g_ = near(-431, 527, "guard")
-    look("guard", g_, (15, 36), (0, 8), 18)
-    p, q = spot(g_, 0, 7.6), spot(g_, -1, -9)
-    kit.view("guard_room", (p[0], g_["floor"] + 7, p[1]), (q[0], g_["floor"] + 4, q[1]))
-    look("sunny", near(-503, 1063, "CRESCENT", "SKYROOM", "TWINS"), (24, 40), (-6, 10), 14, 9)
-    look("twins", near(-580, 564, "TWINS"), (8, 38), (0, 10), 16)
-    look("sky", near(-500, 560, "SKYROOM"), (10, 36), (0, 10), 18, 10)
-    look("shrine", near(-718, 541, "faith"), (10, 44), (0, 5), 18)
-    r = near(-811, 669)
-    look("steep", r, (30, 34), (-16, 8), 12)
-    look("back", near(-800, 754), (-60, -46), (10, -12), 8, 26)
-    c = hill.PLAZA - hill.UP * 60
-    kit.view("air", (c[0] - 60, 440, c[1] - 420), (c[0], 255, c[1] - 90))
-    kit.view("air_near", (c[0] - 190, 335, c[1] - 130), (c[0] - 215, 258, c[1] + 30))
 
 
 if __name__ == "__main__":

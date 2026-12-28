@@ -247,7 +247,7 @@ def hall_bay():
 
 def hall_window():
     s = Shape()
-    return s.hull([at(side * a, r, y) for side in (-1, 1) for a, y in ((4.9, 10), (4.9, 46), *HEAD[1:]) for r in (49.2, 49.8)], LIGHT)
+    return s.hull([at(side * a, r, y) for side in (-1, 1) for a, y in ((4.9, 10), (4.9, 46), *HEAD[1:]) for r in (49.2, 49.8)], 0x33587A)  # window glass, dimmer than the crystals
 
 
 GATE_HALF, SPRING, PEAK = 13.2, FLOOR + 32, FLOOR + 44  # the doorway; the open door leaves take 1.1 of each side
@@ -459,6 +459,9 @@ def throne():
     s.hull([(x * a, y, z) for x in (-1, 1) for a, y, z in ((3.9, 3.4, -3), (3.9, 3.4, 3.4), (1.3, 2.2, -1.2), (1.3, 2.2, 1.6))], INDIGO)  # keel
     s.box((0, 3.75, 0.2), (8.4, 0.7, 7), GOLD)
     s.box((0, 4.4, 0.2), (7.4, 0.8, 6.2), PALE).box((0, 4.95, 0.5), (5.8, 0.5, 5.2), VIOLET, top=0.92)
+    for k in range(4):  # steps that hang in front of it: the seat is as high as a head
+        y, z = 0.75 + 0.8 * k, 5.6 - 0.62 * k
+        s.box((0, y - 0.14, z), (5.6 - 0.24 * k, 0.28, 0.98), PALE).box((0, y - 0.36, z), (4.9 - 0.24 * k, 0.2, 0.7), INDIGO).box((0, y - 0.13, z + 0.47), (5.7 - 0.24 * k, 0.16, 0.12), GOLD)
     for x in (-1, 1):  # arms: horns that sweep forward out of the back
         blade(s, [(-3.4, 10), (-1.6, 8.4), (1.2, 7.6), (3.8, 7.5), (5.2, 9), (5, 11)], (1.8, 1.9, 1.7, 1.5, 1.1, 0.3), (2.2, 1.8, 1.5, 1.5, 1.2, 0.3), PALE, GOLD, x * 3.9)
         s.hull([(x * a, y, z) for a, y, z in ((3.2, 4.4, -2.8), (4.4, 4.4, -2.8), (3.2, 4.4, 3), (4.4, 4.4, 3), (3.4, 7.6, -2), (4.4, 7.6, -2), (3.4, 7.2, 1.8), (4.4, 7.2, 1.8))], INDIGO)
