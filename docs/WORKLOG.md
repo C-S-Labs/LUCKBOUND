@@ -36,6 +36,27 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 263 — 2026-12-28 — The oak's enchantment turned up one step
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
+
+### Done
+- Owner on the oak of Session 262: "i feel that its just a tad too subtle".
+- Every oak: a stronger wind in the trunk, more trailing sprigs, and about one leaf in twelve turned mint or gold.
+- Awake oaks (still about one in five): larger, brighter beads, longer threads of light in three grooves, a soft light on the grass near by, more motes, and
+  four small stones hanging under the edge of the crown, cut from the same rock as the great ones.
+- Start view in Studio on the owner's PC: 855,134 triangles, 401 draws, 60 fps, worst frame 19 ms.
+- Looked at by day and with the clock at 18:36, when the beads and the pool of light stand out most.
+
+### Stopped at
+`build/valley_oak.rbxl` holds it. Seven tree and bush kinds are still painted. Not tried: a phone.
+
+### Next
+1. The owner's verdict, then the other seven kinds, ferns, flowers and grass. Keep the light to the oaks so it stays special.
+
+**Leftovers:** as Session 262.
+
+---
+
 ## Session 262 — 2026-12-28 — The carved oak reshaped, with a light enchanted touch
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed
 
