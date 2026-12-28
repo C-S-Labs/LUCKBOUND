@@ -498,7 +498,10 @@ the network contract fills up with names nothing sends.
 until they press PLAY — they cannot be standing in the hub, prompting the Fate
 Engine, while the screen that is supposed to be hiding the hub is still up. The
 server spawns them on the first `Player_Ready` and ignores any that follow, so
-the remote cannot be used to respawn at will.
+the remote cannot be used to respawn at will. A player who dies or falls off
+the Crossroads is reloaded by the server itself after
+`GameConfig.Respawn.DelaySeconds`; an expedition server does not do this, because
+there a death ends the expedition and sends the player home.
 
 Travel deserves one note. `Hub_RequestTravel` carries a **destination Id and
 nothing else**. The client never sends a position, and the server never reads

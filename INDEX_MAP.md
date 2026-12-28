@@ -955,8 +955,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PROTOTYPE_BUILD_SPEC.md
 
-- `docs/PROTOTYPE_BUILD_SPEC.md` (1427) - LUCKBOUND — Prototype Build Specification · 2026-12-24
-  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:133, 2. Type & Data Schemas:192, 2.1 Rarity (Constants):196, 2.2 WorldDefinition:212, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:275, 2.4 PlayerProfile — save schema v1:286, 3. The Fate Roll — full specification:308, 3.1 Weights:312, 3.2 First-roll rule:352, 3.3 TRUE RNG — the roll is never weighted by the player:356, 3.3.1 Scripted onboarding — the first 15 rolls:371, 3.4 Server authority and anti-exploit:406, 3.5 Roll sequence (canonical):417, 4. Network Contract:441, Live remotes — this is the complete list:447, Reserved — declared now, implemented in Phase 2/3:510, 4.1 Late joiners — the rule that is easy to get wrong:516, 4.2 Event scope and precedence — added 2026-09-20:526, Universal remote rules:562, 5. Phase 1 Task List — AI-executable:571, 6. Tunables Requiring Your Sign-Off:604, 6.1 Bugs Found Building Phase 1:624, 7. What Phase 1 Deliberately Excludes:653, Amendment index — claim a number here, in the same change:655, 7.1 Amendment: expedition entry, opened 2026-09-16:696, What was opened, and what was not:704, Why it was opened now:718, The switch:727, What it added:733, Anti-exploit, same standard as §3.4:744, The gap this exposes:759, 7.2 Amendment: parties, and expeditions as their own server :773, What was opened:781, The rules:791, How the instance works:805, ... +44 more
+- `docs/PROTOTYPE_BUILD_SPEC.md` (1430) - LUCKBOUND — Prototype Build Specification · 2026-12-28
+  - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:133, 2. Type & Data Schemas:192, 2.1 Rarity (Constants):196, 2.2 WorldDefinition:212, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:275, 2.4 PlayerProfile — save schema v1:286, 3. The Fate Roll — full specification:308, 3.1 Weights:312, 3.2 First-roll rule:352, 3.3 TRUE RNG — the roll is never weighted by the player:356, 3.3.1 Scripted onboarding — the first 15 rolls:371, 3.4 Server authority and anti-exploit:406, 3.5 Roll sequence (canonical):417, 4. Network Contract:441, Live remotes — this is the complete list:447, Reserved — declared now, implemented in Phase 2/3:513, 4.1 Late joiners — the rule that is easy to get wrong:519, 4.2 Event scope and precedence — added 2026-09-20:529, Universal remote rules:565, 5. Phase 1 Task List — AI-executable:574, 6. Tunables Requiring Your Sign-Off:607, 6.1 Bugs Found Building Phase 1:627, 7. What Phase 1 Deliberately Excludes:656, Amendment index — claim a number here, in the same change:658, 7.1 Amendment: expedition entry, opened 2026-09-16:699, What was opened, and what was not:707, Why it was opened now:721, The switch:730, What it added:736, Anti-exploit, same standard as §3.4:747, The gap this exposes:762, 7.2 Amendment: parties, and expeditions as their own server :776, What was opened:784, The rules:794, How the instance works:808, ... +44 more
 
 ### docs/RESERVED.md
 
@@ -970,8 +970,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (529) - LUCKBOUND — Project Status · 2026-12-25
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:104, 3. Decisions locked in:426, Why true RNG matters downstream:452, 4. Open items (one line each; details are in the archive und:465, 5. Environment:511, Startup:519
+- `docs/STATUS.md` (530) - LUCKBOUND — Project Status · 2026-12-28
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:105, 3. Decisions locked in:427, Why true RNG matters downstream:453, 4. Open items (one line each; details are in the archive und:466, 5. Environment:512, Startup:520
 
 ### docs/TESTING.md
 
@@ -1060,8 +1060,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9448) - LUCKBOUND — Work Log · 2026-12-25
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 254 — 2026-12-25 — All of Wayhaven and first models :39, Done:42, Decisions made:51, Stopped at:56, Next:60, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :71, Done:74, Decisions made:80, Stopped at:83, Next:86, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:92, Done:95, Decisions made:101, Stopped at:104, Next:107, Session 251 — 2026-12-24 — Dungeons become world events (des:115, Done:118, Decisions made:121, Stopped at:127, Next:130, Session 250 — 2026-12-24 — Land shaped for the framework, an:138, Done:141, Decisions made:151, Stopped at:158, Next:161, Session 249 — 2026-12-24 — The continent built and playable :168, Done:171, Decisions made:180, Stopped at:185, Next:188, Session 248 — 2026-12-23 — The continent in Studio, and terr:195, Done:198, Decisions made:204, Stopped at:209, ... +1286 more
+- `docs/WORKLOG.md` (9471) - LUCKBOUND — Work Log · 2026-12-28
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 261 — 2026-12-28 — Players who die or fall in the Cr:39, Done:42, Decisions made:49, Stopped at:52, Next:55, Session 254 — 2026-12-25 — All of Wayhaven and first models :62, Done:65, Decisions made:74, Stopped at:79, Next:83, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :94, Done:97, Decisions made:103, Stopped at:106, Next:109, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:115, Done:118, Decisions made:124, Stopped at:127, Next:130, Session 251 — 2026-12-24 — Dungeons become world events (des:138, Done:141, Decisions made:144, Stopped at:150, Next:153, Session 250 — 2026-12-24 — Land shaped for the framework, an:161, Done:164, Decisions made:174, Stopped at:181, Next:184, Session 249 — 2026-12-24 — The continent built and playable :191, Done:194, Decisions made:203, Stopped at:208, ... +1291 more
 
 ### docs/archive
 
@@ -1249,8 +1249,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
   - `ProgressionSystem.luau`: ProgressionSystem.init:17, ProgressionSystem.award:22, ProgressionSystem.grant:50, ProgressionSystem.recordRoll:76, ProgressionSystem.snapshot:99
 - `src/server/Systems/SaveSystem.luau` (239) - Profile persistence with session locking. Build spec T-109. · 2026-09-25
   - `SaveSystem.luau`: keyFor:29, SaveSystem.load:48, SaveSystem.get:119, SaveSystem.markDirty:123, SaveSystem.save:128, SaveSystem.handOff:172, SaveSystem.release:180, SaveSystem.isVolatile:190, SaveSystem.init:194
-- `src/server/init.server.luau` (285) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-12-24
-  - `init.server.luau`: step:49, applyMovement:179, loadingFocus:216, onPlayerAdded:235
+- `src/server/init.server.luau` (332) - The only Script on the server. Build spec §1.2 -- this order is fixed. · 2026-12-28
+  - `init.server.luau`: step:49, applyMovement:179, bringBack:210, loadingFocus:261, onPlayerAdded:280
 
 ### src/shared
 
@@ -1336,7 +1336,7 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-22
-- `src/shared/Core/GameConfig.luau` (2194) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-24
+- `src/shared/Core/GameConfig.luau` (2201) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-28
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
   - `HubMenuCore.luau`: HubMenuCore.panels:20, HubMenuCore.panelById:31, HubMenuCore.destinations:41, HubMenuCore.destinationById:52, HubMenuCore.landingPoint:64, HubMenuCore.isVisible:71, HubMenuCore.newState:80, HubMenuCore.reduce:98, HubMenuCore.canTravel:149, HubMenuCore.travelTiming:180
 - `src/shared/Core/KeyCore.luau` (58) - The pure half of vault keys (build spec §7.5). Owner-directed 2026-09-23: · 2026-09-23

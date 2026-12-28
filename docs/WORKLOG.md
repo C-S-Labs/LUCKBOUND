@@ -36,6 +36,29 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 261 — 2026-12-28 — Players who die or fall in the Crossroads come back
+**Merged:** none   **Branch:** agent/hub-respawn (from `main`; 255 to 260 are taken by other open branches)   **Tests:** 1,329 passing
+
+### Done
+- `init.server.luau` reloads a player `GameConfig.Respawn.DelaySeconds` (3) after they die, fall off, or lose their body. Before, nothing did:
+  `CharacterAutoLoads` is off and `Player_Ready` spawns only once.
+- Not on expedition servers, where a death sends the player home. In Studio the reload waits until the expedition has let the player go.
+- Tried in Studio, one player: nobody spawns before BEGIN; falling, dying and losing the root part each give one new character on a spawn pad; a reload
+  by hand during the wait does not cause a second one; an expedition death ends it as before and gives one new character in the Crossroads.
+
+### Decisions made
+- No new test: this is wiring in the boot script, which the headless suite does not load.
+
+### Stopped at
+Not tried: two players, a published game with real expedition servers.
+
+### Next
+1. When this and `agent/dev-console` are both merged, remove that branch's "Open fault, medium" line about this from STATUS.
+
+**Leftovers:** none.
+
+---
+
 ## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
 **Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

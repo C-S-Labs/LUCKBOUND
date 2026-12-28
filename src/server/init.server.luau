@@ -196,6 +196,51 @@ Players.CharacterAutoLoads = false
 
 local spawned: { [number]: boolean } = {}
 
+--- ...WHICH ALSO MEANS NOBODY COMES BACK ON THEIR OWN. With CharacterAutoLoads
+--- off, Roblox no longer reloads a character that died, so a player who fell
+--- off the Crossroads stayed gone.
+---
+--- Both signals are needed: below FallenPartsDestroyHeight the engine destroys
+--- the body, and a missing root part is not always a reported death.
+---
+--- Not on an expedition server: there a death ends the expedition and
+--- ExpeditionSystem sends the player home, and a fresh character would be
+--- walked straight back onto the map. In Studio, where the map is in this same
+--- server, the reload waits until the expedition has let the player go.
+local function bringBack(player: Player, character: Model)
+	if isExpeditionServer then
+		return
+	end
+	local waiting = false
+	local function lost()
+		if waiting then
+			return
+		end
+		waiting = true
+		task.wait(GameConfig.Respawn.DelaySeconds)
+		while player.Parent and ExpeditionSystem.isActive(player) do
+			task.wait(GameConfig.Respawn.RecheckSeconds)
+		end
+		-- Someone else may have reloaded them already; leave that one alone.
+		if player.Parent and (player.Character == character or player.Character == nil) then
+			player:LoadCharacter()
+		end
+	end
+
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if humanoid and humanoid:IsA("Humanoid") then
+		humanoid.Died:Connect(lost)
+	end
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if root then
+		root.AncestryChanged:Connect(function()
+			if not root:IsDescendantOf(character) then
+				lost()
+			end
+		end)
+	end
+end
+
 -- WHAT THE CLIENT REPLICATES AROUND WHILE IT HAS NO CHARACTER.
 --
 -- Holding the spawn until PLAY has a consequence that is easy to miss: with
@@ -241,9 +286,11 @@ local function onPlayerAdded(player: Player)
 		-- Their character is the focus from here; the hub part was only ever
 		-- a stand-in for not having one.
 		player.ReplicationFocus = nil
+		task.spawn(bringBack, player, character)
 		applyMovement(character)
 	end)
 	if player.Character then
+		task.spawn(bringBack, player, player.Character)
 		task.spawn(applyMovement, player.Character)
 	end
 
