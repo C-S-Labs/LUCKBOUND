@@ -104,7 +104,8 @@ class Survey:
         self.towns = json.loads(towns.read_text(encoding="utf-8")) if towns.exists() else []
         self.town = self.streets(at)
         rows = HERE / "wayhaven.json"  # made by tools/build_world_plan.py
-        self.lots = np.array([r["at"] for r in json.loads(rows.read_text(encoding="utf-8"))["rows"]]) if rows.exists() else np.zeros((0, 2))
+        self.houses = json.loads(rows.read_text(encoding="utf-8"))["rows"] if rows.exists() else []
+        self.lots = np.array([r["at"] for r in self.houses]) if self.houses else np.zeros((0, 2))
         self.even = None  # made by even_city() when a tile needs it
 
     def widen(self, at):
@@ -168,6 +169,16 @@ class Survey:
         a, b = u - i, v - j
         level, much = ((g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b for g in self.even)
         return land + (level - land) * much
+
+    def terraces(self, x, z, land):
+        """Cut the ground back wherever it would stand higher than the floor of one of Wayhaven's houses, with a steep bank behind."""
+        for r in self.houses:
+            if "base" in r and x.min() - 40 < r["at"][0] < x.max() + 40 and z.min() - 40 < r["at"][1] < z.max() + 40:
+                past = self.off_plot(dict(x=r["at"][0], z=r["at"][1], yaw=r["yaw"], half=(r["wide"] / 2, r["deep"] / 2)), x, z)
+                a = math.radians(r["yaw"])
+                front = np.clip(((x - r["at"][0]) * math.sin(a) + (z - r["at"][1]) * math.cos(a) - r["deep"] / 2 + 3) / 3, 0, 1)  # 1 on the street
+                land = np.where(past < 30, np.minimum(land, r["base"] - 2.6 + 2.25 * front + np.maximum(past - 3, 0) * 0.9), land)
+        return land
 
     def off_plot(self, p, x, z):
         """Distance past the edge of one building's footprint, 0 inside, with rounded corners."""
@@ -262,7 +273,7 @@ def shape(s, x, z, city=True):
     land, built = s.settle(x, z, land)
     past, level = s.road(x, z)
     land = level + (land - level) * ramp(past / (22 - 14 * built))
-    return castle_hill.cut(x, z, s.even_city(x, z, land)) if city else land
+    return s.terraces(x, z, castle_hill.cut(x, z, s.even_city(x, z, land))) if city else land
 
 
 # ---------------------------------------------------------------- tiles
@@ -630,9 +641,12 @@ def main():
     ap.add_argument("--part", metavar="K/N", help="with --all: only every Nth tile, so several can run side by side (no .blend)")
     ap.add_argument("--render", metavar="FOLDER", nargs="?", const=str(HERE / "previews"))
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--uncut", action="store_true", help="without the cuts for Wayhaven's houses: the land its plan is made on")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = Survey()
+    if args.uncut:
+        s.houses = []
     kind, slug = BIOMES.index(args.biome), "continent" if args.all else args.biome.lower().replace(" ", "_")
     if args.tiles:
         tiles = [tuple(int(v) - 8 for v in t.split(",")) for t in args.tiles]

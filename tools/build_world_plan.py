@@ -3,7 +3,8 @@
 They are for walking: judging size, layout, walls and sight lines before anything is modelled. What has a real model is still planned here but no
 longer drawn (MODELLED). Every place in a town goes to continent/<town>.json, which its models read. tools/build_world.py packs the outlines with the rest of the review place, where "/plan off" shows today's towns instead. Delete this file once every town is rebuilt.
 
-python tools/build_world_plan.py      draws build/world_plan.png and reports each town (needs the exported land)
+python tools/build_world_plan.py      draws build/world_plan.png and reports each town (needs the exported land, and for Wayhaven the uncut one:
+                                      build_land.py --uncut, this, then build_land.py again)
 """
 
 import json
@@ -241,56 +242,96 @@ class Plan:
             bottom = solid or top - 1.6
             self.add(kind, *m, (wide, top - bottom, run / count + 0.2), yaw, bottom, name if k == count // 2 else "", 700 if name else 0)
 
-    def terrace(self, middle, radius, kinds, outward, keep, spread=17):
-        """Houses joined into a curved row round middle, with an alley after every sixth. kinds is (kind, width) in turn."""
-        a, k, last, first, count = 0.0, 0, 0, None, self.people.setdefault(self.group, [0, 0])
-        while a < 2 * math.pi:
-            kind, wide = kinds[k % len(kinds)]
-            tall, deep = SIZES[kind][1] + (k * 7 % 5 - 2) * 3, 24
-            turn = wide / (radius - deep / 2 * (not outward))
-            if first is not None and a + turn > first + 2 * math.pi:
-                break  # round again to the first house
-            out = np.array([math.cos(a + turn / 2), math.sin(a + turn / 2)])
-            here, front = middle + out * radius, out * (1 if outward else -1)
-            along = np.array([-out[1], out[0]])
-            marks = [here + along * u * wide / 2 + front * v * deep / 2 for u in (-1, 0, 1) for v in (-1, 0, 1, 2)]
-            levels = [self.y(*m) for m in marks]
-            fits = min(levels) > 8 and max(levels) - min(levels) < spread and min(self.off_road(*m) for m in marks) > 5 and all(keep(m) for m in marks) \
-                and all(math.hypot(m[0] - p, m[1] - q) > r + 1 for m in marks for p, q, r in self.solid(here))
-            if not fits:
-                a, last = a + 3 / radius, 0
+    def street(self, middle, radius, kinds, outward, keep, toward, most=None, least=78):
+        """Street fronts on a circle round middle. Every stretch between two ways is filled from corner to corner, long ones are halved by an alley, and a
+        stretch too short for three houses stays empty: no house stands alone. The stretches nearest to the direction toward are filled first.
+        kinds is (kind, width) in turn; most says how many of a kind there may ever be, and a home takes the place of one too many."""
+        deep, front, count = 24, 1 if outward else -1, self.people.setdefault(self.group, [0, 0])
+        inner, plain = radius - deep / 2 * (not outward), "noble" if self.part == "upper rows" else "home"
+        a = np.arange(0, 2 * math.pi, 1 / radius)
+        out = np.c_[np.cos(a), np.sin(a)]
+
+        ok, taken = np.ones(len(a), bool), np.array(self.taken)
+        for v in (-1, -0.4, 0.2, 1, 1.7):  # the yard behind, the house, the street before it
+            m = middle + out * (radius + front * v * deep / 2)
+            road = self.roads[np.hypot(self.roads[:, 0] - middle[0], self.roads[:, 1] - middle[1]) < radius + 90]
+            for things, room in ((road, 2.5), (taken, 1)):
+                if len(things):
+                    ok &= (np.hypot(m[:, :1] - things[:, 0], m[:, 1:] - things[:, 1]) - things[:, 2]).min(1) > room
+            ok &= keep(m)
+        start = int(np.argmin(ok))
+        ok, a = np.roll(ok, -start), a + a[start]
+        edges = np.flatnonzero(np.diff(np.r_[0, ok, 0]))
+        spans = []
+        for i, j in zip(edges[::2], edges[1::2]):
+            long, parts = (j - i) / radius * inner, max(1, round((j - i) / radius * inner / 185))
+            if long < least:
                 continue
-            first = a if first is None else first
-            if self.part == "lower rows" and middle is not hill.HILL and np.hypot(*(here - hill.HILL)) < hill.SCAR_R + deep / 2:
-                k, last = k + 1, last + 1  # the Scar stays bare; the houses beside it keep their places
-                a += turn + (16 / radius if last % 6 == 0 else 0)
-                continue
-            count[0] += BEDS.get(kind, 0)
-            count[1] += WORKERS.get(kind, 0)
-            n = self.uses[kind] = self.uses.get(kind, 0) + 1
-            name = {"home": "Home", "noble": "Noble house"}.get(kind) or USES[kind][(n - 1) % len(USES[kind])]
-            yaw, low = facing(*front), min(levels) - 1
-            self.rows.append(dict(row=self.part, radius=radius, outward=outward, kind=kind, name=name, at=[round(float(v), 2) for v in here], yaw=round(math.degrees(math.atan2(*front)), 2),
-                                  wide=wide, deep=deep, tall=tall, low=round(min(levels), 1), high=round(max(levels), 1), door=round(self.y(*(here + front * (deep / 2 + 3))), 1)))
-            self.add("home" if kind == "noble" else kind, *here, (wide, tall + max(levels) - low, deep), yaw, low, name, 70)
-            self.add("field", *here, (wide * 0.86, 2.4, deep * 0.86), yaw, max(levels) + tall)  # the roof hovers over a band of light
-            self.add("roof", *here, (wide + 1, 3.4, deep + 4), yaw, max(levels) + tall + 2.4)
-            at = here + front * (deep / 2 + (1.5 if kind == "shop" else 0.3))
-            self.add("counter" if kind == "shop" else "door", *at, (wide * 0.7, 4, 3) if kind == "shop" else (8, 12, 1), yaw, self.y(*at))
-            k, last = k + 1, last + 1
-            a += turn + (16 / radius if last % 6 == 0 else 0)
+            each = (long - 13 * (parts - 1)) / parts
+            spans += [(a[i] + (each + 13) * n / inner, each) for n in range(parts)]
+        way = math.atan2(toward[1], toward[0])
+        spans.sort(key=lambda s: abs((s[0] + s[1] / 2 / inner - way + math.pi) % (2 * math.pi) - math.pi))
+        k = 0
+        for first, long in spans:
+            row, left = [], long
+            while left >= 25:
+                kind, wide = kinds[k % len(kinds)]
+                if self.uses.get(kind, 0) + sum(q[0] == kind for q in row) >= (most or {}).get(kind, 999):
+                    kind, wide = plain, 28 if plain == "home" else 36
+                if wide > left:
+                    if plain == "noble" and left < 34:
+                        break
+                    kind, wide, k = plain, left if plain == "home" else min(left, 44), k - 1  # it gets its turn in the next stretch
+                row.append([kind, wide])
+                left, k = left - wide, k + 1
+            stretch = [q for q in row if q[0] == plain]
+            for q in stretch:  # what is left over goes into the houses, so that both corners meet the lane
+                more = min(left / len(stretch), (33 if plain == "home" else 44) - q[1])
+                q[1] += more
+            left = long - sum(q[1] for q in row)
+            angle, made = first + left / 2 / inner, []
+            for kind, wide in row:
+                turn = wide / inner
+                o = np.array([math.cos(angle + turn / 2), math.sin(angle + turn / 2)])
+                made.append(self.lot(kind, middle + o * radius, o * front, round(wide, 2), deep, radius, outward))
+                count[0], count[1] = count[0] + BEDS.get(kind, 0), count[1] + WORKERS.get(kind, 0)
+                angle += turn
+            self.share_floor(made)
         return k
 
-    def turn_to(self, square):
-        """A workshop that no shop stands behind would show the square its back wall, so it faces the square instead."""
-        for r in self.rows:
-            if r["radius"] != 130 or not r["outward"]:
-                continue
-            at = np.array(r["at"])
-            front = (square - at) / np.hypot(*(square - at))
-            behind = at + front * 28
-            if all(np.hypot(*(behind - q["at"])) > (q["wide"] + r["wide"]) / 2 for q in self.rows if q["radius"] == 102):
-                r.update(yaw=round(math.degrees(math.atan2(*front)), 2), outward=False, door=round(self.y(*(at + front * (r["deep"] / 2 + 3))), 1))
+    def lot(self, kind, here, front, wide, deep, radius, outward):
+        """One building of a row."""
+        tall, along = SIZES[kind][1] + (len(self.rows) * 7 % 5 - 2) * 3, np.array([-front[1], front[0]])
+        levels = [self.y(*(here + along * u * wide / 2 + front * v * deep / 2)) for u in (-1, -0.5, 0, 0.5, 1) for v in (-1, -0.5, 0, 0.5, 1, 1.3)]
+        street = max(self.y(*(here + along * u * wide / 2 + front * v)) for u in (-1, -0.5, 0, 0.5, 1) for v in (deep / 2, deep / 2 + 4))
+        n = self.uses[kind] = self.uses.get(kind, 0) + 1
+        name = {"home": "Home", "noble": "Noble house"}.get(kind) or USES[kind][(n - 1) % len(USES[kind])]
+        yaw, low = facing(*front), min(levels) - 1
+        self.rows.append(dict(row=self.part, radius=radius, outward=outward, kind=kind, name=name, at=[round(float(v), 2) for v in here], yaw=round(math.degrees(math.atan2(*front)), 2),
+                              wide=wide, deep=deep, tall=tall, low=round(min(levels), 1), high=round(max(levels), 1), street=round(street, 1), door=round(self.y(*(here + front * (deep / 2 + 3))), 1)))
+        self.add("home" if kind == "noble" else kind, *here, (wide, tall + max(levels) - low, deep), yaw, low, name, 70)
+        self.add("field", *here, (wide * 0.86, 2.4, deep * 0.86), yaw, max(levels) + tall)  # the roof hovers over a band of light
+        self.add("roof", *here, (wide + 1, 3.4, deep + 4), yaw, max(levels) + tall + 2.4)
+        at = here + front * (deep / 2 + (1.5 if kind == "shop" else 0.3))
+        self.add("counter" if kind == "shop" else "door", *at, (wide * 0.7, 4, 3) if kind == "shop" else (8, 12, 1), yaw, self.y(*at))
+        return self.rows[-1]
+
+    def share_floor(self, row):
+        """A row steps along its slope in terraces of up to four houses that rise no more than 3 studs. base is the floor they share, just over the street
+        at their highest door, and block is the number of the one foundation under them. The land is then cut to it (terraces() in
+        build_land.py), so make this plan on land built with build_land.py --uncut, and build the land again afterwards."""
+        best = {0: (0, [])}  # the fewest terraces, evenly filled
+        for i in range(1, len(row) + 1):
+            for n in range(1, min(4, i) + 1):
+                part = [r["street"] for r in row[i - n:i]]
+                if n == 1 or max(part) - min(part) <= 3:
+                    cost = best[i - n][0] + 10 + (4 - n) ** 2
+                    if i not in best or cost < best[i][0]:
+                        best[i] = cost, [*best[i - n][1], (i - n, i)]
+        for a, b in best[len(row)][1]:
+            self.blocks += 1
+            for r in row[a:b]:
+                r.update(base=round(max(q["street"] for q in row[a:b]) + 0.35, 2), block=self.blocks)
 
     def solid(self, at):
         return [t for t in self.taken if math.hypot(t[0] - at[0], t[1] - at[1]) < t[2] + 60]
@@ -368,17 +409,19 @@ class Plan:
 
     def layered(self, label, tall):
         """Wayhaven: lower city, upper city, parade ground, bridge fort, outer ward, inner ward, citadel."""
-        P, H, at, self.uses = hill.PLAZA, hill.HILL, hill.spot, {}
+        P, H, at, self.uses, self.blocks = hill.PLAZA, hill.HILL, hill.spot, {}, 0
         middle = P - hill.UP * 60
 
-        def inside(m):
-            return hill.in_town(*m) > 22 and np.hypot(*(m - H)) > 470
         main = hill.GATE
         edge = [*hill.OUTLINE, hill.OUTLINE[0]]
         doors = []
         for p, _ in self.lines:
             for a, b in zip(p[:-1], p[1:]):
+                if np.hypot(*(a - middle)) > 900:
+                    continue
                 for c, d in zip(edge[:-1], edge[1:]):
+                    if np.hypot(*(c - a)) > 90:
+                        continue
                     m = np.array([b - a, c - d]).T
                     if abs(np.linalg.det(m)) > 1e-6:
                         s, t = np.linalg.solve(m, c - a)
@@ -413,36 +456,47 @@ class Plan:
         self.add("core", *P, (7, 22, 7), 0, self.y(*P) + 14)
         self.halo(*P, 16, self.y(*P) + 22, 2, 16)
 
-        def low(m):
-            return inside(m)
+        ways = [(g, P) for g, _ in doors[:-2]]  # the lanes, straight from every gate to the plaza
+
+        def on_lane(m, half=12.6):
+            return np.min([np.hypot(*(m - a - np.clip((m - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a)).T) for a, b in ways], 0) < half
+
+        def turned(m):
+            """The direction from the castle's middle in degrees, 0 towards the plaza."""
+            return np.degrees(np.arctan2((m - H) @ hill.SIDE, -(m - H) @ hill.UP))
+
+        def town(near):
+            """Round the plaza, but no nearer than this to the castle's middle."""
+            return lambda m: (hill.in_town(*m.T) > 22) & (np.hypot(*(m - H).T) > near) & ~on_lane(m)
+
+        def cliff(m):
+            return (hill.in_town(*m.T) > 20) & (np.hypot(*(m - P).T) > 174) & ~on_lane(m) & (np.abs(turned(m)) < 70)
 
         def high(m):
-            d = m - H
-            r, a = np.hypot(*d), math.degrees(math.atan2(d @ hill.SIDE, -d @ hill.UP))
-            return 296 < r < 436 and abs(a) < 59 - 400 / r and not (r < 396 and -20 < a < 48)
+            r, a = np.hypot(*(m - H).T), turned(m)
+            return (296 < r) & (r < 436) & (np.abs(a) < 59 - 400 / r) & ~((r < 396) & (-20 < a) & (a < 48))
         made, self.part = 0, "lower rows"
-        homes, trade = [("home", 28), ("home", 25), ("home", 32), ("home", 27)], [("craft", 34), ("store", 32), ("home", 28), ("home", 26), ("craft", 36), ("home", 30)]
-        market = [("shop", 28), ("shop", 26), ("inn", 38), ("shop", 28), ("shop", 27), ("shop", 28)]
-        for radius, kinds, outward in ((102, market, False), (130, trade, True), (184, [("home", 28), ("craft", 34), ("home", 26), ("store", 32)], False),
-                                       (212, homes, True), (266, [*homes, ("guard", 28), ("home", 26)], False), (294, [*homes, ("store", 32), ("faith", 34)], True)):
-            made += self.terrace(middle, radius, kinds, outward, low)
-        self.turn_to(middle)
+        homes, trade = [("home", 28), ("home", 26), ("home", 31), ("home", 27)], [("craft", 34), ("home", 28), ("store", 32), ("home", 26), ("craft", 36), ("home", 30)]
+        market = [("shop", 28), ("shop", 28), ("shop", 28), ("inn", 38), ("shop", 28), ("shop", 28), ("shop", 28)]
+        for radius, kinds, outward, near in ((108, market, False, 530), (136, trade, True, 530), (190, [("home", 28), ("craft", 34), ("home", 26), ("store", 32)], False, 616), (218, homes, True, 616),
+                                             (272, [*homes, ("guard", 28), ("home", 26)], False, 616), (300, [*homes, ("store", 32), ("faith", 34)], True, 616), (350, homes, False, 616), (378, [*homes, ("craft", 34)], True, 616)):
+            made += self.street(P, radius, kinds, outward, town(near), hill.UP, dict(shop=6, inn=1), 52 if radius < 150 else 78)
+        for radius, kinds, outward in ((556, [("guard", 28), *homes], False), (584, [*homes, ("craft", 34)], True)):  # they follow the cliff and face it across the Scar
+            made += self.street(H, radius, kinds, outward, cliff, -hill.UP)
         self.part = "upper rows"
         for radius, kinds, outward in ((420, [("noble", 42), ("guild", 40), ("noble", 40), ("noble", 44), ("guild", 40), ("faith", 34)], False),
-                                       (362, [("noble", 38), ("guild", 40), ("noble", 34)], True), (334, [("noble", 34), ("noble", 38), ("faith", 32)], False)):
-            made += self.terrace(H, radius, kinds, outward, high, 26)
+                                       (362, [("noble", 38), ("guild", 40), ("noble", 36)], True), (334, [("noble", 36), ("noble", 38), ("faith", 32)], False)):
+            made += self.street(H, radius, kinds, outward, high, -hill.UP, dict(guild=6))
         self.part = "lower rows"  # behind the castle, along the ring road: the garrison and those who want a quiet street
-        back = lambda m: abs(math.degrees(math.atan2((m - H) @ hill.SIDE, -(m - H) @ hill.UP))) > 118 and hill.in_town(*m) > 14  # noqa: E731
+        back = lambda m: (np.abs(turned(m)) > 118) & (hill.in_town(*m.T) > 14)  # noqa: E731
         for radius, kinds, outward in ((341, [("guard", 28), *homes], False), (369, [*homes, ("store", 32)], True)):
-            made += self.terrace(H, radius, kinds, outward, back)
+            made += self.street(H, radius, kinds, outward, back, hill.UP)
         self.part = "lifts"  # always here: the review place's prompts hang on these, inside the pads of the real models
         for name, p, y in (("Light lift: castle", hill.LIFTS[0], None), ("Light lift: city", hill.LIFTS[1], hill.INNER_Y)):
             self.add("lift", *p, (10, 0.6, 10), 45, self.y(*p) if y is None else y, name, 300)
         self.part = ""
         # What the real models in props/city_*.py read. A model's +Z faces the street, or away from what a wall protects.
-        table = dict(rows=self.rows, walls=self.runs, towers=self.towers, gates=self.gates, wards=self.wards)
-        lines = ",\n".join(f' "{k}": [\n' + ",\n".join("  " + json.dumps(row) for row in v) + "\n ]" for k, v in table.items())
-        (CONTINENT / "wayhaven.json").write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
+        self.tables["Wayhaven"] = dict(rows=self.rows, walls=self.runs, towers=self.towers, gates=self.gates, wards=self.wards)
         return made, {}, (len(doors), len(doors))
 
     def tower(self, name, height, wide, x, z, yaw=0.0):
@@ -683,8 +737,9 @@ class Plan:
                 self.add("mouth", u, v, (4, 14, 4), 0, self.y(u, v) - 2)
 
 
-def make(height):
-    """Everything the review place needs, and a line of report for each town."""
+def make(height, save=False):
+    """Everything the review place needs, and a line of report for each town. Only save writes continent/<town>.json: the models and the land are both
+    built from those files, so they change when this file is run by itself and never as a side effect of packing the world."""
     plan, notes = Plan(height), []
     plan.entrances()
     for name in TOWNS:
@@ -697,8 +752,9 @@ def make(height):
     towns += [dict(name=f"Outpost {r}", at=[x, z], radius=120) for r, x, z in OUTPOSTS]
     towns.append(dict(name="Wayhaven", at=list(hill.HILL), radius=470))  # its castle and upper city
     for name, table in plan.tables.items():
-        if name in TOWNS:
-            table = dict(centre=[[round(v, 1) for v in plan.towns[name]]], **table)
+        if save and name in (*TOWNS, "Wayhaven"):
+            if name != "Wayhaven":
+                table = dict(centre=[[round(v, 1) for v in plan.towns[name]]], **table)
             lines = ",\n".join(f' "{k}": [\n' + ",\n".join("  " + json.dumps(row) for row in v) + "\n ]" for k, v in table.items())
             (CONTINENT / f"{name.lower().replace(' ', '_')}.json").write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
     plan.items = [q for q in plan.items if q["g"] not in TOWNS_MODELLED]
@@ -729,7 +785,7 @@ if __name__ == "__main__":
     import build_world
 
     tiles = {p.stem: build_world.load(p) for p in sorted((build_world.WORLD / "land").glob("land_*.npz"))}
-    result, report = make(build_world.bake_heights(tiles, grounds.load())[0])
+    result, report = make(build_world.bake_heights(tiles, grounds.load())[0], save=True)
     print(*report, sep="\n")
     print(len(result["items"]), "pieces")
     picture(result, ROOT / "build/world_plan.png")

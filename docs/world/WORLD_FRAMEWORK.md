@@ -105,6 +105,16 @@ the castle's prow, so the way in is seen from the first step.
   garrison stand along it. Two **field gates** lead out at the castle's sides, for whoever does not want to cross the square.
 - **The fields at the castle's sides stay open:** an orchard, a hay meadow, few trees. Room for a fight with the castle over it.
 - **The ground under wall and ring road is graded** (`WALL_GROUND`, `RING_GROUND`): a knoll behind the castle was too steep for either.
+- **Houses stand in street fronts, never singly** (owner: placement and foundations looked "very random … the blacksmith is sitting alone in the very
+  front"). Rows curve round the plaza, along the Scar and round the castle's back, joined house to house, with an alley about every 185 studs and
+  corners where the lanes cross. Shops and the inn face the square; the smith and the other trades back onto them (`street()` in
+  `tools/build_world_plan.py`).
+- **One stepped foundation carries up to four houses** (`base` and `block` in `wayhaven.json`, `foundations()` in `props/townhouse.py`). It steps where the
+  street rises 3 studs. The land is cut to each floor (`terraces()` in `build_land.py`), so no house sinks into a slope and most doors are a step or
+  two up. The plan is made on the uncut land: `build_land.py --uncut`, then the plan, then `build_land.py`.
+- **Touched ground (a concept, the owner has not decided):** inside the wall soil is dark like the stone, and grass turns from green in the town to slate and
+  deep violet at the moat, with sharp dark blades growing in it. Nothing outside the wall changes. `touched()` and `touch()` in `castle_hill.py`;
+  to drop the violet but keep the dark soil, take the first `col =` line out of `touch()` and the `WO_BLADES` out of `props/city_wayhaven_outside.py`.
 - **The called stones** (owner: the stones outside the wall "should look intentional, almost as if … something … conjured something there"). One ring, one
   distance from the wall, all bent the same way, taller towards every gate. On some the head has not come down again and a light shows in the gap.
 
@@ -143,7 +153,7 @@ in `castle_hill.py`; its walls, gates, prow and ramps are `props/city_wayhaven_t
   first visit on foot (proposal).
 - **The chasm:** two stairs lead out of the water on its outer side. Its castle side cannot be climbed. Its outer bank can in places, and
   that lets someone into the upper city past the gate: the real mesh needs a sheer edge there.
-- **Size:** about 1,130,000 square studs inside the lower wall. 192 buildings outside the castle, beds for 590 and work for 102, before the castle's own.
+- **Size:** about 1,130,000 square studs inside the lower wall. 223 buildings outside the castle, beds for 774 and work for 116, before the castle's own.
 - **From research:** in a concentric castle the outer wall is lower than the inner, so it can be defended from it; Himeji's way in winds through gates
   that do not open straight on; Krak des Chevaliers has a turning entrance ramp.
 - **Still open:** dungeon spot V2 is about 195 studs from the chasm and 60 or more from the new wall, nearer than the 250 aimed for, so V3 is the better one to use. The upper city's

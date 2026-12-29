@@ -264,14 +264,34 @@ def edges():
     return out + [tuple(p) for p in near[np.abs(off_way(*near.T)) < 2.5]]
 
 
+def touched(x, z):
+    """How far the castle has got into the ground, from 0 to 1: nothing outside the lower wall, strongest at the moat, and in drifts rather than in rings."""
+    near = ramp((860 - np.hypot(x - HILL[0], z - HILL[1])) / 480)
+    drift = noise(x, z, 60, 307.0) * 0.55 + noise(x, z, 23, 311.0) * 0.25
+    return np.clip(near * (1 + drift) + 0.12 * drift, 0, 1) * ramp(in_town(x, z) / 26)
+
+
+def touch(x, z, col):
+    """Grass where the castle has got into it: dusk green, then slate, then a deep violet. Bare soil inside the wall is
+    dark too, like the stone of the houses on it."""
+    t, green = touched(x, z), ramp((col[:, 1] - np.maximum(col[:, 0], col[:, 2]) + 0.01) / 0.07)
+    light = np.clip(col.mean(1) / 0.36, 0.75, 1.25)[:, None]
+    stops = np.array([[0.26, 0.34, 0.27], [0.23, 0.28, 0.31], [0.24, 0.24, 0.32], [0.28, 0.24, 0.37]])
+    new = np.stack([np.interp(t, (0.1, 0.4, 0.7, 1.0), stops[:, k]) for k in range(3)], 1) * light
+    col = col + (new - col) * (green * ramp(t / 0.3))[:, None]
+    soil = (1 - green) * ramp(in_town(x, z) / 12) * 0.85
+    return col + (np.array([0.40, 0.355, 0.385]) * light - col) * soil[:, None]
+
+
 def tint(x, z, steep, col):
-    """Pale paving on the wards, warm paving on the ways, dark stone in the chasm."""
+    """Pale paving on the wards, dusk stone on the ways, dark stone in the chasm."""
     r, fort = np.hypot(x - HILL[0], z - HILL[1]), np.hypot(x - FORT[0], z - FORT[1])
     level = ((r < ROCK + 2) | (fort < FORT_R + 2)) & (steep > 0.8)
     deep = ~level & (np.minimum(r - BANK, fort - FORT_GAP) < 2)
     bare = ramp(scar(x, z) / 14)[:, None]
+    col = touch(x, z, col)
     col = col * (1 - bare) + np.array([0.29, 0.25, 0.24]) * bare
-    col = np.where(((off_way(x, z) < 0) & (scar(x, z) < 0))[:, None], np.array([0.80, 0.71, 0.54]), col)
+    col = np.where(((off_way(x, z) < 0) & (scar(x, z) < 0))[:, None], np.array([0.50, 0.455, 0.475]), col)
     col = np.where(level[:, None], np.array([0.70, 0.66, 0.76]), col)
     shade = ramp((steep - 0.3) / 0.6)[:, None]
     return np.where(deep[:, None], np.array([0.46, 0.42, 0.55]) * (1 - shade) + np.array([0.36, 0.40, 0.50]) * shade, col)
