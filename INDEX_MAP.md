@@ -1078,8 +1078,8 @@ _831 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9844) - LUCKBOUND — Work Log · 2026-12-29
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 269 — 2026-12-28 — Wayhaven in one line: square, upp:39, Done:42, Decisions made:64, Checked:71, Know this:84, Stopped at:88, Next:91, Leftovers:96, Session 268 — 2026-12-28 — The castle laid out anew: three s:102, Done:105, Decisions made:112, Checked:115, Know this:120, Leftovers:125, Stopped at:129, Next:132, Session 267 — 2026-12-28 — Wayhaven split in two: a cliff, t:137, Done:140, Decisions made:149, Checked:154, Stopped at:159, Next:162, Session 266 — 2026-12-28 — Wayhaven rebuilt at player size, :167, Done:170, Checked:180, Stopped at:185, Next:188, Session 265 — 2026-12-28 — The valley look accepted; night, :196, Done:199, Stopped at:209, Next:213, Session 264 — 2026-12-28 — Every valley plant modeled, then :221, Done:224, Stopped at:235, ... +1355 more
+- `docs/WORKLOG.md` (9850) - LUCKBOUND — Work Log · 2026-12-29
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 269 — 2026-12-28 — Wayhaven in one line: square, upp:39, Done:42, Decisions made:68, Checked:75, Know this:90, Stopped at:94, Next:97, Leftovers:102, Session 268 — 2026-12-28 — The castle laid out anew: three s:108, Done:111, Decisions made:118, Checked:121, Know this:126, Leftovers:131, Stopped at:135, Next:138, Session 267 — 2026-12-28 — Wayhaven split in two: a cliff, t:143, Done:146, Decisions made:155, Checked:160, Stopped at:165, Next:168, Session 266 — 2026-12-28 — Wayhaven rebuilt at player size, :173, Done:176, Checked:186, Stopped at:191, Next:194, Session 265 — 2026-12-28 — The valley look accepted; night, :202, Done:205, Stopped at:215, Next:219, Session 264 — 2026-12-28 — Every valley plant modeled, then :227, Done:230, Stopped at:241, ... +1355 more
 
 ### docs/archive
 
