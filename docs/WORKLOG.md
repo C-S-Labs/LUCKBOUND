@@ -55,6 +55,10 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   level water slides drawn shapes, landings are foam and rings. The same for the sea, rivers, shores, the floating island and Foxglove Mill
   is **on** since the owner's yes on 2026-12-29 (`Water.OUTSIDE` in the walkable place's `Water.luau`). It changes how water looks, not the land.
   Single modelled wave crests on the open sea were tried and removed (they looked like loose boards), and `water.py` has no crest any more.
+- **The open sea swells** (owner's wish, 2026-12-29; `SWELL`, `WAVES` in the walkable place's `Water.luau`): up to 2.5 studs in long slow waves within 100
+  studs of the eye, level again by 156. It is level near land and round boats, jetties and piles. The sea's sheets follow the player in steps of 64 studs and
+  the middle one has the bones. A second sheet over a flat one was tried first: Roblox shows the lower one's textures through it, and lays textures by
+  the size of the part, so a sheet of another size shows a cut.
 - **The Muster:** a parade ground with low battle walls as cover on the left of the upper city.
 - **Streets run into the lanes**, one floor for the market, kerbs round every corner; solid door steps; finished house backs and joints; benches with
   room for two; both gardens moved off the house rows.
@@ -77,6 +81,8 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   ran out of memory for three modelled shapes at first and they were tried again: the place is near its limit. 1,333 tests pass; 13 moving parts, 0 cuts.
 - Water outside the towns, in Studio at 60 fps: shore, river mouth, floating island, mill butt. About 0.1 ms of script a frame. Shore foam is made one
   strip at a time: all at once had used up Roblox's allowance for unfinished meshes. Since then no memory warning while loading at the shore.
+- The swell, in Studio at 60 fps: open sea, dock and shore. No cut in the pattern, also when the sheets move on; 0 studs of swell at the boats; all
+  water together about 0.3 ms of script a frame.
 - Not checked: a phone, a real fight, the insides of the homes upstairs.
 - Not seen yet: the water of Bellmeadow, Saffron Wells and Tideharbor, and those towns' new walkways in Studio. They are not in the walkable place.
 - Left: the land drops 2.2 studs just outside field gate 1, near (-358, 1686). 22 bushes touch the foot of the lower wall by up to 2 studs.
