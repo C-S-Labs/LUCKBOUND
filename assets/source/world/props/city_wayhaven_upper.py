@@ -5,19 +5,24 @@ door and quieter colours. Three designs of noble house share two widths (36 and 
 a clock tower for the Council, an observatory for the Explorers, a crown of gables for the Merchants, a loose top floor under a spire for the Mages, one
 great gable ribbed with horn for the Hunters.
 
+On the side of the bridge fort one row of houses stands alone, so the ground between its street and the chasm is the Muster, where the garrison forms up
+when a bridge falls: two broken lines of battle walls to fight from, a stone of three blades on a stepped foot, and ribs in the castle's manner along the
+drop. The other side has a shorter line of the same walls behind its last row. Nothing there moves (muster()).
+
 A house faces +Z; local Y = 0 is its floor, set as in city_wayhaven_homes.py. Where things stand comes from continent/wayhaven.json.
 """
 import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground
+import castle_hill as hill  # prop_tools puts the continent folder on the path
 import city_wayhaven_homes as homes
 import townhouse as th
-from city_wayhaven import GOLD, SLAB, hoop
+from city_wayhaven import GOLD, INDIGO, SLAB, hoop
 from city_wayhaven_homes import spot
 from city_wayhaven_outside import notice_board
 from city_wayhaven_trades import counter, open_front, plate, disc, sign_arm, sign_board
-from fittings import (BRASS, IRON, OAK_DARK, axe, barrel, block, book, candle, chain, chair, chest, lantern, pieces, put, rug, shelves, shield, stool,
+from fittings import (BRASS, OAK_DARK, axe, barrel, block, book, candle, chain, chair, chest, lantern, pieces, put, rug, shelves, shield, stool,
                       sword, table, tone, tree_of, turned)
 from town_wayhaven import shade, star
 from townhouse import B, F, UPPER, House, look
@@ -423,6 +428,195 @@ def draw_bow(s, z):
         plate(s, [(-3.3, 0), (-2.1, 0), (-2.7, q * 0.8), (-3.7, q * 0.8)], (z + 0.35, z + 0.6), GREEN)
 
 
+# ---------------------------------------------------------------- the kingdom's own stone
+def cloth(s, wide, high, z, draw=None, k=0.5):
+    """A hanging that is part of a wall: indigo in a gold hem, cut to a point, its top at y = 0. draw puts a guild's sign on it, or it bears the star."""
+    w = wide / 2
+    out = lambda e: [(-w + e, -e), (-w + e, -high + e * 0.6), (0, -high - w * 0.8 + e * 1.3), (w - e, -high + e * 0.6), (w - e, -e)]  # noqa: E731
+    th.tablet(s, out(0), z, 0.14, GOLD, 0.05)
+    th.tablet(s, out(wide * 0.07), z + 0.14, 0.08, INDIGO, 0.03)
+    th.pole(s, (-w - 0.35, 0.05, z + 0.2), (w + 0.35, 0.05, z + 0.2), 0.17, GOLD, 6)
+    one = Shape()
+    if draw:
+        draw(one, 0.0)
+    else:
+        one.add(star(3.0, (GOLD, shade(GOLD, 1.2)), 8, 0.36, 0.5, flat=False), (0, 0, 0))
+    return put(s, one, (0, -high * 0.5, z + 0.2), k=k * wide / 6.4)
+
+
+def chain_of(s, cuts, colors):
+    """Convex pieces from one cut to the next; each cut is a list of points."""
+    for (a, b), c in zip(zip(cuts, cuts[1:]), colors):
+        s.hull(list(a) + list(b), c)
+    return s
+
+
+def faced(s, long, y, half, color, high=1.35):
+    """A wall along X with laid stone on both faces."""
+    s.hull([(x, h, z) for x in (-long / 2, long / 2) for h in y for z in (-half, half)], shade(color, 0.72))
+    for yaw in (0, 180):
+        th.stones(one := Shape(), (-long / 2, long / 2), y, half, color, high, 3.0)
+        put(s, one, (0, 0, 0), yaw)
+    return s
+
+
+def capping(s, long, y, half, gold=True):
+    s.hull([(x, y + h, z) for x in (-long / 2, long / 2) for h, d in ((0, half), (0.42, half), (0.72, half - 0.45)) for z in (-d, d)], th.STONE_PALE)
+    if gold:
+        for q in (-1, 1):
+            s.hull([(x, y - h, q * (half - 0.3 + d)) for x in (-long / 2, long / 2) for h in (0.1, 0.32) for d in (-0.2, 0.12)], GOLD)
+    return s
+
+
+def battle_wall(long=16.0):
+    """Something to fight from: chest high in the middle, over a head at its ends. The same from both sides."""
+    s, w = Shape(), long / 2 - 1.3
+    s.hull([(x, y, z) for x in (-w, w) for y, d in ((-9, 2.3), (0.35, 2.3), (0.8, 1.7)) for z in (-d, d)], th.PLINTH)
+    faced(s, w * 2, (0.8, 3.9), 1.35, 0x9A93B2)
+    capping(s, w * 2, 3.9, 1.75)
+    for q in (-1, 1):
+        x = q * (long / 2 - 1.3)
+        block(s, (x, -9, 0), (3.2, 9.9, 5.4), th.PLINTH, 0.2)
+        block(s, (x, 0.9, 0), (2.5, 4.9, 3.7), 0xA9A2BE, 0.16)
+        block(s, (x, 5.8, 0), (2.9, 0.5, 4.1), GOLD, 0.1)
+        for z, tall in ((-1.15, 3.0), (0.05, 4.6), (1.2, 2.6)):  # a crest of three blades, hooked outwards
+            chain_of(s, [[(x + a * w + q * lean, 6.25 + tall * t, z + b * d) for a in (-1, 1) for b in (-1, 1)] for w, d, t, lean in ((0.95, 0.42, 0, 0), (0.72, 0.4, 0.45, -0.12), (0.4, 0.26, 0.8, 0.3), (0.03, 0.03, 1, 1.0))],
+                     (0xA9A2BE, th.STONE_PALE, GOLD if z == 0.05 else th.STONE_PALE))
+    for yaw in (0, 180):
+        th.tablet(one := Shape(), [(-1.5, 0.95), (-1.9, 3.2), (0, 4.9), (1.9, 3.2), (1.5, 0.95), (0, 0.35)][::-1], 1.5, 0.45, GOLD, 0.1)
+        th.tablet(one, [(-1.15, 1.2), (-1.5, 3.05), (0, 4.4), (1.5, 3.05), (1.15, 1.2), (0, 0.75)][::-1], 1.95, 0.1, INDIGO, 0.04)
+        one.add(star(1.15, (GOLD, shade(GOLD, 1.2)), 8, 0.36, 0.2, flat=False), (0, 2.5, 2.04))
+        put(s, one, (0, 0, 0), yaw)
+    return s
+
+
+def pylon():
+    """A standard in stone, where a row of houses ends."""
+    s = Shape()
+    block(s, (0, -8, 0), (5.2, 9.0, 4.4), th.PLINTH, 0.24)
+    block(s, (0, 1.0, 0), (4.2, 0.8, 3.4), th.STONE_PALE, 0.18)
+    chain_of(s, [[(x * w, y, z * d) for x in (-1, 1) for z in (-1, 1)] for w, d, y in ((1.75, 1.15, 1.8), (1.45, 0.85, 14.5), (1.75, 0.95, 16.2), (0.05, 0.05, 23.5))], (0xA9A2BE, th.STONE_PALE, th.STONE_PALE))
+    for y, w, d in ((14.2, 3.5, 2.3), (3.0, 3.7, 2.6)):
+        block(s, (0, y, 0), (w, 0.45, d), GOLD, 0.1)
+    for yaw in (0, 180):
+        put(s, cloth(Shape(), 2.3, 7.6, 1.06), (0, 13.6, 0), yaw)
+    return s
+
+
+def three_blades():
+    """The Muster's stone: three blades that lean together over a dark heart, on a foot of steps that is itself high ground."""
+    s = Shape()
+    ring = lambda r, y, turn_=22.5: [(math.sin(math.radians(k * 45 + turn_)) * r, y, math.cos(math.radians(k * 45 + turn_)) * r) for k in range(8)]  # noqa: E731
+    for r, low, high, c in ((11.2, -9, 0.9, th.PLINTH), (9.0, 0.5, 1.8, 0x9A93B2), (6.9, 1.5, 2.7, th.STONE_PALE)):
+        s.hull(ring(r, low) + ring(r, high - 0.22) + ring(r - 0.2, high), c)
+    s.hull(ring(7.02, 1.98) + ring(7.02, 2.2), GOLD)
+    s.hull(ring(2.6, 2.6, 0) + ring(1.9, 14, 0) + ring(0.1, 25, 0), 0x2B2550)
+    for k in range(3):
+        one = Shape()
+        path = ((4.5, 2.6, 2.3, 1.5), (5.3, 9, 2.1, 1.35), (4.6, 17, 1.6, 1.05), (2.9, 26, 1.0, 0.75), (0.9, 35, 0.1, 0.1))  # out from the middle, height, half its width, half its depth
+        cuts = [[(-w, y, z), (w, y, z), (0, y, z + d * 1.5), (0, y, z - d)] for z, y, w, d in path]  # an edge outside and in
+        chain_of(one, cuts, (0xA9A2BE, th.STONE_PALE, shade(th.STONE_PALE, 0.95), GOLD))
+        for y, z, w in ((8.4, 5.25, 2.2), (17.4, 4.5, 1.65)):
+            one.hull([(x, y + h, z + q) for h in (0, 0.7) for x, q in ((-w - 0.12, 0), (w + 0.12, 0), (0, 2.25 * w / 2.2), (0, -1.6 * w / 2.2))], GOLD)
+        put(s, one, (0, 0, 0), k * 120)
+    for k in range(8):  # shields on the foot
+        th.tablet(one := Shape(), [(-1.1, -0.1), (1.1, -0.1), (1.1, -0.95), (0, -1.5), (-1.1, -0.95)][::-1], 0, 0.14, INDIGO, 0.05)
+        a = math.radians(k * 45)
+        put(s, one, (math.sin(a) * 11.2 * math.cos(math.pi / 8), 0.75, math.cos(a) * 11.2 * math.cos(math.pi / 8)), k * 45)
+    return s
+
+
+def watch_rib(s, x=0.0, y=0.0):
+    """One rib of the watch over the chasm. +Z looks at the city; it leans out over the drop and its tip turns up."""
+    path = ((0.2, -13, 1.9, 2.6), (0.2, 1.4, 1.9, 2.6), (0.5, 9, 1.5, 2.0), (-0.4, 17, 1.2, 1.6), (-2.8, 24.5, 0.8, 1.1), (-3.6, 30, 0.1, 0.12))
+    chain_of(s, [[(x + a * w, y + h, z + b * d) for a in (-1, 1) for b in (-1, 1)] for z, h, w, d in path], (th.PLINTH, 0xA9A2BE, th.STONE_PALE, th.STONE_PALE, GOLD))
+    block(s, (x, y - 13, 0.2), (5.0, 13.9, 6.4), th.PLINTH, 0.22)
+    for h, w, d, z in ((1.3, 4.1, 5.5, 0.2), (12.4, 3.2, 4.2, 0.1)):
+        block(s, (x, y + h, z), (w, 0.6, d), GOLD, 0.12)
+
+
+def watch(span, rise, last=False):
+    """A bay: its rib, a pointed arch to the next one, which stands `rise` higher, and a breast wall below."""
+    s = Shape()
+    watch_rib(s)
+    if last:
+        watch_rib(s, span, rise)
+    top = lambda t: 12.8 + rise * t + 7.6 * (1 - abs(2 * t - 1) ** 1.7)  # noqa: E731
+    ts = np.linspace(0, 1, 9)
+    for a, b in zip(ts, ts[1:]):
+        s.hull([(span * t, top(t) + h, z) for t in (a, b) for h in (0, 1.5) for z in (-0.9, 0.9)], th.STONE_PALE)
+        for q in (-1, 1):
+            s.hull([(span * t, top(t) + h, q * 0.9 + e) for t in (a, b) for h in (0.5, 0.85) for e in (-0.1, 0.1)], GOLD)
+    s.hull([(span / 2 + x, max(top(0.5), top(0.5)) + h, 0) for x, h in ((-0.9, 1), (0.9, 1), (0, 6.6))] + [(span / 2, top(0.5) + 1.4, z) for z in (-0.8, 0.8)], GOLD)
+    for a, b in ((0.0, 0.5), (0.5, 1.0)):  # the breast wall steps once with the slope
+        y, one = rise * (a + b) / 2, Shape()
+        long = span / 2
+        one.hull([(x, h, z) for x in (-long / 2, long / 2) for h, d in ((-11, 1.7), (0.4, 1.7), (0.8, 1.3)) for z in (-d, d)], th.PLINTH)
+        capping(faced(one, long, (0.8, 3.0), 1.0, 0x9A93B2), long, 3.0, 1.35)
+        put(s, one, (span * (a + b) / 2, y, 0))
+    return s
+
+
+def round_the_hill(radius, angle):
+    """A place on the second level and the yaw that looks from it at the city."""
+    p = hill.spot(hill.HILL, radius, angle)
+    return p, math.degrees(math.atan2(*(p - hill.HILL)))
+
+
+BATTLE_WALLS = [(364, 42.8), (364, 47.3), (364, 51.8), (364, 56.3), (332, 45.6), (332, 56.6), (415, 57.0), (303, -25), (303, -34), (303, -43), (303, -52)]  # (radius, angle)
+PYLONS = [(416, 53.6), (416, 60.0), (303, -20.5), (303, -29.5), (303, -38.5), (303, -47.5)]
+STONE_AT, WATCH_AT = (337, 51), (306, 46.2, 3.3, 4)  # the three blades; the watch: radius, first rib, degrees to the next, bays
+
+
+def muster(kit):
+    kit.mesh("WU_BATTLE_WALL", battle_wall())
+    kit.mesh("WU_PYLON", pylon())
+    kit.mesh("WU_THREE_BLADES", three_blades())
+
+    def level(p, yaw, half, deep=1.5):
+        """The ground under a long piece: just over its middle, so it never drowns at the high end."""
+        a = math.radians(yaw)
+        y = [ground(p[0] + math.cos(a) * u + math.sin(a) * v, p[1] - math.sin(a) * u + math.cos(a) * v) for u in (-half, 0, half) for v in (-deep, deep)]
+        return max(np.mean(y), max(y) - 0.9)
+    for name, spots, half in (("WU_BATTLE_WALL", BATTLE_WALLS, 7), ("WU_PYLON", PYLONS, 2)):
+        for radius, angle in spots:
+            p, yaw = round_the_hill(radius, angle)
+            kit.place(name, *p, yaw, y=round(level(p, yaw, half), 2))
+    p, yaw = round_the_hill(*STONE_AT)
+    kit.place("WU_THREE_BLADES", *p, yaw, y=round(level(p, yaw, 8, 8), 2))
+    radius, first, step, bays = WATCH_AT
+    ribs = [round_the_hill(radius, first + step * k)[0] for k in range(bays + 1)]
+    tall = [ground(*q) for q in ribs]
+    for k, (a, b) in enumerate(zip(ribs, ribs[1:])):
+        way = b - a
+        yaw = math.degrees(math.atan2(-way[1], way[0]))  # +X runs to the next rib
+        turned_ = 1 if np.array((math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))) @ (a - hill.HILL) > 0 else -1
+        span, rise = float(np.hypot(*way)), tall[k + 1] - tall[k]
+        if turned_ < 0:  # start from the other rib, so +Z looks at the city
+            a, yaw, rise = b, yaw + 180, -rise
+        kit.mesh(f"WU_WATCH_{k + 1}", watch(span, rise, last=k == (bays - 1 if turned_ > 0 else 0)))
+        kit.place(f"WU_WATCH_{k + 1}", *a, yaw, y=round(tall[k] if turned_ > 0 else tall[k + 1], 2))
+
+
+def end_hung(k):
+    """The other side wall for a row's end: a great hanging between tall windows. Drawn as homes.end_wall() is."""
+    s, g, v = Shape(), Shape(), Shape()
+    e = (F - B) / 2 - 0.05
+    holes = [th.window(s, g, v, x, 3.0, 2.3, 4.6, 0, k, 1.0, box=False) for x in (-6.7, 6.7)]
+    th.stones(s, (-e + 0.9, e - 0.9), (0, homes.GROUND - 0.7), 0, k["wall_stone"], holes=holes)
+    for side in (-1, 1):
+        th.quoins(s, side * e, (0, homes.GROUND - 0.7), 0, k["corner"], side)
+    th.course(s, -e, e, homes.GROUND - 0.7, 0.75, 0, 0.45, k["stone"])
+    for x in (-6.7, 6.7):
+        th.window(s, g, v, x, homes.GROUND + 2.7, 2.3, 4.4, 0.06, k)
+    th.course(s, -e, e, -1.1, 1.1, 0.1, 0.3, th.PLINTH, 3.4)
+    th.stones(s, (-e, e), (-9.5, -1.1), 0.1, shade(th.PLINTH, 0.8), 1.7, 3.6)
+    put(s, cloth(Shape(), 6.4, 13.0, 0.5), (0, homes.GROUND + 8.2, 0))
+    for x in (-2.6, 2.6):
+        block(s, (x, homes.GROUND + 7.9, 0.4), (0.4, 0.5, 0.9), GOLD, 0.05)
+    return s, g, v
+
+
 # ---------------------------------------------------------------- inside the halls: x from -18.6 to 18.6, z from -10.5 to 8.7
 def globe(s, at, r=1.5):
     """The known world, and a good deal of guessing."""
@@ -445,7 +639,7 @@ def round_shield_wall(s, z=-10.4):
         put(s, sword(Shape()) if k % 2 else axe(Shape()), (x + 1.6, 7.0, z + 0.3), 0, 0, 0)
 
 
-def guild_room(name, k):
+def guild_room(name, k, draw_):
     """What all six halls share stands along the walls; the middle is the guild's own."""
     s, body, g, fire = Shape(), Shape(), Shape(), Shape()
     one, two, three, four = Shape(), Shape(), Shape(), Shape()
@@ -464,6 +658,7 @@ def guild_room(name, k):
     th.surround(s, -7.0, 0, 4.4, 6.6, 1.2, -10.56, OAK_DARK, BRASS, 0.5, 0.34, course_=9)  # the way to the rooms behind
     for q in range(4):
         th.slip(s, -9.2 + 1.1 * q + 0.03, -8.1 + 1.1 * q - 0.03, 0.05, 6.6, -10.55, 0.14, tone(0x6B3F52, 0.06), 0.05)
+    put(s, cloth(Shape(), 4.2, 7.4, 0, draw_, 0.62), (-13.4, 11.4, -10.5))  # the guild's own colours
     if name == "COUNCIL":
         for x in (-4.2, 0, 4.2):
             table(s, (x, 0, 0.6), 4.2, 3.0)
@@ -474,9 +669,10 @@ def guild_room(name, k):
             candle(s, g, (x, 2.2, 0.6))
         for x in (-2.4, 2.2):
             book(s, (x, 2.24, 0.9), (0.9, 0.16, 1.2), (0x3F7F86, 0x7B3F4E)[x > 0])
-        for x in (-1.6, 1.6):  # the scales on the wall behind
-            turned(s, (x, 7.2, -9.9), [(0.1, 0), (0.75, 0.25), (0.8, 0.32)], BRASS, 14), th.pole(s, (x, 7.4, -9.9), (x, 9.6, -9.9), 0.04, IRON, 4)
-        th.pole(s, (-1.9, 9.6, -9.9), (1.9, 9.6, -9.9), 0.1, BRASS, 6), th.pole(s, (0, 9.4, -10.4), (0, 10.6, -9.9), 0.16, BRASS, 6)
+        draw_scales(one := Shape(), 0.0)  # the scales on the wall behind, between two of the city's hangings
+        put(s, one, (3.6, 7.6, -10.5), k=0.9)
+        for x in (-1.6, 8.8):
+            put(s, cloth(Shape(), 3.6, 7.0, 0), (x, 11.4, -10.5))
     elif name == "EXPLORERS":
         table(s, (0, 0, 0.4), 6.4, 4.2)
         th.tablet(one := Shape(), [(-2.7, -1.6), (2.7, -1.7), (2.8, 1.6), (-2.6, 1.7)], 0, 0.05, 0xE2D3A8, 0.03)
@@ -562,6 +758,12 @@ def main():
     kit.mesh("WU_END", th.settle_(s), solid=False)
     kit.mesh("WU_END_GLOW", g, solid=False)
     kit.mesh("WU_END_GREEN", v, solid=False)
+    s, g, v = end_hung(FAIR)
+    kit.mesh("WU_END_HUNG", th.settle_(s), solid=False)
+    kit.mesh("WU_END_HUNG_GLOW", g, solid=False)
+    th.stones(s := Shape(), (-HALL / 2 + 0.4, HALL / 2 - 0.4), (-9.5, -0.9), 0, shade(th.STONE_PALE, 0.8), 2.1, 4.4)
+    th.course(s, -HALL / 2 + 0.3, HALL / 2 - 0.3, -0.9, 0.9, 0, 0.45, th.STONE_PALE, 4.0, gold=True)
+    kit.mesh("WU_BACK", s, solid=False)
     kit.mesh("WU_SPHERE", star(1.1, (BRASS, shade(BRASS, 0.8)), 8, 0.5, 0.5, flat=False), solid=False)
     kit.mesh("WU_SPHERE_RING", hoop(3.6, 0.3, 6, BRASS, flat=False, sides=36), solid=False, smooth=40)
     kit.mesh("WU_SPHERE_LEVEL", hoop(3.0, 0.26, 4, BRASS, sides=36), solid=False, smooth=40)
@@ -589,21 +791,32 @@ def main():
     for part, at in dict(WU_SHRINE_LEFT=(0, 0, 0), WU_SHRINE_RIGHT=(0, 0, 0), WU_SHRINE_BACK=(0, 0, 0), WU_SHRINE_GLOW=(0, 0, 0), WU_SHRINE_ROOF=(0, 22.9, 0), WU_SYMBOL=(0, 11.4, -7.4), WU_SHRINE_RING=(0, 11.4, -7.4), WU_BOWL=(0, 0, -1)).items():
         kit.fit("WU_SHRINE_FLOOR", part, at)
 
+    th.foundations(kit, "WU_BASE", every, ground, True)
+    # Where two houses of a row stand a little apart, a pier of the same stone closes the slit between them.
+    block(s := Shape(), (0, -3, 0), (2.7, 15.4, 12.0), 0x9A93B2, 0.1)
+    s.hull([(x, 12.4 + h, z) for h, w, d in ((0, 1.35, 6.2), (0.5, 1.35, 6.2), (1.7, 0.1, 5.0)) for x in (-w, w) for z in (-d, d)], th.STONE_PALE)
+    kit.mesh("WU_JOINT", s)
+    for r in every:
+        b = r["next"][1]
+        if b:
+            p, q = np.array(spot(r, r["wide"] / 2, -1.6)), np.array(spot(b, -b["wide"] / 2, -1.6))
+            turn_ = (b["yaw"] - r["yaw"] + 180) % 360 - 180
+            kit.place("WU_JOINT", *((p + q) / 2), r["yaw"] + turn_ / 2, y=max(r["base"], b["base"]))
     n, ends, drops = 0, 0, []
     for r in sorted(every, key=lambda r: (r["radius"], r["outward"], r["yaw"])):
         if r["kind"] == "faith":
-            floor = r["high"] + 0.35
+            floor = r["base"]
             put_("WU_SHRINE_FLOOR", r, floor), put_("WU_SHRINE_SPIRE", r, floor, at=(0, 35.5, 0))
             continue
-        floor, porch = homes.front_ground(r), 0.0
+        floor, porch = r["base"], 0.0
         if r["kind"] == "guild":
             key, build, draw, k = GUILDS[r["name"]]
-            wide, floor = HALL, max(floor, r["high"]) + 0.35
+            wide = HALL
             scale = r["wide"] / wide
             if key not in parts:
                 th.reseed(200 + len(parts))
                 h = build(k)
-                parts[key] = keep(f"WU_{key}", h, guild_room(key, k)), h
+                parts[key] = keep(f"WU_{key}", h, guild_room(key, k, draw)), h
                 kit.mesh(f"WU_SIGN_{key}", sign_board(draw), solid=False)
             made, h = parts[key]
             for side in (-1, 1):
@@ -615,7 +828,6 @@ def main():
             wide = SMALL if r["wide"] <= 38 else LARGE
             scale, name = r["wide"] / wide, list(NOBLES)[n % 3]
             key = f"{name}_{wide}_{'AB'[n // 3 % 2]}"
-            floor += 0.35
             if key not in parts:
                 th.reseed(100 + len(parts))
                 h = NOBLES[name][0](NOBLES[name][1][n // 3 % 2], wide)
@@ -631,13 +843,16 @@ def main():
         for i in range(max(0, math.ceil((floor - low - first * 0.55) / 5.6))):
             put_("WU_STEPS", r, floor, scale, (0, -(first + 9 * i) * th.SIZE["step"][0], F + porch + first + 9 * i))
             drops.append(round(floor - low, 1))
+        if min(ground(*spot(r, x, B - 3)) for x in (-12, 0, 12)) < floor - 2:  # its back stands clear of the slope: laid stone there too
+            put_("WU_BACK", r, floor, r["wide"] / HALL, (0, 0, (B - 0.35) * HALL / r["wide"]), 180)
         for side in (-1, 1):
             if not r["next"][side]:
                 half = (wide / 2 - 0.5) * 0.97
-                for m in ("WU_END", "WU_END_GLOW", "WU_END_GREEN"):
+                for m in ("WU_END", "WU_END_GLOW", "WU_END_GREEN") if side < 0 else ("WU_END_HUNG", "WU_END_HUNG_GLOW"):  # so the two sides of an alley differ
                     put_(m, r, floor, scale, (side * (half + 0.03), 0, (F + B) / 2), side * (90 + math.degrees(math.atan(wide / 2 * 0.06 / (F - B)))))
                 ends += 1
     print("ENDS", ends, "UPPER", sorted(parts), "LONGEST WAY DOWN", max(drops, default=0))
+    muster(kit)
     kit.free(*kit.meshes)  # they stand at the heights worked out here
     kit.finish()
 

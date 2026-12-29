@@ -1292,15 +1292,15 @@ def main():
             kit.place("WD_FERN", u[0], u[1], 47 * k + x * 5, y=T + 2.7, scale=size)
 
     # The way up, paved. It is broken only where it runs through the prow, whose tunnels are paved themselves.
-    def road(name, rows_, level):
-        way(kit, name, [(*hill.plan(q[:2]), q[2]) for q in rows_], level, 0.3)
+    def road(name, rows_, level, high=0.3):
+        way(kit, name, [(*hill.plan(q[:2]), q[2]) for q in rows_], level, high)
     road("WD_WAY_ENTRY", ((103.5, -179, 11), (88, -178, 10), (60, -184, 9.5), (17, -187, 9)), O)
-    road("WD_WAY_GUARDS", ((103, -170, 9), (128, -152, 7), (147, -137, 5.5), (160, -116, 6), (170, -95, 6), (184, -70, 7), (196, -34, 6), (198, 4, 5)), O)
+    road("WD_WAY_GUARDS", ((103, -170, 9), (128, -152, 7), (147, -137, 5.5), (160, -116, 6), (170, -95, 6), (184, -70, 7), (196, -34, 6), (198, 4, 5)), O, 0.24)  # a side way lies a little under the one it leaves
     road("WD_WAY_ARMOURY", ((-17, -187, 9), (-50, -183, 9), (-90, -171, 9), (-116, -148, 9.5), (-123, -120, 10)), O)
     road("WD_WAY_SMITH", ((-155, 11.4, 9), (-146, 6, 9), (-134, -20, 9), (-108, -78, 9), (-88, -109, 9), (-60, -127, 8.6), (-22, -137, 9)), U)
     road("WD_WAY_YARD", ((22, -137, 9), (36, -128, 9), (49, -106, 10)), U)
     road("WD_WAY_ROYAL", ((114, 20, 9), (98, 23, 9), (80, 19, 8), (66, 15, 6.6), (54, 12, 4)), T)
-    road("WD_WAY_STORES", ((98, 22, 8), (118, 42, 7), (132, 74, 7), (140, 102, 6)), T)
+    road("WD_WAY_STORES", ((98, 22, 8), (118, 42, 7), (132, 74, 7), (140, 102, 6)), T, 0.24)
     road("WD_WAY_ROOMS", ((-49, 12.5, 3.6), (-71, 29, 5), (-96, 43, 6.6), (-122, 62, 7), (-136, 90, 7), (-122, 116, 5)), T)
 
     # The light lifts, where the outline had them.

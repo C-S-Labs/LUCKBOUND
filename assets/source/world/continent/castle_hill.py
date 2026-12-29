@@ -280,7 +280,8 @@ def touch(x, z, col):
     new = np.stack([np.interp(t, (0.1, 0.4, 0.7, 1.0), stops[:, k]) for k in range(3)], 1) * light
     col = col + (new - col) * (green * ramp(t / 0.3))[:, None]
     soil = (1 - green) * ramp(in_town(x, z) / 12) * 0.85
-    return col + (np.array([0.40, 0.355, 0.385]) * light - col) * soil[:, None]
+    dirt = np.array([0.40, 0.355, 0.385]) * (1 - t[:, None]) + np.array([0.31, 0.285, 0.355]) * t[:, None]  # cooler and darker near the castle
+    return col + (dirt * light - col) * soil[:, None]
 
 
 def tint(x, z, steep, col):
