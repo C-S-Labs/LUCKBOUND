@@ -658,12 +658,13 @@ INDIGOS, VIOLETS, SEAS = (0x453F96, 0x524AA8, 0x3B377F), (0x6A4F9C, 0x7A5CAB, 0x
 MOSS = 0x6F8A4E
 
 
-OUTER = dict(stone=0x7D6A5E, roof=0x6E2F28, slate=0x3E3533, bone=0xC9B792, ember=0xC2561F, dark=0x17110F)  # the town outside the hill wall
+# The town outside the hill wall. It is the castle's indigo gone dark and red: plum and dusk, one step round the colour wheel, with amber for its light.
+OUTER = dict(stone=0x6F6779, roof=0x64304F, slate=0x3A3549, bone=0xCDBFB4, ember=0xD9822B, dark=0x15111C)
 
 
 def outer(color, name=""):
-    """The outer town's scheme over any colour drawn for the city: lavender stone turns to soot and iron, indigo and violet to
-    oxblood, white trim to old bone, Fate's cold light to embers. Wood, brass, leaves and goods keep their own."""
+    """The outer town's scheme over any colour drawn for the city: lavender stone turns to dusk and iron, indigo and violet to
+    plum, white trim to old bone, Fate's cold light to amber. Wood, brass, leaves and goods keep their own."""
     r, g, b = (color >> 16) / 255, (color >> 8 & 255) / 255, (color & 255) / 255
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
     h *= 360
@@ -676,12 +677,14 @@ def outer(color, name=""):
     if v > 0.82 and s < 0.12:  # what was white
         return shade(OUTER["bone"], v)
     if "BLOSSOM" in name and not 60 < h < 170:  # the trees on the plaza have turned
-        return shade(0x97332B, 0.6 + 0.6 * v)
+        return shade(0x84386A, 0.6 + 0.6 * v)
     if s < 0.45 and 8 < h < 50 and v < 0.6:
         return color  # already one of the town's own
+    if 268 < h < 345 and v < 0.62 and (h > 298 or s < 0.22):
+        return color  # so is this: town() picked it
     if s < 0.3 and v > 0.3:  # stone and plaster, whatever its tint; a little of the tint stays, so that houses differ
         lift = 0.62 * v
-        warm = colorsys.hsv_to_rgb((h if h < 60 else 24) / 360, 0.16 + 0.35 * s, lift)
+        warm = colorsys.hsv_to_rgb((h if h < 60 else 284) / 360, 0.08 + 0.3 * s, lift)
         return int(warm[0] * 255) << 16 | int(warm[1] * 255) << 8 | int(warm[2] * 255)
     if 175 < h < 215:
         return shade(OUTER["slate"], 0.7 + 0.7 * v)
@@ -692,18 +695,31 @@ def outer(color, name=""):
     return color
 
 
+def inner(color, name=""):
+    """The inner kingdom's scheme, castle and upper city alike: no teal. Its light and its roofs keep to the blue and violet that the town's plum leads up to."""
+    if any(k in name for k in ("GOODS", "SIGN", "_SWORD", "_AXE", "_SHIELD", "_HELMET", "GREEN", "LEAVES", "WATER", "POOL", "FALLS", "MOAT", "SPOUT")):
+        return color
+    r, g, b = (color >> 16) / 255, (color >> 8 & 255) / 255, (color & 255) / 255
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    if not 160 < h * 360 < 226 or s < 0.12:
+        return color
+    glow = name.endswith("GLOW") or "_GLOW_" in name
+    c = colorsys.hsv_to_rgb((238 if glow else 256) / 360, s * (0.66 if glow else 0.85), v)
+    return int(c[0] * 255) << 16 | int(c[1] * 255) << 8 | int(c[2] * 255)
+
+
 def look(wall, base, trim, roof, patch=None):
     return dict(wall=wall, wall_stone=base, trim=trim, roof=roof, patch=patch, stone=STONE_PALE, corner=mix(STONE_PALE, base, 0.5), key=GOLD, frame=0xE4DEEA, horn=WHITE)
 
 
 def town(wall, base, trim, roof, patch=None):
-    """look() for a house of the outer town: soot, clay and rust walls, iron frames, roofs of oxblood, rust or black slate. The colours passed in only pick which."""
+    """look() for a house of the outer town: dusk and mauve walls, iron frames, roofs of plum, mulberry or black slate. The colours passed in only pick which."""
     k = (wall >> 16) + (wall >> 8 & 255) * 3 + (wall & 255) * 5
-    walls = (0x5F5551, 0x84694F, 0x736A63, 0x7A5340, 0x8F7C60, 0x665F5C)
-    tiles = {INDIGOS: ((0x6E2F28, 0x7C382D, 0x5A2722), 0x8E4A36), VIOLETS: ((0x74452B, 0x815030, 0x603A26), 0x9A6A3C), SEAS: ((0x453C3A, 0x514644, 0x383130), 0x6E2F28)}
+    walls = (0x5F5866, 0x84757E, 0x716878, 0x755E6D, 0x8C8088, 0x645C6C)
+    tiles = {INDIGOS: ((0x64304F, 0x73395C, 0x512640), 0x8A4A70), VIOLETS: ((0x5A3460, 0x683E6E, 0x49294E), 0x7C4F82), SEAS: ((0x423B47, 0x4D4553, 0x36303B), 0x64304F)}
     roof, odd = tiles[roof]
-    return dict(wall=walls[k % 6], wall_stone=(0x4C4441, 0x574B44, 0x433C3B)[k % 3], trim=(0x5A2620, 0x332D2C)[k % 2], roof=roof, patch=odd if patch else None,
-                stone=0x3B3433, corner=0x3B3433, key=GOLD, frame=0x2F2A29, horn=OUTER["bone"])
+    return dict(wall=walls[k % 6], wall_stone=(0x4A4350, 0x554C59, 0x413B47)[k % 3], trim=(0x562744, 0x332D39)[k % 2], roof=roof, patch=odd if patch else None,
+                stone=0x3B3540, corner=0x3B3540, key=GOLD, frame=0x2F2A34, horn=OUTER["bone"])
 
 
 class House:

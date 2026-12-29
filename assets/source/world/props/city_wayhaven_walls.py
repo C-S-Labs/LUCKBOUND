@@ -806,7 +806,7 @@ def local(shape, at, y):
     return shape
 
 
-def edging(p, q, first, last):
+def edging(p, q, first, last, half=hill.ROAD_HALF):
     """Edge stones on both sides of one leg of the King's road, 0.3 high, so a cart rolls over them."""
     s, run = Shape(), float(np.hypot(*(q - p)))
     along, n = (q - p) / run, 0
@@ -814,7 +814,7 @@ def edging(p, q, first, last):
     count = round(run / 5.4)
     for w in (-1, 1):
         for k in range(count):
-            a = [p + along * run * (k + e) / count + side * w * hill.ROAD_HALF for e in (0.05, 0.95)]
+            a = [p + along * run * (k + e) / count + side * w * half for e in (0.05, 0.95)]
             m = (a[0] + a[1]) / 2 + side * w * 0.7
             if hill.off_way(*m) < 0.3 or np.hypot(*(m - hill.GATE)) < 40 or not first <= k / count <= last:
                 continue
@@ -896,9 +896,9 @@ class City:
     def kings(p):
         """Distance past the edge of the King's road."""
         out = []
-        for a, b in zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:]):
+        for a, b, half in zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:], hill.KINGS_HALF):
             t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
-            out.append(np.hypot(*(p - a - t * (b - a))) - hill.ROAD_HALF)
+            out.append(np.hypot(*(p - a - t * (b - a))) - half)
         return min(out)
 
     def take(self, p, r):
@@ -929,7 +929,7 @@ def main():
     kit, city, P = Set("city_wayhaven_walls"), City(), hill.PLAZA
     put = lambda mesh, at, yaw, y, **k: kit.place(mesh, at[0], at[1], yaw, y=y, **k)  # noqa: E731
 
-    kit.grade = lambda c, name: c if name.startswith(INSIDE) else th.outer(c, name)
+    kit.grade = lambda c, name: th.inner(c, name) if name.startswith(INSIDE) else th.outer(c, name)
     # Shared by towers, gates, the monument and the plaza, at their own scales.
     kit.mesh("WL_CORE_GLOW", crystal(3, 13), solid=False, effect="Glow")
     kit.mesh("WL_EMBER_GLOW", crystal(3, 13), solid=False, effect="Glow")
@@ -1098,21 +1098,21 @@ def main():
             tally("plaza lamp", lamp_at(ring(r, deg), deg + 180, 26))
 
     # The King's road: statues first, then lamps and banners in turn on both sides.
-    legs = list(zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:]))
+    legs = list(zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:], hill.KINGS_HALF))
 
     def beside(step, off):
-        for p, q in legs[:3] + legs[4:]:  # none beside the causeway
+        for p, q, half in legs[:3] + legs[4:]:  # none beside the causeway
             run = float(np.hypot(*(q - p)))
             d = (q - p) / run
             for t in np.arange(step / 2, run, step):
                 for w in (-1, 1):
                     n = np.array([-d[1], d[0]]) * w
-                    yield p + d * t + n * (hill.ROAD_HALF + off), face(-n)
+                    yield p + d * t + n * (half + off), face(-n)
     statues, placed = ["WL_SEER", "WL_RULER", "WL_BEAST"], []
     for side in (-1, 1):  # two beasts keep the foot of the causeway
         d = -way
         for back_ in (2, -4, 8, -10):
-            p = hill.FOOT - d * back_ + np.array([-d[1], d[0]]) * side * (hill.ROAD_HALF + 10)
+            p = hill.FOOT - d * back_ + np.array([-d[1], d[0]]) * side * (hill.KINGS_HALF[2] + 10)
             if stand("WL_BEAST", p, 7, g["yaw"], deep=True):
                 placed.append((p, g["yaw"]))
                 tally("statue", True)
@@ -1130,10 +1130,10 @@ def main():
                 ok = tally("road lamp", lamp_at(p, yaw, 17))
             if ok:
                 posts.append(p)
-    kit.mesh("WL_EDGE_A", *[local(edging(*legs[0], 0, 1), P, base)], solid=False)
-    kit.mesh("WL_EDGE_B", local(edging(*legs[1], 0, 1), P, base), solid=False)
-    kit.mesh("WL_EDGE_D", local(edging(*legs[5], 0, 0.93), P, base), solid=False)
-    for k in "ABD":
+    for k, leg, last in (("A", 0, 1), ("B", 1, 1), ("C", 2, 1), ("D", 5, 0.93)):
+        p, q, half = legs[leg]
+        kit.mesh(f"WL_EDGE_{k}", local(edging(p, q, 0, last, half), P, base), solid=False)
+    for k in "ABCD":
         put(f"WL_EDGE_{k}", P, 0, base)
 
     # The Scar, and the one way over it.

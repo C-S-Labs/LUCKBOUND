@@ -4,7 +4,10 @@ A planted bank lies against the foot of the wall, a path that the watch has worn
 sentry's box and somewhere to tie a horse. Beside the gates people grow and store things: a kitchen garden, an orchard, a hay meadow, and a camp of
 traders who came too late to be let in. Positions follow continent/wayhaven.json; the four plots (PLOTS) stand on the flattest ground there is.
 
-Everything is sized for a 5-stud player. Nothing here is strange but one thing: the scarecrow's hat has never touched its head.
+A ring of called stones stands outside the path, all the way round. Somebody drew them up out of the ground: they keep one distance, they lean one way,
+they grow towards every gate, and here and there the head of one has not come down again.
+
+Everything is sized for a 5-stud player.
 """
 import math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
@@ -23,25 +26,29 @@ EARTH, GRASS, GRASS_DRY, MOSS, FIELD_STONE = 0x7A6450, 0x5C7A3F, 0x8A8F55, 0x667
 STRAW, CLOTHS = 0xCDAF66, (0x9C4A5E, 0x3F7480, 0x5C4A84)
 BANK = (6.6, 13.4)  # studs out from the middle of the wall
 PATH, PATH_HALF = 22.0, 2.9
-PLOTS = dict(garden=((-197, 765), 112), orchard=((-771, 1057), -58), meadow=((-830, 958), -80), camp=((-751, 424), -120))
+CALLED_STONE = (0x8E8798, 0x9A93A3)
+CALLED, CALLED_STEP = 34.0, 11  # the ring of stones: studs out from the wall, and a stone at every so many points of line_of_wall()
+def _field(angle, r=372):
+    """A field inside the wall, at the castle's side: its place, and the yaw that turns its front to the ring road."""
+    p = hill.spot(hill.HILL, r, angle)
+    return tuple(p), math.degrees(math.atan2(*(p - hill.HILL)))
+
+
+PLOTS = dict(garden=((-197, 765), 112), orchard=_field(-84), meadow=_field(84), camp=((-751, 424), -120))
 rng = np.random.default_rng(58)
 
 
 # ---------------------------------------------------------------- against the wall
 def line_of_wall():
-    """(angle, radius) round the plaza of the wall's middle, every 3 studs, in the stretches where there is a wall outside the castle's."""
-    out = []
-    a = np.arange(-math.pi, math.pi, 3 / 380)
-    r = np.interp(a, *np.r_[[streets.WALL[-1] - (2 * math.pi, 0)], streets.WALL, [streets.WALL[0] + (2 * math.pi, 0)]].T)
-    known = streets.WALL[:, 0]
-    for x, y in zip(a, r):
-        gap = np.abs((known - x + math.pi) % (2 * math.pi) - math.pi).min()
-        out.append((x, y, gap * y < 14))
-    return out
-
-
-def at(a, r):
-    return hill.PLAZA + r * np.array([math.sin(a), math.cos(a)])
+    """(place, way out, is there a wall) along the middle of the wall that goes round everything, every 3 studs."""
+    ring = np.r_[hill.OUTLINE, hill.OUTLINE[:1]]
+    far = np.r_[0, np.cumsum(np.hypot(*np.diff(ring, axis=0).T))]
+    line = np.array([[np.interp(t, far, ring[:, k]) for k in (0, 1)] for t in np.arange(0, far[-1] - 1.5, 3.0)])
+    along = np.roll(line, -4, 0) - np.roll(line, 4, 0)
+    out = np.c_[along[:, 1], -along[:, 0]] / np.hypot(*along.T)[:, None]
+    out *= -1 if hill.in_town(*(line[0] + out[0] * 5)) > 0 else 1
+    known = np.array([w["at"] for w in streets.PLAN["walls"] if w["wall"] == "lower wall"])
+    return [(p, n, np.hypot(*(known - p).T).min() < 14) for p, n in zip(line, out)]
 
 
 def strips(inner, outer, rows, rise, color, line, keep, wobble=0.0):
@@ -50,15 +57,15 @@ def strips(inner, outer, rows, rise, color, line, keep, wobble=0.0):
     q = np.random.default_rng(3)
     phase = q.uniform(0, 6.28, 3)
     grid = []
-    for k, (a, r, ok) in enumerate(line):
+    for k, (o, out, ok) in enumerate(line):
         side = wobble * (math.sin(k * 0.19 + phase[0]) + 0.6 * math.sin(k * 0.071 + phase[1]))
         wide = 1 + 0.16 * math.sin(k * 0.33 + phase[2]) + q.uniform(-0.05, 0.05)
         mid, half = (inner + outer) / 2, (outer - inner) / 2 * wide
         row = []
         for t in np.linspace(0, 1, rows + 1):
-            p = at(a, r + side + mid + (t * 2 - 1) * half)
+            p = o + out * (side + mid + (t * 2 - 1) * half)
             row.append((p[0], ground(*p) + rise(t, k * 3) if ok else 0, p[1]))
-        grid.append((row, ok and keep(at(a, r + side + mid))))
+        grid.append((row, ok and keep(o + out * (side + mid))))
     n = len(grid)
     for k in range(n):
         (a, ok), (b, ok2) = grid[k], grid[(k + 1) % n]
@@ -110,15 +117,41 @@ def tuft(seed):
     return v
 
 
-def rubble(seed):
-    """Stones that came off the wall, or never got as far as it."""
-    s, q = Shape(), np.random.default_rng(seed)
-    for k in range(7):
-        a, r, w = q.uniform(0, 6.28), 1.9 * math.sqrt(q.random()), q.uniform(0.5, 1.7) * (1.2 if k == 0 else 0.75)
-        if k % 3 == 0:  # some of them were cut
-            block(s, (math.sin(a) * r, -0.15 * w, math.cos(a) * r), (w * 1.5, w * 0.8, w), tone(walls.LAID, 0.06), 0.09, q.uniform(0, 180), q.uniform(-14, 14), q.uniform(-14, 14))
+def called(tall, wide, seed, free=False):
+    """A stone drawn up out of the ground: it bends towards +x and turns as it rises, and the ground it broke stands open round its foot like a
+    crown. When free its head hangs over the rest, and what holds it shows in the gap (the second shape)."""
+    s, g, q = Shape(), Shape(), np.random.default_rng(seed)
+    beds = 5
+    cut = [-3.0, *(tall * t for t in (0.17, 0.36, 0.56, 0.76))]
+
+    def rim(y, grow=1.0):
+        t = max(y, 0) / tall
+        r, turn_, x = wide / 2 * (1.1 - 0.5 * t) * grow, 0.5 + 0.8 * t, 0.36 * tall * t ** 1.8
+        return [(x + math.cos(a + turn_) * r, y + 0.26 * math.cos(a + turn_) * r * min(t * 3, 1), math.sin(a + turn_) * r * 0.72) for a in np.arange(5) * 2 * math.pi / 5]
+    for n in range(beds):
+        up = 1.5 if free and n == beds - 1 else 0
+        color = shade(CALLED_STONE[n % 2], q.uniform(0.94, 1.04) + 0.05 * n)
+        low = [(x, y + up, z) for x, y, z in rim(cut[n] + 0.05, 1.05 if n else 1)]
+        if n < beds - 1:
+            s.hull(low + rim(cut[n + 1] - 0.05, 0.97), color)
         else:
-            s.rock((math.sin(a) * r, w * 0.22, math.cos(a) * r), (w * 1.4, w, w * 1.2), tone(mix(FIELD_STONE, MOSS, q.uniform(0, 0.35)), 0.05), int(q.integers(999)), 18)
+            s.hull(low + [(0.36 * tall + 0.5, tall + up, 0)], color)
+    if free:
+        x, y, _ = np.mean(rim(cut[-1]), 0)
+        g.hull([(x + math.cos(a) * wide * 0.17, y + 0.8, math.sin(a) * wide * 0.17) for a in np.arange(5) * 1.2566] + [(x, y + 0.02, 0), (x + 0.2, y + 1.7, 0)], walls.LIGHT)
+    for n in range(8):  # the broken ground, pushed up and out
+        a = n * math.pi / 4 + 0.2
+        d, w = np.array((math.cos(a), math.sin(a))), np.array((-math.sin(a), math.cos(a)))
+        r0, r1, high = wide * 0.5, wide * (0.98 + 0.12 * (n % 2)), (0.95 + 0.5 * (n % 2)) * wide / 4
+        pts = lambda dy: [(*(d * r + w * b)[[0]], y + dy, *(d * r + w * b)[[1]]) for r, b, y in ((r0, -0.2 * wide, high), (r0, 0.2 * wide, high * 0.86), (r1, -0.33 * wide, -0.25), (r1, 0.33 * wide, -0.25))]  # noqa: E731, B023
+        s.hull(pts(0) + pts(-0.7), tone(EARTH, 0.07)), s.hull(pts(0.1) + pts(-0.06), tone(mix(GRASS, MOSS, 0.5), 0.06))
+    return s, g
+
+
+def follower():
+    """A small stone in the pull of a great one: the same bend, the same broken foot."""
+    s = Shape()
+    s.hull([(x, -0.8, z) for x in (-0.6, 0.6) for z in (-0.45, 0.45)] + [(0.05, 0.9, -0.4), (0.75, 1.0, 0), (0.0, 0.9, 0.4), (0.95, 2.1, 0)], CALLED_STONE[0])
     return s
 
 
@@ -492,24 +525,23 @@ def main():
 
     for k in range(3):
         kit.mesh(f"WO_BUSH_{k}", clump(30 + k, (2.0, 2.7, 1.6)[k], (2.8, 3.2, 2.4)[k], (10, 0, 14)[k]), solid=False, anim="Sway")
-        kit.mesh(f"WO_RUBBLE_{k}", rubble(40 + k))
         kit.mesh(f"WO_TUFT_{k}", tuft(50 + k), solid=False, anim="Sway")
     for k in range(2):
         kit.mesh(f"WO_IVY_{k}", ivy(60 + k), solid=False)
-    # Along the bank: bushes and stones in loose groups, with bare lengths between them.
+    # Along the bank: bushes and long grass in loose groups, with bare lengths between them.
     count = 0
-    for k, (a, r, ok) in enumerate(line):
-        p = at(a, r + rng.uniform(9, 13.5))
+    for k, (o, out, ok) in enumerate(line):
+        p = o + out * rng.uniform(9, 13.5)
         thick = 0.5 + 0.5 * math.sin(k * 0.083) * math.sin(k * 0.031 + 1)
         if not ok or near_gate(p) < 44 or not clear(p, 2) or rng.random() > 0.62 * thick:
             continue
-        what = rng.choice(("BUSH", "RUBBLE", "TUFT", "TUFT"), p=(0.3, 0.2, 0.3, 0.2))
+        what = rng.choice(("BUSH", "TUFT"), p=(0.4, 0.6))
         kit.place(f"WO_{what}_{rng.integers(3)}", *p, rng.uniform(0, 360), sink=0.12, scale=round(rng.uniform(0.75, 1.2), 2))
         count += 1
-    for k, (a, r, ok) in enumerate(line):  # grass and a few stones beside the path
-        p = at(a, r + PATH + rng.choice((-1, 1)) * rng.uniform(3.8, 6.5))
+    for k, (o, out, ok) in enumerate(line):  # grass beside the path
+        p = o + out * (PATH + rng.choice((-1, 1)) * rng.uniform(3.8, 6.5))
         if ok and k % 3 == 0 and clear(p, 1.5) and rng.random() < 0.55:
-            kit.place(f"WO_{'RUBBLE' if rng.random() < 0.12 else 'TUFT'}_{rng.integers(3)}", *p, rng.uniform(0, 360), sink=0.1, scale=round(rng.uniform(0.55, 0.95), 2))
+            kit.place(f"WO_TUFT_{rng.integers(3)}", *p, rng.uniform(0, 360), sink=0.1, scale=round(rng.uniform(0.55, 0.95), 2))
     n = 0
     for run in walls.runs(city.part("lower wall", "walls")):
         for i, w in enumerate(run):
@@ -553,6 +585,38 @@ def main():
                 if mesh != "WO_LAMP" and mesh != "WO_SENTRY":
                     break
 
+    # The called stones. Every one bends the same way round the city; they are tallest where a road comes in.
+    for k, (tall, wide, free) in enumerate(((6.5, 4.2, False), (10.5, 5.6, False), (15.5, 7.2, False), (15.5, 7.2, True))):
+        s, g = called(tall, wide, 80 + k, free)
+        kit.mesh(f"WO_CALLED_{'ABCD'[k]}", s)
+        if free:
+            kit.mesh("WO_CALLED_D_GLOW", g, solid=False, effect="Glow")
+            kit.fit("WO_CALLED_D", "WO_CALLED_D_GLOW")
+    kit.mesh("WO_CALLED_SMALL", follower(), solid=False)
+    ring = [0, 0, 0]
+    doors = [(np.array(g["at"]), np.array((math.cos(math.radians(g["yaw"])), -math.sin(math.radians(g["yaw"]))))) for g in city.part("lower wall", "gates")]
+    plots = [np.array(PLOTS[n][0]) for n in ("garden", "camp")]
+    step = len(line) / round(len(line) / CALLED_STEP)
+    for j in range(round(len(line) / step)):
+        near = near_gate(line[int(j * step)][0])
+        size = 2 if near < 95 else 1 if near < 190 or j % 4 == 0 else 0
+        for m in range(4):  # the stone, then three small ones that trail behind it, each less
+            o, out, _ = line[int((j + m * 0.17) * step) % len(line)]
+            ahead = line[(int((j + m * 0.17) * step) + 2) % len(line)][0] - o
+            p, r = o + out * (CALLED + 0.9 * m), (3.4 + size) if m == 0 else 0.8
+            if not clear(p, r) or any(np.hypot(*(p - g)) < 60 and abs((p - g) @ across) < 13 + r for g, across in doors) or (np.hypot(city.roads[:, 0] - p[0], city.roads[:, 1] - p[1]) - city.roads[:, 2]).min() < r + 1 or any(np.hypot(*(p - q)) < r + d for q, d in stood) or min(np.hypot(*(p - q)) for q in plots) < 30:
+                if m == 0:
+                    break
+                continue
+            yaw = math.degrees(math.atan2(-ahead[1], ahead[0]))
+            if m == 0:
+                free = size == 2 and j % 2 == 0 or size == 1 and j % 8 == 0
+                ring[size] += 1
+                kit.place(f"WO_CALLED_{'D' if free else 'ABC'[size]}", *p, yaw, sink=0.15)
+            else:
+                kit.place("WO_CALLED_SMALL", *p, yaw, sink=0.1, scale=round((1.5 - 0.36 * m) * (0.8 + 0.2 * size), 2))
+    print("STANDING called stones, low, middle, tall:", ring)
+
     # The lawns inside the walls: a tree to sit under, a bed of flowers, and a good deal of grass left open.
     s, v = apple_tree()
     kit.mesh("WO_SHADE", s, smooth=50)
@@ -565,11 +629,12 @@ def main():
         kit.fit("WO_FLOWERS", m)
     lawn = {}
     lots = np.array([at_ for at_, *_ in streets.LOTS])
-    spots = np.array([(x, z) for x in range(-860, -200, 9) for z in range(470, 1150, 9)], float)
+    spots = np.array([(x, z) for x in range(-900, 460, 9) for z in range(440, 1760, 9)], float)
     spots = rng.permutation(spots + rng.uniform(-3, 3, spots.shape))
     q = spots - hill.PLAZA
-    angle, wall = np.arctan2(*q.T), np.array(line)[:, :2]
-    ok = (np.hypot(*q.T) < np.interp(angle, *wall.T) - 17) & (np.hypot(*(spots - hill.HILL).T) > hill.SCAR_R + 6) & (streets.paved(spots) < -6.1)
+    angle = np.arctan2(*q.T)
+    ok = (hill.in_town(*spots.T) > 17) & (hill.scar(*spots.T) < -6) & (hill.above(*spots.T) < -8) & (np.hypot(*(spots - hill.HILL).T) > hill.BANK + 16) & (streets.paved(spots) < -6.1)
+    ok &= np.min([np.hypot(*(spots - PLOTS[n][0]).T) for n in ("garden", "orchard", "meadow")], 0) > 42
     ok &= np.min([np.hypot(*(spots - o).T) for o in lots], 0) > 21
     for r in streets.PLAN["rows"]:  # a shrine is seen from across its street, with no tree before it
         if r["kind"] == "faith":
@@ -577,7 +642,8 @@ def main():
             ok &= (np.abs(d[:, 0] * math.cos(t) - d[:, 1] * math.sin(t)) > 22) | (np.abs(d[:, 0] * math.sin(t) + d[:, 1] * math.cos(t) - 35) > 35)
     for p, a in zip(spots[ok], angle[ok]):
         kind = "WO_FLOWERS" if len(stood) % 3 == 2 else "WO_SHADE"
-        if all(np.hypot(*(p - q)) > 33 + d for q, d in stood):
+        room = 33 if np.hypot(*(p - hill.PLAZA)) < 420 else 62  # the fields beside the castle stay open: people fight there
+        if all(np.hypot(*(p - q)) > room + d for q, d in stood):
             stood.append((p, 5))
             grow = round(rng.uniform(1.25, 1.55), 2)
             kit.place(kind, *p, math.degrees(a) + (90 if kind == "WO_FLOWERS" else rng.uniform(0, 360)), sink=0.05, scale=1.0 if kind == "WO_FLOWERS" else grow)

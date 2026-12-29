@@ -334,6 +334,39 @@ def hunters(k):
 
 
 # ---------------------------------------------------------------- what they hang out
+def library(k):
+    """One great window two floors high, and over the roof the leaves of a stone book that has never closed."""
+    h = begin(k)
+    s, g, v, e = h.skin, h.glow, h.green, h.half
+    h.high(1, [(x, 2.2, 5.6, 1.1, False, False) for x in (-17, -13.6, -10.2, 10.2, 13.6, 17)])
+    y1, y, w, mid = h.y[1], h.y[2], 7.6, F + 1.4
+    top = y + 7.4
+    h.core((-w, w), (y1, top), (-w + 3, mid))
+    th.stones(s, (-w + 0.9, w - 0.9), (y1 + 0.1, top - 0.8), mid, k["wall_stone"], 1.7, 3.2, holes=[(-4.6, 4.6, y1 + 1.4, top - 1.6)])
+    for side in (-1, 1):
+        th.quoins(s, side * w, (y1 + 0.1, top - 0.8), mid, k["corner"], side)
+        one = Shape()
+        th.stones(one, (-(mid + w - 3) / 2, (mid + w - 3) / 2), (y, top - 0.8), 0, k["wall_stone"], 2.0, 3.8)
+        put(s, one, (side * w, 0, (mid - w + 3) / 2), 90 * side)
+        for x, up in ((5.6, 6.4), (w + 0.2, 3.6)):  # fins that run on past the roof's edge
+            s.hull([(side * x + a, b, c) for a in (-0.42, 0.42) for b, c in ((y1 + 0.2, mid - 0.2), (y1 + 0.2, mid + 1.1), (top - 1, mid - 0.2), (top - 1, mid + 0.8))] + [(side * x, top + up, mid + 0.2)], shade(th.WHITE, 0.92))
+    th.window(s, g, v, 0, y1 + 1.8, 8.0, top - y1 - 7.4, mid, k, 3.6, (4, 5))
+    h.band(y, proud=0.7)
+    f = th.gable_side(s, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 11, k, skip=lambda p: abs(p[0]) < w - 0.4 and p[2] > -w + 3)
+    th.eaves(s, f(0, 0), f(0.29, 0), k), th.eaves(s, f(0.71, 0), f(1, 0), k)
+    for x in (-13.6, 13.6):
+        th.dormer(s, g, h.body, x, y + 1.6, F - 0.8, 0, 4.6, 4.8, k)
+    th.course(s, -w, w, top - 0.8, 0.9, mid, 0.7, k["stone"], 3.0, gold=k["key"])
+    th.hip(s, h.body, (-w - 0.8, w + 0.8), mid + 0.9, -w + 2.2, top, top + 7, {**k, "patch": None}, 0.0)
+    leaves, c = h.loose("LEAVES", None, None), np.array((0.0, top + 10.4))
+    for j, a in enumerate(np.radians((-72, -50, -27, 0, 27, 50, 72))):  # hinged along one line, each a little further open
+        d, n, long = np.array((math.sin(a), math.cos(a))), np.array((math.cos(a), -math.sin(a))), 9.0 - 0.5 * abs(j - 3)
+        for lo, hi, thick, color in ((1.2, long, 0.2, tone(th.STONE_PALE, 0.04)), (long, long + 0.4, 0.26, BRASS)):
+            leaves.hull([(*(c + d * t + n * q), z) for t in (lo, hi) for q in (-thick, thick) for z in (-3.4 + 0.12 * t, 3.4 - 0.12 * t)], color)
+    leaves.box((0, c[1], 0), (1.3, 1.3, 7.6), BRASS)
+    return h
+
+
 def draw_scales(s, z):
     plate(s, [(-0.28, -2.7), (0.28, -2.7), (0.2, 2.9), (-0.2, 2.9)], (z, z + 0.5), GOLD)
     plate(s, [(-1.6, -3.1), (1.6, -3.1), (0.9, -2.5), (-0.9, -2.5)], (z, z + 0.5), GOLD)
@@ -371,6 +404,14 @@ def draw_moon(s, z):
     s.add(star(1.9, (GOLD, shade(GOLD, 1.2)), 5, 0.42, 0.5, flat=False), (1.1, 0.1, z))
 
 
+def draw_book(s, z):
+    for e in (-1, 1):
+        plate(s, [(e * x, y) for x, y in ((0.2, -1.7), (0.2, 1.9), (3.1, 2.5), (3.1, -1.1))], (z, z + 0.4), WHITE)
+        for y in (0.9, 0.0, -0.9):
+            plate(s, [(e * x, b) for x, b in ((0.8, y), (0.8, y + 0.24), (2.5, y + 0.6), (2.5, y + 0.36))], (z + 0.4, z + 0.52), GOLD)
+    plate(s, [(-0.24, -2.1), (-0.24, 2.0), (0.24, 2.0), (0.24, -2.1)], (z, z + 0.6), GOLD)
+
+
 def draw_bow(s, z):
     for k in range(8):
         a, b = (math.radians(-68 + t * 17) for t in (k, k + 1))
@@ -405,7 +446,7 @@ def round_shield_wall(s, z=-10.4):
 
 
 def guild_room(name, k):
-    """What all five halls share stands along the walls; the middle is the guild's own."""
+    """What all six halls share stands along the walls; the middle is the guild's own."""
     s, body, g, fire = Shape(), Shape(), Shape(), Shape()
     one, two, three, four = Shape(), Shape(), Shape(), Shape()
     homes.hearth(one, two, three, four, 0, 0, k)
@@ -456,6 +497,14 @@ def guild_room(name, k):
             for q in range(4):
                 turned(s, (x, 2.92 + 0.12 * q, -4.0 + 0.1 * (q % 2)), [(0.3, 0), (0.3, 0.1)], 0xD8A93F, 10)
         candle(s, g, (2.4, 2.92, -4.4))
+    elif name == "LIBRARY":
+        for x in (-2.6, 2.6, 7.2):
+            shelves(s, (x, 0, -9.9), 4.4, 10.4, 1.2, 0)
+        for z in (-1.4, 3.6):
+            table(s, (0, 0, z), 7.4, 2.4), candle(s, g, (0.3, 2.24, z))
+            for x in (-2.4, 2.4):
+                chair(s, (x, 0, z - 2.3), 0, cover=0x4B467F), chair(s, (x, 0, z + 2.3), 180, cover=0x4B467F)
+                book(s, (x, 2.24, z - 0.2), (1.0, 0.2, 1.3), (0x3F7F86, 0x7B3F4E)[x > 0])
     elif name == "MAGES":
         for x in (-1.0, 4.4):
             shelves(s, (x, 0, -9.9), 5.0, 9.6, 1.2, 0)
@@ -482,12 +531,13 @@ ROOFS = (0x3B3784, 0x443F9E, 0x322E72)
 PALE, FAIR, DUN = (look(w, b, 0x2F2B66, ROOFS, 0x5A50B4) for w, b in ((0xD6D0E2, 0xA9A2BE), (0xC6C0D8, 0x9A93B2), (0xDDD6DC, 0xB0A9C0)))
 NOBLES = dict(MANOR=(manor, (PALE, FAIR)), TOWERS=(towers, (FAIR, DUN)), LOGGIA=(loggia, (DUN, PALE)))
 GUILDS = {"Council hall": ("COUNCIL", council, draw_scales, PALE), "Explorers' guild": ("EXPLORERS", explorers, draw_compass, FAIR), "Merchants' guild": ("MERCHANTS", merchants, draw_coins, DUN),
-          "Mages' guild": ("MAGES", mages, draw_moon, FAIR), "Hunters' guild": ("HUNTERS", hunters, draw_bow, DUN)}
+          "Mages' guild": ("MAGES", mages, draw_moon, FAIR), "Hunters' guild": ("HUNTERS", hunters, draw_bow, DUN), "Library": ("LIBRARY", library, draw_book, PALE)}
 DOORS = (0x2F2B66, 0x3F3580)
 
 
 def main():
     kit, parts = Set("city_wayhaven_upper"), {}
+    kit.grade = th.inner  # castle and upper city share one scheme
     for i, c in enumerate(DOORS):
         kit.mesh(f"WU_DOOR_{i + 1}", th.leaf_(c))
     kit.mesh("WU_STEPS", th.treads(Shape(), 12.4, 9, th.STONE_PALE))

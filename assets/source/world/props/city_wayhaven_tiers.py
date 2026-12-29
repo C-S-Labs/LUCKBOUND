@@ -13,6 +13,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import Set, Shape
 import castle_hill as hill  # prop_tools puts the continent folder on the path
+import townhouse as th
 from city_wayhaven import DARK, GOLD, INDIGO, PALE, STONE, VIOLET, crystal, face, tone
 from city_wayhaven_walls import ROCKS, tube
 from town_wayhaven import lathe, shade
@@ -508,6 +509,7 @@ def keep_bridge():
 # ---------------------------------------------------------------- the set
 def main():
     kit, plaza = Set("city_wayhaven_tiers"), face(-hill.UP)
+    kit.grade = th.inner  # castle and upper city share one scheme
     away = lambda d: face(hill.SIDE * d[0] + hill.UP * d[1])  # noqa: E731
 
     def put(mesh, p, turned, y, scale=1.0):

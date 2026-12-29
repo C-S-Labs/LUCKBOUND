@@ -21,14 +21,12 @@ CELL = 96
 BED_UP, STONE_UP = 0.07, 0.19  # over the land
 UPPER_STREET = 391  # its middle line, round the hill
 MOST_LIFT = 0.4  # how far paving may rise over a crease in the land
+NEAR = 470  # up to here the courses of stone run round the plaza, past it round the castle
 COMPASS = 57.5  # the star in the plaza fills its middle (city_wayhaven_walls.py)
 rng = np.random.default_rng(41)
 PLAN = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))
 LOTS = [(np.array(r["at"]), math.radians(r["yaw"]), r["wide"] / 2, r["row"] == "lower rows") for r in PLAN["rows"]]
 GATES = [np.array(g["at"]) for g in PLAN["gates"] if g["wall"] == "lower wall"]
-# How far the lower wall is from the plaza, by direction.
-_w = np.array([w["at"] for w in PLAN["walls"] if w["wall"] == "lower wall"]) - hill.PLAZA
-WALL = np.array(sorted((math.atan2(x, z), math.hypot(x, z)) for x, z in _w))
 _u = np.array([w["at"] for w in PLAN["walls"] if w["wall"] == "upper wall"]) - hill.HILL
 UPPER_R = float(np.hypot(*_u.T).mean())
 
@@ -38,8 +36,8 @@ ROADS = [(p, w) for p, w in ROADS if min(np.hypot(*(p - g)) for g in GATES) < 78
 
 
 def lanes():
-    """Straight ways from the lower gates to the square."""
-    return [(g, hill.PLAZA) for g in GATES]
+    """Straight ways from the lower gates to the square. The two gates at the castle's sides open on the ring road instead."""
+    return [(np.array(g["at"]), hill.PLAZA) for g in PLAN["gates"] if g["name"] == "Gate"]
 
 
 def paved(p):
@@ -63,10 +61,7 @@ def paved(p):
     for a, b in lanes():
         t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
         deep = np.maximum(deep, 9.5 - np.hypot(*(p - a - t[:, None] * (b - a)).T))
-    angle = np.arctan2(x - hill.PLAZA[0], z - hill.PLAZA[1])
-    wall = np.interp(angle, *np.r_[[WALL[-1] - (2 * math.pi, 0)], WALL, [WALL[0] + (2 * math.pi, 0)]].T)
-    inside = np.maximum(wall - 5 - far, UPPER_R - 5 - up)  # the lower city, or the upper one
-    deep = np.minimum(deep, inside)
+    deep = np.minimum(deep, hill.in_town(x, z) - 5)
     for q, half in ROADS:  # the approach to each gate, narrowing as it leaves the city
         near = min(np.hypot(*(q - g)) for g in GATES)
         deep = np.maximum(deep, half + 3.5 - near * 0.05 - np.hypot(*(p - q).T))
@@ -155,14 +150,16 @@ def main():
             seen[key] = ground(*key) + up
         return seen[key]
 
-    for middle, low, high, lower in ((hill.PLAZA, 4, 385, True), (hill.HILL, hill.BANK, UPPER_R, False)):
+    for middle, low, high, part in ((hill.PLAZA, 4, NEAR, "town"), (hill.HILL, hill.BANK, UPPER_R, "upper"), (hill.HILL, hill.BANK, 580, "back")):
+        lower = part == "town"
+
         def on(r, t):
             return np.array([middle[0] + math.sin(t) * r, middle[1] + math.cos(t) * r])
 
         def ours(q):
-            """The plaza's courses run up to where the castle's begin."""
-            castle = np.hypot(*(q - hill.HILL).T) < UPPER_R - 4
-            return ~castle if lower else castle
+            """Each part's courses run up to where the next one's begin."""
+            upper, near = hill.above(*q.T) > 0, np.hypot(*(q - hill.PLAZA).T) < NEAR
+            return upper if part == "upper" else ~upper & (near if lower else ~near)
         # The bed: a joined net, finer than the land's own triangles.
         for r0 in np.arange(low, high, 4.0):
             n = max(8, round(2 * math.pi * (r0 + 2) / 4.0 / 24) * 24) if r0 > 60 else 96

@@ -483,7 +483,11 @@ describes."* This is the original vision's "stylized fantasy + cosmic mystery" a
 | Eaves, sills | tusks that sweep up; iron teeth | curls, flower boxes, bunting |
 
 **Two schemes (owner, 2026-12-28).** Castle and upper city: pale stone, indigo roofs, gold, cold light; a house differs from its neighbour by shape. Outer
-town: soot, clay and rust walls, oxblood and slate roofs, bone, ember light. Never mix them.
+town: dusk and mauve walls, plum, mulberry and black slate roofs, bone, amber light. Never mix them.
+
+**The two are one family (owner, 2026-12-28: red and black against blue and teal was "not similar enough to make sense").** The outer town's plum is the
+castle's indigo one step round the colour wheel, darker, and both wear the same gold. There is no teal in either: `th.inner` and `th.outer` in
+`props/townhouse.py` hold every set to its scheme, so draw in any of the city's colours and set `kit.grade`.
 
 **Motion (owner, 2026-12-28): purposeful, with impact, never clipping.** Nothing bobs or spins to look busy. Wind on cloth and leaves, fire and water move.
 Great works (wheels, clocks, the ghost hammer) stand still and strike together once per beat: `Strike`, `Grind`, `Slam`. A part whose foot is in stone does

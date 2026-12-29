@@ -87,13 +87,71 @@ _along = np.array([_out[1], -_out[0]])
 _along = _along if _along @ (spot(HILL, 286, 0) - FORT) > 0 else -_along
 ENTRY = _out * math.cos(math.radians(62)) + _along * math.sin(math.radians(62))  # from the fort to where its first bridge starts
 
-GATE = spot(HILL, 446, -14)  # into the upper city
+GATE = spot(HILL, 446, 0)  # into the upper city, on the line from the plaza to the keep
 STAIR = FORT + ENTRY * 142  # foot of the stair to the bridge fort
-FOOT = spot(HILL, 446 + 82, -14)  # of the causeway: straight out from the gate
-# The road crosses the Scar in the open, along under the wall, then turns and climbs at the gate.
-KINGS_ROAD = [PLAZA, PLAZA + UP * 70 + SIDE * 8, PLAZA + UP * 140 - SIDE * 22, FOOT, GATE, spot(HILL, 412, -11), STAIR]
+FOOT = spot(HILL, 446 + 82, 0)  # of the causeway: straight out from the gate
+# Plaza, avenue, causeway and gate lie on one line that ends at the prow and the keep, so the way to the castle is seen from the first step.
+KINGS_ROAD = [PLAZA, PLAZA + UP * 62, PLAZA + UP * 92, FOOT, GATE, spot(HILL, 408, 4), STAIR]
 PARADE = spot(HILL, 372, 6)
 ROAD_HALF, PARADE_HALF = 20, (70, 30)
+KINGS_HALF = (34, 34, 34, ROAD_HALF, ROAD_HALF, ROAD_HALF)  # half the width of each leg: the avenue is wider than the causeway it leads to
+
+# The lower town's wall goes round everything: the town, the upper city and the castle.
+BREACH = np.array([-192.0, 1760.0])  # dungeon spot V2: the wall keeps 60 studs away from its mouth
+
+
+def _outline():
+    """The wall's middle line, closed, a point every 19 studs or so: round the town, and round the castle with fields at its sides."""
+    town = PLAZA - UP * 60
+    points = [town + (UP * math.cos(a) + SIDE * math.sin(a)) * (345 + 34 * math.sin(2 * a + math.radians(40)) + 22 * math.sin(3 * a)) for a in np.radians(np.arange(0, 360, 3))]
+    for a in range(-180, 180, 3):
+        t = min(max((abs(a) - 72) / 36, 0), 1)
+        points.append(spot(HILL, 566 - (566 - 414) * t * t * (3 - 2 * t), a))
+    points = sorted(map(tuple, points))
+    hull = []
+    for row in (points, points[::-1]):  # the string round all of them
+        half = []
+        for p in row:
+            while len(half) > 1 and (half[-1][0] - half[-2][0]) * (p[1] - half[-2][1]) - (half[-1][1] - half[-2][1]) * (p[0] - half[-2][0]) <= 0:
+                half.pop()
+            half.append(p)
+        hull += half[:-1]
+    ring_ = np.array(hull + hull[:1])
+    far = np.r_[0, np.cumsum(np.hypot(*np.diff(ring_, axis=0).T))]
+    out = np.array([[np.interp(t, far, ring_[:, k]) for k in (0, 1)] for t in np.linspace(0, far[-1], round(far[-1] / 19) + 1)[:-1]])
+    out = sum(np.roll(out, k, 0) for k in range(-3, 4)) / 7  # no hard corner
+    assert np.hypot(*(out - BREACH).T).min() > 60
+    return out
+
+
+OUTLINE = _outline()
+# The ground the wall stands on, at even steps along it from OUTLINE[0]: the land there is graded, so no piece stands far above the next.
+WALL_GROUND = [232, 233, 241, 244, 240, 237, 235, 236, 244, 253, 251, 242, 247, 256, 254, 246, 242, 234, 225, 221, 228, 237, 247, 255,
+               262, 262, 256, 251, 250, 255, 262, 270, 280, 289, 294, 295, 296, 299, 293, 284, 276, 269, 263, 258, 253, 248, 248, 254,
+               259, 257, 250, 240]
+RING_HALF = 10
+_half_ring = [(488, 66), (486, 78), (430, 90), (366, 102), (325, 115), *((312, a) for a in range(126, 181, 6))]
+RING_ROAD = [spot(HILL, r, a) for r, a in _half_ring] + [spot(HILL, r, -a) for r, a in _half_ring[-2::-1]]  # from the Scar round the back of the chasm to the Scar
+FIELD_GATES = [min(OUTLINE, key=lambda p, a=a: np.hypot(*(p - spot(HILL, 480, a)))) for a in (-101, 101)]  # out to the country at both sides
+
+
+def _spurs():
+    """From the ring road to the field gates: each comes in square to its wall. First the two legs that end in a gate, then the two that lead there."""
+    line, last, first = np.array([p + (q - p) * t for p, q in zip(RING_ROAD[:-1], RING_ROAD[1:]) for t in np.arange(0, 1, 0.1)]), [], []
+    for g in FIELD_GATES:
+        k = int(np.hypot(*(OUTLINE - g).T).argmin())
+        way = OUTLINE[(k + 2) % len(OUTLINE)] - OUTLINE[k - 2]
+        n = np.array((way[1], -way[0])) / np.hypot(*way)
+        n = n if n @ (g - HILL) < 0 else -n  # into the town
+        inner = g + n * 34
+        last.append((inner, g)), first.append((min(line, key=lambda p, i=inner: np.hypot(*(p - i))), inner))
+    return last + first
+
+
+SPURS = _spurs()
+RING_GROUND = [261, 263, 266, 269, 272, 275, 278, 282, 285, 288, 291, 295, 297, 299, 300, 301, 301, 299, 297, 296, 294, 292, 289, 286,
+               284, 280, 277, 275, 273, 271, 270, 270, 270, 270, 271, 272, 273, 273, 274, 274, 274, 275, 275, 275, 274, 272, 270, 267,
+               264, 261, 258, 254, 251, 248, 244, 241, 238, 236, 236, 238, 241, 245, 247, 249]  # the same for the ring road, at even steps from its first point to its last
 
 
 def above(x, z):
@@ -111,13 +169,32 @@ def scar(x, z):
     return np.minimum(np.minimum(np.minimum(SCAR_R - r, r - BANK), -above(x, z)), ahead * math.sin(math.radians(ARM + 6)) - across * math.cos(math.radians(ARM + 6)))
 
 
+def in_town(x, z, where=False):
+    """How far inside the lower town's wall a point is, negative outside. With where also how far along the wall the nearest spot is, from 0 to 1."""
+    shape_, a, b = np.shape(x + z), *(np.ravel(v).astype(float) for v in np.broadcast_arrays(x, z))
+    (p, q), (r, s) = OUTLINE.T, np.roll(OUTLINE, -1, 0).T
+    out, spots = np.empty(len(a)), np.empty(len(a))
+    for k in range(0, len(a), 4000):  # all edges at once, a few thousand points at a time
+        u, v = a[k:k + 4000, None], b[k:k + 4000, None]
+        t = np.clip(((u - p) * (r - p) + (v - q) * (s - q)) / ((r - p) ** 2 + (s - q) ** 2), 0, 1)
+        gap = (u - p - t * (r - p)) ** 2 + (v - q - t * (s - q)) ** 2
+        best = gap.argmin(1)
+        far, spots[k:k + 4000] = np.sqrt(gap.min(1)), (best + t[np.arange(len(best)), best]) / len(p)
+        cross = ((q > v) != (s > v)) & (u < (r - p) * (v - q) / np.where(s == q, 1, s - q) + p)
+        out[k:k + 4000] = np.where(cross.sum(1) % 2 == 1, far, -far)
+    if where:
+        return out.reshape(shape_), spots.reshape(shape_)
+    return out.reshape(shape_) if shape_ else float(out[0])
+
+
 def off_way(x, z):
-    """Distance past the edge of the King's road, the plaza and the parade ground; negative on them."""
+    """Distance past the edge of the King's road, the ring road, the plaza and the parade ground; negative on them."""
     out = np.hypot(x - PLAZA[0], z - PLAZA[1]) - 58
-    for p, q in zip(KINGS_ROAD[:-1], KINGS_ROAD[1:]):
+    legs = [*zip(KINGS_ROAD[:-1], KINGS_ROAD[1:], KINGS_HALF), *((p, q, RING_HALF) for p, q in [*zip(RING_ROAD[:-1], RING_ROAD[1:]), *SPURS])]
+    for p, q, half in legs:
         d = q - p
         t = np.clip(((x - p[0]) * d[0] + (z - p[1]) * d[1]) / (d @ d), 0, 1)
-        out = np.minimum(out, np.hypot(x - p[0] - t * d[0], z - p[1] - t * d[1]) - ROAD_HALF)
+        out = np.minimum(out, np.hypot(x - p[0] - t * d[0], z - p[1] - t * d[1]) - half)
     along, up = (x - PARADE[0]) * SIDE[0] + (z - PARADE[1]) * SIDE[1], (x - PARADE[0]) * UP[0] + (z - PARADE[1]) * UP[1]
     return np.minimum(out, np.maximum(np.abs(along) - PARADE_HALF[0], np.abs(up) - PARADE_HALF[1]))
 
@@ -129,8 +206,21 @@ def paved(x, z):
 
 def cut(x, z, land):
     """The land with the upper city lifted onto its cliff, the chasm, the castle rock with its three levels, and the fort's own rock."""
-    if x.max() < HILL[0] - 420 or x.min() > HILL[0] + 420 or z.max() < HILL[1] - 420 or z.min() > HILL[1] + 420:
+    (x0, z0), (x1, z1) = OUTLINE.min(0) - 60, OUTLINE.max(0) + 60
+    if x.max() < x0 or x.min() > x1 or z.max() < z0 or z.min() > z1:
         return land
+    past, spots = in_town(x, z, True)
+    level = np.interp(spots * len(WALL_GROUND), np.arange(len(WALL_GROUND) + 1), WALL_GROUND + WALL_GROUND[:1])
+    land = land + (level - land) * (1 - ramp((np.abs(past) - 12) / 42))
+    far, level, along = np.full(np.shape(land), np.inf), np.zeros(np.shape(land)), 0.0
+    whole = sum(np.hypot(*(q - p)) for p, q in zip(RING_ROAD[:-1], RING_ROAD[1:]))
+    for p, q in zip(RING_ROAD[:-1], RING_ROAD[1:]):
+        d, long = q - p, np.hypot(*(q - p))
+        t = np.clip(((x - p[0]) * d[0] + (z - p[1]) * d[1]) / long ** 2, 0, 1)
+        off = np.hypot(x - p[0] - t * d[0], z - p[1] - t * d[1])
+        level = np.where(off < far, np.interp((along + t * long) / whole, np.linspace(0, 1, len(RING_GROUND)), RING_GROUND), level)
+        far, along = np.minimum(far, off), along + long
+    land = land + (level - land) * (1 - ramp((far - RING_HALF - 3) / 34))
     land = land + RAISE * np.clip(above(x, z) / 2 + 0.5, 0, 1)
     r, fort = np.hypot(x - HILL[0], z - HILL[1]), np.hypot(x - FORT[0], z - FORT[1])
     crown, place = np.hypot(x - CROWN[0], z - CROWN[1]), local(x, z)
@@ -170,7 +260,7 @@ def edges():
         for side in (-1, 1):
             turn_ = SIDE * math.cos(math.radians(ARM)) * side + UP * math.sin(math.radians(ARM))
             out += [tuple(spot(HILL, r, side * ARM) + turn_ * d) for r in np.arange(BANK - 6, WALL_R + 4, 8)]
-    near = np.array([(x, z) for x in np.arange(-580, -200, 5.0) for z in np.arange(750, 1110, 5.0)])
+    near = np.array([(x, z) for x in np.arange(-640, 500, 5.0) for z in np.arange(750, 1800, 5.0)])
     return out + [tuple(p) for p in near[np.abs(off_way(*near.T)) < 2.5]]
 
 

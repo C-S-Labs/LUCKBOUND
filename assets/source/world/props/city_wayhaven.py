@@ -11,6 +11,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import Set, Shape, ground
 import castle_hill as hill  # prop_tools puts the continent folder on the path
+import townhouse as th
 from town_wayhaven import lathe, shade, star
 
 STONE, PALE, DARK = 0xBDB5CF, 0xEDE6DA, 0x5B5473
@@ -333,6 +334,7 @@ def tower_kit(kit, name, radius, high, foot):
 
 def main():
     kit = Set("city_wayhaven")
+    kit.grade = th.inner  # castle and upper city share one scheme
     H, F, e = hill.HILL, hill.FORT, hill.ENTRY
     toward = (H - F) / np.hypot(*(H - F))
     put = lambda mesh, at, yaw, y: kit.place(mesh, at[0], at[1], yaw, y=y)  # noqa: E731

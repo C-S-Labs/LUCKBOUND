@@ -1184,6 +1184,7 @@ def chasm_way(side):
 # ---------------------------------------------------------------- the set
 def main():
     kit = Set("city_wayhaven_wards")
+    kit.grade = th.inner  # castle and upper city share one scheme
     H, C, at = hill.HILL, hill.CROWN, hill.spot
     O, U, T = hill.OUTER_Y, hill.INNER_Y, hill.ROYAL_Y
     plan = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))

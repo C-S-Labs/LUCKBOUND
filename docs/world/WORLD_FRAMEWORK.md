@@ -96,6 +96,18 @@ The table is a proposal. Flat colour and simple shapes stay as in `ART_DIRECTION
 **Since 2026-12-28 layers 3 to 7 stand 24 studs higher, on a cliff** (`RAISE` in `castle_hill.py`). Under it runs the Scar, bare ground that stays bare, and one
 causeway is the only way up. The castle itself (layers 5 to 8) was laid out anew the same day: "The castle", below.
 
+**X, Y, Z (owner, 2026-12-28: "Let x be the main town/lowest level, y be the second highest level, and z be the highest level").** Town, upper city and
+castle stand on one straight line. From the plaza an avenue 68 studs wide, with no house on it, runs to the causeway, through the upper gate and at
+the castle's prow, so the way in is seen from the first step.
+
+- **The lower wall goes round everything,** the castle too (`OUTLINE` in `castle_hill.py`; land, plan and streets all read it).
+- **A ring road** (`RING_ROAD`) leaves the Scar at both ends and passes behind the castle, under its sheer back. Two rows of lower-town houses and the
+  garrison stand along it. Two **field gates** lead out at the castle's sides, for whoever does not want to cross the square.
+- **The fields at the castle's sides stay open:** an orchard, a hay meadow, few trees. Room for a fight with the castle over it.
+- **The ground under wall and ring road is graded** (`WALL_GROUND`, `RING_GROUND`): a knoll behind the castle was too steep for either.
+- **The called stones** (owner: the stones outside the wall "should look intentional, almost as if … something … conjured something there"). One ring, one
+  distance from the wall, all bent the same way, taller towards every gate. On some the head has not come down again and a light shows in the gap.
+
 **The layered city (owner agreed 2026-12-24, walked it the same day: "Yes, keep it").** All of it is modelled
 (`props/city_wayhaven*.py`). The owner on the outline before it: "just a town encompassed by a wall
 with another wall into the castle. it has no layers. it doesnt read as a kingdom. it needs a proper path and protection for the castle." So the
@@ -106,7 +118,7 @@ level, radius and angle, and both the land and the outline read them from there.
 
 | Layer | Height | What it is | Its protection |
 |---|---|---|---|
-| 1 Lower city | 260 | Plaza, market, trades and homes in joined rows | A barrier of light on a low wall, a gate for each of 5 roads |
+| 1 Lower city | 260 | Plaza, market, trades and homes in joined rows; more of them behind the castle | A barrier of light on a low wall round the whole city, a gate for each of 5 roads and two field gates |
 | 2 Upper city | 286 to 324 | Guilds, nobles, council | Dark stone wall on the cliff, one gate |
 | 3 Parade ground | 289 | Open on purpose | Nowhere to hide |
 | 4 Bridge fort | 320 | Its own rock in the chasm, with a turn inside | Two bridges of light that can switch off |
@@ -129,12 +141,12 @@ in `castle_hill.py`; its walls, gates, prow and ramps are `props/city_wayhaven_t
   down, a leap from the court lands on the second level (88 studs) or the third (44); there is no fall damage yet, so a leap costs nothing.
 - **Two light lifts** join the bare ground outside and the second level for people who come often. In the real game they should open only after a
   first visit on foot (proposal).
-- **The chasm:** two stairs lead out of the water, both outside the city. Its castle side cannot be climbed. Its outer bank can in places, and
+- **The chasm:** two stairs lead out of the water on its outer side. Its castle side cannot be climbed. Its outer bank can in places, and
   that lets someone into the upper city past the gate: the real mesh needs a sheer edge there.
-- **Size:** about 730,000 square studs against 1,196,000 before. 152 buildings outside the castle, beds for 454 and work for 83, before the castle's own.
+- **Size:** about 1,130,000 square studs inside the lower wall. 192 buildings outside the castle, beds for 590 and work for 102, before the castle's own.
 - **From research:** in a concentric castle the outer wall is lower than the inner, so it can be defended from it; Himeji's way in winds through gates
   that do not open straight on; Krak des Chevaliers has a turning entrance ramp.
-- **Still open:** dungeon spot V2 is about 195 studs from the chasm, nearer than the 250 aimed for, so V3 is the better one to use. The upper city's
+- **Still open:** dungeon spot V2 is about 195 studs from the chasm and 60 or more from the new wall, nearer than the 250 aimed for, so V3 is the better one to use. The upper city's
   far side is thin because the hill is steep there.
 
 **Castles can be entered (owner).** This is a modelling rule, not an extra: every castle, keep and landmark is built with its rooms, doors,

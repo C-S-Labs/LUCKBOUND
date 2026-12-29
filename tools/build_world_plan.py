@@ -261,7 +261,7 @@ class Plan:
                 a, last = a + 3 / radius, 0
                 continue
             first = a if first is None else first
-            if self.part == "lower rows" and np.hypot(*(here - hill.HILL)) < hill.SCAR_R + deep / 2:
+            if self.part == "lower rows" and middle is not hill.HILL and np.hypot(*(here - hill.HILL)) < hill.SCAR_R + deep / 2:
                 k, last = k + 1, last + 1  # the Scar stays bare; the houses beside it keep their places
                 a += turn + (16 / radius if last % 6 == 0 else 0)
                 continue
@@ -371,20 +371,10 @@ class Plan:
         P, H, at, self.uses = hill.PLAZA, hill.HILL, hill.spot, {}
         middle = P - hill.UP * 60
 
-        def rim(a):  # an uneven outline, a little wider on some sides
-            return 345 + 34 * math.sin(math.radians(2 * a + 40)) + 22 * math.sin(math.radians(3 * a))
-
-        def lower(a):
-            return middle + (hill.UP * math.cos(math.radians(a)) + hill.SIDE * math.sin(math.radians(a))) * rim(a)
-
         def inside(m):
-            d = m - middle
-            return np.hypot(*d) < rim(math.degrees(math.atan2(d @ hill.SIDE, d @ hill.UP))) - 22 and np.hypot(*(m - H)) > 470
+            return hill.in_town(*m) > 22 and np.hypot(*(m - H)) > 470
         main = hill.GATE
-        edge = [lower(a) for a in np.arange(0, 361, 3) if np.hypot(*(lower(a) - H)) > 440]
-        # The lower wall is open towards the hill, so its points run from one end of the upper wall round to the other.
-        cut = int(np.argmax([np.hypot(*(b - a)) for a, b in zip(edge, edge[1:] + edge[:1])])) + 1
-        edge = edge[cut:] + edge[:cut]
+        edge = [*hill.OUTLINE, hill.OUTLINE[0]]
         doors = []
         for p, _ in self.lines:
             for a, b in zip(p[:-1], p[1:]):
@@ -395,19 +385,24 @@ class Plan:
                         if 0 <= s < 1 and 0 <= t < 1 and all(np.hypot(*(a + (b - a) * s - g[0])) > 60 for g in doors):
                             out = b - a if (a + (b - a) * 2 - middle) @ (b - a) > 0 else a - b
                             doors.append((a + (b - a) * s, out))
+        for g, (start, _) in zip(hill.FIELD_GATES, hill.SPURS):
+            doors.append((g, g - start))
         self.part = "lower wall"
-        self.run_wall(edge, 34, 10, "field", gaps=[g for g, _ in doors], towers=13, tall=74, inside=middle)
-        for g, out in doors:
-            self.gatehouse(g, out, self.y(*g), 40, 44)
+        self.run_wall(edge, 34, 10, "field", gaps=[g for g, _ in doors], towers=13, tall=74, inside=(middle + H) / 2)
+        for k, (g, out) in enumerate(doors):
+            self.gatehouse(g, out, self.y(*g), 40, 44, "Gate" if k < len(doors) - 2 else "Field gate")
         self.part = "upper wall"
-        upper = [at(H, r, -62) for r in (290, 330, 370, 410)] + [at(H, 446, a) for a in np.arange(-62, 62.1, 4)] + [at(H, r, 62) for r in (410, 370, 330, 290)]
+        upper = [at(H, r, -62) for r in (290, 330, 370, 410)] + [at(H, 446, a) for a in np.linspace(-62, 62, 33)] + [at(H, r, 62) for r in (410, 370, 330, 290)]
         self.run_wall(upper, 46, 12, gaps=[main], towers=5, tall=92, inside=at(H, 300, 0))
         self.gatehouse(main, main - H, self.y(*main), 54, 44, "Upper gate")
         self.castle(label, tall)
         # The King's road and the parade ground are paved in the land itself; the outline only keeps them clear.
-        for p, q in zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:]):
+        for p, q, half in zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:], hill.KINGS_HALF):
             for t in np.arange(0, 1, 0.1):
-                self.taken.append((*(p + (q - p) * t), hill.ROAD_HALF + 2))
+                self.taken.append((*(p + (q - p) * t), half + 2))
+        for p, q in [*zip(hill.RING_ROAD[:5], hill.RING_ROAD[1:6]), *zip(hill.RING_ROAD[-6:-1], hill.RING_ROAD[-5:]), *hill.SPURS]:
+            for t in np.arange(0, 1, 0.1):  # behind the castle the rows keep their own distance from it
+                self.taken.append((*(p + (q - p) * t), hill.RING_HALF + 2))
         for right in (-48, 0, 48):
             self.taken.append((*(hill.PARADE + hill.SIDE * right), 46))
         self.part = "plaza"
@@ -436,6 +431,10 @@ class Plan:
         for radius, kinds, outward in ((420, [("noble", 42), ("guild", 40), ("noble", 40), ("noble", 44), ("guild", 40), ("faith", 34)], False),
                                        (362, [("noble", 38), ("guild", 40), ("noble", 34)], True), (334, [("noble", 34), ("noble", 38), ("faith", 32)], False)):
             made += self.terrace(H, radius, kinds, outward, high, 26)
+        self.part = "lower rows"  # behind the castle, along the ring road: the garrison and those who want a quiet street
+        back = lambda m: abs(math.degrees(math.atan2((m - H) @ hill.SIDE, -(m - H) @ hill.UP))) > 118 and hill.in_town(*m) > 14  # noqa: E731
+        for radius, kinds, outward in ((341, [("guard", 28), *homes], False), (369, [*homes, ("store", 32)], True)):
+            made += self.terrace(H, radius, kinds, outward, back)
         self.part = "lifts"  # always here: the review place's prompts hang on these, inside the pads of the real models
         for name, p, y in (("Light lift: castle", hill.LIFTS[0], None), ("Light lift: city", hill.LIFTS[1], hill.INNER_Y)):
             self.add("lift", *p, (10, 0.6, 10), 45, self.y(*p) if y is None else y, name, 300)

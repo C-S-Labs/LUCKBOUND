@@ -13,6 +13,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import Set, Shape
 import castle_hill as hill
+import townhouse as th
 from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, STONE, VIOLET, banner, crystal, face, hoop, rose, tone, tower_kit
 from town_wayhaven import lathe, shade, star
 
@@ -686,6 +687,7 @@ def power(ends):
 # ---------------------------------------------------------------- the set
 def main():
     kit = Set("city_wayhaven_citadel")
+    kit.grade = th.inner  # castle and upper city share one scheme
     crown, base, yaw = hill.CROWN, hill.CROWN_Y, face(-hill.UP)
     middle = crown + hill.UP * BACK
     right = np.array([math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))])  # a model's +X
