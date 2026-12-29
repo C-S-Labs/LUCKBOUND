@@ -34,8 +34,13 @@ def _field(angle, r=372):
     return tuple(p), math.degrees(math.atan2(*(p - hill.HILL)))
 
 
-PLOTS = dict(garden=((-197, 765), 112), orchard=_field(-84), meadow=_field(84), camp=((-751, 424), -120))
+PLOTS = dict(garden=((-676, 1128), 70), grove=((-755, 923), 110), orchard=_field(-84), meadow=_field(84), camp=((-751, 424), -120))
 rng = np.random.default_rng(58)
+# How plants look where the castle has got into the ground, a concept the owner has not decided: leaf, leaf in the light, heart of a bush, fruit, bark.
+# TOUCHED = False takes all of it away again: green trees and beds everywhere, no blades.
+TOUCHED = True
+LOOKS = dict(green=(0x44683A, 0x9DB35E, 0x3C5A34, 0xB5443A, 0x6B574A), turning=(0x4A5F52, 0x98A48C, 0x3F5048, None, 0x64554D),
+             dusk=(0x544B78, 0xADA2CC, 0x3F3960, 0xDDD4EA, 0x5A5060))
 
 
 # ---------------------------------------------------------------- against the wall
@@ -49,6 +54,29 @@ def line_of_wall():
     out *= -1 if hill.in_town(*(line[0] + out[0] * 5)) > 0 else 1
     known = np.array([w["at"] for w in streets.PLAN["walls"] if w["wall"] == "lower wall"])
     return [(p, n, np.hypot(*(known - p).T).min() < 14) for p, n in zip(line, out)]
+
+
+def built(p):
+    """Studs from each point to the nearest thing that is built: house, wall, tower, the bridge fort with its stair, a stair out of the chasm."""
+    def along(a, b, half):
+        a, b = np.array(a, float), np.array(b, float)
+        t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        return np.hypot(*(p - a - t[:, None] * (b - a)).T) - half
+    out = np.minimum(np.hypot(*(p - hill.FORT).T) - hill.FORT_R - 14, along(hill.STAIR + (hill.STAIR - hill.FORT) * 0.08, hill.FORT, 27))
+    for a, b in (((92, 1081), (157, 1121)), ((-298, 1413), (-268, 1483)), ((-268, 1483), (-298, 1492)), ((157, 1121), (143, 1074))):  # WD_CHASM_STAIR_WEST and _EAST
+        out = np.minimum(out, along(a, b, 11))
+    for r in streets.PLAN["rows"]:
+        t, d = math.radians(r["yaw"]), p - np.array(r["at"])
+        a, b = np.abs(d[:, 0] * math.cos(t) - d[:, 1] * math.sin(t)) - r["wide"] / 2, np.abs(d[:, 0] * math.sin(t) + d[:, 1] * math.cos(t)) - r["deep"] / 2 - 10  # and its steps, front and back
+        out = np.minimum(out, np.hypot(np.maximum(a, 0), np.maximum(b, 0)))
+    for w in streets.PLAN["walls"]:
+        t = math.radians(w["yaw"])
+        half = np.array((math.cos(t), -math.sin(t))) * w["long"] / 2
+        out = np.minimum(out, along(w["at"] - half, w["at"] + half, 4.6))
+    for w in [*streets.PLAN["towers"], *(dict(at=np.array(g["at"]) + np.array((math.cos(math.radians(g["yaw"])), -math.sin(math.radians(g["yaw"])))) * side * (g["wide"] / 2 + 6))
+                                          for g in streets.PLAN["gates"] if g["name"] != "Upper gate" for side in (-1, 1))]:
+        out = np.minimum(out, np.hypot(*(p - np.array(w["at"])).T) - 17)
+    return out
 
 
 def strips(inner, outer, rows, rise, color, line, keep, wobble=0.0):
@@ -103,7 +131,38 @@ def clump(seed, high=2.0, wide=2.6, blooms=8):
     return v
 
 
-def tuft(seed):
+def blades(seed):
+    """Grass the castle has got into: broad, sharp blades in a tight clump, dark at the foot and pale at the tip."""
+    v, q = Shape(), np.random.default_rng(seed)
+    for k in range(15):
+        a = k * 2.4 + q.uniform(-0.3, 0.3)
+        r, tall = 0.16 + 0.12 * math.sqrt(k), 3.3 * (1 - k / 15) ** 0.7 * q.uniform(0.85, 1.1) + 0.9
+        d, lean, w = np.array((math.sin(a), 0, math.cos(a))), (0.12 + 0.05 * k) * tall * 0.55, q.uniform(0.13, 0.2)
+        s_ = np.array((d[2], 0, -d[0]))
+        cut = [d * (r + lean * t ** 1.7) + np.array((0, tall * t, 0)) for t in (0, 0.45, 0.78, 1)]
+        for (p, a_), (o, b), (low, high) in zip(zip(cut, (0.7, 1, 0.62)), zip(cut[1:], (1, 0.62, 0)), ((0x2B2347, 0x43366F), (0x43366F, 0x6A53A6), (0x6A53A6, 0xB39BE0))):
+            c = tone(mix(low, high, 0.5), 0.06)
+            for side in (-1, 1):  # two halves with a fold between them, seen from both sides
+                e = [p + d * 0.07, p + s_ * w * a_ * side, o + s_ * w * b * side, o + d * 0.07 * (b > 0)]
+                f = shade(c, 1.08 if side > 0 else 0.84)
+                v.poly(e, [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [f] * 4)
+    return v
+
+
+def turf(seed, tones=(0x4A4470, 0x8A80B2)):
+    """A low mat of short grass, 7 studs across and hardly over the ankle, thinning out at its edge. One leaf is one triangle."""
+    v, q = Shape(), np.random.default_rng(seed)
+    knots = q.normal(0, 1.25, (9, 2))
+    for k in range(46):
+        x, z = knots[k % 9] + q.normal(0, 0.42, 2)
+        tall, a = q.uniform(0.45, 1.05) * (1.15 - 0.12 * math.hypot(x, z)), q.uniform(0, math.pi)
+        s_, lean = np.array((math.cos(a), math.sin(a))) * q.uniform(0.09, 0.15), q.normal(0, 0.22, 2)
+        c = mix(*tones, q.random())
+        v.poly([(x - s_[0], 0, z - s_[1]), (x + s_[0], 0, z + s_[1]), (x + lean[0], tall, z + lean[1])], [(0, 1, 2), (2, 1, 0)], [c, shade(c, 0.86)])
+    return v
+
+
+def tuft(seed, low=GRASS, high=GRASS_DRY):
     """Long grass that nobody cuts."""
     v, q = Shape(), np.random.default_rng(seed)
     for k in range(26):
@@ -111,7 +170,7 @@ def tuft(seed):
         x, z, tall, lean = math.sin(a) * r, math.cos(a) * r, q.uniform(0.9, 2.1), q.uniform(0.15, 0.7)
         w, d = q.uniform(0.05, 0.09), np.array((math.sin(a), math.cos(a)))
         s_ = np.array((d[1], -d[0])) * w
-        c = mix(GRASS, GRASS_DRY, q.random())
+        c = mix(low, high, q.random())
         p = [(x - s_[0], 0, z - s_[1]), (x + s_[0], 0, z + s_[1]), (x + d[0] * lean * 0.4 + s_[0] * 0.8, tall * 0.6, z + d[1] * lean * 0.4 + s_[1] * 0.8), (x + d[0] * lean * 0.4 - s_[0] * 0.8, tall * 0.6, z + d[1] * lean * 0.4 - s_[1] * 0.8), (x + d[0] * lean, tall, z + d[1] * lean)]
         v.poly(p, [(0, 1, 2, 3), (3, 2, 4), (3, 2, 1, 0), (4, 2, 3)], [shade(c, 0.85), c, shade(c, 0.8), shade(c, 0.9)])
     return v
@@ -351,16 +410,17 @@ def hayrick():
 APPLE = [((0.1, 4.4, 0.2), (3.6, 7.4, 1.2)), ((0.0, 4.1, 0.2), (-3.4, 7.0, 1.5)), ((0.2, 4.9, 0.1), (0.8, 8.0, -3.4)), ((0.2, 5.6, 0.1), (-1.6, 10.0, -1.2)), ((0.2, 5.6, 0.1), (1.8, 10.4, 0.8)), ((0.1, 4.6, 0.3), (0.3, 7.4, 3.6))]
 
 
-def apple_tree():
+def apple_tree(look="green"):
+    leaf_, light, heart, fruit, bark = LOOKS[look]
     s, v, q = Shape(), Shape(), np.random.default_rng(15)
-    walls.tube(s, [(0, -1, 0, 0.85), (0.25, 1.6, 0.05, 0.56), (0.0, 3.6, 0.25, 0.48), (0.25, 5.9, 0.1, 0.4)], 0x6B574A, 9, steps=3)
+    walls.tube(s, [(0, -1, 0, 0.85), (0.25, 1.6, 0.05, 0.56), (0.0, 3.6, 0.25, 0.48), (0.25, 5.9, 0.1, 0.4)], bark, 9, steps=3)
     for (a, b) in APPLE:
         m = (np.array(a) + b) / 2 + (0, 0.5, 0)
-        walls.tube(s, [(*a, 0.3), (*m, 0.2), (*b, 0.08)], 0x6B574A, 6, steps=3)
+        walls.tube(s, [(*a, 0.3), (*m, 0.2), (*b, 0.08)], bark, 6, steps=3)
     for k, (_, b) in enumerate(APPLE):
         c0 = np.array(b) + (0, 0.3, 0)
         r = (2.3, 2.2, 2.2, 2.0, 2.1, 2.2)[k]
-        v.rock(c0, (r * 1.2, r * 0.9, r * 1.2), 0x3C5A34, 70 + k, 14)
+        v.rock(c0, (r * 1.2, r * 0.9, r * 1.2), heart, 70 + k, 14)
         for j in range(200):
             n = q.normal(size=3)
             n /= np.linalg.norm(n)
@@ -369,13 +429,13 @@ def apple_tree():
             a /= np.linalg.norm(a)
             e = np.cross(n, a) + n * q.uniform(-0.4, 0.7)
             w = q.uniform(0.24, 0.38)
-            c = mix(0x44683A, 0x9DB35E, np.clip(0.45 + 0.45 * n[1] + q.uniform(-0.18, 0.18), 0, 1))
+            c = mix(leaf_, light, np.clip(0.45 + 0.45 * n[1] + q.uniform(-0.18, 0.18), 0, 1))
             v.poly([o - a * w, o - e * w * 0.5, o + a * w, o + e * w * 0.5], [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.93), shade(c, 0.78), shade(c, 0.74)])
-        for j in range(4):
+        for j in range(4 if fruit else 0):
             n = q.normal(size=3)
             n[1] = -abs(n[1]) * 0.5
             n /= np.linalg.norm(n)
-            v.rock(c0 + n * r * np.array((1.02, 0.8, 1.02)), (0.42, 0.42, 0.42), 0xB5443A, j, 14)
+            v.rock(c0 + n * r * np.array((1.02, 0.8, 1.02)), (0.42, 0.42, 0.42), fruit, j, 14)
     return s, v
 
 
@@ -390,8 +450,10 @@ def round_seat():
     return s
 
 
-def flower_bed():
+def flower_bed(look="green"):
     """An oval of laid stone with low flowers in drifts."""
+    low, high_, blooms = ((0x46683A, 0x7E9A50, (0xE4DCEC, 0x8C6FB4, 0xC98BA6, 0x6F79B8)) if look == "green" else
+                          (0x4C4668, 0x8880AC, (0xDAD2E8, 0x8478B0, 0xB3A6CF, 0x6A6CA6)))
     s, v, q = Shape(), Shape(), np.random.default_rng(23)
     n = 22
     for k in range(n):
@@ -401,11 +463,11 @@ def flower_bed():
     for k in range(230):
         a, r = q.uniform(0, 2 * math.pi), 2.85 * math.sqrt(q.uniform(0, 1))
         x, z = math.sin(a) * r * 1.5, math.cos(a) * r
-        y, high, c = 0.62 - 0.1 * r, q.uniform(0.35, 0.95), (0xE4DCEC, 0x8C6FB4, 0xC98BA6, 0x6F79B8)[int((math.sin(x * 0.9) + math.cos(z * 1.1 + x * 0.3) + 2) * 0.99)]
+        y, high, c = 0.62 - 0.1 * r, q.uniform(0.35, 0.95), blooms[int((math.sin(x * 0.9) + math.cos(z * 1.1 + x * 0.3) + 2) * 0.99)]
         d = q.uniform(0, math.pi)
         for e in (d, d + 1.9):
             o, w = np.array((x, y, z)), np.array((math.cos(e), 0, math.sin(e))) * 0.13
-            g = mix(0x46683A, 0x7E9A50, q.uniform(0, 1))
+            g = mix(low, high_, q.uniform(0, 1))
             v.poly([o - w * 2, o + w * 2, o + (w[2] * 2, high * 0.8, -w[0] * 2)], [(0, 1, 2), (2, 1, 0)], [g, shade(g, 0.85)])
         if k % 2:
             v.rock((x, y + high, z), (0.3, 0.22, 0.3), tone(c, 0.08), k, 7)
@@ -516,7 +578,7 @@ def main():
 
     for i, (kind, cells) in enumerate((
             ("BANK", strips(*BANK, 4, lambda t, k: 2.1 * (1 - t) ** 1.5 - 0.25 * t + 0.25 * math.sin(k * 0.21 + 3 * t), lambda t, k: tone(mix(EARTH, mix(MOSS, GRASS, t), 0.25 + 0.75 * t), 0.05), line, lambda p: near_gate(p) > 40)),
-            ("PATH", strips(PATH - PATH_HALF, PATH + PATH_HALF, 4, lambda t, k: 0.13 - 0.24 * abs(2 * t - 1) ** 3, lambda t, k: tone(mix(EARTH, 0x9A8468, 1 - abs(2 * t - 1)), 0.05), line, lambda p: clear(p, -1), 1.3)))):
+            ("PATH", strips(PATH - PATH_HALF, PATH + PATH_HALF, 4, lambda t, k: 0.24 - 0.38 * abs(2 * t - 1) ** 3, lambda t, k: tone(mix(EARTH, 0x9A8468, 1 - abs(2 * t - 1)), 0.05), line, lambda p: clear(p, -1), 1.3)))):
         for (a, b), s in sorted(cells.items()):
             o = np.array([(a + 0.5) * 96, round(float(np.mean([v[1] for v in s.verts]))), (b + 0.5) * 96])
             s.verts = [tuple(np.subtract(v, o)) for v in s.verts]
@@ -536,6 +598,8 @@ def main():
         if not ok or near_gate(p) < 44 or not clear(p, 2) or rng.random() > 0.62 * thick:
             continue
         what = rng.choice(("BUSH", "TUFT"), p=(0.4, 0.6))
+        if built(p[None])[0] < (2.2 if what == "BUSH" else 0.9):
+            continue
         kit.place(f"WO_{what}_{rng.integers(3)}", *p, rng.uniform(0, 360), sink=0.12, scale=round(rng.uniform(0.75, 1.2), 2))
         count += 1
     for k, (o, out, ok) in enumerate(line):  # grass beside the path
@@ -562,7 +626,7 @@ def main():
 
     def stand(mesh, p, yaw, r):
         """Beside a road, never on it or in anything's way."""
-        if not clear(p, r) or any(np.hypot(*(p - q)) < r + d for q, d in stood) or (np.hypot(city.roads[:, 0] - p[0], city.roads[:, 1] - p[1]) - city.roads[:, 2]).min() < r + 0.6:
+        if not clear(p, r) or built(p[None])[0] < r + 4 or any(np.hypot(*(p - q)) < r + d for q, d in stood) or (np.hypot(city.roads[:, 0] - p[0], city.roads[:, 1] - p[1]) - city.roads[:, 2]).min() < r + 0.6:
             return False
         stood.append((p, r))
         kit.place(mesh, *p, yaw, sink=0.08)
@@ -574,7 +638,7 @@ def main():
         for mesh, r, turned_, spots in (("WO_SENTRY", 2.9, 0, ((1, 22), (-1, 22))), ("WO_LAMP", 1.2, None, ((1, 34), (-1, 34))), ("WO_LAMP", 1.2, None, ((1, 56), (-1, 56))), ("WO_NOTICES", 3, -90, ((1, 42), (1, 46))),
                                         ("WO_HITCHING", 5, 90, ((-1, 45), (-1, 49))), ("WO_WAYSTONE", 1.9, -60, ((-1, 63), (1, 66)))):
             for side, ahead in spots:
-                for off in np.arange(10, 40, 0.8):  # as near the road as there is room
+                for off in np.arange(14 if mesh == "WO_SENTRY" else 10, 40, 0.8):  # as near the road as there is room
                     p = o + out * ahead + along * side * off
                     yaw = g["yaw"] + ((-90 * side) if turned_ is None else turned_ if mesh != "WO_NOTICES" else -90 * side)
                     if stand(mesh, p, yaw, r):
@@ -604,7 +668,7 @@ def main():
             o, out, _ = line[int((j + m * 0.17) * step) % len(line)]
             ahead = line[(int((j + m * 0.17) * step) + 2) % len(line)][0] - o
             p, r = o + out * (CALLED + 0.9 * m), (3.4 + size) if m == 0 else 0.8
-            if not clear(p, r) or any(np.hypot(*(p - g)) < 60 and abs((p - g) @ across) < 13 + r for g, across in doors) or (np.hypot(city.roads[:, 0] - p[0], city.roads[:, 1] - p[1]) - city.roads[:, 2]).min() < r + 1 or any(np.hypot(*(p - q)) < r + d for q, d in stood) or min(np.hypot(*(p - q)) for q in plots) < 30:
+            if not clear(p, r) or built(p[None])[0] < r + 5 or any(np.hypot(*(p - g)) < 60 and abs((p - g) @ across) < 13 + r for g, across in doors) or (np.hypot(city.roads[:, 0] - p[0], city.roads[:, 1] - p[1]) - city.roads[:, 2]).min() < r + 1 or any(np.hypot(*(p - q)) < r + d for q, d in stood) or min(np.hypot(*(p - q)) for q in plots) < 30:
                 if m == 0:
                     break
                 continue
@@ -618,15 +682,24 @@ def main():
     print("STANDING called stones, low, middle, tall:", ring)
 
     # The lawns inside the walls: a tree to sit under, a bed of flowers, and a good deal of grass left open.
-    s, v = apple_tree()
-    kit.mesh("WO_SHADE", s, smooth=50)
-    for m in pieces(kit, "WO_SHADE_LEAVES", v, solid=False, anim="Foliage", pivot=(0.2, 6, 0.1)):
-        kit.fit("WO_SHADE", m)
+    def look(p):
+        """Which of LOOKS grows at a place."""
+        t = float(hill.touched(*np.array([p]).T)[0]) if TOUCHED else 0
+        return "dusk" if t > 0.6 else "turning" if t > 0.24 else "green"
+
+    tree_ = {}
+    for name in LOOKS:
+        s, v = apple_tree(name)
+        tree_[name] = "WO_SHADE" + ("" if name == "green" else f"_{name.upper()}")
+        kit.mesh(tree_[name], s, smooth=50)
+        for m in pieces(kit, f"{tree_[name]}_LEAVES", v, solid=False, anim="Foliage", pivot=(0.2, 6, 0.1)):
+            kit.fit(tree_[name], m)
     kit.mesh("WO_SEAT", round_seat())
-    s, v = flower_bed()
-    kit.mesh("WO_FLOWERS", s)
-    for m in pieces(kit, "WO_FLOWERS_GREEN", v, solid=False, anim="Sway"):
-        kit.fit("WO_FLOWERS", m)
+    for name, end in (("green", ""), ("dusk", "_DUSK")):
+        s, v = flower_bed(name)
+        kit.mesh(f"WO_FLOWERS{end}", s)
+        for m in pieces(kit, f"WO_FLOWERS{end}_GREEN", v, solid=False, anim="Sway"):
+            kit.fit(f"WO_FLOWERS{end}", m)
     lawn = {}
     lots = np.array([at_ for at_, *_ in streets.LOTS])
     spots = np.array([(x, z) for x in range(-900, 460, 9) for z in range(440, 1760, 9)], float)
@@ -635,6 +708,11 @@ def main():
     angle = np.arctan2(*q.T)
     ok = (hill.in_town(*spots.T) > 17) & (hill.scar(*spots.T) < -6) & (hill.above(*spots.T) < -8) & (np.hypot(*(spots - hill.HILL).T) > hill.BANK + 16) & (streets.paved(spots) < -6.1)
     ok &= np.min([np.hypot(*(spots - PLOTS[n][0]).T) for n in ("garden", "orchard", "meadow")], 0) > 42
+    ok &= np.hypot(*(spots - PLOTS["grove"][0]).T) > 52
+    apart = built(spots)
+    t = np.clip((spots - hill.PLAZA) @ (hill.GATE - hill.PLAZA) / ((hill.GATE - hill.PLAZA) @ (hill.GATE - hill.PLAZA)), 0, 1)
+    avenue = np.hypot(*(spots - hill.PLAZA - t[:, None] * (hill.GATE - hill.PLAZA)).T)  # the way to the castle and what lines it stay clear
+    ok &= (apart > 13) & (avenue > 58)
     ok &= np.min([np.hypot(*(spots - o).T) for o in lots], 0) > 21
     for r in streets.PLAN["rows"]:  # a shrine is seen from across its street, with no tree before it
         if r["kind"] == "faith":
@@ -646,11 +724,48 @@ def main():
         if all(np.hypot(*(p - q)) > room + d for q, d in stood):
             stood.append((p, 5))
             grow = round(rng.uniform(1.25, 1.55), 2)
-            kit.place(kind, *p, math.degrees(a) + (90 if kind == "WO_FLOWERS" else rng.uniform(0, 360)), sink=0.05, scale=1.0 if kind == "WO_FLOWERS" else grow)
+            grows = look(p)
+            kit.place(tree_[grows] if kind == "WO_SHADE" else kind + ("_DUSK" if grows == "dusk" else ""), *p, math.degrees(a) + (90 if kind == "WO_FLOWERS" else rng.uniform(0, 360)), sink=0.05, scale=1.0 if kind == "WO_FLOWERS" else grow)
             if kind == "WO_SHADE" and rng.random() < 0.6:
                 kit.place("WO_SEAT", *p, 0, sink=0.05)
             lawn[kind] = lawn.get(kind, 0) + 1
     print("LAWN TRADES", lawn)
+
+    # What the castle does to the grass: sharp dark blades in loose drifts, few in the town and more the nearer the moat is.
+    kit.grade = None  # in the castle's own violet, not in the outer town's colours
+    for k in range(3):
+        kit.mesh(f"WO_BLADES_{k}", blades(140 + k), solid=False, anim="Sway")
+        kit.mesh(f"WO_TURF_{k}", turf(150 + k), solid=False)
+    kit.grade = th.outer
+    much = hill.touched(*spots.T)
+    ok = (hill.in_town(*spots.T) > 14) & (hill.scar(*spots.T) < -4) & (np.hypot(*(spots - hill.HILL).T) > hill.BANK + 5) & (np.abs(hill.above(*spots.T)) > 9) & (streets.paved(spots) < -3)
+    ok &= np.min([np.hypot(*(spots - o).T) for o in lots], 0) > 20
+    ok &= np.min([np.hypot(*(spots - PLOTS[n][0]).T) for n in ("garden", "orchard", "meadow", "grove")], 0) > 40
+    ok &= (much > 0.22) & (apart > 6) & (avenue > 74) & (hill.above(*spots.T) < -9) & TOUCHED  # the upper city is all stone
+
+    def bare(o):
+        """May grass stand here: on open ground, clear of every street and of what stands already."""
+        q = np.array([o])
+        return streets.paved(q)[0] < -2 and hill.scar(*q.T)[0] < -3 and hill.above(*q.T)[0] < -9 and built(q)[0] > 3 and np.hypot(*(o - hill.HILL)) > hill.BANK + 4 and all(np.hypot(*(o - p)) > d + 1.5 for p, d in stood)
+    grown, drifts = [0, 0], []
+    for p, t in zip(spots[ok], much[ok]):  # a drift is a long loose patch, tall in its heart and thin at its ends; between drifts the ground is bare
+        if any(np.hypot(*(p - q)) < 104 - 30 * t + r for q, r in drifts) or rng.random() > 0.15 + 0.85 * t:
+            continue
+        long, way = 5 + 19 * t * rng.uniform(0.55, 1.1), rng.uniform(0, math.pi)
+        drifts.append((p, long))
+        for _ in range(int(3 + 1.3 * t * long)):  # short turf under the blades, reaching further out than they do
+            o = p + rng.normal(0, 0.62, 2) * long
+            if bare(o):
+                kit.place(f"WO_TURF_{rng.integers(3)}", *o, rng.uniform(0, 360), sink=0.06, scale=round(rng.uniform(0.8, 1.35), 2))
+                grown[1] += 1
+        for _ in range(int(1 + 0.95 * t * long)):
+            a, b = rng.normal(0, 0.42), rng.normal(0, 0.42)
+            o = p + (a * math.sin(way) + b * 0.36 * math.cos(way), a * math.cos(way) - b * 0.36 * math.sin(way)) * np.array(long)
+            heart = math.exp(-1.6 * (a * a + b * b))
+            if bare(o):
+                kit.place(f"WO_BLADES_{rng.integers(3)}", *o, rng.uniform(0, 360), sink=0.12, scale=round((0.22 + 0.62 * t * heart) * rng.uniform(0.85, 1.2), 2))
+                grown[0] += 1
+    print("STANDING touched grass, drifts, clumps, turf:", len(drifts), grown)
 
     # The four plots.
     kit.mesh("WO_HURDLE", hurdle())
@@ -665,7 +780,7 @@ def main():
     kit.fit("WO_SCARECROW", "WO_HAT", (0, 5.75, 0))
     kit.mesh("WO_HIVE", hive())
     pieces(kit, "WO_RICK", hayrick())
-    s, v = apple_tree()
+    s, v = apple_tree(look(PLOTS["orchard"][0]))
     kit.mesh("WO_APPLE", s, smooth=50)
     leaves = pieces(kit, "WO_APPLE_LEAVES", v, solid=False, anim="Foliage", pivot=(0.2, 6, 0.1))
     for m in leaves:
@@ -729,8 +844,9 @@ def main():
     for a, b, k in ((-19, -7.5, 1.05), (-8.6, -9.5, 0.95), (3.5, -7.6, 1.1), (15.5, -9, 0.9), (20.6, 3.4, 1.0)):
         t("WO_RICK", a, b, 47 * a, k, 0.3)
     t("WO_HAY_CART", -6.4, 4.6, 118), t("WO_STORES", 11.0, 9.6, -30)
+    kit.mesh("WO_STUBBLE", tuft(53, 0x8E8566, 0xB7A36E), solid=False, anim="Sway")  # what the scythe left
     for k in range(26):
-        t(f"WO_TUFT_{k % 3}", rng.uniform(-26, 26), rng.uniform(-3, 14), rng.uniform(0, 360), 0.8)
+        t("WO_STUBBLE", rng.uniform(-26, 26), rng.uniform(-3, 14), rng.uniform(0, 360), 0.8)
     t = plot("camp")
     t("WO_TENT_0", -13.5, -5, 24), t("WO_TENT_1", 0, -10.5, 0), t("WO_TENT_2", 13.5, -5.4, -26)
     t("WO_FIRE", 0, 3.6, 12), t("WO_CART", -19, 9.4, 150), t("WO_CART", 19.4, 10.6, -140), t("WO_STORES", 8.4, 2.4, 10), t("WO_LOGS", -7.6, 1.6, 70), t("WO_HITCHING", 2, 16.4, 180)

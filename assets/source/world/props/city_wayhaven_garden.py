@@ -2,24 +2,37 @@
 
 A hedge that was clipped into a bear has got bored and gone fishing. The watering can that tends it works on its own, and a stretch of garden wall is
 still putting itself together. Unlike the rest of the city it has rounded shapes and Roblox's own surfaces (leaf, slate, wood, earth), so that both ways
-can be compared in one place. Stands on open level ground east of the plaza and faces it. The bear, the can and the wall are the town's own ideas.
+can be compared in one place. Stands on level ground west of the plaza, in the wedge between two lanes, and faces it. The bear, the can and the wall are the town's own ideas.
 """
 import math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from palettes import WARM
+import city_wayhaven_streets as streets
 import townhouse as th
+from city_wayhaven_outside import PLOTS
 from prop_tools import Set, Shape, ground, turn
 from sculpt_tools import ball, curve, leaf, mix, scatter, sculpt, sheet, stone, tube
 
-AT = np.array([-124.0, 735.0])  # open ground: 62 studs or more from any building, 34 from any road
-YAW = -77.7  # the front, +Z, looks at the plaza
+AT, YAW = np.array(PLOTS["grove"][0], float), PLOTS["grove"][1]  # the front, +Z, looks at the plaza
 LIGHT = 0x2C9FD6
 HEDGE, HEDGE_DARK, HEDGE_TIP, MOSS = 0x4C8F35, 0x24552A, 0x86BE4C, 0x9CB25A
 WOOD, WOOD_DARK, STONE, IRON, GOLD = 0x8A5A36, 0x5E3B26, 0x9C9AA6, 0x4B5A78, 0xD9A23C
 POND = np.array([9.0, 15.0])
 POND_R = 9.0
-PATH = [(1, 47), (-1, 37), (-8, 29), (-12, 18), (-7, 7), (4, 2), (16, 3), (24, 11), (25, 22), (15, 30), (4, 31), (-6, 29)]
+PATH = [(-34, 50), (-20, 51), (-8, 50), (0, 46), (-1, 37), (-8, 29), (-12, 18), (-7, 7), (4, 2), (16, 3), (24, 11), (25, 22), (15, 30), (4, 31), (-6, 29)]
+
+
+LANES = [(np.array(a, float), np.array(b, float)) for a, b in streets.lanes()]
+
+
+def calm(color, name=""):
+    """The outer town's scheme, with the greens taken down to the grass of the country round it."""
+    r, g, b = color >> 16, color >> 8 & 255, color & 255
+    if g > r and g > b * 1.15:
+        mean = (r + g + b) / 3
+        return sum(int(max(0, min(255, (mean + (v - mean) * 0.74) * 0.84))) << s for v, s in ((r, 16), (g, 8), (b, 0)))
+    return th.outer(color, name)
 
 
 def wobble(x, z, seed=0.0):
@@ -384,12 +397,15 @@ def floor(kit):
 
     def lawn(px, pz):
         far = math.hypot(px * 1.02, pz - 1)
-        return min(41 + 1.6 * wobble(px, pz, 2) - far, math.hypot(px - POND[0], pz - POND[1]) - POND_R + 0.6)
+        return min(37 + 1.6 * wobble(px, pz, 2) - far, math.hypot(px - POND[0], pz - POND[1]) - POND_R + 0.6)
 
     def earth(px, pz):
-        return min(3.6 + 0.7 * wobble(px * 2, pz * 2, 1) - to_path(px, pz), math.hypot(px - POND[0], pz - POND[1]) - POND_R + 0.4)
+        w = turn((px, 0, pz), YAW)  # the way in ends at the kerb of the lane
+        p = AT + (w[0], w[2])
+        lane = min(np.hypot(*(p - a - np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1) * (b - a))) for a, b in LANES) - 9.3
+        return min(lane, 3.6 + 0.7 * wobble(px * 2, pz * 2, 1) - to_path(px, pz), math.hypot(px - POND[0], pz - POND[1]) - POND_R + 0.4)
     grass = sheet(lawn, 45, at, YAW, lambda px, pz: mix(0x5DA83C, 0x86C24E, 0.5 + 0.22 * wobble(px, pz)), 1.75, 0.22)
-    soil = sheet(earth, 49, at, YAW, lambda px, pz: mix(0xA67C50, 0xC79E6C, 0.5 + 0.25 * wobble(px * 1.5, pz * 1.5)), 1.45, 0.42)
+    soil = sheet(earth, 58, at, YAW, lambda px, pz: mix(0xA67C50, 0xC79E6C, 0.5 + 0.25 * wobble(px * 1.5, pz * 1.5)), 1.45, 0.42)
     kit.mesh("WG_LAWN", grass, solid=False, surface="Grass", smooth=80)
     kit.mesh("WG_EARTH", soil, solid=False, surface="Ground", smooth=80)
     r, flags, n = np.random.default_rng(17), Shape(), 0
@@ -435,7 +451,7 @@ def floor(kit):
 
 def main():
     kit = Set("city_wayhaven_garden")
-    kit.grade = th.outer  # the outer town has its own colours
+    kit.grade = calm  # the outer town has its own colours
     floor(kit)
     pond(kit)
     bear(kit)

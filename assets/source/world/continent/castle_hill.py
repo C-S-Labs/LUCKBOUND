@@ -276,7 +276,7 @@ def touch(x, z, col):
     dark too, like the stone of the houses on it."""
     t, green = touched(x, z), ramp((col[:, 1] - np.maximum(col[:, 0], col[:, 2]) + 0.01) / 0.07)
     light = np.clip(col.mean(1) / 0.36, 0.75, 1.25)[:, None]
-    stops = np.array([[0.26, 0.34, 0.27], [0.23, 0.28, 0.31], [0.24, 0.24, 0.32], [0.28, 0.24, 0.37]])
+    stops = np.array([[0.26, 0.34, 0.27], [0.25, 0.28, 0.30], [0.24, 0.24, 0.32], [0.28, 0.24, 0.37]])
     new = np.stack([np.interp(t, (0.1, 0.4, 0.7, 1.0), stops[:, k]) for k in range(3)], 1) * light
     col = col + (new - col) * (green * ramp(t / 0.3))[:, None]
     soil = (1 - green) * ramp(in_town(x, z) / 12) * 0.85

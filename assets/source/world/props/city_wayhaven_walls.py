@@ -12,9 +12,9 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 import castle_hill as hill
-import city_wayhaven_homes as homes
+import city_wayhaven_streets as streets
 import townhouse as th
-from fittings import pieces
+from fittings import OAK, block as fittings_block, pieces
 from sculpt_tools import mix
 from city_wayhaven import DARK, GOLD, INDIGO, PALE, SLAB, STONE, VIOLET, crystal, face, hoop, horn, lathe, shade, star, tone
 
@@ -24,6 +24,7 @@ LOW_FOOT, HIGH_FOOT = 24, 27  # how far a wall piece reaches below its own zero
 RISE = 3.2  # the most one wall piece may stand above the next
 LOW_LONG, HIGH_LONG = (17.1, 18.3, 19.4, 21), (12.1, 13.4, 15.7)  # wall pieces are made in these lengths
 CLEAR_FRONT = 26  # nothing stands this far in front of a counter
+GARDEN = (-124, 735), 50  # city_wayhaven_garden.py stands here and brings its own
 rng = np.random.default_rng(31)
 
 
@@ -538,7 +539,19 @@ def falls():
 
 
 def bench():
-    return th.settle_(homes.bench())
+    """Room for two 5-stud players side by side, arms and all: 8.4 long, the seat 1.65 up and 2 deep, the back to their shoulders. +Z is the front."""
+    s = Shape()
+    for x in (-3.75, 3.75):
+        s.hull([(x + a, y, z) for a in (-0.3, 0.3) for y, z in ((-0.6, 1.15), (-0.6, -1.25), (1.35, 0.95), (1.35, -1.15))], tone(th.PLINTH, 0.04))
+        for (y0, z0, d0), (y1, z1, d1) in zip(((1.2, -1.1, 0.42), (2.6, -1.35, 0.32), (3.7, -1.7, 0.2)), ((2.6, -1.35, 0.32), (3.7, -1.7, 0.2), (4.7, -1.75, 0.03))):
+            s.hull([(x + a, y, z + d * e) for a in (-0.22, 0.22) for y, z, d in ((y0, z0, d0), (y1, z1, d1)) for e in (-1, 1)], GOLD if y1 > 4 else th.STONE_PALE)
+        s.hull([(x + a, y, z) for a in (-0.36, 0.36) for y, z in ((1.35, 1.05), (1.35, -1.2), (1.5, 1.05), (1.5, -1.2))], GOLD)
+    s.hull([(x, y, z) for x in (-3.5, 3.5) for y, z in ((0.55, -0.15), (0.55, 0.15), (1.0, -0.15), (1.0, 0.15))], th.PLINTH)
+    for i in range(4):
+        fittings_block(s, (0, 1.57, -0.78 + i * 0.52), (8.4, 0.18, 0.46), tone(OAK, 0.05), 0.05)
+    for i in range(3):
+        fittings_block(s, (0, 2.25 + i * 0.56, -1.05 - i * 0.16), (8.1, 0.46, 0.16), tone(OAK, 0.05), 0.05, pitch=-15)
+    return th.settle_(s)
 
 
 def planter():
@@ -705,6 +718,24 @@ def flag():
     return s.add(star(2.0, (GOLD, PALE), 8, 0.35, 0.25, flat=False), (0, -5.4, 0.55))
 
 
+def slot_gate():
+    """Shuts the slot between two rows of houses: two leaning posts and a grille of spears, +Z faces out.
+    3.2 wide: the slot is 3.4 between the deepest houses, and a post may not come through into a room."""
+    s = Shape()
+    for side in (-1, 1):
+        s.hull([(side * x, y, z) for x, y in ((1.05, -4), (1.55, -4), (1.05, 6.5), (1.55, 7.4)) for z in (-0.7, 0.7)], tone(th.PLINTH, 0.04))
+        s.hull([(side * x, y, z) for x, y in ((0.95, 5.6), (1.6, 5.6), (0.95, 6.1), (1.6, 6.1)) for z in (-0.82, 0.82)], GOLD)
+        s.hull([(side * 1.05, 6.4, -0.6), (side * 1.55, 6.4, -0.6), (side * 1.05, 6.4, 0.6), (side * 1.55, 6.4, 0.6), (side * 1.4, 7.8, -0.3), (side * 1.4, 7.8, 0.5), (side * 0.7, 10.4, 0.2)], th.STONE_PALE)
+    s.box((0, 0.1, 0), (2.2, 0.9, 1.1), th.PLINTH)
+    for k in range(3):
+        x, high = (k - 1) * 0.58, 7.4 - 0.7 * abs(k - 1)
+        s.box((x, (0.5 + high) / 2, 0), (0.2, high - 0.5, 0.2), 0x3E4250)
+        s.hull([(x + a, high + b, c) for a, b, c in ((-0.24, 0, 0), (0.24, 0, 0), (0, 0, 0.16), (0, 0, -0.16), (0, 1.3, 0), (0, -0.3, 0))], GOLD)
+    for y in (1.3, 5.4):
+        s.box((0, y, 0), (2.2, 0.26, 0.34), 0x3E4250)
+    return s.add(star(0.8, (GOLD, shade(GOLD, 0.8)), 8, 0.35, 0.2, flat=False), (0, 3.5, 0.2))
+
+
 def pedestal(s, wide, deep, high=6.0):
     for y0, y1, grow, c in ((-7, 0.8, 0.9, DARK), (0.8, 1.6, 0.6, GOLD), (1.6, high - 1, 0, STONE), (high - 1, high, 0.5, PALE)):
         s.hull([(x * (wide / 2 + grow), y, z * (deep / 2 + grow - 0.9 * (abs(x) > 0.9))) for x in (-1, 1) for z in (-1, 1) for y in (y0, y1)]
@@ -824,7 +855,8 @@ def edging(p, q, first, last, half=hill.ROAD_HALF):
 
 
 def compass():
-    """The star in the plaza's paving: four broad rays, the first along the King's road, four lesser ones, and rings of small slabs."""
+    """The star in the plaza's paving: four broad rays, the first along the King's road, four lesser ones, and rings of small slabs.
+    All of it is let into the floor: no higher than the paving round it, so nobody runs over a bump."""
     s, P = Shape(), hill.PLAZA
     base, start = math.atan2(*hill.UP), 20.6
 
@@ -833,17 +865,17 @@ def compass():
     for r, w, count, pick in ((23, 3.6, 40, (INDIGO, shade(INDIGO, 1.2))), (35.5, 1.1, 72, (GOLD,)), (38.2, 2.6, 72, (STONE, PALE, STONE, VIOLET)), (55.4, 2, 104, (PALE, STONE))):
         for k in range(count):  # the rings lie just under the rays
             t = [base + 2 * math.pi * (k + e) / count for e in (0.03, 0.97)]
-            lay(s, [at(a, r + d) for a in t for d in (-w / 2, w / 2)], 0.25, tone(pick[k % len(pick)], 0.05))
+            lay(s, [at(a, r + d) for a in t for d in (-w / 2, w / 2)], 0.19, tone(pick[k % len(pick)], 0.05))
     for k in range(8):
-        far, wide, pair = (53, 7.4, (GOLD, shade(GOLD, 0.78))) if k % 2 == 0 else (44, 6, (VIOLET, INDIGO))
+        far, wide, pair = (53, 7.4, (GOLD, shade(GOLD, 0.93))) if k % 2 == 0 else (44, 6, (VIOLET, INDIGO))
         a, cut = base + math.pi * k / 4, np.linspace(start, far, 7)
         for r0, r1 in zip(cut, cut[1:]):
             w0, w1 = (math.atan(wide * (far - r) / (far - start) / r) for r in (r0, r1))
             for side in (-1, 1):
-                lay(s, [at(a, r0), at(a, r1), at(a + side * w0, r0)] + ([at(a + side * w1, r1)] if w1 > 0.002 else []), 0.36, pair[side > 0])
+                lay(s, [at(a, r0), at(a, r1), at(a + side * w0, r0)] + ([at(a + side * w1, r1)] if w1 > 0.002 else []), 0.23, pair[side > 0])
     for k in range(8):  # small stars between the rays
         a = base + math.pi * (k + 0.5) / 4
-        lay(s, [at(a, 44), at(a, 51), at(a - 0.035, 47), at(a + 0.035, 47)], 0.3, INDIGO)
+        lay(s, [at(a, 44), at(a, 51), at(a - 0.035, 47), at(a + 0.035, 47)], 0.21, INDIGO)
     return s
 
 
@@ -857,7 +889,7 @@ class City:
         roads = json.loads((plan / "places.json").read_text(encoding="utf-8"))["roads"].values()
         self.roads = np.array([(p[0] * 16, -p[1] * 16, r["width"] / 2) for r in roads for p in r["points"]])
         near = np.hypot(self.roads[:, 0] - hill.PLAZA[0], self.roads[:, 1] - hill.PLAZA[1]) < 900
-        self.roads, self.used = self.roads[near], []
+        self.roads, self.used, self.lanes = self.roads[near], [], streets.lanes()
         g = next(g for g in self.plan["gates"] if g["name"] == "Upper gate")
         a = math.radians(g["yaw"])
         self.gate, self.through = np.array(g["at"]), np.array([math.sin(a), math.cos(a)])
@@ -869,8 +901,12 @@ class City:
         """Room round p for something this wide: off every road, off every house, and before nobody's door or counter."""
         square = np.hypot(p[0] - hill.PLAZA[0], p[1] - hill.PLAZA[1]) < 58  # on the plaza only the ways into it stay clear
         off = self.kings(p) if square else hill.off_way(*p)
-        if (np.hypot(self.roads[:, 0] - p[0], self.roads[:, 1] - p[1]) - self.roads[:, 2]).min() < r + 1 or off < r + 0.8:
+        if off < r + 0.8 or np.hypot(*(np.array(p) - GARDEN[0])) < GARDEN[1] + r:
             return False
+        for a, b in self.lanes:
+            t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            if np.hypot(*(p - a - t * (b - a))) < 9.5 + r + 0.2:
+                return False
         t = np.clip((p - hill.STAIR) @ (hill.FORT - hill.STAIR) / ((hill.FORT - hill.STAIR) @ (hill.FORT - hill.STAIR)), 0, 1)
         if np.hypot(*(p - hill.STAIR - t * (hill.FORT - hill.STAIR))) < 26 + r:  # the grand stair up to the bridge fort
             return False
@@ -1081,11 +1117,6 @@ def main():
         count[what] = count.get(what, 0) + bool(ok)
         return ok
     ring = lambda r, deg: P + r * np.array([math.sin(math.radians(deg)), math.cos(math.radians(deg))])  # noqa: E731
-    # Seats, trees and lamps stand only between the ways in: every road into the plaza stays open.
-    for deg in range(0, 360, 2):
-        tally("bench", stand("WL_BENCH", ring(46, deg), 3.6, deg + 180))
-    for deg in range(0, 360, 2):
-        tally("planter", stand("WL_PLANTER", ring(55.5, deg), 3.6, deg * 7))
     lamps = []
 
     def lamp_at(p, yaw, apart):
@@ -1093,11 +1124,24 @@ def main():
             lamps.append(np.array(p))
             return True
         return False
-    for r in (50, 47, 57, 61):
-        for deg in range(0, 360, 2):
-            tally("plaza lamp", lamp_at(ring(r, deg), deg + 180, 26))
+    # Between every two ways into the square stands one group, the same on both sides of its middle: a lamp, trees beside it, a seat before each tree.
+    ways = sorted([(face(hill.UP) % 360, 34)] + [(face(a - P) % 360, 9.5) for a, _ in city.lanes])
+    for (a, w0), (b, w1) in zip(ways, ways[1:] + [(ways[0][0] + 360, ways[0][1])]):
+        a, b = a + math.degrees(math.asin((w0 + 4) / 55)), b - math.degrees(math.asin((w1 + 4) / 55))
+        mid, room = (a + b) / 2, (b - a) / 2
+        if room < 0:
+            continue
+        tally("plaza lamp", lamp_at(ring(57, mid), mid + 180, 12))
+        for off in (9.5, 19, 28.5):
+            both_ = [ring(56.5, mid + side * off) for side in (-1, 1)]
+            if off + 2 < room and all(city.free(p, 3.6) for p in both_):
+                seats = False
+                for side, p in zip((-1, 1), both_):
+                    tally("planter", stand("WL_PLANTER", p, 3.6, mid + side * off * 7))
+                    if off != 19 and all(city.free(ring(45, mid + e * (off - 1.5)), 4.2) for e in ((-1, 1) if side < 0 else (1,))) and (side < 0 or seats):
+                        seats = tally("bench", stand("WL_BENCH", ring(45, mid + side * (off - 1.5)), 4.2, mid + side * (off - 1.5) + 180))
 
-    # The King's road: statues first, then lamps and banners in turn on both sides.
+    # The King's road: statues first, then lamps and banners, always one on each side.
     legs = list(zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:], hill.KINGS_HALF))
 
     def beside(step, off):
@@ -1122,18 +1166,29 @@ def main():
             placed.append((p, yaw))
             tally("statue", True)
     posts = []
+    for what, wish in (("road lamp", (74, 72, 76, 70, 78)), ("road lamp", (108, 106, 110, 104, 102)), ("road banner", (91, 90, 92, 89, 93, 88, 94, 86, 96))):
+        r, off = (1.3, 2.4) if what == "road lamp" else (2.1, 3.2)
+        for t in wish:
+            two = [P + hill.UP * t + hill.SIDE * side * (hill.KINGS_HALF[1] + off) for side in (-1, 1)]
+            if all(city.free(p, r) for p in two):
+                for side, p in zip((-1, 1), two):
+                    yaw = face(-hill.SIDE * side)
+                    tally(what, lamp_at(p, yaw, 5) if what == "road lamp" else stand("WL_BANNER_POST", p, r, yaw))
+                break
+        else:
+            print("NO ROOM for a pair:", what, flush=True)
     for p, yaw in beside(4, 3):
-        if np.hypot(*(p - P)) > 60 and all(np.hypot(*(p - q)) > 17 for q in posts):
+        if np.hypot(*(p - hill.HILL)) < 440 and all(np.hypot(*(p - q)) > 17 for q in posts):
             if len(posts) % 3 == 1:
                 ok = tally("road banner", stand("WL_BANNER_POST", p, 2.1, yaw))
             else:
                 ok = tally("road lamp", lamp_at(p, yaw, 17))
             if ok:
                 posts.append(p)
-    for k, leg, last in (("A", 0, 1), ("B", 1, 1), ("C", 2, 1), ("D", 5, 0.93)):
+    for k, leg, first, last in (("B", 1, 0.4, 1), ("C", 2, 0, 1), ("D", 5, 0, 0.93)):  # they begin where the avenue leaves the square
         p, q, half = legs[leg]
-        kit.mesh(f"WL_EDGE_{k}", local(edging(p, q, 0, last, half), P, base), solid=False)
-    for k in "ABCD":
+        kit.mesh(f"WL_EDGE_{k}", local(edging(p, q, first, last, half), P, base), solid=False)
+    for k in "BCD":
         put(f"WL_EDGE_{k}", P, 0, base)
 
     # The Scar, and the one way over it.
@@ -1163,6 +1218,28 @@ def main():
     for u in (-1, 1):
         for a in np.linspace(-1, 1, 6):
             tally("parade banner", stand("WL_BANNER_POST", hill.PARADE + hill.SIDE * a * (hill.PARADE_HALF[0] - 1) + hill.UP * u * (hill.PARADE_HALF[1] + 3), 2.1, face(-hill.UP * u)))
+
+    # The slots between two rows are shut at both ends.
+    kit.mesh("WL_SLOT_GATE", th.settle_(slot_gate()))
+    kit.mesh("WL_HIGH_SLOT_GATE", th.settle_(slot_gate()))
+    for p, out, upper in streets.slots():
+        put("WL_HIGH_SLOT_GATE" if upper else "WL_SLOT_GATE", p, face(out), min(ground(*(p + d * np.array((out[1], -out[0])))) for d in (-1.4, 0, 1.4)))
+        tally("slot gate", True)
+
+    # Lanes to the gates and the ring road: a lamp on this side, then one on that, never in the mouth of a street.
+    for way_, half, gap, begin in [([P, a], 9.5, 27, 100) for a, _ in city.lanes] + [(hill.RING_ROAD, 10, 34, 0)]:
+        side, since, gone = 1, gap - 12, 0
+        for p0, p1 in zip(way_[:-1], way_[1:]):
+            run = float(np.hypot(*(p1 - p0)))
+            d = (p1 - p0) / run
+            for t in np.arange(0, run, 2.0):
+                since, gone = since + 2, gone + 2
+                n = np.array((-d[1], d[0])) * side
+                p = p0 + d * t + n * (half + 2.4)
+                if since < gap or gone < begin or streets.paved(np.array([p + n * 3]))[0] > 1.5:
+                    continue
+                if tally("lane lamp", lamp_at(p, face(-n), 24 if begin else 44)):
+                    side, since = -side, 0
 
     # Street lamps: at the line between two houses, a little out from their fronts, facing the street.
     spots = []

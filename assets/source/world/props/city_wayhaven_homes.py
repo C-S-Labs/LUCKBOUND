@@ -715,19 +715,6 @@ def planter():
     return s, v
 
 
-def bench():
-    """Two stone feet and slats; the back one a little bowed."""
-    s = Shape()
-    for x in (-2.1, 2.1):
-        s.hull([(x + a, y, z) for a in (-0.2, 0.2) for y, z in ((0, 0.75), (0, -0.75), (1.2, 0.8), (1.2, -0.8))], th.PLINTH)
-        th.rail(s, [(x, 1.1, -0.7), (x, 2.2, -0.95), (x, 3.0, -1.1), (x, 3.5, -1.12)], 0.3, 0.26, BRASS)
-    for i in range(4):
-        block(s, (0, 1.2, -0.6 + i * 0.42), (5.4, 0.15, 0.36), tone(OAK), 0.04)
-    for i in range(3):
-        block(s, (0, 1.75 + i * 0.44, -0.86 - i * 0.1), (5.4, 0.36, 0.13), tone(OAK), 0.04, pitch=-12)
-    return s
-
-
 # ---------------------------------------------------------------- the set
 def lots(rows):
     """The lots this set fills, nearest the plaza first."""
@@ -887,7 +874,8 @@ def main():
     kit.mesh("WM_PLANTER", s)
     kit.mesh("WM_PLANTER_GREEN", v, solid=False, anim="Sway")
     kit.fit("WM_PLANTER", "WM_PLANTER_GREEN")
-    kit.mesh("WM_BENCH", bench())
+    import city_wayhaven_walls as walls  # the bench of the square: room for two 5-stud players
+    kit.mesh("WM_BENCH", walls.bench())
     kit.mesh("WM_BARREL", barrel(Shape(), (0, 0, 0)))
 
     every = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))["rows"]
@@ -975,12 +963,12 @@ def main():
         what = ("WM_BENCH", "WM_PLANTER", None, "WM_BARREL", "WM_PLANTER")[n % 5]
         if r["design"] == "GABLE" and what == "WM_PLANTER":
             what = "WM_BENCH"  # a climber grows in that corner
-        x = (-1 if door > 0 else 1) * (half - (4.4 if what == "WM_BENCH" else 2.6))  # tubs and casks stand at the corner, clear of the window
-        if what and abs(x - door * scale) > 7 and r["design"] not in ("ARCADE", "TURRET"):  # no room beside a tower
-            high = r["floor"] - 1.2 > min(ground(*spot(r, x + u, F + 3.4)) for u in (-1.5, 1.5))  # the foundation shows here: stand before it
-            p, q = (spot(r, x, z) for z in ((14.1, 15.4) if high else (max(F + 1.9, (F + 1.9) * scale), F + 3.6)))
-            if abs(ground(*p) - ground(*q)) < 0.8:
-                kit.place(what, *p, r["yaw"], sink=0.06)
+        x = (-1 if door > 0 else 1) * (half - (4.9 if what == "WM_BENCH" else 2.6))  # tubs and casks stand at the corner, clear of the window
+        if what and abs(x - door * scale) > (8.4 if what == "WM_BENCH" else 7) and r["design"] not in ("ARCADE", "TURRET"):  # no room beside a tower
+            wide = 3.9 if what == "WM_BENCH" else 1.2  # it stands on the street before the foundation, on the highest paving under it
+            levels = [ground(*spot(r, x + u, z)) for u in (-wide, 0, wide) for z in (13.4, 15.6)]
+            if max(levels) - min(levels) < 1.0:
+                kit.place(what, *spot(r, x, 14.6), r["yaw"], y=max(levels) + 0.12)
     kit.free(*[m for m in kit.meshes if m not in ("WM_PLANTER", "WM_BENCH", "WM_BARREL")])  # they stand at the heights worked out here
     kit.finish()
 
