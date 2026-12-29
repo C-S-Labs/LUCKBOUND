@@ -22,7 +22,7 @@ this checkout, never copied, so there is one version of every game module.
 
 | File | What it does |
 |---|---|
-| `OpenWorld.client.luau` | waits for the world, then starts the controllers with the `SHOULDER` view |
+| `OpenWorld.client.luau` | waits for the world, then starts the controllers with the `SHOULDER` view and the lens look at `FULL` (`/lens off` to compare) |
 | `OpenWorld.server.luau` | builds the remotes, starts `DebugSystem`, respawns a player at the start |
 | `PracticeSwing.luau` | click, R2 or the Swing button: `LocomotionController.strike`, a stock slash and a flat marker along the locked direction. No damage and no hit detection |
 | `KeyList.luau` | the keys, on screen |
@@ -36,5 +36,5 @@ instead of the first body. The study's `WorldCamera` script is left out; the gam
 - Commands that need a missing system (`/roll`, `/enter`, `/event`, loot and so on) answer that they are not available
   here. `/showboss` finds no boss models, because they are not mounted.
 - The walking surface exists only on the player's computer, so the server cannot find the ground: `/dummies` stand at
-  the height of the player, not on the slope.
+  the height of the player's feet, not on the slope, and a dead body drops through the ground before respawning.
 - One player at a time has been considered. Not tried on a phone.

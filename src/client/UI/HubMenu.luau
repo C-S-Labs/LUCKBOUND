@@ -257,6 +257,17 @@ local function buildSettings()
 				end
 			)
 			row.LayoutOrder = order
+		elseif entry.Kind == "option" then
+			local row = UIKit.choice(
+				panelBody,
+				entry.Label,
+				entry.Options,
+				StateController.setting(entry.Id),
+				function(value)
+					StateController.applySetting(entry.Id, value)
+				end
+			)
+			row.LayoutOrder = order
 		else
 			local row = UIKit.slider(
 				panelBody,

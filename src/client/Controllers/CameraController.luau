@@ -1,7 +1,6 @@
 --!strict
--- THE ONE OWNER OF THE CAMERA during play. Anything that wants to move it,
--- widen it or capture the mouse asks here; nothing else writes to it.
--- (The loading tour still drives its own camera before play begins.)
+-- THE ONE OWNER OF THE CAMERA, from the first frame. Anything that wants to
+-- move it, widen it or capture the mouse asks here; nothing else writes to it.
 --
 -- TWO VIEWS, numbers in GameConfig.Camera:
 --   DEFAULT   Roblox's own camera, exactly as it was, with the Left Ctrl
@@ -12,10 +11,15 @@
 --             decides where the camera STANDS.
 --
 -- WHAT OTHERS ASK FOR:
---   drive / release   take the whole camera (lock-on), and give it back
+--   drive / release   take the whole camera (lock-on, the loading tour), and
+--                     give it back
 --   kick              degrees of field of view on top (a roll)
 --   setShoulder       the Left Ctrl shoulder camera
 --   holdCursor        free the mouse while something clickable is open
+--
+-- PUSHED AGAINST A WALL, the SHOULDER view and lock-on fade the player's own
+-- body so it does not fill the picture. Never in the DEFAULT view, where
+-- Roblox does its own hiding.
 --
 -- Runs one step after lock-on, which runs one step after Roblox's camera.
 
@@ -41,9 +45,15 @@ local viewName = "DEFAULT"
 local overrides: { [string]: number } = {}
 local settings: { [string]: any } = CameraCore.resolve(GameConfig.Camera.Views.SHOULDER, overrides)
 
--- The current driver (lock-on) and where it wants the camera.
+-- The current driver and where it wants the camera. One that brings its own
+-- field of view is showing A SHOT (the loading tour): there is no play under
+-- it, so none of the play camera acts and the mouse stays free to click with.
 local driver: string? = nil
 local driverCFrame: CFrame? = nil
+local driverFov: number? = nil
+-- Since when Roblox's camera has been owed a body to follow; nil = it has one.
+local followSince: number? = nil
+local followWarned = false
 -- A framing being left: where the camera was, when, and over how long.
 local blendFrom: CFrame? = nil
 local blendStartedAt = 0
@@ -66,6 +76,16 @@ local wantPitch = false
 local followedY: number? = nil
 local reach = 0
 local sideReach = 0
+-- Straight behind the player: there is a wall behind the shoulder.
+local centred = false
+
+-- The local body being watched for the fade, what each piece of it would show
+-- without us, and the fade laid over them now.
+local FADE_CLASSES = { "BasePart", "Decal", "ParticleEmitter", "Beam", "Trail" }
+local fadeBody: Model? = nil
+local fadeParts: { [Instance]: number } = {}
+local fadeConnections: { RBXScriptConnection } = {}
+local faded = 0
 
 local castParams = RaycastParams.new()
 castParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -112,11 +132,79 @@ function CameraController.setShoulder(on: boolean): ()
 	shoulder = on
 end
 
---- Takes the whole camera for this frame and until `release`.
-function CameraController.drive(owner: string, cframe: CFrame): ()
+--- Takes the whole camera for this frame and until `release`. With a
+--- `fieldOfView` it is a shot, not play (see `driverFov`).
+function CameraController.drive(owner: string, cframe: CFrame, fieldOfView: number?): ()
 	driver = owner
 	driverCFrame = cframe
+	driverFov = fieldOfView
 	blendFrom = nil
+end
+
+--- Puts Roblox's camera on the player's body. False while there is none.
+---
+--- `Custom` IS ASSERTED, NEVER RESTORED. On a first join anything read before
+--- Roblox's camera has started says `Fixed`, and putting that back left a
+--- camera that followed nobody until the first respawn (third Studio walk).
+---
+--- The subject has to be named too: while a shot held the camera as Scriptable
+--- Roblox's script never pointed it at anybody, and `Custom` with no subject
+--- sits where it was left. So the type changes only once there is a body.
+local function follow(): boolean
+	local camera = Workspace.CurrentCamera
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not camera or not humanoid then
+		return false
+	end
+	camera.CameraSubject = humanoid
+	camera.CameraType = Enum.CameraType.Custom
+	followSince = nil
+	return true
+end
+
+--- From now on the camera owes itself a body: tried every frame until one is
+--- there, because the character is usually still loading when this is asked.
+local function wantFollow()
+	followSince = os.clock()
+	followWarned = false
+end
+
+local function stepFollow()
+	local since = followSince
+	if not since or driver or follow() then
+		return
+	end
+	if not followWarned and os.clock() - since > GameConfig.Camera.FollowWarnSeconds then
+		followWarned = true
+		warn("[Camera] still waiting for a body to follow")
+	end
+end
+
+local function stepFieldOfView(camera: Camera)
+	local shot = driverFov
+	if shot then
+		-- Every frame, because the engine can replace the camera object when a
+		-- character spawns and the new one has a field of view of its own.
+		savedFov = savedFov or camera.FieldOfView
+		camera.FieldOfView = shot
+		return
+	end
+	local kicked = next(kicks) ~= nil
+	if not applied and not kicked then
+		if savedFov then
+			camera.FieldOfView = savedFov
+			-- Kept until there is a body, for the same reason: the camera that
+			-- follows it may not be the one the shot was filmed with.
+			if not followSince then
+				savedFov = nil
+			end
+		end
+		return
+	end
+	local own = savedFov or camera.FieldOfView
+	savedFov = own
+	camera.FieldOfView = CameraCore.fieldOfView(if applied then settings.Fov else own, kicks)
 end
 
 --- Gives the camera back, easing over `seconds` (0 or nil snaps). Ignored
@@ -125,8 +213,10 @@ function CameraController.release(owner: string, seconds: number?): ()
 	if driver ~= owner then
 		return
 	end
+	local shot = driverFov ~= nil
 	driver = nil
 	driverCFrame = nil
+	driverFov = nil
 	local camera = Workspace.CurrentCamera
 	if camera then
 		if seconds and seconds > 0 then
@@ -134,8 +224,17 @@ function CameraController.release(owner: string, seconds: number?): ()
 			blendStartedAt = os.clock()
 			blendSeconds = seconds
 		end
-		if camera.CameraType == Enum.CameraType.Scriptable then
+		if not shot and camera.CameraType == Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Custom
+		end
+	end
+	if shot then
+		-- Now if there is a body; if not, the last frame of the shot holds
+		-- (still Scriptable) until stepFollow finds one.
+		wantFollow()
+		follow()
+		if camera then
+			stepFieldOfView(camera)
 		end
 	end
 end
@@ -162,7 +261,8 @@ local function enterShoulder(camera: Camera)
 	settleFrames = GameConfig.Camera.ZoomSettleFrames
 	wantPitch = true
 	followedY = nil
-	reach, sideReach = settings.Distance, settings.Side
+	reach, sideReach = settings.Distance, math.abs(settings.Side)
+	centred = false
 	applyZoomLimits()
 end
 
@@ -238,14 +338,18 @@ local function refreshFilter(now: number)
 	castParams.FilterDescendantsInstances = ignore
 end
 
---- How far a camera-sized ball gets from `from` along `offset`.
+--- How far a camera-sized ball gets from `from` along `offset`, stopping a
+--- skin short of whatever it meets. Looks a skin further than it goes, so a
+--- wall just past the end keeps its gap too.
 local function clearAlong(from: Vector3, offset: Vector3): number
+	local tune = GameConfig.Camera
 	local length = offset.Magnitude
 	if length < 1e-3 then
 		return 0
 	end
-	local hit = Workspace:Spherecast(from, GameConfig.Camera.CastRadius, offset, castParams)
-	return if hit then math.min(hit.Distance, length) else length
+	local cast = offset.Unit * (length + tune.WallSkin)
+	local hit = Workspace:Spherecast(from, tune.CastRadius, cast, castParams)
+	return CameraCore.clearance(if hit then hit.Distance else nil, length, tune.WallSkin)
 end
 
 --- Where the SHOULDER view stands this frame, or nil with nobody to follow.
@@ -279,16 +383,126 @@ local function shoulderPose(camera: Camera, dt: number): (CFrame?, CFrame?)
 	-- shoulder, a wall behind shortens the reach.
 	local right = rotation.RightVector * settings.Side
 	local sideClear = clearAlong(pivot, right)
-	sideReach = CameraCore.reach(sideReach, sideClear, dt, tune.ReturnSeconds)
-	local at = if right.Magnitude > 1e-3 then pivot + right.Unit * sideReach else pivot
+	sideReach = CameraCore.side(sideReach, sideClear, centred, dt, tune.ReturnSeconds)
+	local out = if right.Magnitude > 1e-3 then right.Unit else Vector3.zero
+	local at = pivot + out * sideReach
 
 	local _, high = CameraCore.zoomRange(settings)
 	local zoom = (camera.CFrame.Position - camera.Focus.Position).Magnitude
 	local wanted = if settleFrames > 0 then settings.Distance else math.min(zoom, high)
 	local back = -rotation.LookVector
-	reach = CameraCore.reach(reach, clearAlong(at, back * wanted), dt, tune.ReturnSeconds)
+	local clear = clearAlong(at, back * wanted)
+	reach = CameraCore.reach(reach, clear, dt, tune.ReturnSeconds)
+
+	-- A WALL BEHIND THE SHOULDER: is there more room straight behind the
+	-- player? Asked of the full shoulder, not of wherever the camera has eased
+	-- to, or going to the centre would change the question. Decides the side
+	-- for the next frame on; the extra casts happen only while blocked.
+	if clear < wanted or centred then
+		centred = CameraCore.centred(
+			centred,
+			clearAlong(pivot + out * sideClear, back * wanted),
+			clearAlong(pivot, back * wanted),
+			tune.CentreTakeAt,
+			tune.CentreGiveBack
+		)
+	end
 
 	return CFrame.new(at + back * reach) * rotation, CFrame.new(at)
+end
+
+-- === seeing through the player ========================================
+-- Roblox's TransparencyController writes the same property, one step before
+-- this: on every piece of the body but held tools, and only when its own answer
+-- changes (its camera within 2 studs, a new subject, a piece added). So ours is
+-- laid over whatever each piece last read, checked every frame WHILE FADED, and
+-- that is what goes back afterwards. Whichever hides more wins.
+
+--- Fades the watched body by `amount`; 0 puts every piece back.
+local function fadeTo(amount: number)
+	for piece, own in fadeParts do
+		local item = piece :: any
+		local now = item.LocalTransparencyModifier
+		own = CameraCore.fadeOwn(now, own, faded)
+		fadeParts[piece] = own
+		local want = math.max(own, amount)
+		if now ~= want then
+			item.LocalTransparencyModifier = want
+		end
+	end
+	faded = amount
+end
+
+local function forgetBody()
+	if faded > 0 then
+		fadeTo(0)
+	end
+	for _, connection in fadeConnections do
+		connection:Disconnect()
+	end
+	table.clear(fadeConnections)
+	table.clear(fadeParts)
+	fadeBody = nil
+end
+
+local function addPiece(item: Instance)
+	for _, class in FADE_CLASSES do
+		if item:IsA(class) then
+			fadeParts[item] = (item :: any).LocalTransparencyModifier
+			return
+		end
+	end
+end
+
+--- Lists the body once, the first time it needs fading, then keeps the list by
+--- event: hair that loads late, a sword drawn, a hat taken off.
+local function watchBody(character: Model)
+	fadeBody = character
+	for _, item in character:GetDescendants() do
+		addPiece(item)
+	end
+	table.insert(fadeConnections, character.DescendantAdded:Connect(addPiece))
+	table.insert(
+		fadeConnections,
+		character.DescendantRemoving:Connect(function(item)
+			local own = fadeParts[item]
+			if own then
+				fadeParts[item] = nil
+				-- A dropped tool must not stay see-through on the ground.
+				if faded > 0 then
+					(item :: any).LocalTransparencyModifier = own
+				end
+			end
+		end)
+	)
+end
+
+--- `allowed` is false in any view that must not fade; then it only restores.
+local function stepFade(camera: Camera, allowed: boolean)
+	local character = player.Character
+	if fadeBody and fadeBody ~= character then
+		forgetBody()
+	end
+	local amount = 0
+	local root = allowed and character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local tune = GameConfig.Camera.Fade
+		local away = camera.CFrame.Position - root.Position
+		local flat = Vector3.new(away.X, 0, away.Z).Magnitude
+		amount = CameraCore.fade(
+			CameraCore.bodyDistance(flat, away.Y, tune.BodyHalfHeight),
+			tune.StartDistance,
+			tune.EndDistance,
+			tune.Most
+		)
+	end
+	if amount <= 0 and faded <= 0 then
+		return
+	end
+	if character and not fadeBody then
+		watchBody(character)
+	end
+	fadeTo(amount)
 end
 
 -- === each frame ======================================================
@@ -297,7 +511,10 @@ local function stepMouse()
 	local menuOpen = GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() ~= nil
 	local free = next(cursorHolders) ~= nil
 	local want: boolean
-	if driver then
+	if driverFov then
+		-- A shot has buttons over it (the loading screen's BEGIN).
+		want = false
+	elseif driver then
 		want = true
 	elseif viewName == "SHOULDER" then
 		want = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
@@ -332,21 +549,10 @@ local function stepShoulderOffset()
 	end
 end
 
-local function stepFieldOfView(camera: Camera)
-	local kicked = next(kicks) ~= nil
-	if not applied and not kicked then
-		if savedFov then
-			camera.FieldOfView = savedFov
-			savedFov = nil
-		end
-		return
-	end
-	local own = savedFov or camera.FieldOfView
-	savedFov = own
-	camera.FieldOfView = CameraCore.fieldOfView(if applied then settings.Fov else own, kicks)
-end
-
 local function step(dt: number)
+	stepFollow()
+	-- Read afresh every frame, never kept: the engine can replace the camera
+	-- object when a character spawns, and a kept one is an orphan nobody sees.
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
@@ -355,13 +561,21 @@ local function step(dt: number)
 	stepShoulderOffset()
 
 	if driver and driverCFrame then
+		if driverFov and applied then
+			leaveShoulder()
+		end
+		-- Every frame: when a character spawns, Roblox's own camera script sets
+		-- the type back to Custom and starts following it. That is what once
+		-- "locked" the tour partway through loading.
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = driverCFrame
 		stepFieldOfView(camera)
+		stepFade(camera, driverFov == nil)
 		return
 	end
-	-- Somebody else's shot (a cutscene, the loading tour): hands off.
+	-- A shot waiting for its body, or something from outside: hands off.
 	if camera.CameraType ~= Enum.CameraType.Custom then
+		stepFade(camera, false)
 		return
 	end
 
@@ -395,15 +609,20 @@ local function step(dt: number)
 		end
 	end
 	stepFieldOfView(camera)
+	stepFade(camera, viewName == "SHOULDER")
 end
 
---- Called once play begins, before movement and lock-on.
+--- Called first of everything: the loading tour drives through this before
+--- there is any play. Until somebody drives, or a body arrives, it does nothing.
 function CameraController.init(): ()
 	CameraController.setView(GameConfig.Camera.DefaultView)
-	-- A new body starts fresh: no easing in from where the last one fell.
+	-- A new body starts fresh: no easing in from where the last one fell. And
+	-- the camera is pointed at it by name, every time: a body that arrives after
+	-- BEGIN, or a respawn on the way in, was once left unfollowed.
 	player.CharacterAdded:Connect(function()
 		followedY = nil
 		nextFilterAt = 0
+		wantFollow()
 	end)
 	RunService:BindToRenderStep("LuckboundCamera", Enum.RenderPriority.Camera.Value + 2, step)
 end

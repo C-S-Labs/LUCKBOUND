@@ -182,6 +182,37 @@ local COMMANDS: { Command } = {
 		},
 	},
 	{
+		Name = "lens",
+		Category = "PLAYER",
+		Side = "CLIENT",
+		Summary = "Lens look: off, light or full, and its numbers live (setting = your own choice).",
+		Args = {
+			{
+				Name = "what",
+				Type = "choice",
+				Options = {
+					"off",
+					"light",
+					"full",
+					"setting",
+					"contrast",
+					"saturation",
+					"blur",
+					"radius",
+					"bloom",
+					"reset",
+				},
+				Optional = true,
+			},
+			{ Name = "value", Type = "number", Optional = true },
+		},
+		Presets = {
+			{ Label = "Off", Args = { "off" } },
+			{ Label = "Light", Args = { "light" } },
+			{ Label = "Full", Args = { "full" } },
+		},
+	},
+	{
 		Name = "stamina",
 		Category = "PLAYER",
 		Side = "CLIENT",

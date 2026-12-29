@@ -2006,6 +2006,15 @@ local GameConfig = {
 		-- The camera is treated as a ball this size when it meets a wall, so
 		-- it stops before the picture cuts into one.
 		CastRadius = 0.4,
+		-- ...and it stops this far short, sideways and backwards. Resting right
+		-- against a cliff, the look backwards began in contact and got nowhere
+		-- (Studio test, 2026-12-29).
+		WallSkin = 0.3,
+		-- With a wall behind the shoulder, the camera stands straight behind
+		-- the player if that gives this many studs more, and goes back to the
+		-- shoulder once it is within CentreGiveBack of as good.
+		CentreTakeAt = 1,
+		CentreGiveBack = 0.25,
 		-- Easing back out once the way is clear again. Coming in is instant.
 		ReturnSeconds = 0.18,
 		-- Small bumps in the ground are smoothed over this long; the camera
@@ -2016,6 +2025,65 @@ local GameConfig = {
 		ZoomSettleFrames = 3,
 		-- How often the list of things the camera passes through is rebuilt.
 		FilterRefreshSeconds = 0.5,
+		-- Pushed up against the player, the camera sees through them: their own
+		-- body starts to fade at StartDistance studs and is as faint as it gets
+		-- (Most, 1 = gone) by EndDistance. BodyHalfHeight is how far the body
+		-- reaches above and below its middle.
+		Fade = {
+			StartDistance = 5,
+			EndDistance = 2,
+			Most = 0.9,
+			BodyHalfHeight = 2.5,
+		},
+		-- Waiting this long for a body to follow is worth a warning.
+		FollowWarnSeconds = 4,
+	},
+
+	-- === LENS LOOK (on trial) ===
+	-- A crisp finish laid over the world's own lighting, never instead of it.
+	-- The player picks a level (SettingsCore "LensQuality", default OFF).
+	Lens = {
+		-- What each level draws. OFF draws nothing.
+		Levels = {
+			OFF = {},
+			LIGHT = { Grade = true },
+			FULL = { Grade = true, DepthOfField = true, Bloom = true },
+		},
+		Look = {
+			-- On top of the world's own grade, so both stay small.
+			Contrast = 0.05,
+			Saturation = 0.05,
+			-- Only the far distance softens: nothing near, and nothing within
+			-- InFocusRadius studs of what is in focus. Measured in Studio at top
+			-- quality (2026-12-29): the radius sets how soft the far land gets
+			-- (at 300 the blur is all but gone, at 100 it is a smear), while
+			-- FarIntensity is nearly a switch: 0.25 and 0.35 look the same,
+			-- below 0.25 much fainter.
+			NearIntensity = 0,
+			FarIntensity = 0.3,
+			InFocusRadius = 200,
+			-- Used only where the world has no bloom of its own.
+			BloomIntensity = 0.15,
+			BloomSize = 18,
+			BloomThreshold = 1.2,
+		},
+		-- What /lens may change live, and how far.
+		TuneLimits = {
+			Contrast = { Min = -0.2, Max = 0.4 },
+			Saturation = { Min = -0.5, Max = 0.5 },
+			FarIntensity = { Min = 0, Max = 1 },
+			InFocusRadius = { Min = 100, Max = 1000 },
+			BloomIntensity = { Min = 0, Max = 1 },
+		},
+		-- Locked on or fighting, the far distance sharpens this fast, all the
+		-- way; afterwards it softens again this slowly.
+		ClearSeconds = 0.08,
+		ReturnSeconds = 1.2,
+		-- Moving the focus between the player and a locked target.
+		FocusSeconds = 0.2,
+		-- A change smaller than this is not worth writing to the effect.
+		IntensityEpsilon = 0.005,
+		FocusEpsilon = 0.5, -- studs
 	},
 
 	-- === LOCK-ON ===
@@ -2105,6 +2173,10 @@ local GameConfig = {
 		DummyDistanceStuds = 30,
 		DummySpacingStuds = 14,
 		DummyHeightStuds = 8,
+		-- Ground further below you than this is not yours: the open world's land is
+		-- built on each player's side, so the server only finds what lies under it.
+		-- The dummies then stand at your own feet's height.
+		DummyMaxDropStuds = 60,
 
 		LogEveryRoll = true,
 	},

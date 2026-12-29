@@ -296,13 +296,18 @@ All numbers: `GameConfig.Locomotion` and `GameConfig.LockOn`.
 **The live game still opens on Roblox's camera** (`GameConfig.Camera.DefaultView = "DEFAULT"`). The rest is for
 trying in the open world test place, or with `/camera shoulder`. Speeds, rolls, stamina and the dash are untouched.
 
-- **One owner.** `CameraController` is the only thing that moves the camera, widens it or captures the mouse during
-  play. Lock-on asks with `drive` / `release`, the roll with `kick`, Left Ctrl with `setShoulder`, a clickable panel
-  with `holdCursor`. The loading tour still drives its own camera before play starts. Rules: `CameraCore`.
+- **One owner.** `CameraController` is the only thing that moves the camera, widens it or captures the mouse, from the
+  first frame. Lock-on asks with `drive` / `release`, the roll with `kick`, Left Ctrl with `setShoulder`, a clickable panel
+  with `holdCursor`. Rules: `CameraCore`.
+- **The loading tour** also asks with `drive`, bringing its own field of view. That marks it as a shot, not play: the
+  mouse stays free for BEGIN and no play camera acts under it. On release the last frame holds until there is a body to
+  follow, then every new body is followed by name.
 - **SHOULDER view** (option B): 11.5 studs back, 2.4 right, 2.3 above the root, 60° field of view, opening tilted 6°
   down. Roblox's camera still does the turning, zoom, touch and gamepad; ours only decides where the camera stands.
   The mouse turns the view; hold **Left Alt** for the cursor. It stops at anything solid, seen or unseen, and passes
   through players and expedition boundaries.
+- **Against a wall** it keeps a small gap, and stands straight behind the player when that gives clearly more room than
+  the shoulder. Very close, the player's own body fades (here and in lock-on, never in the DEFAULT view).
 - **Exploring:** the legs go where you run. The head turns to the camera first, the chest follows less and later
   (`AnimationCore.lookTwist`). Past 105° behind, both ease back to straight. Standing still with the camera more than
   75° round, the feet step round.
@@ -315,7 +320,25 @@ trying in the open world test place, or with `/camera shoulder`. Speeds, rolls, 
 - **Joints:** rigs with Roblox's Avatar Joint Upgrade (`AnimationConstraint`) and older `Motor6D` rigs both bend.
 - **Live tuning:** `/camera distance|side|height|fov|chest|head|lead <number>`, `/camera reset`.
 
+- **R3 lock-on** (live game too): Roblox's camera took the button back after the first release, so it worked once. Lock-on
+  now binds it above Roblox's camera, which also stops R3 zooming.
+
 All numbers: `GameConfig.Camera`, and the exploring and fighting block of `GameConfig.Locomotion`.
+
+### The lens look (on trial, off by default)
+
+Setting **Lens look** (`LensQuality`: OFF, LIGHT, FULL), drawn by `LensController`, rules in `LensCore`.
+
+- **LIGHT:** a small lift in contrast and colour. **FULL:** that, and only the far land goes soft: everything within
+  about 200 studs stays sharp. It adds a light bloom only where the world has none.
+- **It never edits the world.** Its effects sit under the camera, so each biome's own lighting stays as authored.
+- **Fights stay clear:** locked on or fighting, the blur is gone in about a quarter of a second, and returns slowly.
+- **Measured** at top graphics quality: the sharp radius sets how soft the distance looks (at 300 studs the blur is
+  nearly invisible), and the strength is almost on or off, stepping between 0.2 and 0.25.
+- **Cost on the owner's PC:** about 0.006 ms of script a frame at FULL; graphics card time showed no difference above
+  noise. **Not tried on a phone.**
+- **Live tuning:** `/lens off|light|full|setting`, `/lens contrast|saturation|blur|radius|bloom <number>`,
+  `/lens reset`. Numbers: `GameConfig.Lens`.
 
 ---
 

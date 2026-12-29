@@ -18,6 +18,9 @@
 --   Others' rolls           -> whether another player's roll banner is shown.
 --   Reduce motion           -> read by UIKit.tween and ThemeController.
 --   Start with menu hidden  -> read by HubMenu at load.
+--   Lens look               -> read by LensController: Off draws nothing (the
+--                              default), Light a small colour grade, Full
+--                              the grade and a soft far distance.
 --   Screen shake            -> NOTHING SHAKES YET. The setting is stored and
 --                              readable (SettingsController.screenShake) so
 --                              that whoever builds a shake honours it from

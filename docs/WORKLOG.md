@@ -36,6 +36,38 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 248 — 2026-12-29 — Lens look with a setting; loading tour through the one camera owner
+**Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,350 headless passing
+
+### Done
+- `LensCore` + `LensController`: Off / Light / Full (`LensQuality`, default Off), a new "option" kind of setting with its
+  row in the hub menu, and `/lens`. Effects sit under the camera and never touch a world's lighting.
+- `LoadingScreen` no longer writes to the camera: it asks `CameraController`, which now starts first.
+- Shoulder view: a gap from walls, straight behind the player when tight, and the player's body fades up close.
+- Fixed: R3 lock-on worked once only (live game too). `/dummies` landed under the open world.
+- Built by two subagents on separate files, then reviewed and joined.
+
+### Checked in Studio
+- Crossroads: tour, BEGIN, hand-back, field of view, roll, first person, new body, settings row, Full and Off.
+- Open world: R3 lock three times running, blur clears in about 0.25 s, cliff and full restore of the fade, `/lens`.
+- First blur numbers drew almost nothing (300 studs); now 200 studs and 0.3, chosen from measured captures.
+- This PC: lens 0.006 ms, camera 0.09 ms of script a frame while running. Card time: no difference above noise.
+
+### Not checked
+- A phone. Coming back from an expedition. The mouse wheel click for lock-on (only R3 could be pressed by the tools).
+
+### Found, not fixed
+- Dying or falling in the Crossroads leaves the player dead (see STATUS). Present since 2026-09-21.
+- The dev panel's `/roll` card shows raw `<font>` markup: `<world>` in its usage text is not escaped.
+
+### Next
+1. The owner's feel notes and one reference picture for the lens; then numbers.
+2. Phone test. Then decide whether the live game gets the view and the look by default.
+
+**Leftovers:** none replaced. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
 ## Session 247 — 2026-12-29 — Camera, body turn and movement on trial in the open world map
 **Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,319 headless passing
 

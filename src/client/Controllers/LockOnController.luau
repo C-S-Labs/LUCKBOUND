@@ -347,16 +347,32 @@ local function update(dt: number)
 	CameraController.drive(CAMERA_OWNER, cameraCFrame :: CFrame)
 end
 
+--- The point the lock is held on, or nil when nothing is locked.
+function LockOnController.aim(): Vector3?
+	return if target then aimPoint(target) else nil
+end
+
 --- `deps` = { Locomotion }. Called once PLAY is pressed, after movement.
 function LockOnController.init(deps: any): ()
 	locomotion = deps.Locomotion
 
-	ContextActionService:BindAction("LuckboundLockOn", function(_, inputState)
-		if inputState == Enum.UserInputState.Begin then
-			toggle()
-		end
-		return Enum.ContextActionResult.Pass
-	end, true, Enum.UserInputType.MouseButton3, Enum.KeyCode.ButtonR3)
+	-- Ahead of Roblox's camera, and R3 stops here: its camera steps through its
+	-- zoom distances on the same button.
+	ContextActionService:BindActionAtPriority(
+		"LuckboundLockOn",
+		function(_, inputState, input)
+			if inputState == Enum.UserInputState.Begin then
+				toggle()
+			end
+			return if input.KeyCode == Enum.KeyCode.ButtonR3
+				then Enum.ContextActionResult.Sink
+				else Enum.ContextActionResult.Pass
+		end,
+		true,
+		Enum.ContextActionPriority.High.Value,
+		Enum.UserInputType.MouseButton3,
+		Enum.KeyCode.ButtonR3
+	)
 	ContextActionService:SetTitle("LuckboundLockOn", "Lock")
 
 	-- SWITCHING: a sideways flick of the mouse or right stick while locked.

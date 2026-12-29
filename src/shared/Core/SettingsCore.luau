@@ -15,7 +15,7 @@ local Result = require(script.Parent.Result)
 local SettingsCore = {}
 
 -- Kinds: "number" clamps to Min/Max, "boolean" coerces nothing and rejects
--- anything that is not a boolean, "option" must be one of Options.
+-- anything that is not a boolean, "option" must be the Id of one of Options.
 SettingsCore.SPEC = {
 	{
 		Id = "MusicVolume",
@@ -83,6 +83,20 @@ SettingsCore.SPEC = {
 		Default = false,
 		Order = 7,
 	},
+	{
+		-- On trial, so it starts off: the game looks as it always has until a
+		-- player asks. The ids are LensCore.LEVELS.
+		Id = "LensQuality",
+		Label = "Lens look",
+		Kind = "option",
+		Default = "OFF",
+		Options = {
+			{ Id = "OFF", Label = "Off" },
+			{ Id = "LIGHT", Label = "Light" },
+			{ Id = "FULL", Label = "Full" },
+		},
+		Order = 8,
+	},
 }
 
 local function specById(id: string): any?
@@ -141,6 +155,15 @@ function SettingsCore.validate(id: any, value: any): any
 			return Result.ok(entry.Default)
 		end
 		return Result.ok(math.clamp(value, entry.Min, entry.Max))
+	end
+
+	if entry.Kind == "option" then
+		for _, option in entry.Options do
+			if option.Id == value then
+				return Result.ok(value)
+			end
+		end
+		return Result.err(`setting '{id}' has no such option`)
 	end
 
 	return Result.err(`setting '{id}' has an unhandled kind '{tostring(entry.Kind)}'`)

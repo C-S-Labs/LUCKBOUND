@@ -195,6 +195,11 @@ COMMANDS.dummies = function(player: Player, args: { string }): (boolean, string)
 		local across = (i - (count + 1) / 2) * tuning.DummySpacingStuds
 		local spot = root.Position + look * tuning.DummyDistanceStuds + right * across
 		local ground = groundBelow(spot, ignore)
+		if spot.Y - ground.Y > tuning.DummyMaxDropStuds then
+			local humanoid = (player.Character :: Model):FindFirstChildOfClass("Humanoid")
+			local feet = root.Size.Y / 2 + (if humanoid then humanoid.HipHeight else 0)
+			ground = Vector3.new(spot.X, spot.Y - feet, spot.Z)
+		end
 		local pillar = Instance.new("Part")
 		pillar.Name = `Dummy{i}`
 		pillar.Anchored = true

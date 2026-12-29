@@ -5570,6 +5570,221 @@ do
 	)
 end
 
+-- === lens look ======================================================
+do
+	group("Lens look")
+	local LensCore = __require("LensCore")
+	local L = GameConfig.Lens
+	local FRAME = 1 / 60
+
+	-- The setting.
+	local entry = SettingsCore.specById("LensQuality")
+	check(
+		"the live game starts with the lens look off",
+		entry.Default == "OFF"
+			and SettingsCore.defaults().LensQuality == "OFF"
+			and ProfileSchema.default(1700000000).Settings.LensQuality == "OFF"
+	)
+	check(
+		"the setting offers exactly the real levels, each with a label",
+		(function()
+			local ids = {}
+			for _, option in entry.Options do
+				if type(option.Label) ~= "string" or option.Label == "" then
+					return false
+				end
+				table.insert(ids, option.Id)
+			end
+			return table.concat(ids, ",") == table.concat(LensCore.LEVELS, ",")
+		end)()
+	)
+	check(
+		"every real option is accepted as it is",
+		(function()
+			for _, level in LensCore.LEVELS do
+				local result = SettingsCore.validate("LensQuality", level)
+				if not result.ok or result.value ~= level then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"an unknown option is refused",
+		not SettingsCore.validate("LensQuality", "ULTRA").ok
+			and not SettingsCore.validate("LensQuality", "full").ok
+			and not SettingsCore.validate("LensQuality", 1).ok
+			and not SettingsCore.validate("LensQuality", nil).ok
+	)
+	check(
+		"a stored bad option falls back to the default, a good one is kept",
+		SettingsCore.sanitise({ LensQuality = "ULTRA" }).LensQuality == "OFF"
+			and SettingsCore.sanitise({ LensQuality = true }).LensQuality == "OFF"
+			and SettingsCore.sanitise({ LensQuality = "LIGHT" }).LensQuality == "LIGHT"
+	)
+	check(
+		"every option setting defaults to one of its own options",
+		(function()
+			for _, e in SettingsCore.SPEC do
+				if e.Kind == "option" and not SettingsCore.validate(e.Id, e.Default).ok then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+
+	-- Levels.
+	check(
+		"the override wins, then the setting, and nonsense is off",
+		LensCore.level("FULL", "LIGHT") == "FULL"
+			and LensCore.level("OFF", "FULL") == "OFF"
+			and LensCore.level(nil, "LIGHT") == "LIGHT"
+			and LensCore.level(nil, "ULTRA") == "OFF"
+			and LensCore.level(nil, nil) == "OFF"
+	)
+	check(
+		"off resolves to nothing, and so does an unknown level",
+		LensCore.resolve(L, "OFF", {}) == nil
+			and LensCore.resolve(L, "OFF", { FarIntensity = 1 }) == nil
+			and LensCore.resolve(L, "ULTRA", {}) == nil
+	)
+	check(
+		"every level is configured",
+		(function()
+			for _, level in LensCore.LEVELS do
+				if L.Levels[level] == nil then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	local light = LensCore.resolve(L, "LIGHT", {})
+	local full = LensCore.resolve(L, "FULL", {})
+	check(
+		"light is a grade and nothing else",
+		light.Grade ~= nil and light.DepthOfField == nil and light.Bloom == nil
+	)
+	check(
+		"full adds the soft distance and never blurs what is near",
+		full.Grade ~= nil
+			and full.Bloom ~= nil
+			and full.DepthOfField.FarIntensity > 0
+			and full.DepthOfField.NearIntensity == 0
+	)
+
+	-- Live tuning.
+	check(
+		"live lens tuning lies over the look and never changes it",
+		(function()
+			local r = LensCore.resolve(L, "FULL", { FarIntensity = 0.5, Nonsense = 4 })
+			return r.DepthOfField.FarIntensity == 0.5
+				and LensCore.numbers(L, { Nonsense = 4 }).Nonsense == nil
+				and L.Look.FarIntensity ~= 0.5
+		end)()
+	)
+	check(
+		"live lens tuning is clamped, and only known numbers can be tuned",
+		LensCore.tune(L.TuneLimits, "FarIntensity", 9) == L.TuneLimits.FarIntensity.Max
+			and LensCore.tune(L.TuneLimits, "FarIntensity", 0 / 0) == nil
+			and LensCore.tune(L.TuneLimits, "NearIntensity", 1) == nil
+	)
+	check(
+		"every lens tunable is one of the look's numbers, authored inside its range",
+		(function()
+			for key, range in L.TuneLimits do
+				local value = L.Look[key]
+				if value == nil or value < range.Min or value > range.Max then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+
+	-- Focus.
+	check(
+		"focus is the locked target, then the player, then where it was",
+		LensCore.focusDistance(50, 11, 7) == 50
+			and LensCore.focusDistance(nil, 11, 7) == 11
+			and LensCore.focusDistance(nil, nil, 7) == 7
+			and LensCore.focusDistance(-3, nil, 7) == 0
+	)
+	check(
+		"softness never starts nearer than the in-focus radius",
+		(function()
+			-- Roblox starts the far blur at FocusDistance + InFocusRadius.
+			for _, studs in { -5, 0, 11, 120, 900 } do
+				local focus = LensCore.focusDistance(nil, studs, 0)
+				if focus + L.Look.InFocusRadius < L.Look.InFocusRadius then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"even tuned to its nearest, the soft distance is beyond lock-on's acquire range",
+		L.TuneLimits.InFocusRadius.Min >= GameConfig.LockOn.Range
+	)
+
+	-- Fighting.
+	local function run(from, fighting, seconds, dt)
+		local value = from
+		for _ = 1, math.ceil(seconds / dt) do
+			value = LensCore.farIntensity(value, L.Look.FarIntensity, fighting, dt, L)
+		end
+		return value
+	end
+	check(
+		"a fight clears the far blur to exactly zero, quickly, at any frame rate",
+		run(L.Look.FarIntensity, true, 0.5, FRAME) == 0
+			and run(L.Look.FarIntensity, true, 0.5, 1 / 20) == 0
+			and run(1, true, 0.6, FRAME) == 0
+	)
+	check("...and it stays clear for as long as the fight lasts", run(0, true, 5, FRAME) == 0)
+	check(
+		"after a fight the blur returns slowly, and all the way",
+		run(0, false, 0.5, FRAME) < L.Look.FarIntensity / 2
+			and run(0, false, 10, FRAME) == L.Look.FarIntensity
+			and L.ReturnSeconds > L.ClearSeconds * 5
+	)
+	check(
+		"only a visible change is written, but zero always is",
+		not LensCore.worthWriting(0.2, 0.203, 0.005)
+			and LensCore.worthWriting(0.2, 0.21, 0.005)
+			and LensCore.worthWriting(0.004, 0, 0.005)
+			and not LensCore.worthWriting(0, 0, 0.005)
+	)
+	check(
+		"easing lands on its goal instead of creeping forever",
+		LensCore.ease(10, 10.3, FRAME, 1, 0.5) == 10.3 and LensCore.ease(0, 10, FRAME, 0, 0) == 10
+	)
+
+	check(
+		"the /lens command offers every level, and its presets are the levels",
+		(function()
+			for _, c in __require("DevCommands").Commands do
+				if c.Name == "lens" then
+					for index, level in LensCore.LEVELS do
+						local word = string.lower(level)
+						if
+							not table.find(c.Args[1].Options, word)
+							or c.Presets[index].Args[1] ~= word
+						then
+							return false
+						end
+					end
+					return true
+				end
+			end
+			return false
+		end)()
+	)
+end
+
 -- === movement =======================================================
 do
 	group("Player movement: the state machine")
@@ -6554,6 +6769,101 @@ do
 		"the followed height never trails a fall by more than its limit",
 		CameraCore.followHeight(100, 0, 1 / 60, C.HeightSmoothSeconds, C.HeightMaxLag)
 			== C.HeightMaxLag
+	)
+
+	check(
+		"the camera stops short of a wall, and never goes further than asked",
+		near(CameraCore.clearance(1.12, 2.4, C.WallSkin), 1.12 - C.WallSkin)
+			and CameraCore.clearance(nil, 2.4, C.WallSkin) == 2.4
+			and CameraCore.clearance(0.1, 2.4, C.WallSkin) == 0
+			-- A wall just past the end still keeps its gap.
+			and CameraCore.clearance(2.4 + C.WallSkin, 2.4, C.WallSkin) == 2.4
+			and CameraCore.clearance(2.45, 2.4, C.WallSkin) < 2.4
+	)
+	check(
+		"beside a cliff the camera goes to whichever side has clearly more room",
+		CameraCore.centred(false, 0.2, 4.55, C.CentreTakeAt, C.CentreGiveBack)
+			and not CameraCore.centred(false, 4.2, 4.55, C.CentreTakeAt, C.CentreGiveBack)
+			and not CameraCore.centred(true, 11, 11, C.CentreTakeAt, C.CentreGiveBack)
+			and not CameraCore.centred(false, 6, 2, C.CentreTakeAt, C.CentreGiveBack)
+	)
+	check(
+		"a shoulder that wavers near the limit does not swap the view about",
+		(function()
+			local was, swaps = false, 0
+			for i = 1, 60 do
+				local shoulder = 4 - C.CentreTakeAt + (if i % 2 == 0 then 0.3 else -0.3)
+				local now = CameraCore.centred(was, shoulder, 4, C.CentreTakeAt, C.CentreGiveBack)
+				swaps += if now ~= was then 1 else 0
+				was = now
+			end
+			return swaps == 1 and was
+		end)()
+	)
+	check(
+		"a wall narrows the shoulder at once; swapping to behind is eased",
+		(function()
+			local dt, s = 1 / 60, C.ReturnSeconds
+			local wall = CameraCore.side(2.4, 0.8, false, dt, s)
+			local first = CameraCore.side(2.4, 2.4, true, dt, s)
+			local late = 2.4
+			for _ = 1, 120 do
+				late = CameraCore.side(late, 2.4, true, dt, s)
+			end
+			local out = CameraCore.side(0, 2.4, false, dt, s)
+			return near(wall, 0.8)
+				and first > 2
+				and first < 2.4
+				and late < 0.01
+				and out > 0
+				and out < 0.4
+		end)()
+	)
+	check(
+		"the camera's nearness is measured to the body, not to its middle",
+		near(CameraCore.bodyDistance(2, 2.3, 2.5), 2)
+			and near(CameraCore.bodyDistance(3, 6.5, 2.5), 5)
+			and near(CameraCore.bodyDistance(3, -6.5, 2.5), 5)
+	)
+	check(
+		"the body fades only when the camera is pushed against it",
+		(function()
+			local F = C.Fade
+			local function at(d)
+				return CameraCore.fade(d, F.StartDistance, F.EndDistance, F.Most)
+			end
+			local last = at(0)
+			for d = 0, 8, 0.1 do
+				if at(d) > last + 1e-9 then
+					return false
+				end
+				last = at(d)
+			end
+			return at(F.StartDistance) == 0
+				and near(at(F.EndDistance), F.Most)
+				and near(at(0), F.Most)
+				and F.Most <= 1
+				and CameraCore.fade(1, 2, 2, 0.9) == 0.9
+				and CameraCore.fade(3, 2, 2, 0.9) == 0
+		end)()
+	)
+	check(
+		"at the shoulder view's nearest zoom the body is solid",
+		CameraCore.fade(
+			CameraCore.zoomRange(V),
+			C.Fade.StartDistance,
+			C.Fade.EndDistance,
+			C.Fade.Most
+		) == 0
+	)
+	check(
+		"the fade hands back what Roblox last asked for, not its own writing",
+		CameraCore.fadeOwn(0.6, 0, 0.6) == 0
+			and CameraCore.fadeOwn(0.6000000238, 0, 0.6) == 0
+			and CameraCore.fadeOwn(1, 0, 0.6) == 1
+			and CameraCore.fadeOwn(0, 0.7, 0.6) == 0
+			and CameraCore.fadeOwn(0.7, 0.7, 0.6) == 0.7
+			and CameraCore.fadeOwn(0.3, 0, 0) == 0.3
 	)
 
 	-- === the body following the camera ================================

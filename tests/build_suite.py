@@ -51,6 +51,7 @@ PURE_MODULES = [
     ("LocomotionCore",   "src/shared/Core/LocomotionCore.luau"),
     ("LockOnCore",   "src/shared/Core/LockOnCore.luau"),
     ("CameraCore",   "src/shared/Core/CameraCore.luau"),
+    ("LensCore",     "src/shared/Core/LensCore.luau"),
     ("Menu",             "src/shared/Content/Hub/Menu.luau"),
     ("Cinematics",       "src/shared/Content/Hub/Cinematics.luau"),
     ("Codes",            "src/shared/Content/Codes.luau"),

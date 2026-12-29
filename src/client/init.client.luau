@@ -21,6 +21,7 @@ local RiftController = require(Controllers.RiftController)
 local CameraController = require(Controllers.CameraController)
 local LocomotionController = require(Controllers.LocomotionController)
 local LockOnController = require(Controllers.LockOnController)
+local LensController = require(Controllers.LensController)
 local EventController = require(Controllers.EventController)
 local ThemeController = require(Controllers.ThemeController)
 local SkyController = require(Controllers.SkyController)
@@ -42,6 +43,9 @@ local FateEngineMenu = require(UI.FateEngineMenu)
 local SigilShowcase = require(UI.Sigil.SigilShowcase)
 SigilShowcase.init() -- dev-only style board, F8 toggles; see docs/WORKLOG.md
 
+-- The camera's owner before anything that asks it for the camera: the loading
+-- tour is the first. It does nothing until asked.
+CameraController.init()
 -- FIRST, BEFORE ANYTHING DRAWS. The loading screen takes the camera and holds
 -- the character while the hub replicates, so the player never sees a
 -- half-built Crossroads (STATUS §4, "First-join intro screen"). Everything
@@ -100,10 +104,13 @@ ChatPanel.onOpened(HubMenu.collapse)
 LoadingScreen.onFinished(function()
 	Vitals.init()
 	FateHud.init()
-	-- The camera's owner before the two that ask it for things.
-	CameraController.init()
 	LocomotionController.init({ Vitals = Vitals })
 	LockOnController.init({ Locomotion = LocomotionController })
+	-- Draws nothing until the player's Lens look setting asks for it.
+	LensController.init({
+		Fighting = LocomotionController.fighting,
+		Target = LockOnController.aim,
+	})
 end)
 
 -- Last: developer tooling must never be load-bearing for anything above it.
