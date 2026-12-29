@@ -28,11 +28,13 @@ sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
 sys.dont_write_bytecode = True
 import castle_hill  # noqa: E402
 import grounds  # noqa: E402
+import street_level  # noqa: E402
 from build_world import freedom  # noqa: E402  the ground that must keep its surveyed height
 from land_tools import Faces, Spot, noise, ramp, rgb  # noqa: E402
 
 SCALE, GRID, CELL, HALF = 16, 513, 32, 8192
 TILE, FINE, EDGE = 1024, 8, 16
+STREET_ERR = 0.16  # studs the land may stray from a street's level
 MAX_TRIS = 9000  # the project cap is 10,000 with the skirt
 SKIRT = 30       # border walls going down, so no gap shows if Roblox simplifies two tiles differently
 HILL_TOWNS = {"Bellmeadow": 330, "Cinder Quay": 390, "Saffron Wells": 390, "Tideharbor": 330}  # how far the hilltop reaches
@@ -107,6 +109,7 @@ class Survey:
         self.houses = json.loads(rows.read_text(encoding="utf-8"))["rows"] if rows.exists() else []
         self.lots = np.array([r["at"] for r in self.houses]) if self.houses else np.zeros((0, 2))
         self.even = None  # made by even_city() when a tile needs it
+        self.city_level = None  # the level of every street of Wayhaven, once asked for
 
     def widen(self, at):
         """Four towns were surveyed on narrow ridges with no room to grow. Their hilltop is broadened: it falls gently from the
@@ -170,13 +173,23 @@ class Survey:
         level, much = ((g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b for g in self.even)
         return land + (level - land) * much
 
+    def street(self, x, z, land):
+        """Wayhaven's streets, each flat from side to side (street_level.py), with the ground beside them brought to their level."""
+        x0, z0, nx, nz = street_level.GRID
+        if not self.houses or x.max() < x0 or z.max() < z0 or x.min() > x0 + nx or z.min() > z0 + nz:
+            return land
+        if self.city_level is None:
+            self.city_level = street_level.Level(lambda u, v: shape(self, u, v, streets=False))
+        level, much = self.city_level.at(x, z)
+        return land + (level - land) * much
+
     def terraces(self, x, z, land):
         """Cut the ground back wherever it would stand higher than the floor of one of Wayhaven's houses, with a steep bank behind."""
         for r in self.houses:
             if "base" in r and x.min() - 40 < r["at"][0] < x.max() + 40 and z.min() - 40 < r["at"][1] < z.max() + 40:
                 past = self.off_plot(dict(x=r["at"][0], z=r["at"][1], yaw=r["yaw"], half=(r["wide"] / 2, r["deep"] / 2)), x, z)
                 a = math.radians(r["yaw"])
-                front = np.clip(((x - r["at"][0]) * math.sin(a) + (z - r["at"][1]) * math.cos(a) - r["deep"] / 2 + 3) / 3, 0, 1)  # 1 on the street
+                front = np.clip(((x - r["at"][0]) * math.sin(a) + (z - r["at"][1]) * math.cos(a) - 2) / 4, 0, 1)  # 1 on the street and under the front rooms
                 land = np.where(past < 30, np.minimum(land, r["base"] - 2.6 + 2.25 * front + np.maximum(past - 3, 0) * 0.9), land)
         return land
 
@@ -247,7 +260,7 @@ class Survey:
 
 
 # ---------------------------------------------------------------- shape and colour: each biome's own file says how
-def shape(s, x, z, city=True):
+def shape(s, x, z, city=True, streets=True):
     exact, base = s.surveyed(x, z), s.smooth(x, z)
     keep = np.clip(s.bilinear(s.free, x, z), 0, 1)
     free = keep * ramp((base - 6) / 34)
@@ -273,7 +286,10 @@ def shape(s, x, z, city=True):
     land, built = s.settle(x, z, land)
     past, level = s.road(x, z)
     land = level + (land - level) * ramp(past / (22 - 14 * built))
-    return s.terraces(x, z, castle_hill.cut(x, z, s.even_city(x, z, land))) if city else land
+    if not city:
+        return land
+    land = castle_hill.cut(x, z, s.even_city(x, z, land))
+    return s.terraces(x, z, s.street(x, z, land)) if streets else land
 
 
 # ---------------------------------------------------------------- tiles
@@ -385,6 +401,7 @@ def build_tile(s, tx, tz, close=2):
         up = tree_normals(pts, y, tri)[face, 2]
         err *= up
         allow = np.where(up > 0.8, 1.1, 3.2)
+        allow[street_level.paved(fine) > -1] = STREET_ERR  # paving lies on it: it has to be true
         score = np.where((face >= 0) & (past > 6) & (target > DROP) & (err > allow), err / allow, 0)
         ranked = np.argsort(-score)
         ranked = ranked[score[ranked] > 0]

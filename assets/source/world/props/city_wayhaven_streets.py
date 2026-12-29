@@ -7,164 +7,26 @@ above. Nobody stands on either: the land under them carries people, and the ston
 
 Where it is paved comes from continent/wayhaven.json (in front of every house), castle_hill.py (the ways) and the gates. One mesh per 96-stud square.
 """
-import json, math, pathlib, sys
+import math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
-from prop_tools import ROOT, Set, Shape, ground
+from prop_tools import Set, Shape, ground
+import build_land
 import castle_hill as hill  # prop_tools puts the continent folder on the path
 import townhouse as th
 from sculpt_tools import mix
+from street_level import GATES, GRID, LOTS, PLAN, _map, lanes, paved, street_map  # noqa: F401  the other sets of the city ask for these here
 from town_wayhaven import shade
 
 BED, FLAG, WARM, DARK, MOSS, INDIGO = 0x6E6872, 0xA39DB0, 0xB4A79C, 0x7F7990, 0x6F7F4E, 0x5A548C
 CELL = 96
 BED_UP, STONE_UP = 0.07, 0.19  # over the land
-UPPER_STREET = 391  # its middle line, round the hill
-MOST_LIFT = 0.4  # how far paving may rise over a crease in the land
+MOST_LIFT = 0.4  # how far paving outside the city may rise over a crease in the land
 NEAR = 470  # up to here the courses of stone run round the plaza, past it round the castle
 COMPASS = 57.5  # the star in the plaza fills its middle (city_wayhaven_walls.py)
 rng = np.random.default_rng(41)
-PLAN = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))
-LOTS = [(np.array(r["at"]), math.radians(r["yaw"]), r["wide"] / 2, r["row"] == "lower rows") for r in PLAN["rows"]]
-GATES = [np.array(g["at"]) for g in PLAN["gates"] if g["wall"] == "lower wall"]
 _u = np.array([w["at"] for w in PLAN["walls"] if w["wall"] == "upper wall"]) - hill.HILL
 UPPER_R = float(np.hypot(*_u.T).mean())
-
-
-ROADS = [(np.array((p[0] * 16, -p[1] * 16)), r["width"] / 2) for r in json.loads((ROOT / "assets/source/world/continent/places.json").read_text(encoding="utf-8"))["roads"].values() for p in r["points"]]
-ROADS = [(p, w) for p, w in ROADS if min(np.hypot(*(p - g)) for g in GATES) < 78 and np.hypot(*(p - hill.PLAZA)) > min(np.hypot(*(g - hill.PLAZA)) for g in GATES)]
-
-
-def lanes():
-    """Straight ways from the lower gates to the square. The two gates at the castle's sides open on the ring road instead."""
-    return [(np.array(g["at"]), hill.PLAZA) for g in PLAN["gates"] if g["name"] == "Gate"]
-
-
-def reach_of(mask, far=16):
-    """Studs from every point of a grid of 1-stud steps to the nearest one that is set, up to far."""
-    d = np.where(mask, 0.0, 1e6).astype("f4")
-    for axis in (0, 1):
-        out = d.copy()
-        for k in range(1, far + 1):
-            a, b = [slice(None)] * 2, [slice(None)] * 2
-            a[axis], b[axis] = slice(k, None), slice(None, -k)
-            out[tuple(a)] = np.minimum(out[tuple(a)], d[tuple(b)] + k * k)
-            out[tuple(b)] = np.minimum(out[tuple(b)], d[tuple(a)] + k * k)
-        d = out
-    return np.minimum(np.sqrt(d), far)
-
-
-def in_house(p, at, yaw):
-    q = p - at
-    return q[..., 0] * math.cos(yaw) - q[..., 1] * math.sin(yaw), q[..., 0] * math.sin(yaw) + q[..., 1] * math.cos(yaw)
-
-
-GRID = (-1000, 360, 1460, 1420)  # west, north, and the size of the map below
-
-
-def street_map():
-    """How far inside the paving every square stud is, and which studs lie in the slot between two rows that stand back to back.
-
-    A street is one even band that follows the curve of its row, not a patch before each door. It runs on until it meets the lane, the avenue or
-    the next street. Alleys, and bare earth less than 20 studs wide between streets and houses, are paved too; what is left is broad enough for a lawn."""
-    x0, z0, nx, nz = GRID
-    x, z = np.meshgrid(np.arange(nx) + x0, np.arange(nz) + z0, indexing="ij")
-    p = np.stack([x, z], -1).astype(float)
-    c = p[::3, ::3].reshape(-1, 2)
-
-    def spread(v):
-        """From every third stud to every one."""
-        v = v.reshape(p[::3, ::3].shape[:2])
-        v = np.stack([np.interp(np.arange(nx), np.arange(v.shape[0]) * 3, v[:, k]) for k in range(v.shape[1])], 1)
-        return np.stack([np.interp(np.arange(nz), np.arange(v.shape[1]) * 3, v[k]) for k in range(nx)])
-    way, town, scar, above = (spread(f(*c.T)) for f in (hill.off_way, hill.in_town, hill.scar, hill.above))
-    far, up = np.hypot(x - hill.PLAZA[0], z - hill.PLAZA[1]), np.hypot(x - hill.HILL[0], z - hill.HILL[1])
-    base = (far < 91.5) | (way < 1)
-    for a, b in lanes():
-        t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
-        base |= np.hypot(*np.moveaxis(p - a - t[..., None] * (b - a), -1, 0)) < 9.5
-    houses, behind = np.zeros(x.shape, bool), np.zeros(x.shape, "i1")
-    front = np.zeros(x.shape, bool)
-    for at, yaw, half, lower in LOTS:
-        i, j = int(at[0]) - x0, int(at[1]) - z0
-        s = np.s_[max(i - 50, 0):i + 50, max(j - 50, 0):j + 50]
-        a, b = in_house(p[s], at, yaw)
-        houses[s] |= (np.abs(a) < half - 0.4) & (b > -12) & (b < 9.8)
-        behind[s] += (np.abs(a) < half + 0.6) & (b <= -12) & (b > -17)
-        front[s] |= (np.abs(a) < half + 1.2) & (b >= 9) & (b < 21)
-    slot = behind > 1
-    open_ = (scar < -1) & (np.abs(above) > 3) & (up > hill.BANK + 4) & (np.hypot(x - hill.FORT[0], z - hill.FORT[1]) > hill.FORT_GAP + 3) & (town > 5)
-    streets = np.zeros(x.shape, bool)
-    groups = {}
-    for r in PLAN["rows"]:
-        at, a = np.array(r["at"]), math.radians(r["yaw"])
-        middle = min((hill.PLAZA, hill.HILL), key=lambda m: abs(np.hypot(*(at - m)) - r["radius"]))
-        side = 1 if np.array((math.sin(a), math.cos(a))) @ (at - middle) > 0 else -1
-        groups.setdefault((middle is hill.HILL, r["radius"], side), []).append((math.atan2(*(at - middle)), r["wide"] / 2))
-    for (castle, radius, side), row in groups.items():
-        middle, dist = (hill.HILL, up) if castle else (hill.PLAZA, far)
-        great = castle and 350 < radius < 450  # the street of the great houses is paved from side to side
-        inner, outer = (UPPER_STREET - 11, UPPER_STREET + 11) if great else sorted((radius + side * 9, radius + side * (28.5 if not castle or radius > 337 else 21)))
-        line, angle = (inner + outer) / 2, np.arctan2(x - middle[0], z - middle[1])
-        row.sort()
-        runs = [[row[0][0] - row[0][1] / radius, row[0][0] + row[0][1] / radius]]
-        for a, half in row[1:]:
-            if (a - half / radius - runs[-1][1]) * radius < 34:
-                runs[-1][1] = a + half / radius
-            else:
-                runs.append([a - half / radius, a + half / radius])
-        if len(runs) > 1 and (runs[0][0] + 2 * math.pi - runs[-1][1]) * radius < 34:
-            runs[-1][1] = runs.pop(0)[1] + 2 * math.pi
-        for a0, a1 in runs:
-            ends = []
-            for a, w in ((a0, -1), (a1, 1)):
-                end = a + w * 7 / radius
-                for step in range(2, 64, 2):  # on to the next way, if there is one near
-                    t = a + w * step / line
-                    i, j = int(middle[0] + math.sin(t) * line - x0), int(middle[1] + math.cos(t) * line - z0)
-                    if not open_[i, j] or houses[i, j]:
-                        break
-                    if base[i, j]:
-                        end = t + w * 3 / line
-                        break
-                ends.append(end)
-            turn_ = (angle - ends[0]) % (2 * math.pi)
-            streets |= (dist > inner) & (dist < outer) & (turn_ < ends[1] - ends[0])
-    lower = above < 0
-    solid = ((base | streets | front) & open_) | (way < 1) & (town > 5) & (up > hill.BANK + 4) & (np.hypot(x - hill.FORT[0], z - hill.FORT[1]) > hill.FORT_GAP + 3)
-    full = solid | houses
-    closed = np.where(lower, reach_of(~(reach_of(full) <= 10)) > 10, reach_of(~(reach_of(full) <= 8)) > 8)
-    made = (closed & open_ | solid) & ~houses & ~slot
-    left = ~made & ~houses & ~slot & (town > 5)
-    for i, j in np.argwhere(left[::4, ::4]) * 4:  # a scrap of earth that streets close in on all sides
-        if left[i, j]:
-            scrap, todo = [(i, j)], [(i, j)]
-            left[i, j] = False
-            while todo:
-                a, b = todo.pop()
-                for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
-                    if 0 <= q[0] < nx and 0 <= q[1] < nz and left[q]:
-                        left[q] = False
-                        scrap.append(q)
-                        todo.append(q)
-            if len(scrap) < (1900 if np.hypot(i + x0 - hill.PLAZA[0], j + z0 - hill.PLAZA[1]) < 175 else 650):  # the market is one floor
-                made[tuple(np.array(scrap).T)] = True
-    made = reach_of(~made) > 1.8  # slivers go
-    made = reach_of(made) <= 1.8
-    for q, half in ROADS:  # the approach to each gate, narrowing as it leaves the city
-        near = min(np.hypot(*(q - g)) for g in GATES)
-        i, j = int(q[0]) - x0, int(q[1]) - z0
-        s = np.s_[max(i - 40, 0):max(i + 40, 0), max(j - 40, 0):max(j + 40, 0)]
-        made[s] |= np.hypot(*np.moveaxis(p[s] - q, -1, 0)) < half + 3.5 - near * 0.05
-    made &= ~houses & ~slot
-    deep = np.where(made, reach_of(~made) - 0.5, 0.5 - reach_of(made))
-    for _ in range(2):  # an even edge, not one in steps
-        for axis in (0, 1):
-            deep = (np.roll(deep, 1, axis) + 2 * deep + np.roll(deep, -1, axis)) / 4
-    return deep, slot
-
-
-_map = []
 
 
 def slots():
@@ -195,20 +57,6 @@ def slots():
                         q %= n
                         out.append((p[q], np.array((math.cos(t[q]), -math.sin(t[q]))) * w, k == 1 and m < 450 and hill.above(*p[q]) > 0))
     return out
-
-
-def paved(p):
-    """How far inside the paving each point is, in studs (0 or less: not paved). Known up to 15 studs each way."""
-    if not _map:
-        _map.append(street_map())
-    deep = _map[0][0]
-    a, b = p[:, 0] - GRID[0], p[:, 1] - GRID[1]
-    inside = (a >= 0) & (b >= 0) & (a < GRID[2] - 1) & (b < GRID[3] - 1)
-    a, b = np.where(inside, a, 0), np.where(inside, b, 0)
-    i, j = a.astype(int), b.astype(int)
-    a, b = a - i, b - j
-    v = (deep[i, j] * (1 - a) + deep[i + 1, j] * a) * (1 - b) + (deep[i, j + 1] * (1 - a) + deep[i + 1, j + 1] * a) * b
-    return np.where(inside, v, -15.0)
 
 
 def to_edge(p, reach=2.6):
@@ -281,6 +129,10 @@ def main():
         lift = np.fmax(lift, np.nan_to_num(over))
     lift = np.max([np.roll(lift, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0).clip(0, MOST_LIFT)
 
+    survey = build_land.Survey()
+    survey.street(x_[:1], z_[:1], land[:1, 0])  # works the levels out
+    level = survey.city_level
+
     def tall(x, z):
         key = (round(x, 2), round(z, 2))
         if key not in seen:
@@ -288,10 +140,12 @@ def main():
             i, j = int(a), int(b)
             a, b = a - i, b - j
             up = (lift[i, j] * (1 - a) + lift[i + 1, j] * a) * (1 - b) + (lift[i, j + 1] * (1 - a) + lift[i + 1, j + 1] * a) * b
-            seen[key] = ground(*key) + up
+            here = ground(*key)
+            flat, much = level.one(*key)
+            seen[key] = max(flat, here) if much > 0.5 else here + up  # on the level the street was given, not on whatever the land's triangles make of it
         return seen[key]
 
-    for middle, low, high, part in ((hill.PLAZA, 4, NEAR, "town"), (hill.HILL, hill.BANK, UPPER_R, "upper"), (hill.HILL, hill.BANK, 580, "back")):
+    for middle, low, high, part in ((hill.PLAZA, 4, 640, "town"), (hill.HILL, hill.BANK, UPPER_R, "upper"), (hill.HILL, hill.BANK, 580, "back")):
         lower = part == "town"
 
         def on(r, t):
@@ -299,7 +153,7 @@ def main():
 
         def ours(q):
             """Each part's courses run up to where the next one's begin."""
-            upper, near = hill.above(*q.T) > 0, np.hypot(*(q - hill.PLAZA).T) < NEAR
+            upper, near = hill.above(*q.T) > 0, (np.hypot(*(q - hill.PLAZA).T) < NEAR) | (np.hypot(*(q - hill.HILL).T) > 578)
             return upper if part == "upper" else ~upper & (near if lower else ~near)
         # The bed: a joined net, finer than the land's own triangles.
         for r0 in np.arange(low, high, 4.0):
@@ -328,16 +182,25 @@ def main():
             deep = np.where(ours(mids), paved(mids), -1)
             far = np.hypot(*(mids - hill.PLAZA).T)
             band = lower and 60 < m < 91 and row % 5 == 2  # quiet dark rings round the star
-            for k in np.flatnonzero(deep > 0.6):
+            for k in np.flatnonzero(deep > -1.4):
                 star = far[k] < COMPASS  # under the star the stones lie lower, and none is missing
                 if far[k] < 18.6:
                     continue
                 worn = deep[k] < 2.4 and not star
-                if not star and rng.random() < (0.12 if worn else 0.03):  # gone, or sunk under the earth
+                if not star and rng.random() < (0.02 if worn else 0.008):  # gone, or sunk under the earth
                     continue
                 edge = 0.09 + 0.05 * rng.random()
                 g = edge / m
                 pts = [on(r, a) + rng.uniform(-0.07, 0.07, 2) for r, a in ((r0 + edge, t[k] + g), (r1 - edge, t[k] + g), (r1 - edge, t[k + 1] - g), (r0 + edge, t[k + 1] - g))]
+                if worn:  # cut to the edge of the street, so its paving fills it from side to side
+                    d_ = paved(np.array(pts))
+                    if (d_ > 0.5).sum() < 2 and deep[k] < 0.3:
+                        continue
+                    cut = to_edge(np.array(pts), 4.5)
+                    pts = [q if d > 0.12 else c_ for q, c_, d in zip(pts, cut, d_)]
+                    x4, z4 = np.array(pts).T
+                    if abs(x4 @ np.roll(z4, -1) - z4 @ np.roll(x4, -1)) / 2 < 1.2 or min(np.hypot(*(a - b)) for a, b in zip(pts, pts[1:] + pts[:1])) < 0.25:
+                        continue
                 middle_ = np.mean(pts, 0)
                 top = 0.16 + rng.uniform(-0.02, 0.02) if star else STONE_UP + rng.uniform(-0.05, 0.03)
                 inner = [q + (middle_ - q) * min(0.4, 0.16 / max(0.4, np.hypot(*(middle_ - q)))) for q in pts]

@@ -36,6 +36,50 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 269 — 2026-12-28 — Wayhaven in one line: square, upper city, castle; street fronts; called stones
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passing; checked in Studio
+
+### Done
+- **X, Y, Z on one line** (owner). An open avenue leads from the square to the causeway, the upper gate and the castle. The lower wall now goes round
+  the castle too, with a ring road, two field gates and houses behind it. `castle_hill.py` holds the outline; `WORLD_FRAMEWORK.md` §2, "X, Y, Z".
+- **One colour family:** the outer town is plum, the inner kingdom indigo, both with the same gold, no teal (`th.inner`, `th.outer`).
+- **The stones outside the wall are a ring somebody called up** (owner), not rubble. The upper city has a library.
+- **Houses stand in street fronts on shared, stepped foundations** (owner: placement looked "very random", the blacksmith "sitting alone in the very
+  front"). 223 buildings; the smith is in the row behind the shops. The land is cut to every floor.
+- **The Muster:** a parade ground with low battle walls as cover on the left of the upper city.
+- **Streets run into the lanes**, one floor for the market, kerbs round every corner; solid door steps; finished house backs and joints; benches with
+  room for two; both gardens moved off the house rows.
+- **A concept to look at, not decided:** inside the wall the soil is dark like the stone and the grass turns violet towards the castle, with blades in
+  drifts and dusk-coloured trees. `TOUCHED = False` in `city_wayhaven_outside.py` and one line in `castle_hill.touch()` take it away.
+
+### Decisions made
+- `continent/*.json` changes only when `tools/build_world_plan.py` is run by itself. Packing the world used to rewrite it as a side effect.
+
+### Checked
+- In Studio, a 5-stud character: square to the smithy, avenue, causeway and through the upper gate, the left street of the upper city, the ring road behind the
+  castle, all clear at 60 fps. 13 workshops and stores and two shrines entered straight from the street. The Muster's battle walls stop a player.
+- Every street has no step a player cannot take and nothing standing in it. 13 moving parts, none cuts into anything.
+- Not checked: a phone, a real fight, the insides of the homes upstairs.
+- Left: the land drops 2.2 studs just outside field gate 1, near (-358, 1686). 22 bushes touch the foot of the lower wall by up to 2 studs.
+
+### Know this
+- **Wayhaven's plan is made on the uncut land:** `build_land.py --uncut` for the four tiles 7,8 8,8 7,9 8,9, then `tools/build_world_plan.py`, then
+  `build_land.py` again, then the sets. Run twice it gives the same plan, so the warning in Session 268 no longer holds.
+
+### Stopped at
+Waiting for the owner's walk and a decision on the violet grass.
+
+### Next
+1. The owner's remarks on the rows, the foundations and the grass.
+2. Offered, not started: rooms in the noble houses, finer statues at the causeway, more detail and cover in the castle.
+3. A phone test before more is added: Wayhaven has 31 more houses than before.
+
+### Leftovers
+Nothing in git is replaced by a second version. The scratch places `build/valley.rbxl`, `build/ground-trial.rbxl` and `build/world-review.rbxl` can go once the
+owner has accepted the walkable one.
+
+---
+
 ## Session 268 — 2026-12-28 — The castle laid out anew: three stacked levels, a prow, faster ways
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passing; checked in Studio
 
