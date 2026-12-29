@@ -949,7 +949,8 @@ def foundation(rows, land, pale=False, beside=lambda r, e: None):
                 continue  # they stand into one another there
             if wide < 9:  # no two houses quite touch: their walls lean in a little
                 one, low, high, half = Shape(), min(rise, 0) - (2 if not back else 7), max(rise, 0) + GROUND + UPPER - 1.5, wide / 2 + 0.9 + 0.7 * any(h["kind"] in ("faith", "craft") for h in (r, other))
-                one.hull([(x * half, y, c) for x in (-1, 1) for y, c in ((low, -4), (low, 0), (high, 0), (high, -4))] + [(0, high + half + 1.2, -1.0), (0, high + half + 1.2, -3)], shade(stone, 0.8))
+                one.hull([(x * half, y, c) for x in (-1, 1) for y, c in ((low, -0.3), (low, 0), (high, 0), (high, -0.3))] + [(0, high + half + 1.2, -1.0), (0, high + half + 1.2, -0.3)], shade(stone, 0.8))  # thin where it reaches into the front walls: deeper, it would show in the rooms
+                one.hull([(x * (wide / 2 + 0.35), y, c) for x in (-1, 1) for y in (low, high) for c in (-4, -0.2)], shade(stone, 0.8))
                 if wide > 1.5:
                     course(one, -half + 0.3, half - 0.3, GROUND - 0.9, 0.7, 0.0, 0.25, cap)
                 put(s, one, ((p + q)[0] / 2 - o[0], 0, (p + q)[1] / 2 - o[1]), r["yaw"] + turned_ / 2 + back)

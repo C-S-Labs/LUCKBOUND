@@ -19,7 +19,7 @@ from fittings import (BRASS, COAL, IRON, LEATHER, OAK, OAK_DARK, OAK_LIGHT, ROPE
                       bellows, block, boards, book, bottle, bucket, candle, chain, chair, chest, crate, grindstone, hammer, heap, helmet, hoop, horseshoe,
                       ingots, lantern, loaf, logs, masonry, mug, over_arch, pieces, plate, put, rivet, rug, sack, settle, shade, shelves, shield, shingles, stack,
                       stool, sword, table, tone, tongs, tool_board, tree_of, turned, wheel, workbench)
-from prop_tools import Set, Shape, ground, turn
+from prop_tools import Set, Shape, turn
 from sculpt_tools import curve, leaf, mix, stone, tube
 
 WARM, HOT = 0xA2651F, 0xD2571A
@@ -998,7 +998,7 @@ def place(kit, parts):
         def at(x, z, r=r):
             p = turn((x, 0, z), r["yaw"])
             return r["at"][0] + p[0], r["at"][1] + p[2]
-        y = max(ground(*at(x, z)) for x in np.linspace(-15, 15, 9) for z in np.linspace(-10, 12, 9)) + 0.25
+        y = r["base"]
         for name in parts:
             kit.place(name, r["at"][0], r["at"][1], r["yaw"], y=y)
 
