@@ -10,6 +10,7 @@ import numpy as np
 from palettes import WARM
 import city_wayhaven_streets as streets
 import townhouse as th
+import water
 from city_wayhaven_outside import PLOTS
 from prop_tools import Set, Shape, ground, turn
 from sculpt_tools import ball, curve, leaf, mix, scatter, sculpt, sheet, stone, tube
@@ -153,13 +154,12 @@ def can(kit):
     body.verts = tilt
     kit.mesh("WG_CAN", body, solid=False, surface="Metal", smooth=45, seat="free")
     rose = np.array(Shape._set([(11.4, 9.45, 0)], (0, 0, 0), roll=-46)[0])
-    drops, down = Shape(), Shape()
-    for k in range(46):  # it falls in a fan, each drop a little apart from the last
-        t, a, w = r.uniform(0.02, 1), r.uniform(0, 6.28), r.uniform(0.2, 1.4)
-        p = rose + (1.3 * t + math.cos(a) * w * (0.6 + t), -8.5 * t * (0.45 + 0.55 * t), math.sin(a) * w * (0.6 + t))
-        drops.add(ball(p, (0.13, 0.13 + 0.42 * t, 0.13), sides=8))
-    drops.colors = [0x9FDFF5] * len(drops.faces)
-    kit.mesh("WG_DROPS", drops, solid=False, surface="Glass", smooth=70, clear=0.25)
+    down = Shape()
+    for k in range(6):  # it falls in a fan of thin strands
+        side = (k - 2.5) / 2.5
+        water.fall(kit, "WG_DROPS", rose + (0.1, 0.1 - 0.5 * (k % 2), side * 0.9), yaw=90 - side * 28, out=1.7 + 1.1 * (k % 2), drop=8.4, wide=0.42, piece="ROPE", land=0, phase=k * 0.37 % 1)
+    water.splash(kit, "WG_DROPS", rose + (1.3, -8.3, 0), 1.3, 20, foam=False)
+    water.mesh(kit, "WG_DROPS", smooth=70)
     for name, turns, size, seat in (("WG_CURL_A_GLOW", 2.4, 2.1, -2), ("WG_CURL_B_GLOW", 1.7, 5.4, 2)):  # the hand that is not there
         line = [(math.cos(t) * size, (t / 6.28 - turns / 2) * 1.2, math.sin(t) * size) for t in np.linspace(0, 6.28 * turns, int(26 * turns))]
         down = tube(line, 0.02 + 0.13 * np.sin(np.linspace(0, math.pi, len(line))), LIGHT, 6)
@@ -193,7 +193,8 @@ def pond(kit):
     rings = [(0, 0.0), (0.45, 0.05), (0.8, 0.0), (1.0, 0.0)]
     pts = [(0, 0, 0)] + [(math.cos(k * 2 * math.pi / n) * (POND_R - 0.5) * q, h * math.sin(k * 0.94), math.sin(k * 2 * math.pi / n) * (POND_R - 0.5) * q) for q, h in rings[1:] for k in range(n)]
     faces = [(0, 1 + (k + 1) % n, 1 + k) for k in range(n)] + [(1 + j * n + k, 1 + j * n + (k + 1) % n, 1 + (j + 1) * n + (k + 1) % n, 1 + (j + 1) * n + k) for j in range(2) for k in range(n)]
-    kit.mesh("WG_WATER", Shape().poly(pts, faces, [0x3FA6B8] * n + [0x3798B0] * n + [0x2E8AA6] * n), solid=False, surface="Glass", smooth=80, clear=0.22)
+    water.glints(kit, "WG_WATER", (0, 0.1, 0), POND_R * 0.8)
+    water.mesh(kit, "WG_WATER", Shape().poly(pts, faces, [0x4FA9CB] * n + [0x4199C0] * n + [0x3689B0] * n), smooth=80, clear=0.12, effect="Water")
     bed = Shape()
     pts = [(0, -1.1, 0)] + [(math.cos(k * 2 * math.pi / 20) * POND_R, -0.75, math.sin(k * 2 * math.pi / 20) * POND_R) for k in range(20)]
     bed.poly(pts, [(0, 1 + (k + 1) % 20, 1 + k) for k in range(20)], 0x2C5B62)
@@ -205,7 +206,9 @@ def pond(kit):
         if k in (0, 3):
             for layer, up in ((1.0, 0.22), (0.66, 0.5)):
                 blossom(lily, (px, up, pz), size * 0.62 * layer, 0xF6C9E0, r)
+    water.afloat(kit, "WG_LILIES")
     kit.mesh("WG_LILIES", lily, solid=False, smooth=60)
+    water.carried(kit, "WG_LILIES")
     # Upright fins are bars squashed the other way (flat above 1), so they are thin from the front and broad from the side.
     fish = [ball((0, 0, 0), (0.95, 1.4, 2.5)), ball((0, 0.05, 1.6), (0.78, 1.0, 1.3)), tube([(0, 0, -1.6), (0, 0, -3.2)], [0.62, 0.36]),
             tube(curve([(0, 0.1, -2.9), (0, 1.0, -4.0), (0, 2.3, -5.2)], 4), np.linspace(0.17, 0.2, 9), flat=3.6), tube(curve([(0, -0.1, -2.9), (0, -1.0, -4.0), (0, -2.2, -5.0)], 4), np.linspace(0.17, 0.2, 9), flat=3.6),
@@ -229,7 +232,9 @@ def pond(kit):
         splash.add(ball((math.cos(t) * (0.9 + 0.07 * k), 0.5 + 0.17 * (k * 7 % 13), math.sin(t) * (0.9 + 0.07 * k)), (0.13, 0.24, 0.13), sides=8))
     splash.add(tube([(math.cos(t) * 1.7, 0.12, math.sin(t) * 1.7) for t in np.linspace(0, 6.2, 24)], 0.12, 0, 6)).add(tube([(math.cos(t) * 2.7, 0.08, math.sin(t) * 2.7) for t in np.linspace(0, 6.2, 30)], 0.08, 0, 6))
     splash.colors = [0xBFEFFF] * len(splash.faces)
-    kit.mesh("WG_SPLASH", splash, solid=False, surface="Glass", smooth=70, clear=0.2)
+    water.splash(kit, "WG_SPLASH", (0, 0.05, 0), 0.85, 24)
+    water.rings(kit, "WG_SPLASH", (0, 0.05, 0), 1.2, 2.5, 2, 2.2)
+    water.mesh(kit, "WG_SPLASH", splash, smooth=70)
     for name in ("WG_WATER", "WG_BED", "WG_LILIES"):
         kit.fit("WG_RIM", name)
     kit.place("WG_RIM", x, z, YAW, y=level)

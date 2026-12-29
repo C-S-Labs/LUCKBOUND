@@ -13,6 +13,7 @@ from prop_tools import ROOT, Set, Shape, ground
 import castle_hill as hill
 import fittings as fit
 import townhouse as th
+import water as running
 from city_wayhaven import DARK, GOLD, INDIGO, STONE, VIOLET, crystal, face, hoop, horn, stair, tone
 from town_wayhaven import lathe, shade, star
 
@@ -1075,7 +1076,7 @@ def way(kit, name, points, level, top):
 
 
 # ---------------------------------------------------------------- the chasm
-WATERS = (0x2B6CB4, 0x327BC2, 0x3D8BD0, 0x55A3DC)
+WATERS = (0x2A74A6, 0x3080B2, 0x3A8CBC, 0x4C9DC8)  # as the fountain and the sea
 
 
 def ripple(a, r):
@@ -1084,39 +1085,17 @@ def ripple(a, r):
     return 0.2 * math.sin(t + r * 0.35) + 0.1 * math.sin(2 * t - r * 0.22)
 
 
-def water(angles, radii, middle, keep=None):
-    """A sheet of current, drawn round the castle. Its bright streaks lie along the way it runs."""
-    s, r_ = Shape(), np.random.default_rng(8)
-    c, m = np.zeros(2), hill.spot(np.zeros(2), 1, middle)
-    base_ = m * 260
-    yaw = math.radians(-face(m))
-
-    def at(a, r):
-        p = hill.spot(c, r, a) - base_
-        return (p[0] * math.cos(yaw) + p[1] * math.sin(yaw), ripple(a, r), -p[0] * math.sin(yaw) + p[1] * math.cos(yaw))
-    streak = {r: r_.uniform(0, 1) for r in radii}
+def water(angles, radii, keep=None):
+    """The whole ring of water in one sheet, in the world's own axes about the castle: broad clean bands, deeper towards the banks."""
+    s = Shape()
+    at = lambda a, r: (hill.spot(np.zeros(2), r, a)[0], ripple(a, r), hill.spot(np.zeros(2), r, a)[1])  # noqa: E731
     for a, b in zip(angles, angles[1:]):
         for r, q in zip(radii, radii[1:]):
             if keep and not keep(a, b, r, q):
                 continue
             pts = [at(a, r), at(b, r), at(b, q), at(a, q)]
-            col = [WATERS[min(3, int(streak[r] * 2.4 + r_.uniform(0, 1.6)))] for _ in range(2)]
             up = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))[1] > 0
-            s.poly(pts, [(0, 1, 2), (0, 2, 3)] if up else [(2, 1, 0), (3, 2, 0)], col)
-    return s
-
-
-def foam():
-    """Streaks of white on the whole ring of water. It turns about the castle, so the current is seen to run."""
-    s, r_ = Shape(), np.random.default_rng(4)
-    for k in range(58):
-        a, r, long, wide = 2 * math.pi * (k + r_.uniform(-0.3, 0.3)) / 58, r_.uniform(240, 272), r_.uniform(7, 20), r_.uniform(0.5, 1.2)
-        pts = []
-        for t, w in ((-0.5, 0), (-0.2, 1), (0.25, 0.7), (0.5, 0), (0.25, -0.5), (-0.2, -0.8)):
-            q, b = r + w * wide, a + t * long / r
-            pts.append((math.sin(b) * q, 0.0, math.cos(b) * q))
-        s.poly(pts, [tuple(range(6))], 0xD8EEF8)
-        s.poly([(x, -0.05, z) for x, _, z in pts], [tuple(range(5, -1, -1))], 0xD8EEF8)
+            s.poly(pts, [(0, 1, 2, 3) if up else (3, 2, 1, 0)], WATERS[max(0, 3 - int(abs((r + q) / 2 - 260) / 9))])
     return s
 
 
@@ -1131,19 +1110,6 @@ def spout():
 
 
 FALL = 39.5
-
-
-def falling():
-    """The sheet that drops from it into the chasm."""
-    s = Shape()
-    path = [(-4, 0.5), (5, 0.45), (7.6, -1), (9.4, -7), (10.8, -20), (11.6, -34), (12, -FALL)]
-    for j in range(4):
-        x = (-2.5 + j * 1.25, -2.5 + (j + 1) * 1.25)
-        for k, ((z0, y0), (z1, y1)) in enumerate(zip(path, path[1:])):
-            g0, g1 = 1 + 0.06 * k, 1 + 0.06 * (k + 1)
-            bump = 0.35 * ((j + k) % 2)
-            s.hull([(a * g, y - e * 0.5, z + bump - e * 0.4) for z, y, g in ((z0, y0, g0), (z1, y1, g1)) for a in x for e in (0, 1)], WATERS[1 + (j + k) % 3] if (j + 2 * k) % 5 else 0xD8EEF8)
-    return s
 
 
 def chasm_way(side):
@@ -1315,7 +1281,6 @@ def main():
 
     # The chasm.
     radii = np.arange(228, 293, 8.0)
-    kit.mesh("WD_WATER", water(np.arange(-7.5, 7.6, 2.5), radii, 0), solid=False, effect="Flow", emit=(0, 0.5, 0))
     wet = {}
 
     def level(a, r):
@@ -1326,14 +1291,18 @@ def main():
         if min(np.hypot(*(n - hill.FORT)) for n in near) > 108 and r >= 292:
             return False
         return r < 292 or min(level(x, y) for x in (a, b) for y in (r, q)) < hill.WATER + 1.5
-    kit.mesh("WD_WATER_FORT", water(np.arange(7.5, 52.6, 2.5), np.arange(228, 397, 8.0), 30, keep), solid=False, effect="Flow", emit=(0, 0.5, 0))
-    for a in range(60, 361, 15):
-        put("WD_WATER", at(H, 260, a), face(out(a)), hill.WATER + 0.4)
-    put("WD_WATER_FORT", at(H, 260, 30), face(out(30)), hill.WATER + 0.4)
-    kit.mesh("WD_FOAM", foam(), solid=False)
-    put("WD_FOAM", H, 0, hill.WATER + 0.95)
+    ring = water(np.arange(52.5, 367.6, 2.5), radii).add(water(np.arange(7.5, 52.6, 2.5), np.arange(228, 397, 8.0), keep))
+    running.mesh(kit, "WD_WATER", ring, smooth=60, effect="Water", emit=(0, 0.5, 260))
+    put("WD_WATER", H, 0, hill.WATER + 0.4)
+    # Three rings of marks turn about the castle at their own speeds: broad pale water, low waves, and foam in front.
+    for name, marks, high, period in (("WD_FOAM", running.current(238, 274, 74, (9, 26), (0.18, 0.42), running.FOAM), 0.78, 170), ("WD_SHEEN", running.current(236, 278, 46, (28, 70), (1.0, 2.4), 0x5AAAD0, seed=5), 0.74, 270),
+                                      ("WD_WAVES", running.current(236, 276, 52, (18, 40), (0.8, 1.4), (0x5AAAD0, 0x9AD6E8), 0.16, seed=6), 0.7, 205)):
+        running.turning(kit, name, -period)
+        running.mesh(kit, name, marks, smooth=60)
+        put(name, H, 0, hill.WATER + high)
     kit.mesh("WD_SPOUT", spout())
-    kit.mesh("WD_FALL", falling(), solid=False, effect="Fall", emit=(0, -FALL + 1, 12))
+    running.fall(kit, "WD_FALL", (0, 0.4, 4.5), out=6.5, drop=FALL + 0.4, wide=5.6, thick=6, piece="SHEET", land=3.7)
+    running.mesh(kit, "WD_FALL", smooth=70, effect="Fall", emit=(0, -FALL + 1, 12))
     kit.fit("WD_SPOUT", "WD_FALL")
     for a in (-19, 71, -108, 161):
         put("WD_SPOUT", at(H, 228, a), face(out(a)), 292)

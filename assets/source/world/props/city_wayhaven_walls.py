@@ -14,6 +14,7 @@ from prop_tools import ROOT, Set, Shape, ground, turn
 import castle_hill as hill
 import city_wayhaven_streets as streets
 import townhouse as th
+import water
 from fittings import OAK, block as fittings_block, pieces
 from sculpt_tools import mix
 from city_wayhaven import DARK, GOLD, INDIGO, PALE, SLAB, STONE, VIOLET, crystal, face, hoop, horn, lathe, shade, star, tone
@@ -516,26 +517,27 @@ def basin():
 
 
 def pool():
+    """The two waters of the fountain, in broad clean rings of blue."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(16.1, 1.2), (16.1, 1.62), (13, 1.72), (9, 1.62), (5, 1.76)], lambda i, k: shade(0x5B9DB6, (1, 1, 0.94, 1.05)[i] * (1.03 if k % 3 == 0 else 1)), 40)
-    lathe(s, (0, 0, 0), [(7.7, 14.2), (7.7, 14.62), (4, 14.74), (0.1, 14.68)], lambda i, k: shade(0x5B9DB6, 1.04 if k % 2 else 0.97), 28)
+    blue = (0x3C8DB6, 0x3C8DB6, 0x4A9FC6, 0x4396BE, 0x3C8DB6, 0x3583AC)
+    lathe(s, (0, 0, 0), [(16.1, 1.2), (16.1, 1.64), (14.6, 1.7), (12.2, 1.66), (9.2, 1.68), (5, 1.72)], lambda i, k: blue[i], 40)
+    lathe(s, (0, 0, 0), [(7.7, 14.2), (7.7, 14.64), (5, 14.7), (0.1, 14.68)], lambda i, k: blue[i + 1], 28)
     return s
 
 
-def falls():
-    """Water that leaves the bowl in eight tongues and parts into strands on its way down."""
-    s = Shape()
+def fountain_water(kit):
+    """The bowl runs over in eight tongues, broad and narrow by turns, and five arcs leap from the crown into the bowl."""
     for c in range(8):
-        one, big = Shape(), c % 2 == 0
-        for x, w, far in ((0, 1.25, 0.6), (-1.5, 0.75, 0), (1.5, 0.75, 0.25)) if big else ((0, 0.8, -0.5),):
-            path = [(8.4 + (4 + far) * t, 14.95 + 1.1 * t - 14.4 * t * t) for t in np.linspace(0, 1, 7)]
-            for k, ((r0, y0), (r1, y1)) in enumerate(zip(path, path[1:])):
-                grow = [1 - 0.55 * e / 6 for e in (k, k + 1)]
-                one.hull([(x * (1 + 0.12 * e) + a * w * g, y, r + d) for e, g, r, y in ((k, grow[0], r0, y0), (k + 1, grow[1], r1, y1)) for a, d in ((-1, 0), (1, 0), (0, 0.35))],
-                         shade(SLAB, 0.86 + 0.05 * k))
-        s.add(one, yaw=45 * c)
-    lathe(s, (0, 0, 0), [(1.0, 17.8), (0.45, 19.4), (0.8, 20.6), (0.1, 21.2)], SLAB, 12)
-    return s
+        a, big = math.radians(45 * c), c % 2 == 0
+        water.fall(kit, "WL_FALLS", (math.sin(a) * 8.1, 15.3, math.cos(a) * 8.1), 45 * c, out=6.6 if big else 5.4, up=2, drop=13.6, wide=4.4 if big else 2.1,
+                   thick=2.6 if big else 1.9, land=1.5 if big else 0.9, phase=(c * 0.37) % 1)
+    for c in range(5):
+        a = math.radians(72 * c + 20)
+        water.fall(kit, "WL_FALLS", (math.sin(a) * 0.5, 17.7, math.cos(a) * 0.5), 72 * c + 20, out=4.6, up=18, drop=3.0, wide=0.85, piece="ROPE", land=0.55, phase=(c * 0.41) % 1)
+    water.rings(kit, "WL_POOL", (0, 1.7, 0), 13.4, 15.9, 2, 1.9)
+    water.rings(kit, "WL_POOL", (0, 1.7, 0), 12, 5.6, 3, 4.2)
+    water.rings(kit, "WL_POOL", (0, 14.7, 0), 3.4, 7.5, 2, 2.3)
+    water.glints(kit, "WL_POOL", (0, 1.8, 0), 14.5)
 
 
 def bench():
@@ -667,13 +669,16 @@ def shard_(k):
     return s
 
 
-def causeway(long, rise, ribs=False):
-    """The one way up: a ramp over the Scar, shut at the foot and open beneath at the top, between ribs that close over it. It runs along +z from y = 0."""
-    s, half, up = Shape(), hill.ROAD_HALF, lambda z: rise * min(max((z - 4) / (long - 14), 0), 1)
+def causeway(long, line, ribs=False):
+    """The one way up: a ramp over the Scar, shut at the foot and open beneath at the top, between ribs that close over it. It runs along +z from y = 0. line(x) is how high it
+    ends at the head, all across: the street begins there without a step."""
+    s, half = Shape(), hill.ROAD_HALF
+    at = lambda x, z: line(x) * min(max((z - 4) / (long - 4), 0), 1)  # noqa: E731
+    up = lambda z, e=0: at(e * half, z)  # noqa: E731
     if ribs:
         for k, z in enumerate(np.linspace(long * 0.24, long * 0.8, 5)):
-            y = up(z)
             for e in (-1, 1):
+                y = up(z, e)
                 tall = 30 + 3 * k
                 tube(s, [(e * (half + 2.6), y - 9, z, 0.4), (e * (half + 4.2), y - 3, z, 2.5), (e * (half + 5.4), y + 6, z - 0.6, 2.7), (e * (half + 4), y + tall * 0.55, z - 1.4, 2.1), (e * (half - 3), y + tall * 0.88, z - 2.4, 1.3), (e * 8.5, y + tall, z - 3.6, 0.07)],
                      0xB9B0C6, 8, 1.25, steps=3)
@@ -682,10 +687,11 @@ def causeway(long, rise, ribs=False):
         return s
     cuts = np.linspace(0, long, 25)
     for k, (a, b) in enumerate(zip(cuts, cuts[1:])):  # the deck, slab by slab, with no step between them
-        s.hull([(x, up(z) + y, z) for x in (-half, half) for z in (a, b) for y in (0, -2.6)], shade(0x57525F, 1.12 if k % 2 else 0.94))
+        for x0, x1 in zip((-half, -half / 2, 0, half / 2), (-half / 2, 0, half / 2, half)):
+            s.hull([(x, at(x, z) + y, z) for x in (x0, x1) for z in (a, b) for y in (0, -2.6)], shade(0x57525F, 1.12 if k % 2 else 0.94))
         for e in (-1, 1):
             tall = (2.6, 2.6, 3.4, 1.2)[k % 4]  # a parapet with bites out of it
-            s.hull([(e * x, up(z) + y, z) for x in (half - 0.1, half + 2.4) for z in (a, b) for y in (-4.6, tall)], ROCKS[k % 3])
+            s.hull([(e * x, up(z, e) + y, z) for x in (half - 0.1, half + 2.4) for z in (a, b) for y in (-4.6, tall)], ROCKS[k % 3])
     shut = long * 0.48
     s.hull([(e * x, y, z) for e in (-1, 1) for x, y, z in ((half + 1.4, -8, -1), (half + 4, -8, shut + 5), (half + 1.4, 0.1, 4), (half + 1, up(shut) - 2.4, shut))], ROCKS[1])
     for z in (long * 0.72, long * 0.955):
@@ -1073,8 +1079,9 @@ def main():
     base = float(ground(*P))
     up = face(hill.UP)
     basin_ = pieces(kit, "WL_BASIN", th.settle_(basin()), smooth=38)
-    kit.mesh("WL_POOL", pool(), solid=False, smooth=30, effect="Water")
-    kit.mesh("WL_FALLS", falls(), solid=False, smooth=60, effect="Fall", emit=(0, 9, 0))
+    fountain_water(kit)
+    water.mesh(kit, "WL_POOL", pool(), smooth=30, effect="Water")
+    water.mesh(kit, "WL_FALLS", smooth=70, effect="Fall", emit=(0, 9, 0))
     for mesh in (*basin_, "WL_POOL", "WL_FALLS"):
         put(mesh, P, up, base)
     heart = crystal(2.3, 11)
@@ -1194,9 +1201,11 @@ def main():
     # The Scar, and the one way over it.
     foot, head = hill.FOOT, gate - way * 1.5
     long, ahead = float(np.hypot(*(head - foot))), face(head - foot)
-    y0, y1 = float(ground(*foot)), float(ground(*(gate - way * 8)))
-    kit.mesh("WL_CAUSEWAY", causeway(long, y1 - y0 + 0.15))
-    kit.mesh("WL_CAUSEWAY_RIBS", causeway(long, y1 - y0 + 0.15, True), smooth=38)
+    y0 = float(ground(*foot))
+    n_ = np.array([(head - foot)[1], -(head - foot)[0]]) / long
+    line = lambda x: streets.surface(*(head + n_ * x)) + 0.1 - y0  # noqa: E731
+    kit.mesh("WL_CAUSEWAY", causeway(long, line))
+    kit.mesh("WL_CAUSEWAY_RIBS", causeway(long, line, True), smooth=38)
     for mesh in ("WL_CAUSEWAY", "WL_CAUSEWAY_RIBS"):
         put(mesh, foot, ahead, y0 + 0.1)
     for k in range(3):
