@@ -375,6 +375,25 @@ def stair(s, wide, count, color, rise=SIZE["step"][0], run=SIZE["step"][1]):
     return s
 
 
+def landing(s, x, z, wide, color):
+    """The slab before a door. way_down() leads on from it."""
+    return s.hull([(x + a, b, c) for a in (-wide / 2, wide / 2) for b in (-1.7, 0) for c in (z - 0.4, z + 1.6)], tone(color, 0.05))
+
+
+def way_down(kit, name, down, make, slab=False):
+    """A flight that ends flush on the street; down is (drop, risers) below the floor: every riser the same, the lowest tread one riser over the paving, so no
+    flagstone cuts into it. make(count, rise) draws one with its first tread at y = 0; each height is made once and shared. slab: it begins with a
+    slab level with the floor. Gives (mesh, y to place it at, treads), or None where the floor is a single step up."""
+    drop, risers = round(max(down[0], 0.2) * 5) / 5, down[1]
+    count, each = risers - (not slab), drop / risers
+    if not count:
+        return None
+    mesh = f"{name}_{count}_{round(each * 100)}"
+    if mesh not in kit.meshes:
+        kit.mesh(mesh, make(count, each))
+    return mesh, 0 if slab else -each, count
+
+
 def hood(s, x, y, z, wide, look, out=2.4):
     """A thin wing over a door that leans out from the wall with nothing under it."""
     n = 6
@@ -809,7 +828,7 @@ class House:
             quoins(s, h, (0, top - 0.7), F, k["corner"], 1)
         if door is not None:
             self.door = door
-            flight(self.body, door, F, 6.2, 2, k["stone"])  # the rest of the way down is WM_STEPS
+            landing(self.body, door, F, 6.2, k["stone"])  # the rest of the way down is WM_STEPS
             if lamps:
                 side = 1 if door <= 0 else -1
                 lamp(s, g, door + side * 3.9, 6.2, F)

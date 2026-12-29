@@ -109,6 +109,9 @@ the castle's prow, so the way in is seen from the first step.
   front"). Rows curve round the plaza, along the Scar and round the castle's back, joined house to house, with an alley about every 185 studs and
   corners where the lanes cross. Shops and the inn face the square; the smith and the other trades back onto them (`street()` in
   `tools/build_world_plan.py`).
+- **A street is flat from side to side** (owner: "Ensure that the pathways and walkable areas in the towns are flattened"). It may only climb along its
+  length. `continent/street_level.py` works out one level for every street, below every floor along it; `build_land.py` cuts the land to it and the paving
+  is laid on it, right up to the walls and kerbs.
 - **One stepped foundation carries up to four houses** (`base` and `block` in `wayhaven.json`, `foundations()` in `props/townhouse.py`). It steps where the
   street rises 3 studs. The land is cut to each floor (`terraces()` in `build_land.py`), so no house sinks into a slope and most doors are a step or
   two up. The plan is made on the uncut land: `build_land.py --uncut`, then the plan, then `build_land.py`.
@@ -129,7 +132,7 @@ level, radius and angle, and both the land and the outline read them from there.
 | Layer | Height | What it is | Its protection |
 |---|---|---|---|
 | 1 Lower city | 260 | Plaza, market, trades and homes in joined rows; more of them behind the castle | A barrier of light on a low wall round the whole city, a gate for each of 5 roads and two field gates |
-| 2 Upper city | 286 to 324 | Guilds, nobles, council | Dark stone wall on the cliff, one gate |
+| 2 Upper city | 286 to 324 | Guilds, nobles, council | A pale wall on a dark foot along the cliff, one gate |
 | 3 Parade ground | 289 | Open on purpose | Nowhere to hide |
 | 4 Bridge fort | 320 | Its own rock in the chasm, with a turn inside | Two bridges of light that can switch off |
 | 5 First level | 336 | Armoury, barracks, wardens, mounts | The outer wall, low, on the castle rock over a chasm with water |

@@ -187,8 +187,9 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
   framework's changes (Frostveil's mountains moved back, level ground for an entrance at every land spot), and the land, the biomes and
   `build_entrances.py` all read the result.
 - **The ground under Wayhaven** is smoothed by `Survey.even_city` in `build_land.py`: fully within 42 studs of a building, fading over 50.
-- **Wayhaven's castle hill** is cut by `continent/castle_hill.py`, last of all, so nothing else moves it. After a change there, rebuild only its four
-  tiles: `build_land.py -- --tiles 7,8 8,8 7,9 8,9` (8 seconds), then `town_wayhaven.py`, `cover_verdant_valley.py` and `build_world.py`.
+- **Wayhaven's streets** get one level each from `continent/street_level.py`, after the hill is cut and before the houses' floors are.
+- **Wayhaven's castle hill** is cut by `continent/castle_hill.py`, after everything else but the streets and the houses' floors. After a change there, rebuild only its four
+  tiles: `build_land.py -- --tiles 7,8 8,8 7,9 8,9` (half a minute), then `town_wayhaven.py`, `cover_verdant_valley.py` and `build_world.py`.
 - **The outlines** of the proposed towns come from `tools/build_world_plan.py` and show at the start of play. `/plan off` brings back
   today's towns and the trees inside the new limits.
 - **Finished parts of a proposed town are sets named `city_*`**, shown with the outlines and hidden with them. What a set replaces is taken out of

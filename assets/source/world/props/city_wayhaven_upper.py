@@ -736,7 +736,6 @@ def main():
     kit.grade = th.inner  # castle and upper city share one scheme
     for i, c in enumerate(DOORS):
         kit.mesh(f"WU_DOOR_{i + 1}", th.leaf_(c))
-    kit.mesh("WU_STEPS", th.stair(Shape(), 12.4, 9, th.shade(th.STONE_PALE, 0.86)))
 
     def keep(key, h, room=None):
         th.taper([x for x in (h.body, h.skin, h.glow, h.green, h.room, h.inner_glow, *(q for q, *_ in h.adrift.values()))], F, B, 0.06)
@@ -806,7 +805,7 @@ def main():
     for r in sorted(every, key=lambda r: (r["radius"], r["outward"], r["yaw"])):
         if r["kind"] == "faith":
             floor = r["base"]
-            put_("WU_SHRINE_FLOOR", r, floor), put_("WU_SHRINE_SPIRE", r, floor, at=(0, 35.5, 0))
+            put_("WU_SHRINE_FLOOR", r, floor), homes.shrine_steps(kit, "WU_SHRINE_STEPS", r, floor, put_), put_("WU_SHRINE_SPIRE", r, floor, at=(0, 35.5, 0))
             continue
         floor, porch = r["base"], 0.0
         if r["kind"] == "guild":
@@ -838,11 +837,12 @@ def main():
             n += 1
         for m in made:
             put_(m, r, floor, scale)
-        low = min(ground(*spot(r, x * scale, (F + porch + z) * scale)) for x in (-5, 0, 5) for z in (3, 6, 9))
-        first = 2 if not porch else 0
-        for i in range(max(0, math.ceil((floor - low - first * 0.55) / 5.6))):
-            put_("WU_STEPS", r, floor, scale, (0, -(first + 9 * i) * th.SIZE["step"][0], F + porch + first + 9 * i))
-            drops.append(round(floor - low, 1))
+        out = F + (porch or 1.6)
+        down = homes.way_to_street(r, floor, 0, out, 1, scale, wide=5)
+        drops.append(round(down[0], 1))
+        way = th.way_down(kit, "WU_STEPS", down, lambda k_, rise: th.stair(Shape(), 12.4, k_, th.shade(th.STONE_PALE, 0.86), rise))
+        if way:
+            put_(way[0], r, floor, scale, (0, way[1], out))
         if min(ground(*spot(r, x, B - 3)) for x in (-12, 0, 12)) < floor - 2:  # its back stands clear of the slope: laid stone there too
             put_("WU_BACK", r, floor, r["wide"] / HALL, (0, 0, (B - 0.35) * HALL / r["wide"]), 180)
         for side in (-1, 1):

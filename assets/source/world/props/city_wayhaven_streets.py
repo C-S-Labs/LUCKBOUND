@@ -15,7 +15,7 @@ import build_land
 import castle_hill as hill  # prop_tools puts the continent folder on the path
 import townhouse as th
 from sculpt_tools import mix
-from street_level import GATES, GRID, LOTS, PLAN, _map, lanes, paved, street_map  # noqa: F401  the other sets of the city ask for these here
+from street_level import GATES, GRID, LOTS, PLAN, _map, lanes, paved, street_map  # noqa: F401  lanes too: the other sets of the city ask for these here
 from town_wayhaven import shade
 
 BED, FLAG, WARM, DARK, MOSS, INDIGO = 0x6E6872, 0xA39DB0, 0xB4A79C, 0x7F7990, 0x6F7F4E, 0x5A548C
@@ -25,8 +25,6 @@ MOST_LIFT = 0.4  # how far paving outside the city may rise over a crease in the
 NEAR = 470  # up to here the courses of stone run round the plaza, past it round the castle
 COMPASS = 57.5  # the star in the plaza fills its middle (city_wayhaven_walls.py)
 rng = np.random.default_rng(41)
-_u = np.array([w["at"] for w in PLAN["walls"] if w["wall"] == "upper wall"]) - hill.HILL
-UPPER_R = float(np.hypot(*_u.T).mean())
 
 
 def slots():
@@ -95,6 +93,26 @@ def kerbs(edges, tall):
             yield where[i], corners, shade(th.tone(mix(th.STONE_PALE, MOSS, 0 if rng.random() < 0.7 else rng.uniform(0.15, 0.4)), 0.06), 0.84)
 
 
+_level = []
+
+
+def city_level():
+    if not _level:
+        survey = build_land.Survey()
+        survey.street(np.array([hill.PLAZA[0]]), np.array([hill.PLAZA[1]]), np.zeros(1))  # works the levels out
+        _level.append(survey.city_level)
+    return _level[0]
+
+
+def surface(x, z):
+    """What a thing in the street stands on: the level the street was given, or the land where nothing is paved."""
+    here = ground(x, z)
+    if paved(np.array([[x, z]], float))[0] < 0:
+        return here
+    flat, much = city_level().one(float(x), float(z))
+    return max(flat, here) if much > 0.5 else here
+
+
 def course_rows(low, high):
     """Radii between rows of stones, no two rows quite the same depth."""
     out, r = [low], low
@@ -129,9 +147,7 @@ def main():
         lift = np.fmax(lift, np.nan_to_num(over))
     lift = np.max([np.roll(lift, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0).clip(0, MOST_LIFT)
 
-    survey = build_land.Survey()
-    survey.street(x_[:1], z_[:1], land[:1, 0])  # works the levels out
-    level = survey.city_level
+    level = city_level()
 
     def tall(x, z):
         key = (round(x, 2), round(z, 2))
@@ -145,7 +161,7 @@ def main():
             seen[key] = max(flat, here) if much > 0.5 else here + up  # on the level the street was given, not on whatever the land's triangles make of it
         return seen[key]
 
-    for middle, low, high, part in ((hill.PLAZA, 4, 640, "town"), (hill.HILL, hill.BANK, UPPER_R, "upper"), (hill.HILL, hill.BANK, 580, "back")):
+    for middle, low, high, part in ((hill.PLAZA, 4, 640, "town"), (hill.HILL, hill.BANK, hill.WALL_R + 8, "upper"), (hill.HILL, hill.BANK, 580, "back")):
         lower = part == "town"
 
         def on(r, t):
@@ -179,7 +195,7 @@ def main():
             t = (np.arange(n) + rng.uniform(-0.2, 0.2, n) + 0.5 * (row % 2)) * 2 * math.pi / n
             t = np.r_[t, t[0] + 2 * math.pi]
             mids = np.array([on(m, (a + b) / 2) for a, b in zip(t, t[1:])])
-            deep = np.where(ours(mids), paved(mids), -1)
+            deep = np.where(ours(mids), paved(mids), -15)  # never a stone on the next part's street: it lays its own
             far = np.hypot(*(mids - hill.PLAZA).T)
             band = lower and 60 < m < 91 and row % 5 == 2  # quiet dark rings round the star
             for k in np.flatnonzero(deep > -1.4):

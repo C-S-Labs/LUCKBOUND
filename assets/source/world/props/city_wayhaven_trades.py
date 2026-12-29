@@ -15,7 +15,7 @@ import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 import townhouse as th
 from city_wayhaven import GOLD, INDIGO, LIGHT, PALE, SLAB, STONE, VIOLET, hoop, horn
-from city_wayhaven_homes import HOMES, end_wall, flights, hearth, neighbours, stairs
+from city_wayhaven_homes import HOMES, end_wall, hearth, neighbours, stairs, way_to_street
 from fittings import (BRASS, IRON, OAK, OAK_DARK, OAK_LIGHT, SIZE, arch_line, axe, barrel, basket, block, bottle, bucket, candle, chair, chest, crate, heap, helmet, lantern, loaf, logs,
                       mug, pieces, put, rug, sack, settle, shelves, shield, stool, sword, table, things, tool_board, tree_of, turned, wheel, workbench)
 from fittings import plate as plate_
@@ -384,7 +384,7 @@ def open_front(h, gates, windows=(), apron=True):
     for side in (-1, 1):
         th.quoins(s, side * e, (0, top - 0.7), F, k["corner"], side)
     if apron:
-        th.flight(h.body, 0, F, 2 * e - 1.4, 2, k["stone"])
+        th.landing(h.body, 0, F, 2 * e - 1.4, k["stone"])
     h.door = None
 
 
@@ -1246,8 +1246,9 @@ def trades(kit):
                 sign_x, sign_y = 7.4, 10.2
         set_("WT_SIGN_ARM", sign_x, sign_y, F + 0.3)
         set_(f"WT_SIGN_{up}", sign_x, sign_y + 0.1, F + 2.6)
-        for i in range(flights(r, y, 0, (F + 2) * k, 1, k, 2)):
-            set_("WT_STEPS", 0, -(2 + 9 * i) * SIZE["step"][0], F + 2 + 9 * i)
+        way = th.way_down(kit, "WT_STEPS", way_to_street(r, y, 0, F + 1.6, 1, k, wide=6), lambda n_, rise: th.stair(Shape(), 13, n_, shade(th.PLINTH, 1.16), rise))
+        if way:
+            set_(way[0], 0, way[1], F + 1.6)
         half = (dict(shop=NARROW, inn=38).get(kind, BROAD) / 2 - 0.5) * 0.97
         for side in (-1, 1):
             if not r["next"][side]:
@@ -1305,9 +1306,6 @@ def main():
     for name, draw in FIGURES.items():
         kit.mesh(f"WT_SIGN_{name}", sign_board(draw), solid=False)
     kit.mesh("WT_BARN_DOOR", settle(barn_door()))
-    s = Shape()
-    th.stair(s, 13, 9, shade(th.PLINTH, 1.16))
-    kit.mesh("WT_STEPS", s)
     s, g, v = end_wall()
     kit.mesh("WT_END", th.settle_(s), solid=False)
     kit.mesh("WT_END_GLOW", g, solid=False)

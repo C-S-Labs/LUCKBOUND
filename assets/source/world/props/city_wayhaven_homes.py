@@ -17,6 +17,7 @@ import townhouse as th
 from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, STONE, VIOLET, crystal, hoop, horn, tone
 from fittings import (BRASS, OAK, OAK_DARK, arch_line, barrel, basket, bed, block, candle, chair, chest, crate, helmet, lantern,
                       loaf, logs, mug, pieces, plate, put, rug, sack, shield, shelves, stool, sword, table, things, tree_of, turned, workbench)
+from city_wayhaven_streets import PLAN, STONE_UP as PAVING, surface
 from sculpt_tools import mix
 from town_wayhaven import lathe, shade, star
 from townhouse import B, BROAD, F, GROUND, INDIGOS, NARROW, SEAS, UPPER, VIOLETS, House
@@ -108,14 +109,15 @@ class Front:
                     self.stone(s, c0 + 0.09, c1 - 0.09, low, top, proud + rng.uniform(-0.1, 0.12), tone(color, spread))
 
 
-def flight(s, x, z, wide, count, color=PALE):
-    """Steps going down and out from z. Where the ground is higher they simply lie in it, so one flight fits every street."""
+def flight(s, x, z, wide, count, color=PALE, rise=RISE):
+    """Steps going down and out from z, the first a riser below y = 0."""
     for k in range(1, count + 1):
-        s.box((x, -RISE * k - 3, z + RUN * (k - 0.5)), (wide, 6, RUN + 0.04), tone(color, 0.03))
-    run, drop = count * RUN, count * RISE
+        s.box((x, -rise * k - 3, z + RUN * (k - 0.5)), (wide, 6, RUN + 0.04), tone(color, 0.03))
+    run, drop = (count + 1) * RUN, (count + 1) * rise
     for side in (-1, 1):
         s.hull([(x + side * (wide / 2 + a), y, z + b) for a in (0, 1.2) for y, b in ((0.8, -0.4), (-7, -0.4), (0.8 - drop, run), (-7 - drop, run))], tone(STONE, 0.05))
         s.hull([(x + side * (wide / 2 + a), y, z + b) for a in (-0.15, 1.4) for y, b in ((1.2, -0.6), (0.8, -0.6), (1.2 - drop, run + 0.1), (0.8 - drop, run + 0.1))], GOLD)
+    return s
 
 
 def footing(s, front, back, down=-22):
@@ -199,8 +201,15 @@ def shrine_floor():
         s.box((side * 12.4, -0.25, -1), (4.6, 0.42, 21), tone(PALE, 0.03))
         s.box((side * 12.4, 1.1, -3.6), (2.6, 0.5, 9), PALE).box((side * 12.4, 0.5, -3.6), (1.6, 0.9, 7.6), INDIGO)  # a bench along each wall
     s.box((0, -4, ZF + 0.6), (25, 8.05, 2), PALE)
-    flight(s, 0, ZF + 1.6, 22, 8)
     return s
+
+
+def shrine_steps(kit, name, r, floor, put_):
+    """The way up to a shrine, as long as its street asks for."""
+    down = way_to_street(r, floor, 0, ZF + 1.6, 1, 1.0, (RISE, RUN), 9)
+    way = th.way_down(kit, name, down, lambda n, rise: put(Shape(), flight(Shape(), 0, 0, 22, n, rise=rise), (0, rise, 0)))
+    if way:
+        put_(way[0], r, floor, at=(0, way[1], ZF + 1.6))
 
 
 def shrine_side(side):
@@ -481,7 +490,7 @@ def arcade_home(k, plan=None):
             h.body.hull([(m + c, d, z) for c, d in ((p, u), (q, w), (p, GROUND - 1.4), (q, GROUND - 1.4)) for z in (F - 1.7, F)], k["wall"])
         th.surround(s, m, 5.9, 2 * half + 0.1, 0.1, 2.9, F, k["stone"], k["key"], 0.7, 0.36, 0.35)
         th.lamp(s, g, m, 5.6, F - 3.2, 1.2, held=False)
-    th.flight(h.body, 0, F, 9.0, 2, k["stone"])
+    th.landing(h.body, 0, F, 9.0, k["stone"])
     h.sides(0, GROUND)
     h.band(GROUND + 0.05, proud=0.6)
     h.high(1, [(x, 2.9, 4.4, 1.1, abs(x) > 5, False) for x in (-12, -6.6, 6.6, 12)] + [(0, 3.6, 4.6, 1.5, True, False)])
@@ -755,15 +764,16 @@ ENTER = 12  # homes that can be entered
 ROOMS = ("family", "scholar", "maker")
 
 
-def flights(r, floor, x, z, way, scale=1.0, first=0):
-    """How many flights of nine steps it takes from a floor down to the land, starting z out from the middle of the lot; first is the steps the house has itself."""
-    rise, run = (v * scale for v in th.SIZE["step"])
-    if floor - first * rise - ground(*spot(r, x, z + way * 1.5)) < 0.5 * scale:
-        return 0
-    n = 1
-    while n < 5 and min(ground(*spot(r, x + u, z + way * 9 * n * run)) for u in (-3, 3)) < floor - (first + 9 * n) * rise + 0.3:
-        n += 1
-    return n
+def way_to_street(r, floor, x, z, way, scale=1.0, size=th.SIZE["step"], wide=3.0, slab=False):
+    """(drop, risers) from a floor to the paving where steps from (x, z) end, in the drawing's own measure: as many as it takes until the foot of
+    the flight stands on the ground it has come to."""
+    rise, run = size
+    for n in range(1, 24):
+        out = z + way * ((n - (not slab)) * run + 0.8)
+        drop = (floor - sum(surface(*spot(r, (x + u) * scale, out * scale)) for u in (-wide, 0, wide)) / 3 - PAVING) / scale
+        if drop <= n * rise * 1.12:
+            break
+    return drop, n
 
 
 def choose(r, used, near):
@@ -791,9 +801,9 @@ def main():
     House.lit_back = False
     for i, c in enumerate(DOORS):
         kit.mesh(f"WM_DOOR_{i + 1}", th.leaf_(c))
-    steps = Shape()
-    th.stair(steps, 7.4, 9, shade(th.PLINTH, 1.16))
-    kit.mesh("WM_STEPS", steps)
+
+    def flight_(n, rise):
+        return th.stair(Shape(), 7.4, n, shade(th.PLINTH, 1.16), rise)
 
     def build(name, k, plan=None, tag="", hand=1):
         """Meshes for one house; returns its door. hand -1 gives the mirrored one."""
@@ -896,6 +906,7 @@ def main():
         if r["kind"] == "faith":
             floor = r["base"]
             put_("WM_SHRINE_FLOOR", r, floor)
+            shrine_steps(kit, "WM_SHRINE_STEPS", r, floor, put_)
             if not all(r["behind"]):
                 put_("WM_SHRINE_OUTSIDE", r, floor)
             put_("WM_SHRINE_SPIRE", r, floor, at=(0, r["tall"] - 4.5, 0))
@@ -927,10 +938,12 @@ def main():
             put_("WM_DIAL", r, floor, scale, (0, GROUND + UPPER + 16.0, F + 2.2))
         w = th.DOOR[0]
         put_(f"WM_DOOR_{(n * 7 + k) % 4 + 1}", r, floor, scale, (door - w / 2 + 0.03, 0.05, dz - 0.3 if plan else dz + 0.02), 104 if plan else 0)
-        low = min(ground(*spot(r, door * scale, z * scale)) for z in (F + 3, F + 6, F + 9))
-        for i in range(flights(r, floor, door * scale, (F + 2) * scale, 1, scale, 2)):  # 9 steps at a time, down into the street
-            put_("WM_STEPS", r, floor, scale, (door if dz == F else 0, -(2 + 9 * i) * th.SIZE["step"][0], F + 2 + 9 * i))
-            drops.append(round(floor - low, 1))
+        x = door if dz == F else 0
+        down = way_to_street(r, floor, x, F + 1.6, 1, scale)
+        drops.append(round(down[0], 1))
+        way = th.way_down(kit, "WM_STEPS", down, flight_)
+        if way:
+            put_(way[0], r, floor, scale, (x, way[1], F + 1.6))
         for side in (-1, 1):
             if not r["next"][side]:
                 half = (wide / 2 - 0.5) * 0.97
@@ -940,9 +953,10 @@ def main():
         if not all(r["behind"]):
             yard = [ground(*spot(r, x * scale, (B - q) * scale)) for x in (-3, 0, 3) for q in (1, 4, 7)]
             door = max(yard) < floor + 0.2 and not r["behind"][1]
-            down = flights(r, floor, 0, B * scale, -1, scale)
-            door = door and down < 3
-            foot = spot(r, 0, B * scale - 9.6 * down)  # its steps never run into another house
+            down = way_to_street(r, floor, 0, B, -1, scale, slab=True)
+            door = door and 0.1 < down[0] < 11
+            foot = spot(r, 0, B * scale - down[1] - 1)  # its steps never run into another house
+            door = door and all(math.hypot(foot[0] - w_["at"][0], foot[1] - w_["at"][1]) > 13 for w_ in PLAN["walls"])  # nor into the city wall
             for q in every:
                 p = turn((foot[0] - q["at"][0], 0, foot[1] - q["at"][1]), -q["yaw"])
                 door = door and not (q is not r and abs(p[0]) < q["wide"] / 2 + 4 and abs(p[2]) < 13.5)
@@ -950,8 +964,7 @@ def main():
                 put_(m, r, floor, scale, (0, 0, B - 0.02), 180)
             if door:
                 put_(f"WM_DOOR_{(n * 5 + k) % 4 + 1}", r, floor, scale, (w / 2 - 0.03, 0.05, B - 0.04), 180)
-                for i in range(down):
-                    put_("WM_STEPS", r, floor, scale, (0, -9 * i * th.SIZE["step"][0], B - 9 * i), 180)
+                put_(th.way_down(kit, "WM_STEPS", down, flight_, slab=True)[0], r, floor, scale, (0, 0, B), 180)
             seen += 1
     print("ENDS", ends, "BACKS", seen, {k: len(v) for k, v in backs.items()}, "USED", {k: v for k, v in used.items() if isinstance(k, str)}, "LONGEST WAY DOWN", max(drops, default=0))
 
@@ -965,10 +978,10 @@ def main():
             what = "WM_BENCH"  # a climber grows in that corner
         x = (-1 if door > 0 else 1) * (half - (4.9 if what == "WM_BENCH" else 2.6))  # tubs and casks stand at the corner, clear of the window
         if what and abs(x - door * scale) > (8.4 if what == "WM_BENCH" else 7) and r["design"] not in ("ARCADE", "TURRET"):  # no room beside a tower
-            wide = 3.9 if what == "WM_BENCH" else 1.2  # it stands on the street before the foundation, on the highest paving under it
-            levels = [ground(*spot(r, x + u, z)) for u in (-wide, 0, wide) for z in (13.4, 15.6)]
-            if max(levels) - min(levels) < 1.0:
-                kit.place(what, *spot(r, x, 14.6), r["yaw"], y=max(levels) + 0.12)
+            wide = 3.9 if what == "WM_BENCH" else 1.2  # it stands on the street before the foundation, on the paving under it
+            levels = [surface(*spot(r, x + u, z)) for u in (-wide, 0, wide) for z in (13.4, 15.6)]
+            if max(levels) - min(levels) < 0.6:  # level enough to stand on without a leg in the air
+                kit.place(what, *spot(r, x, 14.6), r["yaw"], y=(max(levels) + min(levels)) / 2 + PAVING)
     kit.free(*[m for m in kit.meshes if m not in ("WM_PLANTER", "WM_BENCH", "WM_BARREL")])  # they stand at the heights worked out here
     kit.finish()
 
