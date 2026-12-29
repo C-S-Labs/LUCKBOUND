@@ -36,6 +36,37 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 247 — 2026-12-29 — Camera, body turn and movement on trial in the open world map
+**Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,319 headless passing
+
+### Done
+- `CameraController` + `CameraCore`: one owner for the camera in play. Lock-on, the roll's widening and Left Ctrl ask
+  it. View SHOULDER = the owner's pick "more towards B". The live game still opens on Roblox's camera.
+- Exploring: head, then chest, turn toward the camera and lean into a turn. Fighting: `LocomotionController.strike`
+  fixes an attack's direction and keeps the body facing the camera for a few seconds. No damage, no combat.
+- `tools/studio/open_world_test/`: builds the open world map with the game's own movement, lock-on, bars and dev panel,
+  a practice swing and respawning. `/camera` tunes the view live; commands without their system answer plainly.
+- Built by two subagents on separate files, then reviewed and joined.
+
+### Decisions made
+- For the test only: nothing changes by default in the live game. Owner is unsure of the exact feel; tune by playing.
+- The head and chest turn is drawn on the player's own screen only. Showing opponents needs a remote (spec section 4).
+
+### Known
+- The live game's characters may use Roblox's newer joints (`AnimationConstraint`), as this map's do. The lean, head
+  look and landing dips never worked on those; they do now, so they may appear in the live game too. Check it there.
+- The loading tour still drives its own camera. The lens look and its off / light / full setting are not started.
+- `/dummies` stands at the player's height, not on the slope; `/showboss` has no boss models in this map.
+
+### Next
+1. The owner's feel notes on camera, turn and swing; then numbers.
+2. One reference picture for the lens look, then the lens layer and its setting.
+3. Loading tour through `CameraController`; phone test.
+
+**Leftovers:** none replaced. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
 ## Session 246 — 2026-10-08 — Emberfall final pre-PR preservation review
 **Branch:** integration/emberfall-production   **Merged:** none; local cleanup checkpoint only.
 **Reviewed Head:** f78c90e   **Tests:** existing1299 units/4280 loader comparisons/four Rojo builds reused; targeted preservation/index/AST gates pass.

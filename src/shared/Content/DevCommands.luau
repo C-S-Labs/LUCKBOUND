@@ -152,6 +152,36 @@ local COMMANDS: { Command } = {
 		},
 	},
 	{
+		Name = "camera",
+		Category = "PLAYER",
+		Side = "CLIENT",
+		Summary = "Camera view, and its numbers live (no value prints them, reset undoes them).",
+		Args = {
+			{
+				Name = "what",
+				Type = "choice",
+				Options = {
+					"shoulder",
+					"default",
+					"distance",
+					"side",
+					"height",
+					"fov",
+					"chest",
+					"head",
+					"lead",
+					"reset",
+				},
+				Optional = true,
+			},
+			{ Name = "value", Type = "number", Optional = true },
+		},
+		Presets = {
+			{ Label = "Shoulder", Args = { "shoulder" } },
+			{ Label = "Default", Args = { "default" } },
+		},
+	},
+	{
 		Name = "stamina",
 		Category = "PLAYER",
 		Side = "CLIENT",

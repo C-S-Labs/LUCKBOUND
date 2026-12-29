@@ -291,6 +291,32 @@ takes the best target in view; press again to release.
 
 All numbers: `GameConfig.Locomotion` and `GameConfig.LockOn`.
 
+## 2.65 On trial: one camera owner, the shoulder view, and aim (owner, 2026-12-29)
+
+**The live game still opens on Roblox's camera** (`GameConfig.Camera.DefaultView = "DEFAULT"`). The rest is for
+trying in the open world test place, or with `/camera shoulder`. Speeds, rolls, stamina and the dash are untouched.
+
+- **One owner.** `CameraController` is the only thing that moves the camera, widens it or captures the mouse during
+  play. Lock-on asks with `drive` / `release`, the roll with `kick`, Left Ctrl with `setShoulder`, a clickable panel
+  with `holdCursor`. The loading tour still drives its own camera before play starts. Rules: `CameraCore`.
+- **SHOULDER view** (option B): 11.5 studs back, 2.4 right, 2.3 above the root, 60° field of view, opening tilted 6°
+  down. Roblox's camera still does the turning, zoom, touch and gamepad; ours only decides where the camera stands.
+  The mouse turns the view; hold **Left Alt** for the cursor. It stops at anything solid, seen or unseen, and passes
+  through players and expedition boundaries.
+- **Exploring:** the legs go where you run. The head turns to the camera first, the chest follows less and later
+  (`AnimationCore.lookTwist`). Past 105° behind, both ease back to straight. Standing still with the camera more than
+  75° round, the feet step round.
+- **Leaning into a turn:** running forward, the body follows the camera almost at once, so while the camera is turning
+  the head and chest look a little ahead of it (`AnimationCore.turnLead`, up to 30°) and settle when it stops.
+- **Fighting:** `LocomotionController.strike(spec)` turns the whole body to the camera's direction (or the lock-on
+  target) and holds that direction for the move, however the camera turns. Then the body keeps facing the camera and
+  strafes for 4 seconds after the last strike. Sprinting turns back to the run. No weapon calls it yet.
+- **Only this client sees the head and chest turn.** Showing it to opponents needs a remote, so build spec §4 first.
+- **Joints:** rigs with Roblox's Avatar Joint Upgrade (`AnimationConstraint`) and older `Motor6D` rigs both bend.
+- **Live tuning:** `/camera distance|side|height|fov|chest|head|lead <number>`, `/camera reset`.
+
+All numbers: `GameConfig.Camera`, and the exploring and fighting block of `GameConfig.Locomotion`.
+
 ---
 
 ## 3. Planned: the Fate Tree

@@ -65,6 +65,42 @@ end
 
 type Handler = (Player, { string }) -> (boolean, string)
 
+--- A stand-in for a system this place does not run (a test place boots only
+--- some of them). Pass it to `init` in that system's position: any command
+--- that reaches for it answers "not available in <where>" and nothing errors.
+function DebugSystem.unavailable(where: string): any
+	return setmetatable({}, {
+		__index = function()
+			error({ Unavailable = where })
+		end,
+	})
+end
+
+--- Runs a handler. A stand-in's refusal becomes the reply; a real error is
+--- raised again, with its trace.
+local function attempt(
+	handler: Handler,
+	player: Player,
+	name: string,
+	args: { string }
+): (boolean, string)
+	local where: string? = nil
+	local ran, ok, text = xpcall(handler, function(err: any)
+		if type(err) == "table" and err.Unavailable then
+			where = err.Unavailable
+			return ""
+		end
+		return debug.traceback(tostring(err), 2)
+	end, player, args)
+	if where then
+		return false, `/{name} is not available in {where}`
+	end
+	if not ran then
+		error(ok, 0)
+	end
+	return ok, text
+end
+
 local COMMANDS: { [string]: Handler } = {}
 
 --- /roll <WORLD_ID> -- force the next destination.
@@ -627,7 +663,7 @@ function DebugSystem.handle(player: Player, name: any, args: any): ()
 		return
 	end
 
-	local ok, text = handler(player, cleanArgs)
+	local ok, text = attempt(handler, player, string.lower(name), cleanArgs)
 	print(`[Debug] {player.Name}: /{name} {table.concat(cleanArgs, " ")} -> {text}`)
 	reply(player, ok, text)
 end

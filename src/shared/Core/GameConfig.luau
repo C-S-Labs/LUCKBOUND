@@ -1855,6 +1855,21 @@ local GameConfig = {
 		GroundSearchDistance = 1.5,
 		-- How often the controller re-checks HUB vs EXPEDITION.
 		ProfileCheckSeconds = 0.5,
+		-- Where a place resizes characters (Constants.NAMES.SIZING_ATTRIBUTE),
+		-- the longest movement waits for one to reach its final size.
+		SizedWaitSeconds = 20,
+
+		-- === EXPLORING AND FIGHTING (the SHOULDER camera view) ===
+		-- Exploring: the legs go where you run and only the head and chest
+		-- follow the camera. A strike starts the fighting stance: the body
+		-- faces the camera and strafes, until this long after the last one.
+		FightStanceSeconds = 4,
+		-- How fast a strike turns the body onto its direction.
+		StrikeTurnDegreesPerSecond = 1080,
+		-- Standing still with the camera turned further than this from the
+		-- body, the feet step round until they are within the second angle.
+		StepRoundDegrees = 75,
+		StepRoundDoneDegrees = 6,
 		-- After a jump the floor sensor still sees the floor for a frame or
 		-- two; the character counts as airborne for this long regardless.
 		JumpGroundIgnoreSeconds = 0.15,
@@ -1942,6 +1957,65 @@ local GameConfig = {
 		RunningVolume = 0.35,
 		JumpVolume = 0.4,
 		LandVolume = 0.5,
+	},
+
+	-- === CAMERA ===
+	-- CameraController owns the camera; the rules are in CameraCore.
+	Camera = {
+		-- "DEFAULT" (Roblox's camera) or "SHOULDER" (below). /camera switches.
+		DefaultView = "DEFAULT",
+		Views = {
+			-- Over the right shoulder, close and low (owner's pick, 2026-12-29).
+			SHOULDER = {
+				Distance = 11.5, -- studs behind the shoulder
+				Side = 2.4, -- studs right
+				Height = 2.3, -- studs above the root
+				Fov = 60,
+				StartPitchDegrees = -6, -- the tilt it opens with; then the player's
+				ZoomIn = 4, -- how much nearer and further the player may zoom
+				ZoomOut = 4.5,
+				MinDistance = 3,
+				-- The body while exploring: the head follows the camera first,
+				-- the chest takes a share of the angle, less and later. Turned
+				-- further than ReleaseFrom behind, both ease back to straight,
+				-- gone by ReleaseTo.
+				MaxHeadYawDegrees = 55,
+				MaxChestYawDegrees = 32,
+				ChestShare = 0.45,
+				ReleaseFromDegrees = 105,
+				ReleaseToDegrees = 155,
+				HeadSeconds = 0.1,
+				ChestSeconds = 0.26,
+				-- While the camera turns, the head and chest look this far
+				-- ahead of it (seconds of turning, capped), then settle.
+				TurnLeadSeconds = 0.2,
+				MaxTurnLeadDegrees = 30,
+				TurnRateSmoothSeconds = 0.08,
+			},
+		},
+		-- What /camera may change live, and how far.
+		TuneLimits = {
+			Distance = { Min = 4, Max = 25 },
+			Side = { Min = -5, Max = 5 },
+			Height = { Min = 0, Max = 8 },
+			Fov = { Min = 40, Max = 90 },
+			MaxChestYawDegrees = { Min = 0, Max = 70 },
+			MaxHeadYawDegrees = { Min = 0, Max = 80 },
+			MaxTurnLeadDegrees = { Min = 0, Max = 60 },
+		},
+		-- The camera is treated as a ball this size when it meets a wall, so
+		-- it stops before the picture cuts into one.
+		CastRadius = 0.4,
+		-- Easing back out once the way is clear again. Coming in is instant.
+		ReturnSeconds = 0.18,
+		-- Small bumps in the ground are smoothed over this long; the camera
+		-- never trails a jump or a fall by more than HeightMaxLag studs.
+		HeightSmoothSeconds = 0.07,
+		HeightMaxLag = 1.5,
+		-- Frames the zoom is pinned to the view's distance when it opens.
+		ZoomSettleFrames = 3,
+		-- How often the list of things the camera passes through is rebuilt.
+		FilterRefreshSeconds = 0.5,
 	},
 
 	-- === LOCK-ON ===

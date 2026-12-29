@@ -9,6 +9,10 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 1. Where the project stands
 
+- **Camera and aim on trial (2026-12-29, local branch, not pushed):** one camera owner, an over-the-shoulder view, head
+  and chest look, a locked attack direction. Test it in the open world map: `tools/studio/open_world_test/`. The live
+  game keeps Roblox's camera (`GameConfig.Camera.DefaultView`). Lens look not started. See `PLAYER_ABILITIES.md` 2.65.
+
 - **Emberfall consolidation complete locally, owner acceptance pending (2026-10-08):** isolated integration/emberfall-production,
   pinned main34f6c1e. Newer main runtime remains authoritative;167 scoped donor paths,
   six selectively reconciled documents. Backups verified before content integration.

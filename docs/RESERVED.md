@@ -82,6 +82,7 @@ loot pools are constructed").
 | Declaration | Status | Consumer |
 |---|---|---|
 | `LocomotionController.lock` / `unlock` | RESERVED | Weapon moves rooting or slowing the player for a swing (`PLAYER_ABILITIES.md` §6). The rules behind them, `LocomotionCore.lock`/`unlock`, are consumed by the tests. Blocked by build spec §7.6 (combat not opened). |
+| `LocomotionController.strike` / `fighting` | RESERVED | Weapon moves aiming a swing: the body turns to the camera (or the lock-on target), the direction stays fixed for the move, and the fighting stance starts (`PLAYER_ABILITIES.md` §2.65). Direction only, no damage. Used today by the open world test place alone. Same block. |
 | `LocomotionController.mode` | RESERVED | The weapon layer reading GROUND / AIR / ROLL / LOCKED to pick a move. Same block. |
 | `LocomotionCore.isInvulnerable` + `Roll/BackstepInvulnerableFrom/To` | RESERVED | Combat's hit resolution skipping a rolling player. Declared so the roll's feel is tuned with its window in mind; tested, but nothing is invulnerable yet. Same block. |
 | `LocomotionCore.tuning(…, upgrades)` | RESERVED | Fate Tree stamina and movement nodes, as per-field multipliers (`PLAYER_ABILITIES.md` §2, §3). Tested; no caller passes it yet. |

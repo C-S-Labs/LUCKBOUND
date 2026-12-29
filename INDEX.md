@@ -119,6 +119,8 @@ pending. Shared safety requirements live in `docs/MODULAR_MAPS.md`.
 | Fate Engine menu (main menu, sub-sigils), universal menu, Fate level HUD | `client/UI/FateEngineMenu.luau`, `client/UI/UniversalMenu.luau`, `client/UI/FateHud.luau`; hotkey `GameConfig.HubMenu.FateEngineHotkey` |
 | studio ident (C&S Labs) on fresh join | `client/UI/CSIntro.luau`, `GameConfig.StudioIntro`, gate `LoadingScreen.isFinished/isReady` |
 | player movement (own controller, profiles, stamina, jump, roll, weapon lock) | `Core/LocomotionCore.luau` (rules), `client/Controllers/LocomotionController.luau` (ControllerManager), `GameConfig.Locomotion`; doc `docs/PLAYER_ABILITIES.md` Â§1â€“Â§2.5, Â§6 |
+| camera (one owner, the over-the-shoulder view, head and chest look, attack direction; on trial) | `Core/CameraCore.luau`, `client/Controllers/CameraController.luau`, `GameConfig.Camera`, `AnimationCore.lookTwist` / `turnLead`, `LocomotionController.strike`, dev command `/camera`; doc `docs/PLAYER_ABILITIES.md` section 2.65 |
+| try movement, camera and the dev panel in the open world map | `tools/studio/open_world_test/` (`build.py`, `README.md`): test place only, mounts the game's own modules |
 | lock-on and its camera | `Core/LockOnCore.luau`, `client/Controllers/LockOnController.luau`, `GameConfig.LockOn`, tag `Constants.NAMES.LOCK_ON_TAG`; doc `PLAYER_ABILITIES.md` Â§2.6 |
 | health and stamina bars (later charge) | `client/UI/Vitals.luau` |
 | player animation (blending, strafe, lean, head, landings, roll look, sounds) | `Core/AnimationCore.luau`, `client/Controllers/CharacterAnimator.luau`, `GameConfig.CharacterAnimation`; clips in `Content/Animations/Player.luau` (+ generated `GroundSpeeds.luau`); how-to `PLAYER_ABILITIES.md` Â§2.7 |

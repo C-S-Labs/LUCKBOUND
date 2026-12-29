@@ -660,6 +660,57 @@ CLIENT.moveprofile = function(args)
 		fail("usage: /moveprofile <hub|expedition|auto>")
 	end
 end
+-- What /camera calls each number, and its name in GameConfig.Camera.
+local CAMERA_KEYS = {
+	{ "distance", "Distance" },
+	{ "side", "Side" },
+	{ "height", "Height" },
+	{ "fov", "Fov" },
+	{ "chest", "MaxChestYawDegrees" },
+	{ "head", "MaxHeadYawDegrees" },
+	{ "lead", "MaxTurnLeadDegrees" },
+}
+CLIENT.camera = function(args)
+	local camera = require(script.Parent.CameraController)
+	local what = args[1] and string.lower(args[1])
+	if what == nil then
+		local parts = {}
+		for _, pair in CAMERA_KEYS do
+			table.insert(parts, `{pair[1]} {camera.settings()[pair[2]]}`)
+		end
+		say(`camera view is {camera.view()} ({table.concat(parts, ", ")})`)
+		return
+	end
+	if what == "shoulder" or what == "default" then
+		camera.setView(string.upper(what))
+		say(`camera view is {camera.view()}`)
+		return
+	end
+	if what == "reset" then
+		camera.resetTuning()
+		say("camera numbers are back to the authored ones")
+		return
+	end
+	for _, pair in CAMERA_KEYS do
+		if pair[1] == what then
+			if not args[2] then
+				say(`{what} is {camera.settings()[pair[2]]}`)
+				return
+			end
+			local value = tonumber(args[2])
+			local now = value and camera.tune(pair[2], value)
+			if now then
+				say(`{what} is {now} (live only; /camera reset undoes it)`)
+			else
+				fail(`'{args[2]}' is not a number`)
+			end
+			return
+		end
+	end
+	fail(
+		"usage: /camera [shoulder|default|distance|side|height|fov|chest|head|lead|reset] [number]"
+	)
+end
 CLIENT.stamina = function(args)
 	local state = locomotion().get()
 	if not args[1] then

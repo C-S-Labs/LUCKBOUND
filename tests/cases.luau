@@ -6480,6 +6480,166 @@ do
 	)
 end
 
+-- === camera =========================================================
+do
+	group("Camera")
+	local CameraCore = __require("CameraCore")
+	local C = GameConfig.Camera
+	local V = C.Views.SHOULDER
+	local rad = math.rad
+	local function near(a, b)
+		return math.abs(a - b) < 1e-6
+	end
+
+	check(
+		"the live game keeps Roblox's own camera until told otherwise",
+		C.DefaultView == "DEFAULT"
+	)
+	check(
+		"live tuning lies over the view and never changes it",
+		(function()
+			local r = CameraCore.resolve(V, { Distance = 9, Nonsense = 4 })
+			return r.Distance == 9 and r.Side == V.Side and r.Nonsense == nil and V.Distance ~= 9
+		end)()
+	)
+	check(
+		"live tuning is clamped, and only known numbers can be tuned",
+		CameraCore.tune(C.TuneLimits, "Fov", 500) == C.TuneLimits.Fov.Max
+			and CameraCore.tune(C.TuneLimits, "Fov", 0 / 0) == nil
+			and CameraCore.tune(C.TuneLimits, "ZoomIn", 3) == nil
+	)
+	check(
+		"every tunable is one of the view's numbers, authored inside its range",
+		(function()
+			for key, range in C.TuneLimits do
+				if type(V[key]) ~= "number" or V[key] < range.Min or V[key] > range.Max then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"zoom is a band around the view's own distance",
+		(function()
+			local low, high = CameraCore.zoomRange(V)
+			return low < V.Distance and high > V.Distance and low >= V.MinDistance
+		end)()
+	)
+	check(
+		"zoom never comes nearer than the least distance",
+		CameraCore.zoomRange(CameraCore.resolve(V, { Distance = V.MinDistance })) == V.MinDistance
+	)
+	check(
+		"kicks add up on the field of view and clear away",
+		CameraCore.fieldOfView(60, { ROLL = 3, HIT = 2 }) == 65
+			and CameraCore.fieldOfView(60, {}) == 60
+			and CameraCore.fieldOfView(60, { X = 500 }) == 120
+	)
+	check(
+		"a hand-over starts on the old framing and ends on the new one",
+		CameraCore.blend(0, 0.4) == 0
+			and CameraCore.blend(0.4, 0.4) == 1
+			and CameraCore.blend(0.2, 0.4) > 0.5
+			and CameraCore.blend(0, 0) == 1
+	)
+	check(
+		"a wall pulls the camera in at once; a clear way lets it out smoothly",
+		(function()
+			local out = CameraCore.reach(4, 11, 1 / 60, C.ReturnSeconds)
+			return CameraCore.reach(11, 4, 1 / 60, C.ReturnSeconds) == 4 and out > 4 and out < 11
+		end)()
+	)
+	check(
+		"the followed height never trails a fall by more than its limit",
+		CameraCore.followHeight(100, 0, 1 / 60, C.HeightSmoothSeconds, C.HeightMaxLag)
+			== C.HeightMaxLag
+	)
+
+	-- === the body following the camera ================================
+	check(
+		"looking left turns chest and head left, the chest less",
+		(function()
+			local chest, head = AnimationCore.lookTwist(rad(60), 0, V)
+			return chest > 0 and head > chest
+		end)()
+	)
+	check(
+		"the head leads: as the chest arrives, the head gives way to it",
+		(function()
+			local chest, early = AnimationCore.lookTwist(rad(50), 0, V)
+			local _, late = AnimationCore.lookTwist(rad(50), chest, V)
+			return late < early and near(late + chest, rad(50))
+		end)()
+	)
+	check(
+		"neither passes its limit",
+		(function()
+			for degrees = -180, 180 do
+				local chest, head = AnimationCore.lookTwist(rad(degrees), 0, V)
+				if
+					math.abs(chest) > rad(V.MaxChestYawDegrees) + 1e-9
+					or math.abs(head) > rad(V.MaxHeadYawDegrees) + 1e-9
+				then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"looking right behind leaves the body straight",
+		(function()
+			local chest, head = AnimationCore.lookTwist(rad(178), 0, V)
+			return near(chest, 0) and near(head, 0)
+		end)()
+	)
+	check(
+		"turning the camera all the way round never makes the body jump",
+		(function()
+			local lastChest, lastHead = AnimationCore.lookTwist(rad(-360), 0, V)
+			for step = -3600, 3600 do
+				local chest, head = AnimationCore.lookTwist(rad(step / 10), 0, V)
+				if math.abs(chest - lastChest) > rad(1) or math.abs(head - lastHead) > rad(1) then
+					return false
+				end
+				lastChest, lastHead = chest, head
+			end
+			return true
+		end)()
+	)
+	check(
+		"left and right mirror each other",
+		(function()
+			local c1, h1 = AnimationCore.lookTwist(rad(80), 0, V)
+			local c2, h2 = AnimationCore.lookTwist(rad(-80), 0, V)
+			return near(c1, -c2) and near(h1, -h2)
+		end)()
+	)
+	check("a still camera leads nothing", AnimationCore.turnLead(0, V) == 0)
+	check(
+		"turning left leads the look left, never past its limit",
+		(function()
+			local gentle = AnimationCore.turnLead(rad(40), V)
+			return gentle > 0
+				and near(AnimationCore.turnLead(rad(9999), V), rad(V.MaxTurnLeadDegrees))
+				and near(AnimationCore.turnLead(rad(-40), V), -gentle)
+		end)()
+	)
+	check(
+		"running where the camera points, turning still turns head and chest",
+		(function()
+			local chest, head = AnimationCore.lookTwist(AnimationCore.turnLead(rad(120), V), 0, V)
+			return chest > rad(5) and head > chest
+		end)()
+	)
+	check(
+		"standing feet settle well inside the angle that starts them",
+		GameConfig.Locomotion.StepRoundDoneDegrees < GameConfig.Locomotion.StepRoundDegrees
+			and GameConfig.Locomotion.StepRoundDegrees < V.ReleaseFromDegrees
+	)
+end
+
 -- === lock-on ========================================================
 do
 	group("Lock-on")
