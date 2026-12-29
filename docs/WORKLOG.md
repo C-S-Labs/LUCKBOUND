@@ -52,8 +52,9 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   cut for the plots of the older `town_*` houses.
 - **Those levels end 16 to 48 studs outside a town** (`street_level.APRON`); beyond that the land is exactly what it was before this work.
 - **Water that is modelled and moves** (`props/water.py`): Wayhaven's fountain, moat, castle falls and garden pond. Falls are strands on moving bones,
-  level water slides drawn shapes, landings are foam and rings. The same for the sea, rivers, shores and the floating island is built but **off**
-  (`Water.OUTSIDE` in the walkable place's `Water.luau`), until the owner says so.
+  level water slides drawn shapes, landings are foam and rings. The same for the sea, rivers, shores, the floating island and Foxglove Mill
+  is **on** since the owner's yes on 2026-12-29 (`Water.OUTSIDE` in the walkable place's `Water.luau`). It changes how water looks, not the land.
+  Single modelled wave crests on the open sea were tried and removed (they looked like loose boards), and `water.py` has no crest any more.
 - **The Muster:** a parade ground with low battle walls as cover on the left of the upper city.
 - **Streets run into the lanes**, one floor for the market, kerbs round every corner; solid door steps; finished house backs and joints; benches with
   room for two; both gardens moved off the house rows.
@@ -74,6 +75,8 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - 2026-12-29, after the walkway and water work, in Studio at 60 fps: the square to the castle's stair and three streets of the lower town (no stretch steeper
   than 1 in 4), Cinder Quay (17% steeper, its hills) and Reedwick. The fountain moves between two shots. All 3,711 loaded parts have their shape, but Studio
   ran out of memory for three modelled shapes at first and they were tried again: the place is near its limit. 1,333 tests pass; 13 moving parts, 0 cuts.
+- Water outside the towns, in Studio at 60 fps: shore, river mouth, floating island, mill butt. About 0.1 ms of script a frame. Shore foam is made one
+  strip at a time: all at once had used up Roblox's allowance for unfinished meshes. Since then no memory warning while loading at the shore.
 - Not checked: a phone, a real fight, the insides of the homes upstairs.
 - Not seen yet: the water of Bellmeadow, Saffron Wells and Tideharbor, and those towns' new walkways in Studio. They are not in the walkable place.
 - Left: the land drops 2.2 studs just outside field gate 1, near (-358, 1686). 22 bushes touch the foot of the lower wall by up to 2 studs.
@@ -83,7 +86,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   `build_land.py` again, then the sets. Run twice it gives the same plan, so the warning in Session 268 no longer holds.
 
 ### Stopped at
-Waiting for the owner's walk, and for a decision on the violet grass and on moving water outside the towns.
+Waiting for the owner's walk, and for a decision on the violet grass.
 
 ### Next
 1. The owner's remarks on the rows, the foundations and the grass.

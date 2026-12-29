@@ -129,25 +129,6 @@ def ring(n=40, wide=0.05, high=0.035):
     return s.poly(pts, faces, colors)
 
 
-def crest(seed=2):
-    """One wave of open water, 1 long in x, running towards +z: a smooth back, a steeper face, and foam that breaks along part of it."""
-    s, r, n = Shape(), np.random.default_rng(seed), 14
-    prof = [(-0.34, -0.03), (-0.17, 0.34), (-0.03, 0.86), (0.05, 1.0), (0.11, 0.8), (0.17, 0.3), (0.24, -0.03)]
-    pts = []
-    for k in range(n + 1):
-        x = k / n - 0.5
-        tall = math.cos(math.pi * x) ** 1.4 * (0.85 + 0.2 * math.sin(9 * x + 1))
-        pts += [(x, h * tall if h > 0 else h, z * (0.55 + 0.45 * tall) + 0.16 * math.cos(math.pi * x) - 0.1) for z, h in prof]
-    m = len(prof)
-    faces, colors = [], []
-    for k in range(n):
-        foam = 1 < k < 12
-        for i in range(m - 1):
-            faces.append((k * m + i, k * m + i + 1, (k + 1) * m + i + 1, (k + 1) * m + i))
-            colors.append(FOAM if foam and i == 3 else mix(0x2E86BE, 0x9AD6E8, (0, 0.2, 0.6, 1, 0.8, 0.3)[i]))
-    return s.poly(pts, faces, colors)
-
-
 def streak(seed=4):
     """A long flat mark of foam that lies along a current: 1 long in z, about 0.3 wide."""
     s, r = Shape(), np.random.default_rng(seed)
@@ -158,7 +139,7 @@ def streak(seed=4):
     return s
 
 
-PIECES.update(WATER_COLLAR=lambda sub=0: collar(), WATER_RING=lambda sub=0: ring(), WATER_CREST=lambda sub=0: crest(), WATER_STREAK=lambda sub=0: streak())
+PIECES.update(WATER_COLLAR=lambda sub=0: collar(), WATER_RING=lambda sub=0: ring(), WATER_STREAK=lambda sub=0: streak())
 
 
 # ---------------------------------------------------------------- where it runs
