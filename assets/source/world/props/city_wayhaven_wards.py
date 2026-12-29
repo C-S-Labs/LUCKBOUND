@@ -1,12 +1,10 @@
-"""Wayhaven's two castle wards: the inner wall with its gate and ramp, the ten ward buildings, the training yard, the royal
-gardens, the light lifts, and the water and stairs of the chasm.
+"""What stands on the levels of Wayhaven's castle: the ten ward buildings, the training yard, the royal gardens, the paved way up, the
+light lifts, and the water and stairs of the chasm. The levels themselves, their walls, gates and ramps are city_wayhaven_tiers.py.
 
-The outer wall (city_wayhaven.py) is grey, blocky and made to be shot at. This is the next layer in, so it is ivory and gold: a
-tall arcade holds up the inner ward, the wall above it is all windows, and its crest hangs clear on a line of light. Ward
-buildings share a few shells of wall; the roof, the sign over the door and what stands inside tell them apart.
+Ward buildings share a few shells of wall; the roof, the sign over the door and what stands inside tell them apart.
 
-Walls and buildings face +Z. Local Y = 0 is the ground of the ward they stand on. Where things stand comes from
-continent/castle_hill.py and continent/wayhaven.json.
+Buildings face +Z. Local Y = 0 is the ground of the level they stand on. Where things stand comes from continent/castle_hill.py and
+continent/wayhaven.json.
 """
 import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
@@ -15,16 +13,12 @@ from prop_tools import ROOT, Set, Shape, ground
 import castle_hill as hill
 import fittings as fit
 import townhouse as th
-from city_wayhaven import DARK, GOLD, INDIGO, STONE, VIOLET, crystal, face, hoop, horn, rose, stair, tone
+from city_wayhaven import DARK, GOLD, INDIGO, STONE, VIOLET, crystal, face, hoop, horn, stair, tone
 from town_wayhaven import lathe, shade, star
 
 IVORY, TEAL, ROSE_RED, MOSS, WARM = 0xF3EDE0, 0x3E8C97, 0xA8567E, 0x4F7D63, 0xE8792E
 LIGHT, GLASS = 0x2F7690, 0x36506A  # the glow of the place, and window glass with a little of it behind
 GRAIN, CLOTH, STEEL, SOIL = 0xD9B65C, 0x8E7FD6, 0x9AA3BF, 0x4A3F5E
-RISE = hill.INNER_Y - hill.OUTER_Y  # what the inner wall holds up
-WAY_IN = 138  # the inner gate's angle
-BAY = 7.5  # degrees of inner wall in one bay
-DOWN = -RISE - 8  # foot of everything on the inner wall
 rng = np.random.default_rng(21)
 
 
@@ -103,212 +97,6 @@ def prism(s, outline, y, color, grow=(0, 0)):
 
 
 # ---------------------------------------------------------------- the inner wall
-def bay(s, light, turn, lit):
-    """One bay: the arcade that holds up the ward, the windowed wall over it, and the crest that hangs above on light."""
-    at, half = curve(hill.INNER_R, turn), math.radians(BAY / 2) * hill.INNER_R
-    for a, b in ((-half, 0), (0, half)):
-        slab(s, at, (a, b), (DOWN, -31), (-3, 8.2), DARK, (0, -0.9))
-        slab(s, at, (a, b), (-31, -29.8), (-3, 6.9), GOLD)
-        slab(s, at, (a, b), (DOWN, -1.6), (-5.4, 4.6), shade(STONE, 0.9))
-        slab(s, at, (a, b), (-3.4, -1.9), (4, 6.6), GOLD, (0, 0.8))
-        slab(s, at, (a, b), (-1.9, 1.3), (-6.7, 7.6), IVORY, (0.3, 0.9))
-        slab(s, at, (a, b), (1.3, 28.6), (-4.4, 3), shade(IVORY, 0.93))
-        slab(s, at, (a, b), (1.3, 4), (-5.3, 3.9), shade(STONE, 1.06), (0.3, -0.3))
-        slab(s, at, (a, b), (27.2, 28.7), (-5.2, 3.9), GOLD)
-        slab(s, at, (a, b), (31.2, 34.6), (-5, 3.6), IVORY, (-0.8, 1.4))
-        slab(s, at, (a, b), (34.6, 35.5), (-6.2, 5.4), GOLD)
-    slab(light, at, (-half, half), (29.2, 30.7), (-2.6, 1.4), LIGHT)
-    # The arcade: big pale blocks round one tall arch.
-    y = -29.6
-    for row, tall in enumerate((5.6, 5.2, 5.0, 4.8, 5.2)):
-        for side in (-1, 1):
-            edge = 5.6 if row < 3 else 4.4 - (row - 3) * 3.4
-            cut = [edge, 7.6] if row < 3 else [edge, (edge + 7.6) / 2 + rng.uniform(-0.4, 0.4), 7.6]
-            for a, b in zip(cut, cut[1:]):
-                slab(s, at, sorted((side * (a + 0.1), side * (b - 0.1))), (y + 0.12, y + tall - 0.12), (4.4, 5.2 + rng.uniform(0, 0.35)), tone(shade(STONE, 1.1), 0.05))
-        y += tall
-    frame(s, at, 0, 4.4, -28.6, -14.5, -6.6, 1.1, (4.4, 6.6), IVORY)
-    lancet(s, at, 0, 4.4, -28.6, -14.5, -6.6, (4.4, 4.9), shade(INDIGO, 0.8))
-    if lit:  # light runs down the arch in five strands, longest in the middle
-        for k in range(-2, 3):
-            top = -9.4 - abs(k) * 2.6
-            light.hull([at(k * 1.65 + a, h, b) for a, h in ((-0.42, top), (0.42, top), (0, top + 1.6), (0, -26.4 + abs(k) * 3.4)) for b in (4.8, 5.4)], LIGHT)
-    else:
-        for k in (-1, 1):
-            slab(s, at, (k * 2.3 - 0.35, k * 2.3 + 0.35), (-28, -13), (4.8, 5.5), VIOLET)
-        rosette = star(3.7, (GOLD, IVORY), 8, 0.36, 0.7, flat=False)
-        a = math.radians(turn)
-        s.add(rosette, at(0, -16, 4.8), yaw=math.degrees(a))
-    # Windows above: three together outside, the same three as blind panels towards the ward.
-    for x, w, spring, tip in ((0, 1.55, 18.5, 23.4), (-4.3, 1.15, 14.5, 18.2), (4.3, 1.15, 14.5, 18.2)):
-        frame(s, at, x, w, 6.2, spring, tip, 0.5, (2.9, 3.8), GOLD if x == 0 else shade(GOLD, 0.92))
-        frame(s, at, x, w, 6.2, spring, tip, 0.5, (-4.3, -5.0), GOLD if x == 0 else IVORY)
-        lancet(light if lit else s, at, x, w, 6.2, spring, tip, (2.8, 3.35), GLASS if lit else INDIGO)
-        lancet(light if lit else s, at, x, w, 6.2, spring, tip, (-4.2, -4.7), GLASS if lit else VIOLET)
-    for low, high in ((4.4, 11), (11.3, 18.4), (18.7, 26.6)):
-        for side in (-1, 1):
-            for q in ((2.9, 3.25 + rng.uniform(0, 0.2)), (-4.65 - rng.uniform(0, 0.2), -4.3)):
-                x = (6.3, 7.9) if low < 18 else (2.9, 7.9)
-                slab(s, at, sorted((side * x[0], side * x[1])), (low, high), q, tone(IVORY, 0.035))
-    for x, top, w in ((-half / 2, 45, 4.3), (half / 2, 45, 4.3)):  # the crest: a crown of pointed leaves
-        for k, (grow, q, c) in enumerate(((1, (2.6, 4.3), IVORY), (0.66, (2.2, 4.8), INDIGO))):
-            s.hull([at(x + a * w * grow, 35.5 + (h - 35.5) * (0.98 if k else 1) + (0.6 if k else 0) - (3 if k and h > 40 else 0), b + (h - 35.5) * 0.14)
-                    for a, h in ((-0.86, 35.3), (0.86, 35.3), (-1, 38.4), (1, 38.4), (-0.5, 42), (0.5, 42), (0, top)) for b in q], c)
-    # The pier at the bay's left edge, shared with its neighbour.
-    for x, w, q in ((-1.75, 0.65, 7.1), (0, 0.95, 7.9), (1.75, 0.65, 7.1)):
-        slab(s, at, (x - half - w, x - half + w), (-31, -3.2), (4, q), tone(IVORY, 0.02), (0, -0.7))
-    slab(s, at, (-half - 2.9, -half + 2.9), (DOWN, -30), (3, 8.45), shade(DARK, 1.12), (0, -0.3))
-    slab(s, at, (-half - 2.9, -half + 2.9), (-30, -28.6), (3, 8.3), GOLD)
-    slab(s, at, (-half - 2.65, -half + 2.65), (-4.4, 1.7), (3, 7.2), IVORY, (0, 1.3))
-    slab(s, at, (-half - 1.5, -half + 1.5), (1.7, 28.9), (-5.7, 4.7), IVORY, (0.3, -0.5))
-    slab(s, at, (-half - 1.9, -half + 1.9), (20.6, 22), (-6.1, 5), GOLD)
-    spike = [(31, 5.4, 10.6), (36, 6.7, 3.4), (43, 7.4, 2.6), (49, 6.2, 1.8), (54, 3.8, 0.5)]
-    horn(s, -half / math.radians(BAY / 2) / hill.INNER_R, spike, 2.7, IVORY, radius=hill.INNER_R, turn=BAY) if turn == 0 else \
-        horn(s, (turn - BAY / 2) / BAY, spike, 2.7, IVORY, radius=hill.INNER_R, turn=2 * BAY)
-
-
-def inner_wall(bays):
-    s, light = Shape(), Shape()
-    for k in range(bays):
-        bay(s, light, (k - (bays - 1) / 2) * BAY, k == 0 and bays > 1)
-    return s, light
-
-
-def inner_tower():
-    """Springs out of the wall high up, so nothing blocks the ramp that passes under it. Its upper half hangs over a crystal."""
-    s = Shape()
-    rings = [(0.6, -23), (4.6, -15), (7.6, -6), (9.4, 0.4), (9.4, 1.9), (7.9, 3.4), (7.3, 14), (7.1, 26), (7.2, 34), (8.6, 37), (8.6, 38.4), (7, 39.6), (6.4, 50), (8.8, 57), (9.2, 58.6), (8.4, 60), (3, 61)]
-    band = {0: DARK, 1: DARK, 3: GOLD, 9: GOLD, 13: GOLD, 14: IVORY, 15: INDIGO}
-    lathe(s, (0, 0, 0), rings, lambda i, k: band.get(i, tone(IVORY if (k + i) % 3 else shade(STONE, 1.12), 0.03)), 12)
-    for k in range(6):
-        one = Shape()
-        horn(one, 0, [(-14, 6.4, 2.6), (0, 10.6, 3), (12, 8.7, 1.8), (36, 8.2, 1.4)], 2.2, IVORY, tip=IVORY, radius=0, turn=0)
-        horn(one, 0, [(56, 8.8, 2), (64, 11.4, 2), (72, 11.8, 1.6), (80, 9.4, 0.4)], 2.2, IVORY, radius=0, turn=0)
-        s.add(one, yaw=60 * k + 30)
-    return s
-
-
-def tower_light():
-    s = Shape()
-    for k in range(6):
-        one = Shape()
-        lancet(one, flat, 0, 1.05, 9, 26, 31, (5.6, 7.75), LIGHT)
-        s.add(one, yaw=60 * k)
-    return s.add(crystal(4, 16), (0, 68, 0))
-
-
-def tower_top():
-    """The hanging half, y = 0 at its lowest point."""
-    s = Shape()
-    rings = [(0.1, 0), (3.6, 3), (6.6, 7), (7.6, 10), (7.6, 11.6), (6.2, 12.6), (5.6, 22), (6.6, 25), (6.6, 26), (4.8, 29), (3.4, 36), (2.1, 45), (0.9, 56), (0.05, 68)]
-    band = {0: DARK, 1: DARK, 2: IVORY, 3: GOLD, 7: GOLD, 11: GOLD, 12: GOLD}
-    lathe(s, (0, 0, 0), rings, lambda i, k: band.get(i, tone(IVORY, 0.03) if i < 7 else shade(INDIGO if (k + i) % 2 else VIOLET, 1.05)), 12)
-    for k in range(4):
-        one = Shape()
-        horn(one, 0, [(8, 7.6, 2.4), (13, 10, 2.2), (20, 10.4, 1.4), (27, 8.6, 0.4)], 1.8, GOLD, radius=0, turn=0)
-        s.add(one, yaw=90 * k + 45)
-    return s
-
-
-# ---------------------------------------------------------------- the inner gate and its ramp
-RAMP_R, RAMP_FROM, RAMP_TO, RAMP_PARTS = 163, 88, 131, 8
-RAMP_TURN, RAMP_LIFT, TOP = (RAMP_TO - RAMP_FROM) / RAMP_PARTS, RISE / RAMP_PARTS, 0.3
-
-
-def pylon():
-    """One arm of the gate, for the +X side: it leans out, then sweeps in over the way. The same model turned round is the
-    other arm. The two never meet; the compass hangs between them."""
-    s = Shape()
-
-    def ring(y, x, w, d, near=1.0):
-        return [(x - w, y, -d), (x - w, y, d), (x + w * 0.35, y, -d), (x + w * 0.35, y, d), (x + w, y, -d * 0.55 * near), (x + w, y, d * 0.55 * near)]
-    s.hull(ring(DOWN, 0.4, 8.6, 9.6) + ring(-3, 0.4, 8, 9), shade(STONE, 0.92))
-    s.hull(ring(-3, 0.4, 8.5, 9.5) + ring(-1.6, 0.4, 8.5, 9.5), GOLD)
-    s.hull(ring(-1.6, 0.4, 8, 9) + ring(4, 0.4, 7.4, 8.4), DARK)
-    s.hull(ring(4, 0.4, 7.7, 8.7) + ring(5.4, 0.4, 7.7, 8.7), GOLD)
-    path = [(5.4, 0.4, 6.8, 7.4), (15, 1.2, 6.0, 6.4), (26, 1.8, 5.4, 5.6), (37, 1.4, 4.9, 4.9), (47, -0.6, 4.2, 4.1), (56, -4.2, 3.3, 3.2), (64, -8.8, 2.2, 2.1), (72, -13.6, 0.4, 0.4)]
-    for k, (a, b) in enumerate(zip(path, path[1:])):
-        s.hull(ring(*a) + ring(*b), GOLD if k == len(path) - 2 else tone(IVORY, 0.03))
-        if 0 < k < len(path) - 2:
-            y, x, w, d = a
-            s.hull(ring(y - 0.7, x, w + 0.5, d + 0.5) + ring(y + 0.7, x, w + 0.5, d + 0.5), GOLD if k % 2 else VIOLET)
-    for z in (-1, 1):  # raised blades up both faces, and a lower horn towards the wall
-        for x, wide, high in ((-3.6, 1.5, 34), (1.6, 1.3, 26)):
-            s.hull([(x + a, y, z * d) for a, y, d in ((-wide, 5.4, 8), (wide, 5.4, 8), (-wide * 0.8, high - 9, 6.4), (wide * 0.8, high - 9, 6.4), (0.6, high, 5.4), (0, 5.4, 6), (0, high - 9, 4))], INDIGO if x < 0 else VIOLET)
-    for a, b in zip([(4, 8.2, 2, 4.6), (30, 9.6, 1.8, 3.6), (42, 11, 1.4, 2.6)], [(30, 9.6, 1.8, 3.6), (42, 11, 1.4, 2.6), (54, 10.4, 0.3, 0.3)]):
-        s.hull(ring(*a) + ring(*b), IVORY if a[0] < 42 else GOLD)
-    return s
-
-
-GATE_ARM, RING_Y, RING_R = 23.2, 13, 20.5
-
-
-def gate_light():
-    """The barrier drawn up into the ring, and a line of runes on each arm."""
-    s = Shape()
-    for k in range(-5, 6):
-        x = k * 2.7
-        top = RING_Y + math.sqrt((RING_R - 1.6) ** 2 - x * x)
-        low = top - 4.6 - (2.6 if k % 2 else 0)
-        s.hull([(x + a, y, z) for a, y, z in ((-0.7, top, 11), (0.7, top, 11), (0, top, 11.5), (0, top, 10.5), (0, low, 11), (-0.8, low + 2.6, 11), (0.8, low + 2.6, 11))], LIGHT)
-    for side in (-1, 1):
-        for z in (-1, 1):
-            for y, x, d in ((18, 3.9, 6.1), (24, 4, 5.75), (30.5, 4.1, 5.4)):
-                c = side * (GATE_ARM - x + 3.8 * 0.5)
-                s.hull([(c + a, y + h, z * (d + e)) for a, h in ((-0.9, 0), (0.9, 0), (0, 2.2), (0, -2.2)) for e in (-0.9, 0.35)], LIGHT)
-    return s
-
-
-def keystone():
-    """The compass of Fate, the same from both sides."""
-    s = Shape()
-    for yaw in (0, 180):
-        s.add(rose(8), (0, 0, 0), yaw)
-    for k in range(5):
-        one, a = Shape(), (k - 2) * 26
-        one.hull([(x, y, z) for x, y, z in ((-1.8, 9.2, -1), (1.8, 9.2, -1), (-1.8, 9.2, 1), (1.8, 9.2, 1), (0, 17 - abs(k - 2) * 1.6, 0))], IVORY if k % 2 else GOLD)
-        t = math.radians(a)
-        s.verts += [(x * math.cos(t) + y * math.sin(t), -x * math.sin(t) + y * math.cos(t), z) for x, y, z in one.verts]
-        s.faces += [tuple(len(s.verts) - len(one.verts) + i for i in f) for f in one.faces]
-        s.colors += one.colors
-    s.add(hoop(10.2, 1.2, 0, flat=False))
-    return s.hull([(x, y, z) for x, y, z in ((-2, -10.6, 0), (2, -10.6, 0), (0, -10.6, 1.2), (0, -10.6, -1.2), (0, -17.5, 0))], GOLD)
-
-
-def on_ring(radius, off):
-    """A point beside the gate, in its own axes: radius from the inner ward's middle, off in degrees from the gate."""
-    a = math.radians(off)
-    return (math.sin(a) * radius, math.cos(a) * radius - hill.INNER_R)
-
-
-LANDING = [on_ring(136.5, -7.1), on_ring(173, -7.1), (-12, 29), (12, 29), on_ring(173, 7.1), on_ring(136.5, 7.1)]
-
-
-def landing():
-    s = Shape()
-    prism(s, LANDING, (DOWN, -30.6), DARK, (1.4, 0.8))
-    prism(s, LANDING, (-30.6, -29.4), GOLD, (0.9, 0.9))
-    prism(s, LANDING, (-29.4, -5), shade(STONE, 1.02), (0.1, -0.6))
-    prism(s, LANDING, (-5, -1.7), IVORY, (-0.4, 1.1))
-    prism(s, LANDING, (-1.7, -0.5), GOLD, (1.5, 1.5))
-    prism(s, LANDING, (-0.5, TOP - 0.12), DARK, (1.1, 1.1))
-    for i in range(4):  # paving in bands across the way in
-        z = (-9 + i * 9.6, -9 + (i + 1) * 9.6)
-        wide = 17.4 if i < 3 else 13.4
-        for k in range(4):
-            x = (-wide + k * wide / 2, -wide + (k + 1) * wide / 2)
-            s.hull([(a, y, b) for a in (x[0] + 0.12, x[1] - 0.12) for b in (z[0] + 0.12, z[1] - 0.12) for y in (-0.4, TOP)], tone(IVORY if (i + k) % 2 else shade(STONE, 1.08), 0.04))
-    at = lambda x, y, q: (x, y, 29 + q)  # noqa: E731  the face over the outer ward
-    frame(s, at, 0, 6, -28, -16, -7.4, 1.3, (-1, 1.5), IVORY)
-    lancet(s, at, 0, 6, -28, -16, -7.4, (-1.4, 0.4), INDIGO)
-    s.add(star(5, (GOLD, IVORY), 8, 0.36, 0.8, flat=False), (0, -17, 29.3))
-    for (x, z), yaw in zip(LANDING[1:5], (-45, -12, 12, 45)):
-        one = Shape()
-        horn(one, 0, [(DOWN, 1.8, 4), (-28, 1.8, 4), (-8, 0.6, 3), (-1.7, 2.4, 3)], 6, IVORY, tip=IVORY, radius=0, turn=0)
-        s.add(one, (x, 0, z), yaw)
-    return s
-
-
 def breast(s, a, b, low, high=3.7):
     """A breast wall between two points (x, z), with leaning blades of indigo in its face."""
     a, b = np.array(a, float), np.array(b, float)
@@ -324,64 +112,6 @@ def breast(s, a, b, low, high=3.7):
     return s.add(one, (m[0], low, m[1]), math.degrees(math.atan2(-(b - a)[1], (b - a)[0])))
 
 
-def landing_edge():
-    s = Shape()
-    line = [on_ring(171.8, -6.7), (-11.8, 28.2), (11.8, 28.2), on_ring(171.8, 6.7), on_ring(155.6, 6.6)]
-    for a, b in zip(line, line[1:]):
-        breast(s, a, b, TOP)
-    for (x, z) in line[:4]:
-        lathe(s, (x, TOP, z), [(1.7, -0.7), (1.7, 5), (2.2, 5.6), (2.2, 6.2), (1, 7), (0.05, 11)], lambda i, k: (IVORY, GOLD, GOLD, INDIGO, INDIGO)[i], 8)
-    return s
-
-
-def ramp_part():
-    """An eighth of the ramp. All are alike: each goes far enough down to reach below the ward's ground from the highest place."""
-    s, at, half = Shape(), curve(RAMP_R), math.radians(RAMP_TURN / 2) * RAMP_R
-    h = lambda x: RAMP_LIFT * x / (2 * half)  # noqa: E731
-
-    def run(x, q, y0, y1, color):
-        s.hull([at(a, y, b) for a in x for b in q for y in ((y0 if y0 < -20 else y0 + h(a)), y1 + h(a))], color)
-    for x in ((-half - 0.03, 0), (0, half + 0.03)):
-        run(x, (-9.4, 8.6), DOWN, -0.3, shade(STONE, 0.96))
-        for k in range(3):
-            q = (-9 + k * 5.6, -9 + (k + 1) * 5.6)
-            run((x[0] + 0.1, x[1] - 0.1), (q[0] + 0.1, q[1] - 0.1), -0.9, 0, tone(IVORY if (k + (x[0] < -1)) % 2 else shade(STONE, 1.1), 0.03))
-        run(x, (7.9, 9.7), -2.6, -1.2, GOLD)
-    run((-half + 1.8, half - 1.8), (8, 9), -9.4, -3.4, INDIGO)
-    run((-half + 1.8, half - 1.8), (8, 9.3), -10.4, -9.4, GOLD)
-    for x in (-half, 0):
-        w = 1.2 if x else 0.7
-        run((x - w, x + w), (8, 10.2 if x else 9.4), DOWN, -2.7, IVORY)
-    return s
-
-
-def ramp_edge():
-    """Its outer edge: high enough to stop a fall, low enough to see over."""
-    s, at, half = Shape(), curve(RAMP_R), math.radians(RAMP_TURN / 2) * RAMP_R
-    h = lambda x: RAMP_LIFT * x / (2 * half)  # noqa: E731
-
-    def run(x, q, y, color):
-        s.hull([at(a, v + h(a), b) for a in x for b in q for v in y], color)
-    for x in ((-half, 0), (0, half)):
-        run(x, (7.9, 9.3), (-0.8, 3.4), tone(IVORY, 0.02))
-        run(x, (7.5, 9.8), (3.4, 4.1), GOLD)
-        m = sum(x) / 2
-        for q in ((7.6, 8.2), (9, 9.6)):
-            s.hull([at(m + a, v + h(m + a), b) for a, v in ((-2.4, 1), (1.6, 1), (2.6, 2.9), (-1.4, 2.9)) for b in q], INDIGO if x[0] else VIOLET)
-    one = [(-half - 0.9, 0), (-half + 0.9, 0)]
-    s.hull([at(x, y + h(-half), q) for x, _ in one for y, qs in ((-0.8, (7.3, 10)), (5, (7.3, 10)), (6, (8, 10.6))) for q in qs], IVORY)
-    s.hull([at(x, y + h(-half), q) for x, y, q in ((-half - 0.9, 6, 8), (-half + 0.9, 6, 8), (-half - 0.9, 6, 10.6), (-half + 0.9, 6, 10.6), (-half, 10, 10.8))], GOLD)
-    return s
-
-
-def ramp_light():
-    s, at, half = Shape(), curve(RAMP_R), math.radians(RAMP_TURN / 2) * RAMP_R
-    for a, b in ((-half + 1.1, 0), (0, half - 1.1)):
-        s.hull([at(x, y + RAMP_LIFT * x / (2 * half), q) for x in (a, b) for y in (0.15, 0.55) for q in (7.6, 8)], LIGHT)
-    return s
-
-
-# ---------------------------------------------------------------- shells of the ward buildings
 FRONT, BACK, HIGH, THICK, FLOOR, JAMB = 13.0, -10.0, 18.0, 2.4, 0.9, 16.4
 EAVE = 1.2  # how far a roof passes its end walls: little, for the rows stand on a curve and lean together in front
 
@@ -1098,17 +828,16 @@ def guest_room():
     return base(46, shade(ROSE_RED, 0.9)), s, g
 
 
-BUILDINGS = {  # JSON name: (mesh, width, royal, roof, room, (moved forward, moved to its left along the row),
-    # racks (x, z, yaw), stand-ins on shelves). The small moves keep eaves off the outer wall and footings off the neighbours.
-    "Barracks": ("BARRACKS", 52, False, barracks_roof, barracks_room, (3, 1.4), ((0, -6.6, 0), (22.4, 5, -90)), ()),
-    "Wardens' hall": ("HALL", 46, True, hall_roof, hall_room, (3, -4.4), ((-15, 9.7, 180), ), ()),
-    "Royal armoury": ("ARMOURY", 46, False, armoury_roof, armoury_room, (4, 0), ((-14, -6.6, 0), (14, -6.6, 0), (-19.4, 2.6, 90), (19.4, 2.6, -90)), ()),
-    "Royal smith": ("SMITH", 46, False, smith_roof, smith_room, (4, -1), ((-19.4, 4, 90), (15.4, -6.6, 0)), ()),
-    "Mounts and skiffs": ("MOUNTS", 56, False, skiff_roof, mounts_room, (3, 3), (), ()),
-    "Storehouse": ("STORE", 46, False, store_roof, store_room, (3, -1.6), (), [(x, y) for y in (0.55, 3.65) for x in (-5.4, 0, 5.4)]),
-    "Granary": ("GRANARY", 46, False, granary_roof, granary_room, (3.6, 2), (), ()),
-    "Royal rooms": ("ROYAL", 52, True, royal_roof, royal_room, (3, 0), (), ()),
-    "Guest rooms": ("GUEST", 46, True, guest_roof, guest_room, (0.3, 0.6), (), ()),
+BUILDINGS = {  # name in castle_hill.WARDS: (mesh, width, royal, roof, room, racks (x, z, yaw), stand-ins on shelves)
+    "Barracks": ("BARRACKS", 52, False, barracks_roof, barracks_room, ((0, -6.6, 0), (22.4, 5, -90)), ()),
+    "Wardens' hall": ("HALL", 46, True, hall_roof, hall_room, ((-15, 9.7, 180), ), ()),
+    "Royal armoury": ("ARMOURY", 46, False, armoury_roof, armoury_room, ((-14, -6.6, 0), (14, -6.6, 0), (-19.4, 2.6, 90), (19.4, 2.6, -90)), ()),
+    "Royal smith": ("SMITH", 46, False, smith_roof, smith_room, ((-19.4, 4, 90), (15.4, -6.6, 0)), ()),
+    "Mounts and skiffs": ("MOUNTS", 56, False, skiff_roof, mounts_room, (), ()),
+    "Storehouse": ("STORE", 46, False, store_roof, store_room, (), [(x, y) for y in (0.55, 3.65) for x in (-5.4, 0, 5.4)]),
+    "Granary": ("GRANARY", 46, False, granary_roof, granary_room, (), ()),
+    "Royal rooms": ("ROYAL", 52, True, royal_roof, royal_room, (), ()),
+    "Guest rooms": ("GUEST", 46, True, guest_roof, guest_room, (), ()),
 }
 
 
@@ -1193,24 +922,23 @@ def altar():
 
 
 # ---------------------------------------------------------------- yard, gardens, ways, lifts
-YARD = (38.0, 24.0)
+YARD = (24.0, 13.0)
 
 
 def yard():
-    """Pale sand in a dark kerb, two rings marked to fight in, and open ends towards the gate and the smithies."""
+    """Pale sand in a dark kerb, a ring marked to fight in, open at both ends: the way up runs along one side of it."""
     s, (w, d) = Shape(), YARD
     s.box((0, -1.35, 0), (2 * w, 3.1, 2 * d), shade(DARK, 1.1))
-    for k in range(6):
-        for j in range(4):
-            s.hull([(x, y, z) for x in (-w + 1.4 + k * 12.53, -w + 1.2 + (k + 1) * 12.53) for z in (-d + 1.4 + j * 11.35, -d + 1.2 + (j + 1) * 11.35) for y in (0, 0.4)], tone(0xC9B79C, 0.035))
+    for k in range(4):
+        for j in range(2):
+            s.hull([(x, y, z) for x in (-w + 1.4 + k * 11.35, -w + 1.2 + (k + 1) * 11.35) for z in (-d + 1.4 + j * 11.7, -d + 1.2 + (j + 1) * 11.7) for y in (0, 0.4)], tone(0xC9B79C, 0.035))
     for side in (-1, 1):
-        for x in (-25, 0, 25):  # kerb with gaps a player walks through
-            s.hull([(x + a, y, side * (d + b)) for a, y, b in ((-9.5, -1, 0.6), (9.5, -1, 0.6), (-9.5, 1.5, 0.2), (9.5, 1.5, 0.2), (-9.5, -1, -1.4), (9.5, -1, -1.4), (-9.5, 1.5, -0.9), (9.5, 1.5, -0.9))], IVORY)
-            s.box((x, 1.65, side * (d - 0.35)), (19.6, 0.4, 1.5), GOLD)
-    for x in (-13, 15):
-        for k in range(20):
-            t = [2 * math.pi * (k + e) / 20 for e in (0.1, 0.9)]
-            s.hull([(x + math.sin(q) * r, y, 4 + math.cos(q) * r) for q in t for r in (9, 9.9) for y in (0.3, 0.52)], INDIGO if k % 5 else GOLD)
+        for x in (-15.4, 15.4):  # kerb with a gap a player walks through
+            s.hull([(x + a, y, side * (d + b)) for a, y, b in ((-7.5, -1, 0.6), (7.5, -1, 0.6), (-7.5, 1.5, 0.2), (7.5, 1.5, 0.2), (-7.5, -1, -1.4), (7.5, -1, -1.4), (-7.5, 1.5, -0.9), (7.5, 1.5, -0.9))], IVORY)
+            s.box((x, 1.65, side * (d - 0.35)), (15.6, 0.4, 1.5), GOLD)
+    for k in range(20):
+        t = [2 * math.pi * (k + e) / 20 for e in (0.1, 0.9)]
+        s.hull([(math.sin(q) * r, y, math.cos(q) * r) for q in t for r in (9, 9.9) for y in (0.3, 0.52)], INDIGO if k % 5 else GOLD)
     return s
 
 
@@ -1456,56 +1184,11 @@ def chasm_way(side):
 # ---------------------------------------------------------------- the set
 def main():
     kit = Set("city_wayhaven_wards")
-    H, I, C, at = hill.HILL, hill.INNER, hill.CROWN, hill.spot
-    O, U = hill.OUTER_Y, hill.INNER_Y
+    H, C, at = hill.HILL, hill.CROWN, hill.spot
+    O, U, T = hill.OUTER_Y, hill.INNER_Y, hill.ROYAL_Y
     plan = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))
     out = lambda a: at(np.zeros(2), 1, a)  # noqa: E731
     put = lambda mesh, p, yaw, y: kit.place(mesh, p[0], p[1], yaw, y=y)  # noqa: E731
-
-    # The inner wall: from the gate's far side round to its near side, a bay of light and a bay of stone in each piece.
-    for name, bays in (("WD_WALL", 2), ("WD_WALL_END", 1)):
-        s, light = inner_wall(bays)
-        kit.mesh(name, s)
-        kit.mesh(f"{name}_GLOW", light, solid=False)
-        kit.fit(name, f"{name}_GLOW")
-    first = 150.0
-    put("WD_WALL_END", at(I, hill.INNER_R, first + BAY / 2), face(out(first + BAY / 2)), U)
-    for k in range(22):
-        a = first + BAY + (k + 0.5) * 2 * BAY
-        put("WD_WALL", at(I, hill.INNER_R, a), face(out(a)), U)
-    kit.mesh("WD_TOWER", inner_tower())
-    kit.mesh("WD_TOWER_GLOW", tower_light(), solid=False, effect="Glow", emit=(0, 68, 0))
-    kit.mesh("WD_TOWER_TOP", tower_top(), solid=False)
-    kit.fit("WD_TOWER", "WD_TOWER_GLOW")
-    kit.fit("WD_TOWER", "WD_TOWER_TOP", (0, 75, 0))
-    for t in plan["towers"]:
-        if t["wall"] == "inner":
-            put("WD_TOWER", t["at"], t["yaw"], U)
-
-    # The gate, its landing, and the ramp up to it.
-    g = next(row for row in plan["gates"] if row["wall"] == "inner")
-    gate, yaw = np.array(g["at"]), g["yaw"]
-    kit.mesh("WD_GATE_ARM", pylon())
-    kit.mesh("WD_GATE_GLOW", gate_light(), solid=False, effect="Glow", emit=(0, 26, 11))
-    kit.mesh("WD_GATE_RING", hoop(RING_R, 2, 12, flat=False, sides=44), solid=False)  # its foot is in the paving, so it never turns
-    kit.mesh("WD_GATE_KEYSTONE", keystone(), solid=False)
-    kit.mesh("WD_LANDING", landing())
-    kit.mesh("WD_LANDING_EDGE", landing_edge())
-    kit.fit("WD_LANDING", "WD_LANDING_EDGE")
-    kit.fit("WD_LANDING", "WD_GATE_ARM", (GATE_ARM, 0, 0))
-    kit.fit("WD_LANDING", "WD_GATE_ARM", (-GATE_ARM, 0, 0), 180)
-    kit.fit("WD_LANDING", "WD_GATE_GLOW")
-    kit.fit("WD_LANDING", "WD_GATE_RING", (0, RING_Y, 11))
-    kit.fit("WD_LANDING", "WD_GATE_KEYSTONE", (0, 54, 0))
-    put("WD_LANDING", gate, yaw, U)
-    kit.mesh("WD_RAMP", ramp_part())
-    kit.mesh("WD_RAMP_EDGE", ramp_edge())
-    kit.mesh("WD_RAMP_GLOW", ramp_light(), solid=False)
-    kit.fit("WD_RAMP", "WD_RAMP_EDGE")
-    kit.fit("WD_RAMP", "WD_RAMP_GLOW")
-    for k in range(RAMP_PARTS):
-        a = RAMP_FROM + (k + 0.5) * RAMP_TURN
-        put("WD_RAMP", at(I, RAMP_R, a), face(out(a)), O + 0.2 + (k + 0.5) * RAMP_LIFT)
 
     # Ward buildings.
     kit.mesh("WD_STAND_IN_BLADE", fit.sword(Shape()), solid=False)
@@ -1527,7 +1210,7 @@ def main():
     kit.mesh("WD_SKIFF", skiff(), solid=False)
     rows = {w["name"]: w for w in plan["wards"]}
     doors = {}
-    for label, (name, wide, royal, roof, room, (forward, left), racks, loads) in BUILDINGS.items():
+    for label, (name, wide, royal, roof, room, racks, loads) in BUILDINGS.items():
         host, kind = f"WD_{name}", "WD_JAMB_ROYAL" if royal else "WD_JAMB"
         floor, things, lamps = room()
         kit.mesh(host, floor)
@@ -1554,8 +1237,7 @@ def main():
             kit.fit(host, "WD_SKIFF", (14, FLOOR + 3.0, 1.4))
         row = rows[label]
         a = math.radians(row["yaw"])
-        ahead = np.array([math.sin(a), math.cos(a)])
-        p = np.array(row["at"]) + ahead * forward + np.array([ahead[1], -ahead[0]]) * left
+        ahead, p = np.array([math.sin(a), math.cos(a)]), np.array(row["at"])
         put(host, p, row["yaw"], row["y"])
         doors[label] = (p, ahead)
 
@@ -1571,19 +1253,17 @@ def main():
         kit.fit("WD_SHRINE", part, (0, y, 0))
     put("WD_SHRINE", row["at"], row["yaw"], row["y"])
 
-    # The training yard, open at both ends; targets stand on the town side so nobody shoots towards the ramp.
-    p = at(H, 162, -8)
+    # The training yard, on the second level under the ramp; the targets hang along the parapet, so nobody shoots towards the way up.
+    p, along = hill.YARD
     kit.mesh("WD_YARD", yard())
     kit.mesh("WD_DUMMY", dummy())
     kit.mesh("WD_TARGET", target(), solid=False)
-    for x in (-30, -15, 0, 15, 30):
-        kit.fit("WD_YARD", "WD_TARGET", (x, 8, -20))
-    for x in (-13, 15):
-        kit.fit("WD_YARD", "WD_DUMMY", (x - 6, 0.4, 14), 180)
-        kit.fit("WD_YARD", "WD_DUMMY", (x + 6, 0.4, 14), 180)
-    for x in (-25, 25):
-        kit.fit("WD_YARD", "WD_RACK", (x, 0.4, 21.4), 180)
-    put("WD_YARD", p, face(H - p), O)
+    for x in (-16, 0, 16):
+        kit.fit("WD_YARD", "WD_TARGET", (x, 8, -10.6))
+    for x in (-19, 19):
+        kit.fit("WD_YARD", "WD_DUMMY", (x, 0.4, 1), 180)
+        kit.fit("WD_YARD", "WD_RACK", (x, 0.4, 10.6), 180)
+    put("WD_YARD", p, face(hill.SIDE * along[0] + hill.UP * along[1]) + 90, U)
 
     # The royal gardens.
     kit.mesh("WD_BED", planter())
@@ -1594,9 +1274,9 @@ def main():
     kit.fit("WD_TREE", "WD_TREE_LEAVES")
     kit.fit("WD_BED", "WD_BLOOMS_GLOW")
     on = curve(BED_R)
-    for k, a in enumerate((28, 46, 64, 82, 100)):
-        p, turn = at(I, BED_R, a), face(out(a))
-        put("WD_BED", p, turn, U)
+    for k, a in enumerate((-88, 62, 86)):  # round the foot of the keep, on the third level
+        p, turn = at(C, 104, a), face(out(a))
+        put("WD_BED", p, turn, T)
         t = math.radians(turn)
 
         def there(x, q):
@@ -1605,19 +1285,22 @@ def main():
         trees = ((0, 0, 1.15),) if k % 2 == 0 else ((-7.2, 0, 0.9), (7, 0.4, 1.02))
         for x, q, size in trees:
             u = there(x, q)
-            kit.place("WD_TREE", u[0], u[1], 70 * k + x * 9, y=U + 2.6, scale=size)
+            kit.place("WD_TREE", u[0], u[1], 70 * k + x * 9, y=T + 2.6, scale=size)
         for x, q, size in (((-8.4, -0.4, 1), (8.2, 0.6, 0.9)) if k % 2 == 0 else ((0, 0, 1.1),)):
             u = there(x, q)
-            kit.place("WD_FERN", u[0], u[1], 47 * k + x * 5, y=U + 2.7, scale=size)
+            kit.place("WD_FERN", u[0], u[1], 47 * k + x * 5, y=T + 2.7, scale=size)
 
-    # Ways between all of it.
-    def ring(middle, rows_):
-        return [(*at(middle, r, a), w) for a, r, w in rows_]
-    way(kit, "WD_WAY_GATE", ring(H, ((30, 205, 13), (30, 176, 13))), O, 0.22)
-    way(kit, "WD_WAY_RAMP", ring(H, ((6, 162, 8), (18, 165, 8), (30, 169, 10), (44, 168, 10), (56, 164, 10))) + ring(I, ((76, 164, 9), (83, 163, 8.4), (88.2, 163, 8))), O, 0.34)
-    way(kit, "WD_WAY_SMITHS", ring(H, [*((a, 163, 8) for a in (-22.4, -32, -44, -56, -68, -80)), (-92, 165.5, 7.6), (-104, 168, 6), (-114, 169.5, 4)]), O, 0.34)
-    way(kit, "WD_WAY_GARDENS", ring(I, ((138, 137, 11), (137.6, 128, 10), (130, 122, 9), (120, 117, 8.6), (108, 114, 8.6), (92, 113.5, 8.6), (76, 113.5, 8.6), (60, 113.5, 8.6), (44, 113.5, 8.6), (32, 113.5, 8.4), (24, 118, 6), (17, 122, 5.6), (10, 125, 6), (0, 125, 6.4))), U, 0.34)
-    way(kit, "WD_WAY_ROOMS", ring(I, ((-0.4, 125, 6.4), (-16, 125, 6.4), (-28, 115, 7), (-38, 103, 6.6), (-50, 99.5, 6), (-62, 100, 6), (-76, 101.5, 5.6), (-90, 103.4, 5), (-102, 107, 4), (-112, 109.4, 3))), U, 0.34)
+    # The way up, paved. It is broken only where it runs through the prow, whose tunnels are paved themselves.
+    def road(name, rows_, level):
+        way(kit, name, [(*hill.plan(q[:2]), q[2]) for q in rows_], level, 0.3)
+    road("WD_WAY_ENTRY", ((103.5, -179, 11), (88, -178, 10), (60, -184, 9.5), (17, -187, 9)), O)
+    road("WD_WAY_GUARDS", ((103, -170, 9), (128, -152, 7), (147, -137, 5.5), (160, -116, 6), (170, -95, 6), (184, -70, 7), (196, -34, 6), (198, 4, 5)), O)
+    road("WD_WAY_ARMOURY", ((-17, -187, 9), (-50, -183, 9), (-90, -171, 9), (-116, -148, 9.5), (-123, -120, 10)), O)
+    road("WD_WAY_SMITH", ((-155, 11.4, 9), (-146, 6, 9), (-134, -20, 9), (-108, -78, 9), (-88, -109, 9), (-60, -127, 8.6), (-22, -137, 9)), U)
+    road("WD_WAY_YARD", ((22, -137, 9), (36, -128, 9), (49, -106, 10)), U)
+    road("WD_WAY_ROYAL", ((114, 20, 9), (98, 23, 9), (80, 19, 8), (66, 15, 6.6), (54, 12, 4)), T)
+    road("WD_WAY_STORES", ((98, 22, 8), (118, 42, 7), (132, 74, 7), (140, 102, 6)), T)
+    road("WD_WAY_ROOMS", ((-49, 12.5, 3.6), (-71, 29, 5), (-96, 43, 6.6), (-122, 62, 7), (-136, 90, 7), (-122, 116, 5)), T)
 
     # The light lifts, where the outline had them.
     kit.mesh("WD_LIFT", lift_pad())
@@ -1625,7 +1308,7 @@ def main():
     kit.mesh("WD_LIFT_RING", hoop(5.2, 0.6, 6), solid=False, anim="Spin")
     kit.fit("WD_LIFT", "WD_LIFT_GLOW")
     kit.fit("WD_LIFT", "WD_LIFT_RING", (0, 12.5, 0))
-    low, high = at(H, 384, 28), at(I, 122, 17)
+    low, high = hill.LIFTS
     put("WD_LIFT", low, face(out(28)), ground(*low))  # turned so the ways pass between its arms
     put("WD_LIFT", high, face(out(17)), U)
 
@@ -1665,30 +1348,15 @@ def main():
         print("DOOR", label, [round(float(v), 1) for v in (*(p + ahead * (FRONT + 10)), *p)])
 
     eye = lambda p, y, to, h: ((p[0], y, p[1]), (to[0], h, to[1]))  # noqa: E731
-    kit.view("ramp", *eye(at(H, 200, 93), O + 8, at(I, 150, 112), U + 4))
-    kit.view("under", *eye(at(H, 196, 40), O + 7, at(I, 146, 62), U + 14))
-    kit.view("gate", *eye(at(I, 166, 123), U + 4, gate + (3, 4), U + 22))
-    kit.view("gate_in", *eye(at(I, 116, 126), U + 7, gate, U + 26))
-    kit.view("smiths", *eye(at(H, 150, -28), O + 8, at(H, 196, -58), O + 17))
-    kit.view("stores", *eye(at(H, 146, -72), O + 9, at(H, 196, -100), O + 17))
-    kit.view("guards", *eye(at(H, 150, 44), O + 8, at(H, 196, 72), O + 17))
     for label, side in (("Barracks", 14), ("Royal smith", 9), ("Mounts and skiffs", -12), ("Royal rooms", 10), ("Royal armoury", -9), ("Storehouse", 8), ("Granary", 8), ("Guest rooms", -10), ("Wardens' hall", 12)):
         p, ahead = doors[label]
         across, y = np.array([ahead[1], -ahead[0]]), rows[label]["y"]
         eye_ = p + ahead * 9.6 + across * side * 0.45
         kit.view("in_" + label.split()[-1].strip("'").lower(), *eye(eye_, y + 7.5, p - ahead * 5 - across * side * 0.75, y + 4.5))
-    p, ahead = np.array(rows["Fate shrine"]["at"]), out(-52)
-    kit.view("shrine", *eye(p - ahead * 34 + hill.UP * 12, U + 7, p, U + 21))
-    kit.view("gardens", *eye(at(I, 110, 24), U + 7, at(I, 128, 62), U + 8))
-    kit.view("yard", *eye(at(H, 132, 10), O + 9, at(H, 172, -14), O + 5))
     kit.view("chasm", *eye(at(H, 250, 56), 266, at(H, 274, 84), 268))
     kit.view("chasm_west", *eye(at(H, 312, -80), 284, at(H, 270, -84), 268))
     kit.view("deck", *eye(at(H, 283, 88), 295, at(H, 268, 70), 258))
-    kit.view("ledge", *eye(at(I, 124, 34), U + 8, at(I, 132, 8), U + 6))
-    kit.view("gate_front", *eye(at(H, 262, 147), U + 34, gate, U + 14))
     kit.view("lift", *eye(low + (22, 18), 270, low, 268))
-    kit.view("air", *eye(at(H, 250, 95), 480, at(H, 60, 100), 336))
-    kit.view("air_west", *eye(at(H, 270, -75), 470, at(H, 100, -75), 330))
     kit.finish()
 
 

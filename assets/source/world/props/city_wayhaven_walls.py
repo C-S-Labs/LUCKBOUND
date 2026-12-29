@@ -176,7 +176,7 @@ def low_end():
 
 
 
-EYE_Y, EYE_Q = 16.5, 7.0
+EYE_Y, EYE_Q = 9.7, 7.0
 
 
 def eye(s, wide, high, y, q):
@@ -196,46 +196,46 @@ def eye(s, wide, high, y, q):
 
 
 def high_wall(long, watching):
-    """Shut and heavy: courses of night stone, a crown carried out on corbels, merlons with a slit in each."""
+    """Shut and heavy: courses of night stone, a crown carried out on corbels, merlons with a slit in each. Low enough that the castle's levels show over it."""
     s, h, half = Shape(), long / 2, long / 2 - 2
     block(s, (-h, h), (-HIGH_FOOT, 3.2), (-9.6, 9.6), NIGHT, (2.2, -2.2))
     block(s, (-h, h), (3.2, 4.6), (-7.2, 7.2), DARK, (0.6, -0.6))
-    block(s, (-h, h), (4.6, 37), (-5, 5), NIGHT)  # nothing gets through this
-    block(s, (-h, h), (32.4, 41), (-6.6, 8.2), NIGHT)
+    block(s, (-h, h), (4.6, 23), (-5, 5), NIGHT)  # nothing gets through this
+    block(s, (-h, h), (18.4, 27), (-6.6, 8.2), NIGHT)
 
     def face_(one, outer):
-        th.stones(one, (-h, h), (4.6, 28.8), 5.0, SLATE, 2.4, 4.6, proud=0.42, spread=0.09)
-        th.course(one, -h, h, 28.6, 0.7, 5.0, 0.8, DEEP, 4.4)
+        th.stones(one, (-h, h), (4.6, 14.8), 5.0, SLATE, 2.4, 4.6, proud=0.42, spread=0.09)
+        th.course(one, -h, h, 14.6, 0.7, 5.0, 0.8, DEEP, 4.4)
         z = 8.2 if outer else 6.6
         for k in range(max(3, round(long / 2.6))):
             n = max(3, round(long / 2.6))
-            th.corbel(one, -h + long * (k + 0.5) / n, 32.4, 5.0, z - 4.7, 3.3, 0.95, th.tone(DEEP, 0.07))
-        th.course(one, -h, h, 32.4, 0.8, z, 0.5, DEEP, 3.6, gold=th.BRASS)
-        th.stones(one, (-h, h), (33.2, 40.4), z, DEEP, 1.8, 3.2, proud=0.3, spread=0.08)
-        th.course(one, -h, h, 40.4, 0.9, z, 0.8, SLATE, 3.4)
+            th.corbel(one, -h + long * (k + 0.5) / n, 18.4, 5.0, z - 4.7, 3.3, 0.95, th.tone(DEEP, 0.07))
+        th.course(one, -h, h, 18.4, 0.8, z, 0.5, DEEP, 3.6, gold=th.BRASS)
+        th.stones(one, (-h, h), (19.2, 26.4), z, DEEP, 1.8, 3.2, proud=0.3, spread=0.08)
+        th.course(one, -h, h, 26.4, 0.9, z, 0.8, SLATE, 3.4)
     both(s, face_)
-    block(s, (-h, h), (41, 41.4), (-7.2, 8.9), DARK)
-    block(s, (-h, h), (41.3, 43.2), (6.9, 8.5), DEEP)
-    block(s, (-h, h), (41.3, 43.6), (-7.0, -6.2), DEEP)
+    block(s, (-h, h), (27, 27.4), (-7.2, 8.9), DARK)
+    block(s, (-h, h), (27.3, 29.2), (6.9, 8.5), DEEP)
+    block(s, (-h, h), (27.3, 29.6), (-7.0, -6.2), DEEP)
     n = max(3, round((long - 3) / 3.6))
     for k in range(n):  # merlons, each cut to a point, with a slit to look through
         x, w = -h + 2.2 + (long - 2.4) * (k + 0.5) / n, 1.2
-        tall = 48.4 if k % 2 else 47.2
+        tall = 34.4 if k % 2 else 33.2
         for q in (-1, 1):
-            s.hull([(x + a, y, z) for a in (q * 0.16, q * w) for y in (43.2, 46.2) for z in (6.9, 8.5)], th.tone(DEEP, 0.06))
-        s.hull([(x + a, y, z) for a in (-w, w) for y in (46.2, 46.6) for z in (6.9, 8.5)] + [(x, tall, 7.7)], th.tone(SLATE, 0.06))
-        block(s, (x - w - 0.12, x + w + 0.12), (46.0, 46.35), (6.75, 8.65), th.BRASS if k % 2 else SLATE)
+            s.hull([(x + a, y, z) for a in (q * 0.16, q * w) for y in (29.2, 32.2) for z in (6.9, 8.5)], th.tone(DEEP, 0.06))
+        s.hull([(x + a, y, z) for a in (-w, w) for y in (32.2, 32.6) for z in (6.9, 8.5)] + [(x, tall, 7.7)], th.tone(SLATE, 0.06))
+        block(s, (x - w - 0.12, x + w + 0.12), (32.0, 32.35), (6.75, 8.65), th.BRASS if k % 2 else SLATE)
     if watching:
-        block(s, (-half + 1.6, half - 1.6), (8.4, 24.8), (4.8, 6.5), DEEP, (0, -0.2))
-        for y in (8.6, 24.2):
+        block(s, (-half + 1.6, half - 1.6), (5.2, 14.6), (4.8, 6.5), DEEP, (0, -0.2))
+        for y in (5.4, 14.0):
             th.course(s, -half + 1.4, half - 1.4, y, 0.7, 6.3, 0.5, SLATE, 2.4, gold=th.BRASS)
-        eye(s, 9.4, 7.4, EYE_Y, EYE_Q)
+        eye(s, 8, 5.6, EYE_Y, EYE_Q)
     else:
         for x in (-half * 0.36, half * 0.36):  # splinters of stone that grew out of it
-            tube(s, [(x, 1, 8.6, 1.5), (x, 9, 7.0, 1.2), (x, 18, 6.2, 0.85), (x, 26, 6.6, 0.06)], DEEP, 7, 1.1, steps=3)
-    tube(s, [(-h, -14, 10.6, 3.0), (-h, 2, 9.2, 2.7), (-h, 16, 7.4, 2.2), (-h, 29, 7.4, 1.8), (-h, 39, 9.8, 1.9), (-h, 48, 13.0, 1.5), (-h, 56, 14.8, 0.95), (-h, 63, 14.6, 0.08)], DEEP, 9, 1.15, steps=3)
-    tube(s, [(-h, -14, -8.8, 2.3), (-h, 3, -7.4, 2.0), (-h, 20, -6.0, 1.5), (-h, 34, -7.0, 1.3), (-h, 41.4, -8.4, 1.0), (-h, 47, -9.0, 0.08)], DEEP, 8, 1.15, steps=3)
-    for y, z, r in ((8.6, 8.4, 3.0), (33, 8.2, 2.35), (45, 12.2, 2.0)):
+            tube(s, [(x, 1, 8.6, 1.5), (x, 6, 7.0, 1.2), (x, 11, 6.2, 0.85), (x, 16, 6.6, 0.06)], DEEP, 7, 1.1, steps=3)
+    tube(s, [(-h, -14, 10.6, 3.0), (-h, 2, 9.2, 2.7), (-h, 10, 7.4, 2.2), (-h, 17, 7.4, 1.8), (-h, 25, 9.8, 1.9), (-h, 33, 13.0, 1.5), (-h, 41, 14.8, 0.95), (-h, 48, 14.6, 0.08)], DEEP, 9, 1.15, steps=3)
+    tube(s, [(-h, -14, -8.8, 2.3), (-h, 3, -7.4, 2.0), (-h, 12, -6.0, 1.5), (-h, 20, -7.0, 1.3), (-h, 27.4, -8.4, 1.0), (-h, 33, -9.0, 0.08)], DEEP, 8, 1.15, steps=3)
+    for y, z, r in ((8.6, 8.4, 3.0), (19, 8.2, 2.35), (30, 12.2, 2.0)):
         lathe(s, (-h, y, z), [(r - 0.5, -0.5), (r, -0.3), (r, 0.3), (r - 0.5, 0.5)], th.BRASS, 12)
     return s
 
@@ -243,14 +243,14 @@ def high_wall(long, watching):
 def high_light(long, watching):
     s, h, half = Shape(), long / 2, long / 2 - 2
     for q in ((4.8, 5.7), (-5.7, -4.8)):
-        block(s, (-h, h), (29.8, 30.3), q, LIGHT)
+        block(s, (-h, h), (15.8, 16.3), q, LIGHT)
     if watching:
-        s.hull([(x, EYE_Y + y, EYE_Q + z) for x, y, z in ((0, 3.1, 0.3), (0, -3.1, 0.3), (0.75, 0, 0.3), (-0.75, 0, 0.3), (0, 1.6, 1.3), (0, -1.6, 1.3))], LIGHT)
+        s.hull([(x, EYE_Y + y, EYE_Q + z) for x, y, z in ((0, 2.3, 0.3), (0, -2.3, 0.3), (0.75, 0, 0.3), (-0.75, 0, 0.3), (0, 1.6, 1.3), (0, -1.6, 1.3))], LIGHT)
         for side in (-1, 1):
-            for y in (10, 22.4):
+            for y in (7.4, 12.2):
                 s.hull([(side * (half - 3.1) + a, y + b, z) for a, b in ((-0.4, 0), (0.4, 0), (0, 1.5), (0, -1.5)) for z in (6, 6.75)], LIGHT)
     else:  # runes in the joints between the slabs
-        for x, y in ((-half * 0.34, 9), (half * 0.34, 14), (-half * 0.34, 20.5)):
+        for x, y in ((-half * 0.34, 8.6), (half * 0.34, 10.8)):
             s.hull([(x + a, y + b, z) for a, b in ((-0.42, 0), (0.42, 0), (0, 3), (0, -3)) for z in (6.2, 8.5)], LIGHT)
     return s
 
@@ -258,14 +258,14 @@ def high_light(long, watching):
 def high_end():
     """A turret of split stone: ends an arm over the chasm and turns a corner. It hangs from the wall, well above the stairs in the chasm."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(1, -13), (7.8, -5), (9.6, 3), (9.6, 4.4), (8.2, 6), (7.2, 28)], lambda i, k: GOLD if i == 2 else tone((NIGHT, NIGHT, GOLD, DEEP, SLATE)[i], 0.08), 6)
-    lathe(s, (0, 0, 0), [(6, 27.9), (6, 31.4)], NIGHT, 6, 30)
-    lathe(s, (0, 0, 0), [(4, 31.4), (8.4, 33.6), (9.2, 42), (9.8, 43.4), (8.6, 44.6), (3.2, 46)], lambda i, k: (NIGHT, tone(DEEP), GOLD, DARK, DARK)[i], 6, 30)
+    lathe(s, (0, 0, 0), [(1, -13), (7.8, -5), (9.6, 3), (9.6, 4.4), (8.2, 6), (7.2, 14)], lambda i, k: GOLD if i == 2 else tone((NIGHT, NIGHT, GOLD, DEEP, SLATE)[i], 0.08), 6)
+    lathe(s, (0, 0, 0), [(6, 13.9), (6, 17.4)], NIGHT, 6, 30)
+    lathe(s, (0, 0, 0), [(4, 17.4), (8.4, 19.6), (9.2, 28), (9.8, 29.4), (8.6, 30.6), (3.2, 32)], lambda i, k: (NIGHT, tone(DEEP), GOLD, DARK, DARK)[i], 6, 30)
     for k in range(6):
         one = Shape()
-        horn(one, 0, [(34, 8.4, 3), (43, 10.6, 3.4), (52, 11, 2.6), (60 + k % 2 * 6, 8, 0.6)], 3.4, DEEP, radius=0, turn=0)
+        horn(one, 0, [(20, 8.4, 3), (29, 10.6, 3.4), (38, 11, 2.6), (46 + k % 2 * 6, 8, 0.6)], 3.4, DEEP, radius=0, turn=0)
         s.add(one, yaw=60 * k)
-    s.hull([(a, y, b) for a, b in ((-3, 0), (3, 0), (0, 3), (0, -3)) for y in (45,)] + [(a, 52, b) for a, b in ((-4, 1), (4, -1), (1, 4), (-1, -4))] + [(1, 72, 1)], INDIGO)
+    s.hull([(a, y, b) for a, b in ((-3, 0), (3, 0), (0, 3), (0, -3)) for y in (31,)] + [(a, 38, b) for a, b in ((-4, 1), (4, -1), (1, 4), (-1, -4))] + [(1, 56, 1)], INDIGO)
     return s
 
 
@@ -1003,7 +1003,7 @@ def main():
     for wall, name in (("lower wall", "WL_LOW_TOWER"), ("upper wall", "WL_HIGH_TOWER")):
         for t in city.part(wall, "towers"):
             near = min(city.part(wall, "walls"), key=lambda w: np.hypot(w["at"][0] - t["at"][0], w["at"][1] - t["at"][1]))
-            put(name, t["at"], t["yaw"], max(t["y"], near["y"] - 1))
+            put(name, t["at"], t["yaw"], max(t["y"], near["y"] - 1), scale=0.86 if wall == "upper wall" else 1)
             if wall == "upper wall":
                 put("WL_SCARP_TOWER", t["at"], t["yaw"], max(t["y"], near["y"] - 1))
 

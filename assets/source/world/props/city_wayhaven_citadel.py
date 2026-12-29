@@ -8,7 +8,7 @@ crystal under it, and rings of gold turn round the gaps. A ring at its waist han
 Pieces of the hall are drawn round its middle, those of the crown's edge round the crown's. +Z faces the plaza; angles are degrees from
 there; local Y = 0 is CROWN_Y. Heights and places come from continent/castle_hill.py.
 """
-import json, math, pathlib, sys
+import math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import Set, Shape
@@ -22,8 +22,8 @@ UPPER = FLOOR + 28  # the gallery
 BACK = 8  # the hall's middle lies this far behind the crown's
 WALL, EAVES = 47.6, 63.6  # inner face of the hall's wall, top of its cornice
 PILLARS = 34  # radius of the pillar ring
-STAIR_HALF, STAIR_END, STAIR_FOOT = 22, 81, 134  # of the ceremonial stair, from the crown's middle
-LOW = hill.INNER_Y - hill.CROWN_Y
+FRONT = 81  # the crown's front edge, from its middle, where the bridge from the court arrives
+LOW = hill.ROYAL_Y - hill.CROWN_Y
 CLIMB, CLIMB_TURN, CLIMB_FROM = 8, 24, 33  # steps in a piece of the gallery stairs, the degrees it turns, where they start
 WAIST = (47, 160)  # radius and height of the ring that hands out the power
 rng = np.random.default_rng(7)
@@ -85,33 +85,35 @@ def gem(profile, sides=8):
     return lathe(Shape(), (0, 0, 0), profile, lambda i, k: shade(LIGHT, (1, 0.8, 0.92, 0.74)[(k + i) % 4]), sides)
 
 
-# ---------------------------------------------------------------- the crown's edge and the ceremonial stair
-EDGE = 16.6  # degrees each side of the front that the stair takes
+# ---------------------------------------------------------------- the crown's edge
+EDGE = 8.4  # degrees each side of the front that stay open for the bridge from the court
 EDGE_PARTS = 24
 EDGE_TURN = (360 - 2 * EDGE) / EDGE_PARTS
 
 
-def crown_wall():
+def crown_wall(front=False):
     """Holds up the crown: leaning stone on a dark foot, a walk along its top and a low parapet."""
-    s, h = Shape(), EDGE_TURN / 2
+    s, h = Shape(), EDGE if front else EDGE_TURN / 2
     ring(s, -h, h, [(79.3, LOW - 6), (95.4, LOW - 6), (94, LOW + 4.6), (79.3, LOW + 4.6)], DARK, 2)
     ring(s, -h, h, rect(79.3, 94.6, LOW + 4.6, LOW + 5.8), PALE, 2)
     ring(s, -h, h, [(79.3, LOW + 5.8), (92.6, LOW + 5.8), (90.4, -3.4), (79.3, -3.4)], shade(STONE, 0.84), 2)
     y = LOW + 6
-    for row, tall in enumerate((5.4, 4.8, 4.2, 2.1)):
+    for row, tall in enumerate((6.6, 6, 5.6, 5.1, 4.6, 4.2, 2.3)):
         cuts = [-h, *(np.linspace(-h, h, 4)[1:-1] + (1.1 if row % 2 else -1.1) + rng.uniform(-0.4, 0.4, 2)), h]
         for a, b in zip(cuts, cuts[1:]):
-            lean, proud = 92.6 - 2.2 * (y - LOW - 5.8) / 16.8, rng.uniform(0.25, 0.8)
+            lean, proud = 92.6 - 2.2 * (y - LOW - 5.8) / (-3.4 - LOW - 5.8), rng.uniform(0.25, 0.8)
             ring(s, a + 0.09, b - 0.09, [(lean - 1, y + 0.15), (lean + proud, y + 0.15), (lean + proud - 0.1 * tall, y + tall - 0.15), (lean - 1, y + tall - 0.15)], tone(STONE, 0.09))
         y += tall
     ring(s, -h, h, [(79.3, -3.4), (91.2, -3.4), (92.8, -1.4), (92.8, -0.9), (79.3, -0.9)], PALE, 2)
     ring(s, -h, h, rect(92.7, 93.2, -1.3, -0.95), GOLD, 2)
     ring(s, -h, h, rect(79.1, 92.4, -0.9, 0.5), tone(DARK, 0.03), 2)
+    if front:
+        return s
     ring(s, -h, h, [(89.8, 0.5), (91.9, 0.5), (92.3, 2.8), (90, 2.8)], tone(STONE), 2)
     ring(s, -h, h, rect(89.5, 92.8, 2.8, 3.7), PALE, 2)
     for a in (-h * 0.52, h * 0.52):  # leaning blades, as on the outer wall
         s.hull([at(a + d, r, y) for d, r, y in ((-1.1, 90.3, 3.7), (-1.1, 92, 3.7), (1.1, 90.3, 3.7), (1.1, 92, 3.7), (-1.2, 91.4, 5.9), (1.2, 91.4, 5.9), (0, 93, 8.2))], INDIGO)
-    one = blade(Shape(), [(96, LOW - 6), (94.4, LOW + 7), (92.6, -5), (93.9, 2), (95.8, 7), (95.2, 12)], (3.6, 3.4, 3, 2.7, 1.8, 0.4), (5, 4.6, 3.6, 3.2, 2, 0.5), PALE, GOLD)
+    one = blade(Shape(), [(96, LOW - 6), (94.4, LOW + 7), (93.2, LOW + 24), (92.6, -5), (93.9, 2), (95.8, 7), (95.2, 12)], (4.6, 4, 3.3, 3, 2.7, 1.8, 0.4), (6, 5, 4, 3.6, 3.2, 2, 0.5), PALE, GOLD)
     return s.add(one, yaw=-h)
 
 
@@ -131,50 +133,8 @@ def terrace():
             pts = [at(q, r, y) for q in t for r in (a + 0.18, b - 0.18) for y in (0, PAVE)]
             if min(math.hypot(x, z + BACK) for x, _, z in pts) > 55.4:
                 s.hull(pts, tone((PALE, STONE, shade(VIOLET, 1.25), STONE)[n], 0.06))
-    s.add(star(7.6, (GOLD, shade(GOLD, 0.8)), 8, 0.38, 0.12), (0, PAVE - 0.02, STAIR_END - 9.5))
-    return band(s, 8.4, PAVE + 0.02, 0.5, INDIGO, 24, (0, STAIR_END - 9.5))
-
-
-def great_stair():
-    """Steps from the inner ward to the crown, with a band of night-blue stone up the middle."""
-    s, rise = Shape(), PAVE - LOW
-    count = math.ceil(rise / 1.22)
-    deep = (STAIR_FOOT - STAIR_END) / count
-    for k in range(count):
-        z, top = STAIR_FOOT - (k + 0.5) * deep, LOW + rise * (k + 1) / count
-        for side in (-1, 1):
-            s.box((side * 14.6, (top + LOW - 6) / 2, z), (14.8, top - LOW + 6, deep + 0.02), tone(PALE, 0.03))
-            s.box((side * 6.75, (top + LOW - 6) / 2 + 0.03, z), (0.9, top - LOW + 6.06, deep + 0.1), GOLD)
-        s.box((0, (top + LOW - 6) / 2, z), (12.6, top - LOW + 6, deep + 0.04), INDIGO if k % 2 else shade(INDIGO, 1.13))
-    return s
-
-
-def stair_side():
-    """The swept wall beside the stair. The same on both sides, so one mesh does for both."""
-    s, parts, rise = Shape(), 9, PAVE - LOW
-
-    def line(t):
-        return STAIR_FOOT + 0.5 - (STAIR_FOOT + 1.5 - STAIR_END) * t, LOW + rise * t + 4.4 + 2.6 * math.sin(math.pi * t)
-    for k in range(parts):
-        (z0, y0), (z1, y1) = line(k / parts), line((k + 1) / parts)
-        s.hull([(x, y, z) for z, top in ((z0, y0), (z1, y1)) for x, y in ((-1.5, LOW - 6), (1.5, LOW - 6), (-1.3, top), (1.3, top))], tone(STONE, 0.07))
-        s.hull([(x, y + top, z) for z, top in ((z0, y0), (z1, y1)) for x in (-1.9, 1.9) for y in (0, 1.1)], PALE if k % 4 else GOLD)
-        if k % 2:  # a small claw holds each lamp
-            z, y = (z0 + z1) / 2, (y0 + y1) / 2 + 1.1
-            for x in (-1, 1):
-                s.hull([(x * a, y + b, z + c) for a, b, c in ((0.5, -0.4, -0.9), (0.5, -0.4, 0.9), (1.7, 0.2, -0.5), (1.7, 0.2, 0.5), (1.9, 2.4, 0), (1.5, 2.4, 0))], GOLD)
-    for y in (LOW + 3, LOW + 9.4):
-        s.box((0, y, STAIR_FOOT - 0.6), (4, 1.1, 6.2), GOLD)
-    path = [(STAIR_FOOT - 0.2, LOW - 6), (STAIR_FOOT - 0.8, LOW + 4), (STAIR_FOOT - 0.4, LOW + 11), (STAIR_FOOT + 1, LOW + 17), (STAIR_FOOT, LOW + 23)]
-    return blade(s, path, (3.7, 3.6, 2.9, 2, 0.4), (6.4, 5.8, 4.2, 2.6, 0.5), PALE, GOLD)
-
-
-def stair_lamps():
-    s, parts, rise = Shape(), 9, PAVE - LOW
-    for k in range(1, parts, 2):
-        t = (k + 0.5) / parts
-        s.add(crystal(0.95, 4.4), (0, LOW + rise * t + 7.9 + 2.6 * math.sin(math.pi * t), STAIR_FOOT + 0.5 - (STAIR_FOOT + 1.5 - STAIR_END) * t))
-    return s
+    s.add(star(7.6, (GOLD, shade(GOLD, 0.8)), 8, 0.38, 0.12), (0, PAVE - 0.02, FRONT - 9.5))
+    return band(s, 8.4, PAVE + 0.02, 0.5, INDIGO, 24, (0, FRONT - 9.5))
 
 
 # ---------------------------------------------------------------- the hall's shell
@@ -703,26 +663,21 @@ def waist(ways):
     return s
 
 
-def power(ends, towers=()):
+def power(ends):
     """A thread of light to the ring from the spire, and one from there to the crystal of every outer tower. ends are in the hall's
-    own axes. Each thread hangs in a curve, so it comes in under the tower's roof, and swings aside for any of the towers (x, z) in its way."""
+    own axes. Each thread hangs in a curve, so it comes in under the tower's roof."""
     s = Shape()
     for x, y, z in ends:
         far, a = math.hypot(x, z), math.atan2(x, z)
         u = np.array([math.sin(a), 0, math.cos(a)])
         s.beam(u * 17 + np.array([0, WAIST[1] + 7, 0]), u * (WAIST[0] - 3) + np.array([0, WAIST[1], 0]), 0.8, LIGHT)
-        side, swing = np.array([math.cos(a), 0, -math.sin(a)]), 0
-        for p in towers:
-            on, off = p[0] * u[0] + p[1] * u[2], p[0] * side[0] + p[1] * side[2]
-            if WAIST[0] < on < far - 20 and abs(off) < 15:
-                swing = math.copysign(16 - abs(off), -off) / math.sin(math.pi * (on - WAIST[0] - 4) / (far - WAIST[0] - 4))
         drop, long = WAIST[1] - y, far - WAIST[0] - 4
         hang = max(0.16 * far, drop - 0.85 * long)  # short threads hang more, or they would come down through the roof
         n, pts = 12, []
         for k in range(n + 1):
             t = k / n
             r = (WAIST[0] + 4) + (far - WAIST[0] - 4) * t
-            pts.append(u * r + np.array([0, WAIST[1] + (y - WAIST[1]) * t - hang * t * (1 - t), 0]) + side * swing * math.sin(math.pi * t))
+            pts.append(u * r + np.array([0, WAIST[1] + (y - WAIST[1]) * t - hang * t * (1 - t), 0]))
         for p, q in zip(pts, pts[1:]):
             s.beam(p, q, 0.7, LIGHT, 3)
     return s
@@ -745,24 +700,17 @@ def main():
     kit.mesh("WK_CROWN_WALL", crown_wall())
     kit.mesh("WK_CROWN_GLOW", crown_glow(), solid=False)
     kit.mesh("WK_TERRACE", terrace())
-    kit.mesh("WK_GREAT_STAIR", great_stair())
-    kit.mesh("WK_STAIR_SIDE", stair_side())
-    kit.mesh("WK_STAIR_LAMPS_GLOW", stair_lamps(), solid=False)
-    kit.fit("WK_STAIR_SIDE", "WK_STAIR_LAMPS_GLOW")
+    kit.mesh("WK_CROWN_FRONT", crown_wall(True))
     for k in range(EDGE_PARTS):
         put("WK_CROWN_WALL", turned=EDGE + (k + 0.5) * EDGE_TURN, centre=crown)
-    for mesh in ("WK_CROWN_GLOW", "WK_TERRACE", "WK_GREAT_STAIR"):
+    for mesh in ("WK_CROWN_GLOW", "WK_CROWN_FRONT", "WK_TERRACE"):
         put(mesh, centre=crown)
-    for side in (-1, 1):
-        put("WK_STAIR_SIDE", side * (STAIR_HALF + 1.4), centre=crown)
 
-    # Towers: one kind, the pair in front of the hall lower, the pair at the foot of the stair small.
+    # Towers: one kind, the pair in front of the hall lower.
     tower_kit(kit, "WK_TOWER", 9, 70, 9)
     for x, z, scale in ((66, -22, 1), (56, 48, 0.86)):
         for side in (-1, 1):
             put("WK_TOWER", side * x, z, PAVE, 45 + side * 15, crown, scale)
-    for side in (-1, 1):
-        put("WK_TOWER", side * 31, 98, LOW, 45, crown, 0.62)
 
     # The hall's shell.
     kit.mesh("WK_HALL_BAY", hall_bay())
@@ -774,11 +722,12 @@ def main():
     for k in range(12):
         put("WK_HALL_VAULT", turned=15 + 30 * k)
     stars, lines = night_sky()
-    ways = [hill.spot(hill.HILL, 215, 45 * k) - middle for k in range(8)]
-    ends = [(float(w @ right), hill.OUTER_Y + 66 - base, float(-w @ hill.UP)) for w in ways]
-    plan = json.loads((pathlib.Path(hill.__file__).parent / "wayhaven.json").read_text(encoding="utf-8"))
-    inner = [np.array(t["at"]) - middle for t in plan["towers"] if t["wall"] == "inner"]
-    threads = power(ends, [(float(w @ right), float(-w @ hill.UP)) for w in inner])
+    ends = []  # the crystal of every claw tower on the outer wall
+    for kind, p, y, scale in hill.TOWERS:
+        if math.hypot(*p) > hill.WALL - 8 and kind != "DRUM":
+            w = hill.plan(p) - middle
+            ends.append((float(w @ right), y + (66 if kind == "CLAW" else 142) * scale - base, float(-w @ hill.UP)))
+    threads = power(ends)
     here = dict(WK_JAMB_LEFT=jamb(-1), WK_JAMB_RIGHT=jamb(1), WK_LINTEL=lintel(), WK_PORCH=porch(), WK_HALL_FLOOR=hall_floor(), WK_DAIS=dais(), WK_CANOPY=canopy())
     loose = dict(WK_VEIL_GLOW=veil(), WK_CARPET=carpet(), WK_HALL_LINES_GLOW=hall_light(), WK_STARS_GLOW=stars, WK_CONSTELLATIONS=lines, WK_POWER_GLOW=threads,
                  WK_SPIRE_LOW=tier_low(), WK_SPIRE_MIDDLE=tier_mid(), WK_SPIRE_NEEDLE=needle(), WK_SPIRE_LINES_GLOW=spire_light())
@@ -854,8 +803,7 @@ def main():
         kit.view(name, (ax, base + a[1], az), (bx, base + b[1], bz))
     x, z = middle
     kit.view("plaza", (-469, 268, 846), (x, base + 120, z))
-    view("ward", (26, LOW + 5, 190), (0, 40, 40))
-    view("stair_head", (8, 7, 100), (0, 44, 40))
+    view("bridge", (8, 7, 100), (0, 44, 40))
     view("door", (3, FLOOR + 6, 47), (0, 26, -30))
     view("throne", (7, FLOOR + 6, -4), (0, 21, SEAT_Z))
     view("gallery", at(135, 43, UPPER + 6), at(262, 30, 28))

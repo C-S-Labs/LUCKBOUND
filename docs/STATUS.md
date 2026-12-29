@@ -21,8 +21,9 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   14 have none yet. Picking and swapping dungeons is not built. Known faults: 46 of
   98 shops are hard to see into, one Highwatch street is blocked near (2117, -3491). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
-  direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill behind
-  seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns are
+  direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill, and all of Wayhaven
+  is modelled (`props/city_wayhaven*.py`). **The castle was laid out anew on 2026-12-28 (Session 268, waiting for the owner's walk): three stacked levels, a prow
+  with two tunnels, three gates, four faster PvP routes** (`WORLD_FRAMEWORK.md` §2, "The castle"). The other seven towns are
   **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
   bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
   Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25). All of Wayhaven is sized for that, restyled, and split into an outer town and an inner kingdom on a cliff (2026-12-28, Session 267,

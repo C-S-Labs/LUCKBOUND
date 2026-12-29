@@ -17,7 +17,7 @@ STONE, PALE, DARK = 0xBDB5CF, 0xEDE6DA, 0x5B5473
 INDIGO, VIOLET, GOLD = 0x443F9E, 0x7466CF, 0xE3AE45
 PANE = 0x33587A  # window glass, with only a little light behind it
 LIGHT, SLAB = 0x2C9FD6, 0xA8D8EA  # LIGHT is deep because Neon washes a pale colour out to white
-R = 214  # middle of the outer wall
+R = hill.WALL
 STEP = 7.5  # degrees of wall in one piece
 rng = np.random.default_rng(12)
 
@@ -62,51 +62,52 @@ def horn(s, x, points, wide, color, tip=GOLD, radius=R, turn=STEP):
         s.hull(pts, tip if k == n - 2 else tone(color, 0.03))
 
 
-HORN = [(-10, 9.6, 6), (4, 8.6, 5.5), (18, 7.4, 4), (32, 7.8, 4), (40, 9.8, 4), (47, 12.4, 3.4), (54, 13.6, 2.2), (60, 12.6, 0.8)]
+HORN = [(-10, 9.6, 6), (4, 8.6, 5.5), (11, 7.4, 4), (18, 7.8, 4), (26, 9.8, 4), (33, 12.4, 3.4), (40, 13.6, 2.2), (46, 12.6, 0.8)]
 
 
 def wall(window):
+    """Low enough that the levels behind it show over it, and that a drop from the second level clears it."""
     s = Shape()
     bent(s, (-1, 1), (-12, 5), (-6.6, 9), DARK, slope=(0.5, -1.6))
     bent(s, (-1, 1), (5, 6.4), (-6.4, 7.8), PALE)
-    bent(s, (-1, 1), (6.4, 36), (-5, 5.2), shade(STONE, 0.86))
+    bent(s, (-1, 1), (6.4, 22), (-5, 5.2), shade(STONE, 0.86))
     y = 6.6
-    for row, tall in enumerate((5.6, 5, 4.6, 4.2, 3.8, 3.4)):  # big blocks, smaller as they rise, no two quite alike
+    for row, tall in enumerate((5.6, 5, 4.6)):  # big blocks, smaller as they rise, no two quite alike
         cuts = [-1, *(np.linspace(-1, 1, 5)[1:-1] + (0.14 if row % 2 else -0.14) + rng.uniform(-0.05, 0.05, 3)), 1]
         for a, b in zip(cuts, cuts[1:]):
             for q in ((5, 5.7 + rng.uniform(0.1, 0.75)), (-5.5 - rng.uniform(0, 0.4), -4.8)):
-                if window and q[0] > 0 and abs(a + b) / 2 < 0.36 and 1 <= row <= 4:
+                if window and q[0] > 0 and abs(a + b) / 2 < 0.36 and row == 1:
                     continue
                 bent(s, (a + 0.012, b - 0.012), (y + 0.14, y + tall - 0.14), q, tone(STONE, 0.09))
         y += tall
     if window:  # a tall pointed window of light in a pale frame
         for side in (-1, 1):
-            bent(s, sorted((side * 0.2, side * 0.33)), (11, 27), (5.4, 7), PALE)
-            s.hull([(side * a, h, z) for a, h in ((2.8, 27), (4.6, 27), (0, 34.6), (0, 31.6)) for z in (5.3, 7)], PALE)
-        s.box((0, 11, 6.2), (10, 1.2, 2.6), GOLD)
-    bent(s, (-1, 1), (33.6, 34.6), (5.4, 6.8), GOLD)
-    bent(s, (-1, 1), (36, 39), (-6.2, 6.2), PALE, slope=(-0.6, 2.6))
-    bent(s, (-1, 1), (39, 39.8), (-6.8, 8.8), tone(DARK, 0.03))  # the wall walk
-    bent(s, (-1, 1), (39.8, 43), (6.9, 8.8), PALE, slope=(0.4, 0.8))
-    bent(s, (-1, 1), (39.8, 42), (-6.8, -6), PALE)
+            bent(s, sorted((side * 0.2, side * 0.33)), (10.4, 15.4), (5.4, 7), PALE)
+            s.hull([(side * a, h, z) for a, h in ((2.8, 15.4), (4.6, 15.4), (0, 20.4), (0, 18.4)) for z in (5.3, 7)], PALE)
+        s.box((0, 10.2, 6.2), (10, 1.2, 2.6), GOLD)
+    bent(s, (-1, 1), (20.2, 21), (5.4, 6.8), GOLD)
+    bent(s, (-1, 1), (22, 25), (-6.2, 6.2), PALE, slope=(-0.6, 2.6))
+    bent(s, (-1, 1), (25, 25.8), (-6.8, 8.8), tone(DARK, 0.03))  # the wall walk
+    bent(s, (-1, 1), (25.8, 29), (6.9, 8.8), PALE, slope=(0.4, 0.8))
+    bent(s, (-1, 1), (25.8, 28), (-6.8, -6), PALE)
     for a in (-0.62, 0, 0.62):  # leaning blades in place of square battlements
-        bent(s, (a - 0.21, a + 0.21), (43, 44), (7.3, 9.8), GOLD)
+        bent(s, (a - 0.21, a + 0.21), (29, 30), (7.3, 9.8), GOLD)
         t = [math.radians((a + k) * STEP / 2) for k in (-0.2, 0.2, 0)]
         s.hull([(math.sin(t[k]) * (R + q), y, math.cos(t[k]) * (R + q) - R) for k, y, q in
-                ((0, 44, 7.6), (0, 44, 9.4), (1, 44, 7.6), (1, 44, 9.4), (0, 48, 8.6), (1, 48, 8.6), (2, 51.5, 10.4))], INDIGO)
+                ((0, 30, 7.6), (0, 30, 9.4), (1, 30, 7.6), (1, 30, 9.4), (0, 34, 8.6), (1, 34, 8.6), (2, 37.5, 10.4))], INDIGO)
     horn(s, -1, HORN, 3.6, PALE)
     return s
 
 
 def wall_light():
     s = Shape()
-    bent(s, (-1, 1), (34.9, 35.7), (5.4, 6.1), LIGHT)
+    bent(s, (-1, 1), (21.15, 21.75), (5.4, 6.1), LIGHT)
     return s
 
 
 def window_light():
     s = Shape()
-    s.hull([(x, h, z) for x, h in ((-2.9, 11.6), (2.9, 11.6), (2.9, 27), (-2.9, 27), (0, 32)) for z in (5.4, 6)], PANE)
+    s.hull([(x, h, z) for x, h in ((-2.9, 10.8), (2.9, 10.8), (2.9, 15.4), (-2.9, 15.4), (0, 18.8)) for z in (5.4, 6)], PANE)
     return s
 
 
@@ -344,8 +345,9 @@ def main():
     for name in ("WC_WALL_WINDOW", "WC_WALL_PLAIN"):
         kit.fit(name, "WC_WALL_LINE_GLOW")
     kit.fit("WC_WALL_WINDOW", "WC_WINDOW_GLOW")
-    kit.fit("WC_WALL_PLAIN", "WC_BANNER", (0, 30, 7.6))
+    kit.fit("WC_WALL_PLAIN", "WC_BANNER", (0, 19.4, 7.6), scale=0.75)
     tower_kit(kit, "WC_TOWER", 11, 64, 18)
+    tower_kit(kit, "WC_GREAT_TOWER", 14, 136, 18)
     tower_kit(kit, "WC_GATE_TOWER", 10, 74, 18)
     tower_kit(kit, "WC_FORT_TOWER", 5.4, 38, 10)
     kit.mesh("WC_ARCH_LEFT", arch(-1))
@@ -359,16 +361,19 @@ def main():
     kit.mesh("WC_FORT_RING", hoop(9, 0.9), solid=False)
     kit.mesh("WC_BRIDGE_RING", hoop(19, 1.7, 12, flat=False, sides=44), solid=False)
 
-    # The outer wall: a tower every sixth piece, and the gate where the bridge arrives.
+    # The outer wall, on whichever level it stands. It runs into the prow, into the gate's towers, and into the great tower at each end of a level.
+    ends = [math.degrees(math.atan2(s, -u)) for kind, (s, u), y, _ in hill.TOWERS if kind == "GREAT" and y == hill.OUTER_Y and math.hypot(s, u) > R - 8]
     n = 0
-    for k in range(48):
-        angle = (k + 0.5) * STEP
-        if abs(angle - hill.FORT_AT) < STEP:
-            continue
-        put("WC_WALL_WINDOW" if n % 2 else "WC_WALL_PLAIN", hill.spot(H, R, angle), face(out(angle)), hill.OUTER_Y)
-        n += 1
-    for k in range(8):
-        put("WC_TOWER", hill.spot(H, R + 1, k * 45), face(out(k * 45)), hill.OUTER_Y)
+    for start, count, y in ((0, 3, hill.OUTER_Y), (hill.FORT_AT + STEP, round((max(ends) - hill.FORT_AT) / STEP - 1), hill.OUTER_Y), (min(ends), round(-min(ends) / STEP), hill.OUTER_Y),
+                            (max(ends) + (360 + min(ends) - max(ends)) % STEP / 2, int((360 + min(ends) - max(ends)) // STEP), hill.ROYAL_Y)):
+        for k in range(count):
+            angle = start + (k + 0.5) * STEP
+            put("WC_WALL_WINDOW" if n % 2 else "WC_WALL_PLAIN", hill.spot(H, R, angle), face(out(angle)), y)
+            n += 1
+    for kind, at, y, scale in hill.TOWERS:
+        if kind != "DRUM":
+            p = hill.plan(at)
+            kit.place("WC_TOWER" if kind == "CLAW" else "WC_GREAT_TOWER", *p, face(p - H), y=y, scale=scale)
     gate, way = hill.spot(H, R, hill.FORT_AT), out(hill.FORT_AT)
     along, yaw = np.array([way[1], -way[0]]), face(way)
     for side in (-1, 1):

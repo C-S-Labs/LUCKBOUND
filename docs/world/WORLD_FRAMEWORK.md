@@ -94,7 +94,7 @@ are light on a low base, bridges switch off, power runs overhead. Each town bend
 The table is a proposal. Flat colour and simple shapes stay as in `ART_DIRECTION.md`.
 
 **Since 2026-12-28 layers 3 to 7 stand 24 studs higher, on a cliff** (`RAISE` in `castle_hill.py`). Under it runs the Scar, bare ground that stays bare, and one
-causeway is the only way up. The owner has asked for the castle's own layout (layers 5 to 7) to be reworked.
+causeway is the only way up. The castle itself (layers 5 to 8) was laid out anew the same day: "The castle", below.
 
 **The layered city (owner agreed 2026-12-24, walked it the same day: "Yes, keep it").** All of it is modelled
 (`props/city_wayhaven*.py`). The owner on the outline before it: "just a town encompassed by a wall
@@ -107,15 +107,27 @@ level, radius and angle, and both the land and the outline read them from there.
 | Layer | Height | What it is | Its protection |
 |---|---|---|---|
 | 1 Lower city | 260 | Plaza, market, trades and homes in joined rows | A barrier of light on a low wall, a gate for each of 5 roads |
-| 2 Upper city | 262 to 300 | Guilds, nobles, council | Dark stone wall, one gate |
-| 3 Parade ground | 265 | Open on purpose | Nowhere to hide |
-| 4 Bridge fort | 296 | Its own rock in the chasm, with a turn inside | Two bridges of light that can switch off |
-| 5 Outer ward | 336 | Barracks, wardens, armoury, smith, mounts, stores, training yard | Pale wall on the castle rock, over a chasm with water |
-| 6 Inner ward | 370 | Fate shrine, royal rooms, gardens | White wall. Its gate is round the back, up a ramp under that wall |
-| 7 Citadel | 396 | Great hall, throne, gallery, spire in floating pieces 340 high | The last stair |
+| 2 Upper city | 286 to 324 | Guilds, nobles, council | Dark stone wall on the cliff, one gate |
+| 3 Parade ground | 289 | Open on purpose | Nowhere to hide |
+| 4 Bridge fort | 320 | Its own rock in the chasm, with a turn inside | Two bridges of light that can switch off |
+| 5 First level | 336 | Armoury, barracks, wardens, mounts | The outer wall, low, on the castle rock over a chasm with water |
+| 6 Second level | 380 | Smith, training yard | A 44-stud wall; its gate faces left, at the head of a ramp |
+| 7 Third level | 424 | Fate shrine, royal and guest rooms, stores, gardens | Another 44 studs; its gate faces right. Behind, a sheer drop |
+| 8 Court and citadel | 468 | An open court on top of the prow, then the great hall, throne and spire | One broad stair, then a bridge over a cut |
 
-- **The way in:** plaza to throne is 61 seconds walking (measured in play), 112 studs of climb, three gates out of line with each other.
-- **Two light lifts** join the parade ground and the inner ward for people who come often. In the real game they should open only after a
+**The castle (owner, 2026-12-28: "the overall layout of the castle. Look at the capital in GOT … LOTR also does"; layout, not style).** All numbers are
+in `castle_hill.py`; its walls, gates, prow and ramps are `props/city_wayhaven_tiers.py`.
+
+- **Stacked, not nested.** Each level is held up by a wall and shows over the one before, so all of it can be seen from the plaza. The upper city's
+  wall is a third lower than it was for the same reason.
+- **The prow,** a blade of rock, splits the front. The way up runs the whole front once for every level and goes through the prow in a tunnel twice.
+- **Whoever climbs is under someone else's wall all the way,** and the three gates face front, left and right.
+- **Faster, riskier ways:** the alley (a steep stair without a rail behind the barracks, level 1 to 2; it skips both tunnels and the first ramp), the
+  broken buttresses (eight jumps of 4.9 studs, level 2 to 3), the narrow stair on the court's far side, and gaps in every parapet to drop through.
+- **The way in, walked by a real character in Studio at 24 studs a second:** plaza to throne 81 seconds by the main road, 50 of them from the castle's
+  gate. From that gate by the alley, 33. From the head of the first ramp, 34 by road or 27 by the broken buttresses and the narrow stair. Going
+  down, a leap from the court lands on the second level (88 studs) or the third (44); there is no fall damage yet, so a leap costs nothing.
+- **Two light lifts** join the bare ground outside and the second level for people who come often. In the real game they should open only after a
   first visit on foot (proposal).
 - **The chasm:** two stairs lead out of the water, both outside the city. Its castle side cannot be climbed. Its outer bank can in places, and
   that lets someone into the upper city past the gate: the real mesh needs a sheer edge there.

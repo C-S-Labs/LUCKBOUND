@@ -38,8 +38,8 @@ USES = {
 BEDS = {"home": 4, "noble": 4, "inn": 2, "guard": 4}
 WORKERS = {"shop": 1, "craft": 2, "guard": 4, "faith": 1, "store": 1, "inn": 2, "guild": 3}
 # Parts of Wayhaven whose real models stand in props/city_*.py: planned as before, so nothing else moves, but not drawn. The parts are "lower wall",
-# "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall" and "power".
-MODELLED = {"lower wall", "upper wall", "plaza", "lower rows", "upper rows", "chasm", "inner", "wards", "crown", "hall", "power"}
+# "upper wall", "plaza", "lower rows", "upper rows", "chasm", "wards", "crown", "hall" and "power".
+MODELLED = {"lower wall", "upper wall", "plaza", "lower rows", "upper rows", "chasm", "wards", "crown", "hall", "power"}
 TOWNS_MODELLED = {"Bellmeadow", "Reedwick", "Tideharbor", "Saffron Wells", "Cinder Quay", "Highwatch", "Rimeford"}  # the other towns whose real models stand in props/city_<town>_*.py, by name
 CLEAR_FRONT = 26  # nothing stands this far in front of a counter
 
@@ -342,50 +342,11 @@ class Plan:
             self.climb(foot, at(H, 272, side * 84), hill.BED, y, 14, solid=hill.BED - 4)
             self.add("floor", *at(H, 281, side * 86), (18, 4, 34), facing(*(top - H)), y - 4, "Stair out of the chasm", 200)
         # Modelled for real, so not outlined: the grand stair, bridge fort, bridges and outer wall (props/city_wayhaven.py).
-        # Two more rings of wall. Each also holds up the ground it stands on.
-        self.part = "inner"
-        way_in = 138
-        inner = at(hill.INNER, hill.INNER_R, way_in)
-        lift = hill.INNER_Y - hill.OUTER_Y
-        self.run_wall(circle(hill.INNER, hill.INNER_R, 7.5), 40, 16, level=hill.INNER_Y, foot=lift + 6, gaps=[inner], towers=8, tall=112, stone="white", inside=hill.INNER)
-        self.gatehouse(inner, inner - hill.INNER, hill.INNER_Y, 46, 28, "Inner gate")
-        self.add("floor", *at(hill.INNER, hill.INNER_R + 5, way_in), (40, lift + 6, 44), facing(*(inner - hill.INNER)), hill.OUTER_Y - 6)
-        self.part = "crown"
-        rise = hill.CROWN_Y - hill.INNER_Y
-        front = at(hill.CROWN, hill.CROWN_R, 0)
-        self.run_wall([at(hill.CROWN, hill.CROWN_R, a) for a in range(0, 361, 15)], 3, 14, level=hill.CROWN_Y, foot=rise + 6, gaps=[front], stone="white", inside=hill.CROWN)
-        self.part = "inner"
-        # The ramp that climbs round under the inner wall to its gate, then the last stair to the hall.
-        turns = np.linspace(88, 131, 29)
-        for k, (a, b) in enumerate(zip(turns[:-1], turns[1:])):
-            p, q = at(hill.INNER, 163, a), at(hill.INNER, 163, b)
-            self.add("floor", *((p + q) / 2), (18, lift * (k + 1) / 28 + 4, float(np.hypot(*(q - p))) + 1), facing(*(q - p)), hill.OUTER_Y - 4)
-        self.part = "crown"
-        self.climb(at(hill.CROWN, 134, 0), at(hill.CROWN, 81, 0), hill.INNER_Y, hill.CROWN_Y, 44, solid=hill.INNER_Y - 4)
-        for side in (-1, 1):
-            self.spire(*(at(hill.CROWN, 98, 0) + hill.SIDE * side * 31), facing(*-hill.UP), hill.INNER_Y - 2, 12, 78)
+        # The castle's levels, gates and towers are modelled from castle_hill.py directly (props/city_wayhaven_tiers.py). Only the wards need a row here.
         self.part = "wards"
-        # What stands on each ward. Doors face the way in. The angles keep each building between two towers of the outer wall.
-        for middle, angle, r, y, kind, label, size in (
-                (H, 62, 194, hill.OUTER_Y, "guard", "Barracks", (52, 30, 24)), (H, 77.5, 194, hill.OUTER_Y, "guard", "Wardens' hall", (46, 34, 24)),
-                (H, -32.5, 194, hill.OUTER_Y, "craft", "Royal armoury", (46, 26, 24)), (H, -55.5, 194, hill.OUTER_Y, "craft", "Royal smith", (46, 26, 24)),
-                (H, -72, 194, hill.OUTER_Y, "store", "Mounts and skiffs", (56, 24, 24)), (H, -101, 194, hill.OUTER_Y, "store", "Storehouse", (46, 24, 24)), (H, -116, 194, hill.OUTER_Y, "store", "Granary", (46, 26, 24)),
-                (hill.INNER, -52, 122, hill.INNER_Y, "faith", "Fate shrine", (40, 54, 26)), (hill.INNER, -82, 124, hill.INNER_Y, "home", "Royal rooms", (52, 36, 24)), (hill.INNER, -110, 124, hill.INNER_Y, "home", "Guest rooms", (46, 32, 24))):
-            p = at(middle, r, angle)
-            d = (middle - p) / np.hypot(*(middle - p))
-            self.add(kind, *p, size, facing(*d), y - 1, label, 160)
+        for kind, label, place, faces, y, size in hill.WARDS:
+            p, d = hill.plan(place), hill.SIDE * faces[0] + hill.UP * faces[1]
             self.wards.append(dict(kind=kind, name=label, at=[round(float(v), 2) for v in p], yaw=round(math.degrees(math.atan2(*d)), 2), y=y, size=size))
-            self.add("field", *p, (size[0] * 0.86, 2.4, size[2] * 0.86), facing(*d), y - 1 + size[1])
-            self.add("roof", *p, (size[0] + 1, 3.6, size[2] + 4), facing(*d), y + 1.4 + size[1])
-            self.add("door", *(p + d * (size[2] / 2 + 0.3)), (10, 14, 1), facing(*d), y)
-        self.add("path", *at(H, 162, -8), (76, 1.4, 48), facing(*(at(H, 1, -8) - H)), hill.OUTER_Y - 0.6, "Training yard", 260)
-        for k in range(5):
-            self.add("store", *at(H, 162, -18 + k * 5), (3, 9, 3), 0, hill.OUTER_Y)
-        for angle in (28, 46, 64, 82, 100):
-            p = at(hill.INNER, 129, angle)
-            self.add("garden", *p, (26, 7, 9), facing(*(p - hill.INNER)), hill.INNER_Y, "Royal gardens" if angle == 64 else "", 260)
-        self.way([at(H, 200, 30), at(H, 172, 44), at(H, 163, 60), at(hill.INNER, 163, 80), at(hill.INNER, 163, 88)], 22, hill.OUTER_Y)
-        self.way([at(hill.INNER, 130, way_in)] + [at(hill.INNER, 114, a) for a in range(136, 10, -12)] + [at(hill.CROWN, 142, 0)], 20, hill.INNER_Y)
         self.part = "hall"
         core = self.hall(name, height)
         self.part = "power"
@@ -476,7 +437,7 @@ class Plan:
                                        (362, [("noble", 38), ("guild", 40), ("noble", 34)], True), (334, [("noble", 34), ("noble", 38), ("faith", 32)], False)):
             made += self.terrace(H, radius, kinds, outward, high, 26)
         self.part = "lifts"  # always here: the review place's prompts hang on these, inside the pads of the real models
-        for name, p, y in (("Light lift: castle", at(H, 384, 28), None), ("Light lift: city", at(hill.INNER, 122, 17), hill.INNER_Y)):
+        for name, p, y in (("Light lift: castle", hill.LIFTS[0], None), ("Light lift: city", hill.LIFTS[1], hill.INNER_Y)):
             self.add("lift", *p, (10, 0.6, 10), 45, self.y(*p) if y is None else y, name, 300)
         self.part = ""
         # What the real models in props/city_*.py read. A model's +Z faces the street, or away from what a wall protects.

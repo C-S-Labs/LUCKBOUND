@@ -36,6 +36,41 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 268 — 2026-12-28 — The castle laid out anew: three stacked levels, a prow, faster ways
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed, suite not run again; checked in Studio
+
+### Done
+- **The castle's layout is new, its style is not** (owner: "the overall layout of the castle. Look at the capital in GOT … LOTR also does"). Three levels
+  44 studs apart and a court on top; a prow of rock splits the front and the way up tunnels through it twice; three gates face three ways; a
+  sheer drop behind. New set `props/city_wayhaven_tiers.py`; every number is in `castle_hill.py`.
+- **Faster, riskier ways** (owner asked for them): the alley, eight broken buttresses to jump up, the narrow stair, gaps in every parapet.
+- The upper city's wall is a third lower. The wards stand on the new levels; the keep stays.
+
+### Decisions made
+- Main road and shortcuts both reach the throne; a shortcut is narrow or needs jumps, never locked.
+
+### Checked
+- In Studio, a 5-stud character: plaza to throne 81 s; gate to throne 50 s by road, 33 s by the alley; all eight jumps land; five leaps down; the ways
+  to the guards, the stores and the royal rooms. 60 fps in the court on the owner's PC. 13 moving parts, none cuts into anything.
+- Not checked: a phone, a real fight on it, the insides of the ward buildings on their new spots.
+
+### Know this
+- `tools/build_world_plan.py` run today would also move some lower-town houses (it did so before this change too), so only the castle's entries in
+  `wayhaven.json` were replaced. Look at the difference before committing a rerun.
+- `tools/studio/world/data` and the walkable place seat each piece on the land; pieces that hang on a wall need the set refitted afterwards.
+
+### Leftovers
+- Nothing in the repo: the old inner wall, gate, ramp and stair were removed from their scripts. Local copies only, in `build/`, to delete once the owner
+  accepts the layout.
+
+### Stopped at
+Waiting for the owner's walk through the castle.
+
+### Next
+1. The owner's notes on the layout, then a phone test.
+
+---
+
 ## Session 267 — 2026-12-28 — Wayhaven split in two: a cliff, the Scar, one way up
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passing; checked in Studio
 
