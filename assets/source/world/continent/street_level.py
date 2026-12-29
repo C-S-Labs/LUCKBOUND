@@ -164,6 +164,7 @@ def paved(p):
     return np.where(inside, v, -15.0)
 
 
+APRON = (16, 48)  # the levels of a town end this far outside its wall or its outermost buildings
 STEP = 2  # studs between the points the level is worked out on
 UNDER = 0.35  # a street lies at least this far below the floors along it
 ACROSS, ALONG = 30.0, 1.0  # how hard a street is held flat from side to side, and how hard its bumps are ironed out along it
@@ -274,7 +275,8 @@ class Level:
         beside = np.clip(1 + (self.deep + 1.5) / BLEND, 0, 1)
         beside = beside * beside * (3 - 2 * beside)
         cliff = np.clip((np.abs(hill.above(x, z)) - 3) / 3, 0, 1) * np.clip(-hill.scar(x, z) / 3, 0, 1) * np.clip((np.hypot(x - hill.HILL[0], z - hill.HILL[1]) - hill.BANK - 2) / 3, 0, 1)
-        self.much = beside * np.where(self.deep > 0, 1, cliff) * known
+        past = np.clip((-hill.in_town(x, z) - APRON[0]) / (APRON[1] - APRON[0]), 0, 1)  # outside the wall the roads keep the land they had
+        self.much = beside * np.where(self.deep > 0, 1, cliff) * known * (1 - past * past * (3 - 2 * past))
 
     def one(self, x, z):
         """The same for a single point, without the cost of arrays."""

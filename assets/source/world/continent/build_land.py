@@ -15,7 +15,7 @@ tools/studio/world/land/ (not committed) for the Studio preview. Nothing is uplo
 A tile covers 1,024 studs. Its border points depend only on the world position, so any two tiles meet exactly, whichever
 biome or session made them. Inside, points go where the shape needs them, up to MAX_TRIS.
 """
-import argparse, importlib, json, math, pathlib, sys, time
+import argparse, copy, importlib, json, math, pathlib, sys, time
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -112,7 +112,11 @@ class Survey:
             if t["name"] != "Wayhaven" and plan.exists():
                 self.plans[t["name"]] = json.loads(plan.read_text(encoding="utf-8"))
         void = {f"town_{name.lower().replace(' ', '_')}" for name in self.plans}
-        self.plots = [p for p in self.plots if p["set"] not in void]
+        self.before = copy.copy(self)  # the land with no plan of its own for any town: what lies outside the towns
+        self.before.plans, self.before.ways = {}, {}
+        self.before.town = self.before.streets(at)
+        self.outline = {name: outline(plan) for name, plan in self.plans.items()}
+        self.plots = [p for p in self.plots if p["set"] not in void or self.outside(np.array([p["x"]]), np.array([p["z"]]))[0] > 60]
         self.ways = {}  # the paving of those towns, once a tile near one asks for it
         self.town = self.streets(at)
         rows = HERE / "wayhaven.json"  # made by tools/build_world_plan.py
@@ -120,6 +124,14 @@ class Survey:
         self.lots = np.array([r["at"] for r in self.houses]) if self.houses else np.zeros((0, 2))
         self.even = None  # made by even_city() when a tile needs it
         self.city_level = None  # the level of every street of Wayhaven, once asked for
+
+    def outside(self, x, z):
+        """Studs from each point to the outline of the nearest town with a plan; less than 0 inside it."""
+        off = np.full(x.shape, 1e9)
+        for way, reach in self.outline.values():
+            for part in np.array_split(np.arange(len(x)), len(x) // 20000 + 1):
+                off[part] = np.minimum(off[part], (np.stack([x[part], z[part]], -1) @ way.T - reach).max(-1))
+        return off
 
     def widen(self, at):
         """Four towns were surveyed on narrow ridges with no room to grow. Their hilltop is broadened: it falls gently from the
@@ -306,6 +318,17 @@ class Survey:
         return past, level
 
 
+def outline(plan):
+    """A town's outline, as how far its outermost walls and houses reach in every direction."""
+    turn = np.linspace(0, 2 * math.pi, 180, endpoint=False)
+    way = np.stack([np.cos(turn), np.sin(turn)], -1)
+    corners = []
+    for r in plan["lots"] + plan["walls"] + plan["gates"] + plan["landmark"]:
+        a, w, d = math.radians(r["yaw"]), r["wide"] / 2, r["deep"] / 2
+        corners += [(r["at"][0] + u * math.cos(a) + v * math.sin(a), r["at"][1] - u * math.sin(a) + v * math.cos(a)) for u in (-w, w) for v in (-d, d)]
+    return way, (np.array(corners) @ way.T).max(0)
+
+
 _survey = []
 
 
@@ -346,6 +369,11 @@ def shape(s, x, z, city=True, streets=True):
     for _, ways in s.near_ways(x, z):
         level, much = ways.at(x, z)
         land = land + (level - land) * much
+    if s.plans:
+        (start, end), off = street_level.APRON, s.outside(x, z)  # beyond a town the map stays as it was
+        near = (off > start) & (off < 700)
+        if near.any():
+            land[near] += (shape(s.before, x[near], z[near], city=False) - land[near]) * ramp((off[near] - start) / (end - start))
     if not city:
         return land
     land = castle_hill.cut(x, z, s.even_city(x, z, land))
