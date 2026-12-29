@@ -8,6 +8,7 @@ import math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from palettes import WARM
+import townhouse as th
 from prop_tools import Set, Shape, ground, turn
 from sculpt_tools import ball, curve, leaf, mix, scatter, sculpt, sheet, stone, tube
 
@@ -137,7 +138,7 @@ def can(kit):
         body.add(tube([(x - 0.3, y - 0.6, 0), (x + 0.3, y + 0.6, 0)], 0.75, GOLD, 10))
     tilt = [tuple(p) for p in Shape._set(body.verts, (0, 0, 0), roll=-46)]
     body.verts = tilt
-    kit.mesh("WG_CAN", body, solid=False, surface="Metal", smooth=45, anim="Hover", seat="free")
+    kit.mesh("WG_CAN", body, solid=False, surface="Metal", smooth=45, seat="free")
     rose = np.array(Shape._set([(11.4, 9.45, 0)], (0, 0, 0), roll=-46)[0])
     drops, down = Shape(), Shape()
     for k in range(46):  # it falls in a fan, each drop a little apart from the last
@@ -149,7 +150,7 @@ def can(kit):
     for name, turns, size, seat in (("WG_CURL_A_GLOW", 2.4, 2.1, -2), ("WG_CURL_B_GLOW", 1.7, 5.4, 2)):  # the hand that is not there
         line = [(math.cos(t) * size, (t / 6.28 - turns / 2) * 1.2, math.sin(t) * size) for t in np.linspace(0, 6.28 * turns, int(26 * turns))]
         down = tube(line, 0.02 + 0.13 * np.sin(np.linspace(0, math.pi, len(line))), LIGHT, 6)
-        kit.mesh(name, down, solid=False, anim="Spin")
+        kit.mesh(name, down, solid=False)
         at = Shape._set([(-1.0, 9.4, 0) if seat < 0 else (0, 3.4, 0)], (0, 0, 0), roll=-46)[0]
         kit.fit("WG_CAN", name, tuple(at))
     kit.fit("WG_CAN", "WG_DROPS")
@@ -208,7 +209,7 @@ def pond(kit):
         got.add(ball((side * 0.66, 0.35, 2.15), (0.18, 0.3, 0.3), sides=8))
         got.colors[n0:] = [0x17171F] * (len(got.faces) - n0)
     got.verts = [tuple(p) for p in Shape._set(got.verts, (0, 0, 0), pitch=-52)]
-    kit.mesh("WG_FISH", got, solid=False, smooth=60, anim="Float", seat="free")
+    kit.mesh("WG_FISH", got, solid=False, smooth=60, seat="free")
     splash = Shape()
     for k in range(18):
         t = k * 2.4
@@ -313,7 +314,7 @@ def wall(kit):
         a = r.uniform(-12, 12)
         stone(laid, (1.6 + r.uniform(0, 1.6), spot(-29 + 2.2, 4 + a)[2] - base - 0.3, a), (r.uniform(0.8, 1.7), r.uniform(0.6, 1.0), r.uniform(0.8, 1.6)), STONE, r, 8, yaw=r.uniform(0, 90))
     kit.mesh("WG_WALL", laid, surface="Slate", smooth=45, seat="free")
-    kit.mesh("WG_BLOCKS", flying, solid=False, surface="Slate", smooth=45, anim="Float", seat="free")
+    kit.mesh("WG_BLOCKS", flying, solid=False, surface="Slate", smooth=45, seat="free")
     lines = Shape()
     spots.sort(key=lambda p: p[2])
     for shift in (0.0, 1.1):
@@ -434,6 +435,7 @@ def floor(kit):
 
 def main():
     kit = Set("city_wayhaven_garden")
+    kit.grade = th.outer  # the outer town has its own colours
     floor(kit)
     pond(kit)
     bear(kit)

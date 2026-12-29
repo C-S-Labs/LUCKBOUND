@@ -19,7 +19,7 @@ from sculpt_tools import mix
 from city_wayhaven import DARK, GOLD, INDIGO, PALE, SLAB, STONE, VIOLET, crystal, face, hoop, horn, lathe, shade, star, tone
 
 LIGHT = 0x2F7690  # quieter than the castle's own
-NIGHT, DEEP, SLATE = 0x2D2947, 0x3F3963, 0x514A70  # the upper wall's stone, darkest first
+NIGHT, DEEP, SLATE = 0x6A6284, 0xA39BB8, 0xC1B9D2  # the upper wall's stone, darkest first: the castle's own
 LOW_FOOT, HIGH_FOOT = 24, 27  # how far a wall piece reaches below its own zero
 RISE = 3.2  # the most one wall piece may stand above the next
 LOW_LONG, HIGH_LONG = (17.1, 18.3, 19.4, 21), (12.1, 13.4, 15.7)  # wall pieces are made in these lengths
@@ -324,7 +324,8 @@ def low_tower_light():
 
 
 LOW_LOOK = th.look(0xD9D4E4, LAID, 0x3F3963, th.INDIGOS, 0x8C7BC4)
-HIGH_LOOK = th.look(SLATE, DEEP, 0x2D2947, (0x3A3560, 0x453E72, 0x322D54), 0x5C5490)
+HIGH_LOOK = th.look(SLATE, DEEP, 0x2F2B66, (0x3B3784, 0x443F9E, 0x322E72), 0x5A50B4)
+INSIDE = ("WL_HIGH", "WL_GATE_", "WL_KEYSTONE", "WL_EDGE_D", "WL_MONUMENT", "WL_SCARP", "WL_CAUSEWAY", "WL_SHARD", "WL_CORE_GLOW", "WL_RING", "WL_WHEEL")  # the inner kingdom's; the rest is the outer town's
 
 
 def low_cap():
@@ -599,6 +600,87 @@ def lamp(glow=False):
     return g if glow else s
 
 
+ROCKS = (0x484250, 0x3D3845, 0x544D5C)  # the cliff's own stone
+
+
+def scarp(long):
+    """What holds the inner kingdom up: a face of split rock under one length of the upper wall, with a fin of it at the left end. y = 0 is the wall's."""
+    s, h = Shape(), long / 2 + 0.4
+    s.hull([(x, y, z) for x in (-h, h) for y, z in ((2, 4), (2, 10.2), (-HIGH_FOOT - 10, 4), (-HIGH_FOOT - 10, 15.4))], ROCKS[1])
+    rows, n = np.linspace(1.4, -HIGH_FOOT - 9, 6), 3
+    for (y1, y0) in zip(rows, rows[1:]):
+        for k in range(n):
+            x0, x1 = -h + 2 * h * k / n, -h + 2 * h * (k + 1) / n
+            z = lambda y: 10.2 + (2 - y) * 5.2 / (HIGH_FOOT + 12)  # noqa: E731
+            m, q = th.rng.uniform(0.25, 0.75), th.rng.uniform(1.0, 3.0)  # each block of it breaks at its own point
+            c, mid, crest = ROCKS[int(th.rng.integers(3))], x0 + (x1 - x0) * m, y0 + (y1 - y0) * th.rng.uniform(0.45, 0.8)
+            for u0, u1 in ((x0 + 0.08, mid - 0.06), (mid + 0.06, x1 - 0.08)):  # it has split from top to bottom at its proudest point
+                near = mid + (-0.06 if u0 < mid else 0.06)
+                s.hull([(u, y, z(y) + d) for u in (u0, u1) for y, d in ((y0, -1), (y1, -1), (y0 + 0.2, 0.45), (y1 - 0.25, 0.2))] + [(near, crest, z(crest) + q), (near, y0 + 0.3, z(y0) + 0.5 * q)], shade(c, th.rng.uniform(0.86, 1.2)))
+    s.hull([(-h + x, y, z) for x, y, z in ((-1.6, -HIGH_FOOT - 10, 10), (2.2, -HIGH_FOOT - 10, 10), (0.2, -HIGH_FOOT - 10, 24), (-1.3, -8, 9), (1.7, -8, 9), (0.3, -9, 17.4), (0.3, 7.5, 11.6))], ROCKS[2])
+    return s
+
+
+def scarp_tower():
+    s = Shape()
+    lathe(s, (0, 0, 0), [(14.5, 2), (15.6, -8), (18, -22), (21, -HIGH_FOOT - 10)][::-1], lambda i, k: ROCKS[(i + k) % 3], 10)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        u, v = np.array((math.sin(a), math.cos(a))), np.array((math.cos(a), -math.sin(a)))
+        s.hull([(*(p[[0]]), y, *(p[[1]])) for p, y in ((u * 12 + v * 2.4, -HIGH_FOOT - 10), (u * 12 - v * 2.4, -HIGH_FOOT - 10), (u * 27, -HIGH_FOOT - 10), (u * 20, -13), (u * 13 + v * 1.6, -6), (u * 13 - v * 1.6, -6), (u * 14.6, 9))], ROCKS[k % 3])
+    return s
+
+
+def shard_(k):
+    """A slab that came down when the ground broke: beds of stone that have slipped over each other, split down the middle, with what fell off it at its
+    foot. It leans, it is taller than a player, and it stops a shot."""
+    s, q = Shape(), np.random.default_rng(40 + k)
+    for x, z, wide, deep, tall, lean, turn_ in (((0, 0, 8, 4.4, 17, 5.5, 0), (6, 2.4, 5, 3.6, 8.5, 2.6, 40)), ((0, 0, 6, 4.6, 12, -3.8, 0), (-4.6, 1.6, 6, 3.6, 20, -6, -24)), ((0, 0, 12, 4.4, 8, 2.8, 0), (3.6, -3.4, 5, 3.8, 14, 4.4, 65)))[k]:
+        one, beds = Shape(), max(4, round(tall / 2.6))
+        for half in (-1, 1):
+            low, top = -5.0, tall * (1 if half > 0 else 0.8)
+            for n in range(beds):
+                high = low + (top + 5) / beds * q.uniform(0.8, 1.2) if n < beds - 1 else top
+                slip, thin = q.uniform(-0.35, 0.35), 1 - 0.38 * max(high, 0) / tall
+                at = lambda y, u, v: (half * (0.09 + u * wide / 2) + slip * 0.6, y, v * deep / 2 + lean * (max(y, 0) / tall) ** 1.2 + slip)  # noqa: E731, B023
+                cut = q.uniform(0.1, 0.5) * (n > 0)
+                roof = [at(high - cut, u, v) for u in (0, 0.93 * thin) for v in (-thin, thin)] if n < beds - 1 else [at(high, 0.12, 0.1), at(high - 1.7, 0, -0.5), at(high - 1.4, 0, 0.6), at(high - 2.6, 0.55, 0)]
+                one.hull([at(low, u, v) for u in (0, thin + 0.06) for v in (-thin - 0.05, thin + 0.05)] + roof, shade(ROCKS[int(q.integers(3))], q.uniform(0.9, 1.25)))
+                low = high - cut - 0.02
+        s.add(one, (x, 0, z), turn_)
+    for n in range(7):  # rubble
+        a, r, w = q.uniform(0, 6.283), q.uniform(4.5, 8), q.uniform(0.5, 1.3)
+        s.hull([(math.sin(a) * r + q.uniform(-w, w), y, math.cos(a) * r + q.uniform(-w, w)) for y in (-1.6, -1.6, -1.6, 0.2 * w, 0.5 * w, 0.9 * w) for _ in (0, 1)], shade(ROCKS[n % 3], 1.15))
+    return s
+
+
+def causeway(long, rise, ribs=False):
+    """The one way up: a ramp over the Scar, shut at the foot and open beneath at the top, between ribs that close over it. It runs along +z from y = 0."""
+    s, half, up = Shape(), hill.ROAD_HALF, lambda z: rise * min(max((z - 4) / (long - 14), 0), 1)
+    if ribs:
+        for k, z in enumerate(np.linspace(long * 0.24, long * 0.8, 5)):
+            y = up(z)
+            for e in (-1, 1):
+                tall = 30 + 3 * k
+                tube(s, [(e * (half + 2.6), y - 9, z, 0.4), (e * (half + 4.2), y - 3, z, 2.5), (e * (half + 5.4), y + 6, z - 0.6, 2.7), (e * (half + 4), y + tall * 0.55, z - 1.4, 2.1), (e * (half - 3), y + tall * 0.88, z - 2.4, 1.3), (e * 8.5, y + tall, z - 3.6, 0.07)],
+                     0xB9B0C6, 8, 1.25, steps=3)
+                for t, r in ((-1, 3.1), (9, 3.0)):
+                    lathe(s, (e * (half + 5), y + t, z - 0.4), [(r - 0.4, -0.7), (r + 0.1, -0.4), (r + 0.1, 0.4), (r - 0.4, 0.7)], th.BRASS, 10)
+        return s
+    cuts = np.linspace(0, long, 25)
+    for k, (a, b) in enumerate(zip(cuts, cuts[1:])):  # the deck, slab by slab, with no step between them
+        s.hull([(x, up(z) + y, z) for x in (-half, half) for z in (a, b) for y in (0, -2.6)], shade(0x57525F, 1.12 if k % 2 else 0.94))
+        for e in (-1, 1):
+            tall = (2.6, 2.6, 3.4, 1.2)[k % 4]  # a parapet with bites out of it
+            s.hull([(e * x, up(z) + y, z) for x in (half - 0.1, half + 2.4) for z in (a, b) for y in (-4.6, tall)], ROCKS[k % 3])
+    shut = long * 0.48
+    s.hull([(e * x, y, z) for e in (-1, 1) for x, y, z in ((half + 1.4, -8, -1), (half + 4, -8, shut + 5), (half + 1.4, 0.1, 4), (half + 1, up(shut) - 2.4, shut))], ROCKS[1])
+    for z in (long * 0.72, long * 0.955):
+        y = up(z)
+        s.hull([(e * x, h_, z + q) for e in (-1, 1) for x, h_, q in ((half + 4, -8, -4.6), (half + 4, -8, 4.6), (half + 1, y - 2.4, -2.6), (half + 1, y - 2.4, 2.6))], ROCKS[2])
+    return s
+
+
 def banner_post():
     s = Shape()
     lathe(s, (0, 0, 0), [(1.15, -3), (1.15, 0.4), (0.85, 0.6), (0.7, 1.5), (0.42, 1.8), (0.3, 2.1)], lambda i, k: (th.PLINTH, th.PLINTH, th.STONE_PALE, th.BRASS, 0x3E4250)[i], 8)
@@ -847,10 +929,12 @@ def main():
     kit, city, P = Set("city_wayhaven_walls"), City(), hill.PLAZA
     put = lambda mesh, at, yaw, y, **k: kit.place(mesh, at[0], at[1], yaw, y=y, **k)  # noqa: E731
 
+    kit.grade = lambda c, name: c if name.startswith(INSIDE) else th.outer(c, name)
     # Shared by towers, gates, the monument and the plaza, at their own scales.
-    kit.mesh("WL_CORE_GLOW", crystal(3, 13), solid=False, anim="Hover", effect="Glow")
-    kit.mesh("WL_RING", hoop(10, 0.95, sides=24), solid=False, anim="Spin")
-    kit.mesh("WL_WHEEL", hoop(10, 0.85, 12, flat=False), solid=False, anim="Roll")
+    kit.mesh("WL_CORE_GLOW", crystal(3, 13), solid=False, effect="Glow")
+    kit.mesh("WL_EMBER_GLOW", crystal(3, 13), solid=False, effect="Glow")
+    kit.mesh("WL_RING", hoop(10, 0.95, sides=24), solid=False)
+    kit.mesh("WL_WHEEL", hoop(10, 0.85, 12, flat=False), solid=False, anim="Strike")
 
     # Both walls.
     for k, (long, mark) in enumerate(((LOW_LONG[0], True), (LOW_LONG[1], False), (LOW_LONG[2], True), (LOW_LONG[3], True), (LOW_LONG[2], False))):
@@ -894,17 +978,24 @@ def main():
     e = max((end_of(corner, s) for s in (-1, 1)), key=lambda e: np.hypot(*(e - hill.HILL)))
     put("WL_HIGH_END", e, corner["yaw"], corner["y"])
 
+    for k, long in enumerate(HIGH_LONG):
+        kit.mesh(f"WL_SCARP_{'ABC'[k]}", scarp(long))
+    kit.mesh("WL_SCARP_TOWER", scarp_tower())
+    for run in high_runs:
+        for w in run:
+            put(f"WL_SCARP_{'ABC'[next(i for i, long in enumerate(HIGH_LONG) if long >= w['long'])]}", w["at"], w["yaw"], w["y"])
+
     # Towers.
     kit.mesh("WL_LOW_TOWER", th.settle_(low_tower()), smooth=38)
     kit.mesh("WL_LOW_TOWER_GLOW", low_tower_light(), solid=False)
-    kit.mesh("WL_LOW_TOWER_CAP", low_cap(), smooth=30, solid=False, anim="Float")
+    kit.mesh("WL_LOW_TOWER_CAP", low_cap(), smooth=30, solid=False)
     kit.fit("WL_LOW_TOWER", "WL_LOW_TOWER_GLOW")
-    kit.fit("WL_LOW_TOWER", "WL_CORE_GLOW", (0, 60, 0), scale=1.05)
+    kit.fit("WL_LOW_TOWER", "WL_EMBER_GLOW", (0, 60, 0), scale=1.05)
     kit.fit("WL_LOW_TOWER", "WL_RING", (0, 66, 0), scale=0.62)
     kit.fit("WL_LOW_TOWER", "WL_LOW_TOWER_CAP", (0, 75, 0))
     kit.mesh("WL_HIGH_TOWER", th.settle_(high_tower()), smooth=38)
     kit.mesh("WL_HIGH_TOWER_GLOW", high_tower_light(), solid=False)
-    kit.mesh("WL_HIGH_TOWER_CAP", high_cap(), smooth=30, solid=False, anim="Float")
+    kit.mesh("WL_HIGH_TOWER_CAP", high_cap(), smooth=30, solid=False)
     kit.fit("WL_HIGH_TOWER", "WL_HIGH_TOWER_GLOW")
     kit.fit("WL_HIGH_TOWER", "WL_CORE_GLOW", (0, 82, 0), scale=1.35)
     kit.fit("WL_HIGH_TOWER", "WL_RING", (0, 84, 0), scale=0.92)
@@ -913,6 +1004,8 @@ def main():
         for t in city.part(wall, "towers"):
             near = min(city.part(wall, "walls"), key=lambda w: np.hypot(w["at"][0] - t["at"][0], w["at"][1] - t["at"][1]))
             put(name, t["at"], t["yaw"], max(t["y"], near["y"] - 1))
+            if wall == "upper wall":
+                put("WL_SCARP_TOWER", t["at"], t["yaw"], max(t["y"], near["y"] - 1))
 
     # Gates. The road's way through lies between separate towers; what hangs over it starts at 25 studs or more.
     kit.mesh("WL_LOW_ARCH", low_arch(), smooth=30, solid=False)
@@ -933,11 +1026,12 @@ def main():
     way, along = np.array([math.sin(a), math.cos(a)]), np.array([math.cos(a), -math.sin(a)])
     for side in (-1, 1):
         put("WL_HIGH_TOWER", gate + along * side * 33.5, g["yaw"], gy, scale=1.05)
+        put("WL_SCARP_TOWER", gate + along * side * 33.5, g["yaw"], gy)
     for mesh in ("WL_GATE_LEFT", "WL_GATE_RIGHT", "WL_GATE_CURTAIN_GLOW"):
         put(mesh, gate, g["yaw"], gy + 4.5)  # the ground inside the gate is higher than under its middle
     for mesh in ("WL_KEYSTONE", "WL_KEYSTONE_GLOW"):
         put(mesh, gate + way * 11, g["yaw"], gy + 67.5)
-    put("WL_WHEEL", gate + way * 11, g["yaw"], gy + 67.5, scale=1.7)
+    put("WL_WHEEL", gate + way * 14.4, g["yaw"], gy + 67.5, scale=1.7)  # clear of the keystone and both towers
 
     # The plaza.
     base = float(ground(*P))
@@ -949,11 +1043,12 @@ def main():
         put(mesh, P, up, base)
     heart = crystal(2.3, 11)
     heart.colors = [mix(c, 0x3E6F96, 0.55) for c in heart.colors]
-    kit.mesh("WL_HEART_GLOW", heart, solid=False, anim="Hover", effect="Glow")
-    kit.mesh("WL_HALO", hoop(7.6, 0.42, 12, th.BRASS, sides=60), solid=False, anim="Spin", smooth=40)
+    kit.mesh("WL_HEART_GLOW", heart, solid=False, effect="Glow")
+    kit.mesh("WL_HALO", hoop(7.6, 0.42, 12, th.BRASS, sides=60), solid=False, anim="Grind", smooth=40)
     put("WL_HEART_GLOW", P, up, base + 31)
     put("WL_HALO", P, up, base + 30)
-    put("WL_WHEEL", P, up, base + 32, scale=1.32)
+    kit.mesh("WL_FOUNTAIN_WHEEL", hoop(13.2, 1.12, 12, flat=False), solid=False)  # it stands in the falls, so it stands still
+    put("WL_FOUNTAIN_WHEEL", P, up, base + 32)
     kit.mesh("WL_COMPASS", local(compass(), P, base), solid=False)
     put("WL_COMPASS", P, 0, base)
     kit.mesh("WL_PLANTER", planter())
@@ -1006,7 +1101,7 @@ def main():
     legs = list(zip(hill.KINGS_ROAD[:-1], hill.KINGS_ROAD[1:]))
 
     def beside(step, off):
-        for p, q in legs:
+        for p, q in legs[:3] + legs[4:]:  # none beside the causeway
             run = float(np.hypot(*(q - p)))
             d = (q - p) / run
             for t in np.arange(step / 2, run, step):
@@ -1014,9 +1109,10 @@ def main():
                     n = np.array([-d[1], d[0]]) * w
                     yield p + d * t + n * (hill.ROAD_HALF + off), face(-n)
     statues, placed = ["WL_SEER", "WL_RULER", "WL_BEAST"], []
-    for side in (-1, 1):  # two beasts keep the Upper gate
-        for out in (27, 31, 35, 39, 43):
-            p = gate + way * out + along * side * (hill.ROAD_HALF + 8.4)
+    for side in (-1, 1):  # two beasts keep the foot of the causeway
+        d = -way
+        for back_ in (2, -4, 8, -10):
+            p = hill.FOOT - d * back_ + np.array([-d[1], d[0]]) * side * (hill.ROAD_HALF + 10)
             if stand("WL_BEAST", p, 7, g["yaw"], deep=True):
                 placed.append((p, g["yaw"]))
                 tally("statue", True)
@@ -1036,10 +1132,25 @@ def main():
                 posts.append(p)
     kit.mesh("WL_EDGE_A", *[local(edging(*legs[0], 0, 1), P, base)], solid=False)
     kit.mesh("WL_EDGE_B", local(edging(*legs[1], 0, 1), P, base), solid=False)
-    kit.mesh("WL_EDGE_C", local(edging(*legs[2], 0, 1), P, base), solid=False)
-    kit.mesh("WL_EDGE_D", local(edging(*legs[4], 0, 0.93), P, base), solid=False)
-    for k in "ABCD":
+    kit.mesh("WL_EDGE_D", local(edging(*legs[5], 0, 0.93), P, base), solid=False)
+    for k in "ABD":
         put(f"WL_EDGE_{k}", P, 0, base)
+
+    # The Scar, and the one way over it.
+    foot, head = hill.FOOT, gate - way * 1.5
+    long, ahead = float(np.hypot(*(head - foot))), face(head - foot)
+    y0, y1 = float(ground(*foot)), float(ground(*(gate - way * 8)))
+    kit.mesh("WL_CAUSEWAY", causeway(long, y1 - y0 + 0.15))
+    kit.mesh("WL_CAUSEWAY_RIBS", causeway(long, y1 - y0 + 0.15, True), smooth=38)
+    for mesh in ("WL_CAUSEWAY", "WL_CAUSEWAY_RIBS"):
+        put(mesh, foot, ahead, y0 + 0.1)
+    for k in range(3):
+        kit.mesh(f"WL_SHARD_{'ABC'[k]}", shard_(k))
+    lie = np.random.default_rng(12)
+    for n, angle in enumerate(np.linspace(-56, 56, 40)):
+        p = hill.spot(hill.HILL, lie.uniform(472, 512), angle)
+        if hill.scar(*p) > 6 and city.kings(p) > 12 and all(np.hypot(*(p - q)) > r + 17 for q, r in city.used) and count.get("shard", 0) < 14:
+            tally("shard", stand(f"WL_SHARD_{'ABC'[n % 3]}", p, 6, float(lie.uniform(0, 360)), deep=True))
 
     # The parade ground: its marker, and banners round the edge.
     marker = hill.PARADE - hill.UP * 34

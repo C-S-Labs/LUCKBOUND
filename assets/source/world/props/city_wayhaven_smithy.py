@@ -943,6 +943,7 @@ def banner():
 # ---------------------------------------------------------------- the set
 def main():
     kit = Set("city_wayhaven_smithy")
+    kit.grade = th.outer  # the outer town has its own colours
     room = [cores(), front(), loft_floor(), roof_under(), loft()]
     glow = Shape()
     windows = Shape()
@@ -967,14 +968,14 @@ def main():
     kit.mesh("WS_COAL_GLOW", coals(), solid=False, effect="Embers")
     kit.mesh("WS_FIRE_GLOW", flames(), solid=False, anim="Flicker", effect="Fire", pivot=(FX, 2.5, FZ - 0.4))
     kit.mesh("WS_BLADE_GLOW", hot_blade(), solid=False)
-    kit.mesh("WS_GHOST_HAMMER", settle(ghost_hammer(), rays=12), solid=False, anim="Float", pivot=(-3.6, 4, -4.4), smooth=38)
+    kit.mesh("WS_GHOST_HAMMER", settle(ghost_hammer(), rays=12), solid=False, anim="Slam", pivot=(-3.6, 4, -4.4), smooth=38)
     kit.mesh("WS_GHOST_GLOW", ghost_light(), solid=False, effect="Glow")
-    kit.mesh("WS_LOOSE_A", settle(loose_top(0), rays=12), solid=False, anim="Float", pivot=(FX, 28.7, B + 2.3), smooth=38)
-    kit.mesh("WS_LOOSE_B", settle(loose_top(1), rays=12), solid=False, anim="Float", effect="Smoke", emit=(FX, 32, B + 2.3), pivot=(FX, 31, B + 2.3), smooth=38)
+    kit.mesh("WS_LOOSE_A", settle(loose_top(0), rays=12), solid=False, pivot=(FX, 28.7, B + 2.3), smooth=38)
+    kit.mesh("WS_LOOSE_B", settle(loose_top(1), rays=12), solid=False, effect="Smoke", emit=(FX, 32, B + 2.3), pivot=(FX, 31, B + 2.3), smooth=38)
     kit.mesh("WS_LOOSE_GLOW", loose_light(), solid=False)
     parts += ["WS_GREEN", "WS_GREEN_BACK", "WS_LAMP_GLOW", "WS_COAL_GLOW", "WS_FIRE_GLOW", "WS_BLADE_GLOW", "WS_GHOST_HAMMER", "WS_GHOST_GLOW", "WS_LOOSE_A", "WS_LOOSE_B", "WS_LOOSE_GLOW"]
-    kit.mesh("WS_WHEEL", settle(grind_wheel(), rays=12), solid=False, anim="Roll", smooth=38)
-    kit.mesh("WS_SIGN", settle(sign_board(), rays=14), solid=False, anim="Sway", smooth=38)
+    kit.mesh("WS_WHEEL", settle(grind_wheel(), rays=12), solid=False, smooth=38)
+    kit.mesh("WS_SIGN", settle(sign_board(), rays=14), solid=False, smooth=38)
     kit.mesh("WS_BANNER", banner(), solid=False, anim="Sway", smooth=60)
     for name, make in dict(SWORD=sword, SHIELD=shield, AXE=axe).items():
         kit.mesh(f"WS_GOOD_{name}", settle(make(Shape()), rays=12), solid=False, smooth=38)

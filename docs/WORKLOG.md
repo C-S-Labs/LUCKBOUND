@@ -36,6 +36,36 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 267 — 2026-12-28 — Wayhaven split in two: a cliff, the Scar, one way up
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passing; checked in Studio
+
+### Done
+- **The inner kingdom stands 24 studs higher, on a black cliff** (`RAISE` in `castle_hill.py`). Below it lies **the Scar**: about 60 studs of burnt open
+  ground with fallen slabs for cover. Twelve houses that stood there are gone. One ribbed causeway crosses it; the road turns under the walls to reach it.
+- **Two colour schemes.** Upper city and castle share pale stone, indigo and gold. The outer town is soot, iron, oxblood and bone with ember light
+  (`townhouse.town()` for houses, `townhouse.outer()` over whole sets through `Set.grade`).
+- Harder shapes: tusks at the eaves, spear tips, fins on the ridges, iron teeth on the sills, thorns. Bunting, washing lines and flower boxes are gone.
+- **Idle motion cut from over 200 parts to 13.** What still moves are works: they stand, then strike together once every 6 seconds (`Strike`, `Grind`,
+  `Slam` in `PropCore.luau`). `props/check_motion.py` takes each through its whole motion and names what it cuts into: none does.
+
+### Decisions made
+- **The game is an extreme arcade-style PvP game** (owner, 2026-12-28). This was not written down before; now in `OPEN_WORLD.md`.
+- Motion must be purposeful, carry impact and never clip (owner). Effects come later and can hang on the shared beat.
+- Castle and inner kingdom share a colour, with accents; the outer town is clearly different (owner).
+
+### Checked
+- In Studio: walked up the causeway and through the gate, up to 14 house doors (13 reached, one stopped 3 studs short), into the six shops, two
+  workshops and five guild halls. 60 fps on the owner's PC; motion costs 0.13 to 0.20 ms a frame, was 0.91.
+- Not checked: a phone, the other three crafts, the smithies, the castle wards on foot at their new height.
+
+### Stopped at
+The owner wants **the castle's own layout** reworked next (references: King's Landing, Minas Tirith; layout, not style).
+
+### Next
+1. Agree the castle layout from a blocked-out plan, then build it.
+
+---
+
 ## Session 266 — 2026-12-28 — Wayhaven rebuilt at player size, then restyled away from medieval
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed; checked in Studio
 

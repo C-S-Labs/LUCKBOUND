@@ -12,6 +12,9 @@
 --   * Tilting (rock, roll) is about the prop's OWN axes, so a ring rolls in
 --     its own plane and a skiff rocks along its keel.
 --   * Every motion is small, slow and periodic: scenery, not spectacle.
+--     Strike, Grind and Slam are the exception: Wayhaven's great works, which
+--     stand still and then all move at once, hard (owner, 2026-12-28: motion
+--     must be "purposeful and carry impact").
 
 local PropCore = {}
 
@@ -37,6 +40,10 @@ PropCore.ANIMS = {
 	Sway = true,
 	Foliage = true, -- crown wind about its trunk attachment
 	Drift = true, -- bounded, independently phased cloud wander
+	-- The city's works. All of them keep ONE beat, so they ignore phase.
+	Strike = true, -- a wheel that turns one notch per beat, about its own Z
+	Grind = true, -- the same about vertical
+	Slam = true, -- a hammer: hauled up slowly, let fall on the beat
 	-- Light classes: they do not MOVE. Named so a later light pass can find
 	-- them -- a brazier or lamp (Flicker), aether (Pulse), an alarm (Strobe).
 	Pulse = true,
@@ -56,6 +63,30 @@ end
 function PropCore.phase(index: number): number
 	local x = math.sin(index * 12.9898) * 43758.5453
 	return x - math.floor(x)
+end
+
+--- How many notches a wheel has turned at time t. It stands still, draws back
+--- a little, then jumps a whole notch, overshoots and rings out.
+local function notches(t: number, c: any): number
+	local beat = math.floor(t / c.Period)
+	local since = t - beat * c.Period
+	if since < c.Fall then
+		return beat - 1 - c.Back + (1 + c.Back) * (since / c.Fall) ^ 3
+	end
+	local drawn = math.clamp((since - c.Period + c.Draw) / c.Draw, 0, 1)
+	local rung = since - c.Fall
+	local ring = c.Ring * math.exp(-c.RingFade * rung) * math.sin(math.pi * 2 * rung / c.RingPeriod)
+	return beat + ring - c.Back * drawn * drawn * (3 - 2 * drawn)
+end
+
+--- A hammer's height over what it strikes: never below 0, and 0 on the beat.
+local function hauled(t: number, c: any): number
+	local since = t % c.Period
+	if since < c.Fall then
+		return c.Height * (1 - (since / c.Fall) ^ 2)
+	end
+	local up = math.clamp((since - c.Rest) / (c.Period - c.Rest - c.Hang), 0, 1)
+	return c.Height * up * up * (3 - 2 * up)
 end
 
 --- How a prop is displaced at time t, as the controller composes it:
@@ -106,6 +137,12 @@ function PropCore.motion(anim: string, t: number, phase: number, cfg: any, radiu
 		m.turn = tau * t / c.Period + offset
 	elseif anim == "Roll" then
 		m.tiltZ = tau * t / c.Period + offset
+	elseif anim == "Strike" then
+		m.tiltZ = notches(t, c) * c.Step
+	elseif anim == "Grind" then
+		m.turn = notches(t, c) * c.Step
+	elseif anim == "Slam" then
+		m.lift = hauled(t, c)
 	elseif anim == "Moored" then
 		m.tiltX = c.Rock * math.sin(tau * t / (c.Period * 1.4) + offset)
 		m.tiltZ = c.Rock * 0.4 * math.sin(tau * t / (c.Period * 1.9) + offset * 2)

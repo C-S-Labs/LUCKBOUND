@@ -23,7 +23,7 @@ EARTH, GRASS, GRASS_DRY, MOSS, FIELD_STONE = 0x7A6450, 0x5C7A3F, 0x8A8F55, 0x667
 STRAW, CLOTHS = 0xCDAF66, (0x9C4A5E, 0x3F7480, 0x5C4A84)
 BANK = (6.6, 13.4)  # studs out from the middle of the wall
 PATH, PATH_HALF = 22.0, 2.9
-PLOTS = dict(garden=((-187, 803), 112), orchard=((-771, 1057), -58), meadow=((-830, 958), -80), camp=((-751, 424), -120))
+PLOTS = dict(garden=((-197, 765), 112), orchard=((-771, 1057), -58), meadow=((-830, 958), -80), camp=((-751, 424), -120))
 rng = np.random.default_rng(58)
 
 
@@ -475,6 +475,7 @@ def campfire():
 # ---------------------------------------------------------------- the set
 def main():
     kit, city, line = Set("city_wayhaven_outside"), walls.City(), line_of_wall()
+    kit.grade = th.outer  # the outer town has its own colours
     clear = lambda p, r=0.0: streets.paved(np.array([p]))[0] < -0.6 - r  # noqa: E731
 
     def near_gate(p):
@@ -568,7 +569,7 @@ def main():
     spots = rng.permutation(spots + rng.uniform(-3, 3, spots.shape))
     q = spots - hill.PLAZA
     angle, wall = np.arctan2(*q.T), np.array(line)[:, :2]
-    ok = (np.hypot(*q.T) < np.interp(angle, *wall.T) - 17) & (np.hypot(*(spots - hill.HILL).T) > 470) & (streets.paved(spots) < -6.1)
+    ok = (np.hypot(*q.T) < np.interp(angle, *wall.T) - 17) & (np.hypot(*(spots - hill.HILL).T) > hill.SCAR_R + 6) & (streets.paved(spots) < -6.1)
     ok &= np.min([np.hypot(*(spots - o).T) for o in lots], 0) > 21
     for r in streets.PLAN["rows"]:  # a shrine is seen from across its street, with no tree before it
         if r["kind"] == "faith":
@@ -594,7 +595,7 @@ def main():
         kit.mesh(f"WO_ROW_{k}_GREEN", v, solid=False, anim="Sway")
         kit.fit(f"WO_ROW_{k}", f"WO_ROW_{k}_GREEN")
     kit.mesh("WO_SCARECROW", scarecrow())
-    kit.mesh("WO_HAT", hat(), solid=False, anim="Hover")
+    kit.mesh("WO_HAT", hat(), solid=False)
     kit.fit("WO_SCARECROW", "WO_HAT", (0, 5.75, 0))
     kit.mesh("WO_HIVE", hive())
     pieces(kit, "WO_RICK", hayrick())

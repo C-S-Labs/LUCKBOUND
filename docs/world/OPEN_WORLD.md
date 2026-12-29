@@ -301,7 +301,9 @@ overrides that. Order: export the town, run `plots.py`, rebuild the land, export
 ### Towns and shops
 
 Owner, 2026-12-23: towns "should be much larger", every item detailed; shops "interactive and interchangeable"; the map "more
-aggressive and action-minigame like" without giving up anything already decided.
+aggressive and action-minigame like" without giving up anything already decided. On 2026-12-28 they said why: **LUCKBOUND is "an extreme arcade style
+pvp game"**, and towns must amount to that, "not a fantasy world of happiness". Leave open ground, cover, height and more than one line of attack; mark no
+arenas or event rings.
 
 - `props/town_plan.py` plans streets and building lots round each town's hand-made middle and writes `continent/towns.json`.
   `build_land.py` carries those streets; `prop_tools.lots("<town>")` gives a town script its lots. Run it only on purpose: it

@@ -21,7 +21,7 @@ from fittings import (BRASS, IRON, OAK, OAK_DARK, OAK_LIGHT, SIZE, arch_line, ax
 from fittings import plate as plate_
 from town_wayhaven import lathe, shade, star
 from townhouse import B, BROAD, F, GROUND, INDIGOS, NARROW, SEAS, UPPER, VIOLETS, House
-from townhouse import look as look_
+from townhouse import town as look_
 
 TEAL, ROSE, GREEN, WOOD, STRAW = 0x3F9A9C, 0xB8506E, 0x4E8F66, 0xA8825F, 0xE0BE73
 INK, TRIM = 0x37335F, 0x6E669C  # TRIM takes the place gold has in the upper city: down here gold is for signs
@@ -418,6 +418,7 @@ def barn(k, plan):
     for q in range(12):
         a, b = 2 * math.pi * q / 12, 2 * math.pi * (q + 1) / 12
         th.pole(s, (math.sin(a) * 1.9, y + 0.2, F + 3.6 + math.cos(a) * 1.9), (math.sin(b) * 1.9, y + 0.2, F + 3.6 + math.cos(b) * 1.9), 0.2, BRASS, 5)
+    crate(h.loose("LOAD", None, (0, y + 2.6, F + 3.6)), (0, y + 1.5, F + 3.6), 1.9, 20)
     th.porthole(s, h.glow, 0, top + 2.6, 1.5, F + 0.2, k)
     th.chimney(s, h.glow, 9.5, -6, top + 2.4, 7.5, k)
     return h
@@ -526,22 +527,23 @@ def bins():
     return s
 
 
-def awning(a, b, wide=11.6):
-    """Striped cloth on two iron arms, scalloped at the edge."""
-    s, n = Shape(), 12
+def awning(a, wide=11.6):
+    """Heavy dark cloth on two iron arms, torn to long points at the edge, one darker band across it."""
+    s, n = Shape(), 9
     w = wide / n
     for i in range(n):
-        x0, x1, c = -wide / 2 + i * w, -wide / 2 + (i + 1) * w, (a, b)[i % 2]
+        x0, x1 = -wide / 2 + i * w, -wide / 2 + (i + 1) * w
         line = [(0, 0), (1.3, -0.5), (2.7, -1.25), (3.9, -2.15)]
-        for (z0, y0), (z1, y1) in zip(line, line[1:]):
-            p = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)]
-            s.poly(p, [(3, 2, 1, 0), (0, 1, 2, 3)], [tone(c, 0.03), shade(c, 0.72)])
+        for k, ((z0, y0), (z1, y1)) in enumerate(zip(line, line[1:])):
+            c = shade(a, 0.62 if i % 2 else 0.7) if k != 1 else shade(a, 0.4)
+            s.poly([(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], [(3, 2, 1, 0), (0, 1, 2, 3)], [tone(c, 0.03), shade(c, 0.6)])
         z, y = line[-1]
-        p = [(x0, y, z), (x1, y, z), (x1, y - 0.5, z + 0.05), ((x0 + x1) / 2, y - 0.85, z + 0.06), (x0, y - 0.5, z + 0.05)]
-        s.poly(p, [(0, 4, 3, 2, 1), (0, 1, 2, 3, 4)], [c, shade(c, 0.75)])
+        long = (1.7, 1.0, 1.35)[i % 3]
+        s.poly([(x0, y, z), (x1, y, z), (x0 + w * (0.35 + 0.3 * (i % 2)), y - long, z + 0.08)], [(0, 2, 1), (0, 1, 2)], [shade(a, 0.66), shade(a, 0.45)])
     for x in (-wide / 2 + 0.1, wide / 2 - 0.1):
-        th.pole(s, (x, -2.6, 0.1), (x, -2.2, 3.85), 0.07, IRON, 5), th.pole(s, (x, -0.1, 0.1), (x, -2.2, 3.85), 0.06, IRON, 5)
-    th.pole(s, (-wide / 2, -2.2, 3.88), (wide / 2, -2.2, 3.88), 0.07, IRON, 5)
+        th.pole(s, (x, -2.6, 0.1), (x, -2.2, 3.85), 0.09, IRON, 5), th.pole(s, (x, -0.1, 0.1), (x, -2.2, 3.85), 0.08, IRON, 5)
+        s.hull([(x + q, -2.2 + r, 3.9) for q, r in ((-0.2, 0), (0.2, 0), (0, 0.2), (0, -0.2))] + [(x, -1.7, 5.1)], IRON)
+    th.pole(s, (-wide / 2, -2.2, 3.88), (wide / 2, -2.2, 3.88), 0.09, IRON, 5)
     return s
 
 
@@ -1129,16 +1131,16 @@ def inn_hall(k):
 
 # ---------------------------------------------------------------- the set
 SHOPS = {  # the house over it, its colours, awning, mirrored; then what goods stand on: (stand, x, z, yaw, goods in turn)
-    "Weapons": ("GABLE", look_(0xC9B7A6, 0x9A93AE, 0x6B3448, INDIGOS, 0x8C7BC4), "ROSE", 1, [("RACK", -7.6, -10.5, 0, ("SWORD", "AXE", "SWORD", "SHIELD", "SWORD")), ("RACK", 0.6, -10.5, 0, ("SHIELD", "SWORD", "AXE", "SWORD", "SHIELD")), ("PEDESTAL", 1.4, 5.2, 0, ("SHIELD",)), ("PEDESTAL", -3.6, -3.6, 0, ("SWORD",))], ("AXE", None, "HELMET", None)),
-    "Armour": ("ORIEL", look_(0xB9C2CE, 0x8B8AA6, 0x35606C, SEAS, 0x7FA9A6), "TEAL", -1, [("RACK", -7.4, -10.5, 0, ("SHIELD",) * 5), ("STAND", -1.6, -8.4, 10, ("CUIRASS", "HELMET")), ("STAND", 1.6, -8.8, -8, ("CUIRASS", "HELMET")), ("STAND", 1.2, 5.4, 0, ("CUIRASS", "HELMET")), ("TABLE", -4.0, -2.6, 0, ("HELMET", "SHIELD", "HELMET"))], ("HELMET", None, "HELMET", "SHIELD")),
-    "Potions": ("TERRACE", look_(0xC4D0BC, 0x8F92A6, 0x3F6A56, SEAS, None), "GREEN", 1, [("SHELF", -8.0, -9.9, 0, ("FLASK", "FLASK_GREEN", "FLASK_GOLD")), ("SHELF", -1.4, -9.9, 0, ("FLASK_GOLD", "FLASK", "FLASK_GREEN", "FLASK")), ("PEDESTAL", 1.6, 5.2, 0, ("FLASK_GREEN",)), ("TABLE", -3.0, -3.0, 0, ("FLASK", "FLASK_GOLD", "FLASK_GREEN"))], ("FLASK_GREEN", "FLASK", "FLASK_GOLD", None)),
-    "Food": ("DORMER", look_(0xE0CFAE, 0xA39A9F, 0x5C7048, VIOLETS, 0x9C86C8), "GREEN", -1, [("SHELF", -8.0, -9.9, 0, ("LOAF", "LOAF", "APPLES")), ("SHELF", -1.4, -9.9, 0, ("LOAF", "APPLES", "LOAF", "LOAF")), ("BINS", -3.6, -2.8, 0, ("APPLES", "LOAF")), ("PEDESTAL", 1.6, 5.4, 0, ("APPLES",))], ("LOAF", "APPLES", "LOAF", None)),
-    "Maps": ("SPLIT", look_(0xCFC0A8, 0x928BAA, 0x4B3F7E, INDIGOS, 0x8C7BC4), "ROSE", 1, [("SHELF", -8.0, -9.9, 0, ("SCROLL",)), ("SHELF", -1.4, -9.9, 0, ("SCROLL",)), ("TABLE", -3.0, -3.0, 0, ("SCROLL",)), ("PEDESTAL", 1.6, 5.2, 0, ("SCROLL",))], ("SCROLL", None, "SCROLL", "SCROLL")),
-    "Trinkets": ("GABLE", look_(0xC2AFCB, 0x968FAA, 0x5A3F72, VIOLETS, 0x9C86C8), "PLUM", -1, [("SHELF", -8.0, -9.9, 0, ("TRINKET",)), ("TABLE", -3.0, -3.0, 0, ("TRINKET",)), ("PEDESTAL", -2.8, -8.8, 0, ("TRINKET",)), ("PEDESTAL", 0.6, -8.8, 0, ("TRINKET",)), ("PEDESTAL", 1.6, 5.2, 0, ("TRINKET",))], ("TRINKET", "TRINKET", None, "TRINKET")),
+    "Weapons": ("GABLE", look_(0xC9B7A6, 0x9A93AE, 0x6B3448, INDIGOS, 0x8C7BC4), "OXBLOOD", 1, [("RACK", -7.6, -10.5, 0, ("SWORD", "AXE", "SWORD", "SHIELD", "SWORD")), ("RACK", 0.6, -10.5, 0, ("SHIELD", "SWORD", "AXE", "SWORD", "SHIELD")), ("PEDESTAL", 1.4, 5.2, 0, ("SHIELD",)), ("PEDESTAL", -3.6, -3.6, 0, ("SWORD",))], ("AXE", None, "HELMET", None)),
+    "Armour": ("ORIEL", look_(0xB9C2CE, 0x8B8AA6, 0x35606C, SEAS, 0x7FA9A6), "SOOT", -1, [("RACK", -7.4, -10.5, 0, ("SHIELD",) * 5), ("STAND", -1.6, -8.4, 10, ("CUIRASS", "HELMET")), ("STAND", 1.6, -8.8, -8, ("CUIRASS", "HELMET")), ("STAND", 1.2, 5.4, 0, ("CUIRASS", "HELMET")), ("TABLE", -4.0, -2.6, 0, ("HELMET", "SHIELD", "HELMET"))], ("HELMET", None, "HELMET", "SHIELD")),
+    "Potions": ("TERRACE", look_(0xC4D0BC, 0x8F92A6, 0x3F6A56, SEAS, None), "OCHRE", 1, [("SHELF", -8.0, -9.9, 0, ("FLASK", "FLASK_GREEN", "FLASK_GOLD")), ("SHELF", -1.4, -9.9, 0, ("FLASK_GOLD", "FLASK", "FLASK_GREEN", "FLASK")), ("PEDESTAL", 1.6, 5.2, 0, ("FLASK_GREEN",)), ("TABLE", -3.0, -3.0, 0, ("FLASK", "FLASK_GOLD", "FLASK_GREEN"))], ("FLASK_GREEN", "FLASK", "FLASK_GOLD", None)),
+    "Food": ("DORMER", look_(0xE0CFAE, 0xA39A9F, 0x5C7048, VIOLETS, 0x9C86C8), "OCHRE", -1, [("SHELF", -8.0, -9.9, 0, ("LOAF", "LOAF", "APPLES")), ("SHELF", -1.4, -9.9, 0, ("LOAF", "APPLES", "LOAF", "LOAF")), ("BINS", -3.6, -2.8, 0, ("APPLES", "LOAF")), ("PEDESTAL", 1.6, 5.4, 0, ("APPLES",))], ("LOAF", "APPLES", "LOAF", None)),
+    "Maps": ("SPLIT", look_(0xCFC0A8, 0x928BAA, 0x4B3F7E, INDIGOS, 0x8C7BC4), "OXBLOOD", 1, [("SHELF", -8.0, -9.9, 0, ("SCROLL",)), ("SHELF", -1.4, -9.9, 0, ("SCROLL",)), ("TABLE", -3.0, -3.0, 0, ("SCROLL",)), ("PEDESTAL", 1.6, 5.2, 0, ("SCROLL",))], ("SCROLL", None, "SCROLL", "SCROLL")),
+    "Trinkets": ("GABLE", look_(0xC2AFCB, 0x968FAA, 0x5A3F72, VIOLETS, 0x9C86C8), "WINE", -1, [("SHELF", -8.0, -9.9, 0, ("TRINKET",)), ("TABLE", -3.0, -3.0, 0, ("TRINKET",)), ("PEDESTAL", -2.8, -8.8, 0, ("TRINKET",)), ("PEDESTAL", 0.6, -8.8, 0, ("TRINKET",)), ("PEDESTAL", 1.6, 5.2, 0, ("TRINKET",))], ("TRINKET", "TRINKET", None, "TRINKET")),
 }
-AWNINGS = dict(ROSE=(0x9C4A5E, 0xE2D9C6), TEAL=(0x3F7480, 0xE2D9C6), GREEN=(0x5E8450, 0xEADFBE), PLUM=(0x5C4A84, 0xE2D9C6))
+AWNINGS = dict(OXBLOOD=0x8A2F2C, SOOT=0x5B4B40, OCHRE=0x9A6A34, WINE=0x5A2A30)
 CRAFTS = {  # who works there, the houses over it for the first and the second lot
-    "Carpenter": (carpenter, "Hover", ("TWIN", "MANSARD")), "Mason": (mason, "Hover", ("MANSARD", "TWIN")), "Tanner": (tanner, "Float", ("TWIN",)), "Potter": (potter, "Spin", ("BARN",)), "Weaver": (weaver, "Hover", ("MANSARD",)),
+    "Carpenter": (carpenter, ("TWIN", "MANSARD")), "Mason": (mason, ("MANSARD", "TWIN")), "Tanner": (tanner, ("TWIN",)), "Potter": (potter, ("BARN",)), "Weaver": (weaver, ("MANSARD",)),
 }
 STORES = {"Stables": stables, "Granary": granary, "Storehouse": storehouse}
 COATS = dict(TWIN=(look_(0xD8C5AC, 0x9E97A8, 0x6B4158, INDIGOS, 0x8C7BC4), look_(0xB4BECB, 0x8D8FA4, 0x3F5F6C, SEAS, 0x7FA9A6)), MANSARD=(look_(0xCDBBC4, 0x968FAA, 0x5A3F72, VIOLETS, 0x9C86C8), look_(0xD6CDB8, 0xA19BB0, 0x37646F, SEAS, 0x7FA9A6)),
@@ -1167,9 +1169,9 @@ def trades(kit):
         if name not in built:
             th.reseed(len(built) + 40)
             h = make(colours, plan)
-            th.taper([h.body, h.skin, h.glow, h.green, h.room, h.inner_glow], F, B, 0.06)
+            th.taper([h.body, h.skin, h.glow, h.green, h.room, h.inner_glow, *(s for s, *_ in h.adrift.values())], F, B, 0.06)
             keep(name, [("SKIN", h.skin, dict(solid=False)), ("GLOW", h.glow, dict(solid=False)), ("GREEN", h.green, dict(solid=False)), ("INSIDE", h.room, dict(solid=False)), ("INSIDE_GLOW", h.inner_glow, dict(solid=False))], [h.body])
-            built[name] += pieces(kit, f"{name}_WALLS", h.body)
+            built[name] += pieces(kit, f"{name}_WALLS", h.body) + th.adrift(kit, name, h)
         return built[name]
 
     def room(name, make):
@@ -1182,7 +1184,7 @@ def trades(kit):
                 kit.mesh(f"{name}_FIRE_GLOW", got[3], solid=False, anim="Flicker", effect="Fire", pivot=tuple(np.mean(got[3].verts, 0)))
                 built[name].append(f"{name}_FIRE_GLOW")
             if len(got) == 5:
-                kit.mesh(f"{name}_ODD", settle(got[3]), solid=False, anim=CRAFTS[name[3:].title()][1])
+                kit.mesh(f"{name}_ODD", settle(got[3]), solid=False)
                 built[name + "_AT"] = got[4]
         return built[name]
 
@@ -1218,7 +1220,7 @@ def trades(kit):
         else:
             flip = 1 if (n + (kind == "craft")) % 2 else -1
             if kind == "craft":
-                design = CRAFTS[name][2][n % len(CRAFTS[name][2])]
+                design = CRAFTS[name][1][n % len(CRAFTS[name][1])]
                 gates, wins = [(WORK[0] * flip, *WORK[1:]), (SIDE[0] * flip, *SIDE[1:])], []
                 inside = room(f"WT_{up}", CRAFTS[name][0])
             else:
@@ -1269,6 +1271,7 @@ def stock(kit, meshes, slots=None):
 
 def main():
     kit = Set("city_wayhaven_trades")
+    kit.grade = th.outer  # the outer town has its own colours
     kit.mesh("WT_COUNTER", settle(counter()))
     for x in range(4):
         kit.show("WT_COUNTER", f"COUNTER_{x + 1}", (x * 2.2 - 3.3, SIZE["counter"], 0.1), (2.0, 2.4, 1.4))
@@ -1293,11 +1296,11 @@ def main():
             kit.show("WT_BINS", f"BIN_{y + 1}_{x + 1}", (x * 2.0 - 2.0, 1.14 + y * 1.0, 0.75 - 1.4 * y), (1.7, 1.2, 1.2))
     for name, make in GOODS.items():
         kit.mesh(f"WT_GOOD_{name}", settle(make()), solid=False)
-    for name, colors in AWNINGS.items():
-        kit.mesh(f"WT_AWNING_{name}", awning(*colors), solid=False)
+    for name, color in AWNINGS.items():
+        kit.mesh(f"WT_AWNING_{name}", awning(color), solid=False)
     kit.mesh("WT_SIGN_ARM", sign_arm(), solid=False)
     for name, draw in FIGURES.items():
-        kit.mesh(f"WT_SIGN_{name}", sign_board(draw), solid=False, anim="Sway")
+        kit.mesh(f"WT_SIGN_{name}", sign_board(draw), solid=False)
     kit.mesh("WT_BARN_DOOR", settle(barn_door()))
     s = Shape()
     th.flight(s, 0, 0, 13, 9, th.STONE_PALE)

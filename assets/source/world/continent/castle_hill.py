@@ -15,7 +15,10 @@ UP = (HILL - PLAZA) / np.hypot(*(HILL - PLAZA))  # from the plaza to the castle
 SIDE = np.array([-UP[1], UP[0]])
 INNER, CROWN = HILL + UP * 34, HILL + UP * 56  # the upper wards step back from the town
 BED, WATER = 246, 252
-OUTER_Y, FORT_Y, INNER_Y, CROWN_Y = 312, 296, 346, 372
+RAISE = 24  # how far the inner kingdom stands over the outer town: the upper city's ground and everything behind it
+OUTER_Y, FORT_Y, INNER_Y, CROWN_Y = (y + RAISE for y in (312, 296, 346, 372))
+WALL_R, ARM = 446, 62  # the upper wall: its radius, and the angle at which its two arms run back to the chasm
+SCAR_R = 524  # the Scar: bare ground from the cliff out to here, where nothing may be built
 ROCK, BANK = 224, 284  # radius of the castle's level top, and of the chasm's outer bank
 INNER_R, CROWN_R = 146, 87  # radius of the wall that holds up each upper ward
 FORT_AT, FORT_R, FORT_GAP = 30, 32, 74  # the bridge fort's angle, the radius of its top, and of the chasm round it
@@ -34,9 +37,26 @@ ENTRY = _out * math.cos(math.radians(62)) + _along * math.sin(math.radians(62)) 
 
 GATE = spot(HILL, 446, -14)  # into the upper city
 STAIR = FORT + ENTRY * 142  # foot of the stair to the bridge fort
-KINGS_ROAD = [PLAZA, PLAZA + UP * 70 + SIDE * 8, PLAZA + UP * 140 - SIDE * 22, GATE, spot(HILL, 412, -11), STAIR]
+FOOT = spot(HILL, 446 + 82, -14)  # of the causeway: straight out from the gate
+# The road crosses the Scar in the open, along under the wall, then turns and climbs at the gate.
+KINGS_ROAD = [PLAZA, PLAZA + UP * 70 + SIDE * 8, PLAZA + UP * 140 - SIDE * 22, FOOT, GATE, spot(HILL, 412, -11), STAIR]
 PARADE = spot(HILL, 372, 6)
 ROAD_HALF, PARADE_HALF = 20, (70, 30)
+
+
+def above(x, z):
+    """How far inside the cliff's edge a point is, negative outside. The edge runs under the upper wall, which hides it."""
+    dx, dz = x - HILL[0], z - HILL[1]
+    ahead, across = -(dx * UP[0] + dz * UP[1]), np.abs(dx * SIDE[0] + dz * SIDE[1])
+    return np.minimum(WALL_R + 4 - np.hypot(dx, dz), ahead * math.sin(math.radians(ARM)) - across * math.cos(math.radians(ARM)) + 4)
+
+
+def scar(x, z):
+    """How far inside the Scar a point is, negative outside."""
+    dx, dz = x - HILL[0], z - HILL[1]
+    ahead, across = -(dx * UP[0] + dz * UP[1]), np.abs(dx * SIDE[0] + dz * SIDE[1])
+    r = np.hypot(dx, dz)
+    return np.minimum(np.minimum(np.minimum(SCAR_R - r, r - BANK), -above(x, z)), ahead * math.sin(math.radians(ARM + 6)) - across * math.cos(math.radians(ARM + 6)))
 
 
 def off_way(x, z):
@@ -52,13 +72,14 @@ def off_way(x, z):
 
 def paved(x, z):
     """Where no grass grows: the ways above, the wards, the fort and the chasm."""
-    return (off_way(x, z) < 2) | (np.hypot(x - HILL[0], z - HILL[1]) < BANK) | (np.hypot(x - FORT[0], z - FORT[1]) < FORT_GAP)
+    return (off_way(x, z) < 2) | (scar(x, z) > 0) | (np.hypot(x - HILL[0], z - HILL[1]) < BANK) | (np.hypot(x - FORT[0], z - FORT[1]) < FORT_GAP)
 
 
 def cut(x, z, land):
-    """The land with the chasm, the castle rock with its three levels, and the fort's own rock."""
+    """The land with the upper city lifted onto its cliff, the chasm, the castle rock with its three levels, and the fort's own rock."""
     if x.max() < HILL[0] - 420 or x.min() > HILL[0] + 420 or z.max() < HILL[1] - 420 or z.min() > HILL[1] + 420:
         return land
+    land = land + RAISE * np.clip(above(x, z) / 2 + 0.5, 0, 1)
     r, fort = np.hypot(x - HILL[0], z - HILL[1]), np.hypot(x - FORT[0], z - FORT[1])
     inner, crown = np.hypot(x - INNER[0], z - INNER[1]), np.hypot(x - CROWN[0], z - CROWN[1])
     rough = noise(x, z, 40, 211.0) * 7 + noise(x, z, 17, 223.0) * 3
@@ -84,6 +105,11 @@ def edges():
                 if (middle is HILL and radius > ROCK + 12 and near < FORT_GAP) or (middle is FORT and radius > FORT_R + 10 and far < BANK):
                     continue
                 out.append(tuple(p))
+    for d in (2.6, 5.4):  # both lips of the cliff
+        out += [tuple(spot(HILL, WALL_R + d, a)) for a in np.arange(-ARM, ARM + 0.1, 1.2)]
+        for side in (-1, 1):
+            turn_ = SIDE * math.cos(math.radians(ARM)) * side + UP * math.sin(math.radians(ARM))
+            out += [tuple(spot(HILL, r, side * ARM) + turn_ * d) for r in np.arange(BANK - 6, WALL_R + 4, 8)]
     near = np.array([(x, z) for x in np.arange(-580, -200, 5.0) for z in np.arange(750, 1110, 5.0)])
     return out + [tuple(p) for p in near[np.abs(off_way(*near.T)) < 2.5]]
 
@@ -93,7 +119,9 @@ def tint(x, z, steep, col):
     r, fort = np.hypot(x - HILL[0], z - HILL[1]), np.hypot(x - FORT[0], z - FORT[1])
     level = ((r < ROCK + 2) | (fort < FORT_R + 2)) & (steep > 0.8)
     deep = ~level & (np.minimum(r - BANK, fort - FORT_GAP) < 2)
-    col = np.where((off_way(x, z) < 0)[:, None], np.array([0.80, 0.71, 0.54]), col)
+    bare = ramp(scar(x, z) / 14)[:, None]
+    col = col * (1 - bare) + np.array([0.29, 0.25, 0.24]) * bare
+    col = np.where(((off_way(x, z) < 0) & (scar(x, z) < 0))[:, None], np.array([0.80, 0.71, 0.54]), col)
     col = np.where(level[:, None], np.array([0.70, 0.66, 0.76]), col)
     shade = ramp((steep - 0.3) / 0.6)[:, None]
     return np.where(deep[:, None], np.array([0.46, 0.42, 0.55]) * (1 - shade) + np.array([0.36, 0.40, 0.50]) * shade, col)

@@ -173,6 +173,7 @@ A piece is two different kinds of thing, and they are delivered differently:
    | `Hover` | gentle bob plus a slow turn about vertical | crystals, pylons, books |
    | `Spin` | slow turn about vertical, nothing else | rings round a keel or a tower |
    | `Roll` | very slow turn **in its own plane**, no bob or sway | rings a path passes through |
+   | `Strike`, `Grind`, `Slam` | stands, then moves hard on one shared beat: a wheel by one notch, the same about vertical, a hammer falling | great works; must clear everything round them |
    | `Moored` | small bob, slight rock along the keel | boats at a dock |
    | `Tumble` | bob, mild rock, slow turn | debris, rubble |
    | `Bird` | the piece's flock circles its centre, nose first, banked | birds |

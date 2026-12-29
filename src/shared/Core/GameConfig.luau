@@ -2122,6 +2122,30 @@ local GameConfig = {
 			Spin = { Period = 90 },
 			-- A hoop over the path only turns in its own plane, and slowly.
 			Roll = { Period = 120 },
+			-- Wayhaven's works move together, once a beat: Period must be the
+			-- same in all three. Fall, Draw, Rest and Hang are seconds; Back
+			-- and Ring are shares of one notch (Step, radians).
+			Strike = {
+				Period = 6,
+				Step = math.pi / 6,
+				Fall = 0.12,
+				Draw = 0.55,
+				Back = 0.14,
+				Ring = 0.12,
+				RingPeriod = 0.17,
+				RingFade = 9,
+			},
+			Grind = {
+				Period = 6,
+				Step = math.pi / 6,
+				Fall = 0.12,
+				Draw = 0.55,
+				Back = 0.14,
+				Ring = 0.12,
+				RingPeriod = 0.17,
+				RingFade = 9,
+			},
+			Slam = { Period = 6, Fall = 0.12, Rest = 1.4, Hang = 0.7, Height = 2.2 },
 			Moored = { Amplitude = 0.35, Period = 6, Rock = 0.04 },
 			Tumble = { Amplitude = 0.7, Period = 11, Rock = 0.15 },
 			-- One lap of the flock. Bob must stay <= the generator's BIRD_BOB

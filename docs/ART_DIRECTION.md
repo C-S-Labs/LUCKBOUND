@@ -479,7 +479,15 @@ describes."* This is the original vision's "stylized fantasy + cosmic mystery" a
 | Doors | a smooth inlaid leaf with a round window; overlapping plates on storehouses | planks and iron straps |
 | Lamps | a globe in the air, held by nothing, in brass claws or a crescent | lanterns on hooks |
 | Corners, posts | slim pointed fins with brass cuffs | corner stones, timber posts |
-| Tops | tower caps and chimney rings that have lifted off; a brass ring turning on some gables | |
+| Tops | tower caps, attics and chimney rings that have lifted off and hang still; spear tips, a row of fins on the ridge | round knobs |
+| Eaves, sills | tusks that sweep up; iron teeth | curls, flower boxes, bunting |
+
+**Two schemes (owner, 2026-12-28).** Castle and upper city: pale stone, indigo roofs, gold, cold light; a house differs from its neighbour by shape. Outer
+town: soot, clay and rust walls, oxblood and slate roofs, bone, ember light. Never mix them.
+
+**Motion (owner, 2026-12-28): purposeful, with impact, never clipping.** Nothing bobs or spins to look busy. Wind on cloth and leaves, fire and water move.
+Great works (wheels, clocks, the ghost hammer) stand still and strike together once per beat: `Strike`, `Grind`, `Slam`. A part whose foot is in stone does
+not move. Run `props/check_motion.py` after adding any.
 
 - **Do not** build a plain medieval town: timber frames, thatch, iron portcullises and bare stone keeps with nothing strange
   about them. A wall, a moat or a keep is fine as a *shape*. How it is held, lit and opened is what must be abnormal.

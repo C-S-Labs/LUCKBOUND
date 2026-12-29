@@ -202,6 +202,7 @@ class Set:
         ap.add_argument("--render")
         ap.add_argument("--no-export", action="store_true")
         self.args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+        self.grade = None  # grade(colour, mesh name) -> colour: one scheme over everything in a set
         self.name, self.meshes, self.placements, self.views, self.fitted = name, {}, [], {}, {}
         bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -217,7 +218,7 @@ class Set:
         me.from_pydata([(x, -z, y) for x, y, z in shape.verts], [], shape.faces)
         layer = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
         rgba = []
-        for f, c in zip(shape.faces, shape.colors):
+        for f, c in zip(shape.faces, shape.colors if self.grade is None else [self.grade(c, name) for c in shape.colors]):
             rgba += [(c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255, 1.0] * len(f)
         layer.data.foreach_set("color_srgb", rgba)
         me.materials.append(self._material())

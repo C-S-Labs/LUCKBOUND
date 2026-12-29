@@ -1475,7 +1475,7 @@ def main():
         put("WD_WALL", at(I, hill.INNER_R, a), face(out(a)), U)
     kit.mesh("WD_TOWER", inner_tower())
     kit.mesh("WD_TOWER_GLOW", tower_light(), solid=False, effect="Glow", emit=(0, 68, 0))
-    kit.mesh("WD_TOWER_TOP", tower_top(), solid=False, anim="Float")
+    kit.mesh("WD_TOWER_TOP", tower_top(), solid=False)
     kit.fit("WD_TOWER", "WD_TOWER_GLOW")
     kit.fit("WD_TOWER", "WD_TOWER_TOP", (0, 75, 0))
     for t in plan["towers"]:
@@ -1487,8 +1487,8 @@ def main():
     gate, yaw = np.array(g["at"]), g["yaw"]
     kit.mesh("WD_GATE_ARM", pylon())
     kit.mesh("WD_GATE_GLOW", gate_light(), solid=False, effect="Glow", emit=(0, 26, 11))
-    kit.mesh("WD_GATE_RING", hoop(RING_R, 2, 12, flat=False, sides=44), solid=False, anim="Roll")
-    kit.mesh("WD_GATE_KEYSTONE", keystone(), solid=False, anim="Float")
+    kit.mesh("WD_GATE_RING", hoop(RING_R, 2, 12, flat=False, sides=44), solid=False)  # its foot is in the paving, so it never turns
+    kit.mesh("WD_GATE_KEYSTONE", keystone(), solid=False)
     kit.mesh("WD_LANDING", landing())
     kit.mesh("WD_LANDING_EDGE", landing_edge())
     kit.fit("WD_LANDING", "WD_LANDING_EDGE")
@@ -1524,7 +1524,7 @@ def main():
         if f"WD_LIGHT_{wide}_GLOW" not in kit.meshes:
             kit.mesh(f"WD_LIGHT_{wide}_GLOW", light, solid=False, effect="Lamp", emit=(0, 13, 1))
     kit.mesh("WD_FIRE_GLOW", fire(), solid=False, anim="Flicker", effect="Fire")
-    kit.mesh("WD_SKIFF", skiff(), solid=False, anim="Float")
+    kit.mesh("WD_SKIFF", skiff(), solid=False)
     rows = {w["name"]: w for w in plan["wards"]}
     doors = {}
     for label, (name, wide, royal, roof, room, (forward, left), racks, loads) in BUILDINGS.items():
@@ -1562,11 +1562,11 @@ def main():
     row = rows["Fate shrine"]
     kit.mesh("WD_SHRINE", shrine_floor())
     kit.mesh("WD_SHRINE_ARMS", shrine_arms())
-    kit.mesh("WD_SHRINE_ROOF", shrine_roof(), solid=False, anim="Float")
+    kit.mesh("WD_SHRINE_ROOF", shrine_roof(), solid=False)
     kit.mesh("WD_ALTAR", altar())
-    kit.mesh("WD_SHRINE_CORE_GLOW", crystal(3, 13), solid=False, anim="Hover", effect="Motes")
-    kit.mesh("WD_SHRINE_RING", hoop(6.4, 0.7, 8), solid=False, anim="Spin")
-    kit.mesh("WD_SHRINE_WHEEL", hoop(8.2, 0.7, 12, flat=False), solid=False, anim="Roll")
+    kit.mesh("WD_SHRINE_CORE_GLOW", crystal(3, 13), solid=False, effect="Motes")
+    kit.mesh("WD_SHRINE_RING", hoop(6.4, 0.7, 8), solid=False)
+    kit.mesh("WD_SHRINE_WHEEL", hoop(9.8, 0.8, 12, flat=False), solid=False, anim="Strike")
     for part, y in (("WD_SHRINE_ARMS", 0), ("WD_SHRINE_ROOF", 38), ("WD_ALTAR", 0.2), ("WD_SHRINE_CORE_GLOW", 21), ("WD_SHRINE_RING", 21), ("WD_SHRINE_WHEEL", 21)):
         kit.fit("WD_SHRINE", part, (0, y, 0))
     put("WD_SHRINE", row["at"], row["yaw"], row["y"])
@@ -1575,7 +1575,7 @@ def main():
     p = at(H, 162, -8)
     kit.mesh("WD_YARD", yard())
     kit.mesh("WD_DUMMY", dummy())
-    kit.mesh("WD_TARGET", target(), solid=False, anim="Float")
+    kit.mesh("WD_TARGET", target(), solid=False)
     for x in (-30, -15, 0, 15, 30):
         kit.fit("WD_YARD", "WD_TARGET", (x, 8, -20))
     for x in (-13, 15):
@@ -1590,7 +1590,7 @@ def main():
     kit.mesh("WD_TREE", tree())
     kit.mesh("WD_TREE_LEAVES", tree_leaves(), solid=False, anim="Foliage", pivot=(0, 8, 0))
     kit.mesh("WD_FERN", fern(), solid=False, anim="Foliage")
-    kit.mesh("WD_BLOOMS_GLOW", blooms(), solid=False, anim="Float", effect="Motes")
+    kit.mesh("WD_BLOOMS_GLOW", blooms(), solid=False, effect="Motes")
     kit.fit("WD_TREE", "WD_TREE_LEAVES")
     kit.fit("WD_BED", "WD_BLOOMS_GLOW")
     on = curve(BED_R)
@@ -1646,7 +1646,7 @@ def main():
     for a in range(60, 361, 15):
         put("WD_WATER", at(H, 260, a), face(out(a)), hill.WATER + 0.4)
     put("WD_WATER_FORT", at(H, 260, 30), face(out(30)), hill.WATER + 0.4)
-    kit.mesh("WD_FOAM", foam(), solid=False, anim="Spin")
+    kit.mesh("WD_FOAM", foam(), solid=False)
     put("WD_FOAM", H, 0, hill.WATER + 0.95)
     kit.mesh("WD_SPOUT", spout())
     kit.mesh("WD_FALL", falling(), solid=False, effect="Fall", emit=(0, -FALL + 1, 12))

@@ -261,6 +261,10 @@ class Plan:
                 a, last = a + 3 / radius, 0
                 continue
             first = a if first is None else first
+            if self.part == "lower rows" and np.hypot(*(here - hill.HILL)) < hill.SCAR_R + deep / 2:
+                k, last = k + 1, last + 1  # the Scar stays bare; the houses beside it keep their places
+                a += turn + (16 / radius if last % 6 == 0 else 0)
+                continue
             count[0] += BEDS.get(kind, 0)
             count[1] += WORKERS.get(kind, 0)
             n = self.uses[kind] = self.uses.get(kind, 0) + 1

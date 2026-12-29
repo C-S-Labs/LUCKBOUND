@@ -789,7 +789,7 @@ def main():
     for side in (-1, 1):
         put("WK_DOOR_LEAF", side * (GATE_HALF - 0.56), 51.5, FLOOR)
     kit.mesh("WK_ROSE", rose(7.5), solid=False)
-    kit.mesh("WK_ROSE_RING", hoop(10.4, 1.1, 8, flat=False), solid=False, anim="Roll")
+    kit.mesh("WK_ROSE_RING", hoop(10.4, 1.1, 8, flat=False), solid=False, anim="Strike")
     put("WK_ROSE", 0, 57.6, 63.5)
     put("WK_ROSE_RING", 0, 59.4, 63.5)
 
@@ -827,21 +827,21 @@ def main():
     kit.mesh("WK_THRONE", throne())
     kit.mesh("WK_THRONE_BLADES", throne_blades(), solid=False)
     kit.mesh("WK_THRONE_GLOW", throne_light(), solid=False, effect="Glow", emit=(0, 24.6, -3))
-    kit.mesh("WK_THRONE_RING", compass_ring(10.4, 0.9, 3.4, 2.2), solid=False, anim="Roll")
+    kit.mesh("WK_THRONE_RING", compass_ring(10.4, 0.9, 3.4, 2.2), solid=False)
     kit.fit("WK_THRONE", "WK_THRONE_BLADES")
     kit.fit("WK_THRONE", "WK_THRONE_GLOW")
     kit.fit("WK_THRONE", "WK_THRONE_RING", (0, 17, -5.8))
     put("WK_THRONE", 0, SEAT_Z, top)
 
     # The spire: a crystal in every gap, and gold turning round it.
-    kit.mesh("WK_CORE_LOW_GLOW", gem([(0.1, 54), (4.6, 70), (8.6, 88), (10.4, 104), (7.6, 126), (0.1, 150)]), solid=False, anim="Spin", effect="Glow", emit=(0, 60, 0))
-    kit.mesh("WK_CORE_HEART_GLOW", gem([(0.1, -28), (8, -15), (13.6, 0), (9.6, 14), (0.1, 29)]), solid=False, anim="Spin", effect="Glow")
-    kit.mesh("WK_CORE_HIGH_GLOW", crystal(4.6, 16), solid=False, anim="Spin", effect="Glow")
+    kit.mesh("WK_CORE_LOW_GLOW", gem([(0.1, 54), (4.6, 70), (8.6, 88), (10.4, 104), (7.6, 126), (0.1, 150)]), solid=False, effect="Glow", emit=(0, 60, 0))
+    kit.mesh("WK_CORE_HEART_GLOW", gem([(0.1, -28), (8, -15), (13.6, 0), (9.6, 14), (0.1, 29)]), solid=False, effect="Glow")
+    kit.mesh("WK_CORE_HIGH_GLOW", crystal(4.6, 16), solid=False, effect="Glow")
     kit.mesh("WK_OCULUS", hoop(14, 2.2, 12, sides=36), solid=False)
-    kit.mesh("WK_RING_LOW", hoop(26, 1.9, 12), solid=False, anim="Spin")
-    kit.mesh("WK_RING_HEART", hoop(39, 2, 12, sides=48), solid=False, anim="Spin")
-    kit.mesh("WK_RING_HIGH", hoop(17, 1.4, 8), solid=False, anim="Spin")
-    kit.mesh("WK_CRESCENTS", crescents(), solid=False, anim="Spin")
+    kit.mesh("WK_RING_LOW", hoop(26, 1.9, 12), solid=False, anim="Grind")
+    kit.mesh("WK_RING_HEART", hoop(39, 2, 12, sides=48), solid=False, anim="Grind")
+    kit.mesh("WK_RING_HIGH", hoop(17, 1.4, 8), solid=False, anim="Grind")
+    kit.mesh("WK_CRESCENTS", crescents(), solid=False)
     kit.mesh("WK_WAIST", waist([math.degrees(math.atan2(x, z)) for x, _, z in ends]), solid=False)
     for name, y in (("WK_CORE_LOW_GLOW", 0), ("WK_CORE_HEART_GLOW", 228), ("WK_CORE_HIGH_GLOW", 305), ("WK_OCULUS", 85.6), ("WK_RING_LOW", 104),
                     ("WK_RING_HEART", 228), ("WK_RING_HIGH", 305), ("WK_CRESCENTS", 228), ("WK_WAIST", WAIST[1])):

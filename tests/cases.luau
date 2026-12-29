@@ -8873,6 +8873,41 @@ do
 		math.abs(PropCore.glideHeading(100, 0, 100, 0, 0.1) - math.pi / 2) < 1e-6
 			and math.abs(PropCore.glideHeading(100, 0, 100, 10, 0) - 0) < 1e-6
 	)
+	-- Wayhaven's works: they stand, then strike, all on one beat.
+	local strike, slam = cfg.Strike, cfg.Slam
+	check(
+		"the city's works share one beat",
+		strike.Period == cfg.Grind.Period and strike.Period == slam.Period
+	)
+	local function notch(t)
+		return PropCore.motion("Strike", t, 0.3, cfg).tiltZ / strike.Step
+	end
+	check(
+		"a wheel stands still between beats and is one notch on after each",
+		math.abs(notch(3) - notch(4)) < 1e-3 and math.abs(notch(9) - notch(3) - 1) < 1e-3
+	)
+	local onBeat, held = PropCore.motion("Slam", slam.Fall, 0.3, cfg).lift, true
+	for t = 0, 24, 0.01 do
+		held = held and PropCore.motion("Slam", t, 0.3, cfg).lift >= 0
+	end
+	check(
+		"a hammer lands on what it strikes and never goes into it",
+		math.abs(onBeat) < 1e-6 and held
+	)
+	local function smooth(anim, key, most)
+		for t = 0, 24, 0.01 do
+			local a = PropCore.motion(anim, t, 0.3, cfg)[key]
+			local b = PropCore.motion(anim, t + 0.01, 0.3, cfg)[key]
+			if math.abs(a - b) > most then
+				return false
+			end
+		end
+		return true
+	end
+	check(
+		"no work jumps between two frames",
+		smooth("Strike", "tiltZ", 0.16) and smooth("Slam", "lift", 0.4)
+	)
 	local glider = cfg.Glide
 	local radialMax = glider.Reach * 2000 * 2 * math.pi / glider.ReachPeriod
 	check("gliders cannot sprint laterally across a large map", radialMax < glider.Speed)

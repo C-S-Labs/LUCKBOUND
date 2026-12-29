@@ -122,6 +122,7 @@ def course_rows(low, high):
 
 def main():
     kit = Set("city_wayhaven_streets")
+    kit.grade = th.outer  # the outer town has its own colours
     beds, stones = {}, {}
     count, edge_of = [0, 0], {}
 

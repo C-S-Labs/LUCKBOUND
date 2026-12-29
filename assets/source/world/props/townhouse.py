@@ -6,6 +6,7 @@ what a street can see is drawn. fittings.py holds the sizes and everything that 
 Axes: x along the front, the street at +Z, y = 0 the floor. Builders add to a skin `s` (stones, plaster, tiles: not solid), a glow `g` (light) and a
 green `v` (leaves and blossom). Plain solid cores are the caller's, so collision stays simple. Outlines are drawn counter-clockwise, seen from outside.
 """
+import colorsys
 import math
 
 import numpy as np
@@ -173,7 +174,7 @@ def surround(s, x, y, w, h, arch, z, color, key, thick=0.55, proud=0.42, point=0
     if arch:
         n, top = 4, y + h
         inner, outer = arch_line(w / 2, top, arch, n, point), arch_line(w / 2 + thick, top, arch + thick * 1.1, n, point)
-        outer[n] = (0, outer[n][1] + thick * 1.5)  # the tip runs on, like the horns of the roofs
+        outer[n] = (0, outer[n][1] + thick * 2.6)  # the tip runs on, like the horns of the roofs
         rim = arch_line(w / 2 - 0.13, top, arch - 0.13, n, point)
         ribbon([(-w / 2, y), *inner, (w / 2, y)], [(-w / 2 - thick * 0.8, y), *outer, (w / 2 + thick * 0.8, y)], proud, color)
         ribbon([(0.13 - w / 2, y), *rim, (w / 2 - 0.13, y)], [(-w / 2, y), *inner, (w / 2, y)], proud * 0.6, BRASS)
@@ -211,10 +212,12 @@ def bars(s, x, y, w, h, arch, z, color, grid=(2, 2), proud=0.2, edge=0.17):
 
 
 def flowers(s, v, x, y, z, wide, box=OAK_DARK, thick=1.0):
-    """A trough on a sill, planted and spilling over."""
-    slip(s, x - wide / 2, x + wide / 2, y, y + 0.75, z, 0.95, box, 0.08)
-    s.poly([(x - wide / 2, y + 0.7, z), (x - wide / 2, y + 0.7, z + 0.9), (x + wide / 2, y + 0.7, z + 0.9), (x + wide / 2, y + 0.7, z)], [(0, 1, 2, 3)], 0x4A372B)
-    greens(v, [(x - wide / 2 + 0.1, y + 0.75, z + 0.55), (x + wide / 2 - 0.1, y + 0.75, z + 0.55)], int(wide * 7 * thick), int(wide * 1.8 * thick), 0.45)
+    """A row of iron teeth on a sill, leaning out: nobody climbs in here. (Planted troughs stood here until the owner asked for a harder city.)"""
+    slip(s, x - wide / 2, x + wide / 2, y, y + 0.34, z, 0.42, shade(box, 0.7), 0.06)
+    n = max(3, round(wide / 0.95))
+    for k in range(n):
+        m, tall = x + wide * ((k + 0.5) / n - 0.5), 1.15 + 0.5 * (k % 2 == n // 2 % 2)
+        s.hull([(m - 0.17, y + 0.1, z + 0.12), (m + 0.17, y + 0.1, z + 0.12), (m - 0.17, y + 0.1, z + 0.5), (m + 0.17, y + 0.1, z + 0.5), (m, y + tall, z + 0.95)], WHITE)
     return s
 
 
@@ -245,13 +248,16 @@ def greens(v, line, leaves, blooms, reach=0.6, size=0.5, colors=(0x3F7041, 0x8AA
 
 
 def climber(v, x, y, z, high, wide=2.6, leaves=90):
-    """Something green that has gone up the wall."""
+    """Bramble that has gone up the wall: more thorn than leaf."""
     line = [(x, y, z)]
     while line[-1][1] < y + high:
         line.append((x + rng.uniform(-wide, wide) / 2, line[-1][1] + rng.uniform(1.2, 2.4), z + 0.15))
     for a, b in zip(line, line[1:]):
-        pole(v, a, b, 0.09, 0x5B4632, 4, 0.06)
-    return greens(v, line, leaves, leaves // 12, 0.9, 0.42)
+        pole(v, a, b, 0.13, 0x3A2E2A, 5, 0.09)
+        for t in (0.25, 0.6, 0.9):
+            p = np.array(a) + (np.array(b) - a) * t
+            pole(v, p, p + (rng.choice((-1, 1)) * rng.uniform(0.5, 0.9), rng.uniform(0.2, 0.7), 0.35), 0.07, 0x3A2E2A, 4, 0.005)
+    return greens(v, line, leaves // 4, 0, 0.6, 0.4, ((0x34452F), (0x54603A)))
 
 
 def window(s, g, v, x, y, w, h, z, look, arch=0.0, grid=(2, 2), shutters=False, box=False, light=WARM):
@@ -345,6 +351,14 @@ def flight(s, x, z, wide, count, color, rise=SIZE["step"][0], run=SIZE["step"][1
     return s
 
 
+def treads(s, wide, count, color, rise=SIZE["step"][0], run=SIZE["step"][1]):
+    """The same steps with nothing under them: each a slab in the air, drawn to an edge below."""
+    for k in range(count):
+        a, b, y = 0.7 + k * run if k else -0.4, 1.6 + k * run, -k * rise
+        s.hull([(e * wide / 2 * f, y - d, c) for e in (-1, 1) for f, d, p, q in ((1, 0, a, b), (1, 0.14, a, b), (0.86, 0.4, a + 0.25, b - 0.3)) for c in (p, q)], tone(color, 0.05))
+    return s
+
+
 def hood(s, x, y, z, wide, look, out=2.4):
     """A thin wing over a door that leans out from the wall with nothing under it."""
     n = 6
@@ -373,7 +387,7 @@ def balcony(s, v, body, x, y, z, wide, out, look, posts=None, plants=True):
         flowers(s, v, x, y + 0.9, z + out + 0.12, wide * 0.62, look["trim"])
 
 
-def oriel(s, g, v, body, x, y, z, wide, high, out, look, light=WARM, loose=0.0, cap=2.4, w=2.0, h=4.4):
+def oriel(s, g, v, body, x, y, z, wide, high, out, look, light=WARM, loose=0.0, cap=2.4, w=2.0, h=4.4, under=None):
     """A bay that stands out over the street: three faces, a window in each, a stepped foot and a tiled cap. loose is the gap Fate leaves under it."""
     half, inner = wide / 2, wide / 2 - out * 0.62
     plan = [(-half, 0), (-inner, out), (inner, out), (half, 0)]
@@ -401,7 +415,7 @@ def oriel(s, g, v, body, x, y, z, wide, high, out, look, light=WARM, loose=0.0, 
     foot = y - loose
     for k, (a, b, c) in enumerate(((1.0, 0.72, 1.1), (0.72, 0.36, 1.2), (0.36, 0.05, 1.3))):
         top, low = foot - sum((1.1, 1.2, 1.3)[:k]), foot - sum((1.1, 1.2, 1.3)[:k + 1])
-        s.hull([(x + p * f, h_, z + q * f) for f, h_ in ((a * 0.98, top), (b, low)) for p, q in [*plan, (-half, -0.1), (half, -0.1)]], tone(look["stone"], 0.05))
+        s.hull([(x + p * f, h_, z + q * f) for f, h_ in ((a * 0.98, top), (b, low)) for p, q in [*plan, (-half, -0.1), (half, -0.1)]], tone(under or look["stone"], 0.05))
     if loose:
         g.hull([(x + p * 0.86, h_, z + q * 0.86) for h_ in (foot + loose * 0.3, y - loose * 0.3) for p, q in plan], SOFT)
     if cap:
@@ -411,6 +425,7 @@ def oriel(s, g, v, body, x, y, z, wide, high, out, look, light=WARM, loose=0.0, 
             (a, p), (b, q), (c, r), (d, t) = edge[k], edge[k + 1], ridge[k], ridge[k + 1]
             slope(s, None, (x + a, y + high, z + p), (x + b, y + high, z + q), (x + c, y + high + cap, z + r), (x + d, y + high + cap, z + t), look["roof"], 0.4, 0.9, 1.1)
         s.poly([(x + a, y + high - 0.02, z + q) for a, q in edge], [(0, 1, 2, 3)], shade(OAK_DARK, 0.9))
+        s.poly([(x + a, y + high + b, z - 0.02) for a, b in ((edge[0][0], 0), (ridge[0][0], cap), (ridge[3][0], cap), (edge[3][0], 0))], [(0, 1, 2, 3)], look["roof"][2])
 
 
 # ---------------------------------------------------------------- roofs
@@ -496,23 +511,30 @@ def ridge(s, a, b, color, gold=GOLD, ends=True, size=0.42):
     for k in range(n):
         p, q = a + (b - a) * (k + 0.03) / n, a + (b - a) * (k + 0.97) / n
         s.hull([e + w * x + (0, y, 0) for e in (p, q) for x, y in ((-size, -0.25), (size, -0.25), (-size * 0.55, 0.32), (size * 0.55, 0.32))], tone(gold if k % 5 == 2 else color, 0.04))
+        if k % 2 == 0 and n > 3:  # a spine of fins
+            s.hull([p + (q - p) * t + w * x + (0, y, 0) for t, x, y in ((0.1, -0.13, 0.2), (0.1, 0.13, 0.2), (0.9, -0.13, 0.2), (0.9, 0.13, 0.2), (0.95, 0, 1.7))], color)
     if ends:
         for e, way in ((a, -1), (b, 1)):
             finial(s, e + d * way * 0.1, color, gold)
 
 
 def finial(s, at, color=WHITE, gold=GOLD, k=1.0):
-    turned(s, at, [(0.42 * k, 0), (0.3 * k, 0.35 * k), (0.5 * k, 0.75 * k), (0.22 * k, 1.1 * k), (0.12 * k, 2.2 * k), (0, 3.0 * k)], color, 6)
-    turned(s, np.array(at) + (0, 1.05 * k, 0), [(0.3 * k, 0), (0.44 * k, 0.16 * k), (0.3 * k, 0.32 * k)], gold, 6)
+    """A spear with a leaf-shaped blade, set in a brass collar."""
+    at = np.array(at, float)
+    turned(s, at, [(0.42 * k, 0), (0.3 * k, 0.4 * k), (0.16 * k, 1.5 * k)], color, 6)
+    turned(s, at + (0, 0.9 * k, 0), [(0.26 * k, 0), (0.42 * k, 0.16 * k), (0.26 * k, 0.34 * k)], gold, 6)
+    for a, b in ((0.52, 0.13), (0.13, 0.52)):
+        s.hull([at + (x * k, y * k, z * k) for x, y, z in ((0, 1.4, 0), (a, 2.3, 0), (-a, 2.3, 0), (0, 2.3, b), (0, 2.3, -b), (0, 5.4, 0))], color)
 
 
-def horn(s, line, look, wide=0.5, high=0.62, reach=1.6, up=1.9):
-    """A barge board or hip: it follows the roof's edge down, past the eave, and turns up. line runs from the ridge to the eave."""
+def horn(s, line, look, wide=0.62, high=0.8, reach=1.7, up=3.5):
+    """A barge board or hip: it follows the roof's edge down, past the eave, and rises in a tusk. line runs from the ridge to the eave."""
     p = [np.array(q, float) for q in line]
     d = p[-1] - p[-2]
     flat = np.array((d[0], 0, d[2])) / max(math.hypot(d[0], d[2]), 0.01)
-    p += [p[-1] + flat * reach * 0.5 + (0, up * 0.12, 0), p[-1] + flat * reach * 0.9 + (0, up * 0.5, 0), p[-1] + flat * reach + (0, up, 0)]
-    rail(s, p, wide, high, look["horn"], look["key"])
+    e = p[-1]
+    p += [e + flat * reach * 0.6 + (0, up * 0.06, 0), e + flat * reach * 0.95 + (0, up * 0.34, 0), e + flat * reach * 0.8 + (0, up, 0)]
+    rail(s, p, wide, high, look["horn"], look["key"], sharp=0.05)
 
 
 def gable_side(s, body, x, front, back, y, top, look, sag=0.45, ends=(True, True), skip=None, wall=None, over=0.0):
@@ -631,12 +653,57 @@ def taper(shapes, near, far, by):
 F, B = 9.6, -11.4  # front and back walls; bays, balconies and eaves use the rest of the 24 studs
 NARROW, BROAD = 26, 32  # the two widths a house is drawn at
 STONE_PALE, NIGHT, PLINTH = 0xD9D3E4, 0x3C3552, 0x6B6580
+DUSK = 0x443A6B  # the underside of everything that floats: dark, so that the gap shows against the sky
 INDIGOS, VIOLETS, SEAS = (0x453F96, 0x524AA8, 0x3B377F), (0x6A4F9C, 0x7A5CAB, 0x5B4388), (0x35707C, 0x437F88, 0x2C6069)
 MOSS = 0x6F8A4E
 
 
+OUTER = dict(stone=0x7D6A5E, roof=0x6E2F28, slate=0x3E3533, bone=0xC9B792, ember=0xC2561F, dark=0x17110F)  # the town outside the hill wall
+
+
+def outer(color, name=""):
+    """The outer town's scheme over any colour drawn for the city: lavender stone turns to soot and iron, indigo and violet to
+    oxblood, white trim to old bone, Fate's cold light to embers. Wood, brass, leaves and goods keep their own."""
+    r, g, b = (color >> 16) / 255, (color >> 8 & 255) / 255, (color & 255) / 255
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    h *= 360
+    if name.endswith("GLOW") or "_GLOW_" in name:
+        if 150 < h < 320:
+            return shade(OUTER["ember"], 0.8 + 0.4 * v) if v > 0.42 else shade(OUTER["dark"], 0.9 + v)
+        return color
+    if any(k in name for k in ("GOODS", "SIGN", "_SWORD", "_AXE", "_SHIELD", "_HELMET", "GREEN", "LEAVES")):
+        return color
+    if v > 0.82 and s < 0.12:  # what was white
+        return shade(OUTER["bone"], v)
+    if "BLOSSOM" in name and not 60 < h < 170:  # the trees on the plaza have turned
+        return shade(0x97332B, 0.6 + 0.6 * v)
+    if s < 0.45 and 8 < h < 50 and v < 0.6:
+        return color  # already one of the town's own
+    if s < 0.3 and v > 0.3:  # stone and plaster, whatever its tint; a little of the tint stays, so that houses differ
+        lift = 0.62 * v
+        warm = colorsys.hsv_to_rgb((h if h < 60 else 24) / 360, 0.16 + 0.35 * s, lift)
+        return int(warm[0] * 255) << 16 | int(warm[1] * 255) << 8 | int(warm[2] * 255)
+    if 175 < h < 215:
+        return shade(OUTER["slate"], 0.7 + 0.7 * v)
+    if 215 <= h < 345:
+        return shade(OUTER["roof"] if s > 0.38 else OUTER["slate"], 0.45 + 0.95 * v)
+    if v > 0.62 and s < 0.45:  # cream and blush
+        return shade(color, 0.62)
+    return color
+
+
 def look(wall, base, trim, roof, patch=None):
     return dict(wall=wall, wall_stone=base, trim=trim, roof=roof, patch=patch, stone=STONE_PALE, corner=mix(STONE_PALE, base, 0.5), key=GOLD, frame=0xE4DEEA, horn=WHITE)
+
+
+def town(wall, base, trim, roof, patch=None):
+    """look() for a house of the outer town: soot, clay and rust walls, iron frames, roofs of oxblood, rust or black slate. The colours passed in only pick which."""
+    k = (wall >> 16) + (wall >> 8 & 255) * 3 + (wall & 255) * 5
+    walls = (0x5F5551, 0x84694F, 0x736A63, 0x7A5340, 0x8F7C60, 0x665F5C)
+    tiles = {INDIGOS: ((0x6E2F28, 0x7C382D, 0x5A2722), 0x8E4A36), VIOLETS: ((0x74452B, 0x815030, 0x603A26), 0x9A6A3C), SEAS: ((0x453C3A, 0x514644, 0x383130), 0x6E2F28)}
+    roof, odd = tiles[roof]
+    return dict(wall=walls[k % 6], wall_stone=(0x4C4441, 0x574B44, 0x433C3B)[k % 3], trim=(0x5A2620, 0x332D2C)[k % 2], roof=roof, patch=odd if patch else None,
+                stone=0x3B3433, corner=0x3B3433, key=GOLD, frame=0x2F2A29, horn=OUTER["bone"])
 
 
 class House:
@@ -651,6 +718,23 @@ class House:
         self.wide, self.look, self.half, self.edge = wide, colours, wide / 2 - 0.5, wide / 2 - 0.04
         self.y = [0, *np.cumsum(floors)]
         self.door = None
+        self.adrift = {}  # what has come loose: name -> (Shape, motion, the point it moves about)
+
+    def loose(self, name, anim, pivot):
+        """A part that hangs free. With an anim it moves on its own, and then it needs a reason to. A name ending in GLOW is light. Parts that belong together share motion and pivot."""
+        if anim is None:
+            return self.glow if name.endswith("GLOW") else self.skin
+        self.adrift[name] = (Shape(), anim, pivot)
+        return self.adrift[name][0]
+
+    def mark(self):
+        return [(s, len(s.verts)) for s in (self.body, self.skin, self.glow, self.green)]
+
+    def carry(self, marks, yaw, k, at=(0, 0, 0)):
+        """Turn, narrow and move everything drawn since mark(), about the middle of the house."""
+        c, d, mid = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), (F + B) / 2
+        for s, n in marks:
+            s.verts[n:] = [((x * c + (z - mid) * d) * k + at[0], y + at[1], ((z - mid) * c - x * d) * k + mid + at[2]) for x, y, z in s.verts[n:]]
 
     def core(self, x, y, z, color=None):
         self.body.hull([(a, b, c) for a in x for b in y for c in z], self.look["wall"] if color is None else color)
@@ -787,7 +871,53 @@ def back_wall(wide, floors, k, door=True):
     return s, g, v
 
 
-def round_tower(h, c, r, high, roof, n=10, sills=(10.8, 19.6), band=7.4, hung=None):
+def adrift(kit, key, h):
+    """Meshes for the loose parts of a house, each with its own motion; returns their names."""
+    names = []
+    for tag, (s, anim, pivot) in h.adrift.items():
+        kit.mesh(f"{key}_{tag}", s if tag.endswith("GLOW") else settle_(s), solid=False, anim=anim, pivot=tuple(map(float, pivot)))
+        names.append(f"{key}_{tag}")
+    return names
+
+
+def ring(s, at, r, thick, color=BRASS, sides=24, studs=6):
+    """A level brass hoop with a few studs on it, so that one can see it turn."""
+    p = [(math.sin(a), math.cos(a)) for a in np.arange(sides) * 2 * math.pi / sides]
+    s.poly([(at[0] + a * (r + q), at[1] + y, at[2] + c * (r + q)) for q, y in ((-thick, 0), (0, thick * 0.6), (thick, 0), (0, -thick * 0.6)) for a, c in p],
+           [(j * sides + i, j * sides + (i + 1) % sides, (j + 1) % 4 * sides + (i + 1) % sides, (j + 1) % 4 * sides + i) for j in range(4) for i in range(sides)], color)
+    for k in range(studs):
+        a = 2 * math.pi * k / studs
+        x, z = at[0] + math.sin(a) * r, at[2] + math.cos(a) * r
+        s.hull([(x, at[1] + thick * 2.6, z), (x, at[1] - thick * 2.6, z), *[(x + b * thick * 1.5, at[1], z + c * thick * 1.5) for b, c in ((1, 0), (-1, 0), (0, 1), (0, -1))]], WHITE)
+    return s
+
+
+def keel(s, x, z, y, deep, color, share=0.12, steps=2):
+    """The underside of something that floats: it draws in, step by step, to a blunt point. x and z are the edges of what it carries."""
+    mx, mz = (x[0] + x[1]) / 2, (z[0] + z[1]) / 2
+    for k in range(steps):
+        a, b = 1 - (1 - share) * k / steps - 0.03 * k, 1 - (1 - share) * (k + 1) / steps
+        s.hull([(mx + (p - mx) * f, y - deep * h, mz + (q - mz) * f) for f, h in ((a, k / steps), (b, (k + 1) / steps)) for p in x for q in z], shade(color, 1 - 0.1 * k))
+    return s
+
+
+def tiers(h, c, r, y, high, k, n=10):
+    """A cap that has come apart into three, one hanging over the other."""
+    cuts, lift = ((1.0, 0.60, 0.0, 0.34), (0.66, 0.32, 0.36, 0.68), (0.38, 0.0, 0.70, 1.0)), (0, 1.7, 3.4)
+    for j, ((a, b, t0, t1), up) in enumerate(zip(cuts, lift)):
+        s = h.skin if j == 0 else h.loose(f"TIER_{j}", None, None)
+        y0, y1 = y + up + high * t0, y + up + high * t1
+        p, q = ([(c[0] + math.sin(t) * w, e, c[1] + math.cos(t) * w) for t in (np.arange(n) + 0.5) * 2 * math.pi / n] for w, e in ((r * a, y0), (r * b, y1)))
+        for i in range(n):
+            slope(s, None, p[i], p[(i + 1) % n], q[i], q[(i + 1) % n], k["roof"], 0.18, 1.35, 1.5, patch=k["patch"], under=k["roof"][2])
+        turned(s, (c[0], y0 - 0.34, c[1]), [(r * a * 0.5, -0.5 if j else 0), (r * a, 0.16), (r * a + 0.1, 0.34), (r * a * 0.9, 0.44)], (lambda i, _: (k["stone"], k["stone"], BRASS)[i]) if j == 0 else (lambda i, _: (DUSK, BRASS, BRASS)[i]), n, yaw=180 / n)
+        if b:
+            turned(s, (c[0], y1 - 0.1, c[1]), [(r * b + 0.1, 0), (r * b + 0.05, 0.3), (r * b * 0.4, 0.45)], k["stone"], n, yaw=180 / n)
+        else:
+            finial(s, (c[0], y1 - 0.5, c[1]), k["horn"], k["key"], 1.3)
+
+
+def round_tower(h, c, r, high, roof, n=10, sills=(10.8, 19.6), band=7.4, hung=None, apart=False):
     """A tower on a house's front, from below the ground to a pointed roof; its back third is inside the house and not drawn.
     hung is the height it hangs from instead, on stones that step out of the wall, where a room must stay clear under it."""
     k, face = h.look, 2 * r * math.sin(math.pi / n)
@@ -820,4 +950,6 @@ def round_tower(h, c, r, high, roof, n=10, sills=(10.8, 19.6), band=7.4, hung=No
     # The cap has lifted off its tower. A brass crown stands in the gap and does not reach it.
     turned(h.skin, (c[0], high - 0.02, c[1]), [(r + 0.1, 0), (r + 0.1, 0.2), (r * 0.55, 0.35)], k["stone"], n, yaw=180 / n)
     turned(h.skin, (c[0], high + 0.3, c[1]), [(r * 0.5, 0), (r * 0.62, 0.9), (r * 0.5, 0.95)], BRASS, n)
+    if apart:
+        return tiers(h, c, r + 0.9, high + 1.7, roof, k, n)
     cone(h.skin, h.body, (c[0], high + 1.7, c[1]), r + 0.9, roof, k)

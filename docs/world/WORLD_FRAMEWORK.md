@@ -93,6 +93,9 @@ are light on a low base, bridges switch off, power runs overhead. Each town bend
 
 The table is a proposal. Flat colour and simple shapes stay as in `ART_DIRECTION.md`.
 
+**Since 2026-12-28 layers 3 to 7 stand 24 studs higher, on a cliff** (`RAISE` in `castle_hill.py`). Under it runs the Scar, bare ground that stays bare, and one
+causeway is the only way up. The owner has asked for the castle's own layout (layers 5 to 7) to be reworked.
+
 **The layered city (owner agreed 2026-12-24, walked it the same day: "Yes, keep it").** All of it is modelled
 (`props/city_wayhaven*.py`). The owner on the outline before it: "just a town encompassed by a wall
 with another wall into the castle. it has no layers. it doesnt read as a kingdom. it needs a proper path and protection for the castle." So the
@@ -107,9 +110,9 @@ level, radius and angle, and both the land and the outline read them from there.
 | 2 Upper city | 262 to 300 | Guilds, nobles, council | Dark stone wall, one gate |
 | 3 Parade ground | 265 | Open on purpose | Nowhere to hide |
 | 4 Bridge fort | 296 | Its own rock in the chasm, with a turn inside | Two bridges of light that can switch off |
-| 5 Outer ward | 312 | Barracks, wardens, armoury, smith, mounts, stores, training yard | Pale wall on the castle rock, over a chasm with water |
-| 6 Inner ward | 346 | Fate shrine, royal rooms, gardens | White wall. Its gate is round the back, up a ramp under that wall |
-| 7 Citadel | 372 | Great hall, throne, gallery, spire in floating pieces 340 high | The last stair |
+| 5 Outer ward | 336 | Barracks, wardens, armoury, smith, mounts, stores, training yard | Pale wall on the castle rock, over a chasm with water |
+| 6 Inner ward | 370 | Fate shrine, royal rooms, gardens | White wall. Its gate is round the back, up a ramp under that wall |
+| 7 Citadel | 396 | Great hall, throne, gallery, spire in floating pieces 340 high | The last stair |
 
 - **The way in:** plaza to throne is 61 seconds walking (measured in play), 112 studs of climb, three gates out of line with each other.
 - **Two light lifts** join the parade ground and the inner ward for people who come often. In the real game they should open only after a

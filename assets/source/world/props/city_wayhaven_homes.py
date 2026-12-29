@@ -16,10 +16,11 @@ import castle_hill as hill  # prop_tools puts the continent folder on the path
 import townhouse as th
 from city_wayhaven import DARK, GOLD, INDIGO, LIGHT, PALE, STONE, VIOLET, crystal, hoop, horn, tone
 from fittings import (BRASS, OAK, OAK_DARK, arch_line, barrel, basket, bed, block, candle, chair, chest, crate, helmet, lantern,
-                      loaf, logs, mug, pieces, plate, put, rug, sack, shield, shelves, stool, sword, table, things, tree_of, workbench)
+                      loaf, logs, mug, pieces, plate, put, rug, sack, shield, shelves, stool, sword, table, things, tree_of, turned, workbench)
 from sculpt_tools import mix
 from town_wayhaven import lathe, shade, star
-from townhouse import B, BROAD, F, GROUND, INDIGOS, NARROW, SEAS, UPPER, VIOLETS, House, look
+from townhouse import B, BROAD, F, GROUND, INDIGOS, NARROW, SEAS, UPPER, VIOLETS, House
+from townhouse import town as look
 
 MIST, CLOTH, BLOOM = 0xC3C9E0, 0xB65C78, 0xB06FB4
 ZF = 10.4  # front wall of a shrine
@@ -338,7 +339,7 @@ def dormer_home(k, plan=None):
 
 
 def turret_home(k, plan=None):
-    """A round tower stands in its corner."""
+    """A round tower stands in its corner. Its cap has come apart, and the pieces go on turning."""
     h = House(NARROW, k, (GROUND, UPPER), plan)
     h.footing()
     h.low(-5.2, [(-10.6, 1.7, 4.0, 0.9, False), (1.6, 3.2, 4.0, 1.2, True)])
@@ -348,13 +349,13 @@ def turret_home(k, plan=None):
     h.band(y, proud=0.6)
     f = th.gable_side(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, top, k)
     th.eaves(h.skin, f(0, 0), f(0.62, 0), k, 0.04, h.y[2] - 1)
-    th.round_tower(h, (8.0, F - 2.6), 4.55, y + 7.2, 12.5)
+    th.round_tower(h, (8.0, F - 2.6), 4.55, y + 7.2, 12.5, apart=True)
     th.chimney(h.skin, h.glow, -8.5, -4, y + 5, 7.5, k)
     return h
 
 
 def oriel_home(k, plan=None):
-    """Three floors, a bay that nothing holds, and a roof with four slopes."""
+    """Three floors and a roof with four slopes. Its bay drifted off the wall; the family still sits in it."""
     h = House(NARROW, k, (GROUND, UPPER, UPPER - 1), plan)
     h.footing()
     h.low(-7.4, [(4.6, 3.4, 4.0, 1.2, True), (-1.2, 1.7, 4.0, 0.9, False)])
@@ -362,7 +363,15 @@ def oriel_home(k, plan=None):
     h.high(1, [(-7.4, 3.0, 4.4, 1.1, True, False)])
     h.high(2, [(-7.4, 3.0, 3.9, 0, False, True), (-1.6, 2.2, 3.9, 0, False, False)])
     h.band(h.y[2] + 0.05, proud=0.34, high=0.55)
-    th.oriel(h.skin, h.glow, h.green, h.body, 5.4, h.y[1] + 1.6, F, 8.6, 12.6, 2.6, k, loose=0.9, h=4.0, w=2.6)
+    for q in (h.y[1] + 2.7, h.y[2] + 2.7):  # where it was, two tall openings
+        th.window(h.skin, h.glow, h.green, 5.4, q, 3.2, 3.9, F, k, 1.2)
+    bay, lit, plants = Shape(), Shape(), Shape()
+    th.oriel(bay, lit, plants, bay, 0, h.y[1] + 2.4, 0, 8.2, 12.2, 2.6, k, h=4.0, w=2.6, under=th.DUSK)
+    for s in (bay, lit):  # turned a little away from the house it left
+        s.verts = [(5.6 + x * 0.985 - z * 0.174, y, F + 3.2 + z * 0.985 + x * 0.174) for x, y, z in s.verts]
+    h.skin.add(bay), h.glow.add(lit)
+    for q in (h.y[1] + 1.7, h.y[2] + 1.7):  # one slab to step across by
+        h.skin.hull([(5.4 + a * f, q - d, F + z) for f, d in ((1.3, 0), (0.7, 0.6)) for a in (-1, 1) for z in (0.6, 1.9)], th.DUSK)
     y = h.y[3]
     h.band(y, proud=0.6)
     th.hip(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 10.5, k, 0.34)
@@ -405,35 +414,39 @@ def terrace_home(k, plan=None):
 
 
 def split_home(k, plan=None):
-    """The top of it came away one night and has stayed put since. The people who live there did not move out."""
+    """The top of it let go one night, turned a little, and has stayed there since. The people who live in it did not move out."""
     h = House(NARROW, k, (GROUND, UPPER, UPPER - 1), plan)
+    s, e = h.skin, h.half
     h.footing()
     h.low(6.8, [(-6.2, 5.0, 4.0, 1.7, True)])
     h.band(h.y[1] + 0.05)
     h.high(1, [(-8.2, 2.8, 4.2, 0, False, True), (0, 2.8, 4.2, 0, False, True), (8.2, 2.8, 4.2, 0, False, True)])
-    gap, y = 1.9, h.y[2]
-    r = np.random.default_rng(4)
-    h.core((-h.half, h.half), (y, y + 0.3), (B, F), k["wall_stone"])
-    for x in np.arange(-h.half, h.half - 1, 1.55):  # the broken edge on both sides, and what hangs between
-        a, b = r.uniform(0.1, 0.75), r.uniform(0.1, 0.7)
-        th.slip(h.skin, x + 0.03, x + 1.5, y - 0.5, y + a, F - 0.1, 0.5, tone(k["wall_stone"]))
-        th.slip(h.skin, x + 0.03, x + 1.5, y + gap - b, y + gap + 0.4, F - 0.1, 0.5, tone(k["wall_stone"]))
-        if r.random() < 0.45:
-            h.skin.box((x + 0.7, y + gap / 2 + r.uniform(-0.2, 0.2), F + r.uniform(-1.5, 1.2)), (r.uniform(0.4, 0.9), 0.4, 0.6), tone(k["wall_stone"]), *r.uniform(-40, 40, 3))
-    h.glow.hull([(a, b, c) for a in (-h.half + 0.9, h.half - 0.9) for b in (y + 0.7, y + gap - 0.5) for c in (B + 1, F - 1)], th.SOFT)
+    y, gap, mid = h.y[2], 6.4, (F + B) / 2
+    h.band(y, proud=0.6)
+    h.core((-e, e), (y, y + 0.7), (B, F), k["stone"])
+    h.body.hull([(x * w, q, mid + z * w) for q, w in ((y + 0.7, 7.0), (y + 1.9, 1.0)) for x in (-1, 1) for z in (-0.8, 0.8)], th.DUSK)
+    th.ring(h.loose("RING", None, (0, y + 2.6, mid)), (0, y + 2.6, mid), 9.4, 0.42)
+    marks = h.mark()
     h.y = [v + (gap if n > 1 else 0) for n, v in enumerate(h.y)]
+    y = h.y[2]
+    th.keel(h.body, (-e, e), (B, F), y, 4.2, th.DUSK, 0.08, 3)
     h.high(2, [(-7.4, 3.0, 3.9, 1.0, True, False), (0, 3.0, 3.9, 1.0, True, False), (7.4, 3.0, 3.9, 1.0, True, False)])
+    h.band(y, proud=0.5)
+    rear, lit = Shape(), Shape()
+    for x in (-6, 6):
+        th.window(rear, lit, None, x, y + 2.7, 2.8, 3.9, 0, k, 1.0)
+    put(s, rear, (0, 0, B), 180), put(h.glow, lit, (0, 0, B), 180)
     y = h.y[3]
     h.band(y, proud=0.6)
-    f = th.gable_side(h.skin, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 10.5, k)
-    th.eaves(h.skin, f(0, 0), f(1, 0), k)
-    th.dormer(h.skin, h.glow, h.body, 0, y + 1.4, F - 1.2, 0, 5.4, 4.6, k, round_=True)
-    th.chimney(h.skin, h.glow, 9.4, -4, y + 4, 8, k)
+    f = th.gable_side(s, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 10.5, k)
+    th.eaves(s, f(0, 0), f(1, 0), k)
+    th.dormer(s, h.glow, h.body, 0, y + 1.4, F - 1.2, 0, 5.4, 4.6, k, round_=True)
+    h.carry(marks, 9, 0.86, (0, 0, 1.0))
     return h
 
 
 def arcade_home(k, plan=None):
-    """A walk under arches, and the house over it."""
+    """A walk under arches, and the house over it. The two middle pillars never reach the ground."""
     h = House(BROAD, k, (GROUND, UPPER), plan)
     s, g, v, e = h.skin, h.glow, h.green, h.half
     h.footing()
@@ -451,10 +464,16 @@ def arcade_home(k, plan=None):
     piers, half = (-e, -e / 3, e / 3, e), (2 * e / 3 - 1.7) / 2
     for x in piers:
         a, b = max(-e, x - 0.85), min(e, x + 0.85)
-        h.core((a, b), (0, GROUND - 1.5), (F - 1.7, F), k["wall_stone"])
-        th.slip(s, a - 0.05, b + 0.05, 0.03, 5.8, F, 0.3, k["stone"], 0.16)
-        for y in (0.7, 5.3):
+        hangs = abs(x) < e - 1
+        h.core((a, b), (4.9 if hangs else 0, GROUND - 1.5), (F - 1.7, F), k["wall_stone"])
+        th.slip(s, a - 0.05, b + 0.05, 4.95 if hangs else 0.03, 5.8, F, 0.3, k["stone"], 0.16)
+        for y in () if hangs else (0.7, 5.3):
             th.slip(s, a - 0.09, b + 0.09, y, y + 0.26, F, 0.4, BRASS, 0.06)
+        if hangs:  # it stops short and comes to a point; a brass plate marks where it ought to stand
+            m = (a + b) / 2
+            h.body.hull([(m + p, y, F - 0.85 + q) for y, w in ((4.9, 0.85), (4.4, 0.7), (2.9, 0.02)) for p in (-w, w) for q in (-w, w)], th.DUSK)
+            turned(s, (m, 4.75, F - 0.85), [(1.02, 0), (1.2, 0.18), (1.02, 0.36)], BRASS, 8, yaw=22.5)
+            turned(s, (m, 0.02, F - 0.85), [(1.0, 0), (0.9, 0.09), (0.5, 0.09), (0.42, 0.04)], BRASS, 10)
     for a, b in zip(piers, piers[1:]):
         m = (a + b) / 2
         line = arch_line(half + 0.05, 6.0, 2.9, 5, 0.35)
@@ -481,7 +500,7 @@ def arcade_home(k, plan=None):
 
 
 def twin_home(k, plan=None):
-    """Two gables of different heights, one family."""
+    """Two gables, one family. The smaller one floats over the terrace it left behind."""
     h = House(BROAD, k, (GROUND, UPPER), plan)
     s, g, v, e = h.skin, h.glow, h.green, h.half
     h.footing()
@@ -503,17 +522,29 @@ def twin_home(k, plan=None):
     edge = th.gable_front(s, h.body, (-h.edge, left + 0.9), front, B, y + 6.4, y + 17.6, k, 0.5)
     th.plaster(s, (-e, left), (y + 6.4, y + 6.5), front + 0.03, k["wall"], 2.6, edge)
     th.porthole(s, g, (left - e) / 2, y + 11.2, 1.1, front, k)
-    edge = th.gable_front(s, h.body, (left - 0.2, h.edge), front - 0.4, B, y, y + 9.6, k, 0.45)
-    th.plaster(s, (left, e), (y, y + 0.1), front - 0.36, k["wall"], 2.6, edge)
-    th.porthole(s, g, (left + e) / 2, y + 3.4, 1.3, front - 0.4, k)
     h.band(y + 0.2, front, 0.36, 0.5)
-    th.chimney(s, g, 9.4, -6, y + 4, 9, k)
+    # The smaller gable is a room that went up one day. Where it stood there is a terrace now.
+    h.core((left, e), (y, y + 0.35), (B, front), k["stone"])
+    m, w, up, a, b = (left + e) / 2, (e - left) / 2 - 1.1, y + 9.0, front - 0.6, -2.6
+    at = (m, up + 3, (a + b) / 2)
+    attic, lit = h.loose("ATTIC", None, at), h.loose("ATTIC_GLOW", None, at)
+    attic.hull([(x, q, z) for x in (m - w, m + w) for q in (up, up + 4.6) for z in (b, a)], k["wall"])
+    th.keel(attic, (m - w, m + w), (b, a), up, 4.4, th.DUSK, 0.06, 3)
+    th.course(attic, m - w, m + w, up - 0.1, 0.7, a, 0.3, k["stone"])
+    for x, side in ((m - w, -1), (m + w, 1)):
+        th.quoins(attic, x, (up + 0.6, up + 4.6), a, k["corner"], side, 1.0)
+    edge = th.gable_front(attic, attic, (m - w - 0.7, m + w + 0.7), a, b, up + 4.6, up + 11.4, k, 0.45, 0.8)
+    th.window(attic, lit, None, m, up + 1.6, 3.0, 3.0, a, k, 1.3)
+    rail_ = [(left + 0.6, front - 0.5), (e - 0.5, front - 0.5)]
+    for x in np.linspace(rail_[0][0], rail_[1][0], 6):
+        th.pole(s, (x, y + 0.35, front - 0.5), (x, y + 2.7, front - 0.5), 0.12, k["stone"], 5, 0.07)
+    th.pole(s, (rail_[0][0], y + 2.5, front - 0.5), (rail_[1][0], y + 2.5, front - 0.5), 0.12, BRASS, 5)
     th.climber(v, -15.0, -0.5, F + 0.4, 12, 1.4)
     return h
 
 
 def mansard_home(k, plan=None):
-    """Steep below and flat on top, with round windows; the upper half of its roof hangs on a breath of light."""
+    """Steep below and flat on top, with round windows; the upper half of its roof rides in the air over a turning ring."""
     h = House(BROAD, k, (GROUND, UPPER), plan)
     s, g, v, e = h.skin, h.glow, h.green, h.half
     h.footing()
@@ -530,8 +561,11 @@ def mansard_home(k, plan=None):
         th.horn(s, [f(0, t) for t in np.linspace(1, 0, 5)], k, 0.5, 0.5, 1.2, 1.4)
     h.body.poly([(-h.edge + q, y + 8.2, F - q), (h.edge - q, y + 8.2, F - q), (h.edge - q, y + 8.2, B + q), (-h.edge + q, y + 8.2, B + q)], [(0, 1, 2, 3)], k["trim"])
     th.course(s, -h.edge + q, h.edge - q, y + 7.9, 0.6, F - q, 0.4, k["stone"], gold=k["key"])
-    g.hull([(a, b, c) for a in (-h.edge + q + 0.8, h.edge - q - 0.8) for b in (y + 8.5, y + 9.2) for c in (B + q + 0.8, F - q - 0.8)], th.SOFT)
-    th.hip(s, h.body, (-h.edge + q - 0.5, h.edge - q + 0.5), F - q + 0.6, B + q - 0.6, y + 9.6, y + 15, k, 0.5, 0.35)
+    mid = (0, y + 11, (F + B) / 2)
+    top = h.loose("TOP", None, mid)
+    th.keel(top, (-h.edge + q - 0.2, h.edge - q + 0.2), (B + q - 0.3, F - q + 0.3), y + 13.2, 2.6, th.DUSK, 0.3, 2)
+    th.hip(top, top, (-h.edge + q - 0.5, h.edge - q + 0.5), F - q + 0.6, B + q - 0.6, y + 13.2, y + 18.6, k, 0.5, 0.35, under=False)
+    th.ring(h.loose("TOP_RING", None, (mid[0], y + 10.0, mid[2])), (mid[0], y + 10.0, mid[2]), 8.4, 0.38)
     th.eaves(s, (-h.edge, y, F + 1.2), (h.edge, y, F + 1.2), k, 0.97, y - 1)
     for x in (-10, 0, 10):
         th.dormer(s, g, h.body, x, y + 1.2, F - 0.4, 3, 4.6, 4.6, k, round_=x == 0)
@@ -643,10 +677,10 @@ def furnish(kind, k):
 
 
 # ---------------------------------------------------------------- life at the doorsteps
-def end_wall():
+def end_wall(k=None):
     """For a side wall with no neighbour: its lower two floors as the front has them, drawn on z = 0, 21 studs wide."""
     s, g, v = Shape(), Shape(), Shape()
-    k = look(0xCFC6DA, 0x9A93AE, 0x4B3F7E, INDIGOS)
+    k = k or look(0xCFC6DA, 0x9A93AE, 0x4B3F7E, INDIGOS)
     e = (F - B) / 2 - 0.05
     holes = [th.window(s, g, v, x, 3.0, 2.8, 4.0, 0, k, 1.0, box=x < 0, shutters=x > 0) for x in (-5.2, 5.0)]
     th.stones(s, (-e + 0.9, e - 0.9), (0, GROUND - 0.7), 0, k["wall_stone"], holes=holes, mossy=0x6F8A4E)
@@ -691,27 +725,6 @@ def bench():
         block(s, (0, 1.2, -0.6 + i * 0.42), (5.4, 0.15, 0.36), tone(OAK), 0.04)
     for i in range(3):
         block(s, (0, 1.75 + i * 0.44, -0.86 - i * 0.1), (5.4, 0.36, 0.13), tone(OAK), 0.04, pitch=-12)
-    return s
-
-
-def bunting(long=17):
-    """Little flags on a line across an alley, along X, tied at y = 0."""
-    s, n = Shape(), 16
-    pts = [(long * (k / n - 0.5), -2.2 * math.sin(math.pi * k / n), 0) for k in range(n + 1)]
-    for k, (a, b) in enumerate(zip(pts, pts[1:])):
-        th.pole(s, a, b, 0.05, 0x7A6A5A, 3)
-        m, c = (np.array(a) + b) / 2, (0x4B467F, 0xA8627C, 0xE2D9C6, 0x6D559A, 0x3F7480)[k % 5]
-        s.poly([m + (-0.42, 0, 0), m + (0.42, 0, 0), m + (0, -1.05, 0.08)], [(0, 2, 1), (0, 1, 2)], c)
-    return s
-
-
-def washing(long=17):
-    s = Shape()
-    th.pole(s, (-long / 2, 0, 0), (0, -0.8, 0), 0.05, 0x7A6A5A, 3), th.pole(s, (0, -0.8, 0), (long / 2, 0, 0), 0.05, 0x7A6A5A, 3)
-    for x, w, h, c in ((-6.4, 1.5, 2.2, 0xE9DFCC), (-4.6, 1.2, 1.5, 0xA8627C), (-2.6, 1.9, 2.6, 0xC9CEDD), (-0.4, 1.0, 1.4, 0x6D559A), (1.6, 2.1, 2.4, 0xE9DFCC), (4.0, 1.1, 1.7, 0x3F7480), (5.8, 1.3, 1.9, 0xD9C6A0)):
-        y = -0.8 + abs(x) * 1.6 / long
-        p = [(x + (i / 4 - 0.5) * w, y - h * j, 0.1 * math.sin(i * 1.9 + j) * (0.4 + j)) for j in (0, 1) for i in range(5)]
-        s.poly(p, [f for i in range(4) for f in ((i, 5 + i, 6 + i, 1 + i), (1 + i, 6 + i, 5 + i, i))], [shade(c, 0.94 + 0.08 * (i % 2)) for i in range(4) for _ in (0, 1)])
     return s
 
 
@@ -776,11 +789,12 @@ def choose(r, used):
 
 def main():
     kit, parts = Set("city_wayhaven_homes"), {}
+    kit.grade = th.outer  # the outer town has its own colours
     House.lit_back = False
     for i, c in enumerate(DOORS):
         kit.mesh(f"WM_DOOR_{i + 1}", th.leaf_(c))
     steps = Shape()
-    th.flight(steps, 0, 0, 6.3, 9, th.STONE_PALE)
+    th.treads(steps, 6.3, 9, th.STONE_PALE)
     kit.mesh("WM_STEPS", steps)
 
     def build(name, k, plan=None, tag=""):
@@ -789,11 +803,11 @@ def main():
         if key not in parts:
             th.reseed(len(parts) + 11)
             h = HOMES[name][0](LOOKS[name][k], plan)
-            shapes = [h.body, h.skin, h.glow, h.green, h.room, h.inner_glow]
+            shapes = [h.body, h.skin, h.glow, h.green, h.room, h.inner_glow, *(s for s, *_ in h.adrift.values())]
             th.taper(shapes, F, B, 0.06)
             made = pieces(kit, f"{key}_WALLS", h.body)
             made += pieces(kit, f"{key}_SKIN", th.settle_(h.skin, tree_of([h.body], -3)), solid=False)
-            made += pieces(kit, f"{key}_GLOW", h.glow, solid=False)
+            made += pieces(kit, f"{key}_GLOW", h.glow, solid=False) + th.adrift(kit, key, h)
             if h.green.verts:
                 made += pieces(kit, f"{key}_GREEN", h.green, solid=False)
             if h.room.verts:
@@ -821,14 +835,14 @@ def main():
     backs = {}
 
     def back(r, door):
-        key = (NARROW if r["wide"] <= 28 else BROAD, 3 if r["design"] in ("ORIEL", "SPLIT") else 2, door)
+        key = (NARROW if r["wide"] <= 28 else BROAD, 3 if r["design"] == "ORIEL" else 2, door)
         if key not in backs:
             name = f"WM_BACK_{'NB'[key[0] == BROAD]}{key[1]}{'D' if door else ''}"
             s, g, v = th.back_wall(*key[:2], look(0xCFC6DA, 0x9A93AE, 0x4B3F7E, INDIGOS), door)
             backs[key] = pieces(kit, name, th.settle_(s), solid=False) + pieces(kit, f"{name}_GLOW", g, solid=False) + pieces(kit, f"{name}_GREEN", v, solid=False)
         return backs[key]
 
-    kit.mesh("WM_DIAL", hoop(2.3, 0.3, 6, color=BRASS, flat=False, sides=24), solid=False, anim="Roll")  # turns slowly round the point of a gable
+    kit.mesh("WM_DIAL", hoop(2.3, 0.3, 6, color=BRASS, flat=False, sides=24), solid=False)  # turns slowly round the point of a gable
 
     s, g, v = end_wall()
     kit.mesh("WM_END", th.settle_(s), solid=False)
@@ -844,11 +858,11 @@ def main():
     kit.mesh("WM_SHRINE_GLOW", shrine_light(), solid=False)
     kit.mesh("WM_SHRINE_ROOF", crown(eaves(16.4, 15, 11.9), 9.5, (0.34, 0.3), (INDIGO, VIOLET), 2, 1.6, swoop=0.5, tips=False))
     o = [(math.sin(t) * 7, math.cos(t) * 7) for t in np.radians(np.arange(-180, 180, 30))]
-    kit.mesh("WM_SHRINE_SPIRE", crown(o, 13, (0.04, 0.04), (VIOLET, INDIGO), 3, 0, swoop=0.2), solid=False, anim="Float")
-    kit.mesh("WM_SHRINE_RING", hoop(6.2, 0.7, 8, flat=False, sides=28), solid=False, anim="Roll")
-    kit.mesh("WM_SYMBOL", symbol(), solid=False, anim="Hover")
+    kit.mesh("WM_SHRINE_SPIRE", crown(o, 13, (0.04, 0.04), (VIOLET, INDIGO), 3, 0, swoop=0.2), solid=False)
+    kit.mesh("WM_SHRINE_RING", hoop(6.2, 0.7, 8, flat=False, sides=28), solid=False)
+    kit.mesh("WM_SYMBOL", symbol(), solid=False)
     kit.mesh("WM_BOWL", bowl())
-    kit.mesh("WM_WATCH_GLOW", crystal(2.6, 9), solid=False, anim="Hover", effect="Lamp")
+    kit.mesh("WM_WATCH_GLOW", crystal(2.6, 9), solid=False, effect="Lamp")
     for part, at in dict(WM_SHRINE_LEFT=(0, 0, 0), WM_SHRINE_RIGHT=(0, 0, 0), WM_SHRINE_BACK=(0, 0, 0), WM_SHRINE_GLOW=(0, 0, 0), WM_SHRINE_ROOF=(0, 22.9, 0), WM_SYMBOL=(0, 11.4, -7.4), WM_SHRINE_RING=(0, 11.4, -7.4), WM_BOWL=(0, 0.02, -1)).items():
         kit.fit("WM_SHRINE_FLOOR", part, at)
 
@@ -859,8 +873,6 @@ def main():
     kit.fit("WM_PLANTER", "WM_PLANTER_GREEN")
     kit.mesh("WM_BENCH", bench())
     kit.mesh("WM_BARREL", barrel(Shape(), (0, 0, 0)))
-    kit.mesh("WM_BUNTING", bunting(), solid=False, anim="Sway")
-    kit.mesh("WM_WASHING", washing(), solid=False, anim="Sway")
 
     every = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))["rows"]
     every = [r for r in every if r["row"] == "lower rows"]
@@ -941,14 +953,6 @@ def main():
             p, q = spot(r, x, (F + 1.9) * scale), spot(r, x, (F + 3.4) * scale)
             if abs(ground(*p) - ground(*q)) < 0.8:
                 kit.place(what, *p, r["yaw"], sink=0.06)
-    strung = 0
-    for a in homes:
-        b = a["alley"].get(1)
-        if b:
-            p, q = np.array(spot(a, a["wide"] / 2 - 0.3, 6)), np.array(spot(b, -b["wide"] / 2 + 0.3, 6))
-            long, y = float(np.hypot(*(q - p))), max(ground(*p), ground(*q)) + 14
-            kit.place(("WM_BUNTING", "WM_WASHING")[strung % 2], *((p + q) / 2), math.degrees(math.atan2(-(q - p)[1], (q - p)[0])), y=y, scale=round(long / 17, 3))
-            strung += 1
     kit.free(*[m for m in kit.meshes if m not in ("WM_PLANTER", "WM_BENCH", "WM_BARREL")])  # they stand at the heights worked out here
     kit.finish()
 

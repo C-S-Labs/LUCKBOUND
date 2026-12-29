@@ -321,9 +321,9 @@ def tower_kit(kit, name, radius, high, foot):
     k = radius / 11
     kit.mesh(name, tower(radius, high, foot))
     kit.mesh(f"{name}_SLIT_GLOW", slits(radius, high), solid=False)
-    kit.mesh(f"{name}_CORE_GLOW", crystal(3.6 * k, 15 * k), solid=False, anim="Hover", effect="Glow")
-    kit.mesh(f"{name}_RING", hoop(radius * 1.05, 1.1 * k), solid=False, anim="Spin")
-    kit.mesh(f"{name}_ROOF", roof(radius * 1.12), solid=False, anim="Float")
+    kit.mesh(f"{name}_CORE_GLOW", crystal(3.6 * k, 15 * k), solid=False, effect="Glow")
+    kit.mesh(f"{name}_RING", hoop(radius * 1.05, 1.1 * k), solid=False)
+    kit.mesh(f"{name}_ROOF", roof(radius * 1.12), solid=False)
     kit.fit(name, f"{name}_SLIT_GLOW")
     kit.fit(name, f"{name}_CORE_GLOW", (0, high * 1.08, 0))
     kit.fit(name, f"{name}_RING", (0, high * 1.31, 0))
@@ -352,12 +352,12 @@ def main():
     kit.mesh("WC_ARCH_RIGHT", arch(1))
     kit.mesh("WC_CURTAIN_GLOW", curtain(), solid=False, effect="Glow")
     kit.mesh("WC_ROSE", rose(7.5), solid=False)
-    kit.mesh("WC_ROSE_RING", hoop(10.6, 1.1, 8, flat=False), solid=False, anim="Roll")
+    kit.mesh("WC_ROSE_RING", hoop(10.6, 1.1, 8, flat=False), solid=False, anim="Strike")
     kit.mesh("WC_FORT_FLOOR", fort_floor())
     kit.mesh("WC_FORT_MARK", fort_mark(), solid=False)
-    kit.mesh("WC_FORT_CRYSTAL_GLOW", crystal(3.4, 15), solid=False, anim="Hover", effect="Glow")
-    kit.mesh("WC_FORT_RING", hoop(9, 0.9), solid=False, anim="Spin")
-    kit.mesh("WC_BRIDGE_RING", hoop(19, 1.7, 12, flat=False, sides=44), solid=False, anim="Roll")
+    kit.mesh("WC_FORT_CRYSTAL_GLOW", crystal(3.4, 15), solid=False, effect="Glow")
+    kit.mesh("WC_FORT_RING", hoop(9, 0.9), solid=False)
+    kit.mesh("WC_BRIDGE_RING", hoop(19, 1.7, 12, flat=False, sides=44), solid=False)
 
     # The outer wall: a tower every sixth piece, and the gate where the bridge arrives.
     n = 0
@@ -376,7 +376,7 @@ def main():
     for mesh in ("WC_ARCH_LEFT", "WC_ARCH_RIGHT", "WC_CURTAIN_GLOW"):
         put(mesh, gate, yaw, hill.OUTER_Y)
     put("WC_ROSE", gate + way * 8, yaw, hill.OUTER_Y + 58)
-    put("WC_ROSE_RING", gate + way * 9.4, yaw, hill.OUTER_Y + 58)
+    put("WC_ROSE_RING", gate + way * 11.7, yaw, hill.OUTER_Y + 58)
 
     # The fort: two openings, a tower on each side of both, and breast walls between.
     put("WC_FORT_FLOOR", F, face(e), hill.FORT_Y)
@@ -417,7 +417,7 @@ def main():
     low = ground(*foot)
     kit.mesh("WC_GRAND_STAIR", stair(float(np.hypot(*(foot - top))), head - low))
     put("WC_GRAND_STAIR", (foot + top) / 2, face(e), low)
-    kit.mesh("WC_LAMP_GLOW", crystal(1.5, 6), solid=False, anim="Hover", effect="Lamp")
+    kit.mesh("WC_LAMP_GLOW", crystal(1.5, 6), solid=False, effect="Lamp")
     for side in (-1, 1):
         put("WC_LAMP_GLOW", foot + e * 5.5 + np.array([e[1], -e[0]]) * side * 16.2, 0, low + 24)
     kit.mesh("WC_PIER", pier(head - hill.BED + 4))

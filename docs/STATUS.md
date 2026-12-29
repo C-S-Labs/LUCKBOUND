@@ -25,7 +25,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   seven layers (owner walked it 2026-12-24: keep it), and all of Wayhaven is modelled (`props/city_wayhaven*.py`). The other seven towns are
   **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
   bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
-  Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25). All of Wayhaven is sized for that and restyled (2026-12-28, Session 266,
+  Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25). All of Wayhaven is sized for that, restyled, and split into an outer town and an inner kingdom on a cliff (2026-12-28, Session 267,
   waiting for the owner's walk; the plaza draws up to 1.2 million triangles, no phone test); buildings in the other seven towns are still too big.** The live game does not scale players yet. A new
   ground (layers, worn paths, sculpted rock, painted surfaces) with new wind-blown trees and grass is walkable for all of Verdant Valley; every plant is a
   modeled shape and **the owner accepted the look on 2026-12-28** (Session 265). Not in the game yet: `OPEN_WORLD.md`, "Ground redesign". **To build it all from a

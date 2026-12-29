@@ -20,7 +20,7 @@ from city_wayhaven_trades import counter, open_front, plate, disc, sign_arm, sig
 from fittings import (BRASS, IRON, OAK_DARK, axe, barrel, block, book, candle, chain, chair, chest, lantern, pieces, put, rug, shelves, shield, stool,
                       sword, table, tone, tree_of, turned)
 from town_wayhaven import shade, star
-from townhouse import B, F, INDIGOS, SEAS, UPPER, VIOLETS, House, look
+from townhouse import B, F, UPPER, House, look
 
 WHITE, ROSE, TEAL, STRAW, GREEN = 0xF3EFE8, 0xB65C78, 0x3F8A92, 0xD9B96A, 0x5E8A5A  # on the guilds' boards
 SMALL, LARGE, HALL = 36, 42, 40  # widths a noble house and a guild hall are drawn at
@@ -176,7 +176,7 @@ def begin(k, floors=(ROOM, UPPER)):
 
 
 def council(k):
-    """A clock tower, square and pale, over the middle of a long roof."""
+    """A clock tower, square and pale, over the middle of a long roof. Its hours turn; its hands never have."""
     h = begin(k)
     s, g, v, e = h.skin, h.glow, h.green, h.half
     h.high(1, [(x, 3.0, 5.0, 1.4, abs(x) < 13, False) for x in (-16, -11.2, 11.2, 16)])
@@ -190,16 +190,19 @@ def council(k):
         th.stones(one, (-(mid + w - 3) / 2, (mid + w - 3) / 2), (y, top - 0.8), 0, k["wall_stone"], 2.0, 3.8)
         put(s, one, (side * w, 0, (mid - w + 3) / 2), 90 * side)
     th.window(s, g, v, 0, y1 + 2.4, 4.6, 5.4, mid, k, 2.0, (2, 3))
-    c, r = y + 10.4, 3.1  # the clock: its hands have not agreed with any other since it was hung
-    ring = [(math.sin(t) * r, c + math.cos(t) * r) for t in np.arange(24)[::-1] * math.pi / 12]
-    th.tablet(s, ring, mid, 0.3, th.BRASS, 0.1)
-    th.tablet(g, [(x * 0.88, c + (q - c) * 0.88) for x, q in ring], mid + 0.3, 0.06, 0x9A8A68, 0.05)
-    for t in range(12):
-        a = t * math.pi / 6
-        th.tablet(s, [(math.sin(a + d) * q, c + math.cos(a + d) * q) for d, q in ((0.05, 2.2), (0.04, 2.6), (-0.04, 2.6), (-0.05, 2.2))], mid + 0.36, 0.06, IRON, 0.02)
-    for a, long, wide in ((0.9, 2.2, 0.16), (-1.9, 1.5, 0.22)):
-        d, q = np.array((math.sin(a), math.cos(a))), np.array((math.cos(a), -math.sin(a)))
-        th.tablet(s, [tuple(np.array((0, c)) + p) for p in (-q * wide - d * 0.4, q * wide - d * 0.4, d * long)], mid + 0.44, 0.07, IRON, 0.02)
+    c, r = y + 9.6, 5.4  # the clock: the hands stand still, and the hours go round them in the air
+    th.tablet(s, [(math.sin(q) * 4.3, c + math.cos(q) * 4.3) for q in np.arange(24)[::-1] * math.pi / 12], mid, 0.3, th.DUSK, 0.1)
+    for q, long, wide in ((0.9, 3.7, 0.2), (-1.9, 2.5, 0.28)):
+        d, n = np.array((math.sin(q), math.cos(q))), np.array((math.cos(q), -math.sin(q)))
+        th.tablet(s, [tuple(np.array((0, c)) + p) for p in (-n * wide - d * 0.7, n * wide - d * 0.7, d * long)], mid + 0.4, 0.12, BRASS, 0.03)
+    turned(s, (0, c, mid + 0.3), [(0.55, 0), (0.4, 0.5), (0.05, 0.7)], BRASS, 8, pitch=90)
+    at = (0, c, mid + 1.9)
+    hours = h.loose("HOURS", "Strike", at)
+    hours.add(hoop(r, 0.34, 0, BRASS, flat=False, sides=36), at)
+    for q in range(12):
+        v, w = q * math.pi / 6, (0.5, 0.32)[q % 3 > 0]
+        d, n = np.array((math.sin(v), math.cos(v))), np.array((math.cos(v), -math.sin(v)))
+        hours.hull([(at[0] + p[0], at[1] + p[1], at[2] + z) for p in (d * (r - 1.7), d * (r - 0.6) + n * w, d * (r - 0.6) - n * w, d * (r + 0.9)) for z in (-0.18, 0.18)], th.WHITE if q % 3 else th.GOLD)
     h.band(y, proud=0.7)
     f = th.gable_side(s, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 11, k, skip=lambda p: abs(p[0]) < w - 0.4 and p[2] > -w + 3)
     th.eaves(s, f(0, 0), f(0.31, 0), k), th.eaves(s, f(0.69, 0), f(1, 0), k)
@@ -274,18 +277,13 @@ def mages(k):
     f = th.gable_side(s, h.body, (-h.edge, h.edge), F + 1.3, B - 1, y, y + 7.4, k, skip=lambda p: abs(p[0]) < 8.4 and abs(p[2] + 0.6) < 9.4)
     th.eaves(s, f(0, 0), f(1, 0), k, 1 - (h.edge - e + 0.5) / (2 * h.edge), y - 1)
     c, n, r = (0, -0.6), 12, 8.6
-    lo, up = y + 3.4, y + 9.0
+    lo, up = y + 3.4, y + 12.4
     turned(h.body, (c[0], y - 1, c[1]), [(r, 0), (r, 4.4)], k["wall_stone"], n)
-    turned(h.body, (c[0], up, c[1]), [(r - 2, 0), (r, 1.4), (r, 10.4)], k["wall"], n)
-    for i in range(n):  # the broken edge below and above, and stones that stayed between them
-        a = 2 * math.pi * i / n + math.pi / n
-        for d in (-0.13, 0.13):
-            t = a + d
-            for base_, way in ((lo, 1), (up + 1.0, -1)):
-                high = q.uniform(0.5, 1.9)
-                block(s, (c[0] + math.sin(t) * (r - 0.35), base_ - (high if way < 0 else 0.4), c[1] + math.cos(t) * (r - 0.35)), (2.0, high + 0.4, 0.8), tone(k["wall_stone"], 0.08), 0.1, math.degrees(t))
-        if i % 2 == 0:
-            s.box((c[0] + math.sin(a) * (r - q.uniform(0, 3)), (lo + up) / 2 + q.uniform(-1.2, 1.4), c[1] + math.cos(a) * (r - q.uniform(0, 3))), (q.uniform(0.8, 1.7), q.uniform(0.6, 1.1), 0.9), tone(k["wall_stone"]), *q.uniform(-50, 50, 3))
+    turned(h.body, (c[0], up, c[1]), [(r - 0.1, 0), (r, 1.4), (r, 10.4)], k["wall"], n)
+    turned(h.body, (c[0], up - 5.6, c[1]), [(0.3, 0), (r * 0.42, 1.9), (r * 0.8, 4.0), (r - 0.1, 5.6)], lambda i, _: shade(th.DUSK, 0.8 + 0.12 * i), n)  # drawn to a point below
+    turned(s, (c[0], lo, c[1]), [(r + 0.3, 0), (r + 0.4, 0.5), (r * 0.6, 0.9), (0.4, 1.6)], lambda i, _: (BRASS, k["stone"], th.DUSK)[i], n)
+    for j, (high, wide, thick) in enumerate(((lo + 3.2, r + 1.6, 0.5), (up - 1.0, r + 3.4, 0.4))):  # two hoops round the gap
+        th.ring(h.loose(f"HOOP_{j}", None, None), (c[0], high, c[1]), wide, thick, sides=36, studs=8)
     face = 2 * r * math.tan(math.pi / n)
     for i in range(n):
         yaw = 360 / n * i
@@ -299,7 +297,6 @@ def mages(k):
         for a, b in ((s, one), (g, lit)):
             put(a, b, (c[0] + math.sin(math.radians(yaw)) * r, 0, c[1] + math.cos(math.radians(yaw)) * r), yaw)
     th.cone(s, h.body, (c[0], up + 10.4, c[1]), r + 1.4, 25, k, 12)
-    turned(g, (c[0], lo + 1.4, c[1]), [(0.05, 0), (1.0, 1.4), (0.05, 3.0)], th.SOFT, 6)
     for x in (-14.4, 14.4):
         th.dormer(s, g, h.body, x, y + 1.3, F - 0.8, 0, 4.6, 4.2, k)
     return h
@@ -480,24 +477,24 @@ def guild_room(name, k):
 
 
 # ---------------------------------------------------------------- the set
-NOBLES = dict(MANOR=(manor, (look(0xDDD6E2, 0xA09AB4, 0x453A78, INDIGOS, 0x8C7BC4), look(0xD9CDB6, 0x9B94A6, 0x5A3C5E, VIOLETS, 0x9C86C8))),
-              TOWERS=(towers, (look(0xC9CCDC, 0x9592AB, 0x3D3A78, INDIGOS, 0x8C7BC4), look(0xD8C8C0, 0x9C93A2, 0x34596A, SEAS, 0x7FA9A6))),
-              LOGGIA=(loggia, (look(0xE0D8C8, 0xA39CB0, 0x54407E, SEAS, 0x7FA9A6), look(0xC7BBD4, 0x958EAA, 0x3F3B74, VIOLETS, 0x9C86C8))))
-GUILDS = {"Council hall": ("COUNCIL", council, draw_scales, look(0xDDD6E2, 0xB0A9C0, 0x453A78, INDIGOS, 0x8C7BC4)), "Explorers' guild": ("EXPLORERS", explorers, draw_compass, look(0xD6CDB8, 0x9B94A6, 0x34596A, SEAS, 0x7FA9A6)),
-          "Merchants' guild": ("MERCHANTS", merchants, draw_coins, look(0xDCC9A8, 0xA39A9F, 0x6B4158, VIOLETS, 0x9C86C8)), "Mages' guild": ("MAGES", mages, draw_moon, look(0xBDB4D2, 0x8D86A6, 0x3A3570, INDIGOS, 0x8C7BC4)),
-          "Hunters' guild": ("HUNTERS", hunters, draw_bow, look(0xCDBFA4, 0x8F899A, 0x4A3A34, SEAS, 0x7FA9A6))}
-DOORS = (0x4A3A6E, 0x6B3448)
+# One scheme with the castle: pale stone, indigo, gold. Which house is whose shows in its shape, never in its colour.
+ROOFS = (0x3B3784, 0x443F9E, 0x322E72)
+PALE, FAIR, DUN = (look(w, b, 0x2F2B66, ROOFS, 0x5A50B4) for w, b in ((0xD6D0E2, 0xA9A2BE), (0xC6C0D8, 0x9A93B2), (0xDDD6DC, 0xB0A9C0)))
+NOBLES = dict(MANOR=(manor, (PALE, FAIR)), TOWERS=(towers, (FAIR, DUN)), LOGGIA=(loggia, (DUN, PALE)))
+GUILDS = {"Council hall": ("COUNCIL", council, draw_scales, PALE), "Explorers' guild": ("EXPLORERS", explorers, draw_compass, FAIR), "Merchants' guild": ("MERCHANTS", merchants, draw_coins, DUN),
+          "Mages' guild": ("MAGES", mages, draw_moon, FAIR), "Hunters' guild": ("HUNTERS", hunters, draw_bow, DUN)}
+DOORS = (0x2F2B66, 0x3F3580)
 
 
 def main():
     kit, parts = Set("city_wayhaven_upper"), {}
     for i, c in enumerate(DOORS):
         kit.mesh(f"WU_DOOR_{i + 1}", th.leaf_(c))
-    kit.mesh("WU_STEPS", th.flight(Shape(), 0, 0, 12.4, 9, th.STONE_PALE))
+    kit.mesh("WU_STEPS", th.treads(Shape(), 12.4, 9, th.STONE_PALE))
 
     def keep(key, h, room=None):
-        th.taper([x for x in (h.body, h.skin, h.glow, h.green, h.room, h.inner_glow)], F, B, 0.06)
-        made = pieces(kit, f"{key}_WALLS", h.body) + pieces(kit, f"{key}_SKIN", th.settle_(h.skin, tree_of([h.body], -3)), solid=False) + pieces(kit, f"{key}_GLOW", h.glow, solid=False)
+        th.taper([x for x in (h.body, h.skin, h.glow, h.green, h.room, h.inner_glow, *(q for q, *_ in h.adrift.values()))], F, B, 0.06)
+        made = th.adrift(kit, key, h) + pieces(kit, f"{key}_WALLS", h.body) + pieces(kit, f"{key}_SKIN", th.settle_(h.skin, tree_of([h.body], -3)), solid=False) + pieces(kit, f"{key}_GLOW", h.glow, solid=False)
         if h.green.verts:
             made += pieces(kit, f"{key}_GREEN", h.green, solid=False)
         if h.room.verts:
@@ -511,13 +508,13 @@ def main():
                     made.append(f"{key}_{tag}")
         return made
 
-    s, g, v = homes.end_wall()
+    s, g, v = homes.end_wall(FAIR)
     kit.mesh("WU_END", th.settle_(s), solid=False)
     kit.mesh("WU_END_GLOW", g, solid=False)
     kit.mesh("WU_END_GREEN", v, solid=False)
-    kit.mesh("WU_SPHERE", star(1.1, (BRASS, shade(BRASS, 0.8)), 8, 0.5, 0.5, flat=False), solid=False, anim="Hover")
-    kit.mesh("WU_SPHERE_RING", hoop(3.6, 0.3, 6, BRASS, flat=False, sides=36), solid=False, anim="Spin", smooth=40)
-    kit.mesh("WU_SPHERE_LEVEL", hoop(3.0, 0.26, 4, BRASS, sides=36), solid=False, anim="Roll", smooth=40)
+    kit.mesh("WU_SPHERE", star(1.1, (BRASS, shade(BRASS, 0.8)), 8, 0.5, 0.5, flat=False), solid=False)
+    kit.mesh("WU_SPHERE_RING", hoop(3.6, 0.3, 6, BRASS, flat=False, sides=36), solid=False, smooth=40)
+    kit.mesh("WU_SPHERE_LEVEL", hoop(3.0, 0.26, 4, BRASS, sides=36), solid=False, smooth=40)
     kit.mesh("WU_SIGN_ARM", sign_arm(), solid=False)
 
     every = [r for r in json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))["rows"] if r["row"] == "upper rows"]
@@ -535,9 +532,9 @@ def main():
     kit.mesh("WU_SHRINE_GLOW", homes.shrine_light(), solid=False)
     kit.mesh("WU_SHRINE_ROOF", homes.crown(homes.eaves(16.4, 15, 11.9), 9.5, (0.34, 0.3), (homes.INDIGO, homes.VIOLET), 2, 1.6, swoop=0.5, tips=False))
     o = [(math.sin(t) * 7, math.cos(t) * 7) for t in np.radians(np.arange(-180, 180, 30))]
-    kit.mesh("WU_SHRINE_SPIRE", homes.crown(o, 13, (0.04, 0.04), (homes.VIOLET, homes.INDIGO), 3, 0, swoop=0.2), solid=False, anim="Float")
-    kit.mesh("WU_SHRINE_RING", hoop(6.2, 0.7, 8, flat=False, sides=28), solid=False, anim="Roll")
-    kit.mesh("WU_SYMBOL", homes.symbol(), solid=False, anim="Hover")
+    kit.mesh("WU_SHRINE_SPIRE", homes.crown(o, 13, (0.04, 0.04), (homes.VIOLET, homes.INDIGO), 3, 0, swoop=0.2), solid=False)
+    kit.mesh("WU_SHRINE_RING", hoop(6.2, 0.7, 8, flat=False, sides=28), solid=False)
+    kit.mesh("WU_SYMBOL", homes.symbol(), solid=False)
     kit.mesh("WU_BOWL", homes.bowl())
     for part, at in dict(WU_SHRINE_LEFT=(0, 0, 0), WU_SHRINE_RIGHT=(0, 0, 0), WU_SHRINE_BACK=(0, 0, 0), WU_SHRINE_GLOW=(0, 0, 0), WU_SHRINE_ROOF=(0, 22.9, 0), WU_SYMBOL=(0, 11.4, -7.4), WU_SHRINE_RING=(0, 11.4, -7.4), WU_BOWL=(0, 0, -1)).items():
         kit.fit("WU_SHRINE_FLOOR", part, at)
@@ -557,7 +554,7 @@ def main():
                 th.reseed(200 + len(parts))
                 h = build(k)
                 parts[key] = keep(f"WU_{key}", h, guild_room(key, k)), h
-                kit.mesh(f"WU_SIGN_{key}", sign_board(draw), solid=False, anim="Sway")
+                kit.mesh(f"WU_SIGN_{key}", sign_board(draw), solid=False)
             made, h = parts[key]
             for side in (-1, 1):
                 put_("WU_SIGN_ARM", r, floor, scale * 1.25, (side * 4.9 / 1.25, 11.6 / 1.25, F / 1.25)), put_(f"WU_SIGN_{key}", r, floor, scale * 1.25, (side * 4.9 / 1.25, 11.7 / 1.25, F / 1.25 + 2.3))
