@@ -46,6 +46,14 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - **The stones outside the wall are a ring somebody called up** (owner), not rubble. The upper city has a library.
 - **Houses stand in street fronts on shared, stepped foundations** (owner: placement looked "very random", the blacksmith "sitting alone in the very
   front"). 223 buildings; the smith is in the row behind the shops. The land is cut to every floor.
+- **Flat, fully paved walkways in every town** (owner: "many pieces clipping into stairs", paving "not able to fill the entire walkway").
+  `continent/street_level.py` gives each street one level, flat from side to side; the land is cut to it and Wayhaven's stones are laid once, edge to
+  edge. Every door's steps are made to measure and end on the paving. The other seven towns got level paths up to every door: their land had still been
+  cut for the plots of the older `town_*` houses.
+- **Those levels end 16 to 48 studs outside a town** (`street_level.APRON`); beyond that the land is exactly what it was before this work.
+- **Water that is modelled and moves** (`props/water.py`): Wayhaven's fountain, moat, castle falls and garden pond. Falls are strands on moving bones,
+  level water slides drawn shapes, landings are foam and rings. The same for the sea, rivers, shores and the floating island is built but **off**
+  (`Water.OUTSIDE` in the walkable place's `Water.luau`), until the owner says so.
 - **The Muster:** a parade ground with low battle walls as cover on the left of the upper city.
 - **Streets run into the lanes**, one floor for the market, kerbs round every corner; solid door steps; finished house backs and joints; benches with
   room for two; both gardens moved off the house rows.
@@ -64,6 +72,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   castle, all clear at 60 fps. 13 workshops and stores and two shrines entered straight from the street. The Muster's battle walls stop a player.
 - Every street has no step a player cannot take and nothing standing in it. 13 moving parts, none cuts into anything.
 - Not checked: a phone, a real fight, the insides of the homes upstairs.
+- Not seen yet: the water of Bellmeadow, Saffron Wells and Tideharbor, and those towns' new walkways in Studio. They are not in the walkable place.
 - Left: the land drops 2.2 studs just outside field gate 1, near (-358, 1686). 22 bushes touch the foot of the lower wall by up to 2 studs.
 
 ### Know this
