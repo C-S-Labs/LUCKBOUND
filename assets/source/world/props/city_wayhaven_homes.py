@@ -743,10 +743,6 @@ def spot(r, x, z):
     return r["at"][0] + p[0], r["at"][1] + p[2]
 
 
-def front_ground(r, z=(9, 11.5, 14)):
-    return max(ground(*spot(r, r["wide"] * k, q)) for k in (-0.46, -0.23, 0, 0.23, 0.46) for q in z)
-
-
 def neighbours(rows):
     """For every lot of the lower rows: who it is joined to on its left (-1) and right (1), across an alley, and behind."""
     for a in rows:
@@ -772,16 +768,31 @@ ENTER = 12  # homes that can be entered
 ROOMS = ("family", "scholar", "maker")
 
 
-def choose(r, used):
-    """The design and colouring for a home: near the height the plan asks for, unlike both neighbours, and used evenly."""
+def flights(r, floor, x, z, way, scale=1.0, first=0):
+    """How many flights of nine steps it takes from a floor down to the land, starting z out from the middle of the lot; first is the steps the house has itself."""
+    rise, run = (v * scale for v in th.SIZE["step"])
+    if floor - first * rise - ground(*spot(r, x, z + way * 1.5)) < 0.5 * scale:
+        return 0
+    n = 1
+    while n < 5 and min(ground(*spot(r, x + u, z + way * 9 * n * run)) for u in (-3, 3)) < floor - (first + 9 * n) * rise + 0.3:
+        n += 1
+    return n
+
+
+def choose(r, used, near):
+    """The design, colouring and hand for a home: near the height the plan asks for, unlike both neighbours and whatever else is in sight, and used
+    evenly. The broad designs also come mirrored; lots a little over the narrow width can take either kind."""
     beside, best = [n for n in r["next"].values() if n], None
     for name, (_, wide, high) in HOMES.items():
-        if (wide == NARROW) != (r["wide"] <= 28):
+        if not (r["wide"] <= 29.6 if wide == NARROW else r["wide"] > 28):
             continue
         for k in (0, 1):
-            cost = 0.16 * abs(high - r["tall"]) + 0.5 * used.get(name, 0) + 0.25 * used.get((name, k), 0) + sum(9 * (n.get("design") == name) + 2 * (LOOKS[n["design"]][n["k"]]["roof"] == LOOKS[name][k]["roof"]) for n in beside if n.get("design") in HOMES)
-            if best is None or cost < best[0]:
-                best = (cost, name, k)
+            for hand in (1, -1) if wide == BROAD else (1,):
+                cost = 0.16 * abs(high - r["tall"]) + 0.3 * used.get(name, 0) + 0.25 * used.get((name, k, hand), 0) + sum(30 * (n.get("design") == name) for n in beside)
+                cost += sum(2 * (LOOKS[n["design"]][n["k"]]["roof"] == LOOKS[name][k]["roof"]) for n in beside if "k" in n)
+                cost += sum((4 if q["k"] == k and q["hand"] == hand else 1.5) * (q["design"] == name) for q in near)
+                if best is None or cost < best[0]:
+                    best = (cost, name, k, hand)
     for key in (best[1], best[1:]):
         used[key] = used.get(key, 0) + 1
     return best[1:]
@@ -794,17 +805,22 @@ def main():
     for i, c in enumerate(DOORS):
         kit.mesh(f"WM_DOOR_{i + 1}", th.leaf_(c))
     steps = Shape()
-    th.treads(steps, 6.3, 9, th.STONE_PALE)
+    th.stair(steps, 7.4, 9, shade(th.PLINTH, 1.16))
     kit.mesh("WM_STEPS", steps)
 
-    def build(name, k, plan=None, tag=""):
-        """Meshes for one house; returns its door."""
-        key = f"WM_{name}_{'ABC'[k]}{tag}"
+    def build(name, k, plan=None, tag="", hand=1):
+        """Meshes for one house; returns its door. hand -1 gives the mirrored one."""
+        key = f"WM_{name}_{'ABC'[k]}{tag}{'' if hand > 0 else '_M'}"
         if key not in parts:
             th.reseed(len(parts) + 11)
             h = HOMES[name][0](LOOKS[name][k], plan)
             shapes = [h.body, h.skin, h.glow, h.green, h.room, h.inner_glow, *(s for s, *_ in h.adrift.values())]
             th.taper(shapes, F, B, 0.06)
+            if hand < 0:
+                for s in shapes:
+                    s.verts, s.faces = [(-x, y, z) for x, y, z in s.verts], [f[::-1] for f in s.faces]
+                h.door = -h.door
+                h.adrift = {tag_: (s, anim, (-at[0], *at[1:])) for tag_, (s, anim, at) in h.adrift.items()}
             made = pieces(kit, f"{key}_WALLS", h.body)
             made += pieces(kit, f"{key}_SKIN", th.settle_(h.skin, tree_of([h.body], -3)), solid=False)
             made += pieces(kit, f"{key}_GLOW", h.glow, solid=False) + th.adrift(kit, key, h)
@@ -835,7 +851,7 @@ def main():
     backs = {}
 
     def back(r, door):
-        key = (NARROW if r["wide"] <= 28 else BROAD, 3 if r["design"] == "ORIEL" else 2, door)
+        key = (HOMES[r["design"]][1], 3 if r["design"] == "ORIEL" else 2, door)
         if key not in backs:
             name = f"WM_BACK_{'NB'[key[0] == BROAD]}{key[1]}{'D' if door else ''}"
             s, g, v = th.back_wall(*key[:2], look(0xCFC6DA, 0x9A93AE, 0x4B3F7E, INDIGOS), door)
@@ -877,6 +893,8 @@ def main():
     every = json.loads((ROOT / "assets/source/world/continent/wayhaven.json").read_text(encoding="utf-8"))["rows"]
     every = [r for r in every if r["row"] == "lower rows"]
     neighbours(every)
+    import city_wayhaven_trades as trades  # it reads this file, so not before now
+    trades.designs(every)
     rows, used = lots(every), {}
     homes = [r for r in rows if r["kind"] == "home"]
     enter = [r for r in homes if r["wide"] <= 28][:ENTER]
@@ -885,18 +903,17 @@ def main():
         x, z = spot(r, at[0] * scale, at[2] * scale)
         kit.place(mesh, x, z, r["yaw"] + yaw, y=y + at[1] * scale, scale=round(scale, 4))
 
-    drops, ends, seen = [], 0, 0
+    drops, ends, seen, done = [], 0, 0, []
     for n, r in enumerate(sorted(rows, key=lambda r: (r not in enter, r["radius"], r["yaw"]))):
         if r["kind"] == "faith":
-            floor = r["high"] + 0.35
+            floor = r["base"]
             put_("WM_SHRINE_FLOOR", r, floor)
             if not all(r["behind"]):
                 put_("WM_SHRINE_OUTSIDE", r, floor)
             put_("WM_SHRINE_SPIRE", r, floor, at=(0, r["tall"] - 4.5, 0))
             put_("WM_WATCH_GLOW", r, floor, at=(0, (r["tall"] - 4.5 + 32.4) / 2 - 0.6, 0))
             continue
-        wide = NARROW if r["wide"] <= 28 else BROAD
-        scale = r["wide"] / wide
+        hand = 1
         plan = "room" if r in enter or r["kind"] == "guard" else None
         if r["kind"] == "guard":
             r["design"], r["k"] = "TURRET", 2
@@ -906,10 +923,12 @@ def main():
             r["k"] = used.get(r["design"], 0) % 2
             used[r["design"]] = used.get(r["design"], 0) + 1
         else:
-            r["design"], r["k"] = choose(r, used)
-        k = r["k"]
-        r["floor"] = floor = max(r["high"] if plan else -1e9, front_ground(r)) + 0.35
-        made, door, dz = build(r["design"], k, plan, "_ROOM" if plan else "")
+            r["design"], r["k"], hand = choose(r, used, [q for q in done if math.hypot(q["at"][0] - r["at"][0], q["at"][1] - r["at"][1]) < 80])
+        r["hand"], k, wide = hand, r["k"], HOMES[r["design"]][1]
+        scale = r["wide"] / wide
+        done.append(r)
+        r["floor"] = floor = r["base"]
+        made, door, dz = build(r["design"], k, plan, "_ROOM" if plan else "", hand)
         r["door"] = door
         for m in made:
             put_(m, r, floor, scale)
@@ -921,7 +940,7 @@ def main():
         w = th.DOOR[0]
         put_(f"WM_DOOR_{(n * 7 + k) % 4 + 1}", r, floor, scale, (door - w / 2 + 0.03, 0.05, dz - 0.3 if plan else dz + 0.02), 104 if plan else 0)
         low = min(ground(*spot(r, door * scale, z * scale)) for z in (F + 3, F + 6, F + 9))
-        for i in range(max(0, math.ceil((floor - low - 1.1) / 5.6))):  # 9 steps at a time, down into the street
+        for i in range(flights(r, floor, door * scale, (F + 2) * scale, 1, scale, 2)):  # 9 steps at a time, down into the street
             put_("WM_STEPS", r, floor, scale, (door if dz == F else 0, -(2 + 9 * i) * th.SIZE["step"][0], F + 2 + 9 * i))
             drops.append(round(floor - low, 1))
         for side in (-1, 1):
@@ -933,24 +952,33 @@ def main():
         if not all(r["behind"]):
             yard = [ground(*spot(r, x * scale, (B - q) * scale)) for x in (-3, 0, 3) for q in (1, 4, 7)]
             door = max(yard) < floor + 0.2 and not r["behind"][1]
+            down = flights(r, floor, 0, B * scale, -1, scale)
+            door = door and down < 3
+            foot = spot(r, 0, B * scale - 9.6 * down)  # its steps never run into another house
+            for q in every:
+                p = turn((foot[0] - q["at"][0], 0, foot[1] - q["at"][1]), -q["yaw"])
+                door = door and not (q is not r and abs(p[0]) < q["wide"] / 2 + 4 and abs(p[2]) < 13.5)
             for m in back(r, door):
                 put_(m, r, floor, scale, (0, 0, B - 0.02), 180)
             if door:
                 put_(f"WM_DOOR_{(n * 5 + k) % 4 + 1}", r, floor, scale, (w / 2 - 0.03, 0.05, B - 0.04), 180)
-                for i in range(max(0, math.ceil((floor - min(yard)) / 5.6))):
+                for i in range(down):
                     put_("WM_STEPS", r, floor, scale, (0, -9 * i * th.SIZE["step"][0], B - 9 * i), 180)
             seen += 1
     print("ENDS", ends, "BACKS", seen, {k: len(v) for k, v in backs.items()}, "USED", {k: v for k, v in used.items() if isinstance(k, str)}, "LONGEST WAY DOWN", max(drops, default=0))
 
+    th.foundations(kit, "WM_BASE", [r for r in every if r["row"] == "lower rows"], ground)  # under the shops and workshops too
+
     # Benches, tubs and casks against the fronts, clear of every door and step; lines across the alleys.
     for n, r in enumerate(homes):
-        half, door, scale = r["wide"] / 2, r["door"], r["wide"] / (NARROW if r["wide"] <= 28 else BROAD)
+        half, door, scale = r["wide"] / 2, r["door"], r["wide"] / HOMES[r["design"]][1]
         what = ("WM_BENCH", "WM_PLANTER", None, "WM_BARREL", "WM_PLANTER")[n % 5]
         if r["design"] == "GABLE" and what == "WM_PLANTER":
             what = "WM_BENCH"  # a climber grows in that corner
         x = (-1 if door > 0 else 1) * (half - (4.4 if what == "WM_BENCH" else 2.6))  # tubs and casks stand at the corner, clear of the window
         if what and abs(x - door * scale) > 7 and r["design"] not in ("ARCADE", "TURRET"):  # no room beside a tower
-            p, q = spot(r, x, (F + 1.9) * scale), spot(r, x, (F + 3.4) * scale)
+            high = r["floor"] - 1.2 > min(ground(*spot(r, x + u, F + 3.4)) for u in (-1.5, 1.5))  # the foundation shows here: stand before it
+            p, q = (spot(r, x, z) for z in ((14.1, 15.4) if high else (max(F + 1.9, (F + 1.9) * scale), F + 3.6)))
             if abs(ground(*p) - ground(*q)) < 0.8:
                 kit.place(what, *p, r["yaw"], sink=0.06)
     kit.free(*[m for m in kit.meshes if m not in ("WM_PLANTER", "WM_BENCH", "WM_BARREL")])  # they stand at the heights worked out here

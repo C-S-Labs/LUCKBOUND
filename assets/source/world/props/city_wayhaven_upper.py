@@ -736,7 +736,7 @@ def main():
     kit.grade = th.inner  # castle and upper city share one scheme
     for i, c in enumerate(DOORS):
         kit.mesh(f"WU_DOOR_{i + 1}", th.leaf_(c))
-    kit.mesh("WU_STEPS", th.treads(Shape(), 12.4, 9, th.STONE_PALE))
+    kit.mesh("WU_STEPS", th.stair(Shape(), 12.4, 9, th.shade(th.STONE_PALE, 0.86)))
 
     def keep(key, h, room=None):
         th.taper([x for x in (h.body, h.skin, h.glow, h.green, h.room, h.inner_glow, *(q for q, *_ in h.adrift.values()))], F, B, 0.06)

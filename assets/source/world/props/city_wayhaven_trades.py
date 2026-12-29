@@ -15,7 +15,7 @@ import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 import townhouse as th
 from city_wayhaven import GOLD, INDIGO, LIGHT, PALE, SLAB, STONE, VIOLET, hoop, horn
-from city_wayhaven_homes import HOMES, end_wall, hearth, neighbours, stairs
+from city_wayhaven_homes import HOMES, end_wall, flights, hearth, neighbours, stairs
 from fittings import (BRASS, IRON, OAK, OAK_DARK, OAK_LIGHT, SIZE, arch_line, axe, barrel, basket, block, bottle, bucket, candle, chair, chest, crate, heap, helmet, lantern, loaf, logs,
                       mug, pieces, put, rug, sack, settle, shelves, shield, stool, sword, table, things, tool_board, tree_of, turned, wheel, workbench)
 from fittings import plate as plate_
@@ -48,12 +48,6 @@ def lot_ground(r, x, z):
     """Land height at a point of a lot, x along its front and z towards the street."""
     p = turn((x, 0, z), r["yaw"])
     return ground(r["at"][0] + p[0], r["at"][1] + p[2])
-
-
-def floor_of(r):
-    """Just over the highest ground under the building and the first steps of the street before it."""
-    w = r["wide"] / 2
-    return max(lot_ground(r, x, z) for x in np.linspace(-w, w, 11) for z in np.linspace(-12.5, 15.5, 12)) + 0.3
 
 
 def slab(s, x, y, z, color):
@@ -1149,9 +1143,19 @@ STALL, WAY = (-5.4, 10.0, 5.2, 2.5), (7.0, 5.0, 6.0, 1.7)  # a shop's two arches
 WORK, SIDE = (-6.4, 12.4, 5.0, 3.6), (8.6, 6.4, 5.8, 2.1)  # a workshop's
 
 
+def designs(every):
+    """Sets which design each workshop and store has, unlike the ones before it: the homes beside them read it too."""
+    seen = {}
+    for r in every:
+        if r["kind"] in ("craft", "store") and r["name"] != "Smith":
+            n = seen[r["name"]] = seen.get(r["name"], -1) + 1
+            r["design"] = CRAFTS[r["name"]][1][n % len(CRAFTS[r["name"]][1])] if r["kind"] == "craft" else ("BARN", "MANSARD", "BARN", "TWIN")[(n + len(r["name"])) % 4]
+
+
 def trades(kit):
     every = rows(*(("lower rows", kind) for kind in ("home", "guard", "faith", "shop", "craft", "store", "inn")))
     neighbours(every)
+    designs(every)
     built, ends = {}, 0
 
     def keep(name, shapes, near=()):
@@ -1193,8 +1197,8 @@ def trades(kit):
         name, kind = r["name"], r["kind"]
         n = seen[name] = seen.get(name, -1) + 1
         up = name.upper()
-        k = dict(shop=r["wide"] / NARROW, inn=r["wide"] / 38).get(kind, min(r["wide"], 34.4) / BROAD)
-        y = r["floor"] = floor_of(r)
+        k = dict(shop=r["wide"] / NARROW, inn=r["wide"] / 38).get(kind, min(r["wide"], 36) / BROAD)
+        y = r["floor"] = r["base"]
 
         def set_(mesh, x=0.0, high=0.0, z=0.0, yaw=0.0, r=r, y=y, k=k):
             p = turn((x * k, 0, z * k), r["yaw"])
@@ -1220,11 +1224,11 @@ def trades(kit):
         else:
             flip = 1 if (n + (kind == "craft")) % 2 else -1
             if kind == "craft":
-                design = CRAFTS[name][1][n % len(CRAFTS[name][1])]
+                design = r["design"]
                 gates, wins = [(WORK[0] * flip, *WORK[1:]), (SIDE[0] * flip, *SIDE[1:])], []
                 inside = room(f"WT_{up}", CRAFTS[name][0])
             else:
-                design, flip = ("BARN", "MANSARD", "BARN", "TWIN")[(n + len(name)) % 4], 1
+                design, flip = r["design"], 1
                 gates, wins = [(0, 11, 5.6, 3.0)], [(x, 2.0, 3.6, 0.9, False) for x in (-12.6, 12.6)]
                 inside = room(f"WT_{up}", STORES[name])
             c = (n + len(name)) % len(COATS[design])
@@ -1242,8 +1246,7 @@ def trades(kit):
                 sign_x, sign_y = 7.4, 10.2
         set_("WT_SIGN_ARM", sign_x, sign_y, F + 0.3)
         set_(f"WT_SIGN_{up}", sign_x, sign_y + 0.1, F + 2.6)
-        low = min(lot_ground(r, x * k, (F + z) * k) for x in (-6, 0, 6) for z in (2.5, 5, 8))
-        for i in range(max(0, math.ceil((y - low - 1.1) / 5.6))):
+        for i in range(flights(r, y, 0, (F + 2) * k, 1, k, 2)):
             set_("WT_STEPS", 0, -(2 + 9 * i) * SIZE["step"][0], F + 2 + 9 * i)
         half = (dict(shop=NARROW, inn=38).get(kind, BROAD) / 2 - 0.5) * 0.97
         for side in (-1, 1):
@@ -1303,7 +1306,7 @@ def main():
         kit.mesh(f"WT_SIGN_{name}", sign_board(draw), solid=False)
     kit.mesh("WT_BARN_DOOR", settle(barn_door()))
     s = Shape()
-    th.flight(s, 0, 0, 13, 9, th.STONE_PALE)
+    th.stair(s, 13, 9, shade(th.PLINTH, 1.16))
     kit.mesh("WT_STEPS", s)
     s, g, v = end_wall()
     kit.mesh("WT_END", th.settle_(s), solid=False)

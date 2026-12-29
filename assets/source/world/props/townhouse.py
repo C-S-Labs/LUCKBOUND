@@ -10,7 +10,7 @@ import colorsys
 import math
 
 import numpy as np
-from fittings import BRASS, OAK, OAK_DARK, SIZE, arch_line, put, settle, shade, spans, tone, turned
+from fittings import BRASS, OAK, OAK_DARK, SIZE, arch_line, block, put, settle, shade, spans, tone, turned
 from prop_tools import Shape
 from sculpt_tools import mix
 
@@ -356,6 +356,22 @@ def treads(s, wide, count, color, rise=SIZE["step"][0], run=SIZE["step"][1]):
     for k in range(count):
         a, b, y = 0.7 + k * run if k else -0.4, 1.6 + k * run, -k * rise
         s.hull([(e * wide / 2 * f, y - d, c) for e in (-1, 1) for f, d, p, q in ((1, 0, a, b), (1, 0.14, a, b), (0.86, 0.4, a + 0.25, b - 0.3)) for c in (p, q)], tone(color, 0.05))
+    return s
+
+
+def stair(s, wide, count, color, rise=SIZE["step"][0], run=SIZE["step"][1]):
+    """The same steps as part of a foundation: closed underneath, between two raked cheeks with a line of brass. It runs on into the ground."""
+    end = count * run + 0.6
+    for k in range(count):
+        a, b, y = (k * run + 0.4 if k else -0.4), (k + 1) * run + 0.6, -k * rise
+        s.hull([(e * wide / 2, y - d, c) for e in (-1, 1) for d, p, q in ((0, a, b - 0.1), (0.12, a, b), (0.34, a, b), (1.5, a, b - 0.12)) for c in (p, q)], tone(color, 0.04))
+        s.hull([(e * wide / 2, y - d, z) for e in (-1, 1) for d, z in ((-0.02, b - 0.2), (-0.02, b - 0.03), (0.12, b + 0.03), (0.12, b - 0.2))], shade(color, 1.5))  # a worn, paler edge
+    for e in (-1, 1):
+        x0, x1 = e * wide / 2, e * (wide / 2 + 0.55)
+        top = lambda z: 0.22 - z * rise / run  # noqa: E731
+        s.hull([(x, top(z) + d, z) for x in (x0, x1) for z in (-0.4, end) for d in (0, -2.6)], shade(color, 0.72))
+        s.hull([(x + e * p, top(z) + d, z) for x, p in ((x0, 0), (x1, 0.1)) for z in (-0.4, end) for d in (0.0, 0.16)], shade(color, 1.1))
+        s.hull([(x1 + e * p, top(z) - d, z) for p in (-0.05, 0.05) for z in (-0.4, end) for d in (0.3, 0.42)], BRASS)
     return s
 
 
@@ -861,6 +877,101 @@ class House:
         course(self.skin, -self.half, self.half, y - 0.7, 0.75, front + 0.06, 0.24, k["trim"], 4.2)
         for i in range(n):
             corbel(self.skin, -self.half + 0.7 + (2 * self.half - 1.4) * i / (n - 1), y - 0.68, F, front - F + 0.1, 1.9, 0.55, k["stone"])
+
+
+def foundation(rows, land, pale=False, beside=lambda r, e: None):
+    """One stepped foundation under the houses of one terrace (rows that share a block in wayhaven.json, in order along the street), in world directions
+    about its origin: (Shape, (x, floor, z)). Broad courses follow the curve of the row, piers stand at both ends, and where the fronts of a row spread
+    apart a party wall closes the wedge between them. beside(row, side) finds the house next to a row's end that stands on another foundation."""
+    s, base = Shape(), rows[0]["base"]
+    o = np.mean([r["at"] for r in rows], 0)
+    stone, cap = (shade(STONE_PALE, 0.8), STONE_PALE) if pale else (shade(PLINTH, 0.9), shade(PLINTH, 1.22))
+    face = [np.array((math.sin(math.radians(r["yaw"])), math.cos(math.radians(r["yaw"])))) for r in rows]
+    side = [np.array((n[1], -n[0])) for n in face]  # +x of each house
+    if len(rows) > 1 and (np.array(rows[1]["at"]) - rows[0]["at"]) @ side[0] < 0:
+        rows, face, side = rows[::-1], face[::-1], side[::-1]
+    spot = lambda i, x, z: np.array(rows[i]["at"]) + side[i] * x * rows[i]["wide"] / 2 + face[i] * z  # noqa: E731
+    out = F * 1.1 + 1.1
+
+    def panel(p, q, n, top=-1.9, fins=(False, False)):
+        """A stretch of the outer face from p to q, looking along n, down into the ground. Where it stands high, raked fins brace its ends."""
+        low = min(land(*(p + (q - p) * t + n * u)) for t in np.linspace(0, 1, 6) for u in (0.4, 2)) - base - 1.3
+        long, mid, one = float(np.hypot(*(q - p))), (p + q) / 2, Shape()
+        yaw = math.degrees(math.atan2(*n))
+        if low < top - 0.3:
+            stones(one, (-long / 2, long / 2), (low, top), 0, stone, 2.1, 4.4)
+            one.hull([(x, y, z) for x in (-long / 2, long / 2) for y, z in ((low, -3), (low, 0.02), (top, -3), (top, 0.02))], shade(stone, 0.7))
+        one.hull([(x, y, z) for x in (-long / 2 - 0.05, long / 2 + 0.05) for y, z in ((top, -4), (top, 0.42), (top + 0.42, 0.42), (top + 0.6, 0.2), (top + 0.6, -4))], tone(cap, 0.03))
+        slip(one, -long / 2, long / 2, top - 0.34, top - 0.16, 0.24, 0.06, BRASS, 0.03)
+        for e, wanted in zip((-1, 1), fins):
+            deep = land(*(mid + np.array((n[1], -n[0])) * e * long / 2 + n)) - base
+            if wanted and deep < top - 1.5:
+                x, foot = e * long / 2, deep - 0.8
+                one.hull([(x + a * w, y, z) for a in (-1, 1) for w, y, z in ((0.55, foot, 0), (0.55, foot, 1.7), (0.45, (foot + top) / 2, 1.0), (0.3, top - 0.05, 0.36), (0.3, top - 0.05, 0))], shade(stone, 1.12))
+        put(s, one, (mid[0] - o[0], 0, mid[1] - o[1]), yaw)
+        return low
+
+    joints = [spot(0, -1, out) - side[0] * 0.5] + [(spot(i, 1, out) + spot(i + 1, -1, out)) / 2 for i in range(len(rows) - 1)] + [spot(len(rows) - 1, 1, out) + side[-1] * 0.5]
+    for i, (p, q) in enumerate(zip(joints, joints[1:])):
+        n = np.array((-(q - p)[1], (q - p)[0])) / np.hypot(*(q - p))
+        n = n if n @ face[0] > 0 else -n
+        inner = (i > 0, i < len(rows) - 1)
+        panel(p, q, n, fins=inner if (q - p) @ np.array((n[1], -n[0])) > 0 else inner[::-1])
+        if not all(rows[i].get("behind", (True,))):  # its back is seen: the same course goes on there, between the back steps and the wall
+            a, b = spot(i, 1, B - 0.7) + side[i] * 0.6 * (i == len(rows) - 1), spot(i, -1, B - 0.7) - side[i] * 0.6 * (i == 0)
+            panel(a, b, -face[i])
+    for i, e in ((0, -1), (len(rows) - 1, 1)):
+        a, b = joints[0 if e < 0 else -1], spot(i, e, B - 0.7) + side[i] * e * 0.5
+        panel(a, b, side[i] * e)
+        down = lambda c: min(land(c[0] + u, c[1] + v) for u in (-1.6, 0, 1.6) for v in (-1.6, 0, 1.6)) - base - 1.2  # noqa: E731
+        low = down(a)
+        one = Shape()  # the pier at the corner
+        block(one, (0, low, 0), (2.3, -low - 0.9, 2.3), stone, 0.2)
+        one.hull([(x, y, z) for w, y in ((1.35, -0.9), (1.35, -0.45), (1.0, -0.25)) for x in (-w, w) for z in (-w, w)], cap)
+        one.hull([(x, -0.25, z) for x in (-0.8, 0.8) for z in (-0.8, 0.8)] + [(0, 3.4, 0)], cap)
+        put(s, one, (a[0] - o[0], 0, a[1] - o[1]), rows[i]["yaw"])
+        if not all(rows[i].get("behind", (True,))):  # and a plain one at the back
+            one = Shape()
+            low = down(b)
+            block(one, (0, low, 0), (1.9, -low - 0.9, 1.9), stone, 0.2)
+            one.hull([(x, y, z) for w, y in ((1.12, -0.9), (1.12, -0.5), (0.5, -0.1)) for x in (-w, w) for z in (-w, w)], cap)
+            put(s, one, (b[0] - o[0], 0, b[1] - o[1]), rows[i]["yaw"])
+    pairs = [(rows[i], rows[i + 1]) for i in range(len(rows) - 1)] + [(rows[-1], beside(rows[-1], 1))]
+    for r, other in pairs:
+        if other is None:
+            continue
+        rise, turned_ = other["base"] - base, (other["yaw"] - r["yaw"] + 180) % 360 - 180
+        for z, back in ((F - 0.6, 0), (B + 0.6, 180)):
+            p, q = (np.array(h["at"]) + np.array((math.cos(math.radians(h["yaw"])), -math.sin(math.radians(h["yaw"])))) * e * h["wide"] / 2
+                    + np.array((math.sin(math.radians(h["yaw"])), math.cos(math.radians(h["yaw"])))) * z for h, e in ((r, 1), (other, -1)))
+            wide = float(np.hypot(*(q - p)))
+            if (q - p) @ np.array((math.cos(math.radians(r["yaw"])), -math.sin(math.radians(r["yaw"])))) < -0.9:
+                continue  # they stand into one another there
+            if wide < 9:  # no two houses quite touch: their walls lean in a little
+                one, low, high, half = Shape(), min(rise, 0) - (2 if not back else 7), max(rise, 0) + GROUND + UPPER - 1.5, wide / 2 + 0.9 + 0.7 * any(h["kind"] in ("faith", "craft") for h in (r, other))
+                one.hull([(x * half, y, c) for x in (-1, 1) for y, c in ((low, -4), (low, 0), (high, 0), (high, -4))] + [(0, high + half + 1.2, -1.0), (0, high + half + 1.2, -3)], shade(stone, 0.8))
+                if wide > 1.5:
+                    course(one, -half + 0.3, half - 0.3, GROUND - 0.9, 0.7, 0.0, 0.25, cap)
+                put(s, one, ((p + q)[0] / 2 - o[0], 0, (p + q)[1] / 2 - o[1]), r["yaw"] + turned_ / 2 + back)
+    return s, (float(o[0]), base, float(o[1]))
+
+
+def foundations(kit, prefix, rows, land, pale=False):
+    """Every foundation of these rows, each its own mesh."""
+    blocks = {}
+    for r in rows:
+        blocks.setdefault(r["block"], []).append(r)
+
+    def beside(r, e):
+        """The house joined to r on its side e, if it stands on the next foundation."""
+        end = lambda q, k: np.array(q["at"]) + np.array((math.cos(math.radians(q["yaw"])), -math.sin(math.radians(q["yaw"])))) * k * q["wide"] / 2  # noqa: E731
+        near = [q for q in rows if q["block"] != r["block"] and q["radius"] == r["radius"] and np.hypot(*(end(q, -e) - end(r, e))) < 5]
+        return near[0] if near else None
+    for n, part in sorted(blocks.items()):
+        s, (x, y, z) = foundation(part, land, pale, beside)
+        kit.mesh(f"{prefix}_{n:03}", s, seat="free")
+        kit.place(f"{prefix}_{n:03}", x, z, 0, y=y)
+    print("FOUNDATIONS", len(blocks))
 
 
 def back_wall(wide, floors, k, door=True):
