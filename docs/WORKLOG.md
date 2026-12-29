@@ -53,9 +53,10 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   drifts and dusk-coloured trees. `TOUCHED = False` in `city_wayhaven_outside.py` and one line in `castle_hill.touch()` take it away.
 
 ### Decisions made
-- **Walkways are level from side to side in all eight towns** (`continent/street_level.py`). Owner, on what is left: "These are okay, I dont want to alter
-  the actual map". So these stay: a few clipped steps (7 Cinder Quay, 3 Rimeford, 6 Saffron Wells), loose stones on some Cinder Quay stairs, one Tideharbor
-  house close to the sea wall, and streets in Cinder Quay and Rimeford that climb with their hills.
+- **Walkways are level from side to side in all eight towns** (`continent/street_level.py`). The owner is fine with what is left, so it needs no fix
+  now: a few clipped steps (7 Cinder Quay, 3 Rimeford, 6 Saffron Wells), loose stones on some Cinder Quay stairs, one Tideharbor
+  house close to the sea wall, and streets in Cinder Quay and Rimeford that climb with their hills. **For now, do not alter the map outside the
+  towns** (owner). This is not a ban on reshaping the map: that will be needed at times, so ask when it is.
 - `continent/*.json` changes only when `tools/build_world_plan.py` is run by itself. Packing the world used to rewrite it as a side effect.
 
 ### Checked
