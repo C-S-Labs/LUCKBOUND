@@ -234,6 +234,15 @@ Recommendation: reserve the place and show it on the horizon, and build it only 
 quests needs quests, dialogue and saved progress, none of which exist, and an enemy kingdom needs enemies and bosses, which the build
 spec's §7 still excludes.
 
+### 9. A hostile city and a dead city (ideas, owner 2026-12-29: "lets just keep it in the notes")
+
+Nothing is designed, placed or scheduled. Both would stand on the main island, joined to the land as it is, and are apart from the second kingdom in §8.
+
+- **A hostile city:** a city that is an enemy, for players to raid and not to shop in.
+- **The remnants of a city,** with a biome of its own: undead and otherworldly events have their home there.
+
+The hard part is the land: each needs ground of its own beside the biomes there now, so the map outside the towns would change. That waits for the owner.
+
 ## Order of work
 
 1. ~~Land pass~~ built: `continent/grounds.py`.

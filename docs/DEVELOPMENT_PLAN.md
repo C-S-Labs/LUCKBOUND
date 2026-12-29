@@ -112,7 +112,8 @@ Owner, 2026-12-23. The owning documents are `world/OPEN_WORLD.md` and `world/WOR
 - Is a breach one shared run, or one run per party?
 - Does a walk-in run keep the timer, and does it still move to its own server as build spec §7.2 does today?
 - Power levels for Hollowfen, Azure Coast, Sunscar and Frostveil.
-- A king who gives quests and more RPG direction; a dark kingdom on a second island; texturing; uploading the meshes.
+- A king who gives quests and more RPG direction; a dark kingdom on a second island; a hostile city and a dead one
+  on the main island (`docs/world/WORLD_FRAMEWORK.md` §9); texturing; uploading the meshes.
 
 **Not started**
 

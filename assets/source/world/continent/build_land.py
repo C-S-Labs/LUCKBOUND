@@ -39,6 +39,7 @@ MAX_TRIS = 9000  # the project cap is 10,000 with the skirt
 SKIRT = 30       # border walls going down, so no gap shows if Roblox simplifies two tiles differently
 HILL_TOWNS = {"Bellmeadow": 330, "Cinder Quay": 390, "Saffron Wells": 390, "Tideharbor": 330}  # how far the hilltop reaches
 LEDGE, BANK = 6, 0.7  # level ground kept round a building's walls, and how far soil is banked against them
+YARDS = {"Bellmeadow": 0x5C7458, "Reedwick": 0x4C5F45, "Tideharbor": 0x6C8257, "Highwatch": 0x68715A}  # the trodden ground between a town's houses, duller than open country
 WETLAND = {"Reedwick"}  # stands on stilts over a marsh: its boardwalks are its paths, and no house gets a level plot
 DROP = -24       # faces wholly below this are left to the sea floor
 
@@ -587,9 +588,16 @@ def paint(s, pts, y, tri):
     j = np.clip(np.round((z + noise(x, z, 90, 9.4) * 110 + HALF) / CELL).astype(int), 0, GRID - 1)
     kind, up, col = s.biome[j, i], steep, np.zeros((len(tri), 3))
     past, _ = s.road(x, z)
+    town, dull, yard = np.zeros(len(x), bool), np.zeros(len(x)), np.zeros((len(x), 3))
     for name, ways in s.near_ways(x, z):
-        if name not in WETLAND:
-            past = np.minimum(past, -ways.inside(x, z))  # a town's paving looks like its road
+        deep, far = ways.inside(x, z), len(ways.deep) / 2
+        out = np.hypot(x - ways.corner[0] - far, z - ways.corner[1] - far) / far
+        here = out < 0.93
+        if name in YARDS:
+            dull, yard = np.where(here, 0.72 * ramp((0.95 - out) / 0.4), dull), np.where(here[:, None], rgb(YARDS[name]), yard)
+        town |= here
+        past = np.where(here, np.where(deep > 3.5, np.minimum(past, -1), 1), past if name in WETLAND else np.minimum(past, -deep))
+        # In a town the paving is modelled (props/town_paving.py). Only the ground well under it has the road's colour, or a rim of sand shows beside it.
     for k, biome in enumerate(LAND):
         here = kind == k
         if not here.any():
@@ -605,7 +613,8 @@ def paint(s, pts, y, tri):
     for p in s.near_plots(x, z, 80):
         worn = (1 - ramp((s.off_plot(p, x, z) + noise(x, z, 18, 101.0) * 3 - 5) / 7)) * (past >= 0)
         soil = np.stack([rgb(LAND[k].ROAD) for k in range(8)])[kind]
-        col = col + (soil - col) * (0.62 * worn)[:, None]
+        col = col + (soil - col) * (np.where(town, 0.25, 0.62) * worn)[:, None]
+    col = col + (yard - col) * (dull * (past >= 0) * ramp((steep - 0.6) / 0.15))[:, None]
     # Soft patches of lighter, darker, warmer and cooler ground, so open country is not one flat colour.
     worn = 0.09 * noise(x, z, 44, 61.0) + 0.06 * noise(x, z, 150, 67.0)
     warm = 0.055 * noise(x, z, 95, 71.0)
