@@ -11,9 +11,11 @@ import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
+from build_land import paving  # noqa: E402
 from palettes import TOWNS, WARM
 from town_wayhaven import lathe, shade
 
+BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 INK = TOWNS["highwatch"]
 PALE, WALLS, ROOFS, FOOT, STONE = INK["PALE"], INK["WALLS"], INK["ROOFS"], INK["FOOT"], INK["STONE"]
 COPPER, GOLD, DEEP, WOOD, LIGHT = INK["METAL"], INK["ACCENT"], INK["DEEP"], INK["WOOD"], INK["LIGHT"]
@@ -976,7 +978,7 @@ class Plan:
 
     def free(self, x, z, r, road=1.0, square=36):
         """Whether a thing of radius r may stand here."""
-        if self.road(x, z) < r + road or math.hypot(*(self.centre - (x, z))) < square + r or any(math.hypot(x - a, z - b) < r + c + 2 for a, b, c in self.used):
+        if self.road(x, z) < r + road or (r >= 3 and self.road(x, z) > BESIDE and paving(x, z) > -min(r, 14)) or math.hypot(*(self.centre - (x, z))) < square + r or any(math.hypot(x - a, z - b) < r + c + 2 for a, b, c in self.used):
             return False
         for row in (*self.lots, self.keep, self.gate, *self.walls):
             u, _, v = turn((x - row["at"][0], 0, z - row["at"][1]), -row["yaw"])
@@ -1218,12 +1220,12 @@ def main():
     seen = []
     for want in (g + inward * 60, at + (at - c) / np.hypot(*(at - c)) * 40 + (60, 0), c + (170, 60)):
         best = None
-        for r in np.arange(0, 130, 8):
+        for uneven, r in ((u, r) for u in (2.4, 4) for r in np.arange(0, 130, 8)):
             for a in np.arange(0, 6.28, 0.35):
                 p = want + r * np.array([math.cos(a), math.sin(a)])
                 if best is None and plan.free(*p, 14.5, 2, 44) and not any(math.dist(p, q) < 120 for q in seen):
                     h = [ground(p[0] + math.sin(t) * q, p[1] + math.cos(t) * q) for q in (0, 6, 11) for t in np.arange(0, 6.28, 0.7)]
-                    if max(h) - min(h) < 2.4:
+                    if max(h) - min(h) < uneven:
                         best = p, max(h)
         if best:
             p, y = best

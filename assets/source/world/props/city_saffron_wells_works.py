@@ -14,9 +14,11 @@ import numpy as np
 from palettes import TOWNS, WARM
 from sculpt_tools import mix
 from prop_tools import ROOT, Set, Shape, ground, turn
+from build_land import paving  # noqa: E402
 from city_wayhaven import hoop, lathe, shade, star
 from city_wayhaven_walls import block
 
+BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 C = TOWNS["saffron_wells"]
 FOOT, STONE, WOOD, LIGHT = (C[k] for k in ("FOOT", "STONE", "WOOD", "LIGHT"))
 SAND, CLAY, HONEY, RUST = (mix(c, STONE, q) for c, q in zip(C["WALLS"], (0.42, 0.34, 0.5, 0.2)))  # mud brick, the same earths as the houses
@@ -891,7 +893,7 @@ class City:
     def free(self, p, r, level=2.6, road=1.2):
         """Room round p for something this wide, off every road, plot, wall and doorway, on fairly level ground."""
         p = np.array(p, float)
-        if self.road(p) < r + road or any(np.hypot(*(p - q)) < d + r + 1.5 for q, d in self.used):
+        if self.road(p) < r + road or (r >= 3 and self.road(p) > BESIDE and paving(*p) > -min(r, 14)) or any(np.hypot(*(p - q)) < d + r + 1.5 for q, d in self.used):
             return False
         for h in [*self.plan["lots"], *(dict(m, kind="landmark") for m in self.plan["landmark"])]:
             x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])

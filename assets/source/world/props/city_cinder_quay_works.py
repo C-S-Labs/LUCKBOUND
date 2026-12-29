@@ -10,10 +10,12 @@ import itertools, json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
+from build_land import paving  # noqa: E402
 from city_wayhaven import face, lathe, shade
 from city_wayhaven_trades import courses, disc, plate, slab, tier
 from palettes import TOWNS, WARM
 
+BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 T = TOWNS["cinder_quay"]
 PALE, FOOT, STONE, METAL, DEEP, WOOD, LIGHT = (T[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
 ASH, RUST, BONE, PLUM = T["WALLS"]
@@ -874,7 +876,7 @@ class Town:
 
     def free(self, p, r, road=0.6):
         """Room for something this wide: off the roads, off every lot and the ground before it, and out of the forge's way in."""
-        if self.off_road(p) < r + road:
+        if self.off_road(p) < r + road or (r >= 3 and self.off_road(p) > BESIDE and paving(*p) > -min(r, 14)):
             return False
         for h in [*self.plan["lots"], self.forge]:
             x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
@@ -1175,12 +1177,12 @@ def wonders(kit, town, lines, at, ys, forge_y):
 
     def find(e, n, r, aside=6):
         want = town.at(e, n)
-        spots = [want + np.array((x, z)) for x in range(-60, 61, 3) for z in range(-60, 61, 3)]
-        for p in sorted(spots, key=lambda q: np.hypot(*(q - want))):
+        spots = [want + np.array((x, z)) for x in range(-90, 91, 3) for z in range(-90, 91, 3)]
+        for p, uneven, r in ((p, u, w) for u, w in ((2.6, r), (4.5, r), (4.5, r * 0.8)) for p in sorted(spots, key=lambda q: np.hypot(*(q - want)))):
             seen = all(abs((face(p - base) - face(h - base) + 180) % 360 - 180) > aside for h, _, _ in town.horns)
             if seen and np.hypot(*(p - base)) > CROWD + r and town.free(p, r, road=1.5):
                 under = [float(ground(*(p + way(a) * d))) for a in range(0, 360, 45) for d in (r * 0.45, r * 0.8)]
-                if max(under) - min(under) < 2.6:
+                if max(under) - min(under) < uneven:
                     town.take(p, r)
                     return p, sum(under) / len(under)
         print("NO ROOM", e, n, r, flush=True)
@@ -1277,10 +1279,10 @@ def earth(kit, town, at, placed):
     """Kerbs that wander, loose stones, soil against every foot and tufts between them. All of it lies on the land's own surface."""
     grass, base = Shape(), float(ground(*town.centre))
 
-    def clear(p, r=0.4):  # not inside a building, and not in the forge's steps
+    def clear(p, r=0.4):  # not inside a building, and not in the steps before it
         for h in [*town.plan["lots"], town.forge]:
             x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
-            if abs(x) < h["wide"] / 2 + r + 1 and -h["deep"] / 2 - r - 1 < z < h["deep"] / 2 + r + (9 if h is town.forge else 2):
+            if abs(x) < h["wide"] / 2 + r + 1 and -h["deep"] / 2 - r - 1 < z < h["deep"] / 2 + r + (9 if h is town.forge else 15):
                 return False
         return True
     heavy = [(p, r) for p, r in town.used if r >= 3]
@@ -1303,7 +1305,7 @@ def earth(kit, town, at, placed):
                 n = np.array((-ahead[i][1], ahead[i][0])) * side
                 size = rng.uniform(1.3, 2.1)
                 p = line[i] + n * (half + 0.9 + 0.8 * math.sin(k * 0.09 + side) + rng.uniform(-0.3, 0.3))
-                if town.off_road(p) > -0.6 and clear(p) and not standing(p, 0.6):
+                if town.off_road(p) > -0.6 and paving(*p) < 3 and clear(p) and not standing(p, 0.6):  # a kerb only where the paving ends
                     flag(s, *p, size, (ASH, STONE, BONE, PLUM)[int(rng.integers(4))], 0.34)
                 k += size * 2.3
             for _ in range(round(stop / 7.5)):  # strays, thicker near the kerb

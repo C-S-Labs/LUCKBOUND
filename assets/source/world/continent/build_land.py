@@ -39,6 +39,7 @@ MAX_TRIS = 9000  # the project cap is 10,000 with the skirt
 SKIRT = 30       # border walls going down, so no gap shows if Roblox simplifies two tiles differently
 HILL_TOWNS = {"Bellmeadow": 330, "Cinder Quay": 390, "Saffron Wells": 390, "Tideharbor": 330}  # how far the hilltop reaches
 LEDGE, BANK = 6, 0.7  # level ground kept round a building's walls, and how far soil is banked against them
+WETLAND = {"Reedwick"}  # stands on stilts over a marsh: its boardwalks are its paths, and no house gets a level plot
 DROP = -24       # faces wholly below this are left to the sea floor
 
 BIOMES = ["Verdant Valley", "Ethereal Scape", "Frostveil", "Stormreach", "Emberfall", "Sunscar", "Azure Coast", "Hollowfen"]
@@ -104,6 +105,15 @@ class Survey:
         self.plots = json.loads(plots.read_text(encoding="utf-8")) if plots.exists() else []
         towns = HERE / "towns.json"  # made by props/town_plan.py
         self.towns = json.loads(towns.read_text(encoding="utf-8")) if towns.exists() else []
+        # A town with a plan of its own (<town>.json) is built from that: the plots of the houses before it are void. Wayhaven has its own files.
+        self.plans = {}
+        for t in self.places["towns"]:
+            plan = HERE / f"{t['name'].lower().replace(' ', '_')}.json"
+            if t["name"] != "Wayhaven" and plan.exists():
+                self.plans[t["name"]] = json.loads(plan.read_text(encoding="utf-8"))
+        void = {f"town_{name.lower().replace(' ', '_')}" for name in self.plans}
+        self.plots = [p for p in self.plots if p["set"] not in void]
+        self.ways = {}  # the paving of those towns, once a tile near one asks for it
         self.town = self.streets(at)
         rows = HERE / "wayhaven.json"  # made by tools/build_world_plan.py
         self.houses = json.loads(rows.read_text(encoding="utf-8"))["rows"] if rows.exists() else []
@@ -139,13 +149,14 @@ class Survey:
         for t in self.towns:
             marks = [(q["x"], q["z"]) for q in t["lots"]]
             for street in t["streets"]:
-                pts = straighten(np.array(street["points"], float).reshape(-1, 2))
                 marks += [tuple(p) for p in np.array(street["points"], float)[::2]]
-                x, z = pts.T
-                past, road = self.road(x, z)
-                # On the hill's own easy line, and at the road's height where it joins one.
-                y = road + (self.bilinear(self.eased, x, z) - road) * ramp(past / 60)
-                extra += [[x[k], z[k], y[k], x[k + 1], z[k + 1], y[k + 1], street["half"]] for k in range(len(x) - 1)]
+                for pts in self.clear(t["name"], np.array(street["points"], float).reshape(-1, 2), street["half"]):
+                    pts = straighten(pts)
+                    x, z = pts.T
+                    past, road = self.road(x, z)
+                    # On the hill's own easy line, and at the road's height where it joins one.
+                    y = road + (self.bilinear(self.eased, x, z) - road) * ramp(past / 60)
+                    extra += [[x[k], z[k], y[k], x[k + 1], z[k + 1], y[k + 1], street["half"]] for k in range(len(x) - 1)]
             if not marks:
                 continue
             m = np.array(marks)
@@ -156,6 +167,41 @@ class Survey:
         if extra:
             self.segs = np.concatenate([self.segs, extra])
         return mask
+
+    def clear(self, name, line, half):
+        """The stretches of a street that no building of the town's plan stands on."""
+        if name not in self.plans:
+            return [line]
+        run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+        t = np.linspace(0, run[-1], max(2, int(run[-1] / 4)))
+        p = np.column_stack([np.interp(t, run, line[:, 0]), np.interp(t, run, line[:, 1])])
+        free = np.ones(len(p), bool)
+        for r in self.plans[name]["lots"] + self.plans[name]["landmark"]:
+            free &= self.off_plot(dict(x=r["at"][0], z=r["at"][1], yaw=r["yaw"], half=(r["wide"] / 2, r["deep"] / 2)), *p.T) > half + 1
+        ends = np.flatnonzero(np.diff(np.concatenate([[0], free, [0]])))
+        return [p[a:b] for a, b in zip(ends[::2], ends[1::2]) if (b - a) * 4 > 60]
+
+    def near_ways(self, x, z, more=0):
+        """The Ways of every town these points are in or near (street_level.py), worked out the first time."""
+        out = []
+        for name, plan in self.plans.items():
+            far = np.abs(np.array([r["at"] for r in plan["lots"]]) - plan["centre"][0]).max() + 100 + more
+            u, v = plan["centre"][0]
+            if x.max() < u - far or x.min() > u + far or z.max() < v - far or z.min() > v + far:
+                continue
+            if name not in self.ways:
+                self.ways[name] = None  # the land it is worked out on has none
+                self.ways[name] = street_level.Ways(plan, self.segs, self.old_roads, lambda a, b: shape(self, a, b), name in WETLAND)
+            if self.ways[name]:
+                out.append((name, self.ways[name]))
+        return out
+
+    def paved(self, x, z):
+        """How far inside a town's paving each point is; less than 0 outside it."""
+        deep = street_level.paved(np.stack([x, z], -1))
+        for _, ways in self.near_ways(x, z):
+            deep = np.maximum(deep, ways.inside(x, z))
+        return deep
 
     def even_city(self, x, z, land):
         """Wayhaven's streets lie on one even slope: bumps smaller than a street are gone, so no paving humps up before a door."""
@@ -200,7 +246,8 @@ class Survey:
         return np.hypot(np.maximum(np.abs(u) - p["half"][0], 0), np.maximum(np.abs(w) - p["half"][1], 0))
 
     def near_plots(self, x, z, margin):
-        return [p for p in self.plots if x.min() - margin < p["x"] < x.max() + margin and z.min() - margin < p["z"] < z.max() + margin]
+        plots = self.plots + [p for _, ways in self.near_ways(x, z, margin) for p in ways.plots]
+        return [p for p in plots if x.min() - margin < p["x"] < x.max() + margin and z.min() - margin < p["z"] < z.max() + margin]
 
     def settle(self, x, z, land):
         """Lay the ground level under every building, bank it up a touch against the walls and slope it away into the hill."""
@@ -259,6 +306,16 @@ class Survey:
         return past, level
 
 
+_survey = []
+
+
+def paving(x, z):
+    """How far inside a town's paving one point is; less than 0 outside it, never below -15. For what must not stand in people's way."""
+    if not _survey:
+        _survey.append(Survey())
+    return float(_survey[0].paved(np.array([float(x)]), np.array([float(z)]))[0])
+
+
 # ---------------------------------------------------------------- shape and colour: each biome's own file says how
 def shape(s, x, z, city=True, streets=True):
     exact, base = s.surveyed(x, z), s.smooth(x, z)
@@ -286,6 +343,9 @@ def shape(s, x, z, city=True, streets=True):
     land, built = s.settle(x, z, land)
     past, level = s.road(x, z)
     land = level + (land - level) * ramp(past / (22 - 14 * built))
+    for _, ways in s.near_ways(x, z):
+        level, much = ways.at(x, z)
+        land = land + (level - land) * much
     if not city:
         return land
     land = castle_hill.cut(x, z, s.even_city(x, z, land))
@@ -347,6 +407,7 @@ def build_tile(s, tx, tz, close=2):
             for t in np.linspace(0, 1, max(1, math.ceil(run / 12)) + 1):
                 lines += [(ax + (bx - ax) * t + nx * k, az + (bz - az) * t + nz * k) for k in (-half, half)]
     roads = len(lines)
+    lines += [q for _, ways in s.near_ways(np.array([tx * TILE, (tx + 1) * TILE]), np.array([tz * TILE, (tz + 1) * TILE])) for q in ways.edges()]
     # Two rings round every building: the foot of the bank and the edge of the worn ground.
     for p in s.near_plots(np.array([tx * TILE, (tx + 1) * TILE]), np.array([tz * TILE, (tz + 1) * TILE]), 60):
         a = math.radians(p["yaw"])
@@ -370,6 +431,11 @@ def build_tile(s, tx, tz, close=2):
         for p in lines:
             if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > 81 for q in kept[-400:]):
                 kept.append(p)
+        steps = [q for _, ways in s.near_ways(ring[:, 0], ring[:, 1]) for q in ways.steps]
+        if steps:  # a street and the floor of the house below it lie at two heights, close together
+            steps = np.array(steps)
+            steps = steps[inside(steps, ring, 5)]
+            kept = [q for q in kept if not len(steps) or np.min(np.hypot(*(steps - q).T)) > 4.5] + list(steps)
         if kept:
             kept = np.array(kept)
             # Starting points too near a road edge would notch it.
@@ -401,7 +467,7 @@ def build_tile(s, tx, tz, close=2):
         up = tree_normals(pts, y, tri)[face, 2]
         err *= up
         allow = np.where(up > 0.8, 1.1, 3.2)
-        allow[street_level.paved(fine) > -1] = STREET_ERR  # paving lies on it: it has to be true
+        allow[s.paved(fine[:, 0], fine[:, 1]) > -1] = STREET_ERR  # paving lies on it: it has to be true
         score = np.where((face >= 0) & (past > 6) & (target > DROP) & (err > allow), err / allow, 0)
         ranked = np.argsort(-score)
         ranked = ranked[score[ranked] > 0]
@@ -493,6 +559,9 @@ def paint(s, pts, y, tri):
     j = np.clip(np.round((z + noise(x, z, 90, 9.4) * 110 + HALF) / CELL).astype(int), 0, GRID - 1)
     kind, up, col = s.biome[j, i], steep, np.zeros((len(tri), 3))
     past, _ = s.road(x, z)
+    for name, ways in s.near_ways(x, z):
+        if name not in WETLAND:
+            past = np.minimum(past, -ways.inside(x, z))  # a town's paving looks like its road
     for k, biome in enumerate(LAND):
         here = kind == k
         if not here.any():

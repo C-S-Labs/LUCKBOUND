@@ -15,9 +15,11 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from palettes import TOWNS, WARM
 from prop_tools import ROOT, Set, Shape, ground
+from build_land import paving  # noqa: E402
 from sculpt_tools import curve, mix, stone
 from town_wayhaven import lathe, shade
 
+BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 P = TOWNS["tideharbor"]
 PALE, WALLS, ROOFS, FOOT, STONE, METAL, DEEP, WOOD, LIGHT = (P[k] for k in ("PALE", "WALLS", "ROOFS", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
 OXBLOOD = P["ACCENT"][0]
@@ -1404,7 +1406,7 @@ class Land:
         return float((np.hypot(self.points[:, 0] - at[0], self.points[:, 1] - at[1]) - self.points[:, 2]).min())
 
     def free(self, at, r):
-        if self.off_road(at) < r + 0.5 or any(math.hypot(at[0] - x, at[1] - z) < r + q for x, z, q in self.taken):
+        if self.off_road(at) < r + 0.5 or (r >= 3 and self.off_road(at) > BESIDE and paving(*at) > -min(r, 14)) or any(math.hypot(at[0] - x, at[1] - z) < r + q for x, z, q in self.taken):
             return False
         for rect, side, front in self.rects:
             x, z = axes(rect["yaw"])
@@ -1668,7 +1670,7 @@ def main():
         note["crane"] = (*p, ground(*p))
     south_of, by_wall = plaza + across * 36, dock["at"] + side * sx * 40 - way * 34
     for goal, name, r in ((yard, "TW_TIDE_YARD", 13), (yard, "TW_NETS", 8.5), (by_wall, "TW_NETS", 8.5), (centre, "TW_ANCHOR", 8), (south_of, "TW_MEMORIAL", 7.5), (yard, "TW_ROCKS", 6), (by_wall, "TW_ROCKS", 6), (south_of, "TW_ROCKS", 6), (plaza - across * 34, "TW_ROCKS", 6)):
-        p = land.near(goal, r, 90)
+        p = next((p for p in (land.near(goal, r, 90), land.near(goal, r, 140, 5.0)) if p is not None), None)
         if p is not None:
             put(name, p, face(centre - p) + (rng.uniform(-25, 25) if name != "TW_MEMORIAL" else 0), scale=1.0 if name != "TW_ROCKS" else round(float(rng.uniform(0.8, 1.25)), 2))
             land.take(p, r + 3)

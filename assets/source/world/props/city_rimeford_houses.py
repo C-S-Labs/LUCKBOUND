@@ -14,7 +14,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
 from palettes import TOWNS, WARM
-from city_wayhaven import hoop
+from city_wayhaven import DARK, hoop
 from sculpt_tools import mix
 from city_wayhaven_trades import disc, draw_flask, draw_loaf, draw_map, draw_ring, draw_shield, draw_sword, plate, slab, stock
 from city_wayhaven_trades import good_sword
@@ -43,7 +43,7 @@ def recolour(s):
     """Wayhaven's small things in this town's colours."""
     w = wayhaven
     swap = {w.GOLD: METAL, w.PALE: PALE, w.STONE: STONE, w.INDIGO: DEEP, w.INK: DEEP, w.VIOLET: ROOFS[1], w.TEAL: ROOFS[2], w.ROSE: RED,
-            w.SLAB: ICE, w.WOOD: WOOD, w.GREEN: 0x5E8A7C, w.STRAW: 0xC9A66A, w.DARK: FOOT, w.LIGHT: LIGHT}
+            w.SLAB: ICE, w.WOOD: WOOD, w.GREEN: 0x5E8A7C, w.STRAW: 0xC9A66A, DARK: FOOT, w.LIGHT: LIGHT}
     s.colors = [swap.get(c, c) for c in s.colors]
     return s
 

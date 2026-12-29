@@ -12,11 +12,13 @@ import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
+from build_land import paving  # noqa: E402
 from palettes import TOWNS, WARM
 from cover_tools import blob, tuft
 from sculpt_tools import curve, mix, stone, tube
 from town_wayhaven import lathe, shade
 
+BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 C = TOWNS["bellmeadow"]
 PALE, FOOT, STONE, METAL, DEEP, WOOD, LIGHT = (C[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
 WALLS, (GREEN_LEAD, LEAD, _, SLATE), (OXBLOOD, RUST) = C["WALLS"], C["ROOFS"], C["ACCENT"]
@@ -891,7 +893,7 @@ class Village:
         return best
 
     def free(self, p, r, green=True):
-        return self.off_road(p) > r + 0.6 and self.off_house(p) > r and all(math.hypot(p[0] - q[0], p[1] - q[1]) > r + d + 1 for q, d in self.used) \
+        return self.off_road(p) > r + 0.6 and not (r >= 3 and self.off_road(p) > BESIDE and paving(*p) > -min(r, 14)) and self.off_house(p) > r and all(math.hypot(p[0] - q[0], p[1] - q[1]) > r + d + 1 for q, d in self.used) \
             and not (green and np.hypot(*(np.array(p) - self.middle)) < self.reach + r)
 
     def take(self, p, r):
@@ -1118,7 +1120,7 @@ def main():
             if found:
                 return found[1]
         return None
-    fallen = quiet(13, 90, 230, 3.0, away=v.tower["at"])
+    fallen = next((p for p in (quiet(13, 90, 230, flat, away=v.tower["at"]) for flat in (3.0, 5.0)) if p is not None), None)
     kit.mesh("BW_FALLEN_BELL", fallen_bell(), smooth=35)
     kit.mesh("BW_FALLEN_STONES", fallen_stones(), solid=False)
     if fallen is not None:

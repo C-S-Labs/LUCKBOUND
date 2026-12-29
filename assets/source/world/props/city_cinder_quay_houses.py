@@ -1284,8 +1284,8 @@ def choose(r, options, used, key):
 
 def crowded(r):
     """Would a wide forecourt run into the lot across from it?"""
-    for x in (-12.6, 12.6):
-        p = turn((x, 0, 8.4 + r["deep"] / 2), r["yaw"])[[0, 2]] + r["at"]
+    for x, ahead in ((-12.6, 8.4), (12.6, 8.4), (-12.6, 14.6), (12.6, 14.6)):  # the forecourt, and the foot of its steps
+        p = turn((x, 0, ahead + r["deep"] / 2), r["yaw"])[[0, 2]] + r["at"]
         for q in r["lots"]:
             d = p - np.array(q["at"])
             local = turn((d[0], 0, d[1]), -q["yaw"])

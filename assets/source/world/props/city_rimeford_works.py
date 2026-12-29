@@ -13,8 +13,10 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from palettes import TOWNS, WARM
 from prop_tools import ROOT, Set, Shape, ground, turn
+from build_land import paving  # noqa: E402
 from town_wayhaven import lathe, shade
 
+BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 C = TOWNS["rimeford"]
 PALE, WALLS, ROOFS, FOOT, STONE = C["PALE"], C["WALLS"], C["ROOFS"], C["FOOT"], C["STONE"]
 METAL, ACCENT, DEEP, WOOD, LIGHT = C["METAL"], C["ACCENT"], C["DEEP"], C["WOOD"], C["LIGHT"]
@@ -745,7 +747,7 @@ class Town:
 
     def free(self, p, r):
         """Room round p for something this wide: off every road, lot and wall, and before nobody's door or counter."""
-        if np.hypot(*(np.array(p) - self.middle)) < OPEN + r or self.off_road(p) < r + 0.8:
+        if np.hypot(*(np.array(p) - self.middle)) < OPEN + r or self.off_road(p) < r + 0.8 or (r >= 3 and self.off_road(p) > BESIDE and paving(*p) > -min(r, 14)):
             return False
         for h in self.plan["lots"] + self.plan["landmark"]:
             x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
