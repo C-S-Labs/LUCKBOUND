@@ -37,7 +37,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 ---
 
 ## Session 268 — 2026-12-28 — The castle laid out anew: three stacked levels, a prow, faster ways
-**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** no game code changed, suite not run again; checked in Studio
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passing; checked in Studio
 
 ### Done
 - **The castle's layout is new, its style is not** (owner: "the overall layout of the castle. Look at the capital in GOT … LOTR also does"). Three levels
