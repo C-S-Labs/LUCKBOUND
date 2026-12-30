@@ -64,8 +64,17 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   that file and its loader waits. Squeezed to room for two shapes, all 1,752 pieces came, with the study's loader too.
   Its 20-second limit is removed as a precaution (`build.py`, `Parcel.luau` patch). With room for one shape nothing comes.
 
+- **Two players** (the owner and Rocken5000 in Team Test): the one who joined second saw no animations and no sword. Three causes,
+  each reproduced with two test players and gone in the same test after the fix:
+  1. Clips that are not uploaded were registered after the other character had arrived, and Roblox never looks for a missing clip
+     again, not even for the player's own body. `boot/Clips.client.luau` registers them from ReplicatedFirst. They must be the
+     same instances the game loads later: a copy gets other ids.
+  2. Roblox sends a newcomer only 20 of a character's running clips and ours runs 22, so the standing pose was missing.
+     `CharacterAnimator` starts the loops again after somebody joins (`NewcomerReplaySeconds`). The live game had this too.
+  3. The sword started put away, which hides it. It now starts in hand.
+
 ### Not checked
-- Two players together. Whether each sees the other's clips. Anything online. A phone. Long play in the combined file.
+- The fixed file with two people. Anything online. A phone. Long play in the combined file.
 
 ### Next
 1. The owner puts the file into LUCKBOUND - Development and both try it with Team Test.

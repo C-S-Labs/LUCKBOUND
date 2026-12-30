@@ -30,6 +30,7 @@
 -- here too, toned down on the owner's first walk (2026-09-28).
 
 local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -364,6 +365,33 @@ local function stopCombat(fade: number)
 	combatFadeAt = 0
 	landingAt, combatContact = nil, nil
 end
+
+--- Starts every loop again where it was. Roblox sends somebody who joins only
+--- 20 of a character's running clips, and more than that run here all the time:
+--- the standing pose was left out, so everybody already there stood stiff for
+--- the newcomer (found 2026-12-30). A clip started after they joined is sent.
+local function replayLoops()
+	local r = rig
+	if not r then
+		return
+	end
+	for _, set in { r.Layers, stanceLayers } do
+		for _, l in set do
+			local track = l.Track
+			local at, speed = track.TimePosition, track.Speed
+			track:Stop(0)
+			track:Play(0, math.max(l.Weight, MIN_WEIGHT), speed)
+			track.TimePosition = at
+		end
+	end
+end
+
+-- More than once: a slow computer takes a while to receive the game.
+Players.PlayerAdded:Connect(function()
+	for _, seconds in GameConfig.CharacterAnimation.NewcomerReplaySeconds do
+		task.delay(seconds, replayLoops)
+	end
+end)
 
 --- Called by LocomotionController once it has taken the character over.
 function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart): ()

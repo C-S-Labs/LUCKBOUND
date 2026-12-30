@@ -23,7 +23,8 @@ this checkout, never copied, so there is one version of every game module.
 | File | What it does |
 |---|---|
 | `OpenWorld.client.luau` | waits for the world, then starts the controllers with the `SHOULDER` view and the lens look at `FULL` (`/lens off` to compare) |
-| `OpenWorld.server.luau` | builds the remotes, starts `EquipmentSystem`, `CombatSystem` and `DebugSystem`, gives everybody the sword, put away, respawns a player at the start |
+| `OpenWorld.server.luau` | builds the remotes, starts `EquipmentSystem`, `CombatSystem` and `DebugSystem`, gives everybody the sword, in hand, respawns a player at the start |
+| `Clips.client.luau` | runs first of all: registers the player clips, which are not uploaded, before any character arrives. Too late, and Roblox takes them for missing: whoever joined second saw nobody move |
 | `SlowWalk.luau` | hold B to stroll, until the game has a control for it (X, C and V are kept for abilities) |
 | `KeyList.luau` | the keys, on screen |
 | `TryKeys.luau` | keys 1 to 5: dummies that take damage, a hit, the new-place shot, no dummies, the next weapon |
@@ -61,6 +62,8 @@ and picks that place, while nobody else has it open. The version before stays in
 - **The land shows only in Play.** Each player's computer builds it, so the place is empty while editing. Meshes made that
   way are never saved or shared; showing them in Edit would mean uploading them.
 - To play together there: **Test > Team Test**. It runs in Studio, so the clips and the developer panel work for both.
+- To test joining second alone: `StudioTestService:ExecuteMultiplayerTestAsync(1)` on a small place, then `AddPlayers(1)` from the
+  server. A character sends a newcomer only 20 of its running clips; `NewcomerReplaySeconds` starts them again.
 - **Allow Mesh / Image APIs** has to be on for that experience.
 - In the live app a group's place gives nobody the developer panel, and the clips do not play until they are uploaded.
 

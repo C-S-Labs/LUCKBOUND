@@ -197,7 +197,8 @@ def project(online):
     storage = p["tree"]["ReplicatedStorage"]
     storage["Parcel"] = {"$path": "patched/Parcel.luau"}
     storage["Luckbound"] = {"$path": repo("src/shared")}
-    storage["LuckboundAnimations"] = {"$path": repo("assets/rbxm/shared_place_animations.rbxm")}
+    first = p["tree"].setdefault("ReplicatedFirst", {"$className": "ReplicatedFirst"})
+    first["Clips"] = {"$path": boot("Clips.client.luau"), "LuckboundAnimations": {"$path": repo("assets/rbxm/shared_place_animations.rbxm")}}
     scripts = p["tree"]["StarterPlayer"]["StarterPlayerScripts"]
     del scripts["WorldCamera"]  # the game's CameraController does this
     scripts["Valley"] = {"$path": "patched/Valley.client.luau"}

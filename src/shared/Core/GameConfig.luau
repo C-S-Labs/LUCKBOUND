@@ -1978,6 +1978,9 @@ local GameConfig = {
 	-- changes where a character goes or how fast. Rules in AnimationCore; the
 	-- clips themselves are Content/Animations/Player.luau.
 	CharacterAnimation = {
+		-- When, after somebody joins, the running loops start again so that
+		-- the newcomer sees them.
+		NewcomerReplaySeconds = { 5, 15, 40 },
 		-- Below this horizontal speed (studs/s) the body stands.
 		IdleSpeed = 0.9,
 		-- Walk -> run crossfade band, in studs/s. Above RunFrom the run clip

@@ -18,7 +18,7 @@ local CombatSystem = require(script.Systems.CombatSystem)
 local DebugSystem = require(script.Systems.DebugSystem)
 
 local PLACE = "the open world test place"
-local START_WEAPON = "FIXTURE_SWEEP" -- the sword; everybody starts with it put away
+local START_WEAPON = "FIXTURE_SWEEP" -- the sword, in hand: put away it cannot be seen
 local RESPAWN_SECONDS = 2
 -- The land's walking surface is made on the player's computer round the
 -- character, so a respawned one is held this long before it is let go.
@@ -102,9 +102,6 @@ local function arm(player: Player, character: Model)
 		return
 	end
 	local given = EquipmentSystem.equipWeapon(player, START_WEAPON)
-	if given.ok then
-		given = EquipmentSystem.setSheathed(player, true)
-	end
 	if not given.ok then
 		warn(`[OpenWorldTest] no weapon for {player.Name}: {given.err}`)
 	end
