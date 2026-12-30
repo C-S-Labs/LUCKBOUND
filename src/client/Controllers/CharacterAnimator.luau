@@ -17,9 +17,14 @@
 --   * HEAD turns toward the lock-on target or where the camera looks;
 --   * LANDING dip, soft or hard;
 --   * ROLL tumble, forward / backward / left / right RELATIVE TO FACING.
--- The procedural layer bends Motor6D.C0, which is drawn on this client
--- only; clips replicate to every player. Filling the slots is what makes
--- the polish visible to everyone.
+-- The procedural layer bends the joints on this client only; clips replicate
+-- to every player. Filling the slots is what makes the polish visible to
+-- everyone. TWO KINDS OF JOINT: older rigs have Motor6Ds, bent through C0;
+-- rigs with Roblox's Avatar Joint Upgrade have AnimationConstraints, whose C0
+-- is read-only, so the same bend is layered onto Transform after the Animator
+-- has written it.
+--   * LOOK (the SHOULDER camera view): head and chest follow the camera while
+--     the legs keep going where the player runs.
 --
 -- The roll's look -- faint afterimages and a small camera widen -- lives
 -- here too, toned down on the owner's first walk (2026-09-28).
@@ -34,6 +39,7 @@ local Root = ReplicatedStorage:WaitForChild("Luckbound")
 local AnimationCore = require(Root.Core.AnimationCore)
 local GameConfig = require(Root.Core.GameConfig)
 local PlayerAnimations = require(Root.Content.Animations.Player)
+local CameraController = require(script.Parent.CameraController)
 -- Measured foot speed of each generated gait clip (tools/gen_player_anims.py).
 local GroundSpeeds = require(Root.Content.Animations.GroundSpeeds)
 
@@ -47,6 +53,11 @@ local SOUND_LAND = "rbxasset://sounds/action_jump_land.mp3"
 
 -- Weights below this count as off (a track at exactly 0 can misreport).
 local MIN_WEIGHT = 1e-3
+
+-- The roll's name for its field-of-view kick.
+local ROLL_KICK = "ROLL"
+
+type Joint = Motor6D | AnimationConstraint
 
 type Layer = { Track: AnimationTrack, Weight: number }
 
@@ -62,11 +73,11 @@ type Rig = {
 	-- Whether each gait has all four directional clips.
 	DirectionalWalk: boolean,
 	DirectionalRun: boolean,
-	RootJoint: Motor6D?,
+	RootJoint: Joint?,
 	RootC0: CFrame,
-	Waist: Motor6D?,
+	Waist: Joint?,
 	WaistC0: CFrame,
-	Neck: Motor6D?,
+	Neck: Joint?,
 	NeckC0: CFrame,
 	Running: Sound?,
 	Jump: Sound?,
@@ -87,6 +98,10 @@ local leanPitch = 0
 local leanBank = 0
 local headYaw = 0
 local headPitch = 0
+local chestYaw = 0
+-- The camera's own turning, for leaning into it.
+local lastLookYaw: number? = nil
+local lookYawRate = 0
 local direction = { Forward = 1, Backward = 0, Left = 0, Right = 0 }
 local lastForwardSpeed = 0
 local lastFacingYaw: number? = nil
@@ -104,7 +119,11 @@ local rollYaw = 0
 local rollYawNow = 0
 local rollStartedAt = 0
 local rollDuration = 1
-local fovBase: number? = nil
+
+-- Bends waiting to be layered onto AnimationConstraints before the next
+-- physics step, and the last Transform written to each (see applyBends).
+local bends: { [AnimationConstraint]: CFrame } = {}
+local lastWritten: { [AnimationConstraint]: { Base: CFrame, Result: CFrame } } = {}
 
 -- === setup ===========================================================
 
@@ -115,14 +134,45 @@ local function bend(base: CFrame, rotation: CFrame, offset: Vector3?): CFrame
 	return CFrame.new(base.Position + (offset or Vector3.zero)) * rotation * base.Rotation
 end
 
-local function findJoint(character: Model, predicate: (Motor6D) -> boolean): Motor6D?
+local function findJoint(character: Model, predicate: (Joint) -> boolean): Joint?
+	local old: Joint? = nil
 	for _, d in character:GetDescendants() do
-		if d:IsA("Motor6D") and predicate(d) then
+		if d:IsA("AnimationConstraint") and predicate(d) then
 			return d
+		elseif old == nil and d:IsA("Motor6D") and predicate(d) then
+			old = d
 		end
 	end
-	return nil
+	return old
 end
+
+--- Puts a joint at `bent` (what its C0 should be), given its resting C0.
+local function pose(joint: Joint, rest: CFrame, bent: CFrame)
+	if joint:IsA("Motor6D") then
+		joint.C0 = bent
+	else
+		bends[joint :: AnimationConstraint] = rest:Inverse() * bent
+	end
+end
+
+--- Before each physics step, after the Animator has written this frame's
+--- Transform. If the Animator skipped a joint, Transform still holds our own
+--- last result; layering onto that would wind the joint up, so the pose
+--- underneath it is used again instead.
+local function applyBends()
+	for joint, by in bends do
+		local base = joint.Transform
+		local last = lastWritten[joint]
+		if last and base == last.Result then
+			base = last.Base
+		end
+		local result = by * base
+		joint.Transform = result
+		-- Read back: the engine may store it slightly rounded.
+		lastWritten[joint] = { Base = base, Result = joint.Transform }
+	end
+end
+RunService.PreSimulation:Connect(applyBends)
 
 local function makeSound(parent: Instance, id: string, volume: number, looped: boolean): Sound
 	local sound = Instance.new("Sound")
@@ -358,10 +408,11 @@ function CharacterAnimator.bind(character: Model, hum: Humanoid, root: BasePart)
 		Land = if tune.Sounds then makeSound(root, SOUND_LAND, tune.LandVolume, false) else nil,
 	}
 
-	legYaw, leanPitch, leanBank, headYaw, headPitch = 0, 0, 0, 0, 0
+	legYaw, leanPitch, leanBank, headYaw, headPitch, chestYaw = 0, 0, 0, 0, 0, 0
 	direction = { Forward = 1, Backward = 0, Left = 0, Right = 0 }
 	lastForwardSpeed = 0
 	lastFacingYaw = nil
+	lastLookYaw, lookYawRate = nil, 0
 	landKind, landedAt = "NONE", -math.huge
 	rollKind = nil
 end
@@ -373,25 +424,24 @@ function CharacterAnimator.unbind(): ()
 		return
 	end
 	if r.RootJoint then
-		r.RootJoint.C0 = r.RootC0
+		pose(r.RootJoint, r.RootC0, r.RootC0)
 	end
 	if r.Waist then
-		r.Waist.C0 = r.WaistC0
+		pose(r.Waist, r.WaistC0, r.WaistC0)
 	end
 	if r.Neck then
-		r.Neck.C0 = r.NeckC0
+		pose(r.Neck, r.NeckC0, r.NeckC0)
 	end
+	-- Constraints fall back to the Animator's own pose by being left alone.
+	table.clear(bends)
+	table.clear(lastWritten)
 	for _, l in r.Layers do
 		l.Track:Stop(0)
 	end
 	if r.Running then
 		r.Running:Stop()
 	end
-	local camera = Workspace.CurrentCamera
-	if camera and fovBase then
-		camera.FieldOfView = fovBase
-	end
-	fovBase = nil
+	CameraController.kick(ROLL_KICK, 0)
 	rig = nil
 end
 
@@ -484,12 +534,7 @@ function CharacterAnimator.onRoll(
 		burstWind(r.Root, worldDirection)
 	end
 
-	local camera = Workspace.CurrentCamera
-	local kick = GameConfig.Locomotion.RollFovKickDegrees
-	if camera and kick > 0 then
-		fovBase = fovBase or camera.FieldOfView
-		camera.FieldOfView = (fovBase :: number) + kick
-	end
+	CameraController.kick(ROLL_KICK, GameConfig.Locomotion.RollFovKickDegrees)
 end
 
 -- === the roll's look =================================================
@@ -581,6 +626,7 @@ end
 ---   ctx = {
 ---     Now, Mode ("GROUND"/"AIR"/"ROLL"/"LOCKED"), Sprinting, Grounded,
 ---     RollMoving, LookAt: Vector3? (lock-on target; nil = camera),
+---     Striking (a strike is being thrown: the body does not follow the camera),
 ---   }
 function CharacterAnimator.update(ctx: any, dt: number): ()
 	local r = rig
@@ -746,29 +792,74 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 	)
 
 	-- The camera eases back from its kick over the roll.
+	if kind and ctx.RollMoving then
+		local progress = math.clamp((now - rollStartedAt) / rollDuration, 0, 1)
+		CameraController.kick(ROLL_KICK, GameConfig.Locomotion.RollFovKickDegrees * (1 - progress))
+	else
+		CameraController.kick(ROLL_KICK, 0)
+	end
+
+	-- === the look: chest and head toward the camera or the target ===
 	local camera = Workspace.CurrentCamera
-	if camera and fovBase then
-		local base = fovBase :: number
-		if kind and ctx.RollMoving then
-			local progress = math.clamp((now - rollStartedAt) / rollDuration, 0, 1)
-			camera.FieldOfView = base + GameConfig.Locomotion.RollFovKickDegrees * (1 - progress)
-		else
-			camera.FieldOfView = base
-			fovBase = nil
+	local twisting = CameraController.view() == "SHOULDER"
+	local lookWorld = Vector3.zero
+	if twisting then
+		if ctx.LookAt then
+			lookWorld = ctx.LookAt - root.Position
+		elseif camera then
+			lookWorld = camera.CFrame.LookVector
 		end
 	end
+	local wantChest, wantHead, lookWeight = 0, 0, 0
+	local flatLook = Vector3.new(lookWorld.X, 0, lookWorld.Z)
+	if twisting and flatLook.Magnitude > 1e-3 then
+		local view = CameraController.settings()
+		local lookYaw = math.atan2(-flatLook.X, -flatLook.Z)
+		-- A lock-on target is simply looked at; only a free camera is led.
+		local cameraRate = if lastLookYaw
+				and dt > 0
+				and not ctx.LookAt
+			then AnimationCore.wrap(lookYaw - lastLookYaw) / dt
+			else 0
+		lastLookYaw = lookYaw
+		lookYawRate += (cameraRate - lookYawRate) * AnimationCore.smoothAlpha(
+			dt,
+			view.TurnRateSmoothSeconds
+		)
+		if not rolling and not ctx.Striking then
+			wantChest, wantHead, lookWeight = AnimationCore.lookTwist(
+				lookYaw - facingYaw + AnimationCore.turnLead(lookYawRate, view),
+				chestYaw,
+				view
+			)
+		end
+	else
+		lastLookYaw, lookYawRate = nil, 0
+	end
+	local chestSeconds = if twisting
+		then CameraController.settings().ChestSeconds
+		else tune.HeadSmoothSeconds
+	chestYaw += (wantChest - chestYaw) * AnimationCore.smoothAlpha(dt, chestSeconds)
 
 	-- === apply to the joints ===
 	if r.RootJoint then
-		r.RootJoint.C0 = bend(
+		pose(
+			r.RootJoint,
 			r.RootC0,
-			CFrame.Angles(0, legYaw + rollYawNow, 0)
-				* CFrame.Angles(leanPitch + tumblePitch, 0, leanBank + tumbleBank),
-			Vector3.new(0, -(dip + tumbleDip), 0)
+			bend(
+				r.RootC0,
+				CFrame.Angles(0, legYaw + rollYawNow, 0)
+					* CFrame.Angles(leanPitch + tumblePitch, 0, leanBank + tumbleBank),
+				Vector3.new(0, -(dip + tumbleDip), 0)
+			)
 		)
 	end
 	if r.Waist then
-		r.Waist.C0 = bend(r.WaistC0, CFrame.Angles(0, -legYaw * tune.WaistCounterFraction, 0))
+		pose(
+			r.Waist,
+			r.WaistC0,
+			bend(r.WaistC0, CFrame.Angles(0, chestYaw - legYaw * tune.WaistCounterFraction, 0))
+		)
 	end
 
 	-- === head look ===
@@ -783,16 +874,34 @@ function CharacterAnimator.update(ctx: any, dt: number): ()
 			elseif camera then camera.CFrame.LookVector
 			else Vector3.zero
 		local wantYaw, wantPitch2 = 0, 0
-		if dirWorld.Magnitude > 1e-3 and not rolling then
+		if twisting then
+			-- Yaw from the shared twist; pitch from how far up or down the look
+			-- is, faded with it.
+			local flat = Vector3.new(lookWorld.X, 0, lookWorld.Z).Magnitude
+			local maxPitch = math.rad(tune.MaxHeadPitchDegrees)
+			wantYaw = wantHead
+			wantPitch2 = math.clamp(
+				math.atan2(lookWorld.Y, math.max(flat, 1e-3)),
+				-maxPitch,
+				maxPitch
+			) * lookWeight
+		elseif dirWorld.Magnitude > 1e-3 and not rolling then
 			-- In the torso's space, ignoring the bend this frame is about to
 			-- add to the neck itself.
 			local d = torso.CFrame:VectorToObjectSpace(dirWorld.Unit)
 			wantYaw, wantPitch2 = AnimationCore.headLook(d.X, d.Y, d.Z, GameConfig)
 		end
-		local headAlpha = AnimationCore.smoothAlpha(dt, tune.HeadSmoothSeconds)
+		local headAlpha = AnimationCore.smoothAlpha(
+			dt,
+			if twisting then CameraController.settings().HeadSeconds else tune.HeadSmoothSeconds
+		)
 		headYaw += (wantYaw - headYaw) * headAlpha
 		headPitch += (wantPitch2 - headPitch) * headAlpha
-		neck.C0 = bend(r.NeckC0, CFrame.Angles(0, headYaw, 0) * CFrame.Angles(headPitch, 0, 0))
+		pose(
+			neck,
+			r.NeckC0,
+			bend(r.NeckC0, CFrame.Angles(0, headYaw, 0) * CFrame.Angles(headPitch, 0, 0))
+		)
 	end
 
 	-- === sounds ===

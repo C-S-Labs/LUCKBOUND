@@ -35,7 +35,9 @@ local Constants = require(Root.Core.Constants)
 local GameConfig = require(Root.Core.GameConfig)
 local LocomotionCore = require(Root.Core.LocomotionCore)
 local AnimationCore = require(Root.Core.AnimationCore)
+local CameraController = require(script.Parent.CameraController)
 local CharacterAnimator = require(script.Parent.CharacterAnimator)
+local FeelController = require(script.Parent.FeelController)
 
 local LocomotionController = {}
 
@@ -88,6 +90,13 @@ local snapFacing = false
 local lockTarget: Vector3? = nil
 -- Our shift lock, toggled with Left Ctrl.
 local shoulderCamera = false
+-- The fighting stance (SHOULDER view) holds until this time.
+local fightUntil = 0
+-- A strike's direction, fixed until this time however the camera turns.
+local strikeFacing = Vector3.new(0, 0, -1)
+local strikeUntil = 0
+-- Standing still and turned far from the camera: stepping round to it.
+local steppingRound = false
 -- Dev overrides (/moveprofile, /stamina): nil = normal behaviour.
 local forcedProfile: string? = nil
 
@@ -128,11 +137,18 @@ local function launchJump(now: number)
 	CharacterAnimator.onJump()
 end
 
+--- In the fighting stance, facing the camera? Sprinting turns back to face
+--- the run, as it does under a lock-on.
+local function fightFacing(now: number): boolean
+	return now < fightUntil and not state.Sprinting
+end
+
 --- Is facing held by something other than the movement (the shoulder
---- camera or a lock-on)? Then a roll keeps facing and goes the way pressed;
---- otherwise the character turns to roll the way it is going.
+--- camera, a lock-on or the fighting stance)? Then a roll keeps facing and
+--- goes the way pressed; otherwise the character turns to roll the way it is
+--- going.
 local function facingHeld(): boolean
-	return shoulderCamera or lockTarget ~= nil
+	return shoulderCamera or lockTarget ~= nil or fightFacing(os.clock())
 end
 
 local function beginRoll(kind: string)
@@ -140,6 +156,7 @@ local function beginRoll(kind: string)
 		airDashWasMoving = true
 	end
 	local now = os.clock()
+	strikeUntil = 0 -- a strike that allows a roll ends with it
 	local relative = "BACKWARD"
 	local yaw = 0
 	local duration = tuning.BackstepDurationSeconds
@@ -229,16 +246,37 @@ end
 
 -- === wiring ==========================================================
 
+--- Where a place resizes its characters, waits for this one to reach its
+--- final size: everything below measures the hips and the joints.
+local function waitForSize(character: Model)
+	if Workspace:GetAttribute(Constants.NAMES.SIZING_ATTRIBUTE) ~= true then
+		return
+	end
+	local deadline = os.clock() + GameConfig.Locomotion.SizedWaitSeconds
+	while character:GetAttribute(Constants.NAMES.SIZED_ATTRIBUTE) ~= true do
+		if os.clock() > deadline then
+			warn("[Locomotion] this character was never marked as sized; binding it as it is")
+			return
+		end
+		task.wait()
+	end
+end
+
 local function bindCharacter(character: Model)
 	manager = nil
 	airDashWasMoving = false
 	jumpHeld = false
 	groundIgnoreUntil = 0
 	snapFacing = false
+	fightUntil, strikeUntil, steppingRound = 0, 0, false
 	local found = character:WaitForChild("Humanoid", 10)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if not found or not found:IsA("Humanoid") or not root or not root:IsA("BasePart") then
 		return
+	end
+	waitForSize(character)
+	if player.Character ~= character then
+		return -- replaced while it was being sized
 	end
 	humanoid = found
 	rootPart = root
@@ -397,12 +435,41 @@ local function step(dt: number)
 			facing = flat.Unit
 		end
 	end
+	-- The SHOULDER view's two ways of standing. Fighting: face the camera.
+	-- Exploring on the spot with the camera turned far round: step the feet.
+	-- Both turn smoothly below.
+	if not shoulderCamera and not lockTarget and mode ~= "ROLL" then
+		local look = CameraController.flatLook()
+		if look and fightFacing(now) then
+			facing = look
+			steppingRound = false
+		elseif look and CameraController.view() == "SHOULDER" and grounded and not moving then
+			local gap = math.deg(math.acos(math.clamp(bodyFacing:Dot(look), -1, 1)))
+			if gap > GameConfig.Locomotion.StepRoundDegrees then
+				steppingRound = true
+			elseif gap < GameConfig.Locomotion.StepRoundDoneDegrees then
+				steppingRound = false
+			end
+			if steppingRound then
+				facing = look
+			end
+		else
+			steppingRound = false
+		end
+	end
 	local target = lockTarget
 	if target and mode ~= "ROLL" and not state.Sprinting then
 		local toTarget = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
 		if toTarget.Magnitude > 1e-3 then
 			facing = toTarget.Unit
 		end
+	end
+
+	-- A strike's direction outranks everything: once it is thrown the camera
+	-- may turn, but the blow goes where it was aimed.
+	local striking = now < strikeUntil
+	if striking then
+		facing = strikeFacing
 	end
 
 	-- Input controls travel independently of the smooth visual turn below.
@@ -418,9 +485,8 @@ local function step(dt: number)
 	else
 		local tune = GameConfig.Locomotion
 		local gap = math.acos(math.clamp(bodyFacing:Dot(facing), -1, 1)) / math.pi -- 0..1
-		local maxTurn = math.rad(tune.TurnDegreesPerSecond)
-			* (1 + gap * tune.ReversalTurnBoost)
-			* dt
+		local rate = if striking then tune.StrikeTurnDegreesPerSecond else tune.TurnDegreesPerSecond
+		local maxTurn = math.rad(rate) * (1 + gap * tune.ReversalTurnBoost) * dt
 		local x, z =
 			LocomotionCore.turnToward(bodyFacing.X, bodyFacing.Z, facing.X, facing.Z, maxTurn)
 		bodyFacing = Vector3.new(x, 0, z)
@@ -481,6 +547,7 @@ local function step(dt: number)
 	if landed then
 		state = LocomotionCore.land(state, now, airFallSpeed, tuning)
 		CharacterAnimator.onLand(airFallSpeed, now)
+		FeelController.onLand(airFallSpeed)
 		airFallSpeed = 0
 	elseif not grounded then
 		airFallSpeed = math.max(0, -velocity.Y)
@@ -494,18 +561,8 @@ local function step(dt: number)
 		Grounded = grounded,
 		RollMoving = LocomotionCore.rollMoving(state, now),
 		LookAt = lockTarget,
+		Striking = striking,
 	}, dt)
-
-	-- The shoulder camera's half: re-applied every frame, because the default
-	-- camera resets the mouse behaviour whenever it likes. The lock-on camera
-	-- owns the view while a lock is held.
-	if shoulderCamera and not lockTarget then
-		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
-		hum.CameraOffset = Vector3.new(GameConfig.Locomotion.ShoulderCameraOffset, 0, 0)
-	elseif hum.CameraOffset ~= Vector3.zero then
-		hum.CameraOffset = Vector3.zero
-		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-	end
 
 	if vitals then
 		vitals.setStamina(LocomotionCore.staminaFraction(state, tuning), now, dt)
@@ -562,6 +619,7 @@ function LocomotionController.init(deps: any): ()
 	ContextActionService:BindAction("LuckboundShoulderCamera", function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then
 			shoulderCamera = not shoulderCamera
+			CameraController.setShoulder(shoulderCamera)
 		end
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.LeftControl)
@@ -576,7 +634,7 @@ function LocomotionController.get(): any
 end
 
 --- The current movement mode: "GROUND", "AIR", "ROLL" or "LOCKED".
---- RESERVED (docs/RESERVED.md): read by the weapon layer once it exists.
+--- Read by FeelController; the weapon layer will read it too.
 function LocomotionController.mode(): string
 	return LocomotionCore.mode(state, os.clock())
 end
@@ -591,6 +649,38 @@ end
 --- Releases a weapon lock early. RESERVED alongside `lock`.
 function LocomotionController.unlock(): ()
 	state = LocomotionCore.unlock(state)
+	strikeUntil = 0
+end
+
+--- WHERE AN ATTACK GOES. Turns the whole body quickly to where the camera
+--- points at this moment (or to the lock-on target, if one is held) and keeps
+--- it on THAT direction for the move's length, however the camera turns, so an
+--- opponent can read it. Holds movement with `spec`, exactly as `lock` does,
+--- and starts the fighting stance. Returns the flat unit direction.
+---
+--- Direction only: no damage, no hitbox, no animation. Those are the weapon's,
+--- and combat is not opened (build spec §7.6). RESERVED (docs/RESERVED.md).
+function LocomotionController.strike(spec: any): Vector3
+	local now = os.clock()
+	local aim = CameraController.flatLook() or bodyFacing
+	local root = rootPart
+	local target = lockTarget
+	if target and root then
+		local toTarget = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+		if toTarget.Magnitude > 1e-3 then
+			aim = toTarget.Unit
+		end
+	end
+	state = LocomotionCore.lock(state, now, spec, tuning)
+	strikeFacing = aim
+	strikeUntil = state.Lock.Until -- the clamped length, never the asked one
+	fightUntil = strikeUntil + GameConfig.Locomotion.FightStanceSeconds
+	return aim
+end
+
+--- In the fighting stance (facing the camera), or exploring?
+function LocomotionController.fighting(): boolean
+	return os.clock() < fightUntil
 end
 
 --- DEV: force a movement profile ("HUB" / "EXPEDITION"), or nil for the

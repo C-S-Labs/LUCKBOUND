@@ -6,8 +6,8 @@
 -- camera move, and a button that says when it is over.
 --
 -- WHAT IT DOES, IN ORDER:
---   1. Takes the camera before the character exists, so the player never sees
---      the inside of a partially replicated hub.
+--   1. Asks CameraController for the camera before the character exists, so
+--      the player never sees the inside of a partially replicated hub.
 --   2. Flies a slow arc around each subject in Content/Hub/Cinematics, blurred
 --      and crossfaded, behind the title.
 --   3. Counts what has actually arrived and preloads what is on screen.
@@ -19,9 +19,9 @@
 -- TWO RULES IT KEEPS:
 --   * IT NEVER TRAPS A PLAYER. Every wait is bounded. If replication stalls,
 --     PLAY lights anyway and says so.
---   * IT RESTORES WHAT IT TOOK. Camera type, blur, field of view and the
---     character's movement are all snapshotted and put back on PLAY -- the
---     same discipline ExpeditionController uses for biome lighting.
+--   * IT RESTORES WHAT IT TOOK. The blur goes, the character's movement comes
+--     back, and the camera is released to CameraController, which puts the
+--     field of view back and points it at the player.
 
 local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
@@ -40,9 +40,12 @@ local UITheme = require(Root.Core.UITheme)
 local Sigil = require(script.Parent.Sigil.Sigil)
 local Style = require(script.Parent.Sigil.SigilStyle)
 
+local CameraController = require(script.Parent.Parent.Controllers.CameraController)
 local UIKit = require(script.Parent.UIKit)
 
 local LoadingScreen = {}
+
+local CAMERA_OWNER = "LOADING"
 
 local player = Players.LocalPlayer
 
@@ -55,8 +58,6 @@ local progressFill: Frame
 local playButton: TextButton
 
 local blur: BlurEffect?
-local camera: Camera
-local savedFieldOfView: number?
 local finished = false
 local ready = false
 local startedAt = 0
@@ -97,11 +98,10 @@ local function playableShots(): { any }
 	return shots
 end
 
---- One slow arc. Returns when the shot's time is up or the screen is done.
-local function playShot(shot: any, index: number)
+--- Where the camera stands `t` (0 to 1) of the way through a shot.
+local function shotFrame(shot: any, index: number, t: number): CFrame
 	local loading = GameConfig.Loading
 	local subject = shot.Subject
-	local look = subject + shot.LookOffset
 
 	-- Each shot starts from a different bearing so the tour does not read as
 	-- one camera circling one building. Deterministic -- the golden angle
@@ -109,7 +109,37 @@ local function playShot(shot: any, index: number)
 	-- different every time reads as unstable, and because AGENTS.md rule 6
 	-- forbids math.random anyway.
 	local startAngle = math.rad((index - 1) * 137.5)
-	local sweep = math.rad(loading.ShotArcDegrees)
+	local angle = startAngle + math.rad(loading.ShotArcDegrees) * t
+	-- A gentle push in over the shot. Parallax is what makes a slow move
+	-- read as a move rather than as a still frame.
+	local radius = shot.Radius * (1 - loading.ShotDollyFraction * t)
+	local position = subject
+		+ Vector3.new(math.cos(angle) * radius, shot.Height, math.sin(angle) * radius)
+	return CFrame.lookAt(position, subject + shot.LookOffset)
+end
+
+--- Asks for the camera. CameraController takes it back from Roblox's camera
+--- script every frame until it is released. Bringing a field of view says this
+--- is a shot and not play, which is what keeps the mouse free for BEGIN.
+local function film(frame: CFrame)
+	CameraController.drive(CAMERA_OWNER, frame, GameConfig.Loading.FieldOfView)
+end
+
+--- The frame held from the first moment, before the tour itself is running.
+local function openingFrame(): CFrame
+	local first = playableShots()[1]
+	if first then
+		return shotFrame(first, 1, 0)
+	end
+	-- Content validation would have caught an empty shot list at boot, so this
+	-- is the "every shot names an unloaded world" case. Hold a fixed frame
+	-- rather than leaving the camera wherever it happened to be.
+	return CFrame.lookAt(Vector3.new(0, 400, 900), Vector3.new(0, 0, 0))
+end
+
+--- One slow arc. Returns when the shot's time is up or the screen is done.
+local function playShot(shot: any, index: number)
+	local loading = GameConfig.Loading
 
 	captionLabel.Text = shot.Caption
 	captionLabel.TextTransparency = 1
@@ -120,43 +150,19 @@ local function playShot(shot: any, index: number)
 		local dt = RunService.RenderStepped:Wait()
 		elapsed += dt
 
-		-- STOP THE MOMENT PLAY IS PRESSED, BEFORE TOUCHING THE CAMERA.
+		-- STOP THE MOMENT PLAY IS PRESSED, BEFORE ASKING FOR THE CAMERA.
 		--
 		-- This guard is the whole fix for a bug reported from the second
 		-- Studio walk: "camera is still stuck". RenderStepped:Wait() returns
 		-- mid-frame, so finish() could run WHILE this loop was suspended --
-		-- releasing the camera to the player -- and then the next two lines
-		-- would take it straight back and pin it to the tour's last position
+		-- releasing the camera to the player -- and then the next line would
+		-- take it straight back and pin it to the tour's last position
 		-- forever. The release lost a race it did not know it was in.
 		if finished then
 			return
 		end
 
-		-- THE CAMERA HAS TO BE TAKEN BACK EVERY FRAME WHILE LOADING. When the
-		-- character spawns, Roblox's own camera script sets CameraType to
-		-- Custom and starts following the humanoid -- which is why the first
-		-- walk reported the camera "locked in place" partway through loading.
-		-- It had not locked; it had been handed back. Re-acquiring
-		-- CurrentCamera as well, because the engine can replace the camera
-		-- object outright on spawn, leaving this module writing to an orphan.
-		local live = Workspace.CurrentCamera
-		if live and live ~= camera then
-			camera = live
-			camera.FieldOfView = loading.FieldOfView
-		end
-		if camera.CameraType ~= Enum.CameraType.Scriptable then
-			camera.CameraType = Enum.CameraType.Scriptable
-		end
-
-		local t = elapsed / loading.ShotSeconds
-		local angle = startAngle + sweep * t
-		-- A gentle push in over the shot. Parallax is what makes a slow move
-		-- read as a move rather than as a still frame.
-		local radius = shot.Radius * (1 - loading.ShotDollyFraction * t)
-		local position = subject
-			+ Vector3.new(math.cos(angle) * radius, shot.Height, math.sin(angle) * radius)
-
-		camera.CFrame = CFrame.lookAt(position, look)
+		film(shotFrame(shot, index, elapsed / loading.ShotSeconds))
 	end
 
 	if not finished then
@@ -167,11 +173,7 @@ end
 local function runTour()
 	local shots = playableShots()
 	if #shots == 0 then
-		-- Content validation would have caught an empty shot list at boot, so
-		-- this is the "every shot names an unloaded world" case. Hold a fixed
-		-- frame rather than leaving the camera wherever it happened to be.
-		camera.CFrame = CFrame.lookAt(Vector3.new(0, 400, 900), Vector3.new(0, 0, 0))
-		return
+		return -- the opening frame is already held
 	end
 
 	local index = 1
@@ -375,64 +377,6 @@ local function releaseCharacter()
 	end
 end
 
---- HANDS THE CAMERA BACK TO THE PLAYER.
----
---- WHY THIS DOES NOT RESTORE WHAT IT SAVED. It used to write back the
---- CameraType captured at init -- and on a FIRST join that capture happens
---- before Roblox's own camera system has started, when CurrentCamera.CameraType
---- is still `Fixed`. So the screen faithfully restored `Fixed`, and a Fixed
---- camera does not follow anybody. It looked exactly like the camera was
---- still stuck, and it only happened on the first load: after a respawn the
---- camera script had already set `Custom`, so the saved value was right by
---- accident. Reported from the third Studio walk, with precisely that clue --
---- "resetting the character fixed it".
----
---- Gameplay wants `Custom`. That is not a value worth preserving from a
---- moment before the game had started, so it is simply asserted.
----
---- Restoring CameraType is also not enough on its own: while the tour held
---- the camera as Scriptable, the camera script never got to point it at
---- anything, and `Custom` with no CameraSubject sits where it was left. The
---- subject has to be named, and the character may not have finished loading
---- when PLAY is pressed -- hence the retry.
-local function pointCameraAtCharacter(): boolean
-	local live = Workspace.CurrentCamera
-	if not live then
-		return false
-	end
-	camera = live
-	camera.FieldOfView = savedFieldOfView or 70
-
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not humanoid then
-		return false
-	end
-
-	camera.CameraSubject = humanoid
-	camera.CameraType = Enum.CameraType.Custom
-	return true
-end
-
-local function releaseCamera()
-	if pointCameraAtCharacter() then
-		return
-	end
-
-	-- No character yet. Keep trying briefly rather than leaving the player
-	-- looking at a frozen frame -- and bounded, so a character that never
-	-- arrives does not leave a thread spinning for the session.
-	task.spawn(function()
-		for _ = 1, 40 do
-			task.wait(0.1)
-			if pointCameraAtCharacter() then
-				return
-			end
-		end
-		warn("[LoadingScreen] gave up handing the camera back -- no humanoid arrived")
-	end)
-end
-
 local function finish()
 	if finished then
 		return
@@ -458,25 +402,10 @@ local function finish()
 	-- cannot have been standing in the hub behind the screen.
 	Net.get("Player_Ready"):FireServer()
 
-	releaseCamera()
+	-- The body usually arrives after this; CameraController waits for it and
+	-- follows it, and every later one.
+	CameraController.release(CAMERA_OWNER)
 	releaseCharacter()
-
-	-- The belt to releaseCamera's braces: by now the tour has certainly
-	-- stopped, so whatever it may have written last frame is undone.
-	task.defer(releaseCamera)
-
-	-- And if the character arrives AFTER Play was pressed -- a slow spawn, or
-	-- a respawn on the way in -- the camera needs pointing at it then too.
-	player.CharacterAdded:Connect(function(character)
-		local humanoid = character:WaitForChild("Humanoid", 10)
-		if humanoid and humanoid:IsA("Humanoid") then
-			local live = Workspace.CurrentCamera
-			if live then
-				live.CameraSubject = humanoid
-				live.CameraType = Enum.CameraType.Custom
-			end
-		end
-	end)
 
 	fade.Completed:Once(function()
 		gui:Destroy()
@@ -654,16 +583,9 @@ function LoadingScreen.init(): ()
 	end
 
 	startedAt = os.clock()
-	camera = Workspace.CurrentCamera
-	-- FieldOfView IS worth keeping: it is a real value set by the place, not
-	-- a placeholder from before the camera system started. CameraType is
-	-- deliberately not saved -- see releaseCamera.
-	savedFieldOfView = camera.FieldOfView
-
+	-- Before build(), which can wait for PlayerGui.
+	film(openingFrame())
 	build()
-
-	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = GameConfig.Loading.FieldOfView
 
 	-- The blur is what turns hub geometry into a backdrop. It is a Lighting
 	-- effect the client owns and destroys, never a server one -- the same

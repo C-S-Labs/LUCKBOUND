@@ -29,8 +29,12 @@ local Constants = require(Root.Core.Constants)
 local GameConfig = require(Root.Core.GameConfig)
 local LockOnCore = require(Root.Core.LockOnCore)
 local UITheme = require(Root.Core.UITheme)
+local CameraController = require(script.Parent.CameraController)
 
 local LockOnController = {}
+
+-- Who is asking, when the lock takes the camera.
+local CAMERA_OWNER = "LOCK_ON"
 
 local player = Players.LocalPlayer
 local locomotion: any = nil
@@ -142,21 +146,9 @@ end
 
 -- === taking and dropping =============================================
 
--- The camera's ease back after a release: where it was when the lock let
--- go, and when. nil = not easing.
-local releaseFrom: CFrame? = nil
-local releaseStartedAt = 0
-
 --- Drops the lock. `ease` hands the view back smoothly (a player's release,
 --- a lock that broke); without it the view snaps (a new character).
 local function release(ease: boolean?)
-	local camera0 = Workspace.CurrentCamera
-	if ease and target and camera0 then
-		releaseFrom = camera0.CFrame
-		releaseStartedAt = os.clock()
-	else
-		releaseFrom = nil
-	end
 	if target and UserInputService.TouchEnabled then
 		ContextActionService:UnbindAction("LuckboundLockNext")
 	end
@@ -167,12 +159,11 @@ local function release(ease: boolean?)
 	if locomotion then
 		locomotion.setLockTarget(nil)
 	end
-	local camera = Workspace.CurrentCamera
-	if camera and camera.CameraType == Enum.CameraType.Scriptable then
-		camera.CameraType = Enum.CameraType.Custom
-	end
-	-- Hand the mouse back (the shoulder camera re-captures it next frame if on).
-	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	-- The camera and the mouse go back to whichever view is on.
+	CameraController.release(
+		CAMERA_OWNER,
+		if ease then GameConfig.LockOn.ReleaseBlendSeconds else 0
+	)
 end
 
 --- Every tagged thing in the world, measured from the camera.
@@ -286,32 +277,9 @@ end
 
 -- === the camera ======================================================
 
---- THE EASE BACK. The default camera has already run this frame and put
---- the view where it wants it; this blends from where the lock left the view
---- toward that, so letting go flows back to the normal (or shoulder) view
---- the way taking a lock flows in. The default camera reads its own last
---- CFrame next frame, so the blend converges instead of fighting it.
-local function easeBack()
-	local from = releaseFrom
-	local camera = Workspace.CurrentCamera
-	if not from or not camera then
-		return
-	end
-	local seconds = GameConfig.LockOn.ReleaseBlendSeconds
-	local t = if seconds > 0 then math.clamp((os.clock() - releaseStartedAt) / seconds, 0, 1) else 1
-	if t >= 1 then
-		releaseFrom = nil
-		return
-	end
-	-- Ease out: quick to leave the lock's framing, gentle to settle.
-	local eased = 1 - (1 - t) ^ 3
-	camera.CFrame = from:Lerp(camera.CFrame, eased)
-end
-
 local function update(dt: number)
 	local held = target
 	if not held then
-		easeBack()
 		return
 	end
 	local root = playerRoot()
@@ -353,7 +321,10 @@ local function update(dt: number)
 
 	local back = (aimAt - shoulder)
 	local backDir = if back.Magnitude > 1e-3 then back.Unit else forward
-	local wanted = shoulder - backDir * tuning.CameraDistance + Vector3.yAxis * tuning.CameraLift
+	local moreBack, moreUp = CameraController.fightFrame()
+	local wanted = shoulder
+		- backDir * (tuning.CameraDistance + moreBack)
+		+ Vector3.yAxis * (tuning.CameraLift + moreUp)
 
 	-- A wall between the shoulder and the camera pulls the camera in.
 	local params = RaycastParams.new()
@@ -372,24 +343,39 @@ local function update(dt: number)
 	local alpha = LockOnCore.smoothAlpha(dt, tuning.CameraSmoothSeconds)
 	cameraCFrame = if cameraCFrame then cameraCFrame:Lerp(goal, alpha) else goal
 
-	camera.CameraType = Enum.CameraType.Scriptable
-	camera.CFrame = cameraCFrame :: CFrame
-	-- The mouse is captured while locked: the camera does not use it, and
-	-- Roblox only reports mouse Delta for a captured mouse, which the
-	-- target-switch flick needs (found on the owner's walk, 2026-09-28).
-	UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+	-- CameraController also captures the mouse while driven: the camera does
+	-- not use it, and Roblox only reports mouse Delta for a captured mouse,
+	-- which the target-switch flick needs (found on the owner's walk,
+	-- 2026-09-28).
+	CameraController.drive(CAMERA_OWNER, cameraCFrame :: CFrame)
+end
+
+--- The point the lock is held on, or nil when nothing is locked.
+function LockOnController.aim(): Vector3?
+	return if target then aimPoint(target) else nil
 end
 
 --- `deps` = { Locomotion }. Called once PLAY is pressed, after movement.
 function LockOnController.init(deps: any): ()
 	locomotion = deps.Locomotion
 
-	ContextActionService:BindAction("LuckboundLockOn", function(_, inputState)
-		if inputState == Enum.UserInputState.Begin then
-			toggle()
-		end
-		return Enum.ContextActionResult.Pass
-	end, true, Enum.UserInputType.MouseButton3, Enum.KeyCode.ButtonR3)
+	-- Ahead of Roblox's camera, and R3 stops here: its camera steps through its
+	-- zoom distances on the same button.
+	ContextActionService:BindActionAtPriority(
+		"LuckboundLockOn",
+		function(_, inputState, input)
+			if inputState == Enum.UserInputState.Begin then
+				toggle()
+			end
+			return if input.KeyCode == Enum.KeyCode.ButtonR3
+				then Enum.ContextActionResult.Sink
+				else Enum.ContextActionResult.Pass
+		end,
+		true,
+		Enum.ContextActionPriority.High.Value,
+		Enum.UserInputType.MouseButton3,
+		Enum.KeyCode.ButtonR3
+	)
 	ContextActionService:SetTitle("LuckboundLockOn", "Lock")
 
 	-- SWITCHING: a sideways flick of the mouse or right stick while locked.
@@ -442,7 +428,7 @@ function LockOnController.init(deps: any): ()
 		release(false)
 	end)
 
-	-- After the default camera has run, so ours is the one that shows.
+	-- After the default camera has run and before CameraController applies it.
 	RunService:BindToRenderStep("LuckboundLockOn", Enum.RenderPriority.Camera.Value + 1, update)
 	print("[LockOn] ready: middle mouse / R3 to lock (needs a target: /dummies or /showboss)")
 end

@@ -5570,6 +5570,221 @@ do
 	)
 end
 
+-- === lens look ======================================================
+do
+	group("Lens look")
+	local LensCore = __require("LensCore")
+	local L = GameConfig.Lens
+	local FRAME = 1 / 60
+
+	-- The setting.
+	local entry = SettingsCore.specById("LensQuality")
+	check(
+		"the live game starts with the lens look off",
+		entry.Default == "OFF"
+			and SettingsCore.defaults().LensQuality == "OFF"
+			and ProfileSchema.default(1700000000).Settings.LensQuality == "OFF"
+	)
+	check(
+		"the setting offers exactly the real levels, each with a label",
+		(function()
+			local ids = {}
+			for _, option in entry.Options do
+				if type(option.Label) ~= "string" or option.Label == "" then
+					return false
+				end
+				table.insert(ids, option.Id)
+			end
+			return table.concat(ids, ",") == table.concat(LensCore.LEVELS, ",")
+		end)()
+	)
+	check(
+		"every real option is accepted as it is",
+		(function()
+			for _, level in LensCore.LEVELS do
+				local result = SettingsCore.validate("LensQuality", level)
+				if not result.ok or result.value ~= level then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"an unknown option is refused",
+		not SettingsCore.validate("LensQuality", "ULTRA").ok
+			and not SettingsCore.validate("LensQuality", "full").ok
+			and not SettingsCore.validate("LensQuality", 1).ok
+			and not SettingsCore.validate("LensQuality", nil).ok
+	)
+	check(
+		"a stored bad option falls back to the default, a good one is kept",
+		SettingsCore.sanitise({ LensQuality = "ULTRA" }).LensQuality == "OFF"
+			and SettingsCore.sanitise({ LensQuality = true }).LensQuality == "OFF"
+			and SettingsCore.sanitise({ LensQuality = "LIGHT" }).LensQuality == "LIGHT"
+	)
+	check(
+		"every option setting defaults to one of its own options",
+		(function()
+			for _, e in SettingsCore.SPEC do
+				if e.Kind == "option" and not SettingsCore.validate(e.Id, e.Default).ok then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+
+	-- Levels.
+	check(
+		"the override wins, then the setting, and nonsense is off",
+		LensCore.level("FULL", "LIGHT") == "FULL"
+			and LensCore.level("OFF", "FULL") == "OFF"
+			and LensCore.level(nil, "LIGHT") == "LIGHT"
+			and LensCore.level(nil, "ULTRA") == "OFF"
+			and LensCore.level(nil, nil) == "OFF"
+	)
+	check(
+		"off resolves to nothing, and so does an unknown level",
+		LensCore.resolve(L, "OFF", {}) == nil
+			and LensCore.resolve(L, "OFF", { FarIntensity = 1 }) == nil
+			and LensCore.resolve(L, "ULTRA", {}) == nil
+	)
+	check(
+		"every level is configured",
+		(function()
+			for _, level in LensCore.LEVELS do
+				if L.Levels[level] == nil then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	local light = LensCore.resolve(L, "LIGHT", {})
+	local full = LensCore.resolve(L, "FULL", {})
+	check(
+		"light is a grade and nothing else",
+		light.Grade ~= nil and light.DepthOfField == nil and light.Bloom == nil
+	)
+	check(
+		"full adds the soft distance and never blurs what is near",
+		full.Grade ~= nil
+			and full.Bloom ~= nil
+			and full.DepthOfField.FarIntensity > 0
+			and full.DepthOfField.NearIntensity == 0
+	)
+
+	-- Live tuning.
+	check(
+		"live lens tuning lies over the look and never changes it",
+		(function()
+			local r = LensCore.resolve(L, "FULL", { FarIntensity = 0.5, Nonsense = 4 })
+			return r.DepthOfField.FarIntensity == 0.5
+				and LensCore.numbers(L, { Nonsense = 4 }).Nonsense == nil
+				and L.Look.FarIntensity ~= 0.5
+		end)()
+	)
+	check(
+		"live lens tuning is clamped, and only known numbers can be tuned",
+		LensCore.tune(L.TuneLimits, "FarIntensity", 9) == L.TuneLimits.FarIntensity.Max
+			and LensCore.tune(L.TuneLimits, "FarIntensity", 0 / 0) == nil
+			and LensCore.tune(L.TuneLimits, "NearIntensity", 1) == nil
+	)
+	check(
+		"every lens tunable is one of the look's numbers, authored inside its range",
+		(function()
+			for key, range in L.TuneLimits do
+				local value = L.Look[key]
+				if value == nil or value < range.Min or value > range.Max then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+
+	-- Focus.
+	check(
+		"focus is the locked target, then the player, then where it was",
+		LensCore.focusDistance(50, 11, 7) == 50
+			and LensCore.focusDistance(nil, 11, 7) == 11
+			and LensCore.focusDistance(nil, nil, 7) == 7
+			and LensCore.focusDistance(-3, nil, 7) == 0
+	)
+	check(
+		"softness never starts nearer than the in-focus radius",
+		(function()
+			-- Roblox starts the far blur at FocusDistance + InFocusRadius.
+			for _, studs in { -5, 0, 11, 120, 900 } do
+				local focus = LensCore.focusDistance(nil, studs, 0)
+				if focus + L.Look.InFocusRadius < L.Look.InFocusRadius then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"even tuned to its nearest, the soft distance is beyond lock-on's acquire range",
+		L.TuneLimits.InFocusRadius.Min >= GameConfig.LockOn.Range
+	)
+
+	-- Fighting.
+	local function run(from, fighting, seconds, dt)
+		local value = from
+		for _ = 1, math.ceil(seconds / dt) do
+			value = LensCore.farIntensity(value, L.Look.FarIntensity, fighting, dt, L)
+		end
+		return value
+	end
+	check(
+		"a fight clears the far blur to exactly zero, quickly, at any frame rate",
+		run(L.Look.FarIntensity, true, 0.5, FRAME) == 0
+			and run(L.Look.FarIntensity, true, 0.5, 1 / 20) == 0
+			and run(1, true, 0.6, FRAME) == 0
+	)
+	check("...and it stays clear for as long as the fight lasts", run(0, true, 5, FRAME) == 0)
+	check(
+		"after a fight the blur returns slowly, and all the way",
+		run(0, false, 0.5, FRAME) < L.Look.FarIntensity / 2
+			and run(0, false, 10, FRAME) == L.Look.FarIntensity
+			and L.ReturnSeconds > L.ClearSeconds * 5
+	)
+	check(
+		"only a visible change is written, but zero always is",
+		not LensCore.worthWriting(0.2, 0.203, 0.005)
+			and LensCore.worthWriting(0.2, 0.21, 0.005)
+			and LensCore.worthWriting(0.004, 0, 0.005)
+			and not LensCore.worthWriting(0, 0, 0.005)
+	)
+	check(
+		"easing lands on its goal instead of creeping forever",
+		LensCore.ease(10, 10.3, FRAME, 1, 0.5) == 10.3 and LensCore.ease(0, 10, FRAME, 0, 0) == 10
+	)
+
+	check(
+		"the /lens command offers every level, and its presets are the levels",
+		(function()
+			for _, c in __require("DevCommands").Commands do
+				if c.Name == "lens" then
+					for index, level in LensCore.LEVELS do
+						local word = string.lower(level)
+						if
+							not table.find(c.Args[1].Options, word)
+							or c.Presets[index].Args[1] ~= word
+						then
+							return false
+						end
+					end
+					return true
+				end
+			end
+			return false
+		end)()
+	)
+end
+
 -- === movement =======================================================
 do
 	group("Player movement: the state machine")
@@ -6477,6 +6692,407 @@ do
 			local two = AnimationCore.smoothAlpha(1 / 60, 0.1)
 			return math.abs((1 - one) - (1 - two) ^ 2) < 1e-9
 		end)()
+	)
+end
+
+-- === camera feel ====================================================
+do
+	group("Camera feel")
+	local FeelCore = __require("FeelCore")
+	local LensCore = __require("LensCore")
+	local F = GameConfig.Camera.Feel
+	local FRAME = 1 / 60
+
+	check(
+		"a shot rises, holds and comes all the way back",
+		FeelCore.envelope(-1, 1, 1, 1) == 0
+			and FeelCore.envelope(0, 1, 1, 1) == 0
+			and FeelCore.envelope(0.5, 1, 1, 1) == 0.5
+			and FeelCore.envelope(1.5, 1, 1, 1) == 1
+			and FeelCore.envelope(3, 1, 1, 1) == 0
+			and FeelCore.envelope(math.huge, 1, 1, 1) == 0
+	)
+	check(
+		"an ordinary jump's landing dips a little and settles exactly",
+		(function()
+			local at, speed = 0, FeelCore.landing(50, F.Landing)
+			local lowest = 0
+			for _ = 1, 120 do
+				at, speed = FeelCore.spring(at, speed, FRAME, F.Landing)
+				lowest = math.min(lowest, at)
+			end
+			return at == 0 and speed == 0 and lowest < -0.15 and lowest > -0.6
+		end)()
+	)
+	check(
+		"one very slow frame cannot throw the camera",
+		(function()
+			local at = FeelCore.spring(0, FeelCore.landing(500, F.Landing), 2, F.Landing)
+			return math.abs(at) < 1
+		end)()
+	)
+	check(
+		"a step down does not dip, and a great fall dips only so much more",
+		FeelCore.landing(F.Landing.LeastFallSpeed - 1, F.Landing) == 0
+			and FeelCore.landing(1000, F.Landing) == -F.Landing.Push * F.Landing.MostTimes
+	)
+	check(
+		"steps are still when standing and never bigger than authored",
+		(function()
+			for i = 0, 40 do
+				local side, up, roll = FeelCore.steps(i / 5, 1, F.Steps)
+				local s0, u0, r0 = FeelCore.steps(i / 5, 0, F.Steps)
+				if s0 ~= 0 or u0 ~= 0 or r0 ~= 0 then
+					return false
+				end
+				if
+					math.abs(side) > F.Steps.Side
+					or math.abs(up) > F.Steps.Up
+					or math.abs(roll) > math.rad(F.Steps.RollDegrees)
+				then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"steps keep time with the ground covered, not with the clock",
+		(function()
+			local a = FeelCore.stride(1, 3, F.Steps)
+			local b = FeelCore.stride(FeelCore.stride(1, 1, F.Steps), 2, F.Steps)
+			return math.abs(a - b) < 1e-9
+				and math.abs(FeelCore.stride(1, F.Steps.StudsPerStride, F.Steps) - 1) < 1e-9
+		end)()
+	)
+	check(
+		"a shake stays inside its size",
+		(function()
+			for i = 1, 400 do
+				local x, y, r = FeelCore.shake(i * 0.0137)
+				if math.abs(x) > 1 or math.abs(y) > 1 or math.abs(r) > 1 then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"the drift starts from rest, so it never jumps",
+		(function()
+			local side, up = FeelCore.drift(0, F.Drift)
+			return side == 0 and up == 0
+		end)()
+	)
+	check(
+		"locked to you means exactly on you; looser is never further than the limit",
+		FeelCore.trail(0, 30, FRAME, 0, F.TrailMaxStuds) == 30
+			and FeelCore.trail(0, 3000, FRAME, 0.2, F.TrailMaxStuds) == 3000 - F.TrailMaxStuds
+			and FeelCore.trail(0, 1, FRAME, 0.2, F.TrailMaxStuds) < 1
+	)
+	local places = { { Id = "A", X = 0, Z = -100, Radius = 150 } }
+	check(
+		"a new place is found once, when near it and looking at it",
+		FeelCore.arrival(places, {}, 0, 0, 0, -1, F.NewPlace) == "A"
+			and FeelCore.arrival(places, {}, 0, 0, 0, 1, F.NewPlace) == nil
+			and FeelCore.arrival(places, {}, 0, 100, 0, -1, F.NewPlace) == nil
+			and FeelCore.arrival(places, { A = true }, 0, 0, 0, -1, F.NewPlace) == nil
+	)
+	check(
+		"leaving a fight takes more distance than starting one",
+		F.Fight.LeaveStuds > F.Fight.NearStuds
+	)
+
+	-- The lens half of the same picks.
+	check(
+		"no warmth is no tint, and no tint is ever out of range",
+		(function()
+			local none = LensCore.tint(GameConfig.Lens.WarmTint, 0)
+			local most = LensCore.tint({ R = 1, G = 0.5, B = 0.2 }, 1.5)
+			return none.R == 1
+				and none.G == 1
+				and none.B == 1
+				and most.B == 0
+				and most.G == 0.25
+				and most.R == 1
+		end)()
+	)
+	check(
+		"the sun glares in view, not behind the camera, hidden or well off screen",
+		LensCore.glare(0.5, 0.5, true, false) == 1
+			and LensCore.glare(0.5, 0.5, false, false) == 0
+			and LensCore.glare(0.5, 0.5, true, true) == 0
+			and LensCore.glare(1.2, 0.5, true, false) == 0
+	)
+	check(
+		"light stays a grade only; full adds the edges and the sun",
+		(function()
+			local light = LensCore.resolve(GameConfig.Lens, "LIGHT", {})
+			local full = LensCore.resolve(GameConfig.Lens, "FULL", {})
+			local without = LensCore.resolve(GameConfig.Lens, "FULL", { Edges = 0, Sun = 0 })
+			return light.Tint ~= nil
+				and light.Edges == nil
+				and light.Sun == nil
+				and full.Edges == GameConfig.Lens.Look.Edges
+				and full.Sun == GameConfig.Lens.Look.Sun
+				and without.Edges == nil
+				and without.Sun == nil
+		end)()
+	)
+end
+
+-- === camera =========================================================
+do
+	group("Camera")
+	local CameraCore = __require("CameraCore")
+	local C = GameConfig.Camera
+	local V = C.Views.SHOULDER
+	local rad = math.rad
+	local function near(a, b)
+		return math.abs(a - b) < 1e-6
+	end
+
+	check(
+		"the live game keeps Roblox's own camera until told otherwise",
+		C.DefaultView == "DEFAULT"
+	)
+	check(
+		"live tuning lies over the view and never changes it",
+		(function()
+			local r = CameraCore.resolve(V, { Distance = 9, Nonsense = 4 })
+			return r.Distance == 9 and r.Side == V.Side and r.Nonsense == nil and V.Distance ~= 9
+		end)()
+	)
+	check(
+		"live tuning is clamped, and only known numbers can be tuned",
+		CameraCore.tune(C.TuneLimits, "Fov", 500) == C.TuneLimits.Fov.Max
+			and CameraCore.tune(C.TuneLimits, "Fov", 0 / 0) == nil
+			and CameraCore.tune(C.TuneLimits, "ZoomIn", 3) == nil
+	)
+	check(
+		"every tunable is one of the view's numbers, authored inside its range",
+		(function()
+			for key, range in C.TuneLimits do
+				if type(V[key]) ~= "number" or V[key] < range.Min or V[key] > range.Max then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"zoom is a band around the view's own distance",
+		(function()
+			local low, high = CameraCore.zoomRange(V)
+			return low < V.Distance and high > V.Distance and low >= V.MinDistance
+		end)()
+	)
+	check(
+		"zoom never comes nearer than the least distance",
+		CameraCore.zoomRange(CameraCore.resolve(V, { Distance = V.MinDistance })) == V.MinDistance
+	)
+	check(
+		"kicks add up on the field of view and clear away",
+		CameraCore.fieldOfView(60, { ROLL = 3, HIT = 2 }) == 65
+			and CameraCore.fieldOfView(60, {}) == 60
+			and CameraCore.fieldOfView(60, { X = 500 }) == 120
+	)
+	check(
+		"a hand-over starts on the old framing and ends on the new one",
+		CameraCore.blend(0, 0.4) == 0
+			and CameraCore.blend(0.4, 0.4) == 1
+			and CameraCore.blend(0.2, 0.4) > 0.5
+			and CameraCore.blend(0, 0) == 1
+	)
+	check(
+		"a wall pulls the camera in at once; a clear way lets it out smoothly",
+		(function()
+			local out = CameraCore.reach(4, 11, 1 / 60, C.ReturnSeconds)
+			return CameraCore.reach(11, 4, 1 / 60, C.ReturnSeconds) == 4 and out > 4 and out < 11
+		end)()
+	)
+	check(
+		"the followed height never trails a fall by more than its limit",
+		CameraCore.followHeight(100, 0, 1 / 60, C.HeightSmoothSeconds, C.HeightMaxLag)
+			== C.HeightMaxLag
+	)
+
+	check(
+		"the camera stops short of a wall, and never goes further than asked",
+		near(CameraCore.clearance(1.12, 2.4, C.WallSkin), 1.12 - C.WallSkin)
+			and CameraCore.clearance(nil, 2.4, C.WallSkin) == 2.4
+			and CameraCore.clearance(0.1, 2.4, C.WallSkin) == 0
+			-- A wall just past the end still keeps its gap.
+			and CameraCore.clearance(2.4 + C.WallSkin, 2.4, C.WallSkin) == 2.4
+			and CameraCore.clearance(2.45, 2.4, C.WallSkin) < 2.4
+	)
+	check(
+		"beside a cliff the camera goes to whichever side has clearly more room",
+		CameraCore.centred(false, 0.2, 4.55, C.CentreTakeAt, C.CentreGiveBack)
+			and not CameraCore.centred(false, 4.2, 4.55, C.CentreTakeAt, C.CentreGiveBack)
+			and not CameraCore.centred(true, 11, 11, C.CentreTakeAt, C.CentreGiveBack)
+			and not CameraCore.centred(false, 6, 2, C.CentreTakeAt, C.CentreGiveBack)
+	)
+	check(
+		"a shoulder that wavers near the limit does not swap the view about",
+		(function()
+			local was, swaps = false, 0
+			for i = 1, 60 do
+				local shoulder = 4 - C.CentreTakeAt + (if i % 2 == 0 then 0.3 else -0.3)
+				local now = CameraCore.centred(was, shoulder, 4, C.CentreTakeAt, C.CentreGiveBack)
+				swaps += if now ~= was then 1 else 0
+				was = now
+			end
+			return swaps == 1 and was
+		end)()
+	)
+	check(
+		"a wall narrows the shoulder at once; swapping to behind is eased",
+		(function()
+			local dt, s = 1 / 60, C.ReturnSeconds
+			local wall = CameraCore.side(2.4, 0.8, false, dt, s)
+			local first = CameraCore.side(2.4, 2.4, true, dt, s)
+			local late = 2.4
+			for _ = 1, 120 do
+				late = CameraCore.side(late, 2.4, true, dt, s)
+			end
+			local out = CameraCore.side(0, 2.4, false, dt, s)
+			return near(wall, 0.8)
+				and first > 2
+				and first < 2.4
+				and late < 0.01
+				and out > 0
+				and out < 0.4
+		end)()
+	)
+	check(
+		"the camera's nearness is measured to the body, not to its middle",
+		near(CameraCore.bodyDistance(2, 2.3, 2.5), 2)
+			and near(CameraCore.bodyDistance(3, 6.5, 2.5), 5)
+			and near(CameraCore.bodyDistance(3, -6.5, 2.5), 5)
+	)
+	check(
+		"the body fades only when the camera is pushed against it",
+		(function()
+			local F = C.Fade
+			local function at(d)
+				return CameraCore.fade(d, F.StartDistance, F.EndDistance, F.Most)
+			end
+			local last = at(0)
+			for d = 0, 8, 0.1 do
+				if at(d) > last + 1e-9 then
+					return false
+				end
+				last = at(d)
+			end
+			return at(F.StartDistance) == 0
+				and near(at(F.EndDistance), F.Most)
+				and near(at(0), F.Most)
+				and F.Most <= 1
+				and CameraCore.fade(1, 2, 2, 0.9) == 0.9
+				and CameraCore.fade(3, 2, 2, 0.9) == 0
+		end)()
+	)
+	check(
+		"at the shoulder view's nearest zoom the body is solid",
+		CameraCore.fade(
+			CameraCore.zoomRange(V),
+			C.Fade.StartDistance,
+			C.Fade.EndDistance,
+			C.Fade.Most
+		) == 0
+	)
+	check(
+		"the fade hands back what Roblox last asked for, not its own writing",
+		CameraCore.fadeOwn(0.6, 0, 0.6) == 0
+			and CameraCore.fadeOwn(0.6000000238, 0, 0.6) == 0
+			and CameraCore.fadeOwn(1, 0, 0.6) == 1
+			and CameraCore.fadeOwn(0, 0.7, 0.6) == 0
+			and CameraCore.fadeOwn(0.7, 0.7, 0.6) == 0.7
+			and CameraCore.fadeOwn(0.3, 0, 0) == 0.3
+	)
+
+	-- === the body following the camera ================================
+	check(
+		"looking left turns chest and head left, the chest less",
+		(function()
+			local chest, head = AnimationCore.lookTwist(rad(60), 0, V)
+			return chest > 0 and head > chest
+		end)()
+	)
+	check(
+		"the head leads: as the chest arrives, the head gives way to it",
+		(function()
+			local chest, early = AnimationCore.lookTwist(rad(50), 0, V)
+			local _, late = AnimationCore.lookTwist(rad(50), chest, V)
+			return late < early and near(late + chest, rad(50))
+		end)()
+	)
+	check(
+		"neither passes its limit",
+		(function()
+			for degrees = -180, 180 do
+				local chest, head = AnimationCore.lookTwist(rad(degrees), 0, V)
+				if
+					math.abs(chest) > rad(V.MaxChestYawDegrees) + 1e-9
+					or math.abs(head) > rad(V.MaxHeadYawDegrees) + 1e-9
+				then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"looking right behind leaves the body straight",
+		(function()
+			local chest, head = AnimationCore.lookTwist(rad(178), 0, V)
+			return near(chest, 0) and near(head, 0)
+		end)()
+	)
+	check(
+		"turning the camera all the way round never makes the body jump",
+		(function()
+			local lastChest, lastHead = AnimationCore.lookTwist(rad(-360), 0, V)
+			for step = -3600, 3600 do
+				local chest, head = AnimationCore.lookTwist(rad(step / 10), 0, V)
+				if math.abs(chest - lastChest) > rad(1) or math.abs(head - lastHead) > rad(1) then
+					return false
+				end
+				lastChest, lastHead = chest, head
+			end
+			return true
+		end)()
+	)
+	check(
+		"left and right mirror each other",
+		(function()
+			local c1, h1 = AnimationCore.lookTwist(rad(80), 0, V)
+			local c2, h2 = AnimationCore.lookTwist(rad(-80), 0, V)
+			return near(c1, -c2) and near(h1, -h2)
+		end)()
+	)
+	check("a still camera leads nothing", AnimationCore.turnLead(0, V) == 0)
+	check(
+		"turning left leads the look left, never past its limit",
+		(function()
+			local gentle = AnimationCore.turnLead(rad(40), V)
+			return gentle > 0
+				and near(AnimationCore.turnLead(rad(9999), V), rad(V.MaxTurnLeadDegrees))
+				and near(AnimationCore.turnLead(rad(-40), V), -gentle)
+		end)()
+	)
+	check(
+		"running where the camera points, turning still turns head and chest",
+		(function()
+			local chest, head = AnimationCore.lookTwist(AnimationCore.turnLead(rad(120), V), 0, V)
+			return chest > rad(5) and head > chest
+		end)()
+	)
+	check(
+		"standing feet settle well inside the angle that starts them",
+		GameConfig.Locomotion.StepRoundDoneDegrees < GameConfig.Locomotion.StepRoundDegrees
+			and GameConfig.Locomotion.StepRoundDegrees < V.ReleaseFromDegrees
 	)
 end
 

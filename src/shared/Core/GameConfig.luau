@@ -1898,6 +1898,21 @@ local GameConfig = {
 		GroundSearchDistance = 1.5,
 		-- How often the controller re-checks HUB vs EXPEDITION.
 		ProfileCheckSeconds = 0.5,
+		-- Where a place resizes characters (Constants.NAMES.SIZING_ATTRIBUTE),
+		-- the longest movement waits for one to reach its final size.
+		SizedWaitSeconds = 20,
+
+		-- === EXPLORING AND FIGHTING (the SHOULDER camera view) ===
+		-- Exploring: the legs go where you run and only the head and chest
+		-- follow the camera. A strike starts the fighting stance: the body
+		-- faces the camera and strafes, until this long after the last one.
+		FightStanceSeconds = 4,
+		-- How fast a strike turns the body onto its direction.
+		StrikeTurnDegreesPerSecond = 1080,
+		-- Standing still with the camera turned further than this from the
+		-- body, the feet step round until they are within the second angle.
+		StepRoundDegrees = 75,
+		StepRoundDoneDegrees = 6,
 		-- After a jump the floor sensor still sees the floor for a frame or
 		-- two; the character counts as airborne for this long regardless.
 		JumpGroundIgnoreSeconds = 0.15,
@@ -1987,6 +2002,251 @@ local GameConfig = {
 		LandVolume = 0.5,
 	},
 
+	-- === CAMERA ===
+	-- CameraController owns the camera; the rules are in CameraCore.
+	Camera = {
+		-- "DEFAULT" (Roblox's camera) or "SHOULDER" (below). /camera switches.
+		DefaultView = "DEFAULT",
+		Views = {
+			-- Over the right shoulder, close and low (owner's pick, 2026-12-29).
+			SHOULDER = {
+				Distance = 11.5, -- studs behind the shoulder
+				Side = 2.4, -- studs right
+				Height = 2.3, -- studs above the root
+				Fov = 60,
+				StartPitchDegrees = -6, -- the tilt it opens with; then the player's
+				ZoomIn = 4, -- how much nearer and further the player may zoom
+				ZoomOut = 4.5,
+				MinDistance = 3,
+				-- The body while exploring: the head follows the camera first,
+				-- the chest takes a share of the angle, less and later. Turned
+				-- further than ReleaseFrom behind, both ease back to straight,
+				-- gone by ReleaseTo.
+				MaxHeadYawDegrees = 55,
+				MaxChestYawDegrees = 32,
+				ChestShare = 0.45,
+				ReleaseFromDegrees = 105,
+				ReleaseToDegrees = 155,
+				HeadSeconds = 0.1,
+				ChestSeconds = 0.26,
+				-- While the camera turns, the head and chest look this far
+				-- ahead of it (seconds of turning, capped), then settle.
+				TurnLeadSeconds = 0.2,
+				MaxTurnLeadDegrees = 30,
+				TurnRateSmoothSeconds = 0.08,
+			},
+		},
+		-- What /camera may change live, and how far.
+		TuneLimits = {
+			Distance = { Min = 4, Max = 25 },
+			Side = { Min = -5, Max = 5 },
+			Height = { Min = 0, Max = 8 },
+			Fov = { Min = 40, Max = 90 },
+			MaxChestYawDegrees = { Min = 0, Max = 70 },
+			MaxHeadYawDegrees = { Min = 0, Max = 80 },
+			MaxTurnLeadDegrees = { Min = 0, Max = 60 },
+		},
+		-- The camera is treated as a ball this size when it meets a wall, so
+		-- it stops before the picture cuts into one.
+		CastRadius = 0.4,
+		-- ...and it stops this far short, sideways and backwards. Resting right
+		-- against a cliff, the look backwards began in contact and got nowhere
+		-- (Studio test, 2026-12-29).
+		WallSkin = 0.3,
+		-- With a wall behind the shoulder, the camera stands straight behind
+		-- the player if that gives this many studs more, and goes back to the
+		-- shoulder once it is within CentreGiveBack of as good.
+		CentreTakeAt = 1,
+		CentreGiveBack = 0.25,
+		-- Easing back out once the way is clear again. Coming in is instant.
+		ReturnSeconds = 0.18,
+		-- Small bumps in the ground are smoothed over this long; the camera
+		-- never trails a jump or a fall by more than HeightMaxLag studs.
+		HeightSmoothSeconds = 0.07,
+		HeightMaxLag = 1.5,
+		-- Frames the zoom is pinned to the view's distance when it opens.
+		ZoomSettleFrames = 3,
+		-- How often the list of things the camera passes through is rebuilt.
+		FilterRefreshSeconds = 0.5,
+		-- Pushed up against the player, the camera sees through them: their own
+		-- body starts to fade at StartDistance studs and is as faint as it gets
+		-- (Most, 1 = gone) by EndDistance. BodyHalfHeight is how far the body
+		-- reaches above and below its middle.
+		Fade = {
+			StartDistance = 5,
+			EndDistance = 2,
+			Most = 0.9,
+			BodyHalfHeight = 2.5,
+		},
+		-- Waiting this long for a body to follow is worth a warning.
+		FollowWarnSeconds = 4,
+
+		-- HOW THE SHOULDER VIEW REACTS (FeelController). The owner's picks on the
+		-- camera taste test, 2026-12-29: a strong sprint, little of everything
+		-- else, no lean, no freeze on a hit, no blur when turning.
+		Feel = {
+			-- "Sprint: medium."
+			Sprint = {
+				FovDegrees = 14,
+				Back = 1, -- studs
+				Down = 0.5,
+				Seconds = 0.28,
+				LeastSpeed = 8, -- studs/s; pushing at a wall is not sprinting
+			},
+			-- "Footsteps: a little."
+			Steps = {
+				Up = 0.09, -- studs
+				Side = 0.05,
+				RollDegrees = 0.25,
+				StudsPerStride = 10, -- two steps
+				FullSpeed = 15, -- studs/s
+				Seconds = 0.15,
+			},
+			-- "Landing: a little." Push is studs/s for a landing at
+			-- UsualFallSpeed, about an ordinary jump's.
+			Landing = {
+				Push = 9,
+				UsualFallSpeed = 50,
+				LeastFallSpeed = 22,
+				MostTimes = 1.8,
+				Stiffness = 170,
+				Damping = 17,
+			},
+			-- "Getting hit: a little."
+			Hurt = {
+				RedStrength = 0.4,
+				FadeSeconds = 0.4,
+				Studs = 0.1,
+				RollDegrees = 0.5,
+				LeastDamage = 1,
+			},
+			-- "Standing still: gentle drift."
+			Drift = {
+				AfterSeconds = 2.5,
+				StillSpeed = 0.5, -- studs/s
+				Side = 0.5, -- studs
+				Up = 0.25,
+				SideSeconds = 9,
+				UpSeconds = 6,
+				InSeconds = 1.2,
+				OutSeconds = 0.2,
+			},
+			-- "A new place: rises up high." It plays when the player is within a
+			-- place's radius and looking at least this near to it.
+			NewPlace = {
+				Up = 16, -- studs
+				Back = 20,
+				DownDegrees = 6,
+				RiseSeconds = 2.4,
+				HoldSeconds = 2,
+				FallSeconds = 1.6,
+				FacingDegrees = 30,
+			},
+			-- The last three were "can't decide": the owner tried every option in
+			-- the open world test and kept these (2026-12-30).
+			-- In a fight the camera backs up a little. An enemy this near counts
+			-- as one, until it is LeaveStuds away.
+			Fight = {
+				NearStuds = 32,
+				LeaveStuds = 42,
+				Seconds = 0.45,
+				Back = 4, -- studs
+				Up = 0.8,
+				DownDegrees = 2,
+			},
+			-- The player's own hit landing: a little shake.
+			Hit = { Studs = 0.1, RollDegrees = 0.5 },
+			-- The camera follows a little loosely, never further behind than
+			-- TrailMaxStuds.
+			TrailSeconds = 0.05,
+			TrailMaxStuds = 5,
+			ShakeSeconds = 0.13, -- how fast a shake dies away
+			-- Beside a wall, and while locked on, only this share of the steps,
+			-- drift and shake is shown.
+			RoomByWall = 0.4,
+			LookRoundSeconds = 0.25, -- how often it looks for enemies and places
+		},
+	},
+
+	-- === LENS LOOK (on trial) ===
+	-- A crisp finish laid over the world's own lighting, never instead of it.
+	-- The player picks a level (SettingsCore "LensQuality", default OFF).
+	Lens = {
+		-- What each level draws. OFF draws nothing.
+		Levels = {
+			OFF = {},
+			LIGHT = { Grade = true },
+			FULL = { Grade = true, DepthOfField = true, Bloom = true, Edges = true, Sun = true },
+		},
+		Look = {
+			-- On top of the world's own grade, so both stay small.
+			Contrast = 0.05,
+			Saturation = 0.05,
+			-- How far the picture turns to WarmTint: 0 not at all, 1 all the way.
+			Warmth = 1,
+			-- How dark the very edge of the screen gets.
+			Edges = 0.3,
+			-- Glare and spots of light when looking at the sun.
+			Sun = 0.35,
+			-- Only the far distance softens: nothing near, and nothing within
+			-- InFocusRadius studs of what is in focus. Measured in Studio at top
+			-- quality (2026-12-29): the radius sets how soft the far land gets
+			-- (at 300 the blur is all but gone, at 100 it is a smear), while
+			-- FarIntensity is nearly a switch: 0.25 and 0.35 look the same,
+			-- below 0.25 much fainter.
+			NearIntensity = 0,
+			FarIntensity = 0.3,
+			InFocusRadius = 200,
+			-- Used only where the world has no bloom of its own.
+			BloomIntensity = 0.15,
+			BloomSize = 18,
+			BloomThreshold = 1.2,
+		},
+		-- "Colour mood: warm gold" (owner, 2026-12-29). A tint can only take
+		-- light away, so WarmBrightness gives some back. Any yellower turns blue
+		-- sky green (Studio, 2026-12-29).
+		WarmTint = { R = 1, G = 0.925, B = 0.84 },
+		WarmBrightness = 0.04,
+		-- Looking at the sun. Strength 1 is the most of each.
+		Sun = {
+			RaysIntensity = 0.12,
+			RaysSpread = 0.6,
+			-- Spots along the line from the sun through the middle of the
+			-- picture: how far along (1 = the middle), size as a share of the
+			-- picture's height, and how solid.
+			Spots = {
+				{ Along = 0.7, Size = 0.09, Solid = 0.3, Color = { R = 0.6, G = 0.85, B = 1 } },
+				{ Along = 1.25, Size = 0.17, Solid = 0.2, Color = { R = 1, G = 0.78, B = 0.55 } },
+				{ Along = 1.6, Size = 0.06, Solid = 0.32, Color = { R = 0.75, G = 1, B = 0.8 } },
+				{ Along = 2.05, Size = 0.24, Solid = 0.13, Color = { R = 0.85, G = 0.75, B = 1 } },
+			},
+			CheckSeconds = 0.15, -- how often it asks whether the sun is hidden
+			CheckStuds = 3000,
+			FadeSeconds = 0.18,
+			LeastHeight = 0.03, -- the sun's height, 0 to 1, below which it has set
+		},
+		-- What /lens may change live, and how far.
+		TuneLimits = {
+			Warmth = { Min = 0, Max = 1.5 },
+			Edges = { Min = 0, Max = 1 },
+			Sun = { Min = 0, Max = 1 },
+			Contrast = { Min = -0.2, Max = 0.4 },
+			Saturation = { Min = -0.5, Max = 0.5 },
+			FarIntensity = { Min = 0, Max = 1 },
+			InFocusRadius = { Min = 100, Max = 1000 },
+			BloomIntensity = { Min = 0, Max = 1 },
+		},
+		-- Locked on or fighting, the far distance sharpens this fast, all the
+		-- way; afterwards it softens again this slowly.
+		ClearSeconds = 0.08,
+		ReturnSeconds = 1.2,
+		-- Moving the focus between the player and a locked target.
+		FocusSeconds = 0.2,
+		-- A change smaller than this is not worth writing to the effect.
+		IntensityEpsilon = 0.005,
+		FocusEpsilon = 0.5, -- studs
+	},
+
 	-- === LOCK-ON ===
 	-- Optional: everything plays without it. A target is any model the game
 	-- tags with Constants.NAMES.LOCK_ON_TAG (the spawner tags it; the enemy
@@ -2074,6 +2334,10 @@ local GameConfig = {
 		DummyDistanceStuds = 30,
 		DummySpacingStuds = 14,
 		DummyHeightStuds = 8,
+		-- Ground further below you than this is not yours: the open world's land is
+		-- built on each player's side, so the server only finds what lies under it.
+		-- The dummies then stand at your own feet's height.
+		DummyMaxDropStuds = 60,
 
 		LogEveryRoll = true,
 	},

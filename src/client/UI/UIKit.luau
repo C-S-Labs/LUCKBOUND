@@ -299,6 +299,69 @@ function UIKit.toggle(
 	return row
 end
 
+--- A labelled row of choices, one of them lit. Options are {Id, Label}. Each
+--- is a full-height button, so a thumb can hit it.
+function UIKit.choice(
+	parent: Instance,
+	text: string,
+	options: { { Id: string, Label: string } },
+	value: string,
+	onChanged: (string) -> ()
+): Frame
+	local row = UIKit.surface(parent, "RAISED")
+	row.Size = UDim2.new(1, 0, 0, 86)
+
+	local label = UIKit.label(row, text, 15)
+	label.Position = UDim2.fromOffset(UITheme.Space.MD, UITheme.Space.SM)
+	label.Size = UDim2.new(1, -UITheme.Space.MD * 2, 0, 18)
+
+	local strip = Instance.new("Frame")
+	strip.BackgroundTransparency = 1
+	strip.Position = UDim2.fromOffset(UITheme.Space.MD, 34)
+	strip.Size = UDim2.new(1, -UITheme.Space.MD * 2, 0, 44)
+	strip.Parent = row
+
+	local current = value
+	local buttons: { [string]: TextButton } = {}
+	local function colours(id: string): { [string]: any }
+		local on = id == current
+		return {
+			BackgroundColor3 = if on then Style.tone("fate") else Style.Void,
+			TextColor3 = if on then Style.Void else UITheme.TextPrimary,
+		}
+	end
+
+	local gap = UITheme.Space.XS
+	for index, option in options do
+		local button = Instance.new("TextButton")
+		button.AutoButtonColor = false
+		button.BorderSizePixel = 0
+		button.Font = Style.Fonts.Label
+		button.Text = option.Label
+		button.TextSize = 14
+		button.Position = UDim2.new((index - 1) / #options, if index > 1 then gap else 0, 0, 0)
+		button.Size = UDim2.new(1 / #options, if index > 1 then -gap else 0, 1, 0)
+		local start = colours(option.Id)
+		button.BackgroundColor3 = start.BackgroundColor3
+		button.TextColor3 = start.TextColor3
+		button.Parent = strip
+		buttons[option.Id] = button
+
+		button.Activated:Connect(function()
+			if option.Id == current then
+				return
+			end
+			current = option.Id
+			for id, other in buttons do
+				UIKit.tween(other, UITheme.Motion.Quick, colours(id))
+			end
+			onChanged(current)
+		end)
+	end
+
+	return row
+end
+
 --- A labelled slider. Drag or click anywhere on the track.
 function UIKit.slider(
 	parent: Instance,

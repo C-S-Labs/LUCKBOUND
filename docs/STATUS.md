@@ -9,6 +9,17 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 ## 1. Where the project stands
 
+- **Camera and aim on trial (2026-12-29):** one camera owner, an over-the-shoulder view, head
+  and chest look, a locked attack direction. Test it in the open world map: `tools/studio/open_world_test/`. The live
+  game keeps Roblox's camera (`GameConfig.Camera.DefaultView`). The loading tour now goes through the same owner. See
+  `PLAYER_ABILITIES.md` 2.65.
+- **Lens look on trial (2026-12-29):** setting Off / Light / Full, **default Off**. Now warm, with darker
+  edges and sun glare (owner's picks). Phone test open.
+- **Camera reactions on trial (2026-12-29):** sprint, steps, landing, getting hit, standing still, new
+  places, camera weight, own hits and fights. All settled by the owner (2026-12-30). Shoulder view only. Phone test open.
+- **Open (found 2026-12-29, not fixed): dying in the Crossroads leaves the player dead.** `CharacterAutoLoads` is off
+  since 2026-09-21 and `init.server.luau` loads a character once, on BEGIN. Falling off the hub does the same.
+  A fix is open as pull request 167.
 - **Open world and dungeon entrances, first draft (2026-12-23, `claude/luckbound-world-dungeon-integration-bb1c45`, isolated):** the owner's
   handoff is in the repo as data (68 dungeons, 204 placements, 60 surface sites, continent heights). One reusable
   walk-through passage works at three Verdant sites with fresh procedural dungeons, in its own Studio place; the live

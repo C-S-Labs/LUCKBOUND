@@ -36,6 +36,130 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 258 — 2026-12-30 — The last three camera choices settled
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,364 headless passing; 1,394 with `main` merged in
+
+### Decisions made
+- The owner kept the three working values: camera weight a little loose, own hits a little shake, and the camera backs
+  up a little in a fight.
+
+### Done
+- They are now plain numbers in `GameConfig.Camera.Feel` (`TrailSeconds`, `Hit`, `Fight`). The unused options, the code
+  that switched them, `/feel` and its test are gone. The camera behaves as it did.
+- Test map: `FeelChoices.luau` became `TryKeys.luau`. Keys: 1 enemies, 2 get hit, 3 a new place, 4 no enemies.
+
+### Checked in Studio
+- Rebuilt open world, measured each frame: the camera goes from 11.7 to 15.6 studs back beside enemies and returns; red
+  edges on a hit; the rising shot reaches 21 studs up and returns to its tilt. Keys 1 to 4 work, no script errors.
+
+### Not checked
+- A phone. The reactions with a wall behind the player. "Reduce motion" and "Screen shake" with them.
+
+### Next
+1. Phone test, then the owner decides whether the live game gets the view and the look by default.
+
+**Leftovers:** none in the repo. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
+## Session 257 — 2026-12-29 — The camera reacts; warm lens, dark edges and sun glare
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,365 headless passing
+
+### Done
+- The owner finds looks hard to describe, so they picked from 16 moving demos on a private page ("Camera taste test";
+  its source is `build/camera_taste/`, git-ignored). The picks are the table in `PLAYER_ABILITIES.md` 2.65.
+- `FeelCore` + `FeelController`: sprint, steps, landing, getting hit, standing still, a rising shot at a new place.
+  Applied by `CameraController`, SHOULDER view only. `Reduce motion` and `Screen shake` are obeyed.
+- Lens: warm gold tint, darker edges (`ScreenEdges`), sun glare and spots (`SunSpots`).
+- Test map: keys 1 to 3 compare the three undecided choices; 4 to 7 set up something to try them on. New places: the
+  castle, the mill, Reedwick, Cinder Quay.
+
+### Decisions made
+- No turn lean, no freeze on a hit, no finishing-blow shot, no blur when turning: the owner said none.
+- The rising shot leaves the player in control, instead of taking the camera away.
+
+### Checked in Studio
+- Open world, measured each frame: sprint 60° to 74° and back; dip on landing; red edges gone in about a second; the
+  rising shot starts by itself near the castle, reaches 21 studs up and returns to exactly the tilt it left.
+- Each fight framing, the shake on a hit, and R3 lock-on with them. Sun glare. Dummies on the grass with key 4.
+- In the DEFAULT view none of it runs: field of view stays 70, no roll, no red edges.
+- This PC: all of the camera 0.14 ms of script a frame, 0.05 of it the reactions; the lens 0.013 ms.
+- First numbers changed after looking: the rising shot saw mostly grass (now further back, less tilt), the warm tint
+  turned the sky green (now less yellow), sun rays cut from 0.2 to 0.12.
+
+### Not checked
+- A phone. Falling damage in the live game. An expedition world's lighting with the warm tint.
+
+### Next
+1. The owner's three words: camera weight, your hits, in a fight. Then make them the defaults and drop the rest.
+2. Phone test, then whether the live game gets the view by default.
+
+**Leftovers:** once the three choices are settled, the unused options in `GameConfig.Camera.Feel.Choices`, `/feel` and
+`FeelChoices.luau` can go. `build/camera_study/` (190 MB) can still go once the angle is settled.
+
+---
+
+## Session 256 — 2026-12-29 — Lens look with a setting; loading tour through the one camera owner
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,350 headless passing
+
+### Done
+- `LensCore` + `LensController`: Off / Light / Full (`LensQuality`, default Off), a new "option" kind of setting with its
+  row in the hub menu, and `/lens`. Effects sit under the camera and never touch a world's lighting.
+- `LoadingScreen` no longer writes to the camera: it asks `CameraController`, which now starts first.
+- Shoulder view: a gap from walls, straight behind the player when tight, and the player's body fades up close.
+- Fixed: R3 lock-on worked once only (live game too). `/dummies` landed under the open world.
+- Built by two subagents on separate files, then reviewed and joined.
+
+### Checked in Studio
+- Crossroads: tour, BEGIN, hand-back, field of view, roll, first person, new body, settings row, Full and Off.
+- Open world: R3 lock three times running, blur clears in about 0.25 s, cliff and full restore of the fade, `/lens`.
+- First blur numbers drew almost nothing (300 studs); now 200 studs and 0.3, chosen from measured captures.
+- This PC: lens 0.006 ms, camera 0.09 ms of script a frame while running. Card time: no difference above noise.
+
+### Not checked
+- A phone. Coming back from an expedition. The mouse wheel click for lock-on (only R3 could be pressed by the tools).
+
+### Found, not fixed
+- Dying or falling in the Crossroads leaves the player dead (see STATUS). Present since 2026-09-21.
+- The dev panel's `/roll` card shows raw `<font>` markup: `<world>` in its usage text is not escaped.
+
+### Next
+1. The owner's feel notes and one reference picture for the lens; then numbers.
+2. Phone test. Then decide whether the live game gets the view and the look by default.
+
+**Leftovers:** none replaced. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
+## Session 255 — 2026-12-29 — Camera, body turn and movement on trial in the open world map
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,319 headless passing
+
+### Done
+- `CameraController` + `CameraCore`: one owner for the camera in play. Lock-on, the roll's widening and Left Ctrl ask
+  it. View SHOULDER = the owner's pick "more towards B". The live game still opens on Roblox's camera.
+- Exploring: head, then chest, turn toward the camera and lean into a turn. Fighting: `LocomotionController.strike`
+  fixes an attack's direction and keeps the body facing the camera for a few seconds. No damage, no combat.
+- `tools/studio/open_world_test/`: builds the open world map with the game's own movement, lock-on, bars and dev panel,
+  a practice swing and respawning. `/camera` tunes the view live; commands without their system answer plainly.
+- Built by two subagents on separate files, then reviewed and joined.
+
+### Decisions made
+- For the test only: nothing changes by default in the live game. Owner is unsure of the exact feel; tune by playing.
+- The head and chest turn is drawn on the player's own screen only. Showing opponents needs a remote (spec section 4).
+
+### Known
+- The live game's characters may use Roblox's newer joints (`AnimationConstraint`), as this map's do. The lean, head
+  look and landing dips never worked on those; they do now, so they may appear in the live game too. Check it there.
+- The loading tour still drives its own camera. The lens look and its off / light / full setting are not started.
+- `/dummies` stands at the player's height, not on the slope; `/showboss` has no boss models in this map.
+
+### Next
+1. The owner's feel notes on camera, turn and swing; then numbers.
+2. One reference picture for the lens look, then the lens layer and its setting.
+3. Loading tour through `CameraController`; phone test.
+
+**Leftovers:** none replaced. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
 ## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
 **Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

@@ -169,6 +169,41 @@ function AnimationCore.headLook(x: number, y: number, z: number, config: any): (
 	return clamp(yaw, -maxYaw, maxYaw), clamp(pitch, -maxPitch, maxPitch)
 end
 
+--- LOOKING WHERE THE CAMERA LOOKS while the legs run their own way.
+---
+--- `relative` is the camera's yaw measured from the body's facing (radians,
+--- positive = left). Returns the yaw wanted of the chest and of the head on
+--- top of it. The head covers whatever the chest (`chestNow`, as it stands
+--- this frame) has not reached yet, so it leads and the chest follows.
+---
+--- Past ReleaseFromDegrees both fade toward straight and are fully straight
+--- by ReleaseToDegrees, so looking right behind never wrings the neck and
+--- crossing 180 degrees changes nothing.
+function AnimationCore.lookTwist(
+	relative: number,
+	chestNow: number,
+	tuning: any
+): (number, number, number)
+	local angle = AnimationCore.wrap(relative)
+	local from, to = math.rad(tuning.ReleaseFromDegrees), math.rad(tuning.ReleaseToDegrees)
+	local fade = clamp((math.abs(angle) - from) / math.max(to - from, 1e-3), 0, 1)
+	local weight = 1 - fade * fade * (3 - 2 * fade)
+	local maxChest = math.rad(tuning.MaxChestYawDegrees)
+	local maxHead = math.rad(tuning.MaxHeadYawDegrees)
+	local chest = clamp(angle * tuning.ChestShare, -maxChest, maxChest) * weight
+	local head = clamp(angle * weight - chestNow, -maxHead, maxHead)
+	return chest, head * weight, weight
+end
+
+--- LEANING INTO A TURN: how far ahead of the camera the head and chest look
+--- while it is turning, in radians, from its turn rate (rad/s, positive =
+--- left). Running forward, the body catches the camera up within a frame or
+--- two, so without this the look would never show on the move.
+function AnimationCore.turnLead(yawRate: number, tuning: any): number
+	local most = math.rad(tuning.MaxTurnLeadDegrees)
+	return clamp(yawRate * tuning.TurnLeadSeconds, -most, most)
+end
+
 --- LANDING: "NONE", "SOFT" or "HARD", from the downward speed at impact.
 --- The hard threshold is the movement rule's (Locomotion.HardLandingSpeed),
 --- so the body's reaction and the slowdown never disagree.
