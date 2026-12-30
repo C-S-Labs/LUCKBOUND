@@ -28,9 +28,29 @@ this checkout, never copied, so there is one version of every game module.
 | `KeyList.luau` | the keys, on screen |
 | `TryKeys.luau` | keys 1 to 4 set up something for the camera to react to: enemies, a hit, the new-place shot, no enemies |
 
-Two lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
-the server marks a character `LuckboundSized` after resizing it, and the client loads the land round a respawned player
+Three lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
+the server marks a character `LuckboundSized` after resizing it and starts players side by side, and the client loads the land round a respawned player
 instead of the first body. The study's `WorldCamera` script is left out; the game's `CameraController` replaces it.
+
+## Online, for a private test
+
+Roblox takes places up to 100 MB and the whole map is about twice that. `--online` makes a smaller one, 86 MB once Studio
+has saved it: the start, the road and Wayhaven, 1,000 studs round (-450, 1200), with an unseen wall round it. Beyond, only
+the distant form of the land is kept.
+
+```
+python -m pip install zstandard
+python tools/studio/open_world_test/build.py --keep --online
+```
+
+1. Open `build/open_world/open_world_online.rbxl` in Studio, signed in as the account that owns the game's uploads.
+2. **File > Publish to Roblox As**, a **new** experience owned by that account, not a group: the developer panel only opens
+   for a place's own creator. Never publish it over the live game.
+3. **Experience Settings > Security > Allow Mesh / Image APIs**: on. Without it the land cannot be built online.
+4. Leave the audience on Playtest. Join alone first, then **File > Invite early testers** (up to 10 friends).
+
+What differs online: the player clips are not uploaded, so characters use Roblox's own walk and run; nobody but the creator
+has the developer panel, and keys 1 and 4 need it. Not yet tried online, with two players, or on a phone.
 
 ## Limits
 

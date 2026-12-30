@@ -36,6 +36,31 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 259 — 2026-12-30 — A smaller open world map for a private online test
+**Branch:** agent/online-test-place (on top of claude/loving-kepler-0dc06d), local only   **Tests:** no game code changed
+
+### Done
+- `build.py --online`: the start, the road and all of Wayhaven, with an unseen wall at 1,000 studs. 86 MB as saved by Studio
+  (Roblox's limit is 100 MB; the whole map is about 191 MB). Players start side by side. Steps to put it online: the tool's README.
+- The test map snapshot now holds the towns as of 2026-12-29 evening.
+
+### Checked in Studio
+- Walkable in about 5 seconds, everything in after 18, about 4.4 GB of memory. Ground at 12 points round the wall, a sprint
+  stopped by it, the castle and a Wayhaven street. No square a player could need is left out.
+- Studio applied Roblox's mesh memory limit three times during fast jumps across the map; the map waited and carried on.
+
+### Not checked
+- Anything online: joining, loading time, the mesh limit there. Two players. A phone.
+
+### Next
+1. The owner puts it online privately and joins alone, then invites friends.
+2. Upload the player clips and fill `Content/Animations/Player.luau`, or characters use Roblox's own walk online.
+3. A dungeon doorway in this map (the owner wants one; online came first).
+
+**Leftovers:** none replaced.
+
+---
+
 ## Session 258 — 2026-12-30 — The last three camera choices settled
 **Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,364 headless passing; 1,394 with `main` merged in
 

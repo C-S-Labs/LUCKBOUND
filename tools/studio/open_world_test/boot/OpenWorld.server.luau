@@ -30,6 +30,32 @@ Workspace:SetAttribute(Constants.NAMES.SIZING_ATTRIBUTE, true)
 local absent = DebugSystem.unavailable(PLACE)
 DebugSystem.init(absent, absent, absent, absent, absent, absent)
 
+-- === the edge of the online map =======================================
+
+-- build.py --online leaves the close-up land out beyond a circle, so there is
+-- nothing to stand on there. The value is its middle (X, Z) and radius (Y).
+local EDGE_PIECES, EDGE_HEIGHT, EDGE_THICK = 64, 2000, 12
+local edge = ReplicatedStorage:FindFirstChild("OnlineEdge")
+if edge and edge:IsA("Vector3Value") then
+	local round = edge.Value.Y
+	local middle = CFrame.new(edge.Value.X, 0, edge.Value.Z)
+	local wide = 2 * (round + EDGE_THICK) * math.tan(math.pi / EDGE_PIECES) + 1
+	local ring = Instance.new("Folder")
+	ring.Name = "OnlineEdge"
+	for i = 1, EDGE_PIECES do
+		local wall = Instance.new("Part")
+		wall.Name = "Edge"
+		wall.Anchored, wall.Transparency = true, 1
+		wall.CanQuery, wall.CanTouch, wall.CastShadow = false, false, false -- the camera looks through it
+		wall.Size = Vector3.new(wide, EDGE_HEIGHT, EDGE_THICK)
+		wall.CFrame = middle
+			* CFrame.Angles(0, i / EDGE_PIECES * math.pi * 2, 0)
+			* CFrame.new(0, 0, round + EDGE_THICK / 2)
+		wall.Parent = ring
+	end
+	ring.Parent = Workspace
+end
+
 -- === respawn ==========================================================
 
 -- Where the valley put each player down, once their world was ready.

@@ -4,16 +4,24 @@
 
 <valley place folder> holds valley.project.json, src/ and data/. It is only read. One snapshot is taken into
 build/open_world/valley (about 200 MB, replacing the last one); --keep reuses the snapshot already there.
+--online makes the smaller map that Roblox will take (open_world_online.rbxl): Wayhaven and the land round it.
 --built names a place file already made from that folder: the build stops if any source is newer than it.
 Output: build/open_world/open_world_test.rbxl. Nothing here ships; see README.md.
 """
-import argparse, json, os, pathlib, re, shutil, subprocess, sys, time
+import argparse, base64, json, math, os, pathlib, re, shutil, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 OUT = REPO / "build" / "open_world"
 SNAP = OUT / "valley"
 PARTS = ("valley.project.json", "src", "data")
+# The online map. Roblox takes places up to 100 MB, and nearly half of ours is close-up land nobody would reach. An unseen
+# wall stands ROUND studs from MIDDLE (the start, the road and all of Wayhaven are inside); close-up land is kept as far
+# as the best computers draw it from there. Everything beyond is still seen in its distant form.
+MIDDLE, ROUND = (-450, 1200), 1000  # studs
+SEEN = 290  # Valley.client.luau, LEVELS: near 230, 40 more before it is dropped, and a margin
+TOWN_SEEN = 400  # the same for a town's own pieces: town 330 and 40
+SQUARE, QUARTER = 128, 192  # studs across a square of close-up land and a quarter of a town
 FREE_GB = 2  # what must stay free on the disk after the copy
 
 
@@ -92,12 +100,15 @@ def once(text, old, new, what):
 
 
 def patch():
-    """Two one-line changes, made to copies in build/open_world/patched; the snapshot stays as it was."""
+    """A few one-line changes, made to copies in build/open_world/patched; the snapshot stays as it was."""
     to = OUT / "patched"
     to.mkdir(exist_ok=True)
     server = (SNAP / "src" / "Valley.server.luau").read_text("utf-8")
     server = once(server, "\t\tstature(character, HEIGHT)\n",
         '\t\tstature(character, HEIGHT)\n\t\tcharacter:SetAttribute("LuckboundSized", true) -- open world test place\n',
+        "Valley.server.luau")
+    server = once(server, "\t\tcharacter:PivotTo(START)\n",
+        "\t\tcharacter:PivotTo(START * CFrame.new((#Players:GetPlayers() - 1) % 5 * 4, 0, 0)) -- open world test place: side by side\n",
         "Valley.server.luau")
     (to / "Valley.server.luau").write_text(server, "utf-8", newline="\n")
     # The study keeps its first character's root for good, so after a respawn the land would load round the old body.
@@ -111,9 +122,58 @@ def patch():
     (to / "Valley.client.luau").write_text(client, "utf-8", newline="\n")
 
 
-def project():
+def gap(i, j, wide):
+    """From MIDDLE to the nearest edge of a square, in studs."""
+    x, z = MIDDLE
+    return math.hypot(max(i * wide - x, x - (i + 1) * wide, 0), max(j * wide - z, z - (j + 1) * wide, 0))
+
+
+def towns():
+    """The study's list of town pieces: { set: { p: [[name, ..., quarter i, quarter j, ...]] } }."""
+    try:
+        import zstandard
+    except ImportError:
+        sys.exit("--online reads packed data: python -m pip install zstandard")
+    text = b"".join(p.read_bytes() for p in sorted((SNAP / "data" / "walk" / "towns").rglob("*.txt")))
+    return json.loads(zstandard.ZstdDecompressor().decompressobj().decompress(base64.b64decode(text)))
+
+
+def trim(storage):
+    """Names what stays one by one instead of whole folders. Nothing in the snapshot is touched."""
+    folder = lambda: {"$className": "Folder"}
+    path = lambda p: {"$path": p.relative_to(SNAP).as_posix()}
+    walk, models = SNAP / "data" / "walk", SNAP / "data" / "models"
+    keep = folder()
+    for part in sorted(walk.iterdir()):
+        if part.name != "near":
+            keep[part.stem if part.is_file() else part.name] = path(part)
+    near = keep["near"] = folder()
+    for square in sorted((walk / "near").iterdir()):
+        i, j = map(int, square.stem.split("_"))
+        if gap(i, j, SQUARE) <= ROUND + SEEN:
+            near[square.stem] = path(square)
+    storage["Walk"] = keep
+    town = storage["Models"] = folder()
+    town["far"] = path(models / "far")
+    for name, pieces in towns().items():
+        wanted = {p[0] for p in pieces["p"] if gap(p[6], p[7], QUARTER) <= ROUND + TOWN_SEEN}
+        if wanted:
+            group = town[name] = folder()
+            for piece in sorted((models / name).iterdir()):
+                if piece.stem in wanted:
+                    group[piece.stem] = path(piece)
+            if len(group) - 1 != len(wanted):
+                sys.exit(f"{name}: {len(wanted)} pieces wanted, {len(group) - 1} found")
+    x, z = MIDDLE
+    storage["OnlineEdge"] = {"$className": "Vector3Value", "$properties": {"Value": [x, ROUND, z]}}
+    print(f"online map: {len(near) - 1} squares of close-up land, {len(town) - 2} sets of town pieces")
+
+
+def project(online):
     p = json.loads((SNAP / "valley.project.json").read_text("utf-8"))
-    p["name"] = "OpenWorldTest"
+    p["name"] = "OpenWorldOnline" if online else "OpenWorldTest"
+    if online:
+        trim(p["tree"]["ReplicatedStorage"])
 
     def rebase(node):
         for key, value in node.items():
@@ -141,7 +201,7 @@ def project():
     server = p["tree"]["ServerScriptService"]
     server["Valley"] = {"$path": "patched/Valley.server.luau"}
     server["LuckboundServer"] = {"$path": boot("OpenWorld.server.luau"), "Systems": {"$path": repo("src/server/Systems")}}
-    to = OUT / "open_world_test.project.json"
+    to = OUT / ("open_world_online.project.json" if online else "open_world_test.project.json")
     to.write_text(json.dumps(p, indent=1), "utf-8")
     return to
 
@@ -151,7 +211,8 @@ def main():
     a.add_argument("place", type=pathlib.Path, nargs="?")
     a.add_argument("--built", type=pathlib.Path)
     a.add_argument("--keep", action="store_true")
-    a.add_argument("--out", default="open_world_test.rbxl", help="another file name, while Studio has the usual one open")
+    a.add_argument("--online", action="store_true", help="the smaller map, for a private test on Roblox")
+    a.add_argument("--out", help="another file name, while Studio has the usual one open")
     a = a.parse_args()
     if a.keep:
         if not SNAP.exists():
@@ -163,8 +224,8 @@ def main():
         sys.exit("give the valley place folder, or --keep")
     patch()
     began = time.time()
-    place = OUT / a.out
-    subprocess.run(["rojo", "build", str(project()), "-o", str(place)], check=True)
+    place = OUT / (a.out or ("open_world_online.rbxl" if a.online else "open_world_test.rbxl"))
+    subprocess.run(["rojo", "build", str(project(a.online)), "-o", str(place)], check=True)
     print(f"{place} {place.stat().st_size / 2**20:.0f} MB, rojo {time.time() - began:.0f} s")
 
 
