@@ -246,7 +246,7 @@ def main(town):
         seg = np.concatenate([[(*a, 0, *b, 0, 5.5) for a, b in zip(path[:-1], path[1:])]])
         more, half = chains(seg, centre, far)
         lines, halves = lines + [Line(p) for p in more], halves + half
-    count = 0
+    count, laid = 0, []
 
     def lay(poly, kind, tint, up=0.0):
         nonlocal count
@@ -258,6 +258,7 @@ def main(town):
         x, z = q.T
         if x @ np.roll(z, -1) - z @ np.roll(x, -1) > 0:  # the top must look up
             q = q[::-1]
+        laid.append(q)
         top = STONE_UP + rng.uniform(-0.05, 0.03) + up
         inner = [p + (middle - p) * min(0.4, 0.15 / max(0.4, np.hypot(*(middle - p)))) for p in q]
         high = [tall(*p) for p in q]
@@ -322,6 +323,50 @@ def main(town):
                         poly = cut(poly, e_, 0.12)
                 if len(poly) > 2:
                     lay(poly, kind, colour(kind, mid, e.min()), 0.05 if kind == "band" else 0)
+        # Courts and corners past the end of every street get straight courses of their own.
+        bare = (inside > 0.4) & (np.hypot(*(net - centre).transpose(2, 0, 1)) < far * 0.84)
+        for ground_ in laid:
+            low, high = (np.floor((ground_.min(0) - corner) / NET).astype(int) - 1, np.ceil((ground_.max(0) - corner) / NET).astype(int) + 2)
+            part = tuple(slice(max(q, 0), max(w, 0)) for q, w in zip(low, high))
+            spots = net[part]
+            hit = np.ones(spots.shape[:2], bool)
+            for m in range(len(ground_)):
+                q, w = ground_[m], ground_[(m + 1) % len(ground_)]
+                hit &= (w[0] - q[0]) * (spots[..., 1] - q[1]) - (w[1] - q[1]) * (spots[..., 0] - q[0]) < 0.35 * np.hypot(*(w - q))
+            bare[part] &= ~hit
+        visited, courts = np.zeros(bare.shape, bool), 0
+        for i, j in np.argwhere(bare):
+            if visited[i, j]:
+                continue
+            todo, court = [(i, j)], []
+            visited[i, j] = True
+            while todo:
+                q = todo.pop()
+                court.append(q)
+                for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    w = q[0] + d[0], q[1] + d[1]
+                    if 0 <= w[0] < bare.shape[0] and 0 <= w[1] < bare.shape[1] and bare[w] and not visited[w]:
+                        visited[w] = True
+                        todo.append(w)
+            if len(court) * NET * NET < 40:
+                continue
+            courts += 1
+            spots = np.array([net[q] for q in court])
+            middle = spots.mean(0)
+            along = np.linalg.svd(spots - middle, full_matrices=False)[2][0]
+            reach_ = float(np.abs(spots - middle).max()) * 1.5 + 6
+            taken = {tuple(q) for q in court}
+            polys, kinds = rows(style, Line(np.array([middle - along * reach_, middle, middle + along * reach_])), reach_, rng)
+            for poly, kind in zip(polys, kinds):
+                spot = tuple(np.round((poly.mean(0) - corner) / NET).astype(int))
+                if spot not in taken:
+                    continue
+                poly, e = list(poly), deep(np.array(poly))
+                if e.min() < 0.12:
+                    poly = cut(poly, e, 0.12)
+                if len(poly) > 2:
+                    lay(poly, kind, colour(kind, np.mean(poly, 0), e.min()), -0.06)
+        print("COURTS", town, courts)
     # Rails for heavy sleds, sunk in the widest streets.
     if "rail" in style:
         wide = max(halves)

@@ -18,15 +18,15 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   Studio at 60 fps with about 7.5 GB of memory; **no phone test**. All bridge and dock decks are clear. **Framework approved 2026-12-24**
   (`docs/world/WORLD_FRAMEWORK.md`): the land pass and plain full-size town outlines are built; Wayhaven's is approved, the other seven wait for the owner's walk. Every one of
   the 57 land entrance spots passes the terrain screen (43 as surveyed, 14 turned a quarter); 35 have 3 to 7 dungeons to choose from, 8 have one,
-  14 have none yet. Picking and swapping dungeons is not built. Known faults: 46 of
-  98 shops are hard to see into, one Highwatch street is blocked near (2117, -3491). Open world comes before
+  14 have none yet. Picking and swapping dungeons is not built. Known fault: 46 of
+  98 shops of the first town outlines were hard to see into (not measured again since the houses were rebuilt). Open world comes before
   the alpha (owner, 2026-12-23). See `docs/world/OPEN_WORLD.md`; **Dungeons become timed world events, "breaches", rolled by Fate before they appear (owner
   direction, 2026-12-24; nothing built; same file). Only Fate rolls, players do not.** Wayhaven's castle stands on its own hill, and all of Wayhaven
   is modelled (`props/city_wayhaven*.py`). **The castle was laid out anew on 2026-12-28 (Session 268, waiting for the owner's walk): three stacked levels, a prow
   with two tunnels, three gates, four faster PvP routes** (`WORLD_FRAMEWORK.md` §2, "The castle"). **Session 269 put square, upper city and castle on one
   line, the lower wall round all of it, the two colour schemes in one family, and the houses in street fronts on shared foundations** (same section, "X, Y, Z"; waiting for
   the owner's walk; violet grass inside the wall is a concept only). **Walkways are level and lead up to every door in all eight towns, and Wayhaven's water moves
-  (2026-12-29); the map outside the towns stays as it is for now (owner); moving sea and rivers are built but switched off.** The other seven towns are
+  (2026-12-29); the map outside the towns stays as it is for now (owner); moving sea and rivers are on since the owner's yes.** **All eight towns had a second pass with paved streets (Session 270); in the five towns tested with game collision every door can be reached.** The other seven towns are
   **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
   bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
   Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25). All of Wayhaven is sized for that, restyled, and split into an outer town and an inner kingdom on a cliff (2026-12-28, Session 267,

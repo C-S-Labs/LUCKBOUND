@@ -12,6 +12,8 @@ import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
+import build_land  # noqa: E402
+import fittings as ft
 from build_land import paving  # noqa: E402
 from palettes import TOWNS, WARM
 from cover_tools import blob, tuft
@@ -29,6 +31,10 @@ LANDING, TREAD, DROP = 9.0, 2.4, 1.1  # the ring round it for seats and frames, 
 HALL = 13.0  # half the width the tower was drawn for
 RISE = 19.4  # the terrace over the tower's room
 FRONT, SHOP_FRONT, SIDE = 14, 26, 4  # what stays clear before a door, before a counter and beside a house
+VAULT, SPRING, CROWN, EYE = 28.6, 17.5, 24.0, 7.4  # the fallen hall's dome: its radius, where it began, its rise, the opening at its top
+COPING, YARD = mix(WALLS[2], METAL, 0.32), 0.76  # what tops a yard wall, and how much darker than a house such a wall is
+EARTH = 0x5A4A38  # what an old wall takes on from the ground
+LAMP = 6.2  # how high the light of a street lamp stands
 rng = np.random.default_rng(27)
 
 
@@ -179,18 +185,6 @@ def wire(r, high=0.0, thick=0.09, waves=5, sides=48):
         b = (k + 1) % sides
         faces += [(k * 4 + (j + 1) % 4, k * 4 + j, b * 4 + j, b * 4 + (j + 1) % 4) for j in range(4)]
     return s.poly(pts, faces, LIGHT)
-
-
-def grass(s, at, high=1.5, wide=1.4, count=9, seed=0, bloom=False):
-    """A tuft, and now and then heather in it."""
-    tuft(s, at, high, wide, count, (GRASS, GRASS2, MOSS, GRASS), seed, 0.42)
-    if bloom:
-        r = np.random.default_rng(seed)
-        for _ in range(7):
-            a, d, y = r.uniform(0, 6.3), wide * r.uniform(0.1, 0.7), high * r.uniform(0.55, 0.95)
-            p, w = np.array(at) + (math.cos(a) * d, y, math.sin(a) * d), 0.13
-            s.hull([p + q for q in ((-w, 0, -w), (w, 0, -w), (0, 0, w), (0, 0.55, 0))], mix(HEATHER, PALE, r.uniform(0, 0.3)))
-    return s
 
 
 # ---------------------------------------------------------------- the bell tower
@@ -544,62 +538,628 @@ def lectern():
 
 
 # ---------------------------------------------------------------- the court
-def court(steps):
-    """Worn paving with grass in the gaps, on a round of made ground. Where the land falls away its foot shows; STEPS there are another mesh."""
+def shell(a, t, out=0.0):
+    """A point of the dome: angle round it, angle up it, and how far outside its inner face."""
+    r, y = VAULT * math.cos(math.radians(t)), CROWN * math.sin(math.radians(t))
+    n = np.array((r / VAULT ** 2, y / CROWN ** 2))
+    n /= np.linalg.norm(n)
+    return np.array(on(a, r + n[0] * out, SPRING + y + n[1] * out))
+
+
+def vault_stone(s, a, t, thick, color, moved=(0, 0, 0), roll=0.0, c=0.3):
+    """One block cut for the dome, its outer edges worn; moved is how far it had come when it stopped."""
+    one, e, f = Shape(), math.degrees(c / (VAULT * math.cos(math.radians(sum(t) / 2)))), math.degrees(c / VAULT)
+    pts = [shell(x, y, 0) for x in a for y in t] + [shell(x, y, thick - c) for x in a for y in t]
+    pts += [shell(x + (e if x == a[0] else -e), y + (f if y == t[0] else -f), thick) for x in a for y in t]
+    mid = np.mean(pts, 0)
+    one.hull([p - mid for p in pts], color)
+    for i, face_ in enumerate(one.faces):  # what looks down and in lies in its own shadow
+        p = np.mean([one.verts[j] for j in face_], 0)
+        if np.dot(p, mid - np.array((0, SPRING - 6, 0))) < 0:
+            one.colors[i] = shade(color, 0.72)
+    v = Shape._set(one.verts, (0, 0, 0), 0, roll * 0.7, roll)
+    one.verts = [tuple(p + mid + np.array(moved)) for p in v]
+    return s.add(one)
+
+
+def vault(torn):
+    """The hall that stood on the square fell, and its dome never came down. Eight ribs and the stones between them, a hand apart, and on the
+    side `torn` flung wide. Two meshes: the ribs, and what lay between. y = 0 is the square."""
+    ribs, web, pick = Shape(), Shape(), np.random.default_rng(61)
+    top = math.degrees(math.acos(EYE / VAULT))
+    wound = lambda a: max(0.0, 1 - abs((a - torn + 180) % 360 - 180) / 62)  # noqa: E731
+    for k in range(8):
+        a, w = 45 * k + 22.5, wound(45 * k + 22.5)
+        cuts = np.linspace(0, top - 2, 10)
+        for i, (t0, t1) in enumerate(zip(cuts, cuts[1:])):
+            half = math.degrees(1.9 / (VAULT * math.cos(math.radians((t0 + t1) / 2))))
+            q = w * max(0, 1 - i / 7)
+            if q > 0.55 and i % 3 == 1:
+                continue
+            away = np.array(on(a, 1)) * q * pick.uniform(3, 9) + (0, -q * pick.uniform(0, 5), 0) + pick.uniform(-1.6, 1.6, 3) * q
+            vault_stone(ribs, (a - half, a + half), (t0 + 0.5, t1 - 0.5), 3.4, tone((mix(PALE, METAL, 0.3), mix(WALLS[2], METAL, 0.25))[i % 2], 0.07), away, q * pick.uniform(-35, 35), 0.4)
+    rows = np.linspace(4, top - 3, 8)
+    for i, (t0, t1) in enumerate(zip(rows, rows[1:])):
+        r = VAULT * math.cos(math.radians((t0 + t1) / 2))
+        rib = math.degrees(2.2 / r)
+        for k in range(8):
+            a0, a1 = 45 * k + 22.5 + rib, 45 * k + 67.5 - rib
+            n = max(1, round(math.radians(a1 - a0) * r / 4.6))
+            for j in range(n):
+                p, q = a0 + (a1 - a0) * j / n, a0 + (a1 - a0) * (j + 1) / n
+                w, e = wound((p + q) / 2), math.degrees(0.16 / r)
+                if pick.random() < 0.1 + 0.75 * w + 0.2 * (i == 0):
+                    continue
+                away = np.array(on((p + q) / 2, 1)) * w * pick.uniform(2, 11) + (0, pick.uniform(-0.5, 0.35) - w * pick.uniform(0, 6), 0)
+                vault_stone(web, (p + e, q - e), (t0 + 0.4, t1 - 0.4), pick.uniform(1.3, 2.0), aged(9), away, w * pick.uniform(-40, 40) + pick.uniform(-2, 2), 0.25)
+    # the ring at the crown, in bronze, and the chains that the bell hangs by
+    y = SPRING + CROWN * math.sin(math.radians(top))
+    lathe(ribs, (0, y, 0), [(EYE - 1.2, -0.7), (EYE + 1.0, -0.7), (EYE + 1.3, 0.2), (EYE + 0.9, 1.5), (EYE - 0.8, 1.7), (EYE - 1.3, 0.8), (EYE - 1.2, -0.7)], lambda i, k: mix(BRONZE, VERDIGRIS, pick.uniform(0.1, 0.7)), 24)
+    for k in range(4):
+        chain(ribs, on(90 * k + 45, EYE - 0.4, y - 0.4), on(90 * k + 45, 1.6, y - 4.4), 0.62)
+    return ribs, web, y - 6.2
+
+
+def vault_foot(high, seed):
+    """What is left of a pier that carried the dome: a stump of great stones, broken off, the last ones still over it. Cover for one or two."""
+    s, pick = Shape(), np.random.default_rng(seed)
+    s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((-3, 3.2), (1.1, 3.1), (1.5, 2.8))], shade(aged(1), 0.85))
+    y, w = 1.45, 2.55
+    while y < high:
+        h = pick.uniform(1.7, 2.2)
+        for x in (-1, 1):
+            for z in (-1, 1):
+                if y + h > high and pick.random() < 0.4:
+                    continue
+                a, b = w * pick.uniform(0.98, 1.06), 0.06
+                s.hull([(x * p, y + q, z * r) for p, r in ((b, b), (a, b), (b, a), (a - 0.3, a - 0.3), (a, a - 0.5), (a - 0.5, a)) for q in (0.04, h - 0.05)], aged(y))
+        y, w = y + h, w - 0.07
+    for k in range(5):  # the next stones up: they know where they belong
+        stone(s, on(72 * k + pick.uniform(-20, 20), pick.uniform(0.6, 2.2), y + 0.5 + 0.75 * k + pick.uniform(0, 0.3)), (pick.uniform(1.0, 2.0), pick.uniform(0.7, 1.2), pick.uniform(1.0, 1.7)), aged(9), pick, 9, pick.uniform(0, 90), 0.4)
+    return s
+
+
+def lamp_light():
+    s = Shape()
+    return s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((0.05, 0.36), (0.5, 0.46), (1.3, 0.3), (1.65, 0.04))], WARM)
+
+
+def roof_slates(s, x, back, front, rows, cols, seed=1):
+    """A lean-to's lapped slates between two points (z, y), over boards."""
+    pick = np.random.default_rng(seed)
+    (z0, y0), (z1, y1) = front, back
+    for i in range(rows):
+        t0, t1 = i / rows, min(1, (i + 1.15) / rows)
+        cuts = np.linspace(x[0], x[1], cols + 1) + np.array([0, *pick.uniform(-0.3, 0.3, cols - 1), 0]) + (0.35 * (i % 2) if i else 0)
+        for a, b in zip(cuts, cuts[1:]):
+            h, c = pick.uniform(0.16, 0.3), tone((LEAD, SLATE, LEAD)[pick.integers(3)], 0.09)
+            s.hull([(q, y, z) for q in (a + 0.04, b - 0.04) for z, y in ((z0 + (z1 - z0) * t0, y0 + (y1 - y0) * t0 + h), (z0 + (z1 - z0) * t0, y0 + (y1 - y0) * t0), (z0 + (z1 - z0) * t1, y0 + (y1 - y0) * t1 + 0.03))], c)
+    s.hull([(q, y + e, z) for q in x for z, y in (front, back) for e in (-0.28, -0.04)], shade(WOOD, 0.75))
+
+
+def shed():
+    """A lean-to on two stone posts: cut wood on one side, a bench and its tools on the other."""
+    s, pick = Shape(), np.random.default_rng(70)
+    for x in (-5.6, 5.6):
+        warm = mix(COPING, STONE, 0.45)
+        for y0, y1, a, b, c in ((-2.5, 1.1, 1.3, 1.2, shade(warm, 0.72)), (1.15, 3.6, 0.92, 0.88, shade(warm, 0.86)), (3.65, 6.3, 0.9, 0.84, shade(warm, 0.92)), (6.35, 7.4, 0.85, 1.2, warm)):
+            s.hull([(x + e * w, y, 5.6 + f * w) for e in (-1, 1) for f in (-1, 1) for y, w in ((y0, a), (y1, b))], tone(c, 0.05))
+        timber(s, (x, 7.9, 0.2), (x, 7.5, 6.4), 0.7, 0.8, shade(WOOD, 0.85), seed=3)
+        timber(s, (x * 0.99, 5.2, 5.6), (x * 0.62, 7.6, 5.6), 0.55, 0.55, shade(WOOD, 0.8), seed=4)
+    timber(s, (-6.6, 7.9, 5.6), (6.6, 7.9, 5.6), 0.9, 0.9, WOOD, 0.1, 5)
+    for x in (-3.4, 0, 3.4):  # rafters, seen from under the eaves
+        s.beam((x, 7.95, 0.3), (x, 6.6, 6.6), 0.4, shade(WOOD, 0.8), 4)
+    for x in (1.4, 2.5, 3.6, 4.7):  # what the bench is for, hung on a board behind it
+        s.beam((x, 4.0, 0.75), (x + 0.1, 5.9, 0.75), 0.16, shade(WOOD, 1.2), 5)
+        s.box((x, 4.0, 0.8), (0.75, 0.5, 0.2), IRON)
+    s.box((3.0, 5.0, 0.5), (4.8, 2.9, 0.25), shade(WOOD, 0.75))
+    for x in (-5.6, 0.75, 5.6):  # posts along the wall, and the plate the rafters lie on
+        s.beam((x, -2.0, 0.35), (x, 8.0, 0.35), 0.6, shade(WOOD, 0.7), 4)
+    s.beam((-6.4, 8.05, 0.35), (6.4, 8.05, 0.35), 0.7, shade(WOOD, 0.9), 4)
+    roof_slates(s, (-7.0, 7.0), (0.0, 10.4), (6.9, 8.4), 4, 7)
+    for j in range(5):
+        for i in range(6 - j % 2):
+            s.cylinder((-5.0 + 0.95 * i + 0.47 * (j % 2), 0.45 + 0.8 * j, 0.6), 0.46, 3.0 + pick.uniform(-0.2, 0.4), tone(shade(WOOD, 1.15), 0.16), 7, pitch=90)
+    ft.workbench(s, (3.2, 0.0, 1.9), 4.6, color=shade(WOOD, 1.25))
+    lathe(s, (1.0, 0, 4.4), [(0.8, 0), (1.0, 0.8), (1.0, 1.8), (0.82, 2.6), (0.7, 2.55), (0.7, 2.2), (0.02, 2.2)], lambda i, k: DEEP if i > 4 else tone(WOOD, 0.1), 12)
+    for y in (0.5, 1.95):
+        lathe(s, (1.0, 0, 4.4), [(0.9, y - 0.02), (1.05, y), (1.05, y + 0.22), (0.9, y + 0.24)], IRON, 12)
+    return s
+
+
+def stock():
+    """Slabs cut to mend the vault, stacked and leaning, and one that will not lie down: it hangs over the pile, level and still."""
+    s, pick = Shape(), np.random.default_rng(71)
+    y = -0.8
+    for k, (w, h, d) in enumerate(((7.6, 1.9, 4.2), (6.9, 1.2, 3.8), (7.1, 1.1, 3.6))):
+        stone(s, (-1.6 + pick.uniform(-0.4, 0.4), y, 2.6), (w, h, d), aged(3 + k), pick, 14, pick.uniform(-5, 5), 0.25)
+        y += h
+        for x in (-2, 2):
+            s.box((x - 1.6, y + 0.12, 2.6), (0.4, 0.24, 3.4), shade(WOOD, 0.9))
+        y += 0.22
+    s.add(tilt(held(3.1, 1.3, 44, WALLS[0], 9, 1.25), (-1.4, y + 2.6, 2.6), 12))
+    for k, x in enumerate((3.6, 4.5, 5.3)):  # leaning against the wall
+        s.add(tilt(Shape().box((0, 2.9, 0), (3.4 - 0.4 * k, 6.4 - 0.8 * k, 0.55), aged(4)), (x, -0.4, 1.0 + 0.8 * k), 6 * k - 6, -11))
+    return s
+
+
+def oven():
+    """The yard's bread oven: a battered drum of stone with a deep mouth, its flue and its table."""
+    s = Shape()
+    lathe(s, (0, 0, 3.6), [(4.3, -3), (4.0, 0.5), (3.7, 2.6), (3.75, 2.9), (3.4, 4.6), (2.5, 6.2), (1.3, 7.1), (1.05, 10.8), (1.35, 11.0), (1.35, 11.5), (0.8, 11.6), (0.7, 10.0), (0.02, 10.0)], lambda i, k: DEEP if i > 9 else tone(shade(mix(COPING, STONE, 0.35 if i > 2 else 0.6), 0.78 if i > 2 else 0.6), 0.06), 14)
+    for q in (-1, 1):  # the mouth: two jambs, an arch of cut stones and a sloping hood that throws the smoke back
+        s.hull([(q * x, y, z) for x in (1.3, 2.5) for y, z in ((1.2, 5.0), (1.2, 7.8), (3.0, 5.0), (3.0, 7.7))], tone(shade(COPING, 0.72), 0.05))
+    cuts = np.linspace(0, math.pi, 8)
+    for a, b in zip(cuts, cuts[1:]):
+        s.hull([(math.cos(w) * r, 3.0 + math.sin(w) * r * 0.95, z) for w in (a + 0.02, b - 0.02) for r in (1.3, 2.5) for z in (5.0, 7.75)], tone(shade(COPING, 0.8), 0.09))
+    s.hull([(x, y, z) for x, y, z in ((-2.7, 5.35, 4.6), (2.7, 5.35, 4.6), (-2.7, 5.35, 8.2), (2.7, 5.35, 8.2), (-2.7, 5.75, 8.2), (2.7, 5.75, 8.2), (-1.6, 7.0, 4.6), (1.6, 7.0, 4.6))], tone(shade(mix(COPING, STONE, 0.6), 0.8), 0.05))
+    s.hull([(x, y, z) for x in (-3.0, 3.0) for y, z in ((-2, 5), (-2, 9.0), (1.0, 8.9), (1.25, 8.7), (1.25, 5))], tone(STONE, 0.05))
+    s.poly([(-1.35, 1.27, 7.45), (1.35, 1.27, 7.45), *[(math.cos(w) * 1.35, 3.0 + math.sin(w) * 1.3, 7.45) for w in cuts]], [tuple(range(10))], 0x1D1C1C)
+    for x in (-1.9, 0.4, 1.7):
+        ft.loaf(s, (x, 1.26, 8.2), 20 * x, 0x9C6B3A)
+    s.beam((3.4, -0.2, 8.4), (3.0, 8.4, 6.0), 0.2, WOOD, 5)
+    return s.box((3.35, 0.7, 8.25), (0.9, 1.5, 0.16), IRON, pitch=-16)
+
+
+def well():
+    """A well under a stone too heavy for any roof: it hangs over the shaft, and the rope goes up into it."""
+    s, r = Shape(), 2.9
+    lathe(s, (0, 0, 4.2), [(r + 0.5, -3), (r + 0.35, 0.3), (r + 0.1, 2.2), (r - 0.9, 2.2), (r - 0.95, 0.4), (0.02, 0.35)], lambda i, k: DEEP if i > 3 else aged(1 + i), 16)
+    cuts = np.linspace(0, 360, 10)
+    for p, q in zip(cuts, cuts[1:]):
+        for y0, y1, e in ((0.1, 1.3, 0.42), (1.3, 2.75, 0.34)):
+            one = Shape()
+            ashlar(one, (p + (12 if e > 0.4 else 0), q + (12 if e > 0.4 else 0)), (r - 1.0 if e < 0.4 else r - 0.2, r + e), (y0, y1), aged(y0 + 1), 0.2, e < 0.4)
+            s.add(one, (0, 0, 4.2))
+    stone(s, (0, 8.0, 4.2), (7.6, 1.7, 5.4), shade(mix(COPING, STONE, 0.5), 0.88), np.random.default_rng(47), 13, 8, 0.4)
+    chain(s, (0, 8.2, 4.2), (0, 3.4, 4.2), 0.26)
+    lathe(s, (0, 2.5, 4.2), [(0.55, 0), (0.7, 1.0), (0.6, 1.0), (0.5, 0.3), (0.02, 0.3)], lambda i, k: tone(WOOD, 0.08) if i < 2 else DEEP, 10)
+    return s.hull([(x, y, z) for x in (-5.6, -3.4) for z in (1.6, 6.2) for y in (-1.5, 1.5)], aged(2)).hull([(x, 1.52, z) for x in (-5.2, -3.8) for z in (2.0, 5.8)] + [(-4.5, 1.3, 4)], DEEP)
+
+
+def held_lintel():
+    """The great stone over a yard's gate, as long as three men. Its piers stop a stud short of it and the chains that were to hold it are slack."""
+    s, pick = Shape(), np.random.default_rng(52)
+    cuts = (-8.2, -2.7, 3.1, 8.0)
+    for a, b in zip(cuts, cuts[1:]):  # it cracked in three, and that changed nothing
+        k = pick.uniform(-0.12, 0.12)
+        s.hull([(x + e * q, y + k, z * (d - e_)) for x, e in ((a + 0.08, 1), (b - 0.08, -1)) for z in (-1, 1) for y, d, q, e_ in ((0, 1.5, 0.25, 0), (0.5, 1.9, 0, 0), (2.5, 1.8, 0, 0), (3.1, 1.3, 0.25, 0))], tone(WALLS[0], 0.08))
+    for x in (-6.4, 6.4):
+        s.hull([(x + e * 0.5, y, z) for e in (-1, 1) for y, z in ((-0.08, -1.6), (-0.08, 1.6), (0.5, -2.0), (0.5, 2.0), (2.5, -1.9), (2.5, 1.9), (3.2, -1.35), (3.2, 1.35))], IRON)
+        chain(s, (x, 0.4, 2.0), (x * 0.98, -2.2, 1.7), 0.36)
+    return s
+
+
+def breach_stones():
+    """Where a wall burst: its stones went up and have stayed there. y = 0 is the ground, +Z the way they went."""
+    s, pick = Shape(), np.random.default_rng(53)
+    for k in range(10):
+        t = pick.uniform(0, 1)
+        stone(s, (pick.uniform(-4.6, 4.6), 6.6 + 3.6 * t + pick.uniform(-0.6, 0.6), 0.5 + 6.0 * t), np.array((pick.uniform(1.3, 2.7), pick.uniform(0.9, 1.6), pick.uniform(1.1, 2.0))) * (1.2 - 0.4 * t), aged(8), pick, 7, pick.uniform(0, 180), 0.35)
+    return s
+
+
+def pillar(s, p, y0, y1, half, cap=True, dark=0.86):
+    """A battered post in a wall, with a cap of one stone; p is where it stands (x, z), y0 is below the ground."""
+    x, z = p
+    n = max(2, round((y1 - y0) / 2.6))
+    for k in range(n):
+        a, b = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n - 0.06
+        w = [half * (1.18 - 0.18 * q / n) * rng.uniform(0.98, 1.03) for q in (k, k + 1)]
+        s.hull([(x + e * q, y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((a, w[0]), (b, w[1]))], shade(mix(aged(b - y1 + 6), EARTH, 0.4), dark * 1.05))
+    if cap:
+        s.hull([(x + e * q, y1 + y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((0, half * 1.12), (0.3, half * 1.22), (0.75, half * 1.1), (1.25, half * 0.35))], tone(COPING, 0.06))
+
+
+def wall_run(s, line, land, high, base, wide=(1.75, 1.0), torn=False):
+    """A leaning wall of big stones along a line of points (x, z), level by lengths and stepping with the hill, under broad copings. base is
+    taken off every point. land gives the height of the ground. A torn wall has lost its copings, and each piece of it stands as high as it can."""
+    for a, b in zip(line, line[1:]):
+        a, b = np.array(a, float), np.array(b, float)
+        far = np.linalg.norm(b - a)
+        if far < 0.4:
+            continue
+        t, count = (b - a) / far, max(1, round(far / 7.6))
+        n = np.array((-t[1], t[0]))
+        slope = abs(land(*b) - land(*a)) / far
+        if slope > 0.3:
+            count = max(count, round(far / 4.0))
+        if torn:
+            count = max(count, round(far / 3.6))
+        full = high
+        for k in range(count):
+            high = full * rng.choice((0.42, 0.62, 0.85, 1.0)) if torn else full
+            p, q = a + (b - a) * k / count, a + (b - a) * (k + 1) / count
+            spots = [land(*(p + (q - p) * u + n * w)) for u in (0, 0.5, 1) for w in (-1.6, 1.6)]
+            low, top = min(spots) - 1.6, max(spots[2:4]) + high + rng.uniform(-0.25, 0.25)
+            at = lambda u, y, w: tuple(np.array((p[0] + (q[0] - p[0]) * u + n[0] * w, y, p[1] + (q[1] - p[1]) * u + n[1] * w)) - base)  # noqa: E731, B023
+            s.hull([at(u, y, e * w) for u in (0, 1) for e in (-1, 1) for y, w in ((low, wide[0]), (top, wide[1]))], shade(mix(aged(3), EARTH, 0.35), 0.58))
+            long = np.linalg.norm(q - p)
+            lean_ = lambda y: wide[0] + (wide[1] - wide[0]) * (y - low) / (top - low)  # noqa: E731, B023
+            share = np.cumsum([0, *((0.42, 0.33, 0.25) if high > 4.4 else (0.58, 0.42) if high > 2.8 else (1.0,))])
+            for e in (-1, 1):  # what shows of the stones, each side its own, the largest lowest
+                line_ = share + np.array([0, *rng.uniform(-0.05, 0.05, len(share) - 2), 0])
+                for row, (h0, h1) in enumerate(zip(line_, line_[1:])):
+                    first = (0.0, 0.5, 0.25)[row] + rng.uniform(-0.12, 0.12)
+                    m = max(1.4, long / (6.3 - 0.9 * row))
+                    cuts = np.unique(np.clip([0.008, *((np.arange(0, math.ceil(m) + 1) + first) / m), 0.992], 0.008, 0.992))
+                    for u0, u1 in zip(cuts, cuts[1:]):
+                        if (u1 - u0) * long < 0.7:
+                            continue
+                        c, d, g = shade(mix(aged(row * 1.6 + 1), EARTH, 0.3 - 0.06 * row), YARD), rng.uniform(0.12, 0.42), 0.2 / long
+                        y0, y1 = top - high - 0.5 + (high + 0.4) * h0 + 0.05, top - high - 0.5 + (high + 0.4) * h1 - 0.05
+                        pts = [at(u0 + 0.05 / long, y0, e * (lean_(y0) - 0.1)), at(u1 - 0.05 / long, y0, e * (lean_(y0) - 0.1)), at(u1 - 0.05 / long, y1, e * (lean_(y1) - 0.1)), at(u0 + 0.05 / long, y1, e * (lean_(y1) - 0.1)),
+                               at(u0 + g, y0 + 0.2, e * (lean_(y0) + d)), at(u1 - g, y0 + 0.2, e * (lean_(y0) + d)), at(u1 - g, y1 - 0.2, e * (lean_(y1) + d)), at(u0 + g, y1 - 0.2, e * (lean_(y1) + d))]
+                        faces = [(4, 5, 6, 7), (3, 7, 6, 2), (0, 4, 7, 3), (5, 1, 2, 6)]
+                        s.poly(pts, faces if e < 0 else [f_[::-1] for f_ in faces], [c, shade(c, 1.12), shade(c, 0.93), shade(c, 0.93)])
+            if torn:  # the last stones, loose on its broken top
+                for u in (0.3, 0.72)[: 1 + int(rng.random() < 0.5)]:
+                    x, y, z = at(u, top - 0.15, 0)
+                    s.rock((x, y + 0.3, z), (rng.uniform(1.5, 2.3), rng.uniform(0.8, 1.4), 1.8), shade(aged(4), 0.9), int(rng.integers(99)), 9)
+                continue
+            m = max(1, round(long / 3.9))
+            for j in range(m):  # copings
+                u0, u1, up = (j + 0.02) / m, (j + 0.98) / m, rng.uniform(-0.1, 0.16)
+                s.hull([at(u, top + y_ + up, e * w) for u in (u0, u1) for e in (-1, 1) for y_, w in ((-0.2, wide[1] + 0.35), (0.3, wide[1] + 0.45), (0.75, wide[1] - 0.45))], tone(mix(COPING, STONE, rng.uniform(0, 0.25)), 0.06))
+
+
+def along(line, step):
+    """Points along a line of (x, z), about `step` apart, each with the way it runs there."""
+    for a, b in zip(line, line[1:]):
+        a, b = np.array(a, float), np.array(b, float)
+        far = np.linalg.norm(b - a)
+        n = max(1, round(far / step))
+        for k in range(n):
+            yield a + (b - a) * k / n, a + (b - a) * (k + 1) / n, (b - a) / max(far, 1e-9)
+
+
+def yard_wall(s, line, land, kind, high, base, clear):
+    """One stretch of a yard's wall, in one of the four ways they are built up here. clear tells whether a point lies off the street."""
+    o = np.array(base)
+    if kind == "COURSED":
+        wall_run(s, line, land, high, base)
+    elif kind == "RAIL":  # a low stone foot, posts let into it, and two rails that a cart cannot break
+        wall_run(s, line, land, 2.2, base, (1.6, 1.15))
+        for p, q, t in along(line, 6.2):
+            up = lambda w, h: (w[0] - o[0], land(*w) - o[1] + h, w[1] - o[2])  # noqa: E731
+            s.beam(up(p, 1.0), up(p, high), 1.05, tone(shade(WOOD, 0.8), 0.08), 4)
+            x, y, z = up(p, high)
+            s.hull([(x + e * w, y + h, z + f * w) for e in (-1, 1) for f in (-1, 1) for h, w in ((0, 0.72), (0.3, 0.72), (0.65, 0.2))], tone(shade(WOOD, 0.62), 0.06))
+            for h in (3.35, high - 0.55):
+                s.beam(up(p, h), up(q, h), 0.72, tone(shade(WOOD, 1.12), 0.1), 4)
+    elif kind == "TERRACE":  # broad and low, held up by buttresses, with a top to sit on
+        wall_run(s, line, land, high, base, (2.3, 1.6))
+        for p, q, t in along(line, 7.0):
+            m, side = (p + q) / 2, np.array((-t[1], t[0]))
+            for e in (-1, 1):
+                if not clear(m + side * e * 4.2):
+                    continue
+                foot = land(*(m + side * e * 3.0)) - o[1]
+                s.hull([(m[0] + t[0] * a + side[0] * e * d - o[0], y, m[1] + t[1] * a + side[1] * e * d - o[2]) for a in (-0.95, 0.95) for y, d in ((foot - 1.6, 1.2), (foot - 1.6, 4.0), (foot + 0.9, 3.7), (foot + high * 0.82, 1.9), (foot + high * 0.82, 1.2))], shade(aged(3), 0.84))
+    else:  # burst long ago: cover for whoever kneels behind it
+        wall_run(s, line, land, high, base, torn=True)
+        for p, q, t in along(line, 6.0):
+            side = np.array((-t[1], t[0])) * rng.choice((-1, 1))
+            w = p + side * rng.uniform(2.9, 4.4)
+            r = rng.uniform(1.2, 2.2)
+            if not clear(w + side * 1.6):
+                continue
+            s.rock((w[0] - o[0], land(*w) - o[1] + 0.25 * r, w[1] - o[2]), (r * 1.4, r, r), shade(aged(2), 0.9), int(rng.integers(99)), 9)
+
+
+def outline(field, xs, zs):
+    """The lines along which a field on a grid is nought, each a chain of points."""
+    links = []
+    for i in range(len(zs) - 1):
+        for j in range(len(xs) - 1):
+            f = (field[i, j], field[i, j + 1], field[i + 1, j + 1], field[i + 1, j])
+            if all(v > 0 for v in f) or all(v <= 0 for v in f):
+                continue
+            c, ends = ((xs[j], zs[i]), (xs[j + 1], zs[i]), (xs[j + 1], zs[i + 1]), (xs[j], zs[i + 1])), []
+            for k in range(4):
+                a, b = k, (k + 1) % 4
+                if (f[a] > 0) != (f[b] > 0):
+                    t = f[a] / (f[a] - f[b])
+                    ends.append((round(c[a][0] + (c[b][0] - c[a][0]) * t, 3), round(c[a][1] + (c[b][1] - c[a][1]) * t, 3)))
+            links += [(ends[n], ends[n + 1]) for n in range(0, len(ends) - 1, 2)]
+    at, used, out = {}, set(), []
+    for n, ab in enumerate(links):
+        for p in ab:
+            at.setdefault(p, []).append(n)
+    for n in range(len(links)):
+        if n in used:
+            continue
+        used.add(n)
+        chain_ = list(links[n])
+        for end in (-1, 0):
+            while more := [k for k in at[chain_[end]] if k not in used]:
+                used.add(more[0])
+                a, b = links[more[0]]
+                chain_.insert(len(chain_) if end else 0, b if a == chain_[end] else a)
+        out.append(chain_)
+    return out
+
+
+def plain(line, off):
+    """Fewer points, none of the old ones further than `off` from the new line."""
+    p = np.array(line, float)
+    if len(p) < 3:
+        return p
+    d = p[-1] - p[0]
+    far = np.linalg.norm(d)
+    away = np.abs(d[0] * (p[:, 1] - p[0, 1]) - d[1] * (p[:, 0] - p[0, 0])) / far if far > 1e-6 else np.hypot(*(p - p[0]).T)
+    k = int(np.argmax(away))
+    return np.vstack([plain(p[: k + 1], off)[:-1], plain(p[k:], off)]) if away[k] > off else p[[0, -1]]
+
+
+class Yards:
+    """Walls round the ground beside and behind the houses. They follow the streets' edges and run into the houses' own corners, so that
+    neighbours share one yard. Every closed yard gets a way in from the street: a gate, and if it is large a breach at its other end."""
+    GAP, REACH, WAY = 2.9, 15.0, 6.6  # from the paving; how far a yard goes from a house; half a gate's opening
+
+    def __init__(self, v):
+        self.v, lots_ = v, v.plan["lots"]
+        at = np.array([h["at"] for h in lots_])
+        self.xs, self.zs = (np.arange(math.floor(at[:, k].min() / 2) * 2 - 44, at[:, k].max() + 44, 2.0) for k in (0, 1))
+        x, z = np.meshgrid(self.xs, self.zs)
+        paving(*v.middle)
+        self.paved = build_land._survey[0].paved(x.ravel(), z.ravel()).reshape(x.shape)
+        self.house = np.min([self.off_lot(x, z, h) for h in lots_], 0)
+        self.land = np.array([[ground(float(a), float(b)) if self.house[i, j] < 24 else 0.0 for j, a in enumerate(self.xs)] for i, b in enumerate(self.zs)])
+        field = np.minimum(-self.paved - self.GAP, self.REACH - self.house)
+        field = np.minimum(field, np.hypot(x - v.middle[0], z - v.middle[1]) - 64)
+        for p, r in v.used:
+            field = np.minimum(field, np.hypot(x - p[0], z - p[1]) - r - 1)
+        self.field, self.lines, self.gates, self.breaches = field, [], [], []
+        for line in outline(field, self.xs, self.zs):
+            run, own = [], lambda p: min(float(self.off_lot(np.array(p[0]), np.array(p[1]), h)) for h in lots_)
+            for p in [*line, None]:  # only what lies outside the houses' own ground
+                if p is not None and own(p) > 0.4 and not self.before(p):
+                    run.append(p)
+                    continue
+                far = np.hypot(*np.diff(np.array(run), axis=0).T).sum() if len(run) > 2 else 0
+                if far > 60 or far > 11 and min(own(run[0]), own(run[-1])) < 2.6:  # no scrap that joins nothing
+                    self.lines.append(plain(run, 1.3))
+                run = []
+        self.open()
+
+    def before(self, p):
+        """What lies before a house's front stays open."""
+        for h in self.v.plan["lots"]:
+            x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
+            if abs(x) < h["wide"] / 2 - 1 and h["deep"] / 2 < z < h["deep"] / 2 + (SHOP_FRONT if h["kind"] == "shop" else FRONT) + 5:
+                return True
+        return False
+
+    @staticmethod
+    def off_lot(x, z, h):
+        a = math.radians(h["yaw"])
+        dx, dz = x - h["at"][0], z - h["at"][1]
+        u, w = np.abs(dx * math.cos(a) - dz * math.sin(a)) - h["wide"] / 2, np.abs(dx * math.sin(a) + dz * math.cos(a)) - h["deep"] / 2
+        return np.hypot(np.maximum(u, 0), np.maximum(w, 0)) + np.minimum(np.maximum(u, w), 0)
+
+    def look(self, grid, p):
+        i, j = round((p[1] - self.zs[0]) / 2), round((p[0] - self.xs[0]) / 2)
+        return grid[min(max(i, 0), len(self.zs) - 1), min(max(j, 0), len(self.xs) - 1)]
+
+    def reached(self):
+        """Every place one can walk to from the streets."""
+        x, z = np.meshgrid(self.xs, self.zs)
+        shut = self.house < 1.2
+        for line in self.lines:
+            for a, b in zip(line, line[1:]):
+                d = b - a
+                t = np.clip(((x - a[0]) * d[0] + (z - a[1]) * d[1]) / max(d @ d, 1e-9), 0, 1)
+                shut |= np.hypot(x - a[0] - d[0] * t, z - a[1] - d[1] * t) < 1.7
+        been = (self.paved > 0) & ~shut
+        while True:
+            more = been.copy()
+            for to, of in ((np.s_[1:], np.s_[:-1]), (np.s_[:-1], np.s_[1:]), (np.s_[:, 1:], np.s_[:, :-1]), (np.s_[:, :-1], np.s_[:, 1:])):
+                more[to] |= been[of] & (self.land[to] - self.land[of] < 1.6)  # down any bank, up only what a person climbs
+            more &= ~shut
+            if (more == been).all():
+                return been, shut
+            been = more
+
+    def cut(self, n, k, t):
+        """Open wall n at the share t of its piece k."""
+        line = self.lines.pop(n)
+        a, b = line[k], line[k + 1]
+        d = (b - a) / np.linalg.norm(b - a)
+        p = a + (b - a) * t
+        self.lines += [q for q in (np.vstack([line[: k + 1], p - d * self.WAY]), np.vstack([p + d * self.WAY, line[k + 1:]]))]
+        return p, d
+
+    def spots(self, need):
+        """Where a way through would fit: a straight, level piece of wall."""
+        for n, line in enumerate(self.lines):
+            for k, (a, b) in enumerate(zip(line, line[1:])):
+                far = np.linalg.norm(b - a)
+                for t in np.arange(need / 2, far - need / 2 + 0.01, 2.0) / max(far, 1e-6):
+                    p, d = a + (b - a) * t, (b - a) / far
+                    m = np.array((-d[1], d[0]))
+                    rise = np.ptp([ground(*(p + m * e + d * w)) for e in (-4, 0, 4) for w in (-4, 0, 4)])
+                    yield n, k, t, p, m, rise
+
+    def open(self):
+        for _ in range(60):
+            been, shut = self.reached()
+            left = ~been & ~shut & (self.field > -2)
+            best = None
+            for need, steep in ((16.0, 2.6), (14.0, 4.5), (13.4, 7.0)):
+                for n, k, t, p, m, rise in self.spots(need):
+                    if rise > steep:
+                        continue
+                    for e in (-1, 1):
+                        if self.look(left, p + m * e * 5) and self.look(been, p - m * e * 5):
+                            score = rise * 2 + max(0, -self.look(self.paved, p - m * e * 5)) * 3 + abs(self.look(self.house, p) - 9) * 0.4
+                            if best is None or score < best[0]:
+                                best = (score, n, k, t, -m * e)
+                if best:
+                    break
+            if not best:  # too short for a gate: the piece of wall that shuts the largest rest is left out
+                rest = [(self.look(left, p_ + m_ * e * 5) and self.look(been, p_ - m_ * e * 5), far, n, k) for n, line in enumerate(self.lines) for k, (a, b) in enumerate(zip(line, line[1:]))
+                        for far in [np.linalg.norm(b - a)] if far > 7 for p_, m_ in [((a + b) / 2, np.array((a[1] - b[1], b[0] - a[0])) / far)] for e in (-1, 1)]
+                rest = [q[1:] for q in rest if q[0]]
+                if not rest:
+                    break
+                _, n, k = min(rest, key=lambda q: abs(q[0] - 11))
+                line = self.lines.pop(n)
+                self.lines += [q for q in (line[: k + 1], line[k + 1:]) if len(q) > 1]
+                continue
+            _, n, k, t, out = best
+            p, d = self.cut(n, k, t)
+            self.gates.append((p, math.degrees(math.atan2(*out)), d))
+        for _ in range(7):  # second ways: far from every gate, burst open
+            best = None
+            for n, k, t, p, m, rise in self.spots(14.5):
+                near = min((np.linalg.norm(p - g[0]) for g in self.gates + self.breaches), default=99)
+                if rise < 4 and near > 44 and (best is None or near - rise * 4 > best[0]):
+                    best = (near - rise * 4, n, k, t, m * (1 if self.look(self.paved, p + m * 5) > self.look(self.paved, p - m * 5) else -1))
+            if not best:
+                break
+            _, n, k, t, out = best
+            p, d = self.cut(n, k, t)
+            self.breaches.append((p, math.degrees(math.atan2(*out)), d))
+        self.lines = [q for q in self.lines if np.hypot(*np.diff(q, axis=0).T).sum() > 1.5]
+        been, shut = self.reached()
+        print("WAYS", json.dumps([[*np.round(p, 1).tolist(), round(yaw, 1)] for p, yaw, _ in self.gates + self.breaches]), flush=True)
+        print("YARDS walls", len(self.lines), "studs", round(sum(np.hypot(*np.diff(q, axis=0).T).sum() for q in self.lines)), "gates", len(self.gates), "breaches", len(self.breaches),
+              "closed squares left", int((~been & ~shut & (self.field > 0)).sum()), flush=True)
+
+    def build(self, kit):
+        """The walls as a few meshes. The two sides of a gate never share one, so that nothing closes the way between them."""
+        land = lambda x, z: ground(float(x), float(z))  # noqa: E731
+        parts = []
+        kinds, count = [], {}
+        for line in self.lines:  # in stretches of at most 36 studs, each built unlike what stands near it
+            far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+            n = max(1, math.ceil(far[-1] / 36))
+            for k in range(n):
+                lo, hi = far[-1] * k / n, far[-1] * (k + 1) / n
+                part = np.array([[np.interp(d, far, line[:, e]) for e in (0, 1)] for d in (lo, *[d for d in far if lo + 1.5 < d < hi - 1.5], hi)])
+                mid = np.array([np.interp((lo + hi) / 2, far, line[:, e]) for e in (0, 1)])
+                steep = max(abs(land(*q) - land(*p)) / max(np.linalg.norm(q - p), 1e-6) for p, q in zip(part, part[1:]))
+                fits = ("COURSED", "TERRACE") if steep > 0.3 else ("COURSED", "RAIL", "TERRACE", "BROKEN")
+                if min((np.linalg.norm(p - q) for p in part for q in self.wanted), default=99) < 17 and min(np.linalg.norm((a + (b - a) * t_) - q) for a, b in zip(part, part[1:]) for t_ in (0, 0.25, 0.5, 0.75, 1) for q in self.wanted) < 11:
+                    fits = ("COURSED", "RAIL") if steep <= 0.3 else ("COURSED",)  # something leans on it
+                elif hi - lo < 9:
+                    fits = ("COURSED", "TERRACE")
+                close = lambda kind: sum(max(0, 60 - np.linalg.norm(mid - q)) * (1 + 9 * (j == len(parts) - 1 and k > 0)) for j, (w, q) in enumerate(kinds) if w == kind)  # noqa: E731, B023
+                kind = min(fits, key=lambda w: (close(w), count.get(w, 0)))
+                count[kind] = count.get(kind, 0) + hi - lo
+                kinds.append((kind, mid))
+                parts.append((part, kind, dict(COURSED=rng.uniform(4.5, 6.2), RAIL=rng.uniform(4.9, 5.5), TERRACE=rng.uniform(3.0, 3.8), BROKEN=rng.uniform(4.0, 5.2))[kind], k == n - 1))
+        same = [a[1] == b[1] for a, b in zip(parts, parts[1:]) if np.allclose(a[0][-1], b[0][0])]
+        print("KINDS longest", round(max(np.hypot(*np.diff(q[0], axis=0).T).sum() for q in parts)), "alike and joined", sum(same), "of", len(same), {k: round(v) for k, v in count.items()}, flush=True)
+        doors, torn = [p for p, *_ in self.gates], [p for p, *_ in self.breaches]
+        o, pieces_ = np.array((self.v.middle[0], 0.0, self.v.middle[1])), []
+        for part, kind, high, last in parts:  # each drawn about the town's middle first, then shared out
+            s = Shape()
+            yard_wall(s, part, land, kind, high, o, lambda p: self.look(self.paved, p) < -0.8)
+            for k, p in enumerate(part):
+                h, gate = land(*p), min((np.linalg.norm(p - q) for q in doors), default=99) < self.WAY + 0.6
+                burst = min((np.linalg.norm(p - q) for q in torn), default=99) < self.WAY + 0.6
+                q = p - o[[0, 2]]
+                if gate:
+                    pillar(s, q, h - 2.5, max(land(*(p + e)) for e in ((0, 0), (2, 0), (-2, 0), (0, 2), (0, -2))) + 9.0, 1.75)
+                elif burst:  # a ragged end and what fell from it
+                    for j in range(6):
+                        w = p + rng.uniform(-2.2, 2.2, 2)
+                        stone(s, (w[0] - o[0], land(*w) - 0.5 + 0.5 * (j % 3), w[1] - o[2]), (rng.uniform(1.4, 2.6), rng.uniform(1.0, 1.8), rng.uniform(1.3, 2.2)), aged(4), rng, 8, rng.uniform(0, 180), 0.35)
+                elif k == 0 or k == len(part) - 1 and last or 0 < k < len(part) - 1 and kind != "BROKEN" and np.dot(*[(w / np.linalg.norm(w)) for w in (p - part[k - 1], part[k + 1] - p)]) < 0.93:
+                    pillar(s, q, h - 2.5, h + high + 1.1, 1.45)
+            ends = {n for n, (p, *_rest) in enumerate(self.gates + self.breaches) if min(np.hypot(*(part - p).T)) < self.WAY + 0.6}
+            pieces_.append(dict(shape=s, size=sum(len(f_) - 2 for f_ in s.faces), ends=ends, part=part))
+        groups = []
+        for one in sorted(pieces_, key=lambda q: -q["size"]):
+            fit = [g for g in groups if g["size"] + one["size"] < 9300 and not one["ends"] & g["ends"] and np.ptp(np.vstack([*g["parts"], one["part"]]), axis=0).max() < 170]
+            g = min(fit, key=lambda g: np.linalg.norm(g["mid"] - one["part"].mean(0)), default=None)
+            if g is None:
+                g = dict(parts=[], size=0, ends=set(), shape=Shape())
+                groups.append(g)
+            g["parts"].append(one["part"])
+            g["shape"].add(one["shape"])
+            g["size"], g["ends"], g["mid"] = g["size"] + one["size"], g["ends"] | one["ends"], np.vstack(g["parts"]).mean(0)
+        for n, g in enumerate(groups):
+            s, base = g["shape"], np.array((g["mid"][0], land(*g["mid"]), g["mid"][1]))
+            s.verts = [tuple(np.array(p) + o - base) for p in s.verts]
+            kit.mesh(f"BW_YARD_{n + 1:02}", s)
+            kit.place(f"BW_YARD_{n + 1:02}", base[0], base[2], y=base[1])
+        kit.mesh("BW_LINTEL", held_lintel(), solid=False)
+        kit.mesh("BW_BREACH", breach_stones(), solid=False)
+        held, ends = [], [q for line in self.lines for q in (line[0], line[-1])]
+        for p, yaw, d in sorted(self.gates, key=lambda g: -self.look(self.paved, g[0])):  # by the streets first, and never two in one view
+            if len(held) == 8 or min((np.linalg.norm(p - q) for q in held), default=99) < 75 or any(min(np.linalg.norm(p + d * e - q) for q in ends) > 1 for e in (-self.WAY, self.WAY)):
+                continue  # and only where both its piers stand
+            held.append(p)
+            kit.place("BW_LINTEL", *p, yaw, y=max(land(*(p + d * e)) for e in (-6.6, -2, 0, 2, 6.6)) + 10.4 + 0.6)
+        for p, yaw, d in self.breaches:
+            kit.place("BW_BREACH", *p, yaw, y=land(*p))
+        for line in self.lines:
+            for a, b in zip(line, line[1:]):
+                for t in np.arange(0, 1.001, 3 / max(3, np.linalg.norm(b - a))):
+                    self.v.take(a + (b - a) * t, 1.7)
+
+    def settle(self, most):
+        """Where things stand against a yard's wall, looking into the yard and clear of its ways. Chosen before the walls are built, so
+        that each has a plain one behind it."""
+        put, self.things = [], []
+        ways = [p for p, *_ in self.gates + self.breaches]
+        order = [(n, k, t, p, m, rise) for n, k, t, p, m, rise in self.spots(13.0) if rise < 3.2]
+        for _ in range(most):
+            best = None
+            for n, k, t, p, m, rise in order:
+                for e in (-1, 1):
+                    q = p + m * e * 6.2
+                    if self.look(self.field, q) < 3.5 or self.look(self.house, q) < 6.2 or min((np.linalg.norm(q - w) for w in ways), default=99) < 14.5 or min((np.linalg.norm(q - w) for w in put), default=99) < 27:
+                        continue
+                    side = np.array((-m[1], m[0]))
+                    if any(self.look(self.field, q + side * w) < 1.5 for w in (-6, 6)) or any(self.look(self.house, p + m * e * d + side * w) < 1.5 for d in (8, 12) for w in (-6, 0, 6)):
+                        continue
+                    score = rise + 0.05 * min(np.linalg.norm(q - np.array(h["at"])) for h in self.v.plan["lots"])
+                    if best is None or score < best[0]:
+                        best = (score, p + m * e * 1.9, q, math.degrees(math.atan2(*(m * e))))
+            if not best:
+                break
+            _, p, q, yaw = best
+            put.append(q)
+            self.things.append((p, q, yaw))
+        self.wanted = [p for p, *_ in self.things]
+
+    def furnish(self, kit, kinds):
+        """A shed, an oven, a well or a stack of stone in each of those places, in turn."""
+        count = {}
+        for n, (p, q, yaw) in enumerate(self.things):
+            kind = kinds[n % len(kinds)]
+            count[kind] = count.get(kind, 0) + 1
+            kit.place(kind, *p, yaw, y=float(np.median([ground(*(p + (q - p) * e)) for e in (0, 0.5, 1, 1.5)])))
+        print("YARD THINGS", count, flush=True)
+
+
+def court():
+    """Worn paving with grass in the gaps, on a round of made ground with a kerb. The streets' own paving begins where it ends."""
     s, sides, rim = Shape(), 48, COURT + 2
-    outer = [rim + LANDING + TREAD * k for k in range(steps + 1)]
-    form = [(outer[-1] - 1.0, -DROP * (steps + 1) - 8)]
-    for k in range(steps, -1, -1):
-        form += [(outer[k] - 0.4, -DROP * (k + 1) - 0.6), (outer[k] - 0.4, -DROP * (k + 1) - 0.12)]
-    form += [(rim - 0.4, -DROP - 0.12), (rim - 0.4, -0.12), (24, -0.1), (12, -0.1), (0.02, -0.1)]
+    form = [(rim - 0.6, -9), (rim - 0.4, -0.6), (rim - 0.4, -0.12), (24, -0.1), (12, -0.1), (0.02, -0.1)]
     n = len(form)
-    lathe(s, (0, 0, 0), form, lambda i, k: tone(mix(MOSS, GRASS, rng.uniform(0.1, 0.7)), 0.05) if i % 2 == 0 or i > n - 5 else aged(0), sides)
+    lathe(s, (0, 0, 0), form, lambda i, k: tone(mix(MOSS, GRASS, rng.uniform(0.1, 0.5)), 0.05) if i > n - 5 else aged(0), sides)
     r, row = 5.4, 0
     while r < rim - 2.2:
-        wide = min((3.1, 3.7, 2.8, 4.0, 3.3)[row % 5], rim - 1.0 - r)
+        wide = min((3.1, 3.7, 2.8, 4.0, 3.3)[row % 5], rim - 1.3 - r)
         count = max(8, round(2 * math.pi * (r + wide / 2) / (3.6 + 0.5 * (row % 3))))
         cuts = np.linspace(0, 360, count + 1)[:-1] + rng.uniform(-90, 90) / count + rng.uniform(-45, 45, count) / count
         for p, q in zip(cuts, [*cuts[1:], cuts[0] + 360]):
-            if rng.random() < 0.02 + 0.2 * (r / rim) ** 3:
+            if rng.random() < 0.015:
                 continue
             e = math.degrees(rng.uniform(0.1, 0.22) / r)
             flag(s, (p + e, q - e), (r + rng.uniform(0.06, 0.2), r + wide - rng.uniform(0.06, 0.2)), (-0.4, rng.uniform(0.02, 0.13)), tone((STONE, WALLS[3], WALLS[1], STONE, WALLS[0])[rng.integers(5)], 0.08), 0.13)
         r, row = r + wide, row + 1
+    cuts = np.linspace(0, 360, 49) + np.array([0, *rng.uniform(-1.2, 1.2, 47), 0])
+    for p, q in zip(cuts, cuts[1:]):  # the kerb
+        flag(s, (p + 0.07, q - 0.07), (rim - 1.25, rim + rng.uniform(-0.06, 0.02)), (-1.7, 0.2 + rng.uniform(-0.05, 0.05)), mix(tone((WALLS[0], STONE, WALLS[3])[rng.integers(3)], 0.07), MOSS, rng.uniform(0, 0.15)), 0.2)
     for k in range(5):  # one great stone in the middle, cracked by what it has heard
         a = np.cumsum((0, 58, 83, 66, 79, 74))
         flag(s, (a[k] + 1, a[k + 1] - 1), (0.12, 5.2), (-0.4, 0.14 + 0.03 * (k % 2)), tone(WALLS[3], 0.04), 0.1)
-    return s
-
-
-def court_steps(steps):
-    """Thirty degrees of the kerb, the landing and the steps down: big blocks, hollowed by use. The origin is the court's middle."""
-    s, rim = Shape(), COURT + 2
-    lines = [(rim - 1.3, rim + 0.2, 0.12, 0)] + [(rim + LANDING + TREAD * (k - 1) + 0.05 if k else rim + LANDING - 2.6, rim + LANDING + TREAD * k + 0.15, -DROP * (k + 1), k + 1) for k in range(steps + 1)]
-    for a, b, y, row in lines:
-        count = 4 + row // 3
-        cuts = np.linspace(-15, 15, count + 1) + np.array([0, *rng.uniform(-1.4, 1.4, count - 1), 0])
-        for p, q in zip(cuts, cuts[1:]):
-            flag(s, (p + 0.06, q - 0.06), (a, b + rng.uniform(-0.12, 0.1)), (y - 1.7, y + rng.uniform(-0.05, 0.05)), mix(tone((WALLS[0], STONE, WALLS[3])[rng.integers(3)], 0.07), MOSS, rng.uniform(0, 0.18)), 0.2)
-    return s
-
-
-def bed():
-    """A herb bed bent to the court's landing, 17 degrees of it; the origin is the court's middle."""
-    s, r = Shape(), COURT + 2 + 3.9
-    for k in range(5):
-        a = (-8 + 3.2 * k + 0.08, -8 + 3.2 * (k + 1) - 0.08)
-        for q in (-2.3, 1.6):
-            flag(s, a, (r + q, r + q + 0.8), (-0.5, 0.95 + rng.uniform(-0.12, 0.12)), aged(2), 0.2)
-        sector(s, a, (r - 1.6, r + 1.7), (-0.4, 0.62), SOIL)
-    for a in (-8.5, 8.5):
-        flag(s, (a - 0.8, a + 0.8), (r - 2.3, r + 2.4), (-0.5, 1.0), aged(2), 0.2)
-    for k in range(6):
-        p = on(-6.4 + 2.6 * k, r + 0.5 * (-1) ** k, 0.75)
-        if k % 3 == 1:
-            blob(s, p, (2.6, 1.9, 2.4), MOSS, GRASS2, 0x35463A, 14, k)
-        for j in range(3):
-            q = on(-6.6 + 2.6 * k + rng.uniform(-1.2, 1.2), r + rng.uniform(-1.2, 1.3), 0.6)
-            grass(s, q, rng.uniform(1.3, 2.4), 1.0, 7, 10 * k + j, j < 2)
     return s
 
 
@@ -610,28 +1170,6 @@ def bench():
     for x in (-2.9, 2.8):
         stone(s, (x, -1.2, 0), (1.7, 2.85, 1.9), STONE, r, 10, bulge=0.5)
     return s
-
-
-def tube_frame():
-    """Two oak posts and a lintel with one long bronze pipe between them, and a stone that hangs under its mouth. Faces +Z."""
-    s, r = Shape(), np.random.default_rng(12)
-    for x in (-1, 1):
-        stone(s, (x * 2.7, -2.6, 0), (2.3, 3.2, 2.5), STONE, r, 10, bulge=0.5)
-        timber(s, (x * 2.7, 0.3, 0), (x * 2.25, 11.9, 0), 1.05, 1.15, WOOD, seed=int(x + 3))
-        strap(s, (x * 2.7, 0.3, 0), (x * 2.25, 11.9, 0), 0.08, 1.1, 1.2, 0.7)
-        timber(s, (x * 2.35, 9.0, 0), (x * 0.9, 11.4, 0), 0.6, 0.6, shade(WOOD, 0.88), seed=4)
-    timber(s, (-4.0, 12.3, 0), (4.0, 12.4, 0), 1.35, 1.25, WOOD, 0.12, 7)
-    s.add(tilt(held(1.35, 1.3, 31, WALLS[3], 9), (0, 2.7, 0), 20))
-    return s
-
-
-def pipe():
-    """A bronze pipe hung from y = 0, rung by nobody."""
-    s, n = Shape(), 14
-    pick = np.random.default_rng(4).uniform(0, 1, n)
-    form = [(0.02, -6.6), (0.6, -7.2), (0.84, -7.55), (0.9, -7.4), (0.82, -7.0), (0.76, -5.0), (0.76, -1.6), (0.88, -1.5), (0.88, -1.15), (0.72, -1.05), (0.5, -0.8), (0.02, -0.75)]
-    lathe(s, (0, 0, 0), form, lambda i, k: shade(DEEP, 0.7) if i < 2 else mix(BRONZE, VERDIGRIS, 0.15 + 0.6 * pick[k] ** 1.5 + 0.2 * (i in (3, 7))), n)
-    return chain(s, (0, 0.1, 0), (0, -0.85, 0), 0.34)
 
 
 # ---------------------------------------------------------------- what the bells hold
@@ -672,72 +1210,20 @@ def held_stone():
     return s
 
 
-def held_turf():
-    """A piece of hillside under a bell, with its grass, its heather and its hanging roots. y = 0 is its top."""
-    s, start = Shape(), 0
-    s.add(held(6.6, 2.4, 23, GRASS, 14, 1.1))
-    by_slope(s, start, GRASS, SOIL, shade(SOIL, 0.75))
-    pick = np.random.default_rng(6)
-    for k in range(6):
-        a, d = 60 * k + pick.uniform(-20, 20), pick.uniform(3.4, 5.3)
-        stone(s, on(a, d, -0.5), (pick.uniform(1, 2.2), pick.uniform(0.7, 1.4), 1.3), STONE, pick, 8, a)
-    for k in range(17):
-        a, d = 137.5 * k, 1.4 + 5.0 * math.sqrt((k + 0.5) / 17)
-        grass(s, on(a, d, -0.25), pick.uniform(0.9, 2.0) * (0.6 if d < 5 else 1), 1.5, 8, k, k % 2 == 0)
-    for k in range(12):
-        a, d, y = 30 * k + pick.uniform(-9, 9), pick.uniform(3.6, 6.2), -2.0
-        low = y - pick.uniform(0.6, 1.7)
-        s.add(tube(curve([on(a, d, y), on(a + 5, d + 0.3, (y + low) / 2), on(a - 6, d - 0.2, low)], 3), np.linspace(0.16, 0.03, 7), shade(SOIL, 0.9), 4))
-    return s
-
-
 def lamp():
-    """An oak post that the wind has leaned on, an iron arm and a small dark bell. The lantern under the bell hangs from nothing: its light is at
-    (0, 6.6, 3.5). Faces the road."""
-    s, r = Shape(), np.random.default_rng(2)
-    stone(s, (0, -2.8, 0), (2.4, 3.5, 2.3), STONE, r, 10, bulge=0.5)
-    foot, head = (0, 0.2, 0), (0.35, 12.4, -0.5)
-    timber(s, foot, head, 0.95, 0.95, WOOD, 0.1, 4)
-    strap(s, foot, head, 0.09, 0.95, 0.95, 0.6)
-    strap(s, foot, head, 0.86, 0.88, 0.88, 0.5)
-    timber(s, (0.32, 11.4, -1.6), (0.3, 11.7, 4.2), 0.55, 0.7, shade(WOOD, 0.9), seed=8)
-    timber(s, (0.22, 8.6, -0.2), (0.3, 11.4, 2.3), 0.45, 0.5, shade(WOOD, 0.85), seed=9)
-    chain(s, (0.3, 11.4, 3.5), (0.05, 10.5, 3.5), 0.3)
-    s.add(tilt(resonator(1.15, 1.6, 11, 3, False), (0, 10.4, 3.5)))
-    return lantern(s, 0, 8.55, 3.5, 0.95)
+    """A squat pillar of battered stone with a light in its head. The capstone hangs over the flame and touches nothing. The light is its own mesh,
+    at (0, LAMP, 0)."""
+    s, pick = Shape(), np.random.default_rng(2)
+    for y0, y1, a, b in ((-2.5, 0.9, 1.65, 1.55), (0.9, 2.5, 1.3, 1.22), (2.55, 4.1, 1.2, 1.12), (4.15, 5.6, 1.1, 1.02), (5.6, 6.2, 1.45, 1.5)):
+        s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((y0, a), (y1 - 0.15, b), (y1, b - 0.15))], aged(1 + y0))
+    for x in (-0.95, 0.95):
+        for z in (-0.95, 0.95):
+            s.beam((x, 6.15, z), (x * 0.92, 8.0, z * 0.92), 0.22, IRON, 4)
+    s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((8.3, 1.25), (8.55, 1.4), (9.6, 1.3), (10.2, 0.85))], mix(tone(WALLS[3], 0.05), EARTH, 0.15))
+    return s
 
 
 # ---------------------------------------------------------------- field walls, cisterns, a bell that fell
-def field_wall():
-    """Twelve studs of dry stone, two courses deep, with a row of uprights on top."""
-    s, r = Shape(), np.random.default_rng(14)
-    for x in np.arange(-5.0, 5.1, 2.5):
-        stone(s, (x + r.uniform(-0.2, 0.2), -2.6, 0), (2.9, 3.0, 2.4), mix(STONE, MOSS, 0.35), r, 7, bulge=0.5)
-    y = 0.2
-    for i, high in enumerate((0.9, 0.8, 0.7)):
-        x = -6.0 - 0.6 * (i % 2)
-        while x < 5.4:
-            w = min(r.uniform(1.6, 2.9), 6.2 - x)
-            stone(s, (x + w / 2, y + r.uniform(-0.05, 0.05), r.uniform(-0.1, 0.1)), (w * 1.05, high * 1.18, 1.95 - 0.2 * i), mix(aged(3), MOSS, 0.12), r, 6, bulge=0.5)
-            x += w
-        y += high
-    for k in range(10):
-        stone(s, (-5.5 + 1.2 * k, y - 0.1, r.uniform(-0.1, 0.1)), (1.0, r.uniform(0.75, 1.25), 1.5), aged(4), r, 6, r.uniform(-14, 14), 0.5)
-    for k in range(6):
-        grass(s, (-5.5 + 2.2 * k + r.uniform(-0.5, 0.5), -0.3, (1.3, -1.3)[k % 2]), r.uniform(1.0, 2.0), 1.3, 8, k + 70, k % 3 == 0)
-    return s
-
-
-def wall_stile():
-    """A way over the wall: through-stones for steps and an oak post to hold. Walked along Z."""
-    s, r = Shape(), np.random.default_rng(15)
-    for z, y in ((3.2, 1.1), (1.9, 2.2), (0, 3.2), (-1.9, 2.2), (-3.2, 1.1)):
-        stone(s, (0, -2.4, z), (4.8, y + 2.4, 1.75 if z else 2.4), (WALLS[3], STONE)[int(abs(z)) % 2], r, 10, bulge=0.4)
-    for x in (-1, 1):
-        timber(s, (x * 2.9, -2.4, 0.4 * x), (x * 3.0, 6.4, 0.4 * x), 0.8, 0.8, WOOD, seed=int(x + 2))
-    return s
-
-
 POOL = 9.6
 
 
@@ -767,16 +1253,6 @@ def pool_water():
     return s
 
 
-def held_rain():
-    """Drops over the upper cistern that are not falling."""
-    s, r = Shape(), np.random.default_rng(16)
-    for k in range(70):
-        a, d, y, w = r.uniform(0, 360), POOL * 0.92 * math.sqrt(r.uniform(0, 1)), r.uniform(1.4, 11), r.uniform(0.07, 0.15)
-        p = np.array(on(a, d, y))
-        s.hull([p + q for q in ((w, 0, 0), (-w, 0, 0), (0, 0, w), (0, 0, -w), (0, w * 3.2, 0), (0, -w * 1.2, 0))], 0x9DB8B5)
-    return s
-
-
 def spout(gap):
     """A cut stone channel that carries the upper cistern's water out over the lower one. The origin is the upper one's middle."""
     s = Shape()
@@ -801,9 +1277,9 @@ def fall(gap, drop):
 
 
 def fallen_bell():
-    """The one that came down. It lies split and half sunk, and the grass leans away from it."""
+    """The one that came down. It lies split and half sunk in the furrow it ploughed. A player can stand up inside its mouth."""
     s, r = Shape(), 6.4
-    s.add(tilt(resonator(r, 10.2, 24, 11), (-4.6, 5.0, 0), 0, 0, 74))
+    s.add(tilt(resonator(r, 10.2, 28, 11), (-4.6, 5.0, 0), 0, 0, 74))
     split, last = Shape(), None
     for k in range(9):  # the split, from the lip up
         y = 1.0 - 0.085 * k
@@ -815,49 +1291,20 @@ def fallen_bell():
         last = here
     s.add(tilt(split, (-4.6, 5.0, 0), 0, 0, 74))
     pick = np.random.default_rng(18)
-    for k in range(20):  # earth thrown up, long since grown over
-        a = 18 * k + pick.uniform(-7, 7)
-        stone(s, on(a, pick.uniform(6.8, 9.4), -1.0), (pick.uniform(2.4, 4.6), pick.uniform(1.3, 2.3), pick.uniform(2.0, 3.4)), mix(SOIL, GRASS, 0.75), pick, 9, a)
-    for k in range(40):
-        a, d = 137.5 * k, 7.2 + 5.6 * (k / 40)
-        lean = np.array(on(a, 0.55))
-        tuft(s, on(a, d, 0.1), pick.uniform(1.2, 2.2), 1.4, 7, (GRASS, GRASS2, MOSS), k + 300, 0.42, (lean[0], lean[2]))
+    for k in range(26):  # earth and stone thrown up on both sides of its way, long since settled
+        a = -62 + 124 * (k // 2) / 12 + (180 if k % 2 else 0) + pick.uniform(-4, 4)
+        big = k % 5 == 0
+        stone(s, on(a, pick.uniform(7.0, 9.6), -1.2), (pick.uniform(2.6, 4.6), pick.uniform(2.6, 3.8) if big else pick.uniform(1.5, 2.4), pick.uniform(2.2, 3.6)), aged(2) if big else mix(SOIL, STONE, pick.uniform(0.1, 0.45)), pick, 11, a, 0.35)
     return s
 
 
 def fallen_stones():
-    """Pebbles round it, each a hand's breadth or more above the ground."""
+    """The stones it struck out of the hill. They rose, and they are still there."""
     s, pick = Shape(), np.random.default_rng(19)
-    for k in range(24):
-        a, d = 137.5 * k, 8.4 + 4.0 * pick.uniform(0, 1)
-        stone(s, on(a, d, 0.9 + 2.4 * pick.uniform(0, 1) ** 2), (pick.uniform(0.4, 1.3), pick.uniform(0.3, 0.7), pick.uniform(0.4, 1.0)), aged(5), pick, 7, a)
-    return s
-
-
-def mason_yard():
-    """Stones cut to mend the tower with, a trestle, and one block on the work that needs no trestle. Faces +Z."""
-    s, r = Shape(), np.random.default_rng(20)
-    for k, (x, y, z) in enumerate(((-3.6, 0, -1.6), (-1.4, 0, -1.9), (0.9, 0, -1.7), (-2.6, 1.55, -1.7), (-0.3, 1.5, -1.8))):
-        stone(s, (x, y - (0.9 if y == 0 else 0), z), (2.1, 1.6 + (0.9 if y == 0 else 0), 1.8), (WALLS[0], STONE, WALLS[3])[k % 3], r, 12, r.uniform(-7, 7), 0.32)
-    for x in (2.6, 5.0):
-        for z in (-1, 1):
-            timber(s, (x, -0.3, z * 1.0 - 1.4), (x, 2.5, z * 0.25 - 1.4), 0.32, 0.32, WOOD, seed=2)
-    timber(s, (2.0, 2.65, -1.4), (5.7, 2.65, -1.4), 1.5, 0.3, shade(WOOD, 1.1))
-    for x, long in ((2.8, 1.0), (3.5, 1.3), (4.6, 0.9)):
-        s.beam((x, 2.86, -1.4 - long / 2), (x + 0.1, 2.86, -1.4 + long / 2), 0.15, IRON, 6)
-    s.add(tilt(held(1.9, 2.3, 41, WALLS[0], 8, 1.25), (0.6, 4.9, 1.9), 15, 4, -5))
-    for k in range(16):  # the chips have not reached the ground either
-        s.add(tilt(held(r.uniform(0.09, 0.24), 0.2, k + 200, WALLS[0], 5), (0.6 + r.uniform(1.4, 3.4), r.uniform(1.4, 4.6), 1.9 + r.uniform(-1.2, 1.4)), r.uniform(0, 90), 20))
-    return s
-
-
-def mason_tools():
-    """A mallet and a chisel at the block, in nobody's hands."""
-    s = Shape()
-    s.beam((2.7, 4.2, 1.9), (4.4, 4.7, 2.0), 0.26, shade(IRON, 1.3), 6)
-    s.cylinder((4.4, 4.7, 2.0), 0.24, 0.3, WOOD, 8, roll=-74)
-    s.cylinder((5.35, 4.2, 2.02), 0.62, 1.25, shade(WOOD, 1.1), 12, 0.7)
-    s.beam((5.4, 4.8, 2.0), (6.3, 4.95, 4.1), 0.24, WOOD, 6)
+    for k in range(15):
+        a, t = (12, 168, -20, -160, -90)[k % 5] + pick.uniform(-18, 18), pick.uniform(0, 1)  # never before its mouth
+        size = pick.uniform(1.2, 3.0) * (1.15 - 0.5 * t)
+        stone(s, on(a, 7.6 + 3.8 * t, 4.4 + 7.0 * t ** 0.8), (size * pick.uniform(0.9, 1.4), size * pick.uniform(0.5, 0.8), size), aged(5), pick, 10, pick.uniform(0, 180), 0.35)
     return s
 
 
@@ -939,7 +1386,7 @@ def raise_tower(kit, v):
     kit.mesh("BW_HUNG_ROOF", hung_roof(), solid=False)
     kit.mesh("BW_HELD_DISC", held_disc(), solid=False)
     kit.mesh("BW_WIRE_GLOW", wire(10.0, 0.3, 0.07, 5, 60), solid=False, anim="Spin")
-    kit.mesh("BW_WIRE_WIDE_GLOW", wire(16.9, 0.55, 0.08, 4, 72), solid=False, anim="Spin")
+    kit.mesh("BW_WIRE_WIDE_GLOW", wire(17.6, 0.55, 0.08, 4, 72), solid=False, anim="Spin")
     kit.mesh("BW_THREAD_GLOW", thread(17), solid=False, effect="Glow")
     kit.mesh("BW_HALL_SEAT", hall_seat())
     kit.mesh("BW_HALL_RACK", rack())
@@ -984,86 +1431,88 @@ def raise_tower(kit, v):
 
 
 def lay_court(kit, v):
-    """The court, and what stands on its landing: bronze pipes, herbs and seats between the ways to the shops."""
+    """The square, the stumps of the hall that stood on it, and over it the dome that never came down."""
     m = v.middle
     at = lambda a, r: m + np.array(on(a, r))[[0, 2]]  # noqa: E731
-    high = max(ground(*at(a, r)) for a in range(0, 360, 15) for r in (0, 10, 20, 28, COURT + 2))
-    steps = 0
-    for steps in range(8):
-        r = COURT + 2 + LANDING + TREAD * steps
-        if min(ground(*at(a, r + 0.5)) for a in range(0, 360, 8)) > high + 0.12 - DROP * (steps + 1) - DROP:
-            break
-    v.reach = COURT + 2 + LANDING + TREAD * steps
-    top = high + 0.12
-    print("COURT top", round(top, 2), "steps", steps + 2, "reach", v.reach, flush=True)
-    kit.mesh("BW_COURT", court(steps))
-    kit.mesh("BW_COURT_STEPS", court_steps(steps))
+    top = max(ground(*at(a, r)) for a in range(0, 360, 15) for r in (0, 10, 20, 28, COURT + 2)) + 0.62  # the streets' paving lies up to 0.6 over the land
+    v.reach = COURT + 2
+    print("COURT top", round(top, 2), flush=True)
+    kit.mesh("BW_COURT", court())
     kit.mesh("BW_COURT_GLOW", wire(15.2, 0.0, 0.07, 1, 72), solid=False, effect="Glow")
-    kit.mesh("BW_BED", bed())
     kit.mesh("BW_BENCH", bench())
-    kit.mesh("BW_TUBE_FRAME", tube_frame())
-    kit.mesh("BW_TUBE", pipe(), solid=False, anim="Sway", smooth=45)
-    kit.fit("BW_TUBE_FRAME", "BW_TUBE", (0, 11.7, 0))
     kit.place("BW_COURT", *m, y=top)
     kit.place("BW_COURT_GLOW", *m, y=top + 0.2)
-    for a in range(0, 360, 30):
-        if min(ground(*at(a + e, r)) for e in (-13, 0, 13) for r in np.arange(COURT + 3, v.reach + 1, 3)) < top - 0.9:
-            kit.place("BW_COURT_STEPS", *m, a, y=top)
-    ways = [math.degrees(math.atan2(*(np.array(h["at"]) - m))) for h in v.houses if h["kind"] in ("shop", "inn", "landmark") and np.hypot(*(np.array(h["at"]) - m)) < 130]
+    ways = [math.degrees(math.atan2(*(np.array(h["at"]) - m))) for h in v.houses if h["kind"] in ("inn", "landmark")]
+    middles = [way[np.argmin(np.abs(np.hypot(*(way - m).T) - 40))] for way, _ in v.roads]
+    ways += [math.degrees(math.atan2(*(p - m))) for p in middles]
+    torn = min(range(0, 360, 5), key=lambda a: min(-abs((a - w + 180) % 360 - 180) for w in ways[-2:]) + 0.3 * abs((a - math.degrees(math.atan2(*(np.array(v.tower["at"]) - m))) + 180) % 360 - 180))
+    ribs, web, hook = vault(torn)
+    kit.mesh("BW_VAULT_RIBS", ribs, solid=False)
+    kit.mesh("BW_VAULT_WEB", web, solid=False)
+    for mesh in ("BW_VAULT_RIBS", "BW_VAULT_WEB"):
+        kit.place(mesh, *m, y=top)
+    feet = 0
+    for n, high in enumerate((8.6, 4.4, 11.0)):
+        kit.mesh(f"BW_VAULT_FOOT_{n + 1}", vault_foot(high, 80 + n))
+    for k in range(8):
+        a = 45 * k + 22.5
+        p = at(a, VAULT + 0.6)
+        if min(abs((a - w + 180) % 360 - 180) * math.radians(VAULT) for w in ways) > 7.5:
+            kit.place(f"BW_VAULT_FOOT_{(2, 1, 3, 1, 2, 3, 1, 2)[k]}", *p, a, y=top)
+            feet += 1
+    for a in range(0, 360, 15):  # seats at the edge, looking in
+        if len([p for p in kit.placements if p["mesh"] == "BW_BENCH"]) < 4 and a % 45 == 0 and min(abs((a - w + 180) % 360 - 180) for w in ways) > 24:
+            kit.place("BW_BENCH", *at(a, COURT - 2.2), a + 180, y=top - 0.05)
+    print("VAULT torn", torn, "feet", feet, "bell hangs", round(hook, 1), flush=True)
+    return top, hook
 
-    def clear(a, half):
-        spots = [at(a + e * half, r) for e in (-1, 0, 1) for r in (COURT + 3, COURT + 10)]
-        return all(v.off_road(p) > 1 and v.off_house(p) > 0 for p in spots) and all(abs((a - w + 180) % 360 - 180) > half + 5 for w in ways)
-    # From one side of the roads round to the other, taking whatever comes next in turn and fits.
-    a, n, count = 0.0, 0, {}
-    kinds = (("BW_TUBE_FRAME", 6.2), ("BW_BED", 10.4), ("BW_BENCH", 7.4))
-    while a < 360:
-        for j in range(3):
-            mesh, half = kinds[(n + j) % 3]
-            if a + 2 * half < 360 and clear(a + half, half):
-                break
-        else:
-            a += 1.5
-            continue
-        p = m if mesh == "BW_BED" else at(a + half, COURT + (7.4 if mesh == "BW_TUBE_FRAME" else 6.4))
-        kit.place(mesh, *p, a + half + (0 if mesh == "BW_BED" else 180), y=top - DROP)
-        count[mesh] = count.get(mesh, 0) + 1
-        a, n = a + 2 * half, n + j + 1
-    print("LANDING", count, flush=True)
-    return top
+
+def look_round(kit, v, floor, high, pools, fallen):
+    """Review pictures."""
+    m, t, eye = v.middle, np.array(v.tower["at"]), floor + 6
+    way = (t - m) / np.hypot(*(t - m))
+    side = np.array([-way[1], way[0]])
+    see = lambda name, p, y, q, h: kit.view(name, (p[0], y, p[1]), (q[0], h, q[1]))  # noqa: E731
+    see("1_tower", m - way * 22 - side * 6, eye + 1, t, floor + 37)
+    see("2_door", t - way * 37 + side * 10, eye, t, floor + 13)
+    see("3_room", t - way * 10.5 + side * 3.5, floor + 6.4, t + way * 9 - side * 3, floor + 7.5)
+    see("4_terrace", t + way * 9.0 - side * 6.5, floor + RISE + 5.5, t - way * 5, floor + RISE + 21)
+    see("5_court", m - way * 80 + side * 10, high + 5, m, high + 16)
+    if fallen is not None:
+        d = (m - fallen) / np.hypot(*(m - fallen))
+        c = fallen + d * 32 + np.array([-d[1], d[0]]) * 14
+        see("8_fallen", c, ground(*c) + 6, fallen, ground(*fallen) + 4)
+    see("above", m - way * 130 + side * 100, floor + 100, (m + t) / 2, floor + 10)
 
 
 def main():
     kit, v = Set("city_bellmeadow_works"), Village()
     m = v.middle
-    high = lay_court(kit, v)
+    high, hook = lay_court(kit, v)
     floor = raise_tower(kit, v)
+    kit.place("BW_GREAT_BELL", *m, 20, y=high + hook, scale=1.05)  # the hall's own bell, where it always hung
     level = lambda p, r: [ground(p[0] + math.cos(a) * r, p[1] + math.sin(a) * r) for a in np.arange(0, 6.2, 0.7)] + [ground(*p)]  # noqa: E731
-    skirts = []  # where grass and loose stones gather: the middle, how far out, how many tufts
 
     kit.mesh("BW_GALLOWS", bell_gallows(), smooth=35)
     kit.mesh("BW_HELD_STONE", held_stone(), solid=False)
-    kit.mesh("BW_HELD_TURF", held_turf(), solid=False)
     hum = wire(5.3, 0.14, 0.055, 4, 40)
     for k in range(3):  # and three threads down into the stone
         hum.beam(on(120 * k, 1.6, 0.6), on(120 * k + 14, 2.6, -1.3), 0.08, LIGHT, 4)
     kit.mesh("BW_HUM_GLOW", hum, solid=False, anim="Spin")
     kit.fit("BW_GALLOWS", "BW_HUM_GLOW", (0, 5.9, 0))
 
-    def gallows(p, yaw, turf):
+    def gallows(p, yaw):
         y = max(level(p, 9.5)) + 0.1
         kit.place("BW_GALLOWS", *p, yaw, y=y)
-        kit.place("BW_HELD_TURF" if turf else "BW_HELD_STONE", *p, yaw, y=y + (4.6 if turf else 4.3))
-        v.take(p, 10.5)
-        skirts.append((p, 11.5, 12))
+        kit.place("BW_HELD_STONE", *p, yaw, y=y + 4.3)
+        v.take(p, 18.0)
 
     # The cisterns: on the nearest free slope, one above the other.
     kit.mesh("BW_POOL", pool())
     kit.mesh("BW_POOL_WATER", pool_water(), solid=False, effect="Water", smooth=60)
-    kit.mesh("BW_HELD_RAIN", held_rain(), solid=False)
     kit.fit("BW_POOL", "BW_POOL_WATER", (0, 0.4, 0))
     apart, pools, best = 2 * POOL + 5.5, [], None
-    for r in np.arange(v.reach + 14, 150, 4):
+    for r in np.arange(v.reach + 23, 150, 4):
         for a in range(0, 360, 6):
             p = m + np.array(on(a, r))[[0, 2]]
             if not v.free(p, 13.5) or np.ptp(level(p, POOL + 2.5)) > 7:
@@ -1085,172 +1534,74 @@ def main():
             kit.place("BW_POOL", *w, b, y=y)
             v.take(w, 13.5)
             pools.append((w, y))
-            skirts.append((w, POOL + 4.2, 14))
-        for mesh in ("BW_SPOUT", "BW_FALL", "BW_HELD_RAIN"):
+        for mesh in ("BW_SPOUT", "BW_FALL"):
             kit.place(mesh, *p, b, y=ya)
         kit.place("BW_GALLOWS", *q, b, y=yb - 1.0, scale=1.5)
         kit.place("BW_HELD_STONE", *q, b + 50, y=yb + 5.2, scale=1.1)
     print("CISTERNS", [(np.round(w, 1).tolist(), round(y, 1)) for w, y in pools], flush=True)
 
-    # A resonator beside each road where it enters, and by the court; then the fallen one and the mason's yard on quiet ground.
+    # The bell that fell, on broken ground well away from the tower; then a resonator beside each road where it enters.
+    def quiet(size, start, stop, flat, away):
+        """The free, level spot closest to the court that is well clear of `away`."""
+        found = None
+        for r in np.arange(start, stop, 5):
+            for a in range(0, 360, 8):
+                p = m + np.array(on(a, r))[[0, 2]]
+                if v.free(p, size) and np.hypot(*(p - away)) > 90 and (d := np.ptp(level(p, size - 2))) < flat and (found is None or d < found[0]):
+                    found = (d, p)
+            if found:
+                return found[1]
+        return None
+    kit.mesh("BW_FALLEN_BELL", fallen_bell(), smooth=35)
+    kit.mesh("BW_FALLEN_STONES", fallen_stones(), solid=False)
+    fallen, size = next(((p, s) for s in (1.7, 1.45, 1.2, 1.0) for p in [quiet(11.5 * s, 70, 230, 6.0 * s, np.array(v.tower["at"]))] if p is not None), (None, 0))
+    if fallen is not None:
+        way_ = min((q for way, _ in v.roads for q in way), key=lambda q: np.hypot(*(q - fallen)))
+        yaw = math.degrees(math.atan2(*(way_ - fallen))) - 60  # its mouth half towards the road
+        y = float(np.median(level(fallen, 8 * size)))
+        kit.place("BW_FALLEN_BELL", *fallen, yaw, y=y, scale=size)
+        kit.place("BW_FALLEN_STONES", *fallen, yaw, y=y + 0.8, scale=size)
+        v.take(fallen, 11.5 * size)
     done = []
     for near, side in ((196, 1), (112, -1)):
         for n, (way, half) in enumerate(v.roads):
             rows = [w for w in v.beside(13.5, near - 40, near + 41, 5, side if n else -side) if min(np.hypot(*(way - w[2]).T)) < 1.5 + 8]
             for p, yaw, mid in sorted(rows, key=lambda w: abs(np.hypot(*(w[2] - m)) - near)):
-                if v.free(p, 12.6) and np.ptp(level(p, 9.5)) < 3.4:
-                    gallows(p, yaw, len(done) % 2 == 0)
+                if len(done) < 4 and v.free(p, 12.6) and np.ptp(level(p, 9.5)) < 3.4:
+                    gallows(p, yaw)
                     done.append(p)
                     break
-    for r in (v.reach + 12, 80, 100):
-        for a in range(150, 510, 8):
-            p = m + np.array(on(a, r))[[0, 2]]
-            if len(done) < 6 and v.free(p, 12.6) and np.ptp(level(p, 9.5)) < 3.4 and all(np.hypot(*(p - q)) > 60 for q in done):
-                gallows(p, a + 180, len(done) % 2 == 0)
-                done.append(p)
+    print("GALLOWS", [np.round(p).tolist() for p in done], "FALLEN", fallen, size, flush=True)
 
-    def quiet(size, start, stop, flat, near=None, away=None):
-        """The free, level spot closest to `near`, or to the court, and well clear of `away`."""
-        o, found = m if near is None else np.array(near), None
-        for r in np.arange(start, stop, 5):
-            for a in range(0, 360, 8):
-                p = o + np.array(on(a, r))[[0, 2]]
-                if v.free(p, size) and (away is None or np.hypot(*(p - away)) > 110) and (d := np.ptp(level(p, size - 2))) < flat and (found is None or d < found[0]):
-                    found = (d, p)
-            if found:
-                return found[1]
-        return None
-    fallen = next((p for p in (quiet(13, 90, 230, flat, away=v.tower["at"]) for flat in (3.0, 5.0)) if p is not None), None)
-    kit.mesh("BW_FALLEN_BELL", fallen_bell(), smooth=35)
-    kit.mesh("BW_FALLEN_STONES", fallen_stones(), solid=False)
-    if fallen is not None:
-        y = float(np.median(level(fallen, 8)))
-        kit.place("BW_FALLEN_BELL", *fallen, 30, y=y)
-        kit.place("BW_FALLEN_STONES", *fallen, 0, y=max(level(fallen, 11)))
-        v.take(fallen, 13)
-    yard = quiet(6.5, 24, 90, 1.5, v.tower["at"])
-    kit.mesh("BW_MASON_YARD", mason_yard())
-    kit.mesh("BW_MASON_TOOLS", mason_tools(), solid=False, anim="Float")
-    kit.fit("BW_MASON_YARD", "BW_MASON_TOOLS")
-    if yard is not None:
-        d = m - yard
-        kit.place("BW_MASON_YARD", *yard, math.degrees(math.atan2(*d)), y=max(level(yard, 5)))
-        v.take(yard, 6.5)
-        skirts.append((yard, 7, 8))
-    print("GALLOWS", [np.round(p).tolist() for p in done], "FALLEN", fallen, "YARD", yard, flush=True)
+    yards = Yards(v)
+    yards.settle(14)
+    yards.build(kit)
+    for name, make in dict(SHED=shed, STOCK=stock, OVEN=oven, WELL=well).items():
+        kit.mesh(f"BW_{name}", make())
+    yards.furnish(kit, ("BW_SHED", "BW_STOCK", "BW_OVEN", "BW_WELL"))
 
-    # Lamps on both roads and by the doors off them, field walls between, seats.
+    # A few heavy lamps where ways meet and by the doors off them.
     kit.mesh("BW_LAMP", lamp())
-    kit.mesh("BW_LAMP_GLOW", flame(0, 8.55, 3.5, 0.95), solid=False, effect="Lamp")
-    kit.fit("BW_LAMP", "BW_LAMP_GLOW")
-    kit.mesh("BW_WALL", field_wall())
-    kit.mesh("BW_STILE", wall_stile())
+    kit.mesh("BW_LAMP_GLOW", lamp_light(), solid=False, effect="Lamp")
+    kit.fit("BW_LAMP", "BW_LAMP_GLOW", (0, LAMP, 0))
     lamps = []
 
     def light(p, yaw, apart_):
-        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > apart_ for q in lamps) and v.free(p, 2.0):
-            kit.place("BW_LAMP", *p, yaw, y=min(level(p, 1.4)) + 0.3)
+        if len(lamps) < 13 and all(math.hypot(p[0] - q[0], p[1] - q[1]) > apart_ for q in lamps) and v.free(p, 2.2):
+            kit.place("BW_LAMP", *p, yaw, y=min(level(p, 1.6)) + 0.2)
             lamps.append(tuple(p))
-            v.take(p, 2.0)
-            skirts.append((np.array(p), 1.7, 3))
-    for side in (-1, 1):
-        for p, yaw, _ in v.beside(5.6, 62 + (side > 0) * 20, 232, 6, side):
-            light(p, yaw, 54)
+            v.take(p, 2.2)
     for h in sorted(v.plan["lots"], key=lambda h: np.hypot(*(np.array(h["at"]) - m))):
         for e in (1, -1):
             clear = (SHOP_FRONT if h["kind"] == "shop" else FRONT) + 5.4
             d = turn((e * (h["wide"] / 2 + 2), 0, h["deep"] / 2 + clear), h["yaw"])
-            light((h["at"][0] + d[0], h["at"][1] + d[2]), h["yaw"] + 180, 66)
-    n = 0
+            light((h["at"][0] + d[0], h["at"][1] + d[2]), h["yaw"] + 180, 62)
     for side in (-1, 1):
-        for p, yaw, _ in v.beside(4.4, 60, 236, 12.2, side):
-            along = np.array(on(yaw + 90, 1))[[0, 2]]
-            y = [ground(*(p + along * e)) for e in (-5.8, 0, 5.8)]
-            if n < 14 and max(y) - min(y) < 1.6 and all(v.free(p + along * e, 1.6) for e in (-5, 0, 5)):
-                n += 1
-                kit.place("BW_STILE" if n % 4 == 3 else "BW_WALL", *p, yaw + (180 if n % 2 else 0), y=(max(y) + min(y)) / 2)
-                for e in (-4, 0, 4):
-                    v.take(p + along * e, 1.2)
-    seats = 0
-    for h in v.plan["lots"]:  # a seat facing some of the free fronts
-        d = turn((-(h["wide"] / 2 - 4), 0, h["deep"] / 2 + (SHOP_FRONT if h["kind"] == "shop" else FRONT) + 5.6), h["yaw"])
-        p = np.array((h["at"][0] + d[0], h["at"][1] + d[2]))
-        y = level(p, 3)
-        if seats < 5 and v.free(p, 4.8) and max(y) - min(y) < 1.4:
-            kit.place("BW_BENCH", *p, h["yaw"] + 180, y=min(y) + 0.25)
-            v.take(p, 4.8)
-            skirts.append((p, 4.2, 5))
-            seats += 1
-
-    # Loose stones along the ways people walk, and grass at the foot of everything: each piece on the land itself, in one mesh.
-    paths, pick, base = Shape(), np.random.default_rng(22), np.array([m[0], high, m[1]])
-
-    def lay(p, size):
-        if v.off_road(p) > 0.6 and v.off_house(p) > 0 and all(math.hypot(p[0] - q[0], p[1] - q[1]) > d - 3 for q, d in v.used):
-            y = ground(*p)
-            tip = max(abs(ground(p[0] + e, p[1]) - y) + abs(ground(p[0], p[1] + e) - y) for e in (-1, 1))
-            if tip < 0.9 and len(paths.faces) < 6000:
-                stone(paths, np.array([p[0], y - 0.55, p[1]]) - base, (size * pick.uniform(0.9, 1.4), 0.72 + 0.12 * tip, size), (STONE, WALLS[3], WALLS[0])[pick.integers(3)], pick, 7, pick.uniform(0, 180), 0.75)
-    ends = [np.array(h["at"]) + np.array(turn((0, 0, h["deep"] / 2 + 6), h["yaw"]))[[0, 2]] for h in v.plan["lots"] if h["kind"] in ("shop", "inn")]
-    ends += [w for w, _ in pools[:1]] + [np.array(v.tower["at"])] + ([fallen] if fallen is not None else [])
-    for e in ends:
-        d = e - m
-        long = float(np.hypot(*d))
-        d, n = d / long, np.array([-d[1], d[0]]) / long
-        bend = pick.uniform(-5, 5)
-        for s in np.arange(v.reach + 1.5, min(long, 170), 2.9):
-            u = (s - v.reach) / max(long - v.reach, 1)
-            for side in (-1.3, 1.4):
-                if pick.random() < 0.82:
-                    lay(m + d * s + n * (bend * math.sin(math.pi * u) + side + pick.uniform(-0.6, 0.6)), pick.uniform(1.5, 2.4))
-    for k in range(60):  # round the tower's foot
-        lay(np.array(v.tower["at"]) + np.array(on(137.5 * k, 17.2 + 5 * pick.uniform(0, 1) ** 2))[[0, 2]], pick.uniform(1.2, 2.4))
-    kit.mesh("BW_PATHS", paths, solid=False)
-    kit.place("BW_PATHS", m[0], m[1], y=high)
-    tufts = Shape()
-    skirts.append((np.array(v.tower["at"]), 16.6, 26))
-    for w, far, count in skirts:
-        for k in range(count):
-            p = w + np.array(on(360 * k / count + pick.uniform(-14, 14), far + pick.uniform(-0.2, 1.8)))[[0, 2]]
-            if v.off_road(p) > 0.8 and v.off_house(p) > 0 and not (w is skirts[-1][0] and np.dot(p - w, m - w) / np.hypot(*(p - w)) / np.hypot(*(m - w)) > 0.9):
-                grass(tufts, np.array([p[0], ground(*p) - 0.1, p[1]]) - base, pick.uniform(0.9, 2.3), 1.5, 7, int(pick.integers(9999)), pick.random() < 0.35)
-    kit.mesh("BW_TUFTS", tufts, solid=False)
-    kit.place("BW_TUFTS", m[0], m[1], y=high)
-    print("LAMPS", len(lamps), "SEATS", seats, flush=True)
-    kit.free(*(k for k in kit.meshes if k not in ("BW_LAMP", "BW_BENCH", "BW_WALL")))  # heights are worked out above
-
-    t, eye = np.array(v.tower["at"]), floor + 6
-    way = (t - m) / np.hypot(*(t - m))
-    side = np.array([-way[1], way[0]])
-    see = lambda name, p, y, q, h: kit.view(name, (p[0], y, p[1]), (q[0], h, q[1]))  # noqa: E731
-    see("1_tower", m - way * 22 - side * 6, eye + 1, t, floor + 37)
-    see("2_door", t - way * 37 + side * 10, eye, t, floor + 13)
-    see("3_room", t - way * 10.5 + side * 3.5, floor + 6.4, t + way * 9 - side * 3, floor + 7.5)
-    see("4_terrace", t + way * 9.0 - side * 6.5, floor + RISE + 5.5, t - way * 5, floor + RISE + 21)
-    see("5_court", m - way * 80 + side * 10, high - 0.5, m, high + 6)
-    if pools:
-        p, q = pools[0][0], pools[1][0]
-        d = (q - p) / np.hypot(*(q - p))
-        e = np.array([-d[1], d[0]])
-        c = q + d * 14 + e * 38
-        see("6_cisterns", c, max(ground(*c) + 6, pools[1][1] + 7), (p + q) / 2 + d * 5, pools[1][1] + 9)
-    turf = next(p["at"] for p in kit.placements if p["mesh"] == "BW_HELD_TURF")
-    c = np.array([turf[0], turf[2]])
-    a = math.radians(next(p["yaw"] for p in kit.placements if p["mesh"] == "BW_HELD_TURF"))
-    c2 = c + np.array([math.sin(a + 0.35), math.cos(a + 0.35)]) * 27
-    see("7_turf", c2, ground(*c2) + 6, c, turf[1] + 5)
-    if fallen is not None:
-        d = (m - fallen) / np.hypot(*(m - fallen))
-        c = fallen + d * 21 + np.array([-d[1], d[0]]) * 10
-        see("8_fallen", c, ground(*c) + 6, fallen, ground(*fallen) + 4)
-    way_, half = v.roads[0]
-    p, q = way_[len(way_) * 7 // 10], way_[len(way_) // 5]
-    see("9_road", p, ground(*p) + 6, q, ground(*q) + 14)
-    if yard is not None:
-        d = (m - yard) / np.hypot(*(m - yard))
-        c = yard + d * 15 + np.array([-d[1], d[0]]) * 4
-        see("yard", c, ground(*c) + 6, yard, ground(*yard) + 4)
-    see("above", m - way * 130 + side * 100, floor + 100, (m + t) / 2, floor + 10)
+        for p, yaw, _ in v.beside(4.6, 66 + (side > 0) * 30, 232, 6, side):
+            light(p, yaw, 70)
+    print("LAMPS", len(lamps), flush=True)
+    kit.free(*(k for k in kit.meshes if k not in ("BW_LAMP", "BW_BENCH")))  # heights are worked out above
+    look_round(kit, v, floor, high, pools, fallen)
     kit.finish()
 
 

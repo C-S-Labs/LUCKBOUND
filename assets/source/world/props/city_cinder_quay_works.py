@@ -9,11 +9,13 @@ buildings face +Z; local Y = 0 is a wall's highest ground, a claw's road and the
 import itertools, json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
+import fittings as F
 from prop_tools import ROOT, Set, Shape, ground, turn
 from build_land import paving  # noqa: E402
 from city_wayhaven import face, lathe, shade
 from city_wayhaven_trades import courses, disc, plate, slab, tier
 from palettes import TOWNS, WARM
+from city_cinder_quay_houses import hoist, ladle, lane_ground, lane_point, lanes, tub
 
 BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 T = TOWNS["cinder_quay"]
@@ -27,9 +29,11 @@ PIPE_UP, REACH = 27, 23.1  # the middle of a pipe over the road, and how far a c
 HEART_UP, HEART_FROM = 48, 41.5  # the heart over the square, and how far from its middle the horns stand
 WALL_FOOT, WALK, RISE = 29, 22, 1.15  # RISE: the most the wall walk may step between two pieces
 HALL, DOOR, DOOR_HIGH, CEILING = 25, 10, 22, 34  # half the hall's width, half the doorway, and heights inside the forge
+CAGE = 11.2  # the heart's cage turns inside this radius; the pipes stop at it
 BOWL = 92  # the crucible's middle above the forge's floor
 GALLERY = 14
 PATH = 2.01  # how wide the footprints' path is kept clear
+IRON, STEEL = 0x4A4448, 0x77777C
 rng = np.random.default_rng(77)
 
 
@@ -460,7 +464,8 @@ def hammer():
             s.hull([(side * (q + d), y, z) for y, q in ((y0, q0), (y1, q1)) for d in (-0.6, 0.6) for z in (-1.8, 0.6)], tone(UMBER))
         slab(s, sorted((side * 2.4, side * 4)), (8.6, 9.6), (-2, 0.9), METAL)
         s.hull([(side * x, y, z) for x, y in ((1.8, 17), (3.4, 17), (4.2, 21)) for z in (-1.2, 0.2)], PALE)
-    slab(s, (-3.4, 3.4), (15.4, 17.4), (-2.4, 1.2), METAL)
+    for z in ((-2.4, -1.5), (0.3, 1.2)):  # the rod runs between them
+        slab(s, (-3.4, 3.4), (15.4, 17.4), z, METAL)
     for k in range(6):  # the cage
         a = math.pi * (k + 0.5) / 3
         s.beam((math.sin(a) * 1.9, 17.3, math.cos(a) * 1.9 - 0.6), (math.sin(a) * 1.6, 22, math.cos(a) * 1.6 - 0.6), 0.45, METAL)
@@ -687,8 +692,9 @@ def heart_core():
     return s
 
 
-def pavement(centre, base, axis, ends):
-    """Basalt told to grow flat: six-sided stones over the middle of the square, with magma in some of the joints between them."""
+def pavement(centre, base):
+    """Basalt told to grow flat: six-sided stones over the middle of the square, with magma in some of the joints between them. It ends 30
+    studs out, where the paving of the streets begins (city_cinder_quay_streets)."""
     s, light, r = Shape(), Shape(), 3.7
     dx, dz = r * math.sqrt(3), r * 1.5
     rows = round(CROWD / dz) + 1
@@ -706,31 +712,25 @@ def pavement(centre, base, axis, ends):
             x, z = (i + (j % 2) / 2) * dx, j * dz
             q = i - (j - j % 2) / 2
             ring = round(max(abs(q), abs(j), abs(q + j)))
-            if ring > 5:
-                continue
             c = [(math.sin(math.pi * k / 3), math.cos(math.pi * k / 3)) for k in range(6)]
+            if min(math.hypot(x + a * r, z + b * r) for a, b in c) > 28.6:
+                continue
+            if ring > 3:  # the outer stones are cut to the circle where the streets' paving starts
+                k_ = [min(1, 30.7 / math.hypot(x + a * r, z + b * r)) for a, b in c]
+                c = [(((x + a * r) * k - x) / r, ((z + b * r) * k - z) / r) for (a, b), k in zip(c, k_)]
             up = 0.2 + 0.16 * rng.random()
-            tint = tone((SOOT, STONE, UMBER, STONE, SOOT, ASH)[ring], 0.12)
+            tint = tone((SOOT, STONE, UMBER, STONE, SOOT, ASH)[min(ring, 5)], 0.12)
             tops = [at(x + a * (r - 0.3), z + b * (r - 0.3), up) for a, b in c]
             foot = [at(x + a * (r - 0.12), z + b * (r - 0.12), -0.7) for a, b in c]
             s.poly(foot + tops, [(k, (k + 1) % 6, (k + 1) % 6 + 6, k + 6) for k in range(6)] + [tuple(range(6, 12))], [shade(tint, 0.8)] * 6 + [tint])
-            for k in range(6):  # the joints on the outside of rings two and five
+            for k in range(6):  # the joints on the outside of rings two and three
                 p, n = c[k], c[(k + 1) % 6]
                 m = ((p[0] + n[0]) / 2 * 2 * r, (p[1] + n[1]) / 2 * 2 * r)
                 jj = round((z + m[1]) / dz)
                 ii = round((x + m[0]) / dx - (jj % 2) / 2)
                 qq = ii - (jj - jj % 2) / 2
-                if ring in (2, 5) and max(abs(qq), abs(jj), abs(qq + jj)) > ring:
+                if ring in (2, 3) and max(abs(qq), abs(jj), abs(qq + jj)) > ring:
                     edge((x + p[0] * r, z + p[1] * r), (x + n[0] * r, z + n[1] * r), 0.62)
-    across = np.array((-axis[1], axis[0]))
-    for (e0, n0), (e1, n1) in ends:  # runners that feed the casting beds
-        p, q = axis * e0 + across * n0, axis * e1 + across * n1
-        for a, b in itertools.pairwise(np.linspace(0, 1, 7)):
-            edge(p + (q - p) * a, p + (q - p) * b, 1.3, 0.3)
-            for w in (-1.1, 1.1):
-                d = np.array((q[1] - p[1], p[0] - q[0])) / math.hypot(*(q - p)) * w
-                c = [p + (q - p) * t + d * k for t in (a + 0.01, b - 0.01) for k in (0.68, 1.3)]
-                s.hull([at(*v, h) for v in c for h in (0.42, -0.7)], tone(SOOT))
     return s, light
 
 
@@ -766,33 +766,61 @@ JIB = 17
 
 
 def crane():
-    """Lifts slag off the beds. A bent basalt mast, a brass arm and a counterweight; +Z is where it reaches."""
+    """Lifts slag off the beds: a riveted post on a turntable, a lattice jib, a cab with a ladder, and a full pot on its hook. +Z is where it
+    reaches. It stands still: the pot hangs over the end of the bed, its foot 7 studs up."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(4.4, -9), (4.4, 1), (4.8, 1.3), (4.8, 2.4), (3.2, 3)], lambda i, k: (FOOT, METAL, METAL, UMBER)[i], 8)
-    bundle(s, [(0, -4, 0, 2.6), (0, 10, -2, 2.4), (0, 24, -2.6, 2.1), (0, 36, 1.4, 1.6), (0, 45, 6.6, 0.4)], 8, [(0, 0.76, 0.46, 0.6), (180, 0.76, 0.46, 0.72)], STONE)
-    band(s, (0, 27, -2.2), (0, 1, 0), 3.4, 3)
-    for x in (-1.1, 1.1):
-        s.beam((x, 29, -11), (x * 0.5, 32, JIB + 1.4), 0.8, METAL)
+    lathe(s, (0, 0, 0), [(4.6, -9), (4.6, 0.7), (4.2, 1.0), (4.2, 1.7), (3.5, 1.9), (3.5, 2.5), (2.6, 2.7)], lambda i, k: (FOOT, ASH, SOOT, METAL, IRON, shade(IRON, 1.2))[i], 16)
+    for k in range(12):
+        a = math.pi * k / 6
+        stud(s, (math.sin(a) * 3.85, 1.75, math.cos(a) * 3.85), 0.3, METAL)
+    for x in (-1, 1):  # the post: two plated sides, laced
+        s.hull([(x * w, y, z) for w in (1.1, 1.6) for y, z in ((2.4, -2), (2.4, 2), (27, -1.3), (27, 1.3))], IRON)
+        for z in (-1, 1):
+            for y in (4, 8.5, 13, 17.5, 22):
+                stud(s, (x * 1.62, y, z * (1.5 - y * 0.02)), 0.24, METAL)
+    for k in range(6):
+        y = 4 + k * 3.7
+        for z in (-1.55, 1.5):
+            s.beam((-1.2, y, z), (1.2, y + 2.8, z), 0.42, shade(IRON, 1.25))
+            slab(s, (-1.4, 1.4), (y - 0.35, y + 0.15), (z - 0.2, z + 0.2), IRON)
+    slab(s, (-2.1, 2.1), (26.6, 28), (-2.2, 2.2), METAL)
+    tip = JIB
+    for x in (-1.15, 1.15):  # the jib
+        s.beam((x, 26, 1.2), (x, 28.6, tip + 1), 0.62, IRON).beam((x, 30.4, -9.4), (x, 30.6, tip - 1), 0.62, IRON)
+        s.beam((x, 30.6, tip - 1), (x, 28.6, tip + 1), 0.55, IRON)
         for k in range(5):
-            s.beam((x, 29.4 + k * 0.52, -7 + k * 5), (-x, 29.4 + k * 0.52 + 0.3, -4.4 + k * 5), 0.4, METAL)
-    s.beam((0, 40, 3.6), (0, 32, JIB), 0.4, SOOT).beam((0, 38, 2), (0, 29.4, -10), 0.4, SOOT)
-    s.hull([(x, y, z) for x in (-2.2, 2.2) for y, z in ((25, -13), (25, -9.4), (31, -13.6), (31, -9))], OXIDE)
-    slab(s, (-2.4, 2.4), (27.4, 28.6), (-13.8, -8.6), METAL)
-    tube(s, [(-1.6, 32, JIB), (1.6, 32, JIB)], [1.5, 1.5], SOOT, 8, (0, 1, 0))
-    slab(s, (-2.6, 2.6), (13, 20), (-1.8, 3.4), UMBER)  # the driver's box
-    slab(s, (-2.9, 2.9), (19.8, 20.8), (-2.2, 4), SOOT)
-    slab(s, (-2, 2), (15.8, 18.8), (3.3, 3.6), DEEP)
-    return s
-
-
-def slag_pot():
-    """Swings from the crane's arm; y = 0 is where its chain is hung."""
-    s = Shape()
-    s.beam((0, 0, 0), (0, -9.6, 0), 0.4, SOOT)
-    for x in (-1, 1):
-        s.beam((0, -9.4, 0), (x * 2.9, -12.6, 0), 0.4, METAL)
-    lathe(s, (0, -17.4, 0), [(1.4, 0), (2.6, 0.8), (3.1, 4), (3.5, 4.6), (3.3, 5.2), (2.7, 4.6)], lambda i, k: (SOOT, tone(UMBER), METAL, METAL, SOOT)[i], 16)
-    lathe(s, (0, -17.4, 0), [(2.8, 4), (2.6, 4.7), (0.1, 5.1)], FLAME, 16)
+            z = 1.6 + k * 2.9
+            s.beam((x, 26.2 + z * 0.16, z), (x, 30.5, z + 1.45), 0.36, shade(IRON, 1.25)).beam((x, 30.5, z + 1.45), (x, 26.2 + (z + 2.9) * 0.16, z + 2.9), 0.36, shade(IRON, 1.25))
+        s.beam((x, 27.6, -1), (x, 30.4, -9), 0.5, IRON)
+    for z in (-8, -3, 3, 8, 13):
+        slab(s, (-1.2, 1.2), (30.2, 30.7), (z - 0.25, z + 0.25), METAL)
+    for k in range(3):  # the counterweight: three cast slabs in a cradle
+        s.hull([(x * (2.6 - 0.12 * abs(y - 28)), y, -10.6 + k * 1.75 + z) for x in (-1, 1) for y in (25.6, 26.2, 30.6, 31.2) for z in (-0.78, 0.78)], tone(OXIDE, 0.12))
+    slab(s, (-2.8, 2.8), (25.1, 25.65), (-11.8, -6), IRON)
+    # The cab, one storey for one driver, and the way up to it.
+    slab(s, (1.7, 6.3), (10.4, 11), (-2.6, 2.8), IRON)
+    s.beam((1.6, 7, 0), (5.6, 10.5, 0), 0.7, IRON)
+    for x, z in ((1.9, -2.4), (6.1, -2.4), (1.9, 2.6), (6.1, 2.6)):
+        slab(s, (x - 0.22, x + 0.22), (11, 17.4), (z - 0.22, z + 0.22), IRON)
+    for x, z in (((1.9, 6.1), (-2.5, -2.2)), ((1.9, 6.1), (2.3, 2.6)), ((5.9, 6.2), (-2.4, 2.5))):
+        slab(s, x, (11, 13.6), z, tone(OXIDE))
+        slab(s, x, (13.5, 13.85), (z[0] - 0.1, z[1] + 0.1), METAL)
+    s.hull([(4 + x * w, y, 0.1 + z * d) for x in (-1, 1) for z in (-1, 1) for y, w, d in ((17.3, 2.9, 3.4), (17.8, 2.9, 3.4), (18.9, 1.4, 1.8))], VERDE)
+    slab(s, (3.4, 4.6), (11, 12.4), (-1.4, -0.4), WOOD)
+    for k in (0, 1, 2):
+        s.beam((4.9 - k * 0.5, 11, 1.4), (4.9 - k * 0.5, 13.9, 1.0 + 0.3 * k), 0.16, STEEL)
+    for z in (-0.6, 0.6):
+        slab(s, (6.35, 6.6), (0, 14), (z - 0.12, z + 0.12), IRON)
+    for k in range(13):
+        slab(s, (6.4, 6.55), (0.7 + k, 0.9 + k), (-0.6, 0.6), shade(IRON, 1.3))
+    # Sheave, falls and pot.
+    for x in (-0.55, 0.55):
+        band(s, (x, 28.4, tip + 0.9), (1, 0, 0), 1.35, 0.5, SOOT, 14)
+    for x in (-0.55, 0.55):
+        s.beam((x, 28.4, tip), (x, 17.2, tip), 0.22, SOOT, 5)
+    s.hull([(x * w, y, tip + z * 0.6) for x in (-1, 1) for z in (-1, 1) for y, w in ((17.6, 0.7), (16.8, 1.1), (15.6, 0.8))], METAL)
+    F.bar(s, [(0, 15.7, tip), (0, 14.9, tip), (0.7, 14.3, tip), (0.1, 13.6, tip), (-0.7, 14, tip)], 0.26, STEEL, 7)
+    ladle(s, (0, 7, tip), 1.5)
     return s
 
 
@@ -962,7 +990,7 @@ def stud(s, at, r, color=METAL):
 
 
 def great_anvil():
-    """A sword nobody could lift, on an anvil to match, held by tongs that nobody holds. A smith's own anvil stands beside it."""
+    """A sword nobody could lift, on an anvil to match, under the hammer that draws it out. A smith's own anvil stands beside it."""
     s = Shape()
     swept(s, [(0, -3, 0, 7, 5), (0, 0.8, 0, 6.8, 4.8), (0, 1.6, 0, 5.6, 4), (0, 3.4, 0, 3.6, 2.7), (0, 5, 0, 4.4, 2.9), (0, 5.8, 0, 6.4, 3.3)], 12, lambda i, k: shade(SOOT, 1.2 + 0.05 * (i % 3)), 18)
     s.hull([(x, y, z) for x, y, z in ((-7.6, 5.6, 2.9), (-7.6, 5.6, -2.9), (6.4, 5.6, 2.9), (6.4, 5.6, -2.9), (-8, 6, 3.2), (-8, 6, -3.2), (6.6, 6, 3.2), (6.6, 6, -3.2), (-8, 7.6, 3.2), (-8, 7.6, -3.2), (6.6, 7.6, 3.2), (6.6, 7.6, -3.2), (-7.7, 8, 2.9), (-7.7, 8, -2.9), (6.4, 8, 2.9), (6.4, 8, -2.9))], shade(UMBER, 1.25))
@@ -976,9 +1004,6 @@ def great_anvil():
     swept(s, [(-21.5, 8.5, 0, 0.6), (-18, 8.5, 0, 0.55), (-15, 8.5, 0, 0.7)], 4, WOOD, 10, (0, 0, 1))
     swept(s, [(-15.4, 8.5, -5, 0.4), (-15, 8.5, -3, 0.75), (-15.2, 8.5, 0, 0.95), (-15, 8.5, 3, 0.75), (-15.4, 8.5, 5, 0.4)], 8, METAL, 10)
     ball(s, (-22, 8.5, 0), 1.1, METAL, 12)
-    for side in (-1, 1):  # tongs, standing on their own handles
-        swept(s, [(-9.4, 8.6 + side * 1.1, 0.6, 0.8), (-9.6, 9 + side * 1.9, 3, 0.75), (-10.4, 9.2 + side * 0.5, 5.4, 0.8), (-11.4, 6 - side * 1.6, 9.4, 0.65), (-12.4 + side * 2, -0.8, 13, 0.75)], 12, shade(ASH, 0.9 if side > 0 else 1.1), 10)
-    ball(s, (-10.4, 9.2, 5.4), 0.95, METAL, 10)
     # What the town's smiths use, for size.
     lathe(s, (8.6, 0, 8.4), [(1.7, -2), (1.5, 1.6), (1.6, 1.9)], WOOD, 12)
     slab(s, (7.4, 9.9), (2.6, 3.2), (7.9, 8.9), SOOT)
@@ -994,16 +1019,280 @@ def anvil_light():
     return s
 
 
-def maul():
-    """Hangs over the blade between two blows; y = 0 is its face."""
+HAMMER_GATE, HAMMER_HIGH = 15.6, 30  # the steam hammer's legs from its middle, and the foot of its cylinder
+
+
+def steam_frame():
+    """The steam hammer over the great anvil: four cast legs that lean together, a gallery for the driver, and a cylinder as wide as a house
+    door is high. Its tup, CW_TUP, falls on the beat of the town."""
     s = Shape()
-    swept(s, [(-0.8, 0.1, 0.8, 2.2), (-0.8, 0.5, 0.8, 2.7), (-0.3, 3, 0.3, 2.45), (0, 5, 0, 2.3), (0.3, 7, -0.3, 2.45), (0.8, 9.4, -0.8, 2.7), (0.8, 9.8, -0.8, 2.2)], 12, lambda i, k: shade(SOOT, 1.35) if 3 < i < 8 else shade(ASH, 1 + 0.06 * (k % 3)), 20)
-    for t in (0.26, 0.74):
-        band(s, (-0.8 + 1.6 * t, 10 * t, 0.8 - 1.6 * t), (0.16, 1, -0.16), 2.66, 0.9, METAL, 16)
-    swept(s, [(-2.6, 4, 0.8, 0.8), (4, 6.6, -1.2, 0.75), (10, 9, -3, 0.8), (18, 12.2, -5.4, 1)], 9, lambda i, k: shade(WOOD, 1.3 + 0.12 * (k % 2)), 12)
-    for t in (0.72, 0.8, 0.88):
-        band(s, (-2.6 + 20.6 * t, 4 + 8.2 * t, 0.8 - 6.2 * t), (1, 0.4, -0.3), 1.0, 0.5, METAL, 12)
-    return ball(s, (18.4, 12.4, -5.5), 1.3, METAL, 12)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            line = [(x * HAMMER_GATE, -5, z * 6.6, 2.0, 1.6), (x * HAMMER_GATE, 0, z * 6.6, 2.0, 1.6), (x * 14.2, 9, z * 6.1, 1.6, 1.35), (x * 10.4, 19, z * 4.6, 1.5, 1.3), (x * 5.6, 26.5, z * 3.2, 1.7, 1.4), (x * 4.6, 30, z * 2.9, 1.7, 1.4)]
+            swept(s, line, 14, lambda i, k: shade(IRON, (1.0, 1.12, 0.92)[k % 3]), 10)
+            lathe(s, (x * HAMMER_GATE, 0, z * 6.6), [(3.2, -5), (3.2, 0.9), (2.8, 1.3), (2.8, 2.0), (2.2, 2.4)], lambda i, k: (FOOT, ASH, METAL, IRON)[i], 12)
+            for k in range(6):
+                a = math.pi * k / 3
+                stud(s, (x * HAMMER_GATE + math.sin(a) * 2.95, 1.2, z * 6.6 + math.cos(a) * 2.95), 0.3, METAL)
+        for y, q, half in ((10.6, 13.7, 5.9), (20.6, 9.6, 4.4)):  # ties between the two legs of a side
+            s.beam((x * q, y, -half), (x * q, y, half), 1.1, IRON)
+        s.beam((x * 13.6, 11, -5.6), (x * 10, 20.2, 4.2), 0.6, shade(IRON, 1.2)).beam((x * 13.6, 11, 5.6), (x * 10, 20.2, -4.2), 0.6, shade(IRON, 1.2))
+        # The slides the tup runs between: they stand clear of it by half a stud.
+        s.hull([(x * a, y, z) for a in (4.3, 5.4) for y in (16.4, 30) for z in (-1.6, 1.6)], METAL)
+        for y in (18, 24):
+            s.hull([(x * a, b, z) for a, b in ((5.3, y), (5.3, y + 2.2), (11.2 - (y - 18) * 0.62, y + 0.4), (11.2 - (y - 18) * 0.62, y + 1.8)) for z in (-1.0, 1.0)], shade(IRON, 0.9))
+    # The entablature is a frame, so the rod passes through it.
+    for z in (-1, 1):
+        s.hull([(x, y, z * q) for x in (-7.4, 7.4) for y in (29.4, 32.4) for q in (1.5, 4.7)], IRON)
+        slab(s, (-7.7, 7.7), (31.9, 32.7), sorted((z * 1.4, z * 5)), METAL)
+        for k in range(7):
+            stud(s, (-6.3 + k * 2.1, 30.6, z * 4.7), 0.34, METAL)
+    for x in (-1, 1):
+        s.hull([(x * q, y, z) for q in (1.5, 7.3) for y in (29.5, 32.3) for z in (-1.6, 1.6)], IRON)
+    # The cylinder, with a true bore.
+    n = 20
+    prof = [(1.3, 32.8), (4.6, 32.8), (4.6, 34.2), (3.7, 34.6), (3.7, 38.4), (3.95, 38.5), (3.95, 39.3), (3.7, 39.4), (3.7, 43.4), (4.5, 43.8), (4.5, 45), (3.2, 46.2), (1.3, 47)]
+    cols = (METAL, METAL, IRON, OXIDE, METAL, METAL, METAL, OXIDE, IRON, METAL, IRON, SOOT, SOOT)
+    m = len(prof)
+    s.poly([(math.sin(2 * math.pi * k / n) * q, y, math.cos(2 * math.pi * k / n) * q) for q, y in prof for k in range(n)],
+           [(i * n + k, i * n + (k + 1) % n, (i + 1) % m * n + (k + 1) % n, (i + 1) % m * n + k) for i in range(m) for k in range(n)], [shade(cols[i], 0.94 + 0.12 * (k % 2)) for i in range(m) for k in range(n)])
+    lathe(s, (0, 47, 0), [(1.6, -0.2), (1.6, 0.8), (0.9, 1.1), (0.9, 2.2), (0.3, 2.5)], lambda i, k: METAL if i < 2 else IRON, 12)
+    swept(s, [(5, 36, -2, 0.8), (6.8, 37.4, -2.4, 0.8), (6.9, 42, -2.4, 0.8), (4.2, 44.2, -1.6, 0.8)], 9, UMBER, 10)  # valve chest and steam pipe
+    slab(s, (3.4, 6), (35, 42.4), (-1.6, 1.6), IRON)
+    slab(s, (5.9, 6.3), (35.6, 41.8), (-1.2, 1.2), METAL)
+    swept(s, [(-3.4, 37, -1.6, 0.75), (-6.4, 36.4, -3, 0.75), (-9, 30, -5.6, 0.75), (-13.2, 18, -8.2, 0.75), (-14.6, 6, -9, 0.75), (-14.6, -3, -9, 0.75)], 14, UMBER, 10)
+    # The driver's gallery on the right-hand legs, its rail, its levers and the ladder.
+    slab(s, (13.4, 18.4), (10.9, 11.4), (-6, 6), SOOT)
+    for z in (-5.8, 0, 5.8):
+        slab(s, (18.1, 18.4), (11.4, 14.5), (z - 0.15, z + 0.15), IRON)
+        s.beam((13.9, 7.6, z), (18, 11, z), 0.4, IRON)
+    for y in (12.8, 14.4):
+        slab(s, (18.05, 18.45), (y, y + 0.22), (-6, 6), METAL)
+    for k in range(3):
+        s.beam((16.4, 11.3, -1 + k), (15.9 - 0.4 * (k % 2), 14.2, -1 + k), 0.18, STEEL)
+    for z in (4.0, 5.2):
+        slab(s, (18.5, 18.75), (-1, 14.5), (z - 0.12, z + 0.12), IRON)
+    for k in range(14):
+        slab(s, (18.55, 18.7), (0.6 + k, 0.8 + k), (4, 5.2), shade(IRON, 1.3))
+    return s
+
+
+def tup():
+    """The falling part of the steam hammer; y = 0 is its face, just over the blade."""
+    s = Shape()
+    F.block(s, (0, 0, 0), (4.6, 1.3, 4.2), STEEL, 0.2)
+    F.stack(s, (0, 1.3, 0), [(0, 5.2, 5.2, 0.7), (0.9, 6.6, 6.0, 0.8), (5.2, 6.6, 6.0, 0.8), (6.4, 4.6, 4.4, 0.8)], shade(IRON, 1.1))
+    for z in (-1, 1):
+        for x in (-2.2, 0, 2.2):
+            stud(s, (x, 4.4, z * 3.0), 0.4, METAL)
+        slab(s, (-3.35, 3.35), (2.9, 3.6), sorted((z * 2.95, z * 3.15)), METAL)
+    return lathe(s, (0, 7.6, 0), [(1.05, 0), (1.05, 22)], lambda i, k: shade(STEEL, 0.95 + 0.1 * (k % 2)), 14)
+
+
+def hammer_gate():
+    """Where a street leaves the town it passes under a hammer head as heavy as a house, chained up between two piers. Whoever comes in has
+    to walk below its face. It has never been let down, and it is not said why it is kept hot. y = 0 is the road; its face hangs 25 over it."""
+    s = Shape()
+    for side in (-1, 1):
+        x0 = side * GATE_HALF
+        for i, (x, z, q, h) in enumerate(((0, 0, 3.4, 44), (-3.4, 2.4, 2.4, 37), (3.6, 2.2, 2.5, 34), (-3.2, -2.6, 2.4, 35), (3.4, -2.8, 2.4, 38), (0, 4.6, 2.2, 27), (0.4, -4.8, 2.2, 25), (6, -0.4, 2.1, 22), (5.4, 4.4, 1.8, 12), (-5.6 * side * side, 0, 1.6, 9))):
+            column(s, x0 + side * x, z, q, -16, h, (STONE, ASH, STONE, SOOT)[i % 4], (-side * 0.6, 0), 14)
+        for y in (9, 21.5):
+            band(s, (x0 + side * 0.4, y, 0), (0, 1, 0), 6.9, 1.7, IRON, 14)
+            for k in range(8):
+                a = math.pi * k / 4
+                stud(s, (x0 + side * 0.4 + math.sin(a) * 7.3, y, math.cos(a) * 7.3), 0.42, METAL)
+    high, half = 40, GATE_HALF + 4.6  # two plate girders across, with stiffeners, and the caps they rest on
+    for z in (-1, 1):
+        slab(s, (-half, half), (high, high + 5), sorted((z * 1.7, z * 2.3)), IRON)
+        for y in (high - 0.35, high + 5):
+            slab(s, (-half, half), (y, y + 0.55), sorted((z * 0.9, z * 3.1)), shade(IRON, 1.2))
+        for k in range(11):
+            x = -half + 1 + (2 * half - 2) * k / 10
+            slab(s, (x - 0.22, x + 0.22), (high + 0.2, high + 5), sorted((z * 2.3, z * 2.95)), shade(IRON, 0.9))
+            if k < 10:
+                stud(s, (x + half / 10, high + 2.5, z * 2.32), 0.4, METAL)
+    for x in (-half + 3.6, half - 3.6):
+        slab(s, (x - 3.4, x + 3.4), (high - 1.9, high - 0.4), (-3.8, 3.8), METAL)
+    for x in (-9, 9):  # the winches the chains go up to
+        band(s, (x, high + 7.4, 0), (1, 0, 0), 2.1, 3.4, OXIDE, 14)
+        for a in (-1, 1):
+            s.hull([(x + a * 2.1 + q, y, z) for q in (-0.25, 0.25) for y, z in ((high + 5.4, -2.6), (high + 5.4, 2.6), (high + 8.2, -0.9), (high + 8.2, 0.9))], METAL)
+        for z in (-0.75, 0.75):
+            chain(s, (x, high + 6.4, z), (x, 34.4, z), 0, 1.5, 3.0)
+    # The hammer head.
+    F.stack(s, (0, 25, 0), [(0, 25, 7.4, 1.0), (0.5, 26, 8.4, 1.0), (2.0, 26, 8.4, 1.0), (2.4, 24.4, 7.4, 1.0), (4.6, 23, 6.6, 1.2), (5.1, 24.6, 8.0, 1.0), (7.4, 24.6, 8.0, 1.0), (8.0, 22.4, 6.2, 1.0)], shade(SOOT, 1.35))
+    for z in (-1, 1):
+        slab(s, (-12.6, 12.6), (31, 31.6), sorted((z * 3.95, z * 4.2)), METAL)
+        for k in range(8):
+            stud(s, (-10.8 + k * 3.1, 31.3, z * 4.2), 0.4, METAL)
+    for x in (-9, 9):
+        F.stack(s, (x, 32.8, 0), [(0, 3.2, 3.4, 0.6), (1.2, 2.6, 2.8, 0.6), (1.9, 1.4, 2.2, 0.4)], METAL)
+    for i in range(6):  # its face is cut in teeth
+        for j in range(2):
+            x, z = -10.2 + i * 4.08, -1.75 + j * 3.5
+            s.hull([(x + a * w, y, z + b * w * 0.8) for a in (-1, 1) for b in (-1, 1) for y, w in ((25.05, 1.85), (24.2, 0.9))], shade(SOOT, 1.15))
+    return s
+
+
+def gate_light():
+    """The heat still in the head: thin lines in its waist, before and behind."""
+    s = Shape()
+    for z in (-1, 1):
+        for k in range(4):
+            x = -8.6 + k * 5.7
+            s.hull([(x + a * 2.3, y, z * q) for a in (-1, 1) for y in (28.0, 28.5) for q in (3.0, 3.68)], LIGHT)
+    return s
+
+
+GATE_HALF = 28.6  # a pier's middle from the middle of the road
+
+
+# ---------------------------------------------------------------- goods in the yard and in the gaps between the houses
+def slag_cart():
+    """A tipping cart on four flanged wheels, its load crusted over. Pushed by one, as wide as a passage allows."""
+    s = Shape()
+    for x in (-0.95, 0.95):
+        slab(s, (x - 0.16, x + 0.16), (0.9, 1.35), (-2.4, 2.4), IRON)
+        for z in (-1.4, 1.4):
+            band(s, (x * 1.12, 0.72, z), (1, 0, 0), 0.68, 0.34, STEEL, 12)
+            ball(s, (x * 1.32, 0.72, z), 0.24, METAL, 6)
+    for z in (-1.4, 1.4):
+        s.beam((-1.1, 0.72, z), (1.1, 0.72, z), 0.24, SOOT, 5)
+        s.hull([(x, y, z + q) for x, y in ((-0.5, 1.35), (0.5, 1.35), (0, 2.1)) for q in (-0.14, 0.14)], METAL)
+    F.stack(s, (0, 1.5, 0), [(0, 1.0, 2.8, 0.3), (0.5, 1.7, 3.4, 0.35), (1.7, 2.5, 4.2, 0.4), (1.75, 2.75, 4.5, 0.4), (2.0, 2.75, 4.5, 0.4)], IRON)
+    for z in (-1.2, 0, 1.2):
+        for x in (-1, 1):
+            s.beam((x * 0.95, 2.1, z), (x * 1.36, 3.3, z), 0.2, METAL)
+    for k in range(9):
+        s.rock((rng.uniform(-0.8, 0.8), 3.55, rng.uniform(-1.6, 1.6)), (1.1, 0.7, 1.1), (SOOT, 0x7E3428, UMBER)[k % 3], k, 8)
+    F.bar(s, [(-0.7, 1.2, 2.4), (-0.7, 2.9, 3.4), (0.7, 2.9, 3.4), (0.7, 1.2, 2.4)], 0.12, STEEL, 6)
+    for x in (-1.07, 1.07):  # the bit of rail it was left on
+        slab(s, (x - 0.12, x + 0.12), (-0.5, 0.06), (-3.6, 3.6), RUST)
+    for z in (-3, -1, 1, 3):
+        slab(s, (-1.7, 1.7), (-4.4, -0.12), (z - 0.3, z + 0.3), WOOD)
+    return s
+
+
+def cooling_rack():
+    """Bars set to cool, as high as an arm reaches: orange at the top, black at the foot. Its back is at z = -0.9."""
+    s = Shape()
+    for x in (-3.2, 0, 3.2):
+        for z in (-0.75, 0.75):
+            slab(s, (x - 0.14, x + 0.14), (-4.4, 6.6), (z - 0.14, z + 0.14), IRON)
+        for y in (0.7, 2.6, 4.5):
+            slab(s, (x - 0.2, x + 0.2), (y, y + 0.24), (-0.95, 0.95), shade(IRON, 1.2))
+        s.beam((x, 6.5, -0.75), (x, 6.5, 0.75), 0.26, METAL)
+    for y, hot in ((0.94, (SOOT, IRON)), (2.84, (0x5E3028, IRON)), (4.74, (0xB8502A, 0x8A3420))):
+        for k in range(4):
+            half, m = 3.9 - 0.4 * (k * 7 % 3), rng.uniform(-0.3, 0.3)
+            slab(s, (m - half, m + half), (y, y + 0.38), (-0.68 + k * 0.42, -0.36 + k * 0.42), tone(hot[k % 2], 0.12))
+    return s
+
+
+def pig_stack():
+    """Pig iron piled crosswise, a tub of quench water, a coil of chain and a sledge left leaning."""
+    s = Shape()
+    slab(s, (-2.6, 1.6), (-4.4, 0.15), (-0.95, 0.95), WOOD)
+    for row in range(4):
+        n = 5 if row % 2 else 3
+        for k in range(n):
+            y, c = 0.16 + row * 0.56, tone((STEEL, IRON, UMBER)[(k + row) % 3], 0.12)
+            if row % 2:
+                x = -2.2 + k * 0.82
+                s.hull([(x + a * w, y + h, b * 0.85) for a in (-1, 1) for b in (-1, 1) for h, w in ((0, 0.36), (0.52, 0.26))], c)
+            else:
+                z = -0.58 + k * 0.58
+                s.hull([(-0.55 + b * 1.95, y + h, z + a * w) for a in (-1, 1) for b in (-1, 1) for h, w in ((0, 0.27), (0.52, 0.19))], c)
+    tub(s, (2.7, 0, 0), 0.9, 2.2)
+    slab(s, (1.7, 3.6), (-4.4, 0.03), (-0.95, 0.95), ASH)
+    for k in range(3):
+        F.hoop(s, (-0.5, 2.42 + k * 0.2, 0), 0.5 - 0.06 * k, 0.24, 0.2, tone(IRON, 0.15), 9)
+    s.beam((1.35, 0.1, 0.9), (1.2, 3.6, -0.2), 0.17, shade(WOOD, 1.4))
+    return s.add(Shape().box((0, 0, 0), (1.1, 0.5, 0.5), IRON), (1.34, 0.3, 0.86), 20)
+
+
+def pump():
+    """Keeps the mains moving: a standing boiler with a fire door, a gauge, a hand wheel, and pipes that go down into the ground."""
+    s = Shape()
+    lathe(s, (0, 0, 0), [(1.25, -4.4), (1.25, 0.5), (1.05, 0.7), (1.05, 2.6), (1.15, 2.65), (1.15, 3.0), (1.05, 3.05), (1.05, 5.4), (1.2, 5.5), (1.2, 5.8), (0.8, 6.5), (0.34, 6.8), (0.34, 8.4), (0.5, 8.5), (0.5, 8.8)],
+          lambda i, k: (ASH, ASH, tone(OXIDE, 0.06), METAL, METAL, METAL, tone(IRON, 0.06), METAL, METAL, IRON, IRON, IRON, METAL, METAL)[i], 14)
+    slab(s, (-0.55, 0.55), (1.1, 2.1), (0.9, 1.2), IRON)
+    slab(s, (-0.36, 0.36), (1.3, 1.9), (1.18, 1.26), 0xC85A24)
+    band(s, (0.1, 4.3, 1.15), (0, 0, 1), 0.36, 0.3, METAL, 10)
+    slab(s, (0.06, 0.12), (4.25, 4.55), (1.28, 1.34), OXIDE)
+    for a in (-1, 1):
+        F.bar(s, [(a * 0.9, 3.8, 0), (a * 1.9, 3.8, 0), (a * 2.3, 3.4, 0), (a * 2.3, -2, 0)], 0.3, UMBER, 8)
+        band(s, (a * 2.3, 1.4, 0), (0, 1, 0), 0.42, 0.4, METAL, 8)
+    F.hoop(s, (2.3, 2.6, 0.62), 0.55, 0.14, 0.14, OXIDE, 10, pitch=90)
+    s.beam((2.3, 2.6, 0), (2.3, 2.6, 0.7), 0.16, METAL)
+    for a in (-0.4, 0.4):
+        s.beam((2.3 - a, 2.6 - abs(a), 0.69), (2.3 + a, 2.6 + abs(a), 0.69), 0.12, OXIDE)
+    return s
+
+
+def fill_lanes(kit, town):
+    """Something with a use in every second gap between the houses, against one wall, so that a player still gets past and has cover."""
+    for name, make in dict(SLAG_CART=slag_cart, COOLING_RACK=cooling_rack, PIG_STACK=pig_stack, PUMP=pump).items():
+        kit.mesh(f"CW_{name}", make(), smooth=32 if name == "PUMP" else None)
+    half = dict(SLAG_CART=1.4, COOLING_RACK=1.0, PIG_STACK=1.0, PUMP=1.35)
+    count = 0
+    for i, n in enumerate(lanes(town.plan["lots"])):
+        if count >= 30:
+            break
+        spots = [(-11.4, 1 if i % 2 else -1)] + ([(-20, -1 if i % 2 else 1)] if n["wide"] > 11 and i % 3 == 0 else [])
+        for j, (z, side) in enumerate(spots):
+            name = ("PIG_STACK", "COOLING_RACK", "PUMP")[(i + j) % 3] if n["wide"] < 10.4 else ("SLAG_CART", "PUMP", "COOLING_RACK", "PIG_STACK")[(i + j) % 4]
+            if n["wide"] - 2.8 - 2 * half[name] < 3.4:
+                name = "PIG_STACK"
+            if n["wide"] - 2.8 - 2 * half[name] < 3.4:  # too tight to get past it
+                continue
+            x = side * (min(n["wide"] / 2, 7) - 1.85 - half[name])  # off the wall by the depth of its stones
+            along = name != "SLAG_CART"
+            wide, deep = (1.0, 3.2) if along else (1.3, 2.4)
+            y = [ground(*lane_point(n, x + a * wide, z + b * deep)) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+            if max(y) - min(y) > 2.6:
+                continue
+            kit.place(f"CW_{name}", *lane_point(n, x, z), n["yaw"] + (-90 * side if along else 0), y=max(y) + 0.55)
+            count += 1
+    return count
+
+
+def furnish_yard(kit, town):
+    """Racks, pigs and carts round the casting beds before the forge."""
+    front, out = town.long - town.forge["deep"] / 2, 0
+    for name, e, n, r, spin in (("SLAG_CART", front - 34, 30, 3.4, 0), ("SLAG_CART", front - 34, -30, 3.4, 0), ("COOLING_RACK", front - 7, 33, 3.6, 180), ("COOLING_RACK", front - 7, -33, 3.6, 180), ("PIG_STACK", front - 38, 22, 3.2, 90), ("PIG_STACK", front - 38, -22, 3.2, 90)):
+        for d in sorted(((a, b) for a in range(-15, 16, 3) for b in range(-24, 25, 3)), key=lambda q: math.hypot(*q)):
+            p = town.at(e + d[0], n + d[1])
+            if town.free(p, r) and abs(town.across(p)) > 15 + r:
+                y = [ground(*(p + way(a) * r * 0.7)) for a in range(0, 360, 60)]
+                kit.place(f"CW_{name}", *p, face(town.axis) + spin, y=max(y) + 0.1)
+                town.take(p, r)
+                out += 1
+                break
+    return out
+
+
+def raise_gates(kit, town, lines):
+    """One hammer gate at the outer end of each street, past the last lot and square to the road."""
+    kit.mesh("CW_GATE", hammer_gate())
+    kit.mesh("CW_GATE_GLOW", gate_light(), solid=False, effect="Embers", emit=(0, 25, 0))
+    kit.fit("CW_GATE", "CW_GATE_GLOW")
+    lots, out = np.array([h["at"] for h in town.plan["lots"]]), []
+    for leg, half, _ in town.streets():
+        line, ahead = street_line(leg)
+        last = max(i for i, p in enumerate(line) if np.hypot(*(lots - p).T).min() < half + 34)
+        ends = [np.hypot(*(line - points[-1][[0, 2]]).T) for points in lines[1:]]  # the pipe of this street must have come down before
+        last = max(last, *(int(e.argmin()) + 18 for e in ends if e.min() < half + 20))
+        for k in range(last + 6, len(line) - 1):
+            across = np.array((-ahead[k][1], ahead[k][0]))
+            if all(town.free(line[k] + across * a * GATE_HALF, 7.6, road=-0.4) for a in (-1, 1)):
+                kit.place("CW_GATE", *line[k], face(ahead[k]), y=float(ground(*line[k])) + 0.4)
+                for a in (-1, 1):
+                    town.take(line[k] + across * a * GATE_HALF, 7.6)
+                out.append([round(float(v), 1) for v in line[k]])
+                break
+    print("GATES", out, "half road", [h for _, h, _ in town.streets()], flush=True)
 
 
 def chain(s, a, b, sag=0.0, size=0.6, link=1.7):
@@ -1196,18 +1485,22 @@ def wonders(kit, town, lines, at, ys, forge_y):
         if glow:
             light.add(glow, (p[0], y, p[1]), yaw)
     kit.mesh("CW_GREAT_ANVIL", great_anvil(), smooth=45)
-    kit.mesh("CW_GREAT_MAUL", maul(), solid=False, anim="Hover", smooth=45)
-    kit.fit("CW_GREAT_ANVIL", "CW_GREAT_MAUL", (0, 12.6, 0))
+    kit.mesh("CW_STEAM_FRAME", steam_frame(), smooth=32, effect="Steam", emit=(0, 49.6, 0))
+    kit.mesh("CW_TUP", tup(), solid=False, anim="Slam")
+    kit.fit("CW_GREAT_ANVIL", "CW_STEAM_FRAME")
+    kit.fit("CW_GREAT_ANVIL", "CW_TUP", (0, 9.1, 0))
     kit.mesh("CW_EMPTY_MOULD", mould())
     kit.mesh("CW_BOUND_STONE", bound_stone(), effect="Steam", emit=(0, 1, 0))
     kit.mesh("CW_HAMMER_ROW", hammer_row())
     kit.mesh("CW_STOP_HAND", stop_hand())
     placed = {}
-    for name, glow, e, n, r, spin in (("CW_GREAT_ANVIL", anvil_light(), 58, -66, 17, 0), ("CW_EMPTY_MOULD", mould_light(), 56, 66, 16, 0), ("CW_BOUND_STONE", bound_light(), 96, 118, 10.6, 0)):
+    for name, glow, e, n, r, spin in (("CW_GREAT_ANVIL", anvil_light(), 50, -66, 17, 0), ("CW_EMPTY_MOULD", mould_light(), 56, 66, 16, 0), ("CW_BOUND_STONE", bound_light(), 96, 118, 10.6, 0)):
         spot = find(e, n, r, 15 if name == "CW_BOUND_STONE" else 6)
         yaw = face(base - spot[0]) + spin if spot else 0
         stage(name, glow, spot, yaw)
         placed[name] = spot
+        if name == "CW_GREAT_ANVIL" and spot:
+            town.take(spot[0], 20)  # the steam hammer's gallery reaches further than the anvil
     spot = find(town.long - town.forge["deep"] / 2 - 6, 29, 4.6) or find(town.long - 50, -29, 4.6)
     stage("CW_HAMMER_ROW", None, spot, face(-town.axis))
     placed["CW_HAMMER_ROW"] = spot
@@ -1250,19 +1543,6 @@ def flag(s, x, z, r, color, high=0.16):
     return s.poly(pts, [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)] + [tuple(range(n, 2 * n))], [shade(c, 0.88)] * n + [shade(c, 1.1)])
 
 
-def banked(s, p, r, spread, high):
-    """Soil drawn up round the foot of something."""
-    n, pts = 10, []
-    for q, up in ((r + spread, -0.15), (r + spread * 0.45, high * 0.55), (r * 0.7, high)):
-        for k in range(n):
-            a = 2 * math.pi * k / n
-            w = q * rng.uniform(0.9, 1.1)
-            x, z = p[0] + math.sin(a) * w, p[1] + math.cos(a) * w
-            pts.append((x, float(ground(x, z)) + up, z))
-    faces = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(2) for k in range(n)]
-    return s.poly(pts, faces, [tone(SOIL, 0.07) for _ in faces])
-
-
 def tuft(s, x, z, size, bloom):
     """Ember grass: stiff ash-coloured blades, a few with a scorched tip."""
     y, n = float(ground(x, z)) - 0.15, int(rng.integers(4, 7))
@@ -1276,7 +1556,7 @@ def tuft(s, x, z, size, bloom):
 
 
 def earth(kit, town, at, placed):
-    """Kerbs that wander, loose stones, soil against every foot and tufts between them. All of it lies on the land's own surface."""
+    """What the wall has shed, and a few tufts. The streets and the square have their own paving, city_cinder_quay_streets."""
     grass, base = Shape(), float(ground(*town.centre))
 
     def clear(p, r=0.4):  # not inside a building, and not in the steps before it
@@ -1294,64 +1574,12 @@ def earth(kit, town, at, placed):
         shape.verts = [(a - town.centre[0], b - base, c - town.centre[1]) for a, b, c in shape.verts]
         kit.mesh(name, shape, solid=False)
         kit.place(name, *town.centre, 0, y=base)
-    for name, (leg, half, _) in zip(("CW_EARTH_NORTH", "CW_EARTH_SOUTH"), town.streets()):
-        s = Shape()
-        line, ahead = street_line(leg)
-        stop = min(len(line) - 2, 400)
-        for side in (-1, 1):
-            k = 40.0
-            while k < stop:
-                i = int(k)
-                n = np.array((-ahead[i][1], ahead[i][0])) * side
-                size = rng.uniform(1.3, 2.1)
-                p = line[i] + n * (half + 0.9 + 0.8 * math.sin(k * 0.09 + side) + rng.uniform(-0.3, 0.3))
-                if town.off_road(p) > -0.6 and paving(*p) < 3 and clear(p) and not standing(p, 0.6):  # a kerb only where the paving ends
-                    flag(s, *p, size, (ASH, STONE, BONE, PLUM)[int(rng.integers(4))], 0.34)
-                k += size * 2.3
-            for _ in range(round(stop / 7.5)):  # strays, thicker near the kerb
-                i = int(rng.integers(40, stop))
-                n = np.array((-ahead[i][1], ahead[i][0])) * side
-                p = line[i] + n * (half - 1 + rng.normal(0, 3.2))
-                if abs((p - line[i]) @ n - half) < 7 and clear(p) and not standing(p, 0.4):
-                    flag(s, *p, rng.uniform(0.5, 1.25), (ASH, STONE, BONE)[int(rng.integers(3))], 0.13)
-            for _ in range(round(stop / 26)):
-                i = int(rng.integers(40, stop))
-                n = np.array((-ahead[i][1], ahead[i][0])) * side
-                p = line[i] + n * (half + rng.uniform(2, 5.4))
-                if town.off_road(p) > 1 and clear(p, 0.8):
-                    tuft(grass, *p, rng.uniform(0.7, 1.25), rng.random() < 0.35)
-        lay(name, s)
-    s = Shape()
-    for p, r in town.used:  # soil and stones at the foot of every claw, lamp, horn and seat
-        if r == PATH:
-            continue
-        p = np.array(p)
-        if r in (3.6, 6, 1.6) or r == 5:
-            banked(s, p, r * 0.86, 1 + r * 0.35, 0.35 + r * 0.1)
-        for _ in range(2 if r < 3 else 4):
-            q = p + way(rng.uniform(0, 360)) * (r * 1.12 + rng.uniform(0.5, 2.2))
-            if town.off_road(q) > 0.5 and clear(q):
-                (tuft(grass, *q, rng.uniform(0.7, 1.4), rng.random() < 0.4) if rng.random() < 0.5 else flag(s, *q, rng.uniform(0.6, 1.4), (ASH, STONE, UMBER)[int(rng.integers(3))], 0.2))
-    front = town.long - town.forge["deep"] / 2
-    for _ in range(80):  # stepping stones from the square to the forge and to each story
-        e, n = rng.uniform(CROWD - 1, front - 9), rng.normal(0, 7)
-        p = town.at(e, n)
-        if abs(n) < 15:
-            flag(s, *p, rng.uniform(0.7, 1.9), (ASH, STONE, BONE, UMBER)[int(rng.integers(4))], 0.17)
-    for name in ("CW_GREAT_ANVIL", "CW_EMPTY_MOULD", "CW_BOUND_STONE"):
-        if placed.get(name):
-            q = np.array(placed[name][0])
-            start = town.centre + (q - town.centre) / np.hypot(*(q - town.centre)) * (CROWD + 1)
-            run = float(np.hypot(*(q - start)))
-            for t in np.arange(0, max(run - 8, 1), 2.6) if name != "CW_EMPTY_MOULD" else ():  # there the footprints lead
-                p = start + (q - start) / run * t + rng.normal(0, 0.9, 2)
-                if not standing(p, 0) or np.hypot(*(p - q)) < 16:
-                    flag(s, *p, rng.uniform(0.9, 1.6), (BONE, ASH, STONE)[int(rng.integers(3))], 0.2)
-            for a in range(0, 360, 45):
-                p = q + way(a + rng.uniform(-8, 8)) * (heavy and rng.uniform(10, 15))
-                if clear(p) and town.off_road(p) > 1:
-                    tuft(grass, *p, rng.uniform(0.8, 1.5), a % 90 == 0)
-    lay("CW_EARTH_SQUARE", s)
+    for p, r in town.used:  # a few stiff tufts where the paving stops
+        if r != PATH:
+            for _ in range(2 if r < 3 else 4):
+                q = np.array(p) + way(rng.uniform(0, 360)) * (r * 1.12 + rng.uniform(0.5, 2.2))
+                if town.off_road(q) > 0.5 and clear(q) and paving(*q) < -1:
+                    tuft(grass, *q, rng.uniform(0.7, 1.4), rng.random() < 0.4)
     s = Shape()
     for i, p in enumerate(at):  # the wall has shed pieces of itself on both sides
         out = (p - town.centre) / np.hypot(*(p - town.centre))
@@ -1388,7 +1616,7 @@ def raise_forge(kit, town):
                               ("GALLERY", gallery(), {}), ("GALLERY_STAIR", gallery_stair(), {}), ("SEAMS_GLOW", seams(deep), dict(solid=False, effect="Glow", emit=(0, 20, 0)))):
         kit.mesh(f"CW_FORGE_{name}", shape, **more)
     kit.mesh("CW_HAMMER", hammer())
-    kit.mesh("CW_HAMMER_HEAD", hammer_head(), solid=False, anim="Hover")
+    kit.mesh("CW_HAMMER_HEAD", hammer_head(), solid=False, anim="Slam")
     kit.fit("CW_HAMMER", "CW_HAMMER_HEAD", (0, 5.4, 0))
 
     def put(name, at=(0, 0, 0), yaw=0.0, scale=1.0):
@@ -1405,7 +1633,7 @@ def raise_forge(kit, town):
         put("CW_FORGE_CHIMNEY", (x, 0, -26.6), scale=k)
     put("CW_FORGE_DOOR", (-DOOR - 0.9, 0, 27), 83)
     put("CW_FORGE_DOOR", (DOOR + 0.9, 0, 27), 97)
-    for x, z, turned in ((-19.8, 11, 90), (-19.8, -9.6, 90), (12, 22.4, 180)):
+    for x, z, turned in ((-19.8, 11, 90), (-19.8, -9.6, 90), (13.6, 13.6, 180)):
         put("CW_HAMMER", (x, 0, z), turned)
     # Steps down to the square, as many as its ground asks for.
     front = [turn((x, 0, z), f["yaw"]) for x in (-14, 0, 14) for z in (36, 39, 42)]
@@ -1468,18 +1696,15 @@ def raise_square(kit, town, forge_y):
     kit.mesh("CW_BED_GLOW", bed_light(), solid=False, anim="Flicker", effect="Embers")
     kit.fit("CW_BED", "CW_BED_GLOW")
     kit.mesh("CW_CRANE", crane())
-    kit.mesh("CW_CRANE_POT", slag_pot(), solid=False, anim="Sway", smooth=32)
-    kit.fit("CW_CRANE", "CW_CRANE_POT", (0, 32, JIB))
-    yaw, ends = face(town.axis), []
+    yaw = face(town.axis)
     for side in (-1, 1):
         p, q = town.at(front - 20, side * 24), town.at(front - 20, side * (24 + JIB))
         under = [ground(*town.at(front - 20 + e, side * 24 + n)) for e in (-10, 0, 10) for n in (-5, 5)]
         kit.place("CW_BED", *p, yaw, y=max(under) + 0.1)
         kit.place("CW_CRANE", *q, face(p - q), y=float(ground(*q)))
         town.take(p, 11)
-        town.take(q, 6)
-        ends.append(((front + 1, side * 17), (front - 9.4, side * 24)))
-    stones, light = pavement(town.centre, base, town.axis, ends)
+        town.take(q, 9.5)  # and its counterweight behind it
+    stones, light = pavement(town.centre, base)
     kit.mesh("CW_PAVEMENT", stones, solid=False)
     kit.mesh("CW_PAVEMENT_GLOW", light, solid=False, anim="Pulse")
     for name in ("CW_PAVEMENT", "CW_PAVEMENT_GLOW"):
@@ -1515,7 +1740,7 @@ def run_pipes(kit, town, heart, forge_y):
             alive(light, CLAW, foot, middle[1] - PIPE_UP * big, face(np.array((middle[0], middle[2])) - foot), big)
             town.take(foot, 5)
             break
-    lines.append([mouth, middle, heart - d * 8])
+    lines.append([mouth, middle, heart - d * CAGE])
     for leg, half, _ in town.streets():
         claws, line, ahead = claws_along(town, leg, half)
         points = [heart]
@@ -1528,7 +1753,7 @@ def run_pipes(kit, town, heart, forge_y):
                 hang = foot + way(face(over - foot)) * 8
                 kit.place("CW_BANNER", *hang, face(over - foot) + 90, y=y + 34)
             count += 1
-        points[0] = heart + (points[1] - heart) / np.linalg.norm(points[1] - heart) * 8
+        points[0] = heart + (points[1] - heart) / np.linalg.norm(points[1] - heart) * CAGE
         # The end: the first free place beside the road past the last claw.
         k0, side0 = claws[-1][0], claws[-1][1]
         for k, side in ((k, s) for k in range(k0 + 16, len(line)) for s in (-side0, side0)):
@@ -1601,12 +1826,14 @@ def main():
     at, ys = raise_wall(kit, town)
     heart = raise_square(kit, town, forge_y)
     claws, lines = run_pipes(kit, town, heart, forge_y)
+    raise_gates(kit, town, lines)
     placed = wonders(kit, town, lines, at, ys, forge_y)
+    goods, yard = fill_lanes(kit, town), furnish_yard(kit, town)
     seats, lamps = furnish(kit, town)
     earth(kit, town, at, placed)
     kit.free(*[m for m in kit.meshes if m not in ("CW_LAMP", "CW_WARM_SEAT", "CW_WELLHEAD")])
     print("STORIES", {k: [round(float(v), 1) for v in (*p, h)] for k, (p, h) in ((k, v) for k, v in placed.items() if v)}, flush=True)
-    print("STANDING", dict(claws=claws, seats=seats, lamps=lamps, forge_floor=round(forge_y, 2), heart=[round(float(v), 1) for v in heart], wall=[round(y, 2) for y in ys]), flush=True)
+    print("STANDING", dict(yard=yard, goods=goods, claws=claws, seats=seats, lamps=lamps, forge_floor=round(forge_y, 2), heart=[round(float(v), 1) for v in heart], wall=[round(y, 2) for y in ys]), flush=True)
     views(kit, town, forge_y, at, ys, lines, placed)
     kit.finish()
 

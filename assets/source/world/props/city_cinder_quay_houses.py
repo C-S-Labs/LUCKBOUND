@@ -12,6 +12,7 @@ ground lies there all come from continent/cinder_quay.json and the land itself.
 import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
+import fittings as F
 from prop_tools import ROOT, Set, Shape, ground, turn
 from palettes import TOWNS
 from sculpt_tools import mix as blend
@@ -26,9 +27,11 @@ COAL, COPPER, RUST, UMBER = P["ROOFS"]
 COPPER, RUST = blend(COPPER, COAL, 0.56), blend(RUST, COAL, 0.5)
 ORANGE, TEAL = blend(P["ACCENT"][0], WOOD, 0.4), blend(P["ACCENT"][1], COAL, 0.5)
 BRASS = blend(BRASS, FOOT, 0.52)
+STEEL = 0x77777C
 PANE = 0xE07A2C  # firelight on a pane that is not Neon
 IRON = 0x4A4448  # pipes and machine frames, a little lighter than COAL so that they stand off a dark wall
 WIDE, DEPTH, HIGH, HEAD = 38, 29.7, 22.5, 16.5  # the shell: width, depth, wall height, and the room to pass under its lintel
+PAVED = 0.75  # a forecourt lies this far over the land: the streets' stones rise 0.6
 SMALL = 28 / WIDE  # the shell on a 28 stud lot: its beams are then 16 studs up
 MID = -DEPTH / 2
 SIGN_Y = 25.3  # middle of the round frame over a front
@@ -281,6 +284,105 @@ def terrace():
     return s
 
 
+# ---------------------------------------------------------------- between two houses
+def lanes(lots):
+    """The gaps between neighbours that face the same street: at(x, z) is a point across and along the gap (z = 0 at the fronts, inside is
+    negative), wide the clear width between the walls, back where the shorter house ends."""
+    out = []
+    for i, q in enumerate(lots):
+        a = math.radians(q["yaw"])
+        u, f, best = np.array((math.cos(a), -math.sin(a))), np.array((math.sin(a), math.cos(a))), None
+        for r in lots:
+            if r is q or abs((q["yaw"] - r["yaw"] + 180) % 360 - 180) > 12:
+                continue
+            d = np.array(r["at"]) - q["at"]
+            step, gap = d @ f + (r["deep"] - q["deep"]) / 2, d @ u - (q["wide"] + r["wide"]) / 2
+            if d @ u > 0 and abs(step) < 10 and gap < 29 and (best is None or gap < best[0]):
+                best = gap, step, r
+        if best:
+            gap, step, r = best
+            front, back_ = min(0, step), max(-q["deep"], step - r["deep"])
+            foot = np.array(q["at"]) + u * (q["wide"] + gap) / 2 + f * (q["deep"] / 2 + front)
+            out.append(dict(foot=foot, u=u, f=f, yaw=q["yaw"], wide=gap + 0.5, back=back_ - front, fall=abs(q["high"] - r["high"])))
+    return out
+
+
+def lane_point(n, x, z):
+    return n["foot"] + n["u"] * x + n["f"] * z
+
+
+def lane_ground(n, x, z, half=0.6, deep=0.6):
+    return max(ground(*lane_point(n, x + a * half, z + b * deep)) for a in (-1, 0, 1) for b in (-1, 0, 1))
+
+
+def lane_gate(half):
+    """Stands in a gap between two houses: grown posts, a riveted girder that carries the mains across, a lamp in a cage, and an iron leaf that
+    was swung in against the wall and never closed since. The way through stays open."""
+    s = Shape()
+    for a in (-1, 1):
+        column(s, a * (half - 0.75), 0, 0.85, -12, 11.2, STONE, (0.1, 0.1))
+        column(s, a * (half - 0.6), 1.1, 0.6, -12, 3.4 + a, ASH, (0.2, 0.3))
+        for y in (2.2, 8.4):
+            tube(s, [(a * (half - 0.75), y, 0), (a * (half - 0.75), y + 0.5, 0)], 1.0, BRASS, 6)
+        s.hull([(a * x, y, z) for x, y in ((half - 1.4, 8.2), (half - 1.4, 10.4), (half - 3.0, 10.4)) for z in (-0.3, 0.3)], IRON)
+    for z in (-0.6, 0.42):
+        block(s, (-half, half), (10.3, 12.1), (z, z + 0.18), IRON, "lr")
+    for y in (10.1, 12.05):
+        block(s, (-half, half), (y, y + 0.24), (-0.85, 0.85), shade(IRON, 1.2), "lr")
+    for x in np.linspace(-half + 1.2, half - 1.2, 4):
+        block(s, (x - 0.14, x + 0.14), (10.35, 12.05), (0.6, 0.8), shade(IRON, 0.85), "ktb")
+        stud(s, x + 0.6, 11.2, 0.6, 0.17)
+    for y, z, q, c in ((13.0, 0.35, 0.55, IRON), (12.75, -0.62, 0.34, blend(COPPER, IRON, 0.3)), (14.0, -0.2, 0.34, RUST)):  # the mains
+        tube(s, [(-half - 0.2, y, z), (half + 0.2, y, z)], q, c, 6, False)
+        flange(s, (half * (0.4 if q > 0.4 else -0.35), y, z), (1, 0, 0), q * 1.45, 0.36)
+    wheel_(s, -half * 0.35, 13.0, 0.75, 0.62)
+    s.beam((0, 10.1, 0), (0, 9.4, 0), 0.14, COAL)  # the lamp
+    F.turned(s, (0, 7.7, 0), [(0.3, 0), (0.5, 0.15), (0.36, 0.2), (0.36, 1.3), (0.66, 1.35), (0.15, 1.8)], lambda i, k: (IRON, IRON, PANE, IRON, COAL)[i], 6)
+    x = -half + 1.75  # the leaf, against the left-hand wall
+    for y in (0.6, 3.9, 7.4):
+        block(s, (x - 0.1, x + 0.1), (y, y + 0.3), (-4.4, -0.7), RUST)
+    for k in range(5):
+        z = -0.95 - k * 0.82
+        s.poly([(x + q, y, z + w) for y in (0.35, 8.1 - 0.12 * abs(k - 2.5)) for q, w in ((-0.08, 0), (0.08, -0.09), (0.08, 0.09))] + [(x, 8.8 - 0.12 * abs(k - 2.5), z)], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 6), (4, 5, 6), (5, 3, 6)], IRON)
+    return s
+
+
+def lane_wall():
+    """Closes a wide gap at the height of a chest: plates between grown posts, 5.6 across. Good to shoot over."""
+    s = Shape()
+    for x, h in ((-2.7, 5.0), (2.7, 4.4)):
+        column(s, x, 0, 0.8, -6, h, STONE, (0.3, 0.3))
+        column(s, x * 0.8, -0.85, 0.6, -6, h - 1.6, ASH, (0.2, -0.3))
+    block(s, (-2.6, 2.6), (-6, 3.3), (-0.42, 0.42), shade(SLATE, 0.8), "blr")
+    for yaw in (0, 180):
+        one = Shape()
+        for k in range(2):
+            boss(one, rect(-1.95 + k * 1.98, k * 1.98 - 0.05, 0.4, 3.0), 0.42, 0.62, tone(SLATE, 0.1), 0.02)
+            for a in (-1.6, -0.4):
+                stud(one, a + k * 1.98, 2.6, 0.62)
+        block(one, (-2, 2), (-3, 0.35), (0.42, 0.75), tone(STONE), "kb")
+        s.add(one, (0, 0, 0), yaw)
+    for k in range(3):
+        F.block(s, (-1.35 + k * 1.35, 3.28, 0), (1.32, 0.5, 1.25), tone(ASH, 0.1), 0.1)
+    return s
+
+
+def set_lanes(kit, lots):
+    """Gates in the narrow gaps, low walls with a way through in the wide ones."""
+    for n in lanes(lots):
+        w = n["wide"]
+        if w < 14.6 and n["fall"] > 7:
+            continue  # one roof lies as low as the other's floor: a girder would run into it
+        if w < 14.6:
+            name, made = ("CH_LANE_GATE", 8.6) if w < 10.4 else ("CH_LANE_GATE_WIDE", 12.4)
+            y = max(ground(*lane_point(n, a, -1.6)) for a in (-w / 2 + 1, 0, w / 2 - 1)) + 0.1
+            kit.place(name, *lane_point(n, 0, -1.6), n["yaw"], y=y, scale=round(w / made, 4))
+            continue
+        for a in (-1, 1):
+            x = a * (w / 2 - 3.1)
+            kit.place("CH_LANE_WALL", *lane_point(n, x, -2), n["yaw"] + (180 if a < 0 else 0), y=lane_ground(n, x, -2, 2, 0.4) - 0.1)
+
+
 # ---------------------------------------------------------------- the shell
 def base():
     s = Shape()
@@ -295,18 +397,137 @@ def base():
     return s
 
 
-def side(low, high, trim):
-    """The same on both faces, so one mesh serves both ends. At its front a basalt rib has been told to climb and curl over the eave."""
+def stud(s, x, y, z, r=0.16, color=None):
+    """A rivet head on a wall that faces +Z."""
+    return s.poly([(x - r, y - r, z), (x + r, y - r, z), (x + r, y + r, z), (x - r, y + r, z), (x, y, z + r * 0.8)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], color or shade(IRON, 1.5))
+
+
+def wedge(s, x, half, y, z, out, color):
+    """A bracket on a wall that faces +Z: how far it stands out at its foot and at its head. No back."""
+    p = [(x + a * half, b, q) for a in (-1, 1) for b, q in ((y[0], z), (y[0], z + out[0]), (y[1], z + out[1]), (y[1], z))]
+    return s.poly(p, [(1, 5, 6, 2), (0, 1, 2, 3), (4, 7, 6, 5), (2, 6, 7, 3), (0, 4, 5, 1)], [color, shade(color, 0.85), shade(color, 0.85), shade(color, 1.25), shade(color, 0.7)])
+
+
+def post(s, x, y0, y1, z, out=0.95, wide=0.6):
+    """A rolled iron buttress on a wall that faces +Z: shoe, web, flange and a splayed head. Its hidden faces are left out."""
+    block(s, (x - wide * 0.6, x + wide * 0.6), (y0, y1), (z, z + out - 0.2), shade(IRON, 0.7), "btkf")
+    block(s, (x - wide, x + wide), (y0, y1), (z + out - 0.2, z + out), IRON, "btk")
+    for y in np.arange(y0 + 2.6, y1 - 2, 5.4):
+        stud(s, x, y, z + out, 0.17)
+    for a, b, k in ((y0, y0 + 1.3, 0.85), (y1 - 1.1, y1, 1.15)):
+        wedge(s, x, wide + 0.32, (a, b), z, (out + 0.32, out + 0.12) if k < 1 else (out + 0.1, out + 0.5), shade(IRON, k))
+    return s
+
+
+def wheel_(s, x, y, z, r=0.85, color=RUST):
+    """A valve's hand wheel, standing off the wall on its spindle."""
+    hoop_(s, (x, y, z + 0.55), r, 0.2, color, 8)
+    for k in (0, 1):
+        block(s, (x - r * (0.85, 0.09)[k], x + r * (0.85, 0.09)[k]), (y - r * (0.09, 0.85)[k], y + r * (0.09, 0.85)[k]), (z + 0.6, z + 0.7), color, "klrtb")
+    return tube(s, [(x, y, z), (x, y, z + 0.8)], 0.2, BRASS, 4)
+
+
+def cladding(s, x, high, z, low, upper, trim, bays, main=9.3, stones=True):
+    """The outer face of a wall, sized to someone who walks past it: grown stone at the foot, bolted plates up to the hand, a magma main in
+    brackets over the head, brick under the eave, and in every bay one thing with a use. bays names them: WINDOW, VENT, HATCH, DUCT, DOOR."""
+    edge = np.linspace(x[0] + 0.7, x[1] - 0.7, len(bays) + 1)
+    if stones:
+        cx = x[0]
+        while cx < x[1] - 0.6:  # half columns, their heads broken
+            r = min(rng.uniform(0.95, 1.4), (x[1] - cx) / 2)
+            m, h, d, c = cx + r, rng.uniform(1.0, 2.7), rng.uniform(0.5, 0.95), tone((STONE, STONE, ASH, SLATE)[rng.integers(4)], 0.1)
+            if not any(b == "DOOR" and abs(m - (edge[i] + edge[i + 1]) / 2) < 3.2 for i, b in enumerate(bays)):
+                p = [(m + a, y, q) for y, k in ((-1.2, 0), (h, 1)) for a, q in ((-r, z), (-r * 0.5, z + d), (r * 0.5, z + d), (r, z))]
+                p[5], p[6] = (p[5][0], h - 0.25, p[5][2]), (p[6][0], h - 0.4, p[6][2])
+                s.poly(p, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (4, 5, 6, 7)], [shade(c, 0.88), c, shade(c, 0.94), shade(c, 1.3)])
+            cx += r * 2
+    for b in edge:
+        post(s, b, 0.1, high - 0.3, z)
+    for a, b, what in zip(edge, edge[1:], bays):
+        m, w = (a + b) / 2, b - a
+        for j, (y0, y1) in enumerate(((0.3, 4.5), (4.65, main - 1.1))):  # plates, lapped and bolted
+            n = 1 if j == 0 and what != "DOOR" else 2
+            for k in range(n):
+                l, r = a + 0.7 + (w - 1.4) * k / n + 0.06, a + 0.7 + (w - 1.4) * (k + 1) / n - 0.06
+                if what == "DOOR":
+                    l, r = (l, m - 3) if k == 0 else (m + 3, r)
+                q = z + rng.uniform(0.14, 0.34)
+                boss(s, rect(l, r, y0, y1), z, q, tone(low, 0.09), 0.02)
+                for u in (l + 0.4, r - 0.4) if j else ():
+                    stud(s, u, y1 - 0.45, q, 0.19)
+        skip = (lambda u, v, m=m: abs(u - m) < 2.5 and main + 2.6 < v < main + 9) if what in ("WINDOW", "DOOR") else (lambda u, v, m=m: abs(u - m) < 1.6) if what == "DUCT" else None
+        tiles(s, (a + 0.6, b - 0.6), (main + 1.6, high - 1.4), z, max(3, round((high - main - 3) / 2.1)), 3, upper, 0.13, skip)
+        if what in ("WINDOW", "DOOR"):  # a deep furnace window: jambs, a sill to lean on, bars, a hood
+            y = main + 3.4
+            pane(s, rect(m - 1.5, m + 1.5, y, y + 4.6), z + 0.08)
+            for k in (-1, 1):
+                block(s, tuple(sorted((m + k * 1.45, m + k * 2.15))), (y - 0.5, y + 5.2), (z, z + 0.9), shade(ASH, 1.1), "kb")
+            block(s, (m - 2.5, m + 2.5), (y - 1.1, y - 0.3), (z, z + 1.25), CLAY, "k")
+            for k in (-0.55, 0.55):
+                block(s, (m + k - 0.11, m + k + 0.11), (y - 0.3, y + 4.7), (z + 0.35, z + 0.53), COAL, "kbt")
+            block(s, (m - 1.5, m + 1.5), (y + 2.1, y + 2.35), (z + 0.3, z + 0.6), COAL, "klrb")
+            visor(s, m, 2.7, y + 4.8, z, 1.5, 1.7, trim)
+        if what == "VENT":  # slats over a dark throat, and what it has breathed out
+            pane(s, rect(m - 1.7, m + 1.7, 3.2, 6.8), z + 0.4, 0x141112)
+            for y0, y1 in ((2.8, 3.3), (6.7, 7.2)):
+                block(s, (m - 2.1, m + 2.1), (y0, y1), (z, z + 0.85), IRON, "k")
+            for k in (-1, 1):
+                block(s, tuple(sorted((m + k * 1.65, m + k * 2.1))), (3.3, 6.7), (z, z + 0.85), IRON, "kbt")
+            for k in range(4):
+                y = 3.45 + k * 0.84
+                s.poly([(m - 1.65, y + 0.5, z + 0.42), (m + 1.65, y + 0.5, z + 0.42), (m + 1.65, y, z + 0.8), (m - 1.65, y, z + 0.8)], [(0, 3, 2, 1), (0, 1, 2, 3)], [shade(trim, 1.1), shade(trim, 0.7)])
+        if what == "HATCH":  # coal goes in here: a chute with a lid on hinges
+            boss(s, rect(m - 1.8, m + 1.8, 1.2, 5.4), z, z + 0.6, shade(BRASS, 0.9), 0.03)
+            s.hull([(m + k * 1.45, y, z + q) for k in (-1, 1) for y, q in ((1.6, 0.6), (4.9, 0.6), (1.6, 1.15), (4.7, 0.8))], RUST)
+            for k in (-0.9, 0.9):
+                wedge(s, m + k, 0.15, (1.7, 5.2), z + 0.6, (0.62, 0.3), IRON)
+            block(s, (m - 0.6, m + 0.6), (2.1, 2.3), (z + 1.0, z + 1.35), shade(BRASS, 1.2), "k")
+        if what == "DUCT":  # out of the wall, up, and away over the eave
+            tube(s, [(m, main + 3.2, z), (m, main + 3.2, z + 0.9), (m, main + 4.2, z + 1.25), (m, high + 1.4, z + 1.25)], 0.72, IRON, 6, False)
+            for y in (main + 5, high - 1.6):
+                flange(s, (m, y, z + 1.25), (0, 1, 0), 0.98, 0.45)
+            for y in (main + 7.6, high - 3.4):
+                block(s, (m - 1.15, m + 1.15), (y, y + 0.35), (z, z + 1.0), COAL, "k")
+        if what == "DOOR":  # the way out to the yard, in a player's size
+            boss(s, [(m - 2.9, 0.05), (m + 2.9, 0.05), (m + 2.9, 7.6), (m + 1.9, 8.9), (m - 1.9, 8.9), (m - 2.9, 7.6)], z, z + 0.6, shade(ASH, 1.05), 0.02)
+            for k in range(4):
+                boss(s, rect(m - 2.3 + k * 1.15 + 0.04, m - 1.15 + k * 1.15 - 0.04, 0.15, 7.7 + (0.35 if k in (1, 2) else 0)), z + 0.6, z + 0.78, tone(WOOD, 0.12), 0.02)
+            for y in (1.5, 6.3):
+                block(s, (m - 2.2, m + 1.5), (y, y + 0.42), (z + 0.75, z + 0.92), BRASS, "k")
+            hoop_(s, (m + 1.6, 3.9, z + 0.8), 0.36, 0.12, shade(BRASS, 1.3), 8)
+            visor(s, m, 3.4, 8.9, z, 1.2, 1.9, trim)
+    # The main over the head, in brackets, with a valve where a hand reaches it.
+    for y, r, c in ((main, 0.42, IRON), (main + 0.95, 0.27, blend(COPPER, IRON, 0.3))):
+        tube(s, [(x[0] + 0.2, y, z + 1.32), (x[1] - 0.2, y, z + 1.32)], r, c, 5)
+    for b in edge:
+        block(s, (b - 0.2, b + 0.2), (main - 0.75, main - 0.42), (z + 0.9, z + 1.85), COAL, "k")
+    flange(s, (edge[-2] + 1.6, main, z + 1.32), (1, 0, 0), 0.62, 0.4)
+    v = edge[1] + 1.9
+    tube(s, [(v, main, z + 1.32), (v, 4.9, z + 1.32), (v, 4.3, z + 0.2)], 0.3, IRON, 5, False)
+    flange(s, (v, 7.4, z + 1.32), (0, 1, 0), 0.5, 0.4)
+    wheel_(s, v, 5.9, z + 1.2, 0.7)
+    block(s, (x[0] + 0.1, x[1] - 0.1), (high - 1.3, high - 0.5), (z, z + 0.5), trim, "k")
+    for u in np.arange(x[0] + 2.2, x[1] - 1, 4.8):  # corbels under the eave
+        wedge(s, u, 0.36, (high - 2.3, high - 0.5), z, (0.1, 1.15), shade(ASH, 0.9))
+    return s
+
+
+def side(low, high, trim, out):
+    """One end of the shell. Its inner face is plain, for shelves to stand at; the outer one is dressed for the lane beside it. At its front
+    a basalt rib has been told to climb and curl over the eave. out: 1 for the end at +X, -1 for the other."""
     s = Shape()
     block(s, (-0.5, 0.5), (0.02, HIGH - 0.03), (-29.1, -0.7), shade(low, 0.72), "bt")
     for f in (-1, 1):
         one = Shape()
         x = (0.9, 28.9) if f > 0 else (-28.9, -0.9)
-        for k in range(2):
-            a, b = (x[0] + 14 * (k + q) for q in (0.012, 0.988))
-            boss(one, rect(a, b, 0.4, 8.5), 0.5, 0.5 + rng.uniform(0.25, 0.42), tone(low), 0.03)
-        tiles(one, x, (9.8, HIGH - 0.4), 0.5, 3, 4, high)
-        block(one, (x[0] + 0.1, x[1] - 0.1), (8.7, 9.7), (0.5, 0.9), trim, "klr")
+        if f == out:
+            cladding(one, x, HIGH, 0.5, low, high, trim, ("WINDOW", "DUCT", "HATCH") if low == BRICK else ("VENT", "WINDOW", "DUCT"))
+        else:
+            for k in range(4):
+                a, b = (x[0] + 7 * (k + q) for q in (0.012, 0.988))
+                pane(one, rect(a, b, 0.4, 8.5), 0.5 + rng.uniform(0.2, 0.36), tone(low))
+            tiles(one, x, (9.8, HIGH - 0.4), 0.5, 4, 4, high)
+            block(one, (x[0] + 0.1, x[1] - 0.1), (8.7, 9.7), (0.5, 0.9), trim, "klr")
         s.add(one, (0, 0, 0), 90 * f)
     tube(s, [(0, -1.5, 0.35), (0, 14, 0.35), (0, 24, 1.8), (0, 30, 2.7), (0, 34, 0.9)], [1.1, 0.95, 0.9, 0.6, 0.03], [STONE, tone(STONE), shade(STONE, 1.15), PALE], 5, False)
     return column(s, 0, -1.6, 0.98, -1.5, 18, STONE, (0.1, 0.5))
@@ -318,13 +539,8 @@ def back():
     tiles(s, (-17.3, 17.3), (0.5, 12), -28.3, 2, 4, ASH, 0.07)
     block(s, (-17.4, 17.4), (12.3, 13.3), (-28.3, -27.8), COPPER, "klr")
     one = Shape()  # the outer face: many of these backs look onto a lane
-    tiles(one, (-17.4, 17.4), (0.4, 12), 29.1, 2, 4, SLATE, 0.09, lambda x, y: abs(x) < 3)
-    tiles(one, (-17.4, 17.4), (12.4, HIGH - 0.5), 29.1, 2, 5, CLAY, 0.1)
-    boss(one, rect(-4.2, 4.2, 0.4, 12), 29.1, 29.7, BRICK, 0.06)
-    for y in (3, 5.6, 8.2):
-        pane(one, rect(-2.6, 2.6, y, y + 1.5), 29.82, COAL)
-    column(one, -17.9, 29.2, 1.1, -1.5, 24, STONE, (0.3, 0.5))
-    tube(one, [(9, -1, 30.1), (9, 12, 30.1), (6.5, 15.5, 30.1), (6.5, HIGH + 3, 30.1)], 0.75, IRON, 5, False)
+    cladding(one, (-17.4, 17.4), HIGH, 29.1, SLATE, CLAY, COPPER, ("HATCH", "DOOR", "VENT"))
+    column(one, -18.3, 29.2, 1.1, -1.5, 24, STONE, (0.3, 0.5))
     return s.add(one, (0, 0, 0), 180)
 
 
@@ -682,46 +898,176 @@ def glow_box(s, x, y, z):
     return slab(s, x, y, z, LIGHT)
 
 
-def smith():
-    """A magma hearth under a copper hood, and a drop hammer over its anvil."""
-    s = Shape()
-    basalt(s, 8, -18.4, -26.6, 0.02, 4.4, 5, 3, cap=DEEP, bump=0.5)
+def tub(s, at, r=1.1, high=2.4, inside=0x2C4A4C):
+    """A riveted iron tub with something in it; thriftier than a barrel of staves."""
+    F.turned(s, at, [(r * 0.92, 0.02), (r, 0.3), (r, high - 0.35), (r * 1.09, high - 0.3), (r * 1.09, high), (r * 0.9, high), (r * 0.88, high - 0.3)], lambda i, k: (COAL, tone(IRON, 0.1), BRASS, BRASS, shade(BRASS, 1.2), COAL)[i], 12)
+    return s.poly([(at[0] + math.sin(a) * r * 0.9, at[1] + high - 0.24, at[2] + math.cos(a) * r * 0.9) for a in np.arange(10) * math.pi / 5], [tuple(range(10))], inside)
+
+
+def bench(s, at, yaw=0, wide=6.0):
+    """A bench at the height of a hand, with a vise, a drawer and a shelf of offcuts under it."""
+    one, high = Shape(), F.SIZE["bench"]
+    F.block(one, (0, high - 0.36, 0), (wide, 0.36, 2.0), tone(WOOD, 0.05), 0.07)
+    for x in (-wide / 2 + 0.4, wide / 2 - 0.4):
+        for z in (-0.72, 0.72):
+            block(one, (x - 0.2, x + 0.2), (0.02, high - 0.36), (z - 0.2, z + 0.2), IRON, "bt")
+    block(one, (-wide / 2 + 0.3, wide / 2 - 0.3), (0.7, 0.85), (-0.8, 0.8), shade(WOOD, 0.8), "b")
+    block(one, (-1.1, 0.9), (high - 0.95, high - 0.4), (0.2, 0.95), tone(WOOD, 0.1), "tk")
+    for x, w in ((-2.1, 0.9), (0.9, 1.4)):
+        F.block(one, (x, 0.86, 0), (w, 0.6, 0.9), tone(IRON, 0.1), 0.07)
+    F.block(one, (wide / 2 - 0.9, high, 0.75), (0.75, 0.55, 0.5), IRON, 0.07)
+    F.block(one, (wide / 2 - 0.9, high - 0.1, 1.25), (0.75, 0.65, 0.3), shade(IRON, 1.2), 0.07)
+    F.bar(one, [(wide / 2 - 0.9, high + 0.1, 1.4), (wide / 2 - 0.9, high + 0.1, 1.85)], 0.09, STEEL, 5)
+    return s.add(one, at, yaw)
+
+
+def tool_rail(s, at, yaw=0, count=6, long=5.2):
+    """Tongs, hammers and hooks hung on a flat bar, where a hand can take them. at is the middle of the bar, on the wall."""
+    one = Shape()
+    for y in (0, -1.5):
+        block(one, (-long / 2, long / 2), (y, y + 0.28), (0, 0.22), WOOD, "k")
+    for k in range(count):
+        x, high = -long / 2 + 0.5 + (long - 1) * k / (count - 1), 1.8 + 0.4 * (k * 7 % 3)
+        one.beam((x, 0.2, 0.4), (x, -high, 0.4), 0.15, STEEL if k % 3 == 1 else WOOD)
+        if k % 3 == 0:
+            F.block(one, (x, -high - 0.3, 0.42), (0.9, 0.42, 0.42), IRON, 0.05)
+        elif k % 3 == 1:  # tongs: a second arm and a jaw
+            one.beam((x + 0.32, 0.1, 0.42), (x, -high * 0.6, 0.42), 0.13, STEEL)
+            F.bar(one, [(x, -high * 0.6, 0.42), (x - 0.22, -high, 0.42), (x + 0.02, -high - 0.45, 0.42)], 0.08, STEEL, 5)
+        else:
+            F.stack(one, (x, -high - 0.5, 0.42), [(0, 0.62, 0.62, 0.12), (0.62, 0.62, 0.62, 0.12)], RUST)
+    return s.add(one, at, yaw)
+
+
+def hoist(s, x0, x1, y, z, at, hook):
+    """A travelling chain hoist: a rolled beam on two posts, a trolley at `at`, and its hook at that height."""
+    for a, b in ((y, y + 0.22), (y + 1.1, y + 1.32)):
+        block(s, (x0, x1), (a, b), (z - 0.5, z + 0.5), BRASS if a == y else IRON)
+    block(s, (x0, x1), (y + 0.2, y + 1.12), (z - 0.12, z + 0.12), shade(IRON, 0.8), "bt")
+    for x in (x0 + 0.5, x1 - 0.5):
+        s.hull([(x + a * w, q, z + b * w) for a in (-1, 1) for b in (-1, 1) for q, w in ((0.03, 0.75), (0.8, 0.45))], COAL)
+        block(s, (x - 0.35, x + 0.35), (0.7, y), (z - 0.35, z + 0.35), IRON, "bt")
+        s.beam((x, y - 2.6, z), (x + (2.2 if x == x0 + 0.5 else -2.2), y + 0.1, z), 0.4, IRON)
+    s.hull([(at + a * w, q, z + b * 0.75) for a in (-1, 1) for b in (-1, 1) for q, w in ((y - 0.2, 0.7), (y - 1.5, 1.0), (y - 2.1, 0.7))], RUST)  # the winding gear
+    tube(s, [(at - 0.5, y - 1.2, z + 0.7), (at - 0.5, y - 1.2, z + 1.15)], 0.62, BRASS, 8)
+    for a in (-0.7, 0.7):
+        tube(s, [(at + a, y + 0.42, z - 0.75), (at + a, y + 0.42, z + 0.75)], 0.34, COAL, 7)
+        for b in (-0.68, 0.68):
+            s.beam((at + a, y + 0.4, z + b), (at + a * 0.7, y - 0.5, z + b), 0.2, IRON)
+    F.chain(s, (at, y - 2, z), (at, hook + 1.2, z), 0.42, shade(IRON, 1.35))
+    F.chain(s, (at - 0.9, y - 1.6, z + 0.95), (at - 0.75, 3.4, z + 0.95), 0.2, shade(IRON, 1.5))
+    s.hull([(at + a * w, q, z + b * 0.4) for a in (-1, 1) for b in (-1, 1) for q, w in ((hook + 1.3, 0.3), (hook + 0.9, 0.55), (hook + 0.4, 0.3))], BRASS)
+    return F.bar(s, [(at, hook + 0.5, z), (at, hook + 0.1, z), (at + 0.35, hook - 0.3, z), (at + 0.1, hook - 0.65, z), (at - 0.4, hook - 0.4, z)], 0.14, STEEL, 6)
+
+
+def ladle(s, at, k=1.0):
+    """A pouring pot on its bail: thick lip, spout, trunnions and a tilting wheel. at is the middle of its foot; hung by the bail 5.1 k over it."""
+    x, y, z = at
+    skin = lambda i, j: (COAL, tone(IRON, 0.05), tone(IRON, 0.05), RUST, IRON, shade(IRON, 1.25), shade(IRON, 1.4), COAL)[i]  # noqa: E731
+    F.turned(s, at, [(q * k, h * k) for q, h in ((0.85, 0), (1.15, 0.2), (1.3, 1.0), (1.42, 1.2), (1.42, 1.65), (1.45, 2.3), (1.62, 2.4), (1.62, 2.7), (1.3, 2.7), (1.26, 2.45))], lambda i, j: skin(min(i, 7), j), 14)
+    s.poly([(x + math.sin(a) * 1.28 * k, y + 2.52 * k, z + math.cos(a) * 1.28 * k) for a in np.arange(12) * math.pi / 6], [tuple(range(12))], 0xD9632A)
+    s.hull([(x + a * k, y + b * k, z + c * k) for a, b, c in ((-0.45, 2.7, 1.4), (0.45, 2.7, 1.4), (-0.45, 1.9, 1.35), (0.45, 1.9, 1.35), (-0.2, 2.72, 2.25), (0.2, 2.72, 2.25), (0, 2.3, 2.05))], shade(IRON, 1.2))
     for a in (-1, 1):
-        slab(s, sorted((a * 6.4, a * 8.3)), (4.3, 5.3), (-26.6, -18.2), BRASS)
-        tube(s, [(a * 7.4, 4.5, -19.2), (a * 7.6, 9, -19), (a * 7, 12.6, -19.6)], 0.5, IRON, 5)
-    one = loft(Shape(), [(8.6, 5, 11.4), (8.3, 4.8, 12.6), (5, 3.4, 15.4), (3, 2.4, 18), (2.6, 2.2, 21.6)], (COPPER, shade(COPPER, 0.86)), 3, 2)
-    one.poly([(x * 8.5, 11.45, z * 4.9) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], COAL)
-    seams(one, [(8.6, 5, 11.4), (8.3, 4.8, 12.6), (5, 3.4, 15.4), (3, 2.4, 18)], BRASS, 0.35)
-    s.add(one, (0, 0, -22.6))
-    for x in (-13.6, -6.4):  # the hammer's frame
-        slab(s, (x - 0.9, x + 0.9), (0.03, 17), (-11.4, -9.2), IRON)
-        slab(s, (x - 1.3, x + 1.3), (0.03, 1.4), (-12, -8.6), BRASS)
-        column(s, x, -12.6, 0.9, 0.02, 9 if x < -10 else 6)
-    slab(s, (-14.8, -5.2), (16.4, 18.6), (-11.9, -8.7), COPPER)
-    tube(s, [(-10, 18.4, -10.3), (-10, 21, -10.3)], 1.3, BRASS)
-    tube(s, [(-10, 16.6, -10.3), (-10, 10.4, -10.3)], 0.7, PALE)
-    s.box((-10, 9.2, -10.3), (4.6, 3, 3.6), COAL, top=0.7)
-    slab(s, (-12.6, -7.4), (7, 7.8), (-12, -8.6), BRASS)
-    s.box((-10, 1.4, -10.3), (5, 2.7, 4.2), SLATE, top=0.75)
-    s.hull([(x, y, z) for x, y, z in ((-12.4, 3.8, -11.5), (-12.4, 3.8, -9.1), (-7.8, 3.8, -11.5), (-7.8, 3.8, -9.1), (-6, 3.6, -10.3), (-11.6, 2.7, -11), (-11.6, 2.7, -9.6), (-8.2, 2.7, -11), (-8.2, 2.7, -9.6))], COAL)
-    slab(s, (6.6, 13.4), (0.03, 2.8), (-12, -8.6), CLAY)  # quench trough
-    slab(s, (7.1, 12.9), (2.6, 2.95), (-11.5, -9.1), TEAL)
-    slab(s, (6.4, 13.6), (1.8, 2.3), (-12.2, -8.4), BRASS)
-    for k in range(4):  # tools along the wall
-        z = -15 - k * 2.4
-        s.beam((16.9, 6, z), (16.9, 10.4, z), 0.4, WOOD)
-        s.box((16.8, 10.6, z), (0.9, 1.1, 1.8 if k % 2 else 0.9), PALE if k % 2 else ORANGE)
-    slab(s, (16.5, 17.3), (8, 8.5), (-23.4, -13.8), BRASS)
+        tube(s, [(x + a * 1.3 * k, y + 1.45 * k, z), (x + a * 2.1 * k, y + 1.45 * k, z)], 0.3 * k, BRASS, 7)
+        block(s, tuple(sorted((x + a * 1.72 * k, x + a * 1.95 * k))), (y + 1.1 * k, y + 4.2 * k), (z - 0.22 * k, z + 0.22 * k), IRON)
+    s.hull([(x + a * 1.98 * k, y + b * k, z + c * 0.24 * k) for a in (-1, 1) for b in (4.1, 4.5) for c in (-1, 1)], IRON)
+    F.hoop(s, (x + 2.1 * k, y + 1.45 * k, z), 0.7 * k, 0.12 * k, 0.12 * k, RUST, 10, roll=-90)
     return s
 
 
+def smith():
+    """A magma hearth at the height of a hand, a power hammer, a hoist with a full ladle over the moulds, a cooling rack, and the smith's own
+    anvil. The hammer's ram, CH_RAM, falls on the beat of the great forge."""
+    s = Shape()
+    basalt(s, 7.4, -18.8, -26.8, 0.02, 2.7, 7, 4, cap=DEEP, bump=0.55)
+    for z0, z1 in ((-19.4, -18.2),):  # the hearth's lip, worn by tongs
+        for k in range(4):
+            F.block(s, (-5.7 + k * 3.8, 2.65, (z0 + z1) / 2), (3.7, 0.55, 1.3), tone(IRON, 0.08), 0.1)
+    for a in (-1, 1):
+        F.block(s, (a * 7.3, 2.65, -22.8), (1.2, 0.6, 7.8), tone(IRON, 0.08), 0.1)
+        column(s, a * 7.6, -19.1, 0.85, 0.02, 8.4, STONE, (0, 0.3))
+        column(s, a * 8.5, -20.6, 0.8, 0.02, 5.6 + a, ASH, (0.2, 0.3))
+    rects = [(8.1, 4.8, 8.0), (8.4, 5.1, 8.5), (8.2, 4.9, 9.3), (5, 3.5, 12.6), (3, 2.5, 16), (2.6, 2.2, 21.6)]
+    one = loft(Shape(), rects, (COPPER, shade(COPPER, 0.86), shade(COPPER, 1.1)), 5, 3)
+    one.poly([(x * 8.1, 8.02, z * 4.8) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], COAL)
+    seams(one, rects[1:5], BRASS, 0.3)
+    for x in np.linspace(-7.4, 7.4, 9):
+        stud(one, x, 8.9, 5.02, 0.17, BRASS)
+    s.add(one, (0, 0, -22.8))
+    F.bellows(s, (-13, 0, -22.6), 90, 4.6, 2.6)
+    # The power hammer: a cast frame, open at the throat, turned so that the street sees its jaw.
+    m = Shape()
+    F.stack(m, (0, 0.02, -0.7), [(0, 4.2, 6.4, 0.5), (0.5, 4.2, 6.4, 0.5), (0.8, 3.4, 5.6, 0.5)], COAL)
+    for x in (-1, 1):  # two cheeks and the back between them
+        m.hull([(x * w, y, z) for w in (0.85, 1.45) for y, z in ((0.8, -3.4), (0.8, -0.9), (3.2, -1.6), (3.2, -3.5))], IRON)
+        m.hull([(x * w, y, z) for w in (0.85, 1.45) for y, z in ((3.2, -3.5), (3.2, -1.6), (6.6, -1.7), (7.8, -3.4))], IRON)
+        m.hull([(x * w, y, z) for w in (0.98, 1.45) for y, z in ((6.6, -1.7), (7.8, -3.4), (10.2, -2.6), (10.7, 0), (10.4, 1.5), (7.7, 1.5), (7.7, 0))], shade(IRON, 1.12))
+        for y, z in ((1.4, -2.2), (3.2, -2.6), (5.2, -2.6), (8.7, 1.1), (9.7, 1.1), (8.6, -1.6)):
+            F.rivet(m, (x * 1.45, y, z), 0.17, BRASS, (x, 0, 0))
+        block(m, tuple(sorted((x * 0.88, x * 1.2))), (4.0, 7.7), (0.1, 1.1), BRASS)  # the slides the ram runs in
+    m.hull([(x, y, z) for x in (-0.9, 0.9) for y, z in ((0.8, -3.3), (0.8, -2.2), (7.6, -3.3), (7.2, -2.3))], shade(IRON, 0.75))
+    F.stack(m, (0, 0.8, 0.6), [(0, 2.7, 2.7, 0.4), (0.6, 2.5, 2.5, 0.4), (1.1, 1.7, 1.7, 0.25), (1.7, 2.2, 2.0, 0.2), (2.1, 2.2, 2.0, 0.2)], shade(IRON, 1.1))
+    F.block(m, (0, 2.9, 0.6), (1.7, 0.4, 1.4), STEEL, 0.06)
+    # The cylinder has a true bore, so the rod runs in it without touching.
+    n, prof = 14, [(0.6, 7.75), (0.93, 7.75), (0.93, 10.6), (1.25, 10.7), (1.25, 11.2), (1.0, 11.3), (1.0, 13.0), (1.2, 13.1), (1.2, 13.6), (0.7, 14.0), (0.6, 13.4)]
+    pts = [(math.sin(2 * math.pi * k / n) * r, y, 0.6 + math.cos(2 * math.pi * k / n) * r) for r, y in prof for k in range(n)]
+    c = (BRASS, IRON, IRON, BRASS, BRASS, RUST, IRON, BRASS, BRASS, COAL, COAL)
+    q = len(prof)
+    m.poly(pts, [(i * n + k, i * n + (k + 1) % n, (i + 1) % q * n + (k + 1) % n, (i + 1) % q * n + k) for i in range(q) for k in range(n)], [shade(c[i], 0.95 + 0.1 * (k % 2)) for i in range(q) for k in range(n)])
+    F.bar(m, [(1.5, 12.2, 0.6), (2.0, 12.2, 0.4), (2.0, 5.6, -2.2), (1.4, 4.8, -2.4)], 0.2, BRASS, 6)  # its feed, and the treadle
+    F.bar(m, [(-1.9, 0.75, -1.6), (-1.9, 0.55, 2.9), (1.9, 0.55, 2.9), (1.9, 0.75, -1.6)], 0.15, STEEL, 6)
+    F.turned(m, (-1.5, 5.6, -2.7), [(1.9, 0), (2.0, 0.1), (2.0, 0.6), (1.7, 0.65), (0.5, 0.45), (0.5, 0.9)], lambda i, k: (RUST, RUST, COAL, RUST, BRASS)[i], 16, roll=90)
+    s.add(m, (-9.6, 0, -10.2), 38)
+    F.heap(s, (-14.4, 0, -16.6), 4, 1.9, 3.6, 0x242126, 34, 0.6)
+    return F.settle(s)
+
+
+def smith_kit():
+    """What the smith works with away from the fire."""
+    s = Shape()
+    # The hoist, its ladle, and moulds waiting for it.
+    hoist(s, 1.4, 16.4, 13.2, -14.6, 6.4, 9.6)
+    F.chain(s, (6.4, 9.2, -14.6), (6.4, 8.7, -14.6), 0.4, shade(IRON, 1.35))
+    ladle(s, (6.4, 4.3, -14.6))
+    for k, h in enumerate((1.0, 1.0, 1.3)):
+        F.block(s, (4.0 + 2.4 * k, 0.02, -14.6), (2.1, h, 3.4), tone(ASH, 0.1), 0.12)
+        pane_ = [(4.0 + 2.4 * k + a * 0.5, 0.03 + h, -14.6 + b * 1.2) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+        s.poly([(a, b + 0.02, c_) for a, b, c_ in pane_], [(0, 1, 2, 3)], (0xD9632A, 0x8A3420, COAL)[k])
+    # The cooling rack on the right-hand wall: hottest at the top, black at the foot.
+    for z in (-12.2, -8.6, -5):
+        block(s, (14.0, 14.3), (0.02, 6.6), (z - 0.15, z + 0.15), IRON, "b")
+        block(s, (16.3, 16.6), (0.02, 6.6), (z - 0.15, z + 0.15), IRON, "b")
+        for y in (0.9, 2.9, 4.9):
+            block(s, (13.9, 16.7), (y, y + 0.25), (z - 0.2, z + 0.2), IRON)
+    for j, (y, hot) in enumerate(((1.15, (COAL, IRON)), (3.15, (0x5E3028, IRON)), (5.15, (0xB8502A, 0x8A3420)))):
+        for k in range(4):
+            half, z = 3.8 - 0.35 * ((j + k) % 3), -8.6 + rng.uniform(-0.4, 0.4)
+            block(s, (14.29 + k * 0.6, 14.71 + k * 0.6), (y, y + 0.42), (z - half, z + half), tone(hot[k % 2], 0.12), "b")
+    F.anvil_on_stump(s, (0.4, 0, -8.6), 24)
+    F.hammer(s, (1.4, 2.5, -8.2), 60, 0, 90)
+    tub(s, (3.6, 0, -6.6), 1.2, 2.4)  # quench
+    F.tongs(s, (3.0, 2.3, -6.4), 30, 24)
+    tool_rail(s, (16.9, 5.6, -20.2), -90)
+    bench(s, (15.4, 0, -20.2), -90)
+    F.ingots(s, (11.6, 0, -23.6), 20)
+    return F.settle(s)
+
+
+def ram():
+    """The power hammer's moving part; y = 0 is its face, just over the billet."""
+    s = Shape()
+    F.block(s, (0, 0, 0), (1.6, 0.4, 1.3), STEEL, 0.06)
+    F.stack(s, (0, 0.4, 0), [(0, 1.5, 1.7, 0.2), (0.3, 1.66, 1.9, 0.2), (1.0, 1.66, 1.9, 0.2), (1.2, 1.2, 1.4, 0.2)], shade(IRON, 1.25))
+    return F.turned(s, (0, 1.55, 0), [(0.44, 0), (0.44, 4.1)], STEEL, 10)
+
+
 def smith_glow():
-    s = glow_box(Shape(), (-6.3, 6.3), (4.2, 4.9), (-26, -18.9))
-    s.hull([(x, y, z) for x in (-1.6, 1.4) for y, z in ((4.8, -23), (4.8, -20), (6.2, -21.5))], LIGHT)
-    glow_box(s, (-11.6, -7.2), (3.84, 4.5), (-10.8, -9.8))
-    for x in (-13.6, -6.4):
-        glow_box(s, (x - 0.3, x + 0.3), (3, 9), (-9.25, -9.0))
-    return glow_box(s, (-11.8, -8.2), (8.9, 9.5), (-8.8, -8.5))
+    s = glow_box(Shape(), (-6.3, 6.3), (2.6, 2.95), (-26, -19.6))
+    for x, z, h, w in ((-2.6, -21.6, 1.1, 1.2), (0.4, -22.4, 1.7, 1.6), (3.0, -21.4, 0.9, 1.1), (-0.8, -20.6, 0.6, 0.9)):  # the heap over the tuyere
+        s.hull([(x + math.sin(a) * w, 2.85, z + math.cos(a) * w * 0.8) for a in np.arange(6) * math.pi / 3] + [(x + 0.2, 2.9 + h, z)], LIGHT)
+    one = glow_box(Shape(), (-2.6, 0.75), (3.32, 3.74), (0.3, 0.9))  # the billet under the hammer
+    s.add(one, (-9.6, 0, -10.2), 38)
+    return s
 
 
 def carpenter():
@@ -731,13 +1077,14 @@ def carpenter():
         slab(s, (-15.4, 15.4), (1.5, 2.3), (z - 0.4, z + 0.4), IRON)
         for x in (-13, -5, 5, 13):
             slab(s, (x - 0.5, x + 0.5), (0.03, 1.5), (z - 0.7, z + 0.7), BRASS)
-    slab(s, (-2.2, 2.2), (0.03, 3.2), (-17.4, -10.6), SLATE)
-    s.add(tube(Shape(), [(-14.6, 0, 0), (-5, 0, 0)], [2.7, 2.5], WOOD, 8), (0, 5, -14))
+    for z in ((-17.4, -14.7), (-13.3, -10.6)):  # the blade runs in the slot between
+        slab(s, (-2.2, 2.2), (0.03, 3.2), z, SLATE)
+    s.add(tube(Shape(), [(-14.6, 0, 0), (-6.6, 0, 0)], [2.7, 2.5], WOOD, 8), (0, 5, -14))
     pane_ = [(-14.72, 5 + math.sin(t) * 2, -14 + math.cos(t) * 2) for t in np.linspace(0, 2 * math.pi, 9)[:-1]]
     s.poly(pane_, [tuple(range(7, -1, -1)), tuple(range(8))], 0xC98A4B)
     for z, c in ((-15.5, 0xC07C42), (-12.5, 0xB06C38)):  # the two halves, just apart
-        s.hull([(x, 5 + y, z + q) for x in (4.8, 14.4) for y, q in ((-2.2, 1 if z < -14 else -1), (2.2, 1 if z < -14 else -1), (-1.6, -0.7 if z < -14 else 0.7), (1.6, -0.7 if z < -14 else 0.7))], c)
-    s.add(tube(Shape(), [(0, 0, -0.25), (0, 0, 0.25)], 4.3, COAL, 12), (0, 6.6, -14))  # the blade's dead middle
+        s.hull([(x, 5 + y, z + q) for x in (6.6, 14.8) for y, q in ((-2.2, 1 if z < -14 else -1), (2.2, 1 if z < -14 else -1), (-1.6, -0.7 if z < -14 else 0.7), (1.6, -0.7 if z < -14 else 0.7))], c)
+    s.add(tube(Shape(), [(0, 0, -0.25), (0, 0, 0.25)], 4.05, COAL, 14), (0, 6.6, -14))  # the blade's dead middle
     flange(s, (0, 6.6, -14), (0, 0, 1), 1.5, 1.4)
     for z in (-16.2, -11.8):
         s.hull([(x, y, z + d) for x, y in ((-1.6, 2.6), (1.6, 2.6), (-0.8, 7.6), (0.8, 7.6)) for d in (-0.35, 0.35)], COPPER)
@@ -747,6 +1094,14 @@ def carpenter():
     slab(s, (3, 15.6), (3.4, 4.2), (-27.4, -22.6), WOOD)
     for x in (3.8, 14.8):
         slab(s, (x - 0.6, x + 0.6), (0.03, 3.4), (-26.9, -23.1), IRON)
+    bench(s, (15.2, 0, -6), -90)
+    tool_rail(s, (16.9, 5.6, -6), -90)
+    for row in range(3):  # char-oak waiting for the saw
+        for k in range(3 - row):
+            tube(s, [(-14.6 + k * 1.5 + row * 0.75, 0.75 + row * 1.28, z) for z in (-9.6, -3.2)], 0.72, tone(WOOD, 0.12), 8)
+    for z in (-15.9, -12.1):  # rollers that carry the trunk to the blade
+        for x in (-11, -7, 7, 11):
+            tube(s, [(x, 2.75, z - 0.6), (x, 2.75, z + 0.6)], 0.42, STEEL, 7)
     s.hull([(x, y, z) for x, y, z in ((5, 4.2, -25.8), (8.4, 4.2, -25.8), (5, 4.2, -24.4), (8.4, 4.2, -24.4), (5.4, 5.3, -25.5), (7, 5.3, -24.7))], TEAL)
     for k in range(4):
         s.beam((10 + k * 1.4, 7.6, -27.6), (10 + k * 1.4, 11.6, -27.6), 0.4, (ORANGE, PALE)[k % 2])
@@ -782,8 +1137,17 @@ def mason():
         s.box((x, h - 1.3, z), (w, 2.6, w), tone(CLAY, 0.1))
     column(s, -14, -8, 1.8, 0.02, 4.8, ASH)
     column(s, -14.4, -12, 1.8, 0.02, 7.4, STONE, (0, 0.8))
-    s.beam((-11.4, 0.2, -7.4), (-12.6, 6, -8), 0.45, WOOD)
-    s.box((-12.7, 6.2, -8), (1.4, 1.1, 2.6), PALE)
+    hoist(s, -16.6, 16.6, 13.6, -6.6, 7.4, 8.6)  # it takes a finished block away in tongs
+    for a in (-1, 1):
+        F.bar(s, [(7.4, 8.2, -6.6), (7.4 + a * 1.5, 7.2, -6.6), (7.4 + a * 1.7, 5.4, -6.6), (7.4 + a * 1.25, 4.9, -6.6)], 0.2, IRON, 6)
+    F.block(s, (7.4, 3.4, -6.6), (2.5, 2.5, 2.5), tone(CLAY), 0.14)
+    for x in (6.3, 8.5):  # the sledge under it
+        F.block(s, (x, 0.02, -6.4), (0.5, 0.7, 5.4), WOOD, 0.08)
+    for z in (-8.2, -6.4, -4.6):
+        F.block(s, (7.4, 0.7, z), (3.4, 0.35, 1.2), tone(WOOD), 0.06)
+    bench(s, (-9.4, 0, -4.4))
+    F.hammer(s, (-10.6, 2.6, -4.2), 30, 0, 90)
+    F.heap(s, (-15, 0, -5), 2.8, 1.3, 3.4, shade(CLAY, 0.9), 22, 0.6)
     return s
 
 
@@ -1060,6 +1424,12 @@ def walls(s, w, z0, z1, y1, low, high, split=5.4, skip=None):
             if yaw or not skip or not skip((a + b) / 2, 3):
                 boss(one, rect(a, b, 0.9, split), q, q + rng.uniform(0.2, 0.4), tone(low), 0.03)
         tiles(one, (-half + 0.1, half - 0.1), (split + 0.4, y1 - 0.1), q, max(2, round((y1 - split) / 2.8)), 3 if side_ else 4, high, 0.1, skip if yaw == 0 else None)
+        if yaw:  # the sides nobody comes in by: iron, and the main that warms the rooms
+            for u in (-half + 0.5, 0, half - 0.5):
+                post(one, u, 0.6, y1 - 0.2, q, 0.85, 0.45)
+            tube(one, [(-half + 0.3, split + 0.1, q + 0.8), (half - 0.3, split + 0.1, q + 0.8)], 0.42, IRON, 6)
+            for u in (-half * 0.45, half * 0.6):
+                flange(one, (u, split + 0.1, q + 0.8), (1, 0, 0), 0.64, 0.4)
         s.add(one, (0, 0, (z0 + z1) / 2 if side_ else 0), yaw)
     return s
 
@@ -1310,7 +1680,7 @@ def shell(put, r, k, top, closed=False):
     """Everything about a building that does not depend on its trade."""
     put("CH_BASE", scale=k)
     for a in (-1, 1):
-        put(f"CH_SIDE_{r['side']}", a * 18.1 * k, scale=k)
+        put(f"CH_SIDE_{r['side']}_{'L' if a < 0 else 'R'}", a * 18.1 * k, scale=k)
     put("CH_BACK", scale=k)
     put("CH_LINTEL", scale=k)
     put("CH_FRONT_GLOW", scale=k)
@@ -1387,7 +1757,7 @@ def guard(kit, put, r):
 
 def home_room(kit, put, r):
     shell(put, r, SMALL, r["top"], True)
-    put("CH_HEART_GLOW", 0, SIGN_Y * SMALL, 1.2, scale=0.8)  # a hearth light, where a trade would show its sign
+    put("CH_HEART_GLOW", 0, SIGN_Y * SMALL, 2.9, scale=0.7)  # a hearth light, where a trade would show its sign
     put("CH_BUNK", 10.2, 0, -16)
     put("CH_TABLE", 7, 0, -5.8, 31)
     put("CH_SHELF", -8, 0, -20.5)
@@ -1447,13 +1817,14 @@ def town(kit):
         w, d = r["wide"] / 2, r["deep"]
         open_ = r["kind"] != "home" or r in enter
         if open_:
-            r["floor"] = max(highest(r, np.linspace(-w, w, 9), np.linspace(-d, 0, 7)), highest(r, np.linspace(-0.4 * w, 0.4 * w, 5), (3, 6, 8.2))) + 0.3
+            reach = 10 if r["kind"] in ("shop", "craft", "store") else 5.6  # half the forecourt that will lie before it
+            r["floor"] = max(highest(r, np.linspace(-w, w, 9), np.linspace(-d, 0, 7)) + 0.3, highest(r, np.linspace(-reach, reach, 7), (1, 4, 8.2)) + PAVED)
             choose(r, ["BRICK", "ASH"], used, "side")
         if r["kind"] in ("shop", "craft", "store") or r in enter:
             choose(r, TOPS, used, "top")
         if not open_:
             x = HOMES[choose(r, list(HOMES), used, "design")][0]
-            r["floor"] = highest(r, np.linspace(x - 6, x + 6, 5), (-2, 0, 3, 6, 8.2)) + 0.3
+            r["floor"] = highest(r, np.linspace(x - 6, x + 6, 5), (-2, 0, 3, 6, 8.2)) + PAVED
         r["enter"] = open_
         used.append(r)
         put = at_lot(kit, r)
@@ -1515,8 +1886,9 @@ def main():
     kit.mesh("CH_STEPS_WIDE", landing(24))
     kit.mesh("CH_TERRACE", terrace())
     kit.mesh("CH_BASE", base())
-    kit.mesh("CH_SIDE_BRICK", side(SLATE, BRICK, COPPER))
-    kit.mesh("CH_SIDE_ASH", side(BRICK, CLAY, BRASS))
+    for end, out in (("L", -1), ("R", 1)):
+        kit.mesh(f"CH_SIDE_BRICK_{end}", side(SLATE, BRICK, COPPER, out))
+        kit.mesh(f"CH_SIDE_ASH_{end}", side(BRICK, CLAY, BRASS, out))
     kit.mesh("CH_BACK", back())
     kit.mesh("CH_LINTEL", lintel())
     kit.mesh("CH_FRONT_GLOW", front_glow(), solid=False, effect="Lamp", emit=(0, 13, -11))  # it also lights the room behind
@@ -1529,12 +1901,17 @@ def main():
     for make in (good_sword, good_shield, good_flask, good_loaf, good_scroll, good_trinket, good_robe):
         kit.mesh(f"CH_{make.__name__.upper()}", make(), solid=False)
     kit.mesh("CH_SIGN_BEAST", sign_beast(), solid=False)
-    kit.mesh("CH_GEAR", gear(), solid=False, anim="Roll")
+    kit.mesh("CH_GEAR", gear(), solid=False, anim="Strike")  # one notch on every beat of the hammers
     crafts = dict(SMITH=(smith, smith_glow, "Embers", (0, 7, -22)), MASON=(mason, mason_glow, "Embers", (0, 3, -17)),  POTTER=(potter, potter_glow, "Glow", (-5, 4, -8)), WEAVER=(weaver, weaver_glow, "Glow", (0, 12, -14)))
     for name, (tool, light, effect, emit) in crafts.items():
         kit.mesh(f"CH_{name}", tool())
         kit.mesh(f"CH_{name}_GLOW", light(), solid=False, effect=effect, emit=emit)
         kit.fit(f"CH_{name}", f"CH_{name}_GLOW")
+    kit.mesh("CH_SMITH_KIT", smith_kit())
+    kit.fit("CH_SMITH", "CH_SMITH_KIT")
+    kit.mesh("CH_RAM", ram(), solid=False, anim="Slam")
+    p = turn((0, 3.78, 0.6), 38)
+    kit.fit("CH_SMITH", "CH_RAM", (p[0] - 9.6, p[1], p[2] - 10.2), 38)
     kit.mesh("CH_PIPE_GLOW", pipe_glow(), solid=False, effect="Glow")
     kit.mesh("CH_TANNER", tanner())
     for x in (-5.6, 5.6):
@@ -1559,7 +1936,12 @@ def main():
     for x in range(4):
         kit.show("CH_COUNTER", f"COUNTER_{x + 1}", (x * 3.4 - 5.1, 3.82, 0), (2.8, 3, 2.4))
 
+    kit.mesh("CH_LANE_GATE", lane_gate(4.3))
+    kit.mesh("CH_LANE_GATE_WIDE", lane_gate(6.2))
+    kit.mesh("CH_LANE_WALL", lane_wall())
+
     plan = town(kit)
+    set_lanes(kit, plan["lots"])
     views(kit, plan)
     kit.free(*kit.meshes)  # floors are worked out from the ground under each lot, with footings that go below it
     kit.finish()

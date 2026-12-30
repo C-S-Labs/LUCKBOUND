@@ -82,6 +82,18 @@ local function find(text: string): BasePart?
 	return nil
 end
 
+-- Where players start: HOME, or the first place with land under it when this file holds only a part of the continent.
+local function start(): BasePart?
+	local places = world:GetChildren()
+	table.insert(places, 1, find(HOME))
+	for _, item in places do
+		if item:IsA("BasePart") and WorldFloor.height(item.Position.X, item.Position.Z) then
+			return item
+		end
+	end
+	return nil
+end
+
 -- Open ground near a marker: straight down onto the land with no building over it or beside it.
 local function clearSpot(marker: BasePart): Vector3
 	local props = OverlapParams.new()
@@ -225,7 +237,7 @@ local function onPlayer(player: Player)
 			return
 		end
 		humanoid.WalkSpeed = GameConfig.Scale.WalkSpeed
-		local home = find(HOME)
+		local home = start()
 		if home then
 			go(player, home)
 		end

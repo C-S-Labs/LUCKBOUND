@@ -6,7 +6,7 @@ window that the house in front of it does not have. The lamps burn under the flo
 
 Shops, crafts, stores, the inn, the guard house and the four open homes ("HALL") share one open shell of separate walls, scaled to the lot.
 The other homes are shut, each kind one mesh: TALL has an upper floor that hangs over the lower, SALT a long roof down one side, PILE stands
-high on its legs, MERE is a narrow tower beside a sheet of water. The ground meshes lay stones, mud and rushes round every house; they are
+high on its legs, MERE is a narrow tower beside a sheet of water. The ground meshes bank mud against every house; they are
 shaped to the land, so they are made anew when the plan changes.
 
 Local axes: the middle of a lot is x = z = 0, +Z faces the court, y = 0 is the floor. Where they stand comes from continent/reedwick.json.
@@ -14,6 +14,8 @@ Local axes: the middle of a lot is x = z = 0, +Z faces the court, y = 0 is the f
 import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
+import fittings
+from sculpt_tools import mix
 from prop_tools import ROOT, Set, Shape, ground, turn
 from palettes import TOWNS, WARM
 from town_wayhaven import lathe, shade
@@ -234,24 +236,58 @@ def window(s, at, w, h, yaw=0, lit=False, bars=1):
     return turned(s, draw, at, yaw)
 
 
-def shut_door(s, z, color, wide=8.0, high=12.0, y=0.0):
-    """Two shut leaves of heavy boards under a lintel, set back between posts, with strap hinges and a worn sill. Faces +Z at z."""
-    h = wide / 2
-    slab(s, (-h, h), (y + 0.05, y + high), (z - 0.4, z + 0.32), TAR)
-    for k in range(6):
-        x = -h + k * wide / 6
-        slab(s, (x + 0.05, x + wide / 6 - 0.05), (y + 0.15, y + high - 0.05), (z, z + rng.uniform(0.5, 0.62)), tone(color, 0.07))
-    for q in (-1, 1):
-        timber(s, (q * (h + 0.65), y, z + 0.6), (q * (h + 0.5), y + high + 0.2, z + 0.5), 1.3, 1.5, PEAT)
-        for v in (2.2, 9.2):
-            slab(s, sorted((q * h, q * 0.7)), (y + v, y + v + 0.5), (z + 0.55, z + 0.78), METAL)
-            for x in (1.2, 2.3, 3.4):
-                peg(s, (q * x, y + v + 0.25, z + 0.78), (0, 0, 1), 0.14)
-        slab(s, sorted((q * 0.35, q * 0.62)), (y + 5, y + 6.6), (z + 0.6, z + 0.95), METAL)
-    timber(s, (-h - 1.9, y + high + 0.75, z + 0.7), (h + 1.9, y + high + 0.75, z + 0.7), 1.9, 1.5, WOOD)
-    worn(s, (-h, h), (y + 0.02, y + 0.35), (z + 0.3, z + 1.5), tone(STONE, 0.05))
-    for x in (-h - 0.6, h + 0.6):
-        peg(s, (x, y + high + 0.75, z + 1.65), (0, 0, 1), 0.24)
+def shut_door(s, z, color, wide=8.0, high=12.0, y=0.0, hood=0.0, swap=1):
+    """A deep doorway: two boarded cheeks stand 2.3 out from the wall and carry a heavy head. Inside is a door for one person (4.6 by 8), a
+    narrow light beside it over a ledge to sit on, and a row of small panes above. hood: how far a shingled roof stands out over it. Faces +Z
+    at z; swap = -1 hangs the door on the other side."""
+    h, out, one = wide / 2, 2.3, Shape()
+    slab(one, (-h, h), (0.05, high), (-0.4, 0.3), TAR)
+    for q in (-1, 1):  # the cheeks: a post at the front, boards between it and the wall
+        slab(one, sorted((q * h, q * (h + 1.0))), (0.02, high), (0, out - 0.7), shade(PEAT, 0.8))
+        timber(one, (q * (h + 0.55), -0.1, out - 0.5), (q * (h + 0.5), high + 0.2, out - 0.6), 1.35, 1.3, tone(PEAT, 0.05))
+        slab(one, sorted((q * (h - 0.16), q * (h + 1.28))), (0.5, 1.15), (out - 1.25, out + 0.24), METAL)
+        timber(one, (q * (h + 0.5), high - 2.4, out - 0.2), (q * (h - 1.5), high + 0.1, out - 0.35), 0.6, 0.55, PEAT)
+    timber(one, (-h - 1.9, high + 0.75, out - 0.6), (h + 1.9, high + 0.75, out - 0.6), 1.8, 1.7, WOOD)
+    for x in (-h - 0.5, 0, h + 0.5):
+        peg(one, (x, high + 0.75, out + 0.26), (0, 0, 1), 0.24)
+    # the leaf
+    a, b = -h + 0.35, -h + 4.95
+    for k in range(4):
+        x = a + k * 1.15
+        slab(one, (x + 0.04, x + 1.11), (0.4, 8.35), (0.3, 0.3 + rng.uniform(0.34, 0.46)), tone(color, 0.09))
+    for v in (1.5, 6.7):
+        slab(one, (a, b - 0.6), (v, v + 0.42), (0.6, 0.86), METAL)
+        for x in (0.7, 2.0, 3.3):
+            peg(one, (a + x, v + 0.21, 0.86), (0, 0, 1), 0.12)
+    one.beam((b - 0.5, 3.0, 1.0), (b - 0.5, 4.2, 1.0), 0.2, STEEL, 6)
+    slab(one, (b - 0.75, b - 0.25), (2.85, 4.35), (0.7, 0.84), METAL)
+    timber(one, ((a + b) / 2, 6.0, 0.78), ((a + b) / 2, 7.9, 0.78), 0.16, 0.12, METAL)  # a grille where a face can look out
+    for x in (a - 0.18, b + 0.18):
+        timber(one, (x, 0.05, 0.7), (x, 8.6, 0.7), 0.42, 0.9, PEAT)
+    timber(one, (-h, 8.85, 0.7), (h, 8.85, 0.7), 0.7, 1.0, WOOD)
+    # the light beside it, over a ledge, and the panes above
+    c, d = b + 0.45, h
+    slab(one, (c, d), (3.4, 8.5), (0.28, 0.42), GLASS)
+    slab(one, (c, d), (1.35, 3.4), (0.3, 0.6), tone(PEAT, 0.05))
+    worn(one, (c, d), (1.1, 1.55), (0.3, 1.9), tone(WOOD, 0.06), 0.1)
+    for x in (c + 0.12, (c + d) / 2, d - 0.12):
+        slab(one, (x - 0.1, x + 0.1), (3.4, 8.5), (0.4, 0.62), PEAT)
+    for v in (3.4, 5.1, 6.8):
+        slab(one, (c, d), (v, v + 0.2), (0.4, 0.66), PEAT)
+    slab(one, (-h + 0.2, h - 0.2), (9.2, high - 0.15), (0.28, 0.4), shade(GLASS, 0.8))
+    for x in np.linspace(-h + 0.3, h - 0.3, 6):
+        slab(one, (x - 0.13, x + 0.13), (9.2, high - 0.1), (0.36, 0.66), PEAT)
+    worn(one, (-h, h), (0.02, 0.38), (0.3, out + 0.2), tone(STONE, 0.05))
+    if swap < 0:
+        one.verts = [(-p[0], p[1], p[2]) for p in one.verts]
+        one.faces = [f[::-1] for f in one.faces]
+    s.add(one, (0, y, z))
+    if hood:
+        e, f, w = y + high + 1.75, z + out + hood, h + 2.4
+        s.hull([(x, v, d_) for x in (-w + 0.15, w - 0.15) for v, d_ in ((e, f - 0.2), (e + 0.4, f - 0.2), (e + 2.0, z - 0.2), (e + 1.4, z - 0.2))], TAR)
+        lap(s, quad((-w, e + 0.45, f), (w, e + 0.45, f), (w, e + 2.2, z - 0.1), (-w, e + 2.2, z - 0.1)), 1.35, 1.9, moss(shade(FERN, 1.1)), 0.3, 0.3, 1)
+        for x in (-h - 0.6, h + 0.6):
+            timber(s, (x, y + high - 0.4, z + out - 0.2), (x, e + 0.2, f - 0.6), 0.6, 0.6, PEAT)
     return s
 
 
@@ -296,9 +332,9 @@ def staves(s, x, y, z, color, n, rise=0.3, spread=0.08):
 def pile(s, x, z, down=-20, lean=1.2, thick=1.5):
     """A driven pile, leaning out, worn thin at the water line, with an iron collar under the floor. Goes deep, for a lot on a slope."""
     d = np.array((x, z)) / max(math.hypot(x, z), 1) * lean
-    at = lambda y: (x + d[0] * min(1, -y / 9), y, z + d[1] * min(1, -y / 9))
-    tube(s, [at(y) for y in (-0.8, -4.4, -9, down)], np.array((0.62, 0.5, 0.6, 0.6)) * thick, lambda i, k: tone((PEAT, shade(MOSS, 0.7), FOOT)[i], 0.05), 6)
-    return tube(s, [at(-1.7), at(-2.4)], 0.7 * thick, METAL, 6)
+    at = lambda y: (x + d[0] * min(1, -y / 6), y, z + d[1] * min(1, -y / 6))
+    tube(s, [at(y) for y in (-0.8, -4.4, down)], np.array((0.62, 0.5, 0.62)) * thick, lambda i, k: tone((PEAT, shade(FOOT, 1.2))[i], 0.05), 6)
+    return tube(s, [at(-1.7), at(-2.4)], 0.7 * thick, METAL, 6) if z > 0 else s
 
 
 def cask(s, at, r, h, c=WOOD):
@@ -324,10 +360,10 @@ def net(s, a, b, drop, color=REED):
     """A net hung to dry over a pole between two points: knotted lines that sag."""
     a, b = np.array(a, float), np.array(b, float)
     timber(s, a - (b - a) * 0.08, b + (b - a) * 0.08, 0.3, 0.3, WOOD)
-    grid = [[a + (b - a) * u - np.array((0, drop * v * (1 - 0.25 * math.sin(math.pi * u * 2) ** 2), 0)) for v in np.linspace(0, 1, 4)] for u in np.linspace(0, 1, 6)]
-    for i in range(6):
+    grid = [[a + (b - a) * u - np.array((0, drop * v * (1 - 0.25 * math.sin(math.pi * u * 2) ** 2), 0)) for v in np.linspace(0, 1, 4)] for u in np.linspace(0, 1, 5)]
+    for i in range(5):
         for j in range(3):
-            for p, q in ((grid[i][j], grid[min(5, i + 1)][j + 1]), (grid[i][j], grid[max(0, i - 1)][j + 1])):
+            for p, q in ((grid[i][j], grid[min(4, i + 1)][j + 1]), (grid[i][j], grid[max(0, i - 1)][j + 1])):
                 if np.linalg.norm(p - q) > 0.1 and abs(p - q)[1] > 0 and np.linalg.norm((p - q)[[0, 2]]) > 0.01:
                     s.beam(p, q, 0.1, color, 3)
     return s
@@ -393,6 +429,74 @@ def under_light():
     return s
 
 
+def porch_nets():
+    """The left front corner of a home's deck: a screen of nets between posts under a strip of reed, a bench behind it, a bucket and a coil."""
+    s = Shape()
+    for x, z in ((-12.7, 10.1), (-6.9, 10.1), (-12.7, 6.0)):
+        timber(s, (x, -0.7, z), (x, 7.9 if z > 9 else 8.9, z), 0.6, 0.6, tone(PEAT, 0.05))
+    timber(s, (-13.3, 7.8, 10.1), (-6.3, 7.8, 10.1), 0.5, 0.6, WOOD)
+    lap(s, quad((-13.6, 7.9, 10.9), (-6.0, 7.9, 10.9), (-6.0, 9.3, 5.8), (-13.6, 9.3, 5.8)), 2.6, 1.9, moss(REED, 0.08), 0.5, 0.4, 1)
+    sheet(s, [[(x, 7.85 + 1.4 * v, 10.6 - 4.8 * v) for v in (0, 1)] for x in (-13.4, -6.2)][::-1], 0.3, TAR)
+    net(s, (-12.3, 6.9, 10.1), (-7.3, 6.9, 10.1), 3.3)
+    timber(s, (-12.7, 3.1, 10.1), (-6.9, 3.1, 10.1), 0.3, 0.55, tone(WOOD, 0.08))
+    for k in range(5):
+        slab(s, (-12.4 + 1.1 * k, -11.4 + 1.1 * k), (0.05, 2.7), (9.98, 10.22), tone(WOOD, 0.14))
+    worn(s, (-12.2, -7.6), (1.1, 1.4), (7.6, 9.1), tone(WOOD, 0.08), 0.1)
+    for x in (-11.7, -8.1):
+        slab(s, (x - 0.2, x + 0.2), (0.02, 1.15), (7.8, 8.9), PEAT)
+    lathe(s, (-9.0, 1.4, 8.3), [(0.3, 0), (0.55, 0.3), (0.5, 0.75), (0.42, 0.7)], LINEN, 8)
+    return tube(s, [(-10.9 + math.sin(a) * 0.75, 0.2 + 0.04 * a, 6.6 + math.cos(a) * 0.75) for a in np.linspace(0, 6.2, 9)], 0.2, REED, 4)
+
+
+def porch_traps():
+    """The right front corner: a low boarded rail, eel traps stacked behind it, oars and an eel spear against a post, and a cask."""
+    s = Shape()
+    for x in (6.9, 12.7):
+        timber(s, (x, -0.7, 10.1), (x, 3.9 if x < 10 else 8.6, 10.1), 0.6, 0.6, tone(PEAT, 0.05))
+    timber(s, (6.6, 3.2, 10.1), (12.9, 3.2, 10.1), 0.3, 0.6, tone(WOOD, 0.08))
+    for k in range(5):
+        slab(s, (7.25 + 1.06 * k, 8.22 + 1.06 * k), (0.05, 2.8), (9.98, 10.22), tone(WOOD, 0.14))
+
+    def trap(at, yaw, pitch):
+        one = lathe(Shape(), (0, 0, 0), [(0.42, 0), (0.7, 0.5), (0.62, 1.9), (0.28, 2.8), (0.45, 3.1)], lambda i, k: tone((REED, shade(REED, 0.72))[(i + k) % 2], 0.05), 7)
+        n = len(s.verts)
+        s.verts += [tuple(p) for p in Shape._set(one.verts, at, yaw, pitch, 0)]
+        s.faces += [tuple(n + i for i in f) for f in one.faces]
+        s.colors += one.colors
+    for z, y in ((7.0, 0.72), (8.45, 0.72), (7.7, 1.95)):
+        trap((8.6, y, z), 90, 88)
+    trap((12.0, 0.03, 8.9), 0, 0)
+    for k, x in enumerate((12.1, 12.45)):
+        timber(s, (x, 0.05, 8.0 - 0.3 * k), (x + 0.15, 7.4, 9.65), 0.17, 0.17, tone(REED, 0.05))
+        slab(s, (x - 0.12, x + 0.42), (7.0, 8.8), (9.55, 9.68), tone(REED, 0.05))
+    lantern(s, (11.6, 8.1, 10.1), 0.7)
+    return timber(s, (12.9, 8.2, 10.1), (11.0, 8.2, 10.1), 0.35, 0.4, PEAT)
+
+
+def under_reeds():
+    """Bundles of cut reed kept dry under a floor, on two bearers. y = 0 is the ground; about 7 long (z) and 4 wide."""
+    s = Shape()
+    for z in (-2.2, 2.2):
+        timber(s, (-2.2, 0.1, z), (2.2, 0.1, z), 0.4, 0.4, PEAT)
+    for x, y in ((-1.4, 0.9), (0, 0.9), (1.4, 0.9)):
+        d = rng.uniform(-0.4, 0.4)
+        tube(s, [(x, y, -3.6 + d), (x, y, 0), (x, y, 3.6 + d)], (0.68, 0.6, 0.72), lambda i, k: tone(shade(REED, 0.9), 0.14), 8)
+        for z in (-1.8, 1.9):
+            tube(s, [(x, y, z - 0.12), (x, y, z + 0.12)], 0.72, PEAT, 7)
+    return s
+
+
+def under_boat():
+    """A small punt pushed in under a floor, keel up, with cut peat beside it. y = 0 is the ground."""
+    s, grid = Shape(), []
+    for q in np.linspace(-4.6, 4.6, 7):
+        t = abs(q) / 4.6
+        w, y = 1.7 * (1 - 0.5 * t ** 3), 1.75 - 1.1 * t ** 3
+        grid.append([(e * w * a, y * b + 0.1, q) for e, a, b in ((-1, 1.1, 0.05), (-1, 0.95, 0.6), (-1, 0.72, 1), (1, 0.72, 1), (1, 0.95, 0.6), (1, 1.1, 0.05))])
+    sheet(s, grid, 0.2, lambda i, j: tone(PEAT, 0.12), TAR)
+    return peats(s, 2.0, 2.4, 3, 2)
+
+
 # ---------------------------------------------------------------- the open shell
 def side(q, color):
     """An end wall, for the left (-1) or right (1). Lapped boards outside, planks inside, buttressed; a tall leaf of still water is set in it."""
@@ -436,14 +540,21 @@ def back():
         timber(s, (q * 4.75, 0.02, BZ), (q * 4.75, H - 0.1, BZ), 1.1, 1.7, PEAT)
         slab(s, sorted((q * 5.1, q * (W - 0.6))), (3.4, 4.0), (BZ - 0.75, BZ + 0.85), WOOD)
     slab(s, (-W + 0.7, W - 0.7), (H - 0.8, H + 0.9), (BZ - 0.75, BZ + 0.75), PEAT)
+    for y in (4.6, 9.2):
+        timber(s, (-5.2, y, BZ - 0.85), (5.2, y + 0.15, BZ - 0.85), 0.42, 0.6, tone(WOOD, 0.06))
+    timber(s, (-4.6, 0.6, BZ - 0.85), (4.4, 9.1, BZ - 0.9), 0.3, 0.55, tone(PEAT, 0.06))
+    for x, q in ((-2.9, 0.5), (0.2, -0.3)):  # sheaves of reed tied to the rail
+        for low, high in (((2.6, 0.75), (4.9, 0.42)), ((4.9, 0.42), (7.6 + q, 0.9))):
+            s.hull([(x + a * w, y, BZ - 1.45 - b * w * 0.6) for y, w in (low, high) for a, b in ((-1, -0.4), (-0.4, -1), (0.4, -1), (1, -0.4), (0.7, 1), (-0.7, 1))], tone(shade(REED, 0.92), 0.08))
     return slab(s, (-W + 0.7, W - 0.7), (0.02, 0.8), (BZ - 0.7, BZ + 0.7), FOOT)
 
 
 def water(wide=4.5, tall=12.5):
     """A sheet of still water that stands by itself: nearly flat, two faint bands, a thin lip along its top. Origin at the middle of its foot."""
-    s, rows = Shape(), np.array((0, 0.3, 0.33, 0.62, 0.64, 0.975, 1.0)) * tall
-    grid = [[(x, y + 0.1 * math.sin(x * 0.9 + n) * (0 < n < 6), 0.09 * math.sin(x * 0.7 + y * 0.4) + (0.12 if n == 6 else 0)) for n, y in enumerate(rows)] for x in np.linspace(-wide, wide, 6)]
-    return sheet(s, grid, 0.35, lambda i, j: (shade(WATER, 0.85), SHEEN, WATER, SHEEN, shade(WATER, 1.08), shade(SHEEN, 1.3))[j], shade(WATER, 0.94))
+    s, xs, rows = Shape(), np.linspace(-wide, wide, 6), (0, 0.3, 0.52, 0.76, 0.975, 1.0)
+    line = rng.uniform(-0.09, 0.09, len(xs))  # the ragged skyline of the marsh, where the dark ends and the dim sky begins
+    grid = [[(x, tall * (v + (line[i] if n == 2 else 0)) + (0.1 * math.sin(x * 0.9 + n) if n in (1, 3) else 0), 0.09 * math.sin(x * 0.7 + n) + (0.12 if n == 5 else 0)) for n, v in enumerate(rows)] for i, x in enumerate(xs)]
+    return sheet(s, grid, 0.35, lambda i, j: tone((shade(WATER, 0.62), shade(WATER, 0.85), shade(SHEEN, 1.05), shade(SHEEN, 1.2), shade(PALE, 0.7))[j], 0.05), shade(WATER, 0.94))
 
 
 def lintel():
@@ -514,7 +625,7 @@ def gable(s, half, y0, ridge, z, face, color, x=0.0, loft=True):
 def shell_roof(color, reed):
     """The roof of the shell, very steep. y = 0 is the wall top. The gable stands back under it, so that a sign can hang there."""
     s = Shape()
-    roof(s, (-13.1, -0.9), (13.1, -0.9), (0, 18.6), -10.9, 9.2, color, reed)
+    roof(s, (-13.1, -0.9), (13.1, -0.9), (0, 18.6), -10.9, 9.2, color, reed, small=1.12)
     gable(s, 11.3, 0.6, 16.6, FZ - 0.4, 1, PLUM if reed else SAGE, loft=False)
     gable(s, 11.3, 0.6, 16.6, BZ + 0.3, -1, PLUM if reed else SAGE)
     timber(s, (-10.4, 2.2, FZ + 0.35), (10.4, 2.2, FZ + 0.35), 0.8, 1.0, PEAT)
@@ -541,20 +652,17 @@ def tall(a, b, cloth):
         timber(s, (q * 8.6, 14.8, -7.6), (q * 8.6, 21.6, -4.4), 0.7, 0.5, PEAT)
         timber(s, (q * 8.6, 14.8, 4.6), (q * 8.6, 21.6, 1.4), 0.7, 0.5, PEAT)
     timber(s, (0, 14.8, 6.15), (0, 22.0, 6.15), 0.9, 0.7, PEAT)
-    shut_door(s, 4.4, RUST)
+    shut_door(s, 4.4, RUST, high=11.6)
     roof(s, (-9.8, 21.6), (9.8, 21.6), (0, 38.4), -10.6, 8.0, cloth, small=1.15)
     gable(s, 8.3, 22.3, 36.4, 5.6, 1, a, loft=True)
     gable(s, 8.3, 22.3, 36.4, -8.9, -1, a, loft=False)
     chimney(s, 5.4, -5.6, 24, 39.5)
-    lantern(s, (6.3, 12.9, 5.8), 0.9)
+    lantern(s, (6.6, 12.9, 6.0), 0.9)
     peats(s, 8.6, -5.4)
     cask(s, (-10.6, 0.05, 2.6), 1.25, 3.4)
-    net(s, (-12.6, 5.6, -8.2), (-12.6, 5.6, -0.8), 4.2)
-    for z in (-8.4, -0.6):
-        timber(s, (-12.6, 0, z), (-12.6, 6, z), 0.4, 0.4, PEAT)
-    for x in (4.9, 5.7):  # boots left by the door
-        slab(s, (x, x + 0.5), (0.05, 1.3), (6.3, 6.8), FOOT)
-        slab(s, (x, x + 0.5), (0.05, 0.45), (6.7, 7.5), FOOT)
+    for x in (5.9, 6.6):  # boots left by the door
+        slab(s, (x, x + 0.4), (0.05, 1.0), (6.3, 6.7), FOOT)
+        slab(s, (x, x + 0.4), (0.05, 0.35), (6.6, 7.2), FOOT)
     return s
 
 
@@ -563,9 +671,9 @@ def salt(a, b, cloth):
     s = Shape()
     wall(s, (-7.4, 5.6), -8.8, 4.6, 0.02, 20.4, a, 0.3)
     wall(s, (5.4, 11.6), -8.4, 2.4, 0.02, 8.8, b, 0.0, sides="FBR")
-    shut_door(s, 4.6, shade(WOOD, 1.2), high=12.0)
-    window(s, (-3.4, 15, 4.55), 1.7, 3.6, lit=True)
-    window(s, (2.2, 15, 4.55), 1.7, 3.6)
+    shut_door(s, 4.6, shade(WOOD, 1.35), swap=-1)
+    window(s, (-3.4, 15.2, 4.55), 1.7, 3.6, lit=True)
+    window(s, (2.2, 15.2, 4.55), 1.7, 3.6)
     window(s, (-7.3, 5, -2.4), 1.9, 6.4, -90)
     window(s, (-7.15, 14.6, -4.6), 1.6, 3.2, -90)
     roof(s, (-9.6, 18.4), (13.0, 7.2), (-0.8, 34.6), -10.4, 7.2, cloth, reed=True, small=1.1)
@@ -593,15 +701,34 @@ def pile_legs():
     s = Shape()
     feet = [(x, z) for x in (-6.4, 6.4) for z in (-8.4, 1.0)]
     for x, z in feet:
-        tube(s, [(x, UP - 0.4, z), (x * 1.06, 3.4, z), (x * 1.14, 0, z * 1.05), (x * 1.18, -4, z * 1.08), (x * 1.18, -16, z * 1.08)], (0.95, 0.85, 0.95, 1.0, 1.0), lambda i, k: tone((PEAT, shade(PEAT, 0.85), shade(MOSS, 0.7), FOOT)[i], 0.05), 9)
-        tube(s, [(x * 1.02, 4.9, z), (x * 1.05, 4.0, z)], 1.06, METAL, 9)
-        for k in range(5):  # stones heaped at its foot
-            t = 1.256 * k + x
+        tube(s, [(x, UP - 0.4, z), (x * 1.06, 3.4, z), (x * 1.14, 0, z * 1.05), (x * 1.18, -4, z * 1.08), (x * 1.18, -16, z * 1.08)], (0.95, 0.85, 0.95, 1.0, 1.0), lambda i, k: tone((PEAT, shade(PEAT, 0.85), shade(MOSS, 0.7), FOOT)[i], 0.05), 8)
+        tube(s, [(x * 1.02, 4.9, z), (x * 1.05, 4.0, z)], 1.06, METAL, 8)
+        for k in range(4):  # stones heaped at its foot
+            t = 1.57 * k + x
             s.rock((x * 1.14 + math.sin(t) * 1.7, 0.1, z * 1.05 + math.cos(t) * 1.7), (1.9, 1.3, 1.7), tone(STONE, 0.12), k + int(abs(z)), 9)
     for x in (-1, 1):
         timber(s, (x * 6.5, 5.0, -8.0), (x * 7.3, 0.8, 0.8), 0.5, 0.8, PEAT)
         timber(s, (x * 6.5, 5.0, 0.6), (x * 7.3, 0.8, -8.4), 0.4, 0.7, shade(PEAT, 0.9))
         timber(s, (x * 6.4, 5.1, -8.4), (-x * 7.2, 0.8, -8.9), 0.7, 0.4 + 0.1 * x, PEAT)
+    grid = []  # the family's punt, slung under the floor for the winter
+    for q in np.linspace(-6.4, 6.4, 7):
+        t = abs(q) / 6.4
+        w, y = 1.7 * (1 - 0.45 * t ** 3), 2.75 + 1.1 * t ** 3
+        grid.append([(q, y + b, -5.9 + e * w * a_) for e, a_, b in ((-1, 1.1, 1.5), (-1, 0.95, 0.6), (-1, 0.75, 0), (1, 0.75, 0), (1, 0.95, 0.6), (1, 1.1, 1.5))])
+    sheet(s, [row[::-1] for row in grid], 0.22, lambda i, j: tone(PEAT, 0.1), TAR)
+    for x in (-3.6, 3.6):
+        tube(s, [(x, UP - 0.8, -7.9), (x, 3.2, -7.8), (x, 2.5, -5.9), (x, 3.2, -4.0), (x, UP - 0.8, -3.9)], 0.12, REED, 4)
+    timber(s, (-5.6, 4.6, 0.6), (5.6, 4.6, 0.6), 0.26, 0.26, WOOD)  # eels on a pole, and a table to split them on
+    for k in range(7):
+        x, long = -4.9 + 0.62 * k, rng.uniform(1.7, 2.5)
+        tube(s, [(x, 4.6, 0.6), (x + 0.1, 4.6 - long * 0.5, 0.62), (x, 4.6 - long, 0.6)], (0.1, 0.2, 0.04), tone(shade(FOOT, 1.8), 0.1), 4)
+    worn(s, (0.6, 4.9), (2.0, 2.35), (-1.6, 0.0), tone(WOOD, 0.08), 0.1)
+    for x in (1.0, 4.5):
+        for z in (-1.35, -0.25):
+            timber(s, (x, -4, z), (x, 2.05, z), 0.3, 0.3, PEAT)
+    cask(s, (-4.6, -0.3, -1.6), 1.05, 2.7)
+    for x, z, r in ((-2.4, -1.4, 0.62), (-3.0, 2.2, 0.55)):  # eel traps on end
+        lathe(s, (x, -0.2, z), [(r, 0), (1.1 * r, 0.8), (0.9 * r, 1.9), (0.4 * r, 2.7), (0.6 * r, 3.0)], lambda i, k: tone((REED, shade(REED, 0.75))[(i + k) % 2], 0.05), 9)
     slab(s, (-4.9, 4.9), (UP - 0.9, UP - 0.3), (2.4, 5.9), TAR)
     for k in range(3):
         worn(s, (-5.1, 5.1), (UP - 0.5, UP), (2.5 + k * 1.22, 3.66 + k * 1.22), tone(WOOD, 0.13), 0.12)
@@ -622,7 +749,7 @@ def pile_house(a, b, cloth):
     s = Shape()
     slab(s, (-7.9, 7.9), (UP - 0.9, UP - 0.1), (-10.2, 2.4), PEAT)
     wall(s, (-7.4, 7.4), -9.8, 1.6, UP, UP + 14.6, a, 0.5)
-    shut_door(s, 1.6, OXBLOOD, y=UP)
+    shut_door(s, 1.6, OXBLOOD, y=UP, high=11.4)
     for q in (-1, 1):
         window(s, (q * 7.25, UP + 4.4, -4.2), 2.0, 6.6, 90 * q, lit=q > 0)
         timber(s, (q * 7.0, UP + 9.2, 1.5), (q * 7.4, UP + 13.8, 3.6), 0.7, 0.7, PEAT)
@@ -654,7 +781,7 @@ def mere(a, b, cloth):
     """A narrow tower beside a frame of old posts in which a sheet of black water stands, taller than a door by half. The tower's windows are dark."""
     s = Shape()
     wall(s, (-10.4, 5.0), -8.4, 4.4, 0.02, 24.4, a, 0.7)
-    turned(s, lambda o: shut_door(o, 4.4, shade(WOOD, 1.15)), (-0.6, 0, 0), 0)
+    turned(s, lambda o: shut_door(o, 4.4, shade(TEAL, 1.15), hood=1.6), (-0.6, 0, 0), 0)
     timber(s, (-10.6, 14.4, 4.35), (5.2, 14.4, 4.35), 0.9, 1.1, PEAT)
     for x in (-6.4, 1.0):
         window(s, (x, 16.8, 3.95), 1.8, 4.6)
@@ -873,10 +1000,11 @@ def smith():
     """The hearth, an anvil, and the quench: a block of black water that stands on the floor by itself between two iron posts."""
     s = Shape()
     hearth(s, -7.5, 0.6, 7.6, 6, 5, 19)
-    lathe(s, (0.8, 0, -1.5), [(1.75, 0.05), (1.6, 0.4), (1.55, 1.6), (1.7, 1.65), (1.7, 2.05), (1.55, 2.4)], lambda i, k: METAL if i in (2, 3) else tone(PEAT, 0.07), 14)
-    s.hull([(0.8 + x, y, z - 1.5) for x, y, z in ((-0.9, 2.4, -0.8), (0.9, 2.4, -0.8), (-0.9, 2.4, 0.8), (0.9, 2.4, 0.8), (-0.7, 3.0, -0.55), (0.7, 3.0, -0.55), (-0.7, 3.0, 0.55), (0.7, 3.0, 0.55))], FOOT)
-    s.hull([(0.8 + x, y, z - 1.5) for x, y, z in ((-1.9, 3.1, -0.8), (1.6, 3.1, -0.8), (-1.9, 3.1, 0.8), (1.6, 3.1, 0.8), (-1.9, 3.8, -0.85), (1.7, 3.8, -0.85), (-1.9, 3.8, 0.85), (1.7, 3.8, 0.85), (3.5, 3.7, 0))], shade(FOOT, 1.4))
-    timber(s, (-0.4, 4.0, -1.9), (2.6, 4.0, -0.9), 0.35, 0.22, STEEL)
+    tools = Shape()
+    fittings.anvil_on_stump(tools, (0.8, 0, -1.5), 90, 1.15)
+    fittings.hammer(tools, (0.5, 2.75, -1.2), yaw=60, pitch=90)
+    fittings.ingots(tools, (4.4, 0, 1.6), 20, rows=2)
+    cask(s, (-2.4, 0, -0.8), 0.9, 2.0)
     slab(s, (6.6, 10.6), (0.05, 0.7), (-3.8, -0.2), STONE)
     s.hull([(8.6 + x * k, y, -2 + z * k) for y, k in ((0.65, 1), (9.2, 0.94), (9.5, 0.8)) for x in (-1.5, 1.5) for z in (-1.3, 1.3)], WATER)
     slab(s, (7.08, 10.12), (5.4, 5.75), (-3.32, -0.68), SHEEN)
@@ -884,11 +1012,12 @@ def smith():
         timber(s, (8.6 + q * 1.95, 0.6, -2), (8.6 + q * 1.8, 10.4, -2), 0.4, 0.9, METAL)
     timber(s, (8.6, 3.2, -0.8), (8.6, 7.4, -0.55), 0.6, 0.18, STEEL)  # a blade left standing in it
     bench(s, 7.6, -10, 9)
-    timber(s, (3.2, 7.6, -11.5), (12, 7.6, -11.5), 0.5, 0.4, PEAT)
-    for k in range(5):  # tools on their rail
-        x = 4.0 + k * 1.8
-        timber(s, (x, 3.9 + 0.3 * (k % 2), -11.1), (x, 7.9, -11.1), 0.24, 0.24, WOOD)
-        slab(s, (x - (0.65 if k % 2 else 0.35), x + (0.65 if k % 2 else 0.35)), (7.6, 8.4), (-11.4, -10.8), FOOT)
+    timber(s, (6.2, 7.6, -11.5), (13, 7.6, -11.5), 0.4, 0.4, PEAT)
+    for k in range(3):  # what is in use hangs on the rail
+        fittings.hammer(tools, (10.6 + 0.8 * k, 7.5, -11.1), roll=180, kind=k % 2)
+        fittings.tongs(tools, (7.0 + 0.9 * k, 7.6, -11.1), roll=180)
+    tools.colors = [mix(c, 0x4B4F47, 0.5) for c in tools.colors]  # the iron here is dull and brown, not blue
+    s.add(tools)
 
     def hammer(o):
         plate(o, [(-0.35, -2.4), (0.35, -2.4), (0.35, 0.8), (-0.35, 0.8)], (0, 0.5), WOOD)
@@ -1066,7 +1195,7 @@ def crates():
 
 
 def punt():
-    """A black punt, laden, that lies at its mooring as high as a man's head, with no water under it. Its rope hangs slack to a ring in the floor."""
+    """A black punt, laden, that lies at its mooring as high as a man's head, with no water under it. Its rope hangs slack, almost to the floor."""
     s, n = Shape(), 11
     zs = np.linspace(-7, 7, n)
     grid = []
@@ -1084,7 +1213,7 @@ def punt():
     crate(s, (0.1, 0.35, -1.3), 1.9, WOOD, 8)
     sack(s, (-0.5, 0.35, 2.1), LINEN, 0.9)
     s.beam((1.9, 2.3, -5), (2.4, 2.9, 7.6), 0.22, WOOD, 6)
-    return tube(s, [(0, 2.9, 6.9), (0.3, 0.6, 7.6), (0.8, -2.6, 7.4), (1.0, -4.6, 7.0), (1.9, -5.3, 6.2)], 0.11, REED, 5)
+    return tube(s, [(0, 2.9, 6.9), (0.3, 0.9, 7.6), (0.6, -0.6, 6.0), (1.0, -2.0, 3.0), (1.2, -5.5, 2.2), (1.6, -7.9, 1.6)], 0.11, REED, 5)
 
 
 def stalls():
@@ -1363,8 +1492,8 @@ def shrine_light():
 
 # ---------------------------------------------------------------- where things stand
 def scatter(found, places):
-    """Stones, rushes, small pale flowers and banked mud round some of the lots, laid on the land itself, as one mesh in the world's own axes about
-    the middle of those lots. It lies clear of the steps and stays inside the lot, but for the path before the door."""
+    """Mud banked against the corner posts with a stone on it, and a few rushes along the sides, laid on the land itself, as one mesh in the
+    world's own axes about the middle of those lots. The street before each door is planked by city_reedwick_streets."""
     s, mid = Shape(), np.mean([r["at"] for r in found], 0)
 
     def land(r, x, z):
@@ -1393,20 +1522,9 @@ def scatter(found, places):
         for k in range(n):
             blade(c + (rng.uniform(-0.5, 0.5), 0, rng.uniform(-0.5, 0.5)), rng.uniform(0, 6.28), tall * rng.uniform(0.7, 1.15), tall * rng.uniform(0.2, 0.5), tone(g, 0.06))
 
-    def flowers(r, x, z):
-        c, hue = land(r, x, z), (PALE, LINEN, shade(STRAW, 1.2))[rng.integers(3)]
-        for k in range(3):
-            h = c + (rng.uniform(-0.9, 0.9), rng.uniform(0.7, 1.4), rng.uniform(-0.9, 0.9))
-            ring = [h + (math.sin(a) * 0.3, 0.16, math.cos(a) * 0.42) for a in (0, 1.57, 3.14, 4.71)]
-            s.poly([h - (0, 1.9, 0), *ring, h + (0, 0.02, 0)], [(5, 1 + j, 1 + (j + 1) % 4) for j in range(4)] + [(0, 1 + (j + 1) % 4, 1 + j) for j in range(4)], [tone(hue, 0.05)] * 4 + [shade(MOSS, 1.1)] * 4)
-
     for r in found:
         k, half = r["k"], r["wide"] / 2
         side = (DX if r["kind"] != "faith" else 15.8) * k
-        end = r["front"] + RUN * min(k, 1.2) * r["steps"] if r.get("pick", ("",))[0] != "PILE" else 16.4 * k
-        for n in range(places["stone"]):  # flat stones wander from the last step out, wide at the foot of it
-            t = n / places["stone"]
-            stone(r, rng.uniform(-1, 1) * (4.6 - 1.6 * t) * k, end + 0.7 + 7.5 * t + rng.uniform(-0.4, 0.4), rng.uniform(0.7, 1.35))
         for q in (-1, 1):
             for n in range(places["bank"]):  # mud banked against the feet at the front corners, with a stone on it
                 x, z = q * (side - 2.6 * n - rng.uniform(0.4, 1.4)), r["front"] + rng.uniform(0.2, 1.1)
@@ -1420,10 +1538,6 @@ def scatter(found, places):
             for n in range(places["tuft"]):
                 along = rng.uniform(-r["deep"] / 2, r["front"])
                 tuft(r, q * (min(half, side + 0.5) - rng.uniform(0, 0.5)), along, 4, rng.uniform(1.6, 3.4))
-            tuft(r, q * rng.uniform(6.6, side / k) * k, r["front"] + rng.uniform(0.8, 1.6), 6, rng.uniform(2, 4.2))
-            tuft(r, q * rng.uniform(5.8, 7) * min(k, 1.2), end + rng.uniform(0, 1), 4, 1.5)
-            flowers(r, q * rng.uniform(7, 11) * k, r["front"] + rng.uniform(1.2, 2.4))
-            flowers(r, q * rng.uniform(6, 7.4) * min(k, 1.2), end - rng.uniform(-1.4, 1.5))
     return s, mid
 
 
@@ -1496,6 +1610,20 @@ def shell(put, r, wall_, roof_, closed):
     put("RH_WATER", 0, 0.7 * k, BZ * k, scale=k)
 
 
+def under(put, r):
+    """Something kept dry under each side of a floor, where the land is level enough and leaves the room."""
+    k = r["k"]
+    for q, pair in ((-1, ("RH_UNDER_REEDS", "RH_UNDER_BOAT")), (1, ("RH_UNDER_BOAT", "RH_UNDER_REEDS"))):
+        mesh = pair[int(abs(r["at"][0] + r["at"][1])) % 2]
+        for z in (0, -3.6, 3.6):
+            x = q * (DX * k - (1.6 if mesh == "RH_UNDER_REEDS" else 2.4))
+            h = [ground(*spot(r, x + a, z * k + b)) for a in (-2, 0, 2) for b in (-3.6, 0, 3.6)]
+            if max(h) - min(h) < 1.0 and max(h) + 2.0 < r["floor"] - 1.0 * k:
+                put(mesh, x, (max(h) + min(h)) / 2 - 0.2 - r["floor"], z * k, 0 if q > 0 else 180)
+                r["kept"] = r.get("kept", 0) + 1
+                break
+
+
 def shop(kit, put, r, n):
     k, goods = r["k"], f"RH_GOOD_{goods_of(r['name'])}"
     shell(put, r, "AB"[n % 2], ("RH_ROOF_FERN", "RH_ROOF_REED", "RH_ROOF_PLUM")[n % 3], False)
@@ -1529,7 +1657,7 @@ def store(kit, put, r, n):
     else:
         put("RH_CRATES", -8 * k, 0, -5 * k, 6)
         put("RH_CRATES", 8 * k, 0, -5.6 * k, 184)
-        put("RH_PUNT", 0, 5.4 * k, -5.0 * k, 96)
+        put("RH_PUNT", 0, 7.55 * k, -5.0 * k, 96)
 
 
 def inn(put, r):
@@ -1576,8 +1704,10 @@ def home(put, r, pick, n):
         for q in (-1, 1):
             put("RH_DOOR", q * 4.5 * k, 0, (FZ - 0.7) * k, 90 - q * 10, scale=k)
         put("RH_HOME_ROOM", scale=k)
+        put("RH_PORCH_NETS" if n % 4 < 2 else "RH_PORCH_TRAPS", scale=k)
     elif form == "PILE":
-        r["floor"] -= 1.6  # its legs do the lifting
+        feet = [ground(*spot(r, x * k, z * k)) for x in (-7, 0, 7) for z in (-9, -4, 1)]
+        r["floor"] = 0.4 * max(feet) + 0.6 * float(np.median(feet)) + 0.1  # its legs do the lifting; this is the ground between them
         put("RH_PILE_LEGS", scale=k)
         put(f"RH_PILE_{color}", scale=k)
         put("RH_UNDER_GLOW", 0, (UP + 0.2) * k, -4 * k, scale=k * 0.62)
@@ -1586,6 +1716,10 @@ def home(put, r, pick, n):
         put("RH_UNDER_GLOW", scale=k)
         put(f"RH_{form}_{color}", scale=k)
         flight(put, r)
+        if form != "SALT":
+            put("RH_PORCH_NETS", scale=k)
+        if form != "MERE":
+            put("RH_PORCH_TRAPS", scale=k)
         if form == "MERE":
             put("RH_MERE_WATER", MERE_X * k, 0.55 * k, -2.2 * k, scale=k)
             put("RH_MERE_GLOW", MERE_X * k, 0.55 * k, -1.98 * k, scale=k)
@@ -1595,6 +1729,10 @@ def meshes(kit):
     kit.mesh("RH_DECK", deck())
     kit.mesh("RH_STEPS", steps(4))
     kit.mesh("RH_STEPS_LONG", steps(8))
+    kit.mesh("RH_PORCH_NETS", porch_nets())
+    kit.mesh("RH_PORCH_TRAPS", porch_traps(), smooth=40)
+    kit.mesh("RH_UNDER_REEDS", under_reeds(), smooth=40)
+    kit.mesh("RH_UNDER_BOAT", under_boat(), smooth=30)
     kit.mesh("RH_UNDER_GLOW", under_light(), solid=False, anim="Pulse", effect="Lamp", emit=(0, -2, 6))
     for name, color in (("A", STRAW), ("B", MIST)):
         kit.mesh(f"RH_SIDE_L{name}", side(-1, color))
@@ -1674,10 +1812,12 @@ def main():
             dict(shop=shop, craft=craft, store=store)[kind](kit, put, r, n)
         else:
             dict(inn=inn, faith=shrine, guard=guard)[kind](put, r)
-        print("LOT", kind, r["name"], r.get("pick", ""), "floor", round(r["floor"], 2), "drop", round(r["drop"], 1), "steps", r["steps"], "scale", round(r["k"], 3), flush=True)
+        if r.get("pick", ("",))[0] != "PILE" and kind != "faith":
+            under(put, r)
+        print("LOT", kind, r["name"], r.get("pick", ""), "floor", round(r["floor"], 2), "drop", round(r["drop"], 1), "steps", r["steps"], "scale", round(r["k"], 3), "under", r.get("kept", 0), flush=True)
     order = sorted(found, key=lambda r: r["at"][1])  # neighbours share a mesh, so each stays small
     for n in range(GROUNDS):
-        shape, mid = scatter(order[n * len(order) // GROUNDS: (n + 1) * len(order) // GROUNDS], dict(stone=7, bank=2, tuft=1))
+        shape, mid = scatter(order[n * len(order) // GROUNDS: (n + 1) * len(order) // GROUNDS], dict(bank=1, tuft=1))
         kit.mesh(f"RH_GROUND_{n + 1}", shape, solid=False)
         kit.place(f"RH_GROUND_{n + 1}", mid[0], mid[1], y=0)
     kit.free(*kit.meshes)  # floors are worked out from the ground under each lot, with legs that go below it

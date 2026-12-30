@@ -1,5 +1,6 @@
 """What stands on the levels of Wayhaven's castle: the ten ward buildings, the training yard, the royal gardens, the paved way up, the
-light lifts, and the water and stairs of the chasm. The levels themselves, their walls, gates and ramps are city_wayhaven_tiers.py.
+light lifts, the cover and tools of war on the first two levels, and the water and stairs of the chasm. The levels themselves, their
+walls, gates and ramps are city_wayhaven_tiers.py.
 
 Ward buildings share a few shells of wall; the roof, the sign over the door and what stands inside tell them apart.
 
@@ -1075,6 +1076,484 @@ def way(kit, name, points, level, top):
     kit.place(name, *mid, 0, y=level)
 
 
+# ---------------------------------------------------------------- cover and the tools of war on the first two levels
+# All of it is solid and drawn round its own middle with y = 0 on the ground. A player is 5 tall: what is 3.6 high is shot over, what is 6 or more hides.
+MAIL, SLATE = 0xC4BDD0, 0x8F87A6  # carved armour and carved cloth
+GROUPS = (  # level, (mesh, across, along, the way it faces as (across, along)); groups keep 16 studs apart and 12 from every mouth of the ways
+    ("O", (("WD_BOLT_THROWER", -174, -73, (-0.9, -0.42)), ("WD_BOLT_THROWER", -181, -55, (-0.95, -0.3)), ("WD_AMMUNITION", -169, -60, (-0.4, 0.9)), ("WD_MANTLET", -186, -68, (0.2, -1)), ("WD_BANNER", -166, -76, (-0.9, -0.42)))),
+    ("O", (("WD_BASTION", -158, -118, (-0.35, 0.95)), ("WD_LOW_WALL", -152, -108, (0.9, 0.42)))),
+    ("O", (("WD_TROPHY", -194, -12, (0.25, -1)), ("WD_STAKES", -190, -24, (0.3, -1)))),
+    ("O", (("WD_BELL", 51, -162.5, (0.42, -0.9)),)),
+    ("O", (("WD_ARMS", 88, -149, (-0.35, -1)), ("WD_PELL", 80, -157, (0, -1)), ("WD_PELL", 88, -161, (0, -1)), ("WD_PELL", 96, -156, (0.4, -1)))),
+    ("O", (("WD_BASTION", 114, -141, (-0.6, -0.8)),)),
+    ("O", (("WD_SENTINEL", -34, -161.5, (-0.1, -1)), ("WD_LOW_WALL", -39, -170, (0.12, -1)))),
+    ("O", (("WD_GUARD", -136, -144, (0.75, 0.66)), ("WD_BANNER", -143, -138, (0.85, 0.5)))),
+    ("O", (("WD_AMMUNITION", -102, -135, (-0.6, -0.8)),)),
+    ("O", (("WD_STAKES", 199, 24, (0, -1)),)),
+    ("O", (("WD_GUARD", -172.5, 4, (-0.6, -0.8)),)),
+    ("O", (("WD_AMMUNITION", 157, -22, (0.92, -0.39)),)),
+    ("O", (("WD_BANNER", -44, -198.6, (0.2, 1)),)),
+    ("O", (("WD_BANNER", -67, -192.6, (0.33, 0.94)),)),
+    ("I", (("WD_MANTLET", 103, -78, (-0.39, -0.92)), ("WD_ARMS", 109.5, -71, (0.39, 0.92)), ("WD_PELL", 111.5, -84, (-0.39, -0.92)))),
+    ("I", (("WD_BASTION", -108.5, -31, (-0.75, 0.66)), ("WD_LOW_WALL", -103.5, -42, (0.6, -0.8)))),
+    ("I", (("WD_BANNER", 72, -126, (-0.92, 0.39)),)),
+    ("I", (("WD_GUARD", -97, -64, (-0.91, -0.41)),)),
+    ("I", (("WD_AMMUNITION", -38.5, -114.5, (-0.4, -0.9)),)),
+    ("I", (("WD_SENTINEL", 185, 41.4, (-1, -0.12)),)),
+)
+
+
+def plinth(s, w, d, high, sign=True):
+    """What a statue or a trophy stands on: a dark foot, a pale body with cut corners, a gold line under its cap."""
+    fit.block(s, (0, -1.2, 0), (w, 1.9, d), DARK, 0.3)
+    fit.block(s, (0, 0.6, 0), (w - 0.9, high - 1.2, d - 0.9), IVORY, 0.42, top=0.95, edge=0.9)
+    fit.block(s, (0, high - 0.85, 0), (w - 0.6, 0.26, d - 0.6), GOLD, 0.08)
+    fit.block(s, (0, high - 0.62, 0), (w - 0.2, 0.62, d - 0.2), shade(IVORY, 1.02), 0.2)
+    if sign:
+        s.hull([(x, y, d / 2 - 0.5 + z) for x, y in ((-1.2, high * 0.5), (0, high * 0.5 + 0.8), (1.2, high * 0.5), (0, high * 0.5 - 0.8)) for z in (0, 0.22)], INDIGO)
+        s.add(star(0.62, (GOLD, shade(GOLD, 0.75)), 4, 0.3, 0.12, flat=False), (0, high * 0.5, d / 2 - 0.29))
+    return high
+
+
+def bent(s, line, radii, color, sides=7):
+    """A claw or horn: a bar through a smooth line, its thickness given at each point."""
+    return fit.bar(s, line, list(np.interp(np.arange(2 * len(line) - 1) / 2, np.arange(len(line)), radii)), color, sides, smooth=2)
+
+
+def low_wall():
+    """Eleven long and 3.6 high, two stout ends and one stone knocked out of its cap, so a shot goes through where a shoulder does not."""
+    s = Shape()
+    fit.block(s, (0, -1.2, 0), (11.4, 2.0, 2.9), DARK, 0.25)
+    for k, x in enumerate((-3.4, -1.15, 1.15, 3.4)):
+        high = (2.3, 2.3, 1.7, 2.3)[k]
+        fit.block(s, (x, 0.8, 0), (2.22, high, 1.9), tone(IVORY, 0.04), 0.14, edge=0.92)
+        for z in (-1, 1):  # leaning blades, as on every breast wall of the castle
+            s.hull([(x + e, y, z * q) for e, y in ((-0.72, 1.1), (0.34, 1.1), (0.72, 0.5 + high), (-0.34, 0.5 + high)) for q in (0.9, 1.12)], (INDIGO, VIOLET)[k % 2])
+        if k != 2:
+            fit.block(s, (x, 3.02, 0), (2.24, 0.6, 2.5), tone(shade(STONE, 1.08), 0.04), 0.16)
+    fit.block(s, (0.6, -0.1, 2.3), (1.9, 0.62, 1.5), shade(STONE, 1.02), 0.16, 24, 8, 5)  # the stone that is missing
+    for x in (-5.1, 5.1):
+        fit.block(s, (x, 0.6, 0), (1.7, 3.3, 2.5), shade(STONE, 1.1), 0.24, top=0.93)
+        fit.block(s, (x, 3.75, 0), (1.95, 0.34, 2.75), GOLD, 0.1)
+        s.hull([(x + a, y, b) for a, y, b in ((-0.8, 4.05, -1.1), (0.8, 4.05, -1.1), (-0.8, 4.05, 1.1), (0.8, 4.05, 1.1), (0, 5.5, 0))], INDIGO)
+    return s
+
+
+def bastion():
+    """A turret's foot that was shot away: whole and 7.6 high on its left, down to a knee on its right. It bows towards +Z."""
+    s, q = Shape(), np.random.default_rng(4)
+    r, at = 7.4, curve(7.4)
+    tops, wide = (7.4, 7.6, 6.9, 5.6, 4.1, 2.7), 2.15
+    for k, top in enumerate(tops):
+        a, b = (k - 3) * wide, (k - 2) * wide
+        after = tops[k + 1] if k < 5 else 1.6
+        slab(s, at, (a, b), (-1.2, 0.9), (-1.75, 1.55), DARK, (0.15, -0.2))
+        y, row = 0.9, 0
+        while y < top - 0.3:
+            up = min(y + 1.55, top)
+            cuts = (a, (a + b) / 2 + (0.35 if row % 2 else -0.3), b)
+            for i, (u, v) in enumerate(zip(cuts, cuts[1:])):
+                end = max(y + 0.5, up - (0 if up < top else q.uniform(0, 0.5) + (0.3 + 0.35 * (top - after)) * i))  # its broken edge steps down
+                slab(s, at, (u + 0.03, v - 0.03), (y, end), (-1.2 - q.uniform(0, 0.14), 1.1 + q.uniform(0, 0.2)), tone(shade(IVORY, 0.93) if (row + k) % 3 else shade(STONE, 1.02), 0.05))
+            y, row = up, row + 1
+        if top > 5:
+            slab(s, at, (a, b), (4.0, 4.42), (-1.5, 1.6), GOLD)
+    for x in (-4.3, 0.1):  # slits to shoot through, dark
+        lancet(s, at, x, 0.34, 1.9, 3.2, 3.75, (-1.5, 1.42), shade(DARK, 0.55))
+        frame(s, at, x, 0.4, 1.9, 3.2, 3.75, 0.24, (1.1, 1.62), shade(STONE, 0.95), DARK)
+    for x, high, back in ((-6.5, 9.8, 0.0), (-2.15, 8.3, 0.2)):  # the claws that held its roof
+        p = [np.array(at(x, y, z)) for y, z in ((-0.8, 2.0), (3.0, 2.3), (6.4, 1.9), (high - 1, 0.7), (high + 0.6, -0.9 + back))]
+        fit.bar(s, p, [0.85, 0.78, 0.66, 0.42, 0.06], shade(IVORY, 0.97), 6)
+        fit.bar(s, [p[1] - (0, 0.25, 0), p[1] + (0, 0.25, 0)], 0.95, GOLD, 6)
+    for x, z, w, turn in ((6.6, 1.4, 2.0, 20), (8.0, -1.6, 1.5, 55), (5.2, -4.2, 1.7, -30), (7.6, 0.9, 1.1, 70)):  # what fell from it
+        fit.block(s, (x, -0.2 if w > 1.2 else 1.0, z), (w, w * 0.62, w * 0.75), tone(IVORY, 0.08), 0.2, turn, 9, 6)
+    return s
+
+
+def mantlet():
+    """A siege shield that three men carry forward: planks faced with steel, bowed, two struts behind, teeth in the ground. It faces +Z."""
+    s = Shape()
+    for k, (x, turn) in enumerate(((-2.75, -20), (0, 0), (2.75, 20))):
+        one, high = Shape(), 7.9 if k == 1 else 7.0
+        for j in range(3):
+            fit.block(one, (-0.94 + 0.94 * j, 0.25, -0.24), (0.9, high - 0.5, 0.3), fit.tone(fit.OAK_DARK), 0.05)
+        one.hull([(a, y, z) for a, y in ((-1.42, 0.5), (1.42, 0.5), (-1.42, high - 0.9), (1.42, high - 0.9), (0, high)) for z in (-0.05, 0.2)], shade(STEEL, 0.62))
+        one.hull([(a, y, z) for a, y in ((-1.08, 1.5), (1.08, 1.5), (-1.08, high - 1.5), (1.08, high - 1.5), (0, high - 0.8), (0, 0.9)) for z in (0.1, 0.36)], INDIGO if k == 1 else shade(INDIGO, 0.8))
+        for y in (1.05, high - 1.25):
+            fit.block(one, (0, y - 0.2, 0.3), (2.9, 0.42, 0.3), fit.IRON, 0.08)
+            for a in (-1.1, 1.1):
+                fit.rivet(one, (a, y, 0.45), 0.15)
+        for e in (-1, 1):  # its edge, and a tooth under it
+            one.hull([(e * a, y, z) for a, y in ((1.36, 0.3), (1.62, 0.3), (1.36, high - 0.9), (1.62, high - 0.8)) for z in (-0.12, 0.36)], GOLD)
+            one.hull([(e * 0.8 + a, 0.6, z) for a in (-0.3, 0.3) for z in (-0.1, 0.2)] + [(e * 0.8, -1.1, 0.1)], fit.IRON)
+        if k != 1:  # what hit it
+            for a, y, long in ((-0.5, 3.2, 1.7), (0.05, 3.5, 2.1), (0.6, 3.4, 1.4)):
+                one.hull([(a - 0.3, y - long / 2, 0.38), (a + 0.3, y + long / 2, 0.38), (a - 0.05, y, 0.43), (a + 0.14, y, 0.3), (a - 0.14, y, 0.3)], shade(fit.STEEL, 1.15))
+        s.add(one, (x, 0, -abs(x) * 0.17), turn)
+    fit.turned(s, (0, 4.1, 0.3), [(1.15, 0), (1.1, 0.2), (0.85, 0.3), (0.3, 0.75), (0.02, 1.35)], lambda i, k: shade(GOLD, 1.0 if k % 2 else 0.86) if i < 2 else shade(STEEL, 1.05 if k % 2 else 0.7), 8, pitch=90)
+    for x in (-2.5, 2.5):
+        fit.bar(s, [(x, 5.7, -0.7), (x * 1.15, -0.2, -4.0)], 0.27, fit.OAK, 6)
+        fit.bar(s, [(x, 0.9, -0.7), (x * 1.13, 0.55, -3.7)], 0.2, fit.OAK_DARK, 6)
+        fit.block(s, (x * 1.15, -0.5, -4.0), (0.9, 1.1, 0.9), fit.IRON, 0.12)
+    return fit.bar(s, [(-2.6, 3.2, -2.1), (2.6, 3.2, -2.1)], 0.2, fit.OAK_DARK, 6)
+
+
+def stakes():
+    """A hedge of steel-shod stakes on a beam: nobody runs through it, everybody can shoot over it."""
+    s = Shape()
+    fit.block(s, (0, 1.35, 0), (9.6, 0.9, 0.9), fit.OAK_DARK, 0.12)
+    for x in (-3.9, 0, 3.9):
+        fit.block(s, (x, 1.28, 0), (0.5, 1.04, 1.04), fit.IRON, 0.08)
+    for k in range(9):
+        x, e = -4.4 + 1.1 * k, 1 if k % 2 else -1
+        a, b = np.array((x - 0.12, -0.3, -1.9 * e)), np.array((x + 0.12, 3.9 + 0.3 * (k % 3), 2.05 * e))
+        n = (b - a) / np.linalg.norm(b - a)
+        fit.bar(s, [a, b - n * 1.2], 0.24, fit.tone(fit.OAK), 6)
+        fit.bar(s, [b - n * 1.5, b - n * 1.05, b], [0.3, 0.27, 0.02], shade(fit.STEEL, 1.1), 6)
+    return s
+
+
+def pell():
+    """A post to beat with a blade: banded oak bound with rope where it is hit, hacked thin at the neck, a shield on its arm."""
+    s = Shape()
+    fit.block(s, (0, -0.9, 0), (3.0, 1.4, 3.0), DARK, 0.3)
+    fit.block(s, (0, 0.5, 0), (2.2, 0.5, 2.2), STONE, 0.2)
+    fit.turned(s, (0, 0.8, 0), [(0.62, 0), (0.6, 1.4), (0.56, 3.6), (0.44, 4.3), (0.58, 4.9), (0.6, 6.2), (0.5, 6.4)], lambda i, k: shade(fit.OAK, (0.92, 1.0, 1.35, 1.35, 1.0, 0.8)[i] * (1.06 if k % 2 else 0.94)), 9)
+    for y in (1.0, 5.75):
+        fit.turned(s, (0, y, 0), [(0.7, 0), (0.72, 0.1), (0.72, 0.42), (0.68, 0.5)], fit.IRON, 9)
+    for k in range(5):
+        fit.turned(s, (0, 2.4 + 0.3 * k, 0), [(0.62, 0), (0.78, 0.1), (0.78, 0.2), (0.62, 0.3)], shade(fit.ROPE, 1.05 if k % 2 else 0.85), 9)
+    fit.turned(s, (0, 7.15, 0), [(0.7, 0), (0.66, 0.35), (0.05, 1.5)], shade(fit.STEEL, 0.9), 8)
+    fit.bar(s, [(-2.1, 5.35, 0), (2.4, 5.35, 0)], 0.26, fit.OAK_DARK, 6)
+    shield(s, (1.6, 4.5, 0.36), 1.3)
+    return fit.bar(s, [(-1.5, 5.3, 0.2), (-2.0, 5.0, 1.3), (-2.05, 4.9, 2.6)], [0.2, 0.17, 0.12], fit.tone(fit.OAK), 6)
+
+
+def arms():
+    """Where a company takes its arms on the way past: long blades in a double rail, shields on one side, swords on the other. Eleven long."""
+    s = Shape()
+    fit.block(s, (0, -0.8, 0), (11.0, 1.4, 3.2), DARK, 0.2)
+    for k in range(9):
+        fit.block(s, (-4.0 + k, 0.6, 0), (0.94, 5.0, 0.4), fit.tone(fit.OAK_DARK), 0.06)
+    for x in (-4.9, 4.9):
+        s.hull([(x + a, y, z) for a in (-0.45, 0.45) for y, z in ((0.4, -1.4), (0.4, 1.4), (6.6, -0.55), (6.6, 0.55))], shade(STONE, 1.08))
+        fit.block(s, (x, 6.5, 0), (1.2, 0.36, 1.5), GOLD, 0.1)
+        s.hull([(x + a, 6.8, z) for a in (-0.42, 0.42) for z in (-0.55, 0.55)] + [(x, 8.7, 0)], INDIGO)
+    for z in (-0.62, 0.62):
+        for y in (1.15, 5.0):
+            fit.block(s, (0, y, z), (9.2, 0.34, 0.5), fit.OAK, 0.07)
+    for k, x in enumerate((-3.75, -2.25, -0.75, 0.75, 2.25, 3.75)):  # halberds and pikes stand between the rails
+        z = 0.62 if k % 2 else -0.62
+        fit.bar(s, [(x, 0.6, z * 1.15), (x, 8.2, z * 1.15)], 0.12, fit.OAK_LIGHT, 6)
+        s.hull([(x, 9.9, z * 1.15)] + [(x + a, y, z * 1.15 + b) for a, y, b in ((-0.24, 8.5, 0), (0.24, 8.5, 0), (0, 8.5, 0.1), (0, 8.5, -0.1), (-0.1, 7.9, 0), (0.1, 7.9, 0))], fit.EDGE)
+        if k % 2:
+            s.hull([(x + a, y, z * 1.15 + b) for a, y in ((0.05, 7.2), (0.05, 8.1), (1.0, 7.0), (1.15, 7.7), (0.95, 8.5)) for b in (-0.05, 0.05)], shade(fit.STEEL, 1.15))
+            s.hull([(x - 0.05, 7.5, z * 1.15), (x - 0.05, 8.0, z * 1.15), (x - 0.9, 7.5, z * 1.15), (x - 0.1, 7.8, z * 1.15 + 0.08), (x - 0.1, 7.8, z * 1.15 - 0.08)], fit.STEEL)
+    for x in (-3.0, 0, 3.0):
+        shield(s, (x, 3.2, 1.0), 1.25, INDIGO if x else VIOLET)
+    for x in (-3.0, -1.5, 0, 1.5, 3.0):
+        fit.sword(s, (x, 1.0, -0.98), 180, grip=INDIGO)
+    return s
+
+
+def ammunition():
+    """Shot in a pyramid, bolts as long as a man in their cradle, and two chests of heads."""
+    s = Shape()
+    fit.block(s, (0, -0.8, 0), (8.6, 1.2, 5.4), DARK, 0.2)
+    ball = [(0.02, 0), (0.62, 0.22), (0.9, 0.86), (0.66, 1.46), (0.02, 1.72)]
+    for lift, spots in ((0.4, [(x, z) for x in (0.2, 1.95, 3.7) for z in (-1.75, 0, 1.75)]), (1.65, [(x, z) for x in (1.07, 2.82) for z in (-0.88, 0.88)]), (2.9, [(1.95, 0)])):
+        for x, z in spots:
+            fit.turned(s, (x, lift, z), ball, lambda i, k, c=fit.tone(0x5C5670, 0.1): shade(c, 1.12 if k % 2 else 0.94), 7, yaw=x * 40)
+    for x in (-0.85, 4.75):
+        fit.block(s, (x - 0.06, 0.4, 0), (0.3, 0.55, 5.2), fit.OAK_DARK, 0.06)
+    for z in (-2.0, 1.2):
+        for x in (-3.9, -1.5):
+            fit.block(s, (x, 0.4, z), (0.34, 3.0, 0.4), fit.OAK_DARK, 0.06)
+        fit.block(s, (-2.7, 0.4, z), (2.7, 0.34, 0.4), fit.OAK_DARK, 0.06)
+    for k, (x, y) in enumerate(((-3.3, 1.0), (-2.7, 1.0), (-2.1, 1.0), (-3.0, 1.52), (-2.4, 1.52), (-3.3, 2.04), (-2.7, 2.04), (-2.1, 2.04), (-3.0, 2.56), (-2.4, 2.56))):
+        fit.bar(s, [(x, y, -2.5), (x, y, 1.6)], 0.22, fit.tone(fit.OAK_LIGHT), 6)
+        fit.bar(s, [(x, y, 1.5), (x, y, 1.75), (x, y, 2.7)], [0.26, 0.3, 0.02], fit.EDGE if k % 3 else fit.STEEL, 4)
+        s.hull([(x + a, y + b, z) for a, b in ((-0.3, 0), (0.3, 0), (0, 0.05)) for z in (-2.4, -1.6)], INDIGO)
+    return s
+
+
+def bolt_thrower():
+    """A field engine that looks along +Z, its bow of steel nine across, a shield for whoever aims it. Its string is drawn and a bolt lies in it."""
+    s = Shape()
+    for x in (-1.5, 1.5):  # the carriage
+        fit.block(s, (x, 1.35, -0.8), (0.6, 0.9, 8.4), fit.OAK_DARK, 0.1)
+        fit.block(s, (x, 1.3, 3.1), (0.74, 1.0, 0.6), fit.IRON, 0.1), fit.block(s, (x, 1.3, -4.6), (0.74, 1.0, 0.6), fit.IRON, 0.1)
+    for z in (2.2, -3.4):
+        fit.block(s, (0, 1.45, z), (3.6, 0.6, 0.8), fit.OAK, 0.1)
+        fit.bar(s, [(-2.6, 1.55, z), (2.6, 1.55, z)], 0.2, fit.IRON, 6)
+        for x in (-2.35, 2.35):
+            w = Shape()
+            fit.hoop(w, (0, -0.24, 0), 1.24, 0.3, 0.48, fit.OAK, 14), fit.hoop(w, (0, -0.27, 0), 1.53, 0.1, 0.54, fit.IRON, 14)
+            for k in range(6):
+                t = k * math.pi / 3
+                fit.bar(w, [(0, 0, 0), (math.sin(t) * 1.3, 0, math.cos(t) * 1.3)], 0.13, fit.OAK_LIGHT, 4)
+            fit.turned(w, (0, -0.36, 0), [(0.36, 0), (0.42, 0.36), (0.36, 0.72)], GOLD, 8)
+            fit.put(s, w, (x, 1.6, z), roll=90)
+    fit.turned(s, (0, 2.0, 0), [(1.5, 0), (1.5, 0.3), (0.9, 0.5), (0.7, 1.5), (1.0, 1.9)], fit.IRON, 10)
+    one = Shape()  # what turns on the pin, tipped up a little
+    fit.block(one, (0, -0.4, -1.0), (1.2, 0.8, 9.6), fit.OAK, 0.12)
+    for x in (-0.42, 0.42):
+        fit.block(one, (x, 0.36, -1.0), (0.24, 0.3, 9.4), GOLD, 0.05)
+    fit.block(one, (0, -0.7, 2.7), (2.8, 1.5, 1.3), fit.IRON, 0.16)
+    for e in (-1, 1):  # two leaves of steel a side
+        for lift, long, r in ((0, 1.0, 0.36), (0.42, 0.68, 0.28)):
+            line = [(e * 1.0, lift, 2.9), (e * 2.6 * long, lift, 3.0), (e * 4.0 * long, lift, 2.2), (e * 4.8 * long, lift, 0.9)]
+            fit.bar(one, line, [r, r * 0.95, r * 0.8, r * 0.5], shade(fit.STEEL, 1.05), 6)
+        fit.bar(one, [(e * 4.75, 0.05, 0.95), (0, 0.45, -4.4)], 0.07, fit.ROPE, 4)
+        fit.bar(one, [(e * 4.5, 0, 1.45), (e * 5.0, 0, 0.6), (e * 5.0, 0.4, 0.2)], [0.26, 0.2, 0.08], GOLD, 5)
+        one.hull([(e * x, y, z) for x, y in ((0.75, -0.6), (2.9, -0.9), (3.2, 1.3), (2.5, 2.7), (0.75, 2.2)) for z in (1.6, 1.85)], shade(INDIGO, 0.9))  # the aimer's shield
+        one.hull([(e * x, y, z) for x, y in ((0.6, 2.05), (2.5, 2.6), (2.5, 2.9), (0.6, 2.4)) for z in (1.5, 1.95)], GOLD)
+        fit.block(one, (e * 0.95, -0.35, -4.9), (0.35, 0.7, 1.3), fit.IRON, 0.08)
+    fit.bar(one, [(-1.7, 0, -5.0), (1.7, 0, -5.0)], 0.3, fit.OAK_DARK, 8)
+    for e in (-1, 1):
+        for t in (0, 60, 120):
+            a = math.radians(t)
+            fit.bar(one, [(e * 1.75, math.sin(a) * 1.15, -5.0 + math.cos(a) * 1.15), (e * 1.75, -math.sin(a) * 1.15, -5.0 - math.cos(a) * 1.15)], 0.12, fit.OAK_LIGHT, 5)
+    fit.bar(one, [(0, 0.62, -4.3), (0, 0.62, 3.6)], 0.24, fit.OAK_LIGHT, 6)
+    fit.bar(one, [(0, 0.62, 3.4), (0, 0.62, 3.8), (0, 0.62, 5.6)], [0.3, 0.42, 0.02], fit.EDGE, 4)
+    for turn in (0, 120, 240):
+        a = math.radians(turn)
+        one.hull([(math.sin(a) * r, 0.62 + math.cos(a) * r, z) for r, z in ((0.2, -4.2), (0.62, -4.2), (0.2, -2.6))] + [(math.sin(a) * 0.2 + 0.05, 0.62 + math.cos(a) * 0.2, -3.4)], VIOLET)
+    return fit.put(s, one, (0, 4.1, 0.2), pitch=-9)
+
+
+def bell():
+    """The mustering bell: cast bronze taller than a man, hung between two claws of the castle's stone, with an iron-shod ram to strike it."""
+    s = Shape()
+    fit.block(s, (0, -1.0, 0), (15.4, 1.7, 7.2), DARK, 0.3)
+    fit.block(s, (0, 0.62, 0), (13.5, 0.4, 5.7), GOLD, 0.06)
+    fit.block(s, (0, 0.95, 0), (13.8, 0.65, 6.0), shade(STONE, 1.08), 0.2)
+    for e in (-1, 1):
+        for z in (-1, 1):
+            line = [(e * 5.8, 1.3, z * 1.9), (e * 6.5, 5.5, z * 1.5), (e * 6.4, 9.6, z * 0.95), (e * 5.2, 13.2, z * 0.6), (e * 3.4, 15.8, z * 0.3)]
+            bent(s, line, [1.0, 0.9, 0.78, 0.6, 0.34], shade(IVORY, 1.0 if z > 0 else 0.94), 7)
+        fit.turned(s, (e * 3.2, 15.4, 0), [(0.46, 0), (0.4, 0.5), (0.03, 2.4)], GOLD, 6)
+        for y, x, w in ((4.6, 6.4, 5.0), (9.4, 6.4, 3.7)):
+            fit.block(s, (e * x, y, 0), (2.1, 0.55, w), GOLD, 0.12)
+        fit.block(s, (e * 6.35, 5.2, 0), (0.9, 4.2, 1.2), shade(DARK, 1.15), 0.15)
+        s.hull([(e * (6.35 + a), y, z) for a, y, z in ((0.4, 6.0, -0.5), (0.4, 6.0, 0.5), (0.4, 8.8, 0), (0.4, 5.4, 0), (0.75, 7.0, 0))], INDIGO)
+    fit.bar(s, [(-5.7, 12.4, 0), (5.7, 12.4, 0)], 0.62, fit.IRON, 8)
+    for x in (-1.5, 1.5):
+        fit.block(s, (x, 11.6, 0), (0.6, 1.6, 1.6), GOLD, 0.14)
+    bronze = 0x8C6A3A
+    rings = [(0.2, 9.6), (1.7, 8.6), (2.25, 5.8), (2.75, 4.2), (3.15, 3.6), (3.3, 3.75), (3.2, 4.3), (2.8, 5.1), (2.5, 6.2), (2.3, 7.8), (2.1, 9.2), (1.5, 10.1), (0.7, 10.5), (0.6, 11.6)]
+    fit.turned(s, (0, 0, 0), rings, lambda i, k: shade(bronze, 0.45) if i < 4 else GOLD if i in (5, 9) else shade(bronze, 1.1 if k % 2 else 0.98), 20)
+    for turn in range(0, 360, 60):  # shields cast in its side
+        one = Shape()
+        one.hull([(x, y, z) for x, y in ((-0.55, 8.6), (0.55, 8.6), (0.6, 7.6), (0, 6.7), (-0.6, 7.6)) for z in (2.0, 2.52)], shade(bronze, 1.35))
+        s.add(one, yaw=turn)
+    for z in (-2.9, -6.4):  # the ram, drawn level with the lip
+        for x in (-0.5, 0.5):
+            fit.chain(s, (x, 5.2, z), (x * 0.4, 12.0, -0.4 if z > -4 else -2.6), 0.42)
+    fit.block(s, (0, 11.8, -1.6), (0.7, 0.7, 3.4), fit.IRON, 0.12)
+    ram = Shape()
+    fit.turned(ram, (0, 0, 0), [(0.5, 0), (0.62, 0.2), (0.62, 4.6), (0.5, 4.8)], lambda i, k: shade(fit.OAK, 1.08 if k % 2 else 0.92), 8)
+    for y in (0.5, 3.5):
+        fit.turned(ram, (0, y, 0), [(0.72, 0), (0.74, 0.1), (0.74, 0.5), (0.7, 0.6)], fit.IRON, 8)
+    fit.turned(ram, (0, 4.4, 0), [(0.7, 0), (0.85, 0.2), (0.85, 0.7), (0.5, 1.0)], GOLD, 8)
+    return fit.put(s, ram, (0, 4.7, -8.2), pitch=90)
+
+
+def banner():
+    """Heavy cloth on an iron yard, weighted with gold at its foot; the mast stands in a block of stone. It faces +Z."""
+    s = Shape()
+    fit.block(s, (0, -0.9, 0), (3.4, 1.6, 3.0), DARK, 0.26)
+    fit.block(s, (0, 0.7, 0), (2.5, 1.5, 2.2), IVORY, 0.26, top=0.86)
+    fit.turned(s, (0, 2.1, 0), [(0.72, 0), (0.72, 0.35), (0.36, 0.6)], GOLD, 8)
+    fit.bar(s, [(0, 1.6, 0), (0, 15.4, 0)], [0.34, 0.26], fit.IRON, 7)
+    fit.turned(s, (0, 15.2, 0), [(0.3, 0), (0.62, 0.3), (0.3, 0.7), (0.7, 1.4), (0.04, 3.6)], GOLD, 4)
+    fit.bar(s, [(-3.0, 14.3, 0.45), (3.0, 14.3, 0.45)], 0.24, fit.IRON, 7)
+    for e in (-1, 1):
+        s.hull([(e * 3.0, 14.3 + a, 0.45 + b) for a, b in ((0.5, 0), (-0.5, 0), (0, 0.5), (0, -0.5))] + [(e * 4.0, 14.5, 0.45)], GOLD)
+    n = 8
+    for k in range(n):  # folds, deeper towards the foot, the hem cut to two points
+        a, b = -2.6 + 5.2 * k / n, -2.6 + 5.2 * (k + 1) / n
+        fold = lambda x, y: 0.62 + (0.26 + 0.035 * (14.5 - y)) * math.sin(x * 2.42 + 0.4) + 0.012 * (14.5 - y) ** 1.6  # noqa: E731
+        hem = lambda x: 4.6 + 1.5 * (1 - abs(abs(x) / 2.6 - 0.62) / 0.62)  # noqa: E731
+        for high, low in ((14.4, 10.6), (10.6, 0)):
+            low_a, low_b = (low, low) if low else (hem(a), hem(b))
+            pts = [(x, y, fold(x, y) + d) for x, y in ((a, high), (b, high), (a, low_a), (b, low_b)) for d in (0, 0.16)]
+            s.hull(pts, shade(INDIGO, 1.12 if k % 2 else 0.92) if 0 < k < n - 1 else VIOLET)
+        s.hull([(x, y + h, fold(x, y) + d) for x, y in ((a, hem(a)), (b, hem(b))) for h in (-0.2, 0.3) for d in (-0.1, 0.27)], GOLD)
+    return s.add(star(1.5, (GOLD, IVORY), 8, 0.36, 0.5, flat=False), (0, 10.6, 1.12))
+
+
+def helm(s, at, k=1.0, yaw=0, pitch=0):
+    """A closed helm with two horns laid back, the head of every statue here."""
+    one = Shape()
+    fit.stack(one, (0, 0, 0), [(-0.1, 0.9, 0.95, 0.2), (0.15, 1.12, 1.25, 0.28), (0.75, 1.22, 1.36, 0.32), (1.25, 1.12, 1.26, 0.34), (1.6, 0.7, 0.86, 0.24), (1.74, 0.3, 0.4, 0.1)], MAIL)
+    one.hull([(x, y, z) for x, y, z in ((-0.3, 1.5, 0.35), (0.3, 1.5, 0.35), (-0.5, 0.75, 0.62), (0.5, 0.75, 0.62), (0, 0.72, 0.98), (0, 0.0, 0.84), (-0.36, -0.05, 0.5), (0.36, -0.05, 0.5), (0, 1.3, 0.74))], shade(MAIL, 1.08))
+    for e in (-1, 1):
+        one.hull([(e * x, y, z) for x, y, z in ((0.1, 0.72, 0.99), (0.56, 0.84, 0.66), (0.54, 0.98, 0.64), (0.1, 0.86, 0.95), (0.3, 0.8, 0.5))], shade(DARK, 0.45))
+        fit.bar(one, [(e * 0.5, 1.1, 0.1), (e * 1.05, 1.55, -0.2), (e * 1.15, 2.2, -0.75), (e * 0.8, 2.9, -1.35)], [0.27, 0.24, 0.16, 0.02], GOLD, 6)
+    return fit.put(s, one, at, yaw, pitch, k=k)
+
+
+def pauldron(s, at, e, k=1.0, lean=0):
+    """Three plates over a shoulder, the uppermost with a ridge."""
+    for q in range(3):
+        w = 0.98 - 0.1 * q
+        s.hull([(at[0] + e * x * k, at[1] + (y - 0.42 * q) * k, at[2] + z * k + lean) for x, y, z in
+                ((-0.55, 0.5, 0), (0.1, 0.62, 0), (w, 0.0, w * 0.55), (w, 0.0, -w * 0.55), (-0.5, 0.0, w * 0.85), (-0.5, 0.0, -w * 0.85), (w * 0.9, -0.34, w * 0.6), (w * 0.9, -0.34, -w * 0.6), (-0.4, -0.3, w * 0.8), (-0.4, -0.3, -w * 0.8))], shade(MAIL, 1.1 - 0.09 * q))
+    s.hull([(at[0] + e * x * k, at[1] + y * k, at[2] + z * k + lean) for x, y, z in ((-0.4, 0.45, 0.16), (-0.4, 0.45, -0.16), (0.8, 0.05, 0.16), (0.8, 0.05, -0.16), (0.55, 1.25, 0))], shade(MAIL, 1.16))
+
+
+def limb(s, points, radii, color, sides=7):
+    return fit.bar(s, points, radii, color, sides)
+
+
+def chest(s, low, high, lean=(0.0, 0.0)):
+    """Belt, waist and breastplate between two heights; lean is how far forward each end stands."""
+    one, tall = Shape(), high - low
+    fit.stack(one, (0, 0, 0), [(0, 1.9, 1.35, 0.4), (0.5, 1.7, 1.2, 0.4)], shade(DARK, 1.1))
+    fit.stack(one, (0, 0, 0), [(0.5, 1.75, 1.25, 0.4), (1.2, 2.2, 1.6, 0.5), (tall - 0.9, 2.8, 1.8, 0.55), (tall - 0.3, 2.4, 1.5, 0.5), (tall, 1.1, 1.0, 0.3)], MAIL)
+    one.hull([(x, y, z) for x, y, z in ((-1.05, tall - 0.8, 0.8), (1.05, tall - 0.8, 0.8), (-0.75, 1.1, 0.72), (0.75, 1.1, 0.72), (0, 0.75, 0.86), (0, tall - 1.1, 1.22), (0, tall - 0.5, 0.85))], shade(MAIL, 1.1))
+    one.hull([(x, tall - 1.35 + y, 1.06 + z) for x, y in ((-0.42, 0), (0.42, 0), (0, 0.55), (0, -0.8)) for z in (-0.2, 0.2)], GOLD)
+    return fit.put(s, one, (0, low, lean[0]), pitch=math.degrees(math.atan2(lean[1] - lean[0], tall)))
+
+
+def cloak(s, rows, color=SLATE):
+    """Carved folds. rows are (y, half width, z, how far its edges come forward) from the shoulders down."""
+    n = 6
+    for (y0, w0, z0, c0), (y1, w1, z1, c1) in zip(rows, rows[1:]):
+        for k in range(n):
+            pts = []
+            for y, w, z, c in ((y0, w0, z0, c0), (y1, w1, z1, c1)):
+                for t in (2 * k / n - 1, 2 * (k + 1) / n - 1):
+                    q = z + c * t * t
+                    pts += [(t * w, y, q), (t * w, y, q + 0.3)]
+                m = (2 * k + 1) / n - 1
+                pts.append((m * w, y, z + c * m * m - 0.16 * w))
+            s.hull(pts, shade(color, 1.08 if k % 2 else 0.9))
+    return s
+
+
+def sentinel():
+    """The king's watch: a knight at rest, both hands on the pommel of a blade as tall as its breast. It looks along +Z."""
+    s = Shape()
+    up, one = plinth(s, 6.4, 6.0, 3.4), Shape()
+    for e in (-1, 1):
+        x = e * 1.12
+        one.hull([(x + e * 0.22 + a, y, z) for a, y, z in ((-0.5, 0, 1.5), (0.4, 0, 1.6), (-0.55, 0, -0.7), (0.55, 0, -0.7), (-0.42, 0.75, 0.2), (0.42, 0.75, 0.2), (-0.4, 0.75, -0.6), (0.4, 0.75, -0.6), (0, 0.4, 1.5))], shade(MAIL, 0.9))
+        limb(one, [(x + e * 0.2, 0.5, -0.2), (x + e * 0.12, 1.6, -0.18), (x, 2.9, 0.0)], [0.46, 0.66, 0.5], MAIL)
+        one.hull([(x + e * 0.02 + a, y, z) for a, y, z in ((-0.46, 2.6, 0.3), (0.46, 2.6, 0.3), (-0.42, 3.5, 0.3), (0.42, 3.5, 0.3), (0, 3.05, 0.95), (0, 3.9, 0.45), (0, 2.2, 0.5))], GOLD)
+        limb(one, [(x, 2.9, 0), (x - e * 0.15, 4.0, 0), (x - e * 0.35, 5.0, 0)], [0.55, 0.76, 0.78], shade(MAIL, 0.94))
+        for q in range(2):  # plates over the hip
+            one.hull([(e * a, y - 0.75 * q, z) for a, y, z in ((0.35, 5.3, 0.75), (1.15, 5.3, 0.45), (0.3, 4.2, 1.02), (1.5, 4.2, 0.72), (0.35, 5.3, 0.4), (1.1, 5.3, 0.1), (0.35, 4.2, 0.72), (1.42, 4.2, 0.3))], shade(MAIL, 1.06 - 0.1 * q))
+        one.hull([(e * a, y, z) for a, y, z in ((1.0, 5.3, 0.4), (1.0, 5.3, -0.5), (1.66, 3.9, 0.6), (1.66, 3.9, -0.7), (0.8, 5.3, 0), (1.3, 3.9, 0))], shade(MAIL, 0.98))
+        limb(one, [(e * 1.55, 7.7, 0.0), (e * 1.95, 6.7, 0.3), (e * 1.85, 5.9, 0.75)], [0.5, 0.52, 0.42], shade(MAIL, 0.94))
+        limb(one, [(e * 1.88, 5.95, 0.7), (e * 1.2, 5.65, 1.5), (e * 0.32, 5.62, 1.98)], [0.46, 0.44, 0.34], MAIL)
+        one.hull([(e * 1.9 + a, 5.9 + b, 0.7 + c) for a, b, c in ((e * 0.7, -0.1, -0.35), (0, 0.45, 0), (0, -0.5, 0), (0, 0, 0.5), (-e * 0.2, 0, -0.45))], GOLD)
+        one.hull([(e * a, y, z) for a in (-0.1, 0.52) for y, z in ((5.35 + 0.2 * (e > 0), 1.7), (5.35 + 0.2 * (e > 0), 2.45), (5.95 + 0.2 * (e > 0), 1.75), (5.9 + 0.2 * (e > 0), 2.35))], shade(MAIL, 1.04))
+        pauldron(one, (e * 1.5, 7.95, 0), e, 1.15)
+    one.hull([(x, y, z) for x, y, z in ((-0.4, 5.2, 0.85), (0.4, 5.2, 0.85), (-0.55, 2.4, 1.15), (0.55, 2.4, 1.15), (0, 1.9, 1.15), (-0.4, 5.2, 0.6), (0.4, 5.2, 0.6), (0, 1.9, 0.95))], SLATE)
+    chest(one, 5.0, 8.6, (0, 0))
+    cloak(one, [(8.3, 1.35, -0.75, 0.5), (5.4, 1.9, -1.15, 0.7), (2.4, 2.35, -1.5, 0.9), (0.0, 2.7, -1.75, 0.8)])
+    z = 2.05  # the blade
+    one.hull([(x, y, z + b) for x, y, b in ((-0.42, 0.9, 0), (0.42, 0.9, 0), (0, 0, 0), (-0.5, 4.1, 0), (0.5, 4.1, 0), (0, 4.1, 0.2), (0, 4.1, -0.2), (0, 0.9, 0.17), (0, 0.9, -0.17))], shade(STEEL, 0.92))
+    fit.bar(one, [(-1.35, 4.5, z), (-0.7, 4.25, z), (0.7, 4.25, z), (1.35, 4.5, z)], [0.12, 0.25, 0.25, 0.12], GOLD, 6)
+    fit.bar(one, [(0, 4.2, z), (0, 5.9, z)], 0.17, INDIGO, 6)
+    fit.turned(one, (0, 6.05, z), [(0.2, 0), (0.42, 0.25), (0.2, 0.6)], GOLD, 7)
+    fit.turned(one, (0, 8.35, 0), [(0.62, 0), (0.6, 0.5)], shade(DARK, 1.15), 8)
+    helm(one, (0, 8.75, 0.12), 1.05, 0, 7)
+    return fit.put(s, one, (0, up, -0.55), k=1.08)
+
+
+def guard():
+    """The wall that knelt: a knight on one knee behind a tower shield, blade drawn back to strike. The shield is real cover. It faces +Z."""
+    s = Shape()
+    up, one = plinth(s, 7.4, 7.6, 1.5, False), Shape()
+    for g, z, c in ((1.0, 0.0, GOLD), (0.9, 0.16, INDIGO)):  # the shield stands on the stone, bowed round whoever is behind it
+        for a, b in ((-2.5, -0.9), (-0.9, 0.9), (0.9, 2.5)):
+            pts = []
+            for x in (a, b):
+                for y in (3.0 - 3.0 * g + 0.02, 6.4 * g - (0.5 if abs(x) > 1 else 0) + 0.25):
+                    q = 2.6 - 0.11 * x * x + z
+                    pts += [(x * g, y, q), (x * g, y, q - 0.3)]
+            s_ = c if c == GOLD or a == -0.9 else shade(c, 0.82)
+            one.hull(pts, s_)
+    s_ = star(1.75, (GOLD, shade(GOLD, 0.72)), 4, 0.24, 0.3, flat=False)
+    one.add(s_, (0, 3.55, 2.72))
+    fit.turned(one, (0, 3.55, 2.8), [(0.55, 0), (0.5, 0.3), (0.03, 0.95)], shade(STEEL, 0.9), 6, pitch=90)
+    for x, y, long in ((-1.7, 4.6, 2.0), (-1.35, 4.4, 1.5), (1.75, 1.7, 1.4)):  # where blades have met it
+        one.hull([(x + a * 1.0, y + b, 2.79 - 0.11 * (x + a) ** 2 + c) for a, b, c in ((-0.35, -long / 2, 0), (0.35, long / 2, 0), (0.08, -0.05, 0.07), (-0.08, 0.05, 0.07), (0, 0, -0.1))], MAIL)
+    # Left leg bent in front, right knee on the ground.
+    limb(one, [(-0.95, 3.0, -0.5), (-1.15, 3.35, 0.9), (-1.15, 3.1, 1.5)], [0.78, 0.7, 0.55], shade(MAIL, 0.94))
+    limb(one, [(-1.15, 3.0, 1.4), (-1.15, 1.7, 1.2), (-1.15, 0.4, 1.05)], [0.55, 0.64, 0.44], MAIL)
+    one.hull([(-1.15 + a, y, z) for a, y, z in ((-0.5, 3.0, 1.5), (0.5, 3.0, 1.5), (0, 3.7, 1.4), (0, 3.1, 2.1), (0, 2.4, 1.8))], GOLD)
+    one.hull([(-1.15 + a, y, z) for a, y, z in ((-0.5, 0, 0.5), (0.5, 0, 0.5), (-0.45, 0, 2.2), (0.45, 0, 2.2), (-0.4, 0.8, 0.7), (0.4, 0.8, 0.7), (0, 0.4, 2.3))], shade(MAIL, 0.9))
+    limb(one, [(0.95, 3.0, -0.5), (1.2, 1.7, -0.3), (1.25, 0.55, 0.0)], [0.78, 0.72, 0.55], shade(MAIL, 0.94))
+    limb(one, [(1.25, 0.6, 0.0), (1.25, 0.6, -1.3), (1.2, 0.7, -2.6)], [0.52, 0.6, 0.4], MAIL)
+    one.hull([(1.25 + a, y, z) for a, y, z in ((-0.5, 0.1, 0.2), (0.5, 0.1, 0.2), (0, 1.1, 0.35), (0, 0.6, 0.8), (0, 0, 0.4))], GOLD)
+    one.hull([(1.2 + a, y, z) for a, y, z in ((-0.4, 0.0, -2.5), (0.4, 0.0, -2.5), (-0.4, 1.2, -2.7), (0.4, 1.2, -2.7), (-0.4, 0, -3.1), (0.4, 0, -3.1), (0, 0.9, -3.3))], shade(MAIL, 0.9))
+    for e in (-1, 1):
+        for q in range(2):
+            one.hull([(e * a, y - 0.55 * q, z + 0.1 * q) for a, y, z in ((0.4, 3.7, 0.55), (1.2, 3.6, 0.2), (0.45, 2.8, 1.05), (1.75, 2.8, 0.7), (0.4, 3.7, 0.1), (1.2, 3.6, -0.5), (1.7, 2.7, -0.5))], shade(MAIL, 1.04 - 0.1 * q))
+    chest(one, 3.1, 6.7, (-0.5, 0.35))
+    pauldron(one, (-1.5, 6.15, 0.35), -1, 1.1), pauldron(one, (1.5, 6.3, 0.1), 1, 1.2)
+    limb(one, [(-1.7, 5.9, 0.4), (-2.05, 4.9, 0.9), (-1.2, 4.3, 2.0)], [0.5, 0.48, 0.38], MAIL)  # the arm in the shield
+    limb(one, [(1.7, 6.1, 0.0), (2.75, 6.2, -0.8), (3.05, 6.5, -1.0)], [0.5, 0.5, 0.42], shade(MAIL, 0.94))  # the arm that strikes
+    limb(one, [(3.0, 6.4, -1.0), (2.9, 7.5, -0.9), (2.75, 8.4, -0.7)], [0.46, 0.44, 0.34], MAIL)
+    one.hull([(3.05 + a, 6.35 + b, -1.0 + c) for a, b, c in ((0.55, -0.1, -0.2), (0, -0.55, 0), (0, 0.45, 0), (0, 0, 0.5), (0, 0, -0.55))], GOLD)
+    one.hull([(2.72 + a, 8.6 + b, -0.65 + c) for a in (-0.36, 0.36) for b in (-0.32, 0.36) for c in (-0.36, 0.36)], shade(MAIL, 1.04))
+    a, way = np.array((2.72, 8.6, -0.65)), np.array((-0.34, 0.34, -0.88)) / np.linalg.norm((-0.34, 0.34, -0.88))  # the blade, laid back over the shoulder
+    side = np.cross(way, (1, 0, 0)) / np.linalg.norm(np.cross(way, (1, 0, 0)))
+    flat_ = np.cross(way, side)
+    fit.bar(one, [a - way * 0.9, a + way * 0.6], 0.16, INDIGO, 6)
+    fit.turned(one, a - way * 1.2 - (0, 0.2, 0), [(0.15, 0), (0.34, 0.2), (0.15, 0.45)], GOLD, 7)
+    fit.bar(one, [a + way * 0.6 + side * 0.95, a + way * 0.65, a + way * 0.6 - side * 0.95], [0.1, 0.22, 0.1], GOLD, 6)
+    one.hull([a + way * u + side * v + flat_ * w for u, v, w in ((0.7, 0.42, 0), (0.7, -0.42, 0), (0.7, 0, 0.16), (0.7, 0, -0.16), (4.6, 0.36, 0), (4.6, -0.36, 0), (4.6, 0, 0.12), (4.6, 0, -0.12), (5.6, 0, 0))], shade(STEEL, 0.95))
+    cloak(one, [(6.5, 1.3, -0.5, 0.5), (3.6, 1.8, -1.6, 0.8), (1.2, 2.3, -2.4, 0.9), (0.0, 2.6, -3.0, 0.7)])
+    fit.turned(one, (0, 6.5, 0.45), [(0.6, 0), (0.56, 0.5)], shade(DARK, 1.15), 8)
+    helm(one, (0, 6.85, 0.62), 1.05, 0, 10)
+    return fit.put(s, one, (0, up, 0.1), k=1.1)
+
+
+def trophy():
+    """What came over the wall once: its skull, chained to a block, with the three lances that ended it still standing in it. It looks along +Z."""
+    s, bone = Shape(), 0xDDD3C4
+    plinth(s, 8.0, 7.0, 2.9)
+    o = np.array((0, 2.9, 0.2))
+
+    def lump(pts, color=bone, both=True):
+        for e in (-1, 1) if both else (1,):
+            s.hull([o + (e * x, y, z) for x, y, z in pts], color)
+    lump([(0, 0.7, -2.7), (2.0, 0.9, -2.2), (0, 3.7, -1.9), (1.5, 3.4, -1.7), (2.2, 2.2, -1.2), (0, 3.9, -0.3), (1.6, 3.4, -0.1), (2.1, 1.9, 0.0), (0, 1.0, 0.3)], shade(bone, 0.97))  # the brain case
+    lump([(0, 3.8, -0.3), (1.75, 3.5, -0.3), (2.35, 2.9, 0.4), (1.9, 2.75, 0.9), (0, 3.2, 1.1), (0.3, 2.6, 1.1)], shade(bone, 1.05))  # brows
+    lump([(0, 3.1, 0.9), (0.75, 2.7, 1.0), (0.85, 1.4, 0.9), (0, 1.2, 0.8), (0, 1.9, 4.1), (0.7, 1.55, 3.9), (0.75, 1.0, 3.8), (0, 0.9, 3.9)], bone)  # snout
+    lump([(1.0, 1.5, 0.2), (2.1, 1.7, -0.6), (2.0, 1.1, -0.6), (0.7, 1.4, 2.4), (0.8, 0.95, 2.4), (1.5, 1.0, 0.6)], shade(bone, 0.92))  # cheeks
+    lump([(1.0, 1.7, 0.75), (1.85, 1.95, 0.35), (1.8, 2.8, 0.6), (0.95, 2.65, 0.98), (1.3, 2.2, -0.2)], shade(DARK, 0.4))  # eyes
+    lump([(0.16, 1.7, 3.95), (0.5, 1.5, 3.85), (0.2, 2.15, 3.3), (0.45, 1.9, 3.2)], shade(DARK, 0.4))
+    lump([(0.5, 0.0, 3.6), (1.0, 0.0, 3.3), (1.9, 0.0, -0.6), (1.4, 0.0, -0.8), (0.5, 0.42, 3.6), (1.0, 0.42, 3.3), (1.95, 0.9, -0.7), (1.4, 0.8, -0.8)], shade(bone, 0.86))  # jaw
+    for k in range(5):
+        x, z = 0.72 + 0.12 * k, 3.6 - 0.62 * k
+        lump([(x - 0.17, 1.1, z), (x + 0.17, 1.1, z), (x, 1.1, z + 0.2), (x, 1.1, z - 0.2), (x + 0.03, 0.3 if k else -0.05, z + 0.05)], shade(bone, 1.1))
+    for e in (-1, 1):
+        bent(s, [o + (e * x, y, z) for x, y, z in ((1.3, 3.1, -1.0), (2.9, 3.9, -1.9), (4.3, 4.0, -1.6), (4.9, 4.9, -0.2), (4.5, 6.3, 1.2))], [0.72, 0.62, 0.5, 0.32, 0.03], shade(DARK, 0.85), 7)
+        for q, (x, y, z) in enumerate(((2.3, 3.62, -1.6), (3.5, 4.0, -1.85))):
+            fit.bar(s, [o + (e * (x - 0.16), y - 0.05, z + 0.08), o + (e * (x + 0.16), y + 0.05, z - 0.08)], 0.74 - 0.08 * q, GOLD, 7)
+        fit.chain(s, (e * 3.1, 2.8, 2.2), o + (e * 0.5, 2.6, 1.9), 0.5)
+        fit.chain(s, (e * 3.3, 2.8, -2.2), o + (e * 0.4, 3.8, -1.2), 0.5)
+        for z in (2.2, -2.2):
+            fit.turned(s, (e * 3.2, 2.7, z), [(0.46, 0), (0.42, 0.3), (0.2, 0.55)], fit.IRON, 7)
+    for foot, tip in (((0.5, 3.2, -0.8), (2.4, 9.4, -2.6)), ((-0.6, 3.3, -1.2), (-1.6, 10.2, -2.9)), ((0.1, 2.6, 0.7), (0.5, 8.2, 2.9))):
+        a, b = o + foot, o + tip
+        fit.bar(s, [a, b], 0.19, fit.tone(fit.OAK_DARK), 6)
+        n = (b - a) / np.linalg.norm(b - a)
+        fit.bar(s, [b - n * 0.1, b + n * 0.5, b + n * 0.9 + (0.12, 0, 0)], [0.19, 0.13, 0.02], fit.OAK_LIGHT, 5)
+        fit.bar(s, [a + n * 0.5, a + n * 1.4], 0.27, fit.IRON, 6)
+    return s
+
+
+COVER = (("WD_LOW_WALL", low_wall), ("WD_BASTION", bastion), ("WD_MANTLET", mantlet), ("WD_STAKES", stakes), ("WD_PELL", pell), ("WD_ARMS", arms), ("WD_AMMUNITION", ammunition),
+         ("WD_BOLT_THROWER", bolt_thrower), ("WD_BELL", bell), ("WD_BANNER", banner), ("WD_SENTINEL", sentinel), ("WD_GUARD", guard), ("WD_TROPHY", trophy))
+
+
 # ---------------------------------------------------------------- the chasm
 WATERS = (0x2A74A6, 0x3080B2, 0x3A8CBC, 0x4C9DC8)  # as the fountain and the sea
 
@@ -1231,6 +1710,13 @@ def main():
         kit.fit("WD_YARD", "WD_DUMMY", (x, 0.4, 1), 180)
         kit.fit("WD_YARD", "WD_RACK", (x, 0.4, 10.6), 180)
     put("WD_YARD", p, face(hill.SIDE * along[0] + hill.UP * along[1]) + 90, U)
+
+    # Cover and the tools of war between the walls.
+    for name, make in COVER:
+        kit.mesh(name, fit.settle(make()))
+    for floor_, group in GROUPS:
+        for name, across, along_, (u, v) in group:
+            put(name, hill.plan((across, along_)), face(hill.SIDE * u + hill.UP * v), O if floor_ == "O" else U)
 
     # The royal gardens.
     kit.mesh("WD_BED", planter())

@@ -2,7 +2,11 @@
 
 A fortress that lives off lightning. One shape is repeated at every size: the fork, two sharp tines with a charge held between them. A lamp
 is a small one, a pylon a tall one, the gate towers carry a pair, and the Keep stands inside four, with its storm core in the middle and
-its upper tiers hanging over it. Nothing here curves: plates meet at hard edges, and everything points up.
+its upper tiers hanging over it. Plates meet at hard edges, and everything points up; only the pots and pipes that hold the current are round.
+
+The storm's power is shown in two places and kept dark elsewhere. The Catcher beside the square takes the strikes, stores them in jars and leads
+them off to the Keep and into the earth. The Standing Strike, where two roads part, is one that nobody caught: it went to black glass as it fell and
+still stands, chained down so that it does not finish falling.
 
 Positions come from continent/highwatch.json and the surveyed roads in places.json. Pieces of wall and the gate are turned so that +Z faces
 away from the town, whichever way their row says. Local Y = 0 is the ground a wall stands on, and the floor of the Keep.
@@ -11,7 +15,9 @@ import json, math, pathlib, sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import numpy as np
 from prop_tools import ROOT, Set, Shape, ground, turn
+import build_land  # noqa: E402
 from build_land import paving  # noqa: E402
+import fittings as fit
 from palettes import TOWNS, WARM
 from town_wayhaven import lathe, shade
 
@@ -184,12 +190,24 @@ def wall(prow):
         slab(s, (-1.9, 1.9), (3, 34), (4, 6.2), DEEP)
         for y in (7, 14, 21, 28):  # what holds the charge in its channel
             slab(s, (-2, 2), (y, y + 1.1), (6, a + 1.4 - y * 0.08), COPPER)
-    clad(s, (h - 2.1, 3.4, -6), (-h + 2.5, 3.4, -6), (-h + 2.5, 35, -4.6), (h - 2.1, 35, -4.6), 2, 3, (WALLS[0], WALLS[2]), 0.8)
+    clad(s, (h - 2.1, 3.4, -6), (-h + 2.5, 3.4, -6), (-h + 2.5, 20, -5.3), (h - 2.1, 20, -5.3), 3, 4, (WALLS[2], shade(WALLS[2], 0.9), STONE), 0.7)
+    clad(s, (h - 2.1, 22, -5.2), (-h + 2.5, 22, -5.2), (-h + 2.5, 34, -4.7), (h - 2.1, 34, -4.7), 2, 4, (WALLS[0], WALLS[2]), 0.7)
+    # The side the town sees: two courses, stepped buttresses, brackets under the walk, and the bar that leads a strike down.
+    wedge(s, (-h, h), (20, 21.4), (-7.4, -5), shade(STONE, 1.1), (0.5, 0))
+    for x in (-5.6, 1.6, 8.6):
+        s.hull([(x + a, y, z) for a in (-1.1, 1.1) for y, z in ((-WALL_FOOT + 4, -10.6), (4, -9.8), (13, -7.9), (-WALL_FOOT + 4, -5), (13, -5))], shade(STONE, 0.95))
+        s.hull([(x + a, y, z) for a in (-0.8, 0.8) for y, z in ((12, -7.6), (25, -7), (30, -5), (12, -5))], shade(WALLS[2], 0.92))
+    for k in range(7):
+        x = -h + 4 + k * 3.3
+        s.hull([(x + a, y, z) for a in (-0.6, 0.6) for y, z in ((38.4, -7.5), (37.3, -7.5), (34, -5), (38.4, -5))], tone(shade(STONE, 1.1), 0.05))
+    slab(s, (4.8, 5.4), (-6, 38), (-7.2, -6.8), COPPER)
+    for y in (8, 17, 27):
+        s.hull([(5.1 + a, y + b, z) for a, b in ((-1.1, 0), (1.1, 0), (0, 0.8), (0, -0.8)) for z in (-7.6, -5)], PALE)
     wedge(s, (-h, h), (35.4, 38.6), (-5.6, 7.4), PALE, (-1.6, 2.4), nose * 0.6)
     wedge(s, (-h, h), (38.6, 39.4), (-7.6, 10.4), DEEP, (0, 0), nose * 0.6)  # the wall walk
     wedge(s, (-h, h), (39.4, 42.6), (7.6, 9.6), WALLS[0], (0.2, 0.5))
     slab(s, (-h, h), (39.4, 41.4), (-7.4, -6.6), COPPER)
-    fins(s, x0 + 0.4, x1 - 0.2, 45.4, 9, 3, 11.5)  # they hang over the live rail, touching nothing
+    fins(s, x0 + 0.4, x1 - 0.2, 45.4, 9, 3, 11.5)  # they stand over the rail
     # Piers. The left one is the larger and swallows the end of the next piece.
     for x, w, y, out, c in ((-h, 5, 41, 0, PALE), (h, 3.6, 40, -0.9, shade(WALLS[0], 0.9))):
         wedge(s, (x - w / 2, x + w / 2), (-WALL_FOOT, 3.4), (-10.4 - out, 13 + out), shade(STONE, 0.8), (1.6, -1.6))
@@ -197,20 +215,14 @@ def wall(prow):
     for y in (12, 27):
         slab(s, (-h - 2.7, -h + 2.7), (y, y + 1.4), (8, 11.9 + y * 0.02), COPPER)
     spar(s, [(40.9, -h, 9, 4.4, 5), (47, -h, 11, 3.4, 4.6), (62, -h, 12.6, 0.2, 0.2)], (WALLS[2], COPPER))
-    return s
+    return dead_rail(s)
 
 
-def wall_light():
-    """The live rail that the blades hang over."""
-    s = Shape()
-    rail_light(s)
-    return s
-
-
-def rail_light(s):
-    slab(s, (-LONG / 2 + 2.3, LONG / 2 - 1.6), (42.9, 43.9), (8.3, 9.5), LIGHT)
+def dead_rail(s):
+    """The bar along the top that carries what the turrets catch, on its pots."""
+    slab(s, (-LONG / 2 + 2.3, LONG / 2 - 1.6), (42.9, 43.7), (8.4, 9.4), COPPER)
     for x in (-7, 0, 7):  # what holds the blades up
-        s.hull([(x + a, y, 8.9 + b) for a, y, b in ((-1.1, 43.8, 0), (1.1, 43.8, 0), (0, 43.8, 0.5), (0, 43.8, -0.5), (0, 45.6, 0))], LIGHT)
+        s.hull([(x + a, y, 8.9 + b) for a, y, b in ((-1.1, 43.8, 0), (1.1, 43.8, 0), (0, 43.8, 0.5), (0, 43.8, -0.5), (0, 45.6, 0))], PALE)
     return s
 
 
@@ -219,7 +231,7 @@ def channel_light():
     pts = [(0.8, 3.6), (-0.8, 11), (0.8, 15), (-0.8, 24), (0.6, 28), (0, 33.6)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         s.hull([(x + a, y, z) for x, y in ((x0, y0), (x1, y1)) for a in (-0.75, 0.75) for z in (6.1, 7.1)], LIGHT)
-    return rail_light(s)
+    return s
 
 
 def turret():
@@ -900,13 +912,21 @@ def watch():
 
 
 def lamp():
-    """A canted blade that holds a warm drop out over the street between two tines."""
+    """A leaning blade on a cut foot that holds a warm drop out over the street between two tines, in a cage of iron."""
     s = Shape()
-    spar(s, [(-3, 0, 0, 3, 3), (0.5, 0, 0, 2.6, 2.6), (1.3, 0, 0, 1.8, 1.8)], (FOOT, COPPER))
-    spar(s, [(1.2, 0, 0, 1.3, 2.2), (10.6, 0, -0.5, 1.0, 1.7), (13, 0, 0.3, 1.0, 1.5), (18.4, 0, 0.6, 0.05, 0.05)], (WALLS[2], PALE, COPPER))
+    spar(s, [(-3, 0, 0, 3.2, 3.2), (0.4, 0, 0, 2.8, 2.8), (1.2, 0, 0, 1.9, 1.9)], (FOOT, STONE))
+    spar(s, [(1.1, 0, 0, 1.3, 2.2), (10.4, 0, -0.5, 0.95, 1.6), (13, 0, 0.1, 0.95, 1.5), (16.2, 0, 0.5, 0.05, 0.05)], (WALLS[2], shade(PALE, 0.85), COPPER))
+    for y, w in ((1.9, 1.75), (5.2, 1.6), (9.4, 1.35)):  # straps
+        spar(s, [(y, 0, -0.05 * y, w, w * 1.5), (y + 0.5, 0, -0.05 * y, w, w * 1.5)], IRON_)
     for x in (-0.95, 0.95):
-        s.hull([(x + a, y, z) for a in (-0.16, 0.16) for y, z in ((12.6, 0), (13.6, 0), (13, 4.6), (12.7, 3.2))], COPPER)
-    return slab(s, (-0.95, 0.95), (12.9, 13.3), (2.1, 2.6), COPPER)
+        s.hull([(x + a, y, z) for a in (-0.14, 0.14) for y, z in ((12.8, 0), (13.6, 0), (13.2, 4.9), (12.9, 3.6))], COPPER)
+        s.hull([(x + a, y, z) for a in (-0.14, 0.14) for y, z in ((10, 0.3), (10.5, 0.3), (12.9, 2.6), (12.9, 3.1))], IRON_)
+    slab(s, (-1.05, 1.05), (12.95, 13.35), (4.2, 4.6), COPPER)
+    slab(s, (-0.95, 0.95), (12.9, 13.3), (2.2, 2.6), COPPER)
+    for a in range(4):  # the cage round the drop
+        x, z = math.sin(math.pi / 4 + a * math.pi / 2) * 0.95, math.cos(math.pi / 4 + a * math.pi / 2) * 0.95
+        s.beam((x, 13, 3.7 + z), (x * 0.9, 10.6, 3.7 + z * 0.9), 0.14, IRON_, 4)
+    return s.hull([(x, y, 3.7 + z) for y, r in ((10.3, 1), (10.55, 1)) for x in (-r, r) for z in (-r, r)], IRON_)
 
 
 def drop_shape():
@@ -919,12 +939,17 @@ def drop_shape():
 
 
 def bench():
+    """A seat for one watch: thick boards on cut stone, a back that leans, iron at the ends."""
     s = Shape()
-    for x in (-3, 3):
-        s.hull([(x + a, y, z) for a in (-0.5, 0.5) for y, z in ((-3.5, -1.2), (-3.5, 0.9), (1.9, -1.4), (1.9, 1.2))], COPPER)
-        s.hull([(x + a, y, z) for a in (-0.3, 0.3) for y, z in ((1.9, -1.5), (1.9, -0.9), (5, -2.1), (4.6, -1.7))], DEEP)
-    s.hull([(x, y, z) for x, y, z in ((-4.4, 1.9, -1.3), (4.4, 1.9, -1.3), (-4, 1.9, 1.4), (4, 1.9, 1.4), (-4.6, 2.5, -1.3), (4.6, 2.5, -1.3), (-4.2, 2.5, 1.6), (4.2, 2.5, 1.6))], WALLS[3])
-    return s.hull([(x, y, z) for x, y, z in ((-4.4, 3.4, -1.9), (4.4, 3.4, -1.9), (-4.4, 3.4, -1.5), (4.4, 3.4, -1.5), (-3.6, 5.4, -2.4), (4.4, 5.9, -2.5), (-3.6, 5.4, -2.1), (4.4, 5.9, -2.2))], ROOFS[1])
+    for x in (-2.7, 2.7):
+        s.hull([(x + a, y, z) for a in (-0.55, 0.55) for y, z in ((-3.5, -1.1), (-3.5, 0.9), (1.05, -1), (1.05, 0.95))], STONE)
+        s.hull([(x + a, y, z) for a in (-0.16, 0.16) for y, z in ((1, -1.05), (1, -0.7), (3.5, -1.75), (3.5, -1.45))], IRON_)
+    for k in range(3):
+        slab(s, (-3.9 + 0.1 * (k % 2), 3.9 - 0.12 * (k % 2)), (1.05, 1.36), (-0.9 + k * 0.62, -0.34 + k * 0.62), tone(shade(WOOD, 1.5), 0.08))
+    for k in range(2):
+        y, z = 2 + k * 0.85, -1.22 - k * 0.24
+        s.hull([(x, y + b, z + c) for x in (-3.8, 3.8) for b, c in ((0, 0), (0.62, -0.17), (0, 0.24), (0.62, 0.07))], tone(shade(WOOD, 1.4), 0.08))
+    return s
 
 
 def banner_post():
@@ -949,6 +974,262 @@ def banner():
     return s
 
 
+# ---------------------------------------------------------------- the Catcher: lightning caught, stored and led away
+CROWN, JAR_RING = 72.0, 10.4  # where its fork begins, and how far out its jars stand
+
+
+def round_(s, at, rings, colors, sides=18):
+    """Turned pots and pipes: rings are (radius, height), one colour for each step."""
+    return lathe(s, at, rings, lambda i, k: colors[i % len(colors)], sides)
+
+
+def catcher_base():
+    """Three heavy steps in twelve parts, split by the channels that lead the rest of a strike into the earth."""
+    s = Shape()
+    for r0, r1, y0, y1, c in ((0, 15.4, -7, 1.1, shade(FOOT, 1.5)), (0, 13.4, 1.0, 2.2, shade(STONE, 0.86))):
+        for k in range(12):
+            a, b = math.radians(30 * k + 1), math.radians(30 * k + 29)
+            s.hull([(math.sin(t) * r, y, math.cos(t) * r) for t in (a, b) for r, y in ((2, y0), (r1 + 0.6, y0), (r1, y1 - 0.25), (r1 - 0.3, y1), (2, y1))], tone(c, 0.06))
+    for k in range(12):  # armour on the edge of the lower step
+        t = math.radians(30 * k)
+        if k % 4 == 2:
+            continue
+        s.hull([(math.sin(t + d) * r, y, math.cos(t + d) * r) for d in (-0.05, 0.05) for r, y in ((14.6, 1), (16, -1.5), (15.6, 1.6), (14.8, 1.9))], COPPER if k % 2 else WALLS[2])
+    for k in range(3):  # the three earth bars: down the steps and into scorched, glassy ground
+        d = turn((0, 0, 1), 120 * k + 60)
+        n = turn((1, 0, 0), 120 * k + 60)
+        for w in (-1.1, 1.1):
+            line = [(9.4, 2.5), (13.6, 2.6), (14.2, 1.5), (15.8, 1.5), (17.4, -2.5)]
+            for (r0, y0), (r1, y1) in zip(line, line[1:]):
+                s.beam(d * r0 + n * w + (0, y0, 0), d * r1 + n * w + (0, y1, 0), 0.75, COPPER, 6)
+        for r in (11.4, 14.9):
+            s.hull([d * (r + e) + n * w + (0, y, 0) for e in (-0.4, 0.4) for w in (-2.1, 2.1) for y in ((2.1, 3.2) if r < 12 else (1, 2.1))], DEEP)
+    return s
+
+
+def catcher_blade():
+    """One of three great blades that carry the column: +Z is outward."""
+    s = Shape()
+    line = [(2.2, 11.8, 5.6, 3.0), (14, 8.2, 5.2, 2.6), (34, 5.6, 4.2, 2.1), (56, 4.3, 3.2, 1.7), (CROWN - 4, 4.0, 2.4, 1.4)]  # height, middle, depth, thickness
+    for (y0, m0, d0, w0), (y1, m1, d1, w1) in zip(line, line[1:]):
+        s.hull([(a * w * f, y, m + b * d / 2) for y, m, d, w in ((y0, m0, d0, w0), (y1, m1, d1, w1)) for a in (-0.5, 0.5) for b, f in ((-1, 1), (0.55, 1), (1, 0.12))], tone(WALLS[2], 0.05))
+        s.hull([(a * w * 0.17, y, m + d * b) for y, m, d, w in ((y0, m0, d0, w0), (y1, m1, d1, w1)) for a in (-0.5, 0.5) for b in (0.46, 0.56)], PALE)
+        for q in (-1, 1):  # armour on both faces, a riveted strap at each joint
+            quad = [(q * (w0 / 2), y0 + 0.4, m0 - d0 * 0.45), (q * (w0 / 2), y0 + 0.4, m0 + d0 * 0.2), (q * (w1 / 2), y1 - 1.2, m1 + d1 * 0.2), (q * (w1 / 2), y1 - 1.2, m1 - d1 * 0.45)]
+            clad(s, *(quad if q < 0 else [quad[k] for k in (1, 0, 3, 2)]), 4, 2, (WALLS[0], WALLS[2], STONE), 0.5, 0.08, 0.2, slant=q)
+            for e in range(4):  # studs on the strap
+                s.hull([(q * (w1 / 2 + d), y1 - 0.2 + b, m1 + d1 * (-0.46 + 0.24 * e) + c) for d, b, c in ((0.3, 0.3, 0), (0.3, -0.3, 0), (0.3, 0, 0.3), (0.3, 0, -0.3), (0.62, 0, 0))], PALE)
+        s.hull([(a * (w1 / 2 + 0.35), y1 + e, m1 + b * d1) for a in (-1, 1) for e in (-0.9, 0.5) for b in (-0.56, 0.36)], COPPER)
+    s.hull([(a, y, z) for a in (-1.2, 1.2) for y, z in ((CROWN - 8, 3), (CROWN - 5, 5.4), (CROWN - 3.4, 5.2), (CROWN - 3.4, 1))], DEEP)
+    return s
+
+
+def catcher_column():
+    """A stack of glazed pots round a copper core, and over it the fork."""
+    s = Shape()
+    round_(s, (0, 0, 0), [(5.2, 2), (5.2, 3.6), (4.2, 4.4), (3.4, 4.8)], (DEEP, COPPER, STONE), 16)
+    y, k = 4.8, 0
+    while y < CROWN - 12:  # each pot a skirt that sheds the rain, smaller as they go up
+        r, h = 3.5 - 1.3 * y / CROWN, 5.6 - 1.6 * y / CROWN
+        dark = k % 4 == 3
+        round_(s, (0, y, 0), [(r * 0.55, 0), (r, h * 0.1), (r * 0.96, h * 0.26), (r * 0.56, h * 0.62), (r * 0.5, h)] if not dark else [(r * 0.7, 0), (r * 0.7, h * 0.94), (r * 0.5, h)], (shade(PALE, 0.8), shade(PALE, 0.92), PALE, shade(PALE, 0.9)) if not dark else (COPPER, COPPER), 16)
+        y, k = y + h, k + 1
+    round_(s, (0, y, 0), [(1.2, 0), (1.5, CROWN - 6 - y), (4.6, CROWN - 4 - y), (5, CROWN - 1.6 - y), (3.6, CROWN - y), (0.1, CROWN + 0.4 - y)], (COPPER, DEEP, COPPER, DEEP, DEEP), 16)
+    for q in (-1, 1):  # arms for the cables
+        s.beam((q * 3, CROWN - 5, 0), (q * 5.6, CROWN - 4.6, 0), 1, COPPER, 6)
+    tines(s, CROWN - 1, 40, 5.4, 2.6, 3.8, PALE)
+    for q in (-1, 1):
+        for h in (9, 15):
+            s.hull([(q * 4 + a, CROWN + h + b, c) for a in (-1.9, 1.9) for b in (-0.5, 0.5) for c in (-2.2, 2.2)], COPPER)
+    return s
+
+
+def catcher_jar():
+    """A storage jar taller than two people: glazed clay in iron hoops, a slot of thick glass towards the square, and the arm that fills it from the column."""
+    s = Shape()
+    round_(s, (0, 0, 0), [(2.4, 0), (2.4, 0.8), (1.95, 1.0), (2.25, 2.6), (2.3, 6.4), (1.9, 8), (1.1, 8.7), (1.1, 9.2)], (IRON_, shade(STONE, 0.8), GLAZE, GLAZE, GLAZE, GLAZE, IRON_), 18)
+    for y in (2.5, 6.2):
+        round_(s, (0, y, 0), [(2.3, 0), (2.5, 0.05), (2.5, 0.6), (2.3, 0.65)], (IRON_,), 18)
+    for q in (-1, 1):  # the frame of the slot
+        s.hull([(q * x, y, z) for x in (0.42, 0.8) for y in (3, 6.3) for z in (1.9, 2.62)], COPPER)
+    round_(s, (0, 9.2, 0), [(1.5, 0), (1.5, 0.35), (0.5, 0.7), (0.5, 1.9), (0.85, 2.1), (0.1, 2.8)], (COPPER, COPPER, COPPER, PALE, PALE), 14)
+    pts = [(0, 11, 0), (0, 12.6, -1.6), (0, 13.6, -4.2), (0, 13.4, -7.4)]
+    for a, b in zip(pts, pts[1:]):
+        s.beam(a, b, 0.62, COPPER, 7)
+    return s
+
+
+IRON_, GLAZE = 0x353B48, 0x3C4964
+
+
+def jar_light():
+    return slab(Shape(), (-0.4, 0.4), (3.05, 6.25), (2.1, 2.45), LIGHT)
+
+
+def catcher_light():
+    """The strike itself, down the sky into the fork, and what is left of it between the tines."""
+    s = Shape()
+    bolt(s, (9, CROWN + 92, -6), (0.4, CROWN + 34, 0), 1.6, 6, 0.09)
+    bolt(s, (0.4, CROWN + 36, 0), (0, CROWN + 1, 0), 1.2, 6, 0.05, fork=False)
+    bolt(s, (-2.4, CROWN + 24, 0), (2.4, CROWN + 28, 0), 0.6, 4, 0.16, fork=False)
+    return bolt(s, (2.4, CROWN + 11, 0), (-2.4, CROWN + 14, 0), 0.6, 4, 0.16, fork=False)
+
+
+# ---------------------------------------------------------------- the Standing Strike
+GLASS = (0x171B26, 0x222938, 0x2F394E, 0x465470)
+STRUCK = [((-1, -3, 0), 4.4), ((4.4, 14.5, -0.8), 3.7), ((-3.2, 18.5, 0.6), 3.6), ((4.6, 38, 1), 3.1), ((-4.4, 42.5, -0.6), 3.0), ((3, 63, 0.4), 2.3), ((-3.4, 66.5, 1), 2.1), ((3.4, 88, 0), 0.12)]  # corners of the bolt, and how thick it is there
+FORKS = [[((-3.6, 43, -0.6), 2.0), ((-12, 34.5, 2), 1.6), ((-10.4, 32, 2.4), 1.4), ((-17.5, 16.5, 4.5), 0.08)], [((4, 37.5, 1), 1.9), ((12.6, 29.5, -1.6), 1.4), ((11, 27.4, -2), 1.2), ((16.6, 12.5, -4), 0.08)],
+         [((-2.8, 66, 1), 1.6), ((-10.6, 57.5, -1.6), 1.1), ((-9.2, 55.6, -1.8), 1.0), ((-13.6, 44, -3), 0.06)]]  # they part downwards, the way it came
+ANCHORS = [(18.4 * math.sin(math.radians(a)), 18.4 * math.cos(math.radians(a))) for a in (36, 108, 180, 252, 324)]
+
+
+def shard(s, a, b, r0, r1, sides=7, seed=0):
+    """A stretch of black glass between two corners of a strike: broken faces of uneven width, their shine changing from one to the next."""
+    q = np.random.default_rng(seed)
+    a, b = np.array(a, float), np.array(b, float)
+    d = (b - a) / np.linalg.norm(b - a)
+    u = np.cross(d, (0, 0, 1))
+    u /= np.linalg.norm(u)
+    v = np.cross(d, u)
+    ts = np.sort(q.uniform(0, 2 * math.pi / sides * 0.7, sides) + 2 * math.pi * np.arange(sides) / sides)
+    a, b = a - d * r0 * 0.35, b + d * r1 * 0.35
+    rings = []
+    for t, r in ((0, r0), (0.33, r0 * 0.67 + r1 * 0.33), (0.7, r0 * 0.3 + r1 * 0.7), (1, r1)):
+        k = q.uniform(0.82, 1.14, sides)
+        rings += [a + (b - a) * t + (u * math.cos(w) + v * math.sin(w)) * max(r, 0.05) * e for w, e in zip(ts, k)]
+    faces, colors = [], []
+    for i in range(3):
+        for k in range(sides):
+            j = (k + 1) % sides
+            c = [GLASS[int(q.integers(4))] for _ in range(2)]
+            faces += [(i * sides + k, i * sides + j, (i + 1) * sides + j), (i * sides + k, (i + 1) * sides + j, (i + 1) * sides + k)]
+            colors += c
+    m = np.mean(rings, 0)
+    p = [np.array(rings[i]) for i in faces[0]]
+    if np.cross(p[1] - p[0], p[2] - p[0]) @ (np.mean(p, 0) - m) < 0:
+        faces = [f[::-1] for f in faces]
+    s.poly(rings, faces, colors)
+    return s
+
+
+def struck_glass():
+    """Lightning that turned to black glass while it fell. It has stood here since."""
+    s, n = Shape(), 0
+    for (a, r), (b, q) in zip(STRUCK, STRUCK[1:]):
+        n += 1
+        shard(s, a, b, r, q, 8, n)
+    for line in FORKS:
+        for (a, r), (b, q) in zip(line, line[1:]):
+            n += 1
+            shard(s, a, b, r, q, 6, n)
+    for k in range(9):  # what splashed up round its foot and set
+        a = 2 * math.pi * k / 9 + 0.2 * (k % 3)
+        r, h = 4.6 + 1.7 * (k % 3), 2.4 + 2.3 * ((k * 2) % 3)
+        shard(s, (math.sin(a) * r * 0.75, -1.5, math.cos(a) * r * 0.75), (math.sin(a) * (r + h * 0.55), h, math.cos(a) * (r + h * 0.55)), 1.5, 0.1, 5, 40 + k)
+    a, b = np.array(STRUCK[2][0]), np.array(STRUCK[3][0])  # the collar the chains hold it by
+    for t in (0.2, 0.32):
+        c = a + (b - a) * t
+        ring = [(math.sin(w) * 4.1, math.cos(w) * 4.1) for w in np.arange(10) * math.pi / 5]
+        for (x0, z0), (x1, z1) in zip(ring, ring[1:] + ring[:1]):
+            s.hull([(c[0] + x * k, c[1] + y, c[2] + z * k) for x, z in ((x0, z0), (x1, z1)) for k in (0.86, 1.06) for y in (-0.55, 0.55)], IRON_)
+    return s
+
+
+def struck_ground(deep):
+    """The earth where it came down: slabs thrown up and outward, a ring of anchors, and the helms of those who were standing here."""
+    s, q = Shape(), np.random.default_rng(5)
+    for ring, (r, n, tip, long) in enumerate(((7.6, 9, 46, 6.2), (12.4, 13, 26, 5.6), (16.6, 9, 9, 5))):
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5 * (ring % 2) + q.uniform(-0.16, 0.16)) / n
+            if ring == 2 and min(abs((math.degrees(a) - g + 180) % 360 - 180) for g in (36, 108, 180, 252, 324)) < 15:
+                continue
+            wide, thick = 2 * math.pi * r / n * q.uniform(0.62, 0.86), q.uniform(1.1, 1.7)
+            one, t = Shape(), math.radians(tip * q.uniform(0.75, 1.2))
+            w0, w1 = wide / 2, wide / 2 * q.uniform(0.6, 1.0)
+            c = tone((STONE, WALLS[2], shade(FOOT, 1.7))[(k + ring) % 3], 0.07)
+            foot = [(-w0, 0), (w0, 0), (w1, long * q.uniform(0.75, 1)), (-w1 * q.uniform(0.3, 1), long)]
+            pts = []
+            for x, z in foot:  # hinged at its outer edge, its inner edge lifted
+                for h in (0, -thick):
+                    pts.append((x, z * math.sin(t) + h * math.cos(t) - 0.9, -z * math.cos(t) + h * math.sin(t) + long * 0.5))
+            one.hull(pts, c)
+            s.add(one, (math.sin(a) * r, 0, math.cos(a) * r), math.degrees(a))
+    round_(s, (0, 0, 0), [(8.4, -deep), (8.4, 0.02), (6, 0.3), (3, 0.9)], (GLASS[0], GLASS[1], GLASS[2]), 14)
+    for x, z in ANCHORS:  # blocks as heavy as a wagon, with a ring
+        a = math.degrees(math.atan2(x, z))
+        one = Shape()
+        one.hull([(p * w, y, e * w) for y, w in ((-deep, 2.5), (1.5, 2.3), (2.5, 1.7)) for p in (-1, 1) for e in (-1, 1)], shade(STONE, 0.86))
+        for p in (-1.2, 1.2):
+            slab(one, (p - 0.25, p + 0.25), (-0.5, 2.75), (-2.4, 2.4), IRON_)
+        for w in range(8):
+            t0, t1 = math.pi * w / 8, math.pi * (w + 1) / 8
+            one.beam((math.cos(t0) * 0.95, 2.4 + math.sin(t0) * 1.3, -0.5), (math.cos(t1) * 0.95, 2.4 + math.sin(t1) * 1.3, -0.5), 0.42, COPPER, 6)
+        s.add(one, (x, 0, z), a)
+    kerb = [math.radians(a) for a in np.linspace(-20, 20, 6)]
+    for k, a in enumerate(kerb):  # a low stone towards the square, a helm for each
+        p = np.array((math.sin(a) * 20.4, 0, math.cos(a) * 20.4))
+        one = Shape()
+        one.hull([(x, y, z) for x in (-1.32, 1.32) for y, z in ((-deep, -1), (-deep, 1), (1.3, -0.85), (1.3, 0.85))], tone(WALLS[2], 0.06))
+        fit.helmet(one, (0, 1.32, 0.05), (-14, 10, -5, 17, -9, 4)[k], shade(WALLS[0], 0.8 + 0.06 * (k % 3)), COPPER)
+        s.add(one, p, math.degrees(a))
+    return s
+
+
+def struck_chains():
+    """Five chains from its collar to the ring of anchors, drawn tight."""
+    s = Shape()
+    a, b = np.array(STRUCK[2][0]), np.array(STRUCK[3][0])
+    c = a + (b - a) * 0.26
+    for x, z in ANCHORS:
+        d = np.array((x, 0, z)) / math.hypot(x, z)
+        fit.chain(s, c + d * 4, np.array((x, 3.5, z)) - d * 0.5, 0.95, IRON_, 0.6)
+    return s
+
+
+def struck_light():
+    """What still runs in it: a thread along the cracks, no more."""
+    s = Shape()
+    for n, ((a, r), (b, q)) in enumerate(list(zip(STRUCK, STRUCK[1:]))[:6]):
+        a, b, m = np.array(a, float), np.array(b, float), (r + q) / 2
+        for way in (1, -1):
+            e = np.array((0.25, 0, way * 0.97))
+            mid = (a + b) / 2 + e * m * 1.03 + (0.5, 0, 0)
+            if (n + (way > 0)) % 3:  # it breaks off and goes on elsewhere
+                s.beam(a + e * r * 0.98, mid, 0.13, LIGHT, 3)
+            if (n + (way > 0)) % 3 != 1:
+                s.beam(mid, b + e * q * 0.98, 0.13, LIGHT, 3)
+    return s
+
+
+def barrier():
+    """Cover by the road: three storm blades raked out of one block, tied by a copper bar."""
+    s = Shape()
+    s.hull([(x * w, y, z * d) for y, w, d in ((-4, 3.9, 1.7), (0.7, 3.7, 1.5), (1.2, 3.3, 1.1)) for x in (-1, 1) for z in (-1, 1)], shade(STONE, 0.86))
+    for x, h in ((-2.3, 5.6), (0, 7.4), (2.3, 5)):
+        s.hull([(x + a, y, z) for a in (-0.95, 0.95) for y, z in ((0.8, -0.8), (0.8, 0.6), (h * 0.7, 0.7), (h * 0.7, 1.5))] + [(x + 0.7, h, 1.9)], tone(WALLS[2], 0.07))
+        s.hull([(x + a, y, z) for a in (0.8, 1.06) for y, z in ((1.2, 0.2), (1.2, 0.9), (h * 0.7, 1.2), (h * 0.7, 1.75))] + [(x + 0.75, h + 0.3, 2.05)], PALE)
+    s.beam((-3.6, 2.8, 1.25), (3.6, 2.8, 1.25), 0.45, COPPER, 6)
+    return s
+
+
+def parapet():
+    """A breastwork beside the road, twelve studs of it: a player can fire over the low parts and hide behind the high ones."""
+    s = Shape()
+    s.hull([(x, y, z) for x in (-6, 6) for y, z in ((-7, -1.9), (-7, 1.9), (0.8, -1.5), (0.8, 1.5), (1.3, -1), (1.3, 1))], shade(STONE, 0.84))
+    s.hull([(x, y, z) for x in (-5.8, 5.8) for y, z in ((1.2, -0.8), (1.2, 0.8), (3, -0.7), (3, 0.7))], shade(WALLS[2], 0.75))
+    for f in (0, 180):
+        one = Shape()
+        clad(one, (-5.7, 1.4, 0.8), (5.7, 1.4, 0.8), (5.7, 2.9, 0.7), (-5.7, 2.9, 0.7), 1, 5, (WALLS[2], WALLS[0]), 0.3)
+        s.add(one, yaw=f)
+    for x in (-4.3, 0, 4.3):
+        s.hull([(x + a * w, y, z) for a in (-1, 1) for y, z, w in ((2.8, -1, 1.25), (2.8, 1, 1.25), (5, 0.3, 1.1), (5, 1.3, 1.1), (6.1, 1.55, 0.9))], tone(shade(WALLS[2], 1.04), 0.07))
+    for x in (-2.15, 2.15):
+        slab(s, (x - 1, x + 1), (2.95, 3.3), (-1.05, 1.05), PALE)
+    for x in (-5.9, 5.9):
+        spar(s, [(-7, x, 0, 2.6, 4), (3.6, x, 0, 2.2, 3.2), (4.8, x, 0, 0.3, 0.6)], shade(STONE, 1.05))
+    return s
+
+
 # ---------------------------------------------------------------- where things may stand
 class Plan:
     """Lots, roads and walls, to ask whether a spot is free. The rules are the brief's: a front stays open, and so do the roads."""
@@ -961,6 +1242,8 @@ class Plan:
         roads = json.loads((folder / "places.json").read_text(encoding="utf-8"))["roads"].values()
         self.roads = [(np.array([[p[0] * 16, -p[1] * 16] for p in r["points"]], float), r["width"] / 2) for r in roads]
         self.roads = [(p, h) for p, h in self.roads if (np.hypot(*(p - self.centre).T) < 420).any()]
+        towns = json.loads((folder / "towns.json").read_text(encoding="utf-8"))
+        self.streets = [(np.array(q["points"], float).reshape(-1, 2), q["half"]) for town in towns if town["name"] == "Highwatch" for q in town["streets"]]
         for row in (*self.walls, self.gate):  # +Z away from the town, whichever way the row has it
             out = np.array(row["at"]) - self.centre
             a = math.radians(row["yaw"])
@@ -978,6 +1261,10 @@ class Plan:
 
     def free(self, x, z, r, road=1.0, square=36):
         """Whether a thing of radius r may stand here."""
+        if any(np.hypot(*(p - (x, z)).T).min() < half + r + 1 for p, half in self.streets):  # the mouths of the side streets stay open too
+            return False
+        if paving(x, z) > -(4.6 if r < 3 else 3.6):  # the paving is as wide as it is laid, not as the road was drawn
+            return False
         if self.road(x, z) < r + road or (r >= 3 and self.road(x, z) > BESIDE and paving(x, z) > -min(r, 14)) or math.hypot(*(self.centre - (x, z))) < square + r or any(math.hypot(x - a, z - b) < r + c + 2 for a, b, c in self.used):
             return False
         for row in (*self.lots, self.keep, self.gate, *self.walls):
@@ -987,6 +1274,34 @@ class Plan:
             if math.hypot(dx, dz) < r:
                 return False
         return True
+
+    def open_ground(self, r, near, far, roads=0):
+        """The nearest place to the square with r studs free all round it: no paving, no house, no slope. roads: how many roads must pass close by."""
+        paving(*self.centre)  # reads the survey the first time
+        step, reach = 4.0, far + r + 8
+        n = int(2 * reach / step)
+        gx, gz = np.meshgrid(self.centre[0] - reach + np.arange(n) * step, self.centre[1] - reach + np.arange(n) * step)
+        full = build_land._survey[0].paved(gx.ravel(), gz.ravel()).reshape(gx.shape) > 0
+        for row in (*self.lots, self.keep, self.gate, *self.walls):
+            a = math.radians(row["yaw"])
+            u, v = (gx - row["at"][0]) * math.cos(a) - (gz - row["at"][1]) * math.sin(a), (gx - row["at"][0]) * math.sin(a) + (gz - row["at"][1]) * math.cos(a)
+            full |= (np.abs(u) < row["wide"] / 2 + 1) & (np.abs(v) < row["deep"] / 2 + 1)
+        taken, best = np.column_stack([gx[full], gz[full]]), None
+        for x, z in zip(gx[~full], gz[~full]):
+            d = math.hypot(x - self.centre[0], z - self.centre[1])
+            if not near <= d <= far or any(math.hypot(x - a, z - b) < r + c + 2 for a, b, c in self.used):
+                continue
+            free = np.hypot(taken[:, 0] - x, taken[:, 1] - z).min() - step / 2
+            if free < r or (best and d - 6 * min(free - r, 6) >= best[0]):
+                continue
+            if roads:
+                beside = sum(np.hypot(*(p - (x, z)).T).min() - half < 45 for p, half in self.roads)
+                if beside < roads:
+                    continue
+            h = [ground(x + math.sin(t) * q, z + math.cos(t) * q) for q in (0, r * 0.6, r) for t in np.arange(0, 6.28, 0.7)]
+            if max(h) - min(h) < 2.5:
+                best = d - 6 * min(free - r, 6), np.array((x, z)), max(h), min(h)
+        return best
 
     def along(self, k, step, first=0.0):
         """Points every step studs down road k, nearest the centre first: point, unit direction away from the centre, distance run."""
@@ -1016,9 +1331,7 @@ def main():
     # ---- the wall
     kit.mesh("HW_WALL_PROW", wall(True))
     kit.mesh("HW_WALL_CHANNEL", wall(False))
-    kit.mesh("HW_WALL_RAIL_GLOW", wall_light(), solid=False, anim="Pulse")
     kit.mesh("HW_WALL_CHANNEL_GLOW", channel_light(), solid=False, anim="Pulse")
-    kit.fit("HW_WALL_PROW", "HW_WALL_RAIL_GLOW")
     kit.fit("HW_WALL_CHANNEL", "HW_WALL_CHANNEL_GLOW")
     kit.mesh("HW_TURRET", turret())
     kit.mesh("HW_STRIKE_GLOW", strike(), solid=False, anim="Flicker", effect="Lightning")
@@ -1124,7 +1437,7 @@ def main():
     put("HW_KEEP_TIER_LOW", y=95, yaw=45)
     put("HW_KEEP_TIER_MID", y=138)
     put("HW_KEEP_TIER_TOP", y=170.6, yaw=45)
-    put("HW_KEEP_RING", y=60)
+    put("HW_KEEP_RING", y=60, scale=0.92)
     put("HW_KEEP_RING", y=77, yaw=20, scale=0.7)
     put("HW_KEEP_DOOR", -7.9, 0, IN - 1.4, 100)
     put("HW_KEEP_DOOR", 7.9, 0, IN - 1.4, 80)
@@ -1135,10 +1448,43 @@ def main():
     for x in (-9.4, 9.4):
         put("HW_BANNER", x, 30, -30, scale=1.25)
 
+    # ---- the two places where the storm shows
+    kit.mesh("HW_CATCHER_BASE", catcher_base(), smooth=33)
+    kit.mesh("HW_CATCHER_BLADE", catcher_blade())
+    kit.mesh("HW_CATCHER_COLUMN", catcher_column(), smooth=33)
+    kit.mesh("HW_CATCHER_JAR", catcher_jar(), smooth=33)
+    kit.mesh("HW_CATCHER_GLOW", catcher_light(), solid=False, anim="Flicker", effect="Lightning", emit=(0, CROWN + 24, 0))
+    kit.mesh("HW_JAR_GLOW", jar_light(), solid=False, anim="Pulse")
+    kit.fit("HW_CATCHER_JAR", "HW_JAR_GLOW")
+    _, catcher, top, _ = plan.open_ground(15.5, 45, 90)
+    plan.used.append((*catcher, 17))
+    face = bearing(plan.centre - catcher)
+    top += 0.1
+    kit.place("HW_CATCHER_BASE", *catcher, face, y=top)
+    kit.place("HW_CATCHER_COLUMN", *catcher, face, y=top)
+    kit.place("HW_CATCHER_GLOW", *catcher, face, y=top)
+    for a in range(3):
+        kit.place("HW_CATCHER_BLADE", *catcher, face + 60 + 120 * a, y=top)
+        for b in (-24, 24):
+            p = turn((0, 0, JAR_RING), face + 120 * a + b)
+            kit.place("HW_CATCHER_JAR", catcher[0] + p[0], catcher[1] + p[2], face + 120 * a + b, y=top + 2.2)
+    print("CATCHER", catcher.round(1), "facing", round(face), "ground", round(top, 1), flush=True)
+    _, stood, top, low = plan.open_ground(21, 110, 260, roads=2)
+    plan.used.append((*stood, 23))
+    way = (plan.centre - stood) / math.dist(plan.centre, stood)
+    plan.used += [(*(stood + way * d), 11) for d in (36, 52, 68, 84)]  # nothing stands between it and the square
+    kit.mesh("HW_STRUCK_GLASS", struck_glass(), smooth=None)
+    kit.mesh("HW_STRUCK_GROUND", struck_ground(top - low + 5))
+    kit.mesh("HW_STRUCK_CHAINS", struck_chains(), solid=False)
+    kit.mesh("HW_STRUCK_GLOW", struck_light(), solid=False, anim="Pulse", effect="Lightning", emit=(0, 30, 0))
+    turn_ = bearing(plan.centre - stood)
+    for part in ("GLASS", "GROUND", "CHAINS", "GLOW"):
+        kit.place(f"HW_STRUCK_{part}", *stood, turn_, y=top)
+    print("STANDING STRIKE", stood.round(1), "ground", round(top, 1), round(low, 1), flush=True)
+
     # ---- pylons down the roads, and everything they carry
     kit.mesh("HW_PYLON", pylon())
     kit.mesh("HW_PYLON_GLOW", pylon_light(), solid=False, anim="Flicker")
-    kit.fit("HW_PYLON", "HW_PYLON_GLOW")
     strings = []
     for road in range(len(plan.roads)):
         half, line, side = plan.roads[road][1], [], None
@@ -1176,6 +1522,12 @@ def main():
     tines_at = [np.array([at[0], floor, at[1]]) + turn((0, 47.4, 57.5), turned + a) * size for a in (-45, 45, 135, 225)]
     near = min(((np.linalg.norm(arms(q)[0] - t), i, j) for i, q in enumerate(every) for j, t in enumerate(tines_at)))
     link(arms(every[near[1]]), [tines_at[near[2]] + turn((w, 0, 0), turned) for w in (-2, 2)])
+    # The Catcher feeds the line nearest to it, and the lights of the forks play only there and where the Keep is fed.
+    level_ = ground(*catcher) + CROWN - 5
+    fed = min(every, key=lambda q: math.dist(q[0], catcher))
+    link(arms(fed), [np.array([catcher[0], level_, catcher[1]]) + turn((w, 0, 0), face) for w in (-4.4, 4.4)], slack=0.06)
+    for q in {id(q): q for q in (fed, every[near[1]])}.values():
+        kit.place("HW_PYLON_GLOW", *q[0], q[1], y=q[2])
     if every:
         q = min(every, key=lambda q: math.dist(q[0], g))
         link(arms(q), [np.array([p[0], y + 79, p[1]]) for p, y in towers])
@@ -1249,7 +1601,7 @@ def main():
         for here, d, s in plan.along(road, 5, 38):
             for way in (1, -1):
                 out = np.array([d[1], -d[0]]) * way
-                p, yaw_ = here + out * (half + 3.2), bearing(-out)
+                p, yaw_ = here + out * (half + 5.3), bearing(-out)
                 if any(math.dist(p, q[:2]) < 26 for q in plan.used if q[2] < 2.2) or not plan.free(*p, 1.6, 0.6):
                     continue
                 kind = ("HW_LAMP", "HW_LAMP", "HW_BANNER_POST")[n % 3]
@@ -1260,7 +1612,36 @@ def main():
                 if n % 2 == 0 and plan.free(*b, 3.6, 0.4) and np.hypot(*(b - c)) < 300:
                     plan.used.append((*b, 3.6))
                     kit.place("HW_BENCH", *b, yaw_)
-    kit.free(*[m for m in kit.meshes if m not in ("HW_LAMP", "HW_BENCH", "HW_BANNER_POST", "HW_STANDARD", "HW_PYLON")])
+    # ---- cover along the roads: storm blades set in the earth
+    kit.mesh("HW_BARRIER", barrier())
+    count, stood_ = 0, []
+    for road in range(len(plan.roads)):
+        half = plan.roads[road][1]
+        for here, d, s in plan.along(road, 6, 70):
+            for way in (1, -1):
+                out = np.array([d[1], -d[0]]) * way
+                p = here + out * (half + 7)
+                if count < 12 and plan.free(*p, 4, 1.5) and all(math.dist(p, q) > 55 for q in stood_):
+                    plan.used.append((*p, 4))
+                    stood_.append(p)
+                    kit.place("HW_BARRIER", *p, bearing(d) + 14 * way)
+                    count += 1
+    kit.mesh("HW_PARAPET", parapet())
+    count = 0
+    for road in range(len(plan.roads)):  # breastworks where the roads run between open ground, with ways through
+        half = plan.roads[road][1]
+        for here, d, s in plan.along(road, 4, 100):
+            for way in (1, -1):
+                out = np.array([d[1], -d[0]]) * way
+                p = here + out * (half + 4.6)
+                ends = [p + d * e for e in (-6, 0, 6)]
+                if count >= 34 or not all(plan.free(*q, 2.4, 1.2) for q in ends) or max(ground(*q) for q in ends) - min(ground(*q) for q in ends) > 2.2:
+                    continue
+                plan.used += [(*(p + d * e), 4.5) for e in (-8, 0, 8)]
+                kit.place("HW_PARAPET", *p, bearing(out), y=np.mean([ground(*q) for q in ends]) + 0.2)
+                count += 1
+    print("PARAPETS", count, flush=True)
+    kit.free(*[m for m in kit.meshes if m not in ("HW_BARRIER", "HW_LAMP", "HW_BENCH", "HW_BANNER_POST", "HW_STANDARD", "HW_PYLON")])
 
     # ---- pictures
     def keep_at(x, y, z):
@@ -1284,6 +1665,9 @@ def main():
     kit.view("square", (c[0] + away[0] * 52, level + 10, c[1] + away[1] * 52), (at[0], level + 60, at[1]))
     kit.view("crown", keep_at(-86, 60, 92), keep_at(0, 84, 0))
     kit.view("above", (c[0] - 330, level + 250, c[1] - 560), (c[0] - 10, level, c[1] + 60))
+    c_ = catcher + (c - catcher) * 1.1
+    kit.view("catcher", (c_[0], level + 6, c_[1]), (catcher[0], level + 40, catcher[1]))
+    kit.view("struck", (stood[0] - 30, top + 6, stood[1] - 38), (stood[0], top + 26, stood[1]))
     if seen:
         kit.view("watch", (seen[0][0] + 26, ground(*seen[0]) + 13, seen[0][1] + 26), (seen[0][0], ground(*seen[0]) + 11, seen[0][1]))
     line = max(strings, key=len)

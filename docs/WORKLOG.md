@@ -36,6 +36,45 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 270 — 2026-12-29 — A second pass over all eight towns, seen in Studio
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passed before this pass; no `src/` or `tests/` content changed since, so not run again
+
+### Done
+- **Paved streets in the seven other towns** (`props/town_paving.py`, sets `city_*_streets`), each with its own stone or planks, laid on the levels of
+  `street_level.py`. Courts and corners no street reaches get courses of their own.
+- **Streets that lead somewhere:** old street ends that reach no house, road or other street are cut back (`Survey.lead_somewhere`, `SERVES` in
+  `continent/build_land.py`). Road paint inside a town shows only where the road is wide, so paving has no sand rim.
+- **No more pits at house walls:** a bank between street and house now rises inside the house (`UNDER_FLOOR` in `continent/street_level.py`). Cinder Quay
+  had jagged holes there.
+- **Houses and works of all eight towns gone over** (`city_*_houses.py`, `city_*_works.py`, `city_wayhaven_wards.py`, `city_wayhaven_upper.py`): fronts,
+  backs, shop insides, tools and landmarks. The Highwatch street that was blocked near (2117, -3491) is open: it was a bench.
+- **The walkable place starts players where there is land** (`start()` in `tools/studio/world/WorldReview.server.luau`). A file with only some towns used to drop
+  them out of the world at Wayhaven.
+
+### Checked
+- Every town's parts that move were tested over their whole motion: none cuts into anything.
+- In Studio, by camera at street height and from above. Wayhaven, Reedwick and Cinder Quay in the walkable valley place; Bellmeadow, Rimeford, Highwatch, Saffron
+  Wells and Tideharbor in a place of their own with the simple look (no painted grass, no moving water). Raycasts: floors of Wayhaven's rooms are solid, ceilings 11.7 to 12.6 studs.
+- In those five towns a player-sized body (3 studs wide) was pushed outward from each square with the game's own collision: it reaches all 267 doors. Tideharbor's main street runs at 60 fps.
+- A real character walked the main street of each of the five: nothing in the way.
+- **Not checked:** a phone, and the side streets on foot.
+
+### Left as it is
+- Tideharbor: the steps of two houses near (-4829, 2225) and (-4745, 2160) touch the sea wall. Highwatch: the bank behind the Weaver (2038, -3400) stands
+  6 studs above the floor; paving runs under the wall at (1868, -3326). Saffron Wells: the wall crosses paving at four points; the smithy is sparse.
+- Bellmeadow's tower and lamps are still grey. Rimeford has much open snow between its houses.
+- Cinder Quay's hammer gates hang over the road on purpose (23.8 studs clear).
+
+### Stopped at
+Waiting for the owner's look at the pictures, and for a decision on the violet grass inside Wayhaven's wall.
+
+### Next
+1. The owner's remarks on the towns.
+2. A phone test before more detail is added: the seven towns have 35,000 to 100,000 triangles of paving each on top of their buildings.
+
+### Leftovers
+Nothing new is replaced by this pass. The older `town_*` sets stay until the owner accepts the new towns.
+
 ## Session 269 — 2026-12-28 — Wayhaven in one line: square, upper city, castle; street fronts; called stones
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passing; checked in Studio
 

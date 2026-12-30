@@ -165,6 +165,7 @@ def paved(p):
 
 
 APRON = (16, 48)  # the levels of a town end this far outside its wall or its outermost buildings
+UNDER_FLOOR = 3  # a bank between a street and a house rises this far inside its walls, where its floor hides it
 STEP = 2  # studs between the points the level is worked out on
 UNDER = 0.35  # a street lies at least this far below the floors along it
 ACROSS, ALONG = 30.0, 1.0  # how hard a street is held flat from side to side, and how hard its bumps are ironed out along it
@@ -354,7 +355,7 @@ class Ways:
             s = near(r["at"], 80)
             u, v = in_house(p[s], np.array(r["at"]), math.radians(r["yaw"]))
             houses[s] |= (np.abs(u) < r["wide"] / 2) & (np.abs(v) < r["deep"] / 2)
-            rooms[s] |= (np.abs(u) < r["wide"] / 2) & (np.abs(v + 1.5) < r["deep"] / 2 - 1.5)
+            rooms[s] |= (np.abs(u) < r["wide"] / 2 - UNDER_FLOOR) & (v > UNDER_FLOOR - r["deep"] / 2) & (v < r["deep"] / 2 - 3)
             on = (np.abs(u) < r["wide"] / 2 + 1) & (v >= r["deep"] / 2 - 1) & (v < r["deep"] / 2 + FRONT)
             sort[s] = np.where(on, 1, sort[s])
             on = (np.abs(u) < r["wide"] / 2 + 6) & (v >= r["deep"] / 2 - 1) & (v < r["deep"] / 2 + FRONT + 12)
@@ -404,7 +405,7 @@ class Ways:
             w, d = r["wide"] / 2, r["deep"] / 2
             along = [(u, -d, 0, -1) for u in np.linspace(-w, w, round(w / 4.5) + 1)] + [(e * w, v, e, 0) for e in (-1, 1) for v in np.linspace(-d, d - 3, round(d / 4.5) + 1)[1:]] + [(e * w, -d, e * 0.8, -0.8) for e in (-1, 1)]
             for u, v, right, front in along:
-                inner, outer = (np.array(r["at"]) + side * a + ahead * b for a, b in ((np.clip(u, 1 - w, w - 1), max(v, 1 - d)), (u + right * 3, v + front * 3)))
+                inner, outer = (np.array(r["at"]) + side * a + ahead * b for a, b in ((np.clip(u, UNDER_FLOOR + 0.5 - w, w - UNDER_FLOOR - 0.5), max(v, UNDER_FLOOR + 0.5 - d)), (u + right * 0.4, v + front * 0.4)))
                 if self.inside(*outer[:, None])[0] > -3 and abs(self.at(*outer[:, None])[0][0] - level) > 1:
                     self.steps += [tuple(inner), tuple(outer)]
 

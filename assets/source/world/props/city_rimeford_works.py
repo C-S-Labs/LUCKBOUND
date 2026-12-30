@@ -1,9 +1,9 @@
-"""Rimeford's works: the Hearth hall, the frozen wave that is its wall, the tusk gate, the stopped waterfall over the middle, and the
-still flames, seats and hanging snow along its road. Its houses are a set of their own (city_rimeford_houses.py).
+"""Rimeford's works: the Hearth hall, the frozen wave that is its wall, the tusk gate, the star that stopped in the air over the middle, the
+volley that never landed, and the wind walls, banks, still flames and seats along its roads. Its houses are a set of their own (city_rimeford_houses.py).
 
 Time has frozen here. A wave that would have broken over the town stands as its wall, bound with dark ribs. An explosion of ice hangs over
 the hall that caused it, and the gate's falling ice never landed. So nothing cold in this set has an anim, on purpose: what moves in
-Rimeford is warm, and that is the hall's hearth and the one spark of it that burns under the stopped fall, where people gather.
+Rimeford is warm, and that is the hall's hearth and the heart of the star, under which people gather.
 
 Positions come from continent/rimeford.json. Wall pieces face +Z outwards and gates and hall stand at local Y = 0. The wall is one wave on
 steep land, so its pieces are made at a few slopes and each place takes the nearest.
@@ -599,32 +599,152 @@ def throne():
 
 
 # ---------------------------------------------------------------- the middle of the town
-def stopped_fall():
-    """Water that fell out of nothing over the middle, struck the warmth under it, and stopped. Its lowest point hangs 26 studs up."""
-    s, r = Shape(), np.random.default_rng(41)
-    sides = 9
-    rings = [[(0, 25.6, 0)]]
-    for q, y in ((4.4, 28.4), (7.4, 32), (5.4, 38), (4.0, 44), (4.8, 51), (3.8, 57), (5.0, 62), (4.0, 66)):
-        rings.append([round_at(40 * k + y * 1.6, q * r.uniform(0.72, 1.22), y + r.uniform(-1, 1)) for k in range(sides)])
-    water = mix(SEA, LIGHT, 0.75)  # clearer and bluer than the hall's ice: this one was water
-    loft(s, rings, lambda i, k: shade((water, mix(water, FROST, 0.35), SEA)[k % 3] if i < 7 else FROST, r.uniform(0.92, 1.08)))
-    for k in range(9):  # the torn top
-        a = round_at(40 * k, 3.0, 63)
-        shard(s, a, a * (1.5, 1, 1.5) + (1.2, r.uniform(5, 13), 0.5), 1.5, (PALE, FROST)[k % 2], 4, k)
-    for k in range(14):  # the splash: fins of water thrown up and out, each breaking into drops
-        a, far = k * 360 / 14, (1.0, 0.76)[k % 2] * r.uniform(0.93, 1.08)
-        path = [round_at(a, 2.4, 30), round_at(a, 9 * far, 30.6), round_at(a + 3, 16 * far, 35), round_at(a + 7, 21 * far, 43), round_at(a + 12, 22.5 * far, 52)]
-        limb(s, path, [2.4, 3.6, 3.5, 2.1, 0], lambda i, j: shade(mix(water, PALE, (0, 0.05, 0.3, 1)[i]), (1.06, 0.84, 0.96, 0.9, 1.12)[j]), 5, 0.6, ref=(0, 1, 0.01))
-        shard(s, path[2] + (0, 0.5, 0), round_at(a + 16, 24 * far, 40 + 4 * (k % 3)), 1.1, PALE, 4, k)
-        for n in range(3):
-            p = round_at(a + 14 + n * 5, (23 + n * 2.4) * far, 54 + n * 4.5 * far + r.uniform(-1.5, 1.5))
-            s.hull([p + np.array(d) * (1.1 - 0.25 * n) for d in ((0.8, 0, 0), (-0.8, 0, 0), (0, 0, 0.8), (0, 0, -0.8), (0, 1.7, 0), (0, -0.9, 0))], (PALE, FROST)[n % 2])
+STAR = 13.0  # the fallen star, from its middle to its crust
+FELL = np.array([0.42, 0.74, 0.52]) / np.linalg.norm([0.42, 0.74, 0.52])  # where it came from, across the main road and over the roofs
+
+
+def cells(rows, r):
+    """A ball cut up into plates, no two alike: the four corners of each as directions."""
+    out, lines = [], np.linspace(-math.pi / 2, math.pi / 2, rows + 1)
+    for i in range(rows):
+        lo, hi = lines[i] + 0.03, lines[i + 1] - 0.03
+        n = max(3, round(2 * rows * math.cos((lo + hi) / 2)))
+        cuts = (np.arange(n) + r.uniform(-0.18, 0.18, n)) / n * 2 * math.pi + 0.6 * i
+        for k in range(n):
+            u, v = cuts[k] + 0.05, cuts[(k + 1) % n] - 0.05 + (2 * math.pi if k == n - 1 else 0)
+            out.append([np.array([math.cos(q) * math.sin(t), math.sin(q), math.cos(q) * math.cos(t)]) for t, q in ((u, lo), (v, lo), (v, hi), (u, hi))])
+    return out
+
+
+def star_crust():
+    """The star that was to end the town: black iron, broken by its fall, stopped by the same blow of cold that stopped everything else.
+    Behind it the fire of its passage has frozen as it stood. y = 0 is its middle."""
+    s, r = Shape(), np.random.default_rng(23)
+    for n, c in enumerate(cells(9, r)):
+        way = sum(c) / 4
+        way /= np.linalg.norm(way)
+        after = way @ FELL
+        high = STAR * r.uniform(0.98, 1.1)
+        off = way * (0 if after < 0.35 or n % 3 else r.uniform(1.5, 5)) + FELL * (0 if after < 0.35 or n % 3 else r.uniform(2, 9))
+        middle = way * high * 1.05
+        pts = [q * STAR * 0.87 + off for q in c] + [(q * 0.93 + way * 0.07) * high + off for q in c] + [middle + off]
+        s.hull(pts, tone(mix(FOOT, (STONE, ROOFS[1], SLATE)[n % 3], 0.45), 0.14))
+    u = np.cross(FELL, (0, 1, 0))
+    u /= np.linalg.norm(u)
+    v = np.cross(u, FELL)
+    for k in range(17):  # smoke, soot at the root and ice at the tip
+        t = 2 * math.pi * (k * 0.382)
+        q = (u * math.cos(t) + v * math.sin(t))
+        reach, wide = STAR * (0.35 + 0.6 * (k % 3) / 2), r.uniform(0.8, 1.25)
+        long = (112, 74, 92, 58, 80)[k % 5] * r.uniform(0.92, 1.05)
+        turned_ = lambda a: u * math.cos(t + a) + v * math.sin(t + a)  # noqa: E731
+        path = [q * reach * 0.8 + FELL * 3, q * reach * 1.12 + FELL * long * 0.2, turned_(0.25) * reach * 1.0 + FELL * long * 0.45, turned_(0.5) * reach * 0.75 + FELL * long * 0.72, turned_(0.8) * reach * 0.5 + FELL * long]
+        limb(s, path, [3.4 * wide, 3.9 * wide, 2.9 * wide, 1.6 * wide, 0], lambda i, j: shade(mix(DEEP, FROST, (0.05, 0.3, 0.68, 1.0)[i]), (1.07, 0.86, 0.98, 0.9, 1.1)[j]), 5, 0.55, ref=q)
+        for n in range(2):
+            p = path[2 + n] + turned_(0.4) * r.uniform(3, 7)
+            shard(s, p, p + FELL * r.uniform(5, 11), r.uniform(0.6, 1.2), (FROST, SLATE, PALE)[(k + n) % 3], 4, k)
     return s
 
 
-def spark():
-    """A piece of the hall's fire, under the stopped fall. y = 0 is its foot."""
-    return tongues(7, 2.9, 9.4, 77, (WARM, EMBER, WARM))
+def star_shell():
+    """What it struck: the air itself, gone to glass before it and cracked. Its pieces have not fallen."""
+    s, r = Shape(), np.random.default_rng(29)
+    for n, c in enumerate(cells(13, r)):
+        way = sum(c) / 4
+        way /= np.linalg.norm(way)
+        ahead = -(way @ FELL)
+        if ahead < 0.34 or n % 7 == 0:
+            continue
+        far = STAR * (1.42 + 0.06 * r.uniform(-1, 1)) + (4.5 * (1 - ahead) if n % 2 else 0)
+        tilt = r.normal(size=3) * 0.06
+        pts = [(way + (q - way) * 0.8 + tilt * (k % 2)) * far for k, q in enumerate(c)]
+        s.hull(pts + [q + way * 0.55 for q in pts], tone((FROST, PALE, mix(SEA, LIGHT, 0.6))[n % 3], 0.07))
+    for k in range(20):  # splinters driven out sideways, all along the rim
+        t = 2 * math.pi * k / 20
+        u = np.cross(FELL, (0, 1, 0))
+        u /= np.linalg.norm(u)
+        q = u * math.cos(t) + np.cross(u, FELL) * math.sin(t)
+        a = q * STAR * r.uniform(1.42, 1.56) - FELL * STAR * 0.3
+        shard(s, a, a + (q * 1.0 + FELL * 0.55) * (9 if k % 2 else 15) * r.uniform(0.8, 1.15), 1.25, (PALE, FROST, SEA)[k % 3], 4, k)
+    return s
+
+
+def star_heart():
+    """Still hot. It is what the town was built round, and the only thing here that warms anybody."""
+    s, r = Shape(), np.random.default_rng(31)
+    lines = np.linspace(-math.pi / 2, math.pi / 2, 9)
+    ring = lambda q: [np.array([math.cos(q) * math.sin(t), math.sin(q), math.cos(q) * math.cos(t)]) * STAR * 0.9 for t in 2 * math.pi * np.arange(14) / 14]  # noqa: E731
+    loft(s, [[(0, -STAR * 0.9, 0)], *[ring(q) for q in lines[1:-1]], [(0, STAR * 0.9, 0)]], lambda i, k: (EMBER, shade(EMBER, 1.25), WARM, EMBER)[(i * 3 + k) % 4])
+    for x, z, long, w in ((-1.6, -2.4, 9.5, 0.85), (2.2, 0.6, 6.5, 0.6), (-0.4, 2.8, 4.5, 0.5)):  # iron that ran, and never dropped
+        top = -math.sqrt((STAR * 0.92) ** 2 - x * x - z * z)
+        limb(s, [(x, top + 1, z), (x, top - long * 0.35, z), (x, top - long * 0.72, z), (x, top - long * 0.9, z), (x, top - long, z)], [w, w * 0.4, w * 0.55, w, 0], WARM, 6, ref=(0, 0.1, 1))
+    return s
+
+
+# ---------------------------------------------------------------- the field behind the stores: a battle that has not ended
+def volley():
+    """Fifty siege bolts that crossed the wall in one breath and are still on their way. They fly to +Z; the shields wait at z = 10.
+    Each drags the line of frost it was drawing in the air."""
+    s, r = Shape(), np.random.default_rng(37)
+    way = np.array([0, -0.5, 1.0])
+    way /= np.linalg.norm(way)
+    side, up = np.array([1.0, 0, 0]), np.cross(way, (1, 0, 0))
+    for k in range(50):
+        f = k / 49
+        z = 8.5 - 66 * f ** 1.2 + r.uniform(-1.5, 1.5)
+        p = np.array([((k * 7.3) % 31 - 15.5) * (0.9 + 0.5 * f), 4.4 + (8.5 - z) * 0.5 + r.uniform(0, 5 + 5 * f), z])  # the point
+        long = r.uniform(12.5, 15)
+        tail = p - way * long
+        s.beam(tail, p - way * 1.8, 0.78, tone(WOOD, 0.14), 5)
+        s.hull([p, *[p - way * 3.2 + d for d in (side * 0.95, -side * 0.95, up * 0.55, -up * 0.55)], p - way * 4.2], tone(PALE, 0.08))
+        s.beam(p - way * 4.8, p - way * 3.9, 1.1, METAL, 5)
+        for n in range(3):
+            d = side * math.cos(2.09 * n + 0.5) + up * math.sin(2.09 * n + 0.5)
+            q = np.cross(way, d) * 0.09
+            s.hull([tail + way * e + d * h + q * w for e, h in ((0.3, 0.3), (4.0, 0.3), (0.0, 1.6), (2.2, 1.6)) for w in (-1, 1)], (ACCENT[0], PALE, PALE)[n])
+        shard(s, tail - way * 0.4, tail - way * r.uniform(9, 17), 0.42, (FROST, PALE)[k % 2], 3, k)
+    return s
+
+
+IRON_ = shade(FOOT, 1.5)
+
+
+def great_shield(s, at, yaw, pitch=0.0, parts=(0, 1, 2, 3), burst=0.0, seed=0):
+    """A wall for one man: four planks as thick as a hand, an iron rim and boss, a prop behind. It faces -Z."""
+    r = np.random.default_rng(seed)
+    one = Shape()
+    for k in parts:
+        x = -2.7 + k * 1.8
+        off = np.array([x * burst * 0.7, burst * r.uniform(0.2, 1.6), burst * r.uniform(0.6, 2.2)])
+        top = 9.4 - 0.36 * abs(x)
+        pts = [(x + a, y, z + 0.12 * abs(x)) for a, y in ((-0.86, -1.6), (0.86, -1.6), (-0.86, top - 0.9), (0.86, top - 0.9), (0.1 * np.sign(x), top)) for z in (-0.32, 0.32)]
+        one.hull([np.array(p) + off for p in pts], tone((ROOFS[0], ROOFS[3], ROOFS[2], ROOFS[3])[k], 0.1))
+        for y in (1.4, 6.6):
+            one.hull([np.array((x + a, y + b, z + 0.12 * abs(x))) + off for a in (-0.9, 0.9) for b in (-0.36, 0.36) for z in (-0.52, -0.3)], METAL)
+    if not burst:
+        lathe_y = [np.array((math.cos(t) * 1.25, 4.1 + math.sin(t) * 1.25, -0.3)) for t in np.arange(8) * math.pi / 4]
+        one.hull(lathe_y + [(0, 4.1, -1.35)], IRON_)
+        one.beam((0, 6.2, 0.4), (0, -1, 5.2), 0.55, WOOD, 4)
+    a = math.radians(pitch)
+    one.verts = [(x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)) for x, y, z in one.verts]
+    return s.add(one, at, yaw)
+
+
+def shield_wall():
+    """Six of them stood here. One is coming apart: it has been doing so for three hundred years."""
+    s = Shape()
+    for x, z, yaw, pitch in ((-17.5, 12.5, 24, 6), (-10, 10.6, 9, 4), (2.2, 10.6, -4, 5), (10.4, 11.6, -13, 3), (17.8, 14.6, -28, 8)):
+        great_shield(s, (x, 0, z), yaw, pitch, seed=int(x + 20))
+    great_shield(s, (-4, 0.3, 11.2), 3, 0, burst=1.0, seed=5)
+    r = np.random.default_rng(9)
+    for k in range(16):
+        d = np.array([r.uniform(-1, 1) * 3.4, r.uniform(1.5, 8.5), r.uniform(1, 7)])
+        a = np.array([-4, 0, 11.2]) + d
+        shard(s, a, a + np.array([d[0] * 0.3, r.uniform(-0.4, 1.0), 1.5]) * r.uniform(0.7, 1.5), 0.26, (WOOD, ROOFS[3], METAL)[k % 3], 4, k)
+    s.beam((-8, 0.4, 19.5), (-1.5, 0.7, 21), 0.7, WOOD, 5)  # a bolt that did land
+    for x, z, w in ((-20, 17, 5), (22, 18, 6), (6, 16, 4)):
+        s.rock((x, 0.1, z), (w, 1.7, w * 0.8), PALE, int(x + 30), 12)
+    return s
 
 
 def fire_ring(r=6.2, thick=0.7):
@@ -642,7 +762,7 @@ def lay(s, corners, top, color, down=0.8):
 
 
 def ripples(middle):
-    """The fall struck the ground too: its rings are still going out, in stone, warm in the middle and frosted at the edge."""
+    """The blow of the star reached the ground before it: its rings are still going out, in stone, warm in the middle and frosted at the edge."""
     s, base = Shape(), float(ground(*middle))
     for r, w, count, top, cs in ((5.4, 3.4, 10, 0.2, (mix(ACCENT[0], STONE, 0.6), STONE)), (10.8, 1.7, 16, 0.26, (STONE, WALLS[3])), (15.8, 2.6, 22, 0.2, (STONE, WALLS[3])), (21.6, 1.3, 32, 0.3, (WALLS[1], FROST)), (26.8, 2.5, 34, 0.18, (WALLS[2], STONE)), (32.4, 1.5, 44, 0.28, (PALE, FROST))):
         for k in range(count):
@@ -690,18 +810,55 @@ def bench():
 
 
 def flag_post():
-    """A war cloth caught in a gust that never finished: it stands out stiff from its pole."""
+    """A war banner on its yard, torn into tails, caught in a gust that never finished."""
     s = Shape()
     lathe(s, (0, 0, 0), [(2.2, -6), (2.0, 0.6), (1.2, 1.6)], lambda i, k: tone((FOOT, STONE)[i], 0.06), 6)
-    limb(s, [(0, 0.8, 0), (-0.5, 9, 0), (-0.2, 19, 0), (0.5, 27, 0), (2.4, 32.5, 0)], [1.0, 0.8, 0.65, 0.5, 0], tusk(4, 0.7), 5)
+    limb(s, [(0, 0.8, 0), (-0.4, 9, 0), (-0.2, 19, 0), (0.4, 26, 0), (1.9, 32, 0)], [1.0, 0.8, 0.65, 0.5, 0], tusk(4, 0.7), 5)
     band(s, (-0.3, 8, 0), 1.05, 1, sides=6)
-    xs = [0.2, 2.6, 5.2, 7.8, 10.2]
-    zs, tops, lows = [0, 1.3, -0.5, 1.5, 0.2], [26, 27.2, 26.4, 28, 27.4], [13, 14.6, 14.4, 17.2, 19.6]
-    for i in range(4):
-        for a, b, c in ((1.0, 0.86, METAL), (0.86, 0.3, ACCENT[i % 2] if i % 2 == 0 else shade(ACCENT[0], 0.86)), (0.3, 0.0, ROOFS[3])):
-            pts = [(xs[j], lows[j] + (tops[j] - lows[j]) * t, zs[j] + d) for j in (i, i + 1) for t in (a, b) for d in (-0.12, 0.12)]
-            s.hull(pts, c)
-    s.hull([(x, y, z) for x, y, z in ((10.2, 27.4, 0.1), (10.2, 27.4, 0.3), (10.2, 19.6, 0.1), (10.2, 19.6, 0.3), (14.6, 26.4, -1.2), (13.4, 21.6, -0.9))], ROOFS[3])
+    band(s, (0.1, 24.4, 0), 0.8, 1.4, IRON_, 6)
+    s.beam((-1.6, 24.4, 0), (7.6, 25.4, 0), 0.55, shade(WOOD, 1.2), 5)
+    shard(s, (7.2, 25.3, 0), (9.6, 25.7, 0), 0.5, IRON_, 4)
+    # the cloth, from its yard down: how far the gust has carried each hem sideways and out
+    hems = [(24.3, 0, 0), (20.6, 0.2, 0.5), (16.8, 0.7, 1.7), (13.0, 1.7, 3.6)]
+    red = ACCENT[0]
+    for k in range(3):
+        x0 = 1.0 + 2.05 * k
+        for i, ((y0, a0, z0), (y1, a1, z1)) in enumerate(zip(hems, hems[1:])):
+            fold = 0.35 * (1 if k == 1 else -1)
+            pts = [(x + a, y + 0.1 * x, z + fold * e + d) for y, a, z in ((y0, a0, z0), (y1, a1, z1)) for x, e in ((x0, 0), (x0 + 2.0, 1)) for d in (-0.1, 0.1)]
+            s.hull(pts, shade(red, (1.0, 0.86, 0.94)[k] * (1, 0.92, 0.82)[i]))
+        y, a, z = hems[-1]
+        long = (5.2, 3.0, 6.6)[k]
+        s.hull([(x + a, y + 0.1 * x, z + d) for x in (x0, x0 + 2.0) for d in (-0.1, 0.1)] + [(x0 + 1.0 + a + long * 0.4, y - long, z + long * 0.62)], shade(red, 0.66))
+    for a in (0, 1):  # the town's mark: the star and its fall
+        s.hull([(3.9 + x, 20.4 + y, z) for x, y in ((0, 1.5), (0.75, 0), (0, -1.5), (-0.75, 0)) for z in ((0.75, 1.0) if a else (-0.45, -0.2))], PALE)
+        s.hull([(3.9 + x, 20.4 + y, z) for x, y in ((0.2, 0.9), (0.6, 0.5), (2.2, 3.0)) for z in ((0.75, 0.95) if a else (-0.4, -0.2))], PALE)
+    return s
+
+
+def thrown_up(town, middle):
+    """Where the blow of the star reached the ground: slabs of the town's rock and old ice stand up all round, leaning away from it."""
+    s, r = Shape(), np.random.default_rng(61)
+    hall = np.array([-13.1, -95.9]) / 96.8  # from the middle of the square to the hall's hearth
+    for k in range(34):
+        deg, far = 360 * k / 34 + r.uniform(-3, 3), (37.5, 41.5, 45)[k % 3]
+        out = round_at(deg, 1, 0)[[0, 2]]
+        p = middle + out * far
+        if k % 4 > 1 or out @ hall > 0.72:  # pairs with gaps, and nothing between the square and the hall's door
+            continue
+        if not town.clear(p, 1.5, inside=True) or town.off_road(p) < 3.5 or any(np.hypot(p[0] - q[0], p[1] - q[1]) < d + 3 for q, d in town.used):
+            continue
+        y, side = float(ground(*p)), np.array([-out[1], out[0]])
+        for n in range(3):
+            w, h = (2.7, 1.7, 1.2)[n] * r.uniform(0.85, 1.15), (8.4, 5.0, 3.2)[n] * r.uniform(0.8, 1.15)
+            c = p + side * (0, 3.1, -2.6)[n] + out * (0, 1.0, 1.7)[n]
+            o3, s3 = np.array([out[0], 0, out[1]]), np.array([side[0], 0, side[1]])
+            foot = np.array([c[0], y - 2.0, c[1]])
+            pts = [foot + s3 * a * w + o3 * b for a in (-1, 1) for b in (-0.8, 0.8)]
+            pts += [foot + s3 * a * w * 0.92 + o3 * (h * 0.3 + b * 0.8) + (0, h * 0.72 + 2, 0) for a in (-1, 1) for b in (-0.8, 0.8)]
+            pts += [foot + s3 * w * r.uniform(-0.5, 0.5) + o3 * (h * 0.46 + b) + (0, h + 2, 0) for b in (-0.4, 0.4)]
+            s.hull(pts, tone((mix(FOOT, STONE, 0.5), FROST, STONE)[(n + k) % 3], 0.1))
+        town.used.append((tuple(p), 4))
     return s
 
 
@@ -719,6 +876,216 @@ def hung_snow(seed):
     return s
 
 
+# ---------------------------------------------------------------- what stands on open ground, drawn in the world's own X and Z
+def flatter(a, b):
+    d = np.array(b, float) - np.array(a, float)
+    long = float(np.hypot(*d))
+    return d / max(long, 1e-6), long
+
+
+def steps_along(line, step):
+    """The line cut into lengths of about one step: pairs of points."""
+    out = []
+    for p, q in zip(line, line[1:]):
+        d, long = flatter(p, q)
+        n = max(1, round(long / step))
+        out += [(np.array(p, float) + d * long * k / n, np.array(p, float) + d * long * (k + 1) / n) for k in range(n)]
+    return out
+
+
+def runs(parts, keep, least):
+    """The parts that may stand, without lone ones: fewer than `least` in a row are left out. None marks a way through."""
+    good, out = [bool(keep(a) and keep(b)) for a, b in parts], []
+    for n, part in enumerate(parts):
+        lo = hi = n
+        while good[n] and lo > 0 and good[lo - 1]:
+            lo -= 1
+        while good[n] and hi < len(parts) - 1 and good[hi + 1]:
+            hi += 1
+        out.append(part if good[n] and (hi - lo + 1 >= least or len(parts) < least) else None)
+    return out
+
+
+def lump(s, a, b, y, half, color, out=0.0, edge=0.16):
+    """A cut block of a wall from a to b on the ground: y = (low, top), half its thickness at the foot and at the top. out leans it that way."""
+    d, long = flatter(a, b)
+    n = np.array([-d[1], d[0]])
+    pts = []
+    for t, h, w, m in ((0, y[0], half[0], 0), (0, y[1] - edge, half[1], out), (0, y[1], half[1] - edge, out)):
+        for e in (0, 1):
+            for q in (-1, 1):
+                end = (a + d * (0.05 + edge * (h == y[1]))) if e == 0 else (b - d * (0.05 + edge * (h == y[1])))
+                p = end + n * (q * w + m)
+                pts.append((p[0], h, p[1]))
+    k = pts
+    faces = [(4 * i + a_, 4 * i + b_, 4 * i + 4 + b_, 4 * i + 4 + a_) for i in (0, 1) for a_, b_ in ((0, 1), (1, 3), (3, 2), (2, 0))] + [(8, 9, 11, 10)]
+    c = np.mean(k, axis=0)
+    good = []
+    for f in faces:
+        v = [np.array(k[i]) for i in f]
+        good.append(f if np.cross(v[1] - v[0], v[2] - v[0]) @ (sum(v) / 4 - c) >= 0 else f[::-1])
+    return s.poly(k, good, [color] * 4 + [shade(color, 1.12)] * 4 + [shade(color, 1.05)])
+
+
+def prong(s, p, y, long, out, r=0.75, color=None, metal=True):
+    """A rib of the wall kind, planted at p, leaning along out: the town's own mark on everything it puts up."""
+    o = np.array([out[0], 0, out[1]], float)
+    base = np.array([p[0], y, p[1]], float)
+    limb(s, [base - (0, 3, 0), base + o * 0.25 + (0, long * 0.42, 0), base + o * 0.9 + (0, long * 0.8, 0), base + o * 2.2 + (0, long, 0)], [r, r * 0.95, r * 0.6, 0], tusk(3, 0.72) if color is None else color, 5, ref=(o[0], 0.01, o[2]))
+    if metal:
+        q = base + o * 0.2 + (0, long * 0.3, 0)
+        band(s, q, r * 1.02, 0.7, sides=5)
+    return s
+
+
+def snow_wall(s, line, high, keep=lambda p: True, thick=1.5, ribs=3, out=1, step=3.8, broken=0.14):
+    """A wind wall: sawn blocks of old snow and ice on a dark stone foot, held between ribs that lean to the weather. It steps with the
+    land. out is the side the ribs lean to; keep(p) is False where there must be a way through."""
+    courses_ = max(1, round(high / 2.1))
+    done = 0
+    for n, part in enumerate(runs(steps_along(line, step), keep, 2)):
+        if part is None:
+            done = 0
+            continue
+        a, b = part
+        m = (a + b) / 2
+        d, long = flatter(a, b)
+        side = np.array([-d[1], d[0]]) * out
+        g = [float(ground(*q)) for q in (a, m, b)]
+        low, top = min(g), max(g)
+        lump(s, a, b, (low - 3, top + 1.0), (thick + 0.35, thick + 0.2), tone(FOOT if n % 2 else shade(STONE, 0.7), 0.1), edge=0.2)
+        y = top + 1.0
+        for k in range(courses_):
+            h = 2.1 * rng.uniform(0.93, 1.07)
+            if k == courses_ - 1 and rng.random() < broken:
+                break
+            w = thick - 0.16 * k
+            c = tone((FROST, PALE, mix(FROST, SEA, 0.35), PALE)[int(rng.integers(4))], 0.05)
+            if (n + k) % 2:
+                lump(s, a, b, (y + 0.03, y + h), (w, w - 0.12), c)
+            else:
+                e = a + d * long * rng.uniform(0.36, 0.64)
+                lump(s, a, e, (y + 0.03, y + h), (w + 0.1, w - 0.05), c)
+                lump(s, e, b, (y + 0.03, y + h), (w, w - 0.12), tone(c, 0.08))
+            y += h
+        r = [a + d * 0.2, b - d * 0.2]
+        s.hull([(q[0] + side[0] * e, y + h, q[1] + side[1] * e) for q in r for e, h in ((-1.15 * thick * 0.8, 0.02), (1.5 * thick * 0.8, 0.02), (0.2, 0.8 + 0.3 * (n % 2)), (1.35 * thick * 0.8, 0.45))], PALE)
+        if ribs and done % ribs == 0:
+            prong(s, a + side * (thick + 0.25), float(ground(*(a + side * thick))) - 0.5, (y - low) * 1.32 + 1.5, side, 0.72)
+            prong(s, a - side * (thick + 0.2), float(ground(*(a - side * thick))) - 0.5, (y - low) * 0.8, side * 0.7, 0.6, metal=False)
+        done += 1
+    return s
+
+
+def stakes(s, line, high, keep=lambda p: True, thick=0.62, out=1, color=WOOD):
+    """A palisade: split trunks cut to points, bound by two rails and iron."""
+    run = []
+    for n, part in enumerate(runs(steps_along(line, 1.32), keep, 5)):
+        if part is None:
+            run = []
+            continue
+        a, b = part
+        m = (a + b) / 2
+        d, _ = flatter(a, b)
+        side = np.array([-d[1], d[0]]) * out
+        g, h, w = float(ground(*m)), high * (1 + 0.13 * math.sin(n * 2.4) + 0.05 * (n % 2)), thick * (1 + 0.1 * math.cos(n * 1.7))
+        c = tone(color, 0.14)
+        p = np.array([m[0], 0, m[1]]) + np.array([side[0], 0, side[1]]) * 0.14 * (n % 2)
+        ring = [np.array([d[0], 0, d[1]]) * x * w + np.array([side[0], 0, side[1]]) * z * w for x, z in ((-1, 0.25), (-0.25, 1), (0.9, 0.55), (0.6, -0.9), (-0.7, -0.8))]
+        pts = [p + q + (0, g - 2.5, 0) for q in ring] + [p + q * 0.92 + (0, g + h - 1.7, 0) for q in ring] + [p + (0, g + h, 0)]
+        faces = [(k, (k + 1) % 5, 5 + (k + 1) % 5, 5 + k) for k in range(5)] + [(5 + k, 5 + (k + 1) % 5, 10) for k in range(5)]
+        v = [np.array(pts[i]) for i in faces[0][:3]]
+        if np.cross(v[1] - v[0], v[2] - v[0]) @ (v[0] - p - (0, v[0][1], 0)) < 0:
+            faces = [f[::-1] for f in faces]
+        s.poly(pts, faces, [shade(c, (1, 0.88, 1.08, 0.94, 0.86)[k]) for k in range(5)] + [mix(c, PALE, 0.55)] * 5)
+        run.append((m - side * (thick + 0.16), g))
+        if len(run) == 4:
+            (p0, g0), (p1, g1) = run[0], run[-1]
+            for f in (0.26, 0.68):
+                s.beam((p0[0], g0 + high * f, p0[1]), (p1[0], g1 + high * f, p1[1]), 0.5, shade(color, 0.72))
+                s.beam((p0[0], g0 + high * f - 0.34, p0[1]), (p0[0], g0 + high * f + 0.34, p0[1]), 0.72, METAL)
+            run = [run[-1]]
+    return s
+
+
+def gate_arch(s, a, b, high=13.0, lean=(0, 0)):
+    """Two ribs from either side of a way in, crossing over it, with a lintel bar and one iron hook of cold flame's bracket."""
+    a, b = np.array(a, float), np.array(b, float)
+    y = max(float(ground(*a)), float(ground(*b)))
+    d, long = flatter(a, b)
+    for p, q, k in ((a, 1, 0.28), (b, -1, -0.28)):
+        f = np.array([-d[1], d[0]]) * k
+        at = lambda t, h, p=p, q=q, f=f: (p[0] + d[0] * q * t * long + f[0] + lean[0] * h / high, y + h, p[1] + d[1] * q * t * long + f[1] + lean[1] * h / high)  # noqa: E731
+        limb(s, [at(0, -4), at(-0.05, high * 0.38), at(0.08, high * 0.74), at(0.46, high * 0.98), at(0.72, high * 1.2)], [0.95, 0.9, 0.75, 0.55, 0], tusk(4, 0.7), 6, ref=(-d[1], 0.01, d[0]))
+        band(s, at(-0.04, high * 0.3), 1.0, 0.8, sides=6)
+    s.beam((*(a + d * 0.2),)[:1] + (y + high * 0.79,) + (*(a + d * 0.2),)[1:], (*(b - d * 0.2),)[:1] + (y + high * 0.79,) + (*(b - d * 0.2),)[1:], 0.55, METAL, 5)
+    return s
+
+
+def bank_walls(town, line, half, limit=9.0):
+    """What holds a street into the hill: where the land climbs at its edge a dark battered wall with snow heaped behind, where it drops a
+    breast wall to fight from. Returns a list of shapes, each one stretch."""
+    out, s, run = [], Shape(), 0
+    for side in (-1, 1):
+        for n, (a, b) in enumerate(steps_along(line, 3.9)):
+            d, long = flatter(a, b)
+            o = np.array([-d[1], d[0]]) * side
+            e, f = a + o * (half + 2.6), b + o * (half + 2.6)
+            m = (e + f) / 2
+            g0, g1, g2 = (float(ground(*(m + o * k))) for k in (0, 5, 9))
+            rise, drop = max(g1, g2) - g0, g0 - min(g1, g2)
+            ok = town.clear(e, 2.0) and town.clear(f, 2.0) and town.clear(m + o * 4, 1.0) and town.off_road(m) > 1.4
+            if not ok or (rise < 3.4 and drop < 4.2):
+                if run and len(s.faces) > 900:
+                    out.append(s)
+                    s = Shape()
+                run = 0
+                continue
+            low = min(float(ground(*q)) for q in (e, f))
+            if rise >= 3.4:
+                high = min(rise, limit) + 0.6
+                rows, y = max(2, round(high / 2.3)), low
+                for k in range(rows):
+                    h = high / rows
+                    c = tone(mix(FOOT, STONE, 0.25 + 0.5 * k / rows), 0.1)
+                    back = o * (0.16 * (y - low))
+                    j = e + (f - e) * (0.38 + 0.24 * ((n * 5 + k * 3) % 4) / 3)
+                    for u, v in ((e, j), (j, f)):
+                        w = 1.3 + 0.22 * ((n + k + (u is e)) % 3 == 0)
+                        lump(s, u + back, v + back, (y - (4 if k == 0 else 0) + 0.03, y + h), (w, w - 0.08), tone(c, 0.13), out=0.0, edge=0.2)
+                    y += h
+                e2, f2 = e + o * (0.16 * high + 0.4), f + o * (0.16 * high + 0.4)
+                s.hull([(q[0] - o[0] * w, y + h, q[1] - o[1] * w) for q in (e2, f2) for w, h in ((1.9, 0.05), (1.5, 0.7), (-0.8, 1.0), (-1.2, 0.05))], PALE)
+                far = []  # the snow that has blown in behind it
+                for q in (e2, f2):
+                    t = next((t for t in range(2, 13) if ground(*(q + o * t)) > y + 0.4), 12)
+                    r = q + o * t
+                    far.append((r[0], max(float(ground(*r)) + 0.1, y - 1.5), r[1]))
+                near = [(q[0] + o[0] * 0.6, y + 0.8, q[1] + o[1] * 0.6) for q in (e2, f2)]
+                quad = [near[0], near[1], far[1], far[0]]
+                v = [np.array(p) for p in quad]
+                s.poly(quad, [(0, 1, 2), (0, 2, 3)] if np.cross(v[1] - v[0], v[2] - v[0])[1] > 0 else [(2, 1, 0), (3, 2, 0)], [PALE, tone(PALE, 0.03)])
+            else:
+                y = max(float(ground(*q)) for q in (e, f))
+                lump(s, e, f, (low - 6, y + 1.2), (1.2, 1.05), tone(shade(STONE, 0.7), 0.1), edge=0.2)
+                lump(s, e, f, (y + 1.23, y + 3.0), (0.95, 0.85), tone((STONE, WALLS[1])[n % 2], 0.07), edge=0.2)
+                s.hull([(q[0] + o[0] * w, y + h, q[1] + o[1] * w) for q in (e, f) for w, h in ((-1.1, 3.02), (1.1, 3.02), (0.8, 3.5), (-0.5, 3.6))], PALE)
+            if run % 3 == 0:
+                p = e - o * 0.9 if rise >= 3.4 else e + o * 0.9
+                prong(s, p, low - 0.5, (y - low) + 3.4, o * (1.2 if rise >= 3.4 else 1.0), 0.75)
+            run += 1
+            if len(s.faces) > 3600:
+                out.append(s)
+                s = Shape()
+    return out + ([s] if len(s.faces) > 60 else [])
+
+
+def moved(s, at):
+    """A shape drawn in the world's X and Z, brought back to an origin of its own: (x, y, z)."""
+    s.verts = [(x - at[0], y - at[1], z - at[2]) for x, y, z in s.verts]
+    return s
+
+
 # ---------------------------------------------------------------- where things may stand
 class Town:
     """The planned lots, walls and roads, for keeping lamps and seats out of everyone's way."""
@@ -733,6 +1100,7 @@ class Town:
         for t in json.loads((plan / "towns.json").read_text(encoding="utf-8")):
             if t["name"] == "Rimeford":
                 lines += [(np.array(q["points"], float).reshape(-1, 2).tolist(), q["half"]) for q in t["streets"]]
+        self.streets = lines
         for pts, half in lines:
             for p, q in zip(pts, pts[1:]):
                 if np.hypot(p[0] - self.middle[0], p[1] - self.middle[1]) < 520:
@@ -756,6 +1124,17 @@ class Town:
                 return False
         blocks = [(w["at"], 12) for w in self.plan["walls"]] + [(g["at"], 46) for g in self.plan["gates"]]
         return all(np.hypot(p[0] - q[0], p[1] - q[1]) > d + r for q, d in blocks) and all(np.hypot(p[0] - q[0], p[1] - q[1]) > d + r + 2 for q, d in self.used)
+
+    def clear(self, p, r=2.0, room=0, inside=False):
+        """Off every lot, its door path (at least `room` long), the walls and the open middle: what a wall along a street needs."""
+        if not inside and np.hypot(*(np.array(p) - self.middle)) < 50:
+            return False
+        for h in self.plan["lots"] + self.plan["landmark"]:
+            x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
+            front = max(room, CLEAR_FRONT if h.get("kind") == "shop" else CLEAR_DOOR + 2)
+            if abs(x) < h["wide"] / 2 + r and -h["deep"] / 2 - r < z < h["deep"] / 2 + front + r:
+                return False
+        return all(np.hypot(p[0] - q["at"][0], p[1] - q["at"][1]) > w + r for k, w in (("walls", 13), ("gates", 44)) for q in self.plan[k])
 
     def along(self, step):
         """Points down the main road: place, direction, both every so many studs, nearest the middle first."""
@@ -893,15 +1272,85 @@ def main():
             put(mesh, H, yaw + 45 + 90 * k, floor)
     put("FW_THRONE", spot(H, yaw, 0, -28.4), yaw, floor)
 
-    # The middle: the stopped fall, and the spark of the hearth under it.
+    # The middle: the star that never landed, and the wind walls that keep its warmth in.
     base = float(ground(*P))
-    kit.mesh("FW_STOPPED_FALL", stopped_fall(), solid=False)
-    kit.mesh("FW_SPARK_GLOW", spark(), solid=False, anim="Hover", effect="Fire", emit=(0, 3, 0))
+    kit.mesh("FW_STAR", star_crust(), solid=False)
+    kit.mesh("FW_STAR_SHELL", star_shell(), solid=False)
+    kit.mesh("FW_STAR_GLOW", star_heart(), solid=False, anim="Pulse", effect="Embers", emit=(0, -STAR, 0))
     kit.mesh("FW_RIPPLES", ripples(P), solid=False)
-    put("FW_STOPPED_FALL", P, 0, base + 2)
-    put("FW_SPARK_GLOW", P, 0, base + 14)
-    put("FW_FIRE_RING", P, 0, base + 16.4)
+    for mesh in ("FW_STAR", "FW_STAR_SHELL", "FW_STAR_GLOW"):
+        put(mesh, P, 0, base + 47)
     put("FW_RIPPLES", P, 0, base)
+
+    def raise_(name, shape):
+        """One long thing drawn where it stands: its mesh gets an origin at its own middle."""
+        v = np.array(shape.verts)
+        o = np.array([round(float((v[:, k].min() + v[:, k].max()) / 2)) for k in range(3)], float)
+        o[1] = round(float(ground(o[0], o[2])), 1)
+        kit.mesh(name, moved(shape, o))
+        put(name, o[[0, 2]], 0, o[1])
+    way_out = lambda p: town.clear(p, 2.5) and town.off_road(p) > 2.5  # noqa: E731
+    ring = Shape()
+    for turn_ in range(0, 360, 30):
+        snow_wall(ring, [P + round_at(turn_ + k, 55, 0)[[0, 2]] for k in range(0, 31, 5)], 6.3, way_out)
+    raise_("FW_WIND_WALL", ring)
+    walls = []
+    for line, half in town.streets:
+        near = [p for p in line if np.hypot(p[0] - P[0], p[1] - P[1]) < 330]
+        if len(near) > 1:
+            walls += bank_walls(town, near, half)
+    print("BANK WALLS", len(walls), [len(w.faces) for w in walls], flush=True)
+    joined = []
+    for w in walls:  # neighbours share a mesh
+        m = np.mean(w.verts, axis=0)
+        host = min((j for j in joined if len(j.faces) + len(w.faces) < 4400), key=lambda j: np.hypot(*(np.mean(j.verts, axis=0) - m)[[0, 2]]), default=None)
+        if host is None or np.hypot(*(np.mean(host.verts, axis=0) - m)[[0, 2]]) > 130:
+            joined.append(w)
+        else:
+            host.add(w)
+    for n, w in enumerate(joined):
+        raise_(f"FW_BANK_{n + 1}", w)
+        v = np.array(w.verts)
+        town.used += [((float(x), float(z)), 1.6) for x, z in {(round(q[0] / 3) * 3, round(q[2] / 3) * 3) for q in v}]
+
+    # On the slopes between one ring of houses and the next: rows of fangs, planted against whoever climbs.
+    fangs = {}
+    for ring_, r in enumerate(range(84, 316, 21)):
+        n_ = round(2 * math.pi * r / 8.4)
+        for k in range(n_):
+            a = 360 * (k + 0.5 * (ring_ % 2)) / n_
+            p = P + round_at(a, r, 0)[[0, 2]]
+            g = [float(ground(p[0] + dx, p[1] + dz)) for dx, dz in ((4, 0), (-4, 0), (0, 4), (0, -4))]
+            fall = np.array([g[1] - g[0], g[3] - g[2]]) / 8
+            steep = float(np.hypot(*fall))
+            if not 0.42 < steep < 1.1 or not town.clear(p, 5, room=30) or town.off_road(p) < 7 or any(np.hypot(p[0] - q[0], p[1] - q[1]) < 4 + d for q, d in town.used) or (k // 7) % 4 == 3:
+                continue
+            y, long = float(ground(*p)), (8.5, 12.5, 10, 14.5)[k % 4]
+            prong(fangs.setdefault(int(a // 90), Shape()), p, y - 0.5, long, fall / steep * 1.6, 0.85 + 0.03 * long, metal=k % 4 == 3)
+    for k, shape in sorted(fangs.items()):
+        print("FANGS", k, len(shape.faces), flush=True)
+        raise_(f"FW_FANGS_{k + 1}", shape)
+
+    # The held volley, where there is level ground beside a street and a long way to look at it.
+    best = None
+    for x in np.arange(-320, 321, 6):
+        for z in np.arange(-320, 321, 6):
+            p = P + (x, z)
+            if 4 < town.off_road(p) - 19 < 16 and town.free(p, 19):
+                level = np.ptp([ground(*(p + round_at(a, r, 0)[[0, 2]])) for a in range(0, 360, 45) for r in (9, 18)])
+                if best is None or level < best[0]:
+                    best = (level, p)
+    kit.mesh("FW_VOLLEY", volley(), solid=False)
+    kit.mesh("FW_SHIELD_WALL", shield_wall())
+    if best and best[0] < 7:
+        p = best[1]
+        wall_ = min(plan["walls"], key=lambda w: np.hypot(*(np.array(w["at"]) - p)))
+        yaw_ = face(p - np.array(wall_["at"]))
+        y = float(ground(*p))
+        put("FW_VOLLEY", p, yaw_, y)
+        put("FW_SHIELD_WALL", p, yaw_, min(float(ground(*spot(p, yaw_, x, 11))) for x in (-16, 0, 16)))
+        town.used.append((tuple(p), 24))
+        print("VOLLEY", p, round(best[0], 1), round(yaw_), flush=True)
 
     # Along the road and round the middle.
     kit.mesh("FW_LAMP", lamp())
@@ -933,7 +1382,8 @@ def main():
         for deg in range(0, 360, 6):
             if apart(seats, deg, 17) and stand("FW_BENCH", about(deg, r), 4.4, deg + 180):
                 seats.append(deg)
-    for r in (39, 42, 45, 48, 52, 56, 60):
+    raise_("FW_THROWN_UP", thrown_up(town, P))
+    for r in (38, 41, 44, 47):
         for deg in range(0, 360, 6):
             if apart(fires, deg, 38) and stand("FW_BRAZIER", about(deg, r), 4.2, deg):
                 fires.append(deg)
@@ -951,7 +1401,7 @@ def main():
             q = spot(h["at"], h["yaw"], side * (h["wide"] / 2 + 6.6), h["deep"] / 2 + 1)
             if all(np.hypot(*(q - o)) > 66 for o in lit) and stand("FW_LAMP", q, 2.1, h["yaw"]):
                 lit.append(q)
-    snow = [(about(d, r), y) for d, r, y in ((20, 24, 3), (140, 26, 2), (255, 25, 4), (320, 64, 5))]
+    snow = [(about(d, r), y) for d, r, y in ((20, 24, 3), (255, 25, 4), (320, 64, 5))]
     snow += [(spot(H, yaw, x, z), y) for x, z, y in ((-34, 48, 8), (30, 50, 6))]
     for g in plan["gates"]:
         way = outwards(g, P)

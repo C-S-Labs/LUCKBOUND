@@ -3,14 +3,16 @@ between the clusters of houses, and the lamps and reeds along them. The houses a
 
 A black-water marsh. What is abnormal here is water that keeps still on edge: it stands in dark sheets between heavy posts and reflects, and
 nobody hurries past it. Everything else is what serious people build round such a thing: peat-dark timber, rough stone, iron, shingle, and
-light kept low, under floors and at the foot of walls, because light from above shows too much in the water.
+light kept low, under floors and at the foot of walls, because light from above shows too much in the water. Two things are larger than that:
+the pool over the green, which chains hold down, and the wave that came at the village and stopped beside the street. yards() joins the houses.
 
 Every position comes from continent/reedwick.json, continent/places.json (roads) and the land itself. Pieces face +Z: outwards on the
 ring, towards the road for lamps, towards the arrival place for the landmark and the market. Local y = 0 is the ground a piece stands on.
 """
 import heapq, json, math, pathlib, sys
-sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
+sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(__file__).resolve().parents[1] / "continent")]
 import numpy as np
+import build_land, fittings, water
 from prop_tools import ROOT, Set, Shape, ground, turn
 from palettes import TOWNS, WARM
 from sculpt_tools import mix
@@ -713,22 +715,37 @@ def bridge_light():
 
 
 # ---------------------------------------------------------------- the market green
+POOL_UP, POOL_R, BELLY = 30.0, 17.0, 4.8  # how high the pool hangs over the green, its rough radius, how far it bellies down
+
+
+def pool_edge(a):
+    return POOL_R + 1.7 * math.sin(2 * a + 0.4) + 0.9 * math.sin(3 * a) + 0.5 * math.sin(5 * a + 1)
+
+
 def hung_pool():
-    """A pool that hangs level over the middle of the village, black from below, with a line of drops that never arrive."""
-    s, n = Shape(), 28
-    edge = [13.2 + 1.5 * math.sin(2 * a + 0.4) + 0.8 * math.sin(3 * a) + 0.4 * math.sin(5 * a + 1) for a in (2 * math.pi * k / n for k in range(n))]
-    rings = ((0.0, -1.7), (0.35, -1.55), (0.7, -1.0), (0.93, -0.35), (1.0, 0.1), (0.95, 0.34), (0.5, 0.3), (0.0, 0.3))
-    pts = [(math.sin(2 * math.pi * k / n) * edge[k] * max(q, 0.004), y + (0.1 * math.sin(k * 1.3) if 0.3 < q < 0.8 else 0), math.cos(2 * math.pi * k / n) * edge[k] * max(q, 0.004)) for q, y in rings for k in range(n)]
+    """A pool that hangs level over the middle of the village, black and heavy from below. It pulls upwards: chains hold it down."""
+    s, n = Shape(), 32
+    ways = [2 * math.pi * k / n for k in range(n)]
+    rings = ((0.0, -BELLY), (0.2, -BELLY * 0.97), (0.42, -BELLY * 0.86), (0.64, -BELLY * 0.64), (0.82, -BELLY * 0.38), (0.95, -0.7), (1.0, 0.1), (0.95, 0.5), (0.5, 0.42), (0.0, 0.42))
+    pts = [(math.sin(a) * pool_edge(a) * max(q, 0.004), y + (0.22 * math.sin(a * 5 + 7 * q) if 0.1 < q < 0.9 else 0), math.cos(a) * pool_edge(a) * max(q, 0.004)) for q, y in rings for a in ways]
     faces, c = [], []
+    shades = (WATER[3], mix(WATER[2], WATER[3], 0.5), WATER[2], WATER[1], WATER[2], SKY[0], WATER[4], SKY[1], SKY[0])
     for j in range(len(rings) - 1):
         for k in range(n):
             a, b = j * n + k, j * n + (k + 1) % n
             faces.append((a + n, b + n, b, a)[::-1])
-            c.append(tone((mix(WATER[2], LIGHT, 0.3), mix(WATER[1], LIGHT, 0.12), WATER[1], SKY[0], SKY[1], SKY[0], WATER[2])[j], 0.05))
-    s.poly(pts, faces, c)
-    for h, w in ((-3.4, 0.5), (-6.2, 0.34), (-8.2, 0.42), (-11.6, 0.26), (-13.2, 0.3), (-17.4, 0.22)):
-        lathe(s, (0.3 * math.sin(h), h, 0.3 * math.cos(h)), [(0.02, -w * 1.1), (w * 0.8, -w * 0.6), (w, 0), (w * 0.6, w * 1.3), (0.02, w * 3)], SKY[1], 8)
-    return s
+            c.append(tone(shades[j], 0.05))
+    return s.poly(pts, faces, c)
+
+
+def anchor():
+    """A block of the old quay with an iron eye: one end of a chain that keeps the pool from leaving. +Z faces the pool."""
+    s = Shape()
+    s.hull([(x * w, y, z * w) for y, w in ((-5, 2.5), (1.6, 2.3), (2.5, 1.8)) for x in (-1, 1) for z in (-1, 1)], tone(STONE, 0.05))
+    s.hull([(x * 1.7, y, z * w) for y, w in ((2.4, 1.6), (3.5, 1.2), (3.8, 0.8)) for x in (-1, 1) for z in (-1, 1)], tone(shade(STONE, 0.85), 0.05))
+    for x in (-1.15, 1.15):
+        s.hull([(x + a, y, z) for a in (-0.28, 0.28) for y, z in ((0, -2.5), (0, 2.5), (2.7, -2.0), (2.7, 2.0), (4.0, -0.9), (4.0, 0.9))], IRON)
+    return tube(s, [(0, 4.5 + math.sin(a) * 0.95, 0.1 + math.cos(a) * 0.95) for a in (2 * math.pi * k / 10 for k in range(10))], [0.3] * 10, shade(IRON, 1.3), 6, side=(1, 0, 0), closed=True)
 
 
 def spring_light():
@@ -1061,18 +1078,386 @@ def reeds():
     return s
 
 
-def lily_bed():
-    """A small black pool with a rim of moss."""
-    s = lathe(Shape(), (0, 0, 0), [(7.6, -2.5), (7.4, 0.2), (6.4, 0.75), (5.6, 0.42), (0.02, 0.44)], lambda i, k: (FOOT, tone(LEAF[2], 0.12), shade(FOOT, 1.2), tone(WATER[k % 2], 0.05))[i], 18, step=0.95)
-    for x, z, r in ((-2.6, 1.2, 1.3), (1.9, 2.6, 1.0), (2.6, -1.8, 1.4), (-1.4, -2.9, 0.9)):
-        s.add(leaf_pad(r, start=x, thick=0.12), (x, 0.5, z))
-    for k in range(9):
-        a = 0.3 + 0.3 * k
-        reed(s, math.sin(a) * 5.9, math.cos(a) * 5.9, rng.uniform(4, 9), rng.uniform(-1.5, 1.5, 2), LEAF[k % 3], 0.26)
+def peat_cut():
+    """Where the village digs its fuel: a boarded pit full of black water, its face cut in steps, the bricks stacked to dry beside it."""
+    s = Shape()
+    for z0, z1 in ((-4.6, -4.1), (1.5, 2.0)):
+        for a, b in ((-6.4, -0.1), (0.1, 6.4)):
+            s.hull([(x, y, z) for x in (a, b) for y in (-2.5, 0.95 + rng.uniform(-0.15, 0.2)) for z in (z0, z1)], board(0.14))
+    for x in (-6.5, 6.5):
+        s.hull([(x + a, y, z) for a in (-0.25, 0.25) for y in (-2.5, 1.0) for z in (-4.6, 2.0)], board(0.14))
+        for z in (-4.7, 2.1):
+            s.box((x, 0.2, z), (0.6, 3.2 + rng.uniform(0, 0.6), 0.6), tone(shade(WOOD, 0.85)))
+    s.box((0, -0.8, -1.3), (12.6, 2.6, 6.2), WATER[0])
+    for k, (x, y) in enumerate(((5.2, 1.3), (3.9, 1.0), (2.7, 0.75))):  # the face that is being cut
+        s.box((x, y / 2 - 0.4, -1.3 - 0.4 * k), (1.3, y + 0.8, 5.0 - 1.1 * k), tone(shade(FOOT, 1.25), 0.1))
+    for m, x0 in enumerate((-5.6, 0.6)):  # two ricks of bricks, laid open so that the wind goes through
+        for row in range(5):
+            for k in range(4 - row // 2):
+                s.box((x0 + 0.6 + 1.25 * (k + 0.25 * row), 0.2 + 0.5 * row, 3.6 + 0.12 * (row % 2)), (0.95, 0.46, 1.9), tone(mix(FOOT, WOOD, 0.45), 0.14), yaw=rng.uniform(-6, 6))
+    s.box((-2.4, 1.05, -1.3), (1.5, 0.25, 7.4), board(), yaw=6)
+    s.beam((1.2, 0.2, -2.6), (1.7, 4.6, -3.0), 0.2, tone(WALLS[1]), 5).box((1.2, 0.55, -2.6), (0.8, 1.3, 0.16), IRON)
+    s.beam((1.3, 4.6, -3.0), (2.1, 4.65, -3.0), 0.2, tone(WALLS[1]), 4)
     return s
 
 
 # ---------------------------------------------------------------- the village, for keeping out of everyone's way
+# ---------------------------------------------------------------- the wave beside the street
+WAVE = 46.0  # studs along the street
+BACK = ((-9.0, 0), (-7.6, 3.4), (-6.0, 7.4), (-4.0, 11.6), (-1.4, 15.8), (1.8, 19.8), (5.2, 22.8), (8.4, 24.2), (11.0, 23.4), (12.8, 21.0), (13.6, 17.6))
+FACE = ((12.5, 18.8), (10.9, 20.1), (8.7, 20.6), (6.5, 19.6), (4.7, 17.2), (3.5, 13.8), (2.9, 10.0), (3.0, 6.4), (3.7, 3.0), (5.0, 0))
+
+
+def wave_high(x):
+    """How much of the full wave stands at this point of its length: it was dying at both ends when it stopped."""
+    return 0.36 + 0.64 * math.exp(-((x - 1.0) / 15.5) ** 4) + 0.03 * math.sin(x * 0.8)
+
+
+def wave_at(p, x):
+    k = wave_high(x)
+    return p[0] * (0.35 + 0.65 * k), p[1] * k
+
+
+def wave():
+    """A breaker that came through the reeds one night and stopped. It is as tall as the houses, and its lip hangs over whoever walks here."""
+    s, line, xs = Shape(), [*BACK, *FACE], np.linspace(-WAVE / 2, WAVE / 2, 40)
+    m, n, b = len(line), len(xs), len(BACK)
+    pts = []
+    for i, x in enumerate(xs):
+        for j, p in enumerate(line):
+            z, y = wave_at(p, x)
+            up = min(p[1] / 24, 1)
+            rib = (0.42 if j >= b else 0.3) * math.sin(1.25 * x + 0.3 * j + 1.3 * math.sin(0.3 * x)) * math.sin(math.pi * min(0.15 + up, 0.9))
+            tip_ = 0.9 * math.sin(2.1 * x + math.sin(x)) * (j in (b - 2, b - 1, b)) * wave_high(x)
+            pts.append((x + 0.5 * math.sin(j * 0.7) * (0 < i < n - 1), y + tip_ * 0.7, z + rib + tip_ * 0.4))
+    faces, c = [], []
+    for i in range(n - 1):
+        for j in range(m - 1):
+            a, q = i * m + j, (i + 1) * m + j
+            faces += [(a, a + 1, q + 1), (a, q + 1, q)]
+            up, streak = line[j][1] / 24, 0.5 + 0.5 * math.sin(2.5 * xs[i] + 0.35 * j)
+            if j in (b - 2, b - 1):
+                k = mix(SKY[1], WATER[4], 0.75 if j == b - 1 else 0.6 * streak)
+            elif j == b - 3:
+                k = mix(SKY[0], SKY[1], 0.4 + 0.6 * streak)
+            elif j < b:
+                k = mix(WATER[0], SKY[0], 0.75 * up + 0.25 * streak * up)
+            else:
+                k = mix(WATER[0], mix(WATER[3], SKY[1], up * 0.7), 0.15 + 0.7 * streak * (0.35 + 0.65 * up))
+            c += [tone(k, 0.05), tone(k, 0.05)]
+    for i in (0, n - 1):
+        f = tuple(range(i * m, i * m + m))
+        faces.append(f[::-1] if i == 0 else f)
+        c.append(WATER[2])
+    v = np.array(pts)
+    flat = [(f[0], f[k], f[k + 1]) for f in faces for k in range(1, len(f) - 1)]
+    if sum(np.dot(v[p], np.cross(v[q], v[r])) for p, q, r in flat) < 0:
+        faces = [f[::-1] for f in faces]
+    s.poly(pts, faces, c)
+    for x in np.arange(-WAVE / 2 + 2, WAVE / 2 - 1, 0.8):  # the torn edge of the lip, hanging
+        k, (z, y) = wave_high(x), wave_at(BACK[-1], x)
+        if rng.uniform() < 0.45:
+            continue
+        w, long = 0.24, rng.uniform(0.3, 1.9) ** 1.4 * k
+        s.poly([(x - w, y + 0.9, z), (x + w, y + 0.9, z + 0.1), (x, y + 0.7, z - 0.7), (x + rng.uniform(-0.3, 0.3), y - long, z - 0.1)], [(0, 1, 3)[::-1], (1, 2, 3)[::-1], (2, 0, 3)[::-1]], [WATER[4], SKY[1], SKY[0]])
+    return s
+
+
+def wave_frame():
+    """What was built when it stopped: a kerb of quay stones round its foot, four props under the lip, and chains over its back. A boat, the
+    beams of a house and a door are still in it."""
+    s = Shape()
+    for z, out, n in ((6.9, 1, 9), (-10.4, -1, 8)):
+        cuts = np.linspace(-WAVE / 2 - 1, WAVE / 2 + 1, n + 1) + np.r_[0, rng.uniform(-0.7, 0.7, n - 1), 0]
+        for a, b in zip(cuts, cuts[1:]):
+            h, o = rng.uniform(2.0, 3.1), rng.uniform(-0.15, 0.25)
+            s.hull([(x, y, z + q) for x, e in ((a + 0.06, 0.2), (b - 0.06, -0.2)) for y, w in ((-7, 1.7), (h - 0.4, 1.45)) for q in (-w, w)] + [(x, h, z + o * out + q) for x in (a + 0.4, b - 0.4) for q in (-1.0, 1.0)], tone(STONE, 0.13))
+    for x in (-WAVE / 2 - 0.6, WAVE / 2 + 0.6):
+        s.hull([(x + a * w, y, -1.8 + q * d) for y, w, d in ((-7, 1.6, 9.6), (3.4, 1.4, 9.3), (4.2, 1.0, 8.8)) for a in (-1, 1) for q in (-1, 1)], tone(shade(STONE, 0.88), 0.05))
+    for x in (-9.0, -2.4, 5.0, 11.6):
+        z, y = wave_at(FACE[2], x)
+        foot, head = (x + rng.uniform(-0.6, 0.6), 1.0, 10.6), (x, y - 1.0, z)
+        s.hull([(foot[0] + a * w, h, 10.7 + q * w) for h, w in ((-6, 1.8), (0.9, 1.6), (1.5, 1.2)) for a in (-1, 1) for q in (-1, 1)], tone(STONE, 0.08))
+        log(s, foot, head, 1.05, 0.8, WOOD, 9, bow=0.3, cuts=4)
+        for at in (0.08, 0.5, 0.9):
+            band(s, foot, head, at, 1.08 - 0.2 * at, 0.7, sides=9)
+        s.hull([(x + a, y - 1.3 + q, z + d) for a, q in ((-2.8, 0.5), (2.8, 0.5), (-2.8, 1.1), (2.8, 1.1), (-1.6, 0), (1.6, 0)) for d in (-0.75, 0.75)], tone(shade(WOOD, 0.9)))
+        log(s, (x + 0.2, 1.4, 8.2), (x, y * 0.62, 10.0), 0.5, 0.42, WALLS[3], 6, cuts=1)
+        over = [wave_at((6.0, 23.9), x), wave_at((-1.8, 16.6), x), wave_at((-6.8, 7.0), x)]
+        line = [(x, q[1] + 0.4, q[0]) for q in over] + [(x, 2.4, -12.4)]
+        for a, b in zip(line, line[1:]):
+            chain(s, a, b, 0.85)
+        s.hull([(x + a * w, h, -13.2 + q * w) for h, w in ((-6, 1.9), (1.4, 1.7), (2.3, 1.2)) for a in (-1, 1) for q in (-1, 1)], tone(STONE, 0.1))
+    a = math.radians(24)  # the boat, half in: its bow looks down at the street
+    skiff(s, lambda x, y, z: (-5.6 + 1.25 * x + 0.12 * y, 11.2 - 1.25 * (y * math.sin(a) - z * math.cos(a)), 6.0 + 1.25 * (y * math.cos(a) + z * math.sin(a))), 1.5)
+    for p, q, r in (((1.0, 12.5, 2), (2.6, 16.0, 7.6), 0.55), ((2.8, 9.4, 2), (4.0, 10.6, 7.8), 0.5), ((8.6, 13.4, 2), (7.6, 12.2, 8.4), 0.55), ((9.4, 6.0, 2), (9.0, 8.0, 7.2), 0.45), ((-12.4, 5.2, 1.5), (-12.0, 7.0, 6.4), 0.45)):
+        s.beam(p, q, r * 2, tone(WOOD, 0.1), 4)
+    door = Shape()
+    for k in range(4):
+        door.box((-1.7 + 1.15 * k, 0, 0), (1.08, 8.0, 0.4), tone(ACCENT[1], 0.08))
+    for y in (-2.6, 2.4):
+        door.box((0, y, 0.25), (4.4, 0.5, 0.2), IRON)
+    return tip(s, door, (8.4, 5.0, 4.3), yaw=14, pitch=-16, roll=24)
+
+
+def wave_light():
+    """A lamp that went in with the house. It is still burning."""
+    return lathe(Shape(), (1.6, 6.3, 3.5), [(0.1, -1.2), (0.7, -0.8), (0.85, 0.2), (0.5, 1.1), (0.05, 1.4)], lambda i, k: shade(WARM, (0.9, 1.1, 1.1, 0.95)[i]), 9)
+
+
+# ---------------------------------------------------------------- the yards between the houses. +Z is their front; feet go deep, for slopes
+PANEL = 8.0
+
+
+def post(s, x, z, high, w=0.55, lean=0.0):
+    """A squared post cut to a slant, with an iron shoe."""
+    s.hull([(x + a * w, y, z + b * w) for y in (-6, high) for a in (-1, 1) for b in (-1, 1)] + [(x + lean - w * 0.8, high + 0.7, z), (x + lean + w * 0.8, high + 0.55, z)], tone(shade(WOOD, 0.85)))
+    return s.box((x, 0.5, z), (w * 2.25, 0.8, w * 2.25), IRON)
+
+
+def fence():
+    """Boards from broken boats, clinker laid and higher than a head, on driven posts. One plank is gone."""
+    s, h = Shape(), PANEL / 2
+    for x, high in ((-h, 6.6), (0, 5.8), (h, 6.9)):
+        post(s, x, 0, high, 0.5)
+    y = -0.8
+    for k in range(6):
+        d = rng.uniform(1.0, 1.25)
+        for a, b in ((-h - 0.2, 0.1), (0.05, h + 0.2)):
+            if k == 4 and a < -1:
+                continue
+            e = rng.uniform(-0.12, 0.12, 2)
+            s.hull([(x, q + e[i], z) for i, x in enumerate((a, b)) for q, z in ((y, 0.62), (y, 0.88), (y + d + 0.25, 0.5), (y + d + 0.25, 0.68))], board(0.14))
+        y += d
+    s.beam((-h, 2.0, -0.55), (h, 1.7, -0.55), 0.55, tone(WOOD), 4).beam((-h, 5.0, -0.55), (h, 5.2, -0.55), 0.55, tone(WOOD), 4)
+    tube(s, [(-2.6 + math.sin(a) * 0.8, 3.6 + math.cos(a) * 0.95, 1.02) for a in (2 * math.pi * k / 9 for k in range(9))], [0.2] * 9, 0x6B5C40, 5, side=(0, 0, 1), closed=True)
+    return s
+
+
+def tide():
+    """A yard wall of standing water: a trough of quay stones, two posts, and nothing else that could hold it."""
+    s, h = Shape(), PANEL / 2
+    for k in range(3):
+        a, b = -h + PANEL * k / 3, -h + PANEL * (k + 1) / 3
+        s.hull([(x, y, z * w) for x in (a + 0.05, b - 0.05) for y, w in ((-6, 1.5), (1.1, 1.35), (1.5 + 0.12 * (k % 2), 1.0)) for z in (-1, 1)], tone(STONE, 0.12))
+    for x, high in ((-h, 10.2), (h, 9.4)):
+        log(s, (x, -6, 0), (x * 0.99, high, 0), 0.75, 0.6, WOOD, 8, cuts=3)
+        band(s, (x, 0, 0), (x, high, 0), 0.24, 0.8, 0.6)
+        band(s, (x, 0, 0), (x, high, 0), 0.86, 0.72, 0.5)
+    return s
+
+
+def tide_water():
+    h = PANEL / 2 - 0.45
+    return sheet(Shape(), (-h, h), 1.3, lambda x: 8.0 + 0.35 * (abs(x) / h) ** 6, 6, 6, 0.55, phase=4)
+
+
+def trap(s, at, yaw=0, pitch=0, k=1.0):
+    """A wicker eel trap, as long as an arm."""
+    one = lathe(Shape(), (0, 0, 0), [(0.36, 0), (0.62, 0.45), (0.56, 1.7), (0.24, 2.6), (0.4, 2.9)], lambda i, j: tone(WALLS[1] if j % 2 else shade(WOOD, 1.3), 0.05), 9)
+    return tip(s, one, at, yaw, pitch, scale=k)
+
+
+def eel(s, x, y, z, long):
+    """Split and hung to dry."""
+    pts = [(x + 0.1 * math.sin(3 * t + x), y - long * t, z + 0.08 * math.sin(5 * t)) for t in (0, 0.35, 0.75, 1)]
+    return tube(s, pts, [0.12, 0.22, 0.15, 0.03], tone(shade(FOOT, 1.7), 0.12), 4, side=(0, 0, 1), flat=1.6)
+
+
+def rack():
+    """Eels drying in two rows under a strip of roof, smoke-pot under them."""
+    s = Shape()
+    for x in (-4.6, 4.6):
+        for z in (-1, 1):
+            log(s, (x, -5, z * 1.9), (x * 0.98, 8.0, z * 0.5), 0.42, 0.34, WOOD, 6, cuts=2)
+        s.beam((x, 5.6, -1.4), (x, 5.6, 1.4), 0.4, tone(WOOD), 4)
+    for z, y in ((-0.95, 5.9), (0.95, 5.9), (0, 7.8)):
+        s.beam((-5.3, y, z), (5.3, y, z), 0.32, tone(WALLS[3]), 5)
+    for z in (-0.95, 0.95):
+        for x in np.linspace(-3.9, 3.9, 8):
+            if rng.uniform() < 0.86:
+                eel(s, x + rng.uniform(-0.15, 0.15), 5.85, z, rng.uniform(2.2, 3.2))
+    shingles(s, (-5.6, 7.3, 1.9), (5.6, 7.3, 1.9), (5.6, 8.9, 0), (-5.6, 8.9, 0), 2, 6, ROOFS[3])
+    shingles(s, (5.6, 7.3, -1.9), (-5.6, 7.3, -1.9), (-5.6, 8.9, 0), (5.6, 8.9, 0), 2, 6, ROOFS[3])
+    s.beam((-5.8, 8.95, 0), (5.8, 8.95, 0), 0.4, shade(WOOD, 0.9), 5)
+    lathe(s, (0.6, 0, 0), [(1.0, -1), (1.15, 0.5), (0.95, 1.0), (0.7, 1.0), (0.6, 0.6)], lambda i, k: tone((FOOT, STONE, STONE, FOOT)[i], 0.08), 9)
+    s.add(basket(), (-2.6, 0, 1.9), scale=0.8)
+    return s
+
+
+def shed():
+    """A lean-to against a house: closed behind, open in front, with a bench where eel traps are woven."""
+    s = Shape()
+    for x in (-4.6, 4.6):
+        post(s, x, 2.6, 7.0, 0.4)
+        s.hull([(x + a, y, z) for a in (-0.2, 0.2) for y, z in ((-5, -2.8), (-5, 2.4), (9.3, -2.8), (6.9, 2.4))], tone(shade(WOOD, 0.8)))
+    for k in range(7):
+        s.box((-3.9 + 1.3 * k, 2.2, -2.8), (1.22, 14.4 + 0.2 * (k % 3), 0.3), board(0.14))
+    s.beam((-5.2, 7.0, 2.6), (5.2, 7.0, 2.6), 0.6, tone(WOOD), 4)
+    s.hull([(x, y, z) for x in (-5.2, 5.2) for y, z in ((6.95, 3.6), (7.2, 3.6), (9.75, -3.1), (10.0, -3.1))], shade(WOOD, 0.6))
+    shingles(s, (-5.4, 7.25, 3.9), (5.4, 7.25, 3.9), (5.4, 10.1, -3.2), (-5.4, 10.1, -3.2), 4, 6, ROOFS[1], 0.22, 0.2)
+    for z in (-2.1, -1.15):  # the bench
+        s.box((-1.4, 2.4, z), (5.6, 0.24, 0.88), tone(WALLS[3], 0.1))
+    for x in (-3.8, 1.0):
+        s.box((x, 1.15, -1.6), (0.36, 2.3, 1.6), tone(shade(WOOD, 0.9)))
+    s.box((0, -2.6, 0.2), (8.8, 5.2, 5.6), shade(FOOT, 1.15))  # beaten floor on a bed of stone
+    trap(s, (-3.4, 3.1, -1.3), 80, 90, 0.9)
+    trap(s, (-0.4, 2.55, -1.8), 0, 0, 0.75)
+    for x in (-3.2, -1.9, 1.2):
+        trap(s, (x, 4.6, -2.3), 0, 6, 0.8)
+        s.beam((x, 6.9, -2.35), (x, 7.6, -2.5), 0.1, IRON, 3)
+    barrel(s, (3.2, 0, -1.4), 0.95)
+    s.box((-1.2, 1.2, 0.6), (1.3, 0.2, 1.1), tone(WALLS[3]), yaw=15).box((-1.2, 0.55, 0.6), (0.9, 1.1, 0.7), shade(WOOD, 0.8), yaw=15)
+    for k in range(5):  # cut withies in the corner
+        s.beam((3.3 + 0.22 * k, 0, 1.6 - 0.15 * k), (3.8 + 0.12 * k, 5.6 + 0.3 * (k % 3), 0.7 - 0.2 * k), 0.16, tone(WALLS[1], 0.1), 4)
+    return s
+
+
+def stook(s, x, z, r, high, lean=(0, 0)):
+    """A sheaf of cut reed taller than a man, tied twice, its heads loose."""
+    n, c = 9, WALLS[1]
+    ring = [(r, -2.5), (r * 0.96, 0), (r * 0.62, high * 0.5), (r * 0.46, high * 0.7), (r * 0.62, high * 0.86), (r * 0.8, high)]
+    pts = [(x + lean[0] * max(y, 0) / high + math.sin(a) * q * (1 + 0.1 * (k % 2)), y + (0.5 * math.sin(k * 2.3) if j == 5 else 0), z + lean[1] * max(y, 0) / high + math.cos(a) * q * (1 + 0.1 * (k % 2)))
+           for j, (q, y) in enumerate(ring) for k, a in enumerate(2 * math.pi * i / n for i in range(n))]
+    faces, cols, streak = [], [], [tone(c, 0.16) for _ in range(n)]
+    for j in range(5):
+        for k in range(n):
+            a, b = j * n + k, j * n + (k + 1) % n
+            faces.append((a, b, b + n, a + n))
+            cols.append(shade(streak[k], (0.7, 0.92, 1.0, 1.04, 1.12)[j]))
+    faces.append(tuple(range(5 * n, 6 * n)))
+    cols.append(shade(c, 0.6))
+    s.poly(pts, faces, cols)
+    for t in (0.42, 0.72):
+        q = r * (0.7 if t < 0.5 else 0.5)
+        tube(s, [(x + lean[0] * t + math.sin(a) * q, high * t, z + lean[1] * t + math.cos(a) * q) for a in (2 * math.pi * i / 7 for i in range(7))], [0.17] * 7, shade(WOOD, 1.2), 3, side=(0, 1, 0), closed=True)
+    return s
+
+
+def stooks():
+    """Reed cut for roofs: sheaves stood together round a pole, and a stack of trimmed bundles beside them."""
+    s = Shape()
+    log(s, (-1.8, -4, 0), (-1.8, 9.6, 0), 0.32, 0.24, WOOD, 6, cuts=2)
+    for k, (r, h) in enumerate(((1.35, 7.4), (1.25, 6.7), (1.3, 7.1), (1.2, 6.4))):
+        a = 0.6 + math.pi / 2 * k
+        stook(s, -1.8 + math.sin(a) * 1.8, math.cos(a) * 1.8, r, h, (-math.sin(a) * 1.1, -math.cos(a) * 1.1))
+    for y, zs in ((0.75, (-1.5, 0, 1.5)), (2.0, (-0.75, 0.75)), (3.25, (0.0,))):
+        for z in zs:
+            log(s, (1.2 + rng.uniform(-0.2, 0.2), y, z), (6.0 + rng.uniform(-0.3, 0.3), y, z), 0.74, 0.7, tone(WALLS[1], 0.08), 7, cuts=1)
+            band(s, (1.2, y, z), (6, y, z), 0.5, 0.78, 0.3, shade(WOOD, 1.1), 7)
+    for z in (-2.4, 2.4):
+        s.beam((2.0, -3, z), (2.0, 3.0, z), 0.4, tone(WOOD), 4).beam((5.2, -3, z), (5.2, 2.7, z), 0.4, tone(WOOD), 4)
+    return s
+
+
+def hull_yard():
+    """A boat turned over for the winter on two trestles, its bottom half tarred, the tar pot and the oars beside it."""
+    s = skiff(Shape(), lambda x, y, z: (1.1 * y, 4.1 - 1.1 * z, 1.15 * x), 1.3)
+    for x in (-2.8, 2.8):
+        s.beam((x, 2.5, -2.5), (x, 2.5, 2.5), 0.5, tone(WOOD), 4)
+        for z in (-2.1, 2.1):
+            s.beam((x - 0.8, -3, z * 1.1), (x, 2.5, z), 0.36, tone(WOOD), 4).beam((x + 0.8, -3, z * 1.1), (x, 2.5, z), 0.36, tone(WOOD), 4)
+    lathe(s, (5.6, 0, 1.0), [(0.7, -1.4), (0.95, 0.9), (0.9, 1.5), (1.0, 1.6), (0.75, 1.6), (0.7, 1.3)], IRON, 9)
+    for z in (-3.0, -3.4):
+        s.beam((-4.6, -0.6, z), (-3.4, 6.6, z + 0.6), 0.22, tone(WALLS[1]), 5)
+        s.box((-3.35, 6.9, z + 0.63), (0.7, 2.0, 0.16), tone(WALLS[1]), roll=-9)
+    s.beam((-5.2, 5.0, -2.4), (-2.6, 5.0, -2.4), 0.3, tone(WOOD), 4).beam((-5.2, -3, -2.3), (-5.2, 5.4, -2.3), 0.4, tone(WOOD), 4).beam((-2.6, -3, -2.3), (-2.6, 5.4, -2.3), 0.4, tone(WOOD), 4)
+    return s
+
+
+def between(a, b):
+    """The nearest points of two houses' plots, on their sides and front corners but not their fronts."""
+    def rim(q):
+        w, d = q["wide"] / 2, q["deep"] / 2
+        return np.array([q["at"] + turn((s * w, 0, z), q["yaw"])[[0, 2]] for s in (-1, 1) for z in np.linspace(-d, d - 2, 12)])
+    p, q = rim(a), rim(b)
+    far = np.hypot(*(p[:, None] - q[None]).transpose(2, 0, 1))
+    i, j = np.unravel_index(np.argmin(far), far.shape)
+    return p[i], q[j]
+
+
+def yards(v, put, foots, count):
+    """Joins the houses: a wall of boats' planks or of standing water between neighbours, open where people pass, and work standing
+    against their sides."""
+    def fits(p, yaw, w, d, slope, near=0.3, road=0.6):
+        pts = np.array([p + turn((x, 0, z), yaw)[[0, 2]] for x in np.linspace(-w / 2, w / 2, 5) for z in np.linspace(-d / 2, d / 2, 3)])
+        gap, door = clearance(v, pts)
+        if gap.min() < near or door.any() or v.paved(pts).max() > -0.4 or np.hypot(*(pts - v.middle).T).min() < OPEN + 3:
+            return None
+        if any(np.hypot(*(pts - q).T).min() < r for q, r in v.used) or min(v.road(q) for q in pts) < road:
+            return None
+        h = [ground(*q) for q in pts]
+        return min(h) if max(h) - min(h) < slope else None
+
+    def add(mesh, p, yaw, y, r=0.0, scale=1.0):
+        put(mesh, p, yaw, y, scale)
+        count[mesh] = count.get(mesh, 0) + 1
+        if r:
+            v.take(p, r)
+    walls, taken = [], []
+    pairs = sorted(((np.hypot(*(p - q)), i, j) for i in range(len(v.lots)) for j in range(i) for p, q in [between(v.lots[i], v.lots[j])]), key=lambda e: e[0])
+    turn_ = 0
+    for far, i, j in pairs:
+        if not 5.6 < far < 36:
+            continue
+        a, b = between(v.lots[i], v.lots[j])
+        if any(lines_cross(a, b, *w) for w in walls):
+            continue
+        d = (b - a) / far
+        n = max(1, round(far / PANEL))
+        k = (far - 0.7) / n / PANEL
+        if not 0.7 < k < 1.3:
+            continue
+        inward = min(v.hub_points, key=lambda h: np.hypot(*(h - (a + b) / 2))) - (a + b) / 2
+        yaw = math.degrees(math.atan2(-d[1], d[0]))
+        yaw += 180 if turn((0, 0, 1), yaw)[[0, 2]] @ inward < 0 else 0
+        at = [a + d * (0.35 + (e + 0.5) * k * PANEL) for e in range(n)]
+        level = [fits(p, yaw, k * PANEL * 0.9, 1.6, 4.2, 0.0) for p in at]
+        if all(y is None for y in level):
+            continue
+        kind = "RW_TIDE" if turn_ % 5 in (1, 3) else "RW_FENCE"
+        turn_ += 1
+        for e, (p, y) in enumerate(zip(at, level)):
+            if y is not None:
+                add(kind, p, yaw, max(y, under(p, yaw, (-3, 3), (-0.5, 0.5), 3)[1] - 1.6), 0, round(k, 3))
+                taken.append((p, 3.4 * k))
+        walls.append((a, b))
+    v.used += [(np.array(p), r) for p, r in taken]
+    size = dict(RW_SHED=(10.4, 7.0, 9), RW_RACK=(11, 4, 8), RW_STOOKS=(9.5, 5.4, 12), RW_HULL=(11.5, 7, 5))
+    order, turn_ = ["RW_SHED", "RW_STOOKS", "RW_RACK", "RW_SHED", "RW_HULL", "RW_STOOKS"], 0
+    for q in sorted(v.lots, key=lambda q: np.hypot(*(q["at"] - v.middle))):
+        sides = [(e * (q["wide"] / 2), z, 90 * e) for e in (-1, 1) for z in (0, -5, 5)] + [(x, -q["deep"] / 2, 180) for x in (0, 7, -7)]
+        for side in (-1, 1, 0):
+            for x, z, more in (s_ for s_ in sides if (0 if s_[2] == 180 else np.sign(s_[2])) == side):
+                done = False
+                for t in range(len(order)):
+                    mesh = order[(turn_ + t) % len(order)]
+                    w, d, most = size[mesh]
+                    if count.get(mesh, 0) >= most:
+                        continue
+                    out = d / 2 + 0.45
+                    off = (x + np.sign(x) * out, z) if more != 180 else (x, z - out)
+                    p = q["at"] + turn((off[0], 0, off[1]), q["yaw"])[[0, 2]]
+                    if v.paved(p[None])[0] < -24:
+                        continue
+                    y = fits(p, q["yaw"] + more, w, d, 2.4)
+                    if y is not None:
+                        top = under(p, q["yaw"] + more, (-w / 2, w / 2), (-d / 2, d / 2), 3)[1]
+                        add(mesh, p, q["yaw"] + more, max(y + 0.1, top - 0.9), 0)
+                        for e in (-w / 3, 0, w / 3):
+                            v.take(p + turn((e, 0, 0), q["yaw"] + more)[[0, 2]], d / 2 + 0.4)
+                        turn_ += t + 1
+                        done = True
+                        break
+                if done:
+                    break
+
+
+def lines_cross(a, b, c, d):
+    f = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])  # noqa: E731
+    return f(a, b, c) * f(a, b, d) < 0 and f(c, d, a) * f(c, d, b) < 0
+
+
 class Village:
     def __init__(self):
         plan = ROOT / "assets/source/world/continent"
@@ -1084,6 +1469,8 @@ class Village:
             if np.hypot(*(p - self.middle).T).min() < 330:
                 self.roads.append((p, r["width"] / 2))
         self.used = []
+        survey = build_land.Survey()
+        self.ways = next(w for n, w in survey.near_ways(self.middle[:1], self.middle[1:]) if n == "Reedwick")
         self.lots = [dict(q, at=np.array(q["at"]), clear=FRONT.get(q["kind"], 17)) for q in self.plan["lots"]]
 
     def road(self, p):
@@ -1094,6 +1481,10 @@ class Village:
             t = np.clip(((p - a) * d).sum(1) / (d * d).sum(1), 0, 1)
             out = min(out, np.hypot(*(a + d * t[:, None] - p).T).min() - half)
         return out
+
+    def paved(self, p):
+        """How far inside the planked streets (city_reedwick_streets) each point is; below 0 is outside them."""
+        return self.ways.inside(np.asarray(p, float)[..., 0], np.asarray(p, float)[..., 1])
 
     def lot(self, p, r):
         """Is there room for something this wide, as far as the houses go?"""
@@ -1272,7 +1663,7 @@ def walks(v, hubs, fixed):
         while t < far[-1]:
             p, d = at(t), at(t + 2) - at(t - 2)
             yaw = face(d)
-            if v.road(p) < 4.4 or any(np.hypot(*(p - q)) < 6.4 for q in laid):
+            if v.road(p) < 4.4 or v.paved(p) > 1.5 or any(np.hypot(*(p - q)) < 6.4 for q in laid):
                 parts.append(part)
                 part, t = [], t + 2
                 continue
@@ -1380,7 +1771,7 @@ class Ground:
 
     def clear(self, p):
         """Not on a plot, a doorstep or the market's paving; the houses see to their own ground."""
-        return self.v.lot(p, 0.6) and np.hypot(*(np.array(p) - self.v.middle)) > 34.5
+        return self.v.lot(p, 0.6) and np.hypot(*(np.array(p) - self.v.middle)) > 34.5 and self.v.paved(p) < -0.9
 
     def stone(self, p, size):
         """Flat, uneven, set into the earth and lying as the ground lies."""
@@ -1468,31 +1859,13 @@ def dress(v, pieces, foots, ends, spot, front):
     side = np.array((front[1], -front[0]))
     for k in range(34):  # stepping stones from its door to the green
         g.stone(spot + front * (19 + 1.05 * k) + side * g.r.normal(0, 1.6 + 0.05 * k), g.r.uniform(0.7, 1.5))
-    for p, r, tufts, stones, flowers in foots:
-        g.round(p, r, tufts, stones, flowers)
+    for p, r, tufts, stones, _ in foots:
+        g.round(p, r, tufts // 2, stones)
     for p, way in ends:  # where a walk comes down to the ground
         for k in range(9):
             g.stone(p + way * (4.4 + 0.9 * k) + np.array((way[1], -way[0])) * g.r.uniform(-3, 3), g.r.uniform(0.6, 1.25))
         for s_ in (-1, 1):
             g.tuft(p + way * 3.4 + np.array((way[1], -way[0])) * s_ * 4.4, 2.2)
-    for track, half in v.roads:  # the roads fray at their edges
-        far = np.r_[0, np.cumsum(np.hypot(*np.diff(track, axis=0).T))]
-        t, burst = 0.0, 0
-        while t < far[-1]:
-            p = np.array([np.interp(t, far, track[:, 0]), np.interp(t, far, track[:, 1])])
-            q = np.array([np.interp(t + 2, far, track[:, 0]), np.interp(t + 2, far, track[:, 1])])
-            t += g.r.uniform(3, 6.6) if burst % 6 else g.r.uniform(6, 12)
-            burst += 1
-            if np.hypot(*(p - v.middle)) > 268 or np.hypot(*(q - p)) < 0.1:
-                continue
-            n = np.array((-(q - p)[1], (q - p)[0])) / np.hypot(*(q - p))
-            for s_ in (-1, 1):
-                off = half + g.r.normal(-2.2, 2.4)
-                g.stone(p + n * s_ * off, g.r.uniform(0.45, 1.35))
-                if g.r.uniform() < 0.28:
-                    g.tuft(p + n * s_ * (half + g.r.uniform(1.2, 4)), g.r.uniform(1, 2.2))
-                if g.r.uniform() < 0.05:
-                    g.flowers(p + n * s_ * (half + g.r.uniform(1.6, 4.4)), WALLS[1])
     return g
 
 
@@ -1514,6 +1887,14 @@ def main():
                 kit.fit(name, part, HOOK[name], scale=0.8 if name == "RW_LINE_POST" else 1.0)
     for name, make in (("RW_WATER_TALL", sheet_tall), ("RW_WATER_LOW", sheet_low), ("RW_WATER_SPLIT", sheet_split)):
         kit.mesh(name, make(), effect="Water", smooth=30)
+        for side in (-1, 1):  # rings widen in the trough, and nothing has fallen there
+            water.rings(kit, name, (side * 9.5, 2.12, side * 4.0), 0.2, 2.1, 2, 4.6)
+        water.carried(kit, name)
+    # Between the two split sheets the taller one runs down its own edge, without a sound and without growing less.
+    water.fall(kit, "RW_SPILL", (-1.4, 21.6, 0), 90, 1.1, 0, 19.5, 0.95, piece="TONGUE", land=0)
+    water.rings(kit, "RW_SPILL", (-0.5, 2.14, 0), 0.3, 2.4, 2, 1.7)
+    water.mesh(kit, "RW_SPILL", smooth=70, effect="Fall")
+    kit.fit("RW_WATER_SPLIT", "RW_SPILL")
 
     pieces, talls, foots = [], [], []
     # The ring. Its pieces run so that +Z is outwards; each stands level, on the highest ground under it.
@@ -1566,10 +1947,10 @@ def main():
         v.take(p, 8)
         foots.append((p, 5.9, 12, 3, 4))
     level = np.mean([max(under(p, 0, (-5, 5), (-5, 5), 3)[0], high - 3) for p in way])
-    water, m, base = ford(v, ways), cross + d * 17.5 - v.middle, ground(*v.middle)
-    water.add(gate_water(), (m[0], level + 0.4 - base, m[1]), face(d))
+    shallow, m, base = ford(v, ways), cross + d * 17.5 - v.middle, ground(*v.middle)
+    shallow.add(gate_water(), (m[0], level + 0.4 - base, m[1]), face(d))
     put("RW_GATE_BEAM", cross + d * 17.5, face(d), level + 30.7)
-    kit.mesh("RW_FORD", water, solid=False, effect="Water")
+    kit.mesh("RW_FORD", shallow, solid=False, effect="Water")
     put("RW_FORD", v.middle, 0, base)
     rows = []
     for n_, u in enumerate(np.arange(-13, 22, 4.4)):
@@ -1619,13 +2000,85 @@ def main():
     for far in (24, 32, 40):  # the way up to its door
         v.take(spot + front * far, 7)
 
+    # The wave that stopped beside the street: the first piece of road with room for it, not too near the green.
+    best = None
+    for track, half in v.roads:
+        far = np.r_[0, np.cumsum(np.hypot(*np.diff(track, axis=0).T))]
+        for t_ in np.arange(30, far[-1] - 30, 3):
+            p = np.array([np.interp(t_, far, track[:, 0]), np.interp(t_, far, track[:, 1])])
+            d = np.array([np.interp(t_ + 20, far, track[:, 0]) - np.interp(t_ - 20, far, track[:, 0]), np.interp(t_ + 20, far, track[:, 1]) - np.interp(t_ - 20, far, track[:, 1])])
+            d /= max(np.hypot(*d), 1e-6)
+            for s_ in (-1, 1):
+                n_ = np.array([-d[1], d[0]]) * s_
+                m = p + n_ * (half + 15.8)
+                out = np.hypot(*(m - v.middle))
+                if not 66 < out < 200:
+                    continue
+                yaw = face(-n_)
+                pts = np.array([m + turn((x, 0, z), yaw)[[0, 2]] for x in np.linspace(-26, 26, 9) for z in np.linspace(-15.5, 13.6, 6)])
+                gap, door = clearance(v, pts)
+                low, high = under(m, yaw, (-24, 24), (-14, 12))
+                if door.any() or gap.min() < 1.0 or v.paved(pts[np.arange(len(pts)) % 6 < 5]).max() > 3 or min(v.road(q) for q in pts) < 0.6 or any(np.hypot(*(pts - q).T).min() < r for q, r in v.used):
+                    continue
+                score = out + 9 * (high - low)
+                if best is None or score < best[0]:
+                    best = score, m, yaw, low, high
+    print("WAVE", best, flush=True)
+    wave_spots = []
+    if best:
+        _, m, yaw, low, high = best
+        y = low * 0.35 + high * 0.65
+        kit.mesh("RW_WAVE", wave(), solid=False, effect="Water", smooth=48)
+        kit.mesh("RW_WAVE_FRAME", wave_frame(), smooth=32)
+        kit.mesh("RW_WAVE_GLOW", wave_light(), solid=False, effect="Lamp")
+        for x, wide_, phase in ((-3.4, 1.0, 0.1), (1.4, 1.5, 0.55), (8.2, 0.9, 0.8)):
+            z_, y_ = wave_at(BACK[-1], x)
+            q = m + turn((x, 0, z_ + 0.1), yaw)[[0, 2]]
+            water.fall(kit, "RW_WAVE_FALL", (x, y_ - 0.2, z_ - 0.15), 0, 0.3, 0, y_ - 0.35 - (ground(*q) - y), wide_, piece="ROPE", land=1.1 * wide_, phase=phase)
+            water.rings(kit, "RW_WAVE_FALL", (x, ground(*q) - y + 0.3, z_), 0.6, 2.0, 2, 2.4)
+        water.mesh(kit, "RW_WAVE_FALL", smooth=70, effect="Fall")
+        for mesh in ("RW_WAVE", "RW_WAVE_FRAME", "RW_WAVE_GLOW", "RW_WAVE_FALL"):
+            put(mesh, m, yaw, y)
+        wave_spots = [(m + turn((x, 0, z), yaw)[[0, 2]], 8.6) for x in (-18, -6, 6, 18) for z in (-7, 5)]
+        v.used += wave_spots
+        v.wave = m, yaw
+
     # The market green: rafts that float round the open middle, each with something on it.
     kit.mesh("RW_GREEN", green(v), solid=False)
     put("RW_GREEN", v.middle, 0, ground(*v.middle))
     kit.mesh("RW_SPRING_GLOW", spring_light(), solid=False, effect="Lamp")
     put("RW_SPRING_GLOW", v.middle, 0, ground(*v.middle))
-    kit.mesh("RW_HUNG_POOL", hung_pool(), solid=False, effect="Water", smooth=50)
-    put("RW_HUNG_POOL", v.middle, 0, ground(*v.middle) + 27)
+    kit.mesh("RW_HUNG_POOL", hung_pool(), solid=False, effect="Water", smooth=60)
+    put("RW_HUNG_POOL", v.middle, 0, ground(*v.middle) + POOL_UP)
+    kit.mesh("RW_ANCHOR", anchor(), smooth=35)
+    chains, free_ = Shape(), []
+    for deg in range(0, 360, 4):  # where the chains come down: at the edge of the green, off the streets and the way to the Heron
+        d = np.array([math.sin(math.radians(deg)), math.cos(math.radians(deg))])
+        p = v.middle + d * 36.2
+        corners = np.array([p + turn((x, 0, z), deg)[[0, 2]] for x in (-2.5, 2.5) for z in (-2.5, 2.5)])
+        if v.road(p) > 3.4 and v.paved(corners).max() < 0.4 and all(np.hypot(*(p - q)) > r + 2.6 for q, r in v.used):
+            free_.append(deg)
+    picked = []
+    for deg in sorted(free_, key=lambda e: min(abs((e - 90 * k + 180) % 360 - 180) for k in range(4))):
+        if all(abs((deg - e + 180) % 360 - 180) > 38 for e in picked) and len(picked) < 5:
+            picked.append(deg)
+    for deg in picked:
+        a = math.radians(deg)
+        d = np.array([math.sin(a), math.cos(a)])
+        p, r = v.middle + d * 36.2, pool_edge(a) * 0.97
+        y = under(p, deg + 180, (-2.3, 2.3), (-2.3, 2.3), 3)[0]
+        put("RW_ANCHOR", p, deg + 180, y)
+        v.take(p, 2.8)
+        chain(chains, (d[0] * r, POOL_UP - 0.4, d[1] * r), (d[0] * 35.7, y + 5.2 - ground(*v.middle), d[1] * 35.7), 1.15, 1.1)
+        lathe(chains, (d[0] * r, POOL_UP - 0.4, d[1] * r), [(0.05, -1.3), (1.1, -0.6), (1.25, 0.4), (0.7, 1.1), (0.05, 1.3)], IRON, 9)
+    count["anchors"] = picked
+    kit.mesh("RW_POOL_CHAINS", chains, solid=False)
+    put("RW_POOL_CHAINS", v.middle, 0, ground(*v.middle))
+    for x, z, wide_, land in ((0, 0, 1.5, 1.7), (0.9, -0.7, 0.8, 0), (-0.8, 0.5, 0.7, 0)):  # it gives back a little, straight down into the grate
+        water.fall(kit, "RW_POUR", (x, POOL_UP - BELLY + 0.1, z), 40 * wide_, 0.25, 0, POOL_UP - BELLY - 0.4, wide_, piece="ROPE", land=land, phase=wide_ % 1)
+    water.rings(kit, "RW_POUR", (0, 0.45, 0), 2.6, 9.5, 3, 3.2)
+    water.mesh(kit, "RW_POUR", smooth=70, effect="Fall")
+    put("RW_POUR", v.middle, 0, ground(*v.middle))
     kit.mesh("RW_PAD_WATER", pad_water(), solid=False, effect="Water")
     kit.mesh("RW_PAD", pad())
     kit.mesh("RW_PAD_GLOW", pad_light(), solid=False)
@@ -1651,7 +2104,7 @@ def main():
     kit.fit("RW_NETS", "RW_NETS_MESH")
     kit.mesh("RW_MOORED_BOAT", moored(), solid=False)
     onto = ("RW_STALL", "RW_MIRROR", "RW_MENDING", "RW_STALL", "RW_HELD_FRAME", "RW_STALL")
-    fixed, made = [(spot, 20)] + [(spot + front * f, 6) for f in (24, 32, 40)], 0
+    fixed, made = [(spot, 20)] + [(spot + front * f, 6) for f in (24, 32, 40)] + wave_spots, 0
     for deg in range(0, 360, 2):
         a = math.radians(deg) + math.atan2(*(spot - v.middle)) + 0.42
         p = v.middle + np.array([math.sin(a), math.cos(a)]) * 50
@@ -1685,6 +2138,14 @@ def main():
             n_ += 1
     count["decks"] = n_
 
+    # The yards.
+    for name, make in (("RW_FENCE", fence), ("RW_TIDE", tide), ("RW_RACK", rack), ("RW_SHED", shed), ("RW_STOOKS", stooks), ("RW_HULL", hull_yard)):
+        kit.mesh(name, make(), smooth=None if name == "RW_FENCE" else 40)
+    kit.mesh("RW_TIDE_WATER", tide_water(), effect="Water", smooth=30)
+    kit.fit("RW_TIDE", "RW_TIDE_WATER")
+    v.hub_points = hubs
+    yards(v, put, foots, count)
+
     # Lamps, seats and lines along the roads and walks.
     kit.mesh("RW_LAMP", lamp(), smooth=40)
     kit.mesh("RW_LAMP_GLOW", lamp_light(), solid=False, effect="Lamp", emit=(0, 3.6, 0))
@@ -1694,16 +2155,16 @@ def main():
     kit.mesh("RW_LINE_GLOW", line_light(), solid=False)
     kit.fit("RW_LINE", "RW_LINE_GLOW")
     kit.mesh("RW_REEDS", reeds(), solid=False, anim="Foliage")
-    kit.mesh("RW_LILY_BED", lily_bed(), solid=False)
+    kit.mesh("RW_PEAT_CUT", peat_cut())
 
     def stand(mesh, p, r, yaw, slope=1.6, road=1.0, y=0.0):
         low, high = under(p, yaw, (-r, r), (-r, r), 3)
-        if high - low > slope or not v.free(p, r, road):
+        if high - low > slope or not v.free(p, r, road) or v.paved(p) > -min(r, 6.0) * 0.8:
             return False
         v.take(p, r)
         put(mesh, p, yaw, low + y)
         if mesh != "RW_REEDS":
-            foots.append((p, {"RW_LILY_BED": 7.2, "RW_NETS": 6}.get(mesh, 1.6), 5, 2, int(mesh != "RW_BENCH")))
+            foots.append((p, {"RW_PEAT_CUT": 7.4, "RW_NETS": 6}.get(mesh, 1.6), 5, 2, int(mesh != "RW_BENCH")))
         count[mesh] = count.get(mesh, 0) + 1
         return True
 
@@ -1735,10 +2196,10 @@ def main():
                         count["lines"] = count.get("lines", 0) + 1
                         continue
             for s_ in (-1, 1):
-                if t - since[s_] > 32 and stand("RW_LAMP", p + n * s_ * (half + 4.4), 3.2, face(-n * s_)):
+                if t - since[s_] > 56 and stand("RW_LAMP", p + n * s_ * (half + 4.4), 3.2, face(-n * s_)):
                     since[s_] = t
-                elif 13 < t - since[s_] < 19 and count.get("RW_BENCH", 0) < 13:
-                    stand("RW_BENCH", p + n * s_ * (half + 6.5), 4, face(-n * s_)) and since.__setitem__(s_, since[s_] + 4)
+                elif 18 < t - since[s_] < 24 and count.get("RW_BENCH", 0) < 7:
+                    stand("RW_BENCH", p + n * s_ * (half + 5), 4, face(-n * s_)) and since.__setitem__(s_, since[s_] + 7)
     for p, yaw in line_spots(v, 12):  # the nets hang where a road goes by
         if stand("RW_NETS", p, 9.5, yaw, 2.4, 1.5):
             break
@@ -1755,7 +2216,7 @@ def main():
         best = min((h + r * np.array([math.sin(a), math.cos(a)]) for r in (0, 5, 10, 15, 20, 26) for a in np.arange(0, 6.28, 0.6)), key=lambda q: (not v.free(q, 3.3), np.hypot(*(q - h))))
         stand("RW_LAMP", best, 3.2, face(v.middle - best), 3.0)
 
-    # Reeds and black pools: thick at the foot of the ring, thinner inwards, and never in a doorway.
+    # Reeds and peat cuttings: thick at the foot of the ring, thinner inwards, and never in a doorway.
     tries = np.random.default_rng(11)
     for _ in range(4000):
         a, r = tries.uniform(0, 2 * math.pi), 278 * math.sqrt(tries.uniform(0.04, 1))
@@ -1764,9 +2225,10 @@ def main():
         if not near and tries.uniform() < 0.75:
             continue
         yaw = tries.uniform(0, 360)
-        if count.get("RW_LILY_BED", 0) < 8 and stand("RW_LILY_BED", p, 7.6, yaw, 1.3, 2, 0.1):
+        beside = min(v.lots, key=lambda q: np.hypot(*(q["at"] - p)))  # it lies square to the house that digs here
+        if count.get("RW_PEAT_CUT", 0) < 15 and np.hypot(*(beside["at"] - p)) < 52 and stand("RW_PEAT_CUT", p, 7.4, beside["yaw"] + 90 * (len(v.used) % 4), 2.0, 2, 0.3):
             continue
-        if count.get("RW_REEDS", 0) < 18:
+        if count.get("RW_REEDS", 0) < 10:
             stand("RW_REEDS", p, 3.4, yaw, 4, 2)
     ends_ = []
     for part in boards:
@@ -1774,11 +2236,8 @@ def main():
             way = a[0] - b[0]
             ends_.append((a[0], way / np.hypot(*way)))
     g = dress(v, pieces, foots, ends_, spot, front)
-    kit.mesh("RW_GROUND_STONES", g.stones, solid=False)
-    kit.mesh("RW_GROUND_GREEN", part_of(g.green, 0), solid=False)
-    kit.mesh("RW_GROUND_GREEN_B", part_of(g.green, 1), solid=False)
-    for mesh in ("RW_GROUND_STONES", "RW_GROUND_GREEN", "RW_GROUND_GREEN_B"):
-        put(mesh, v.middle, 0, ground(*v.middle))
+    kit.mesh("RW_GROUND", g.green.add(g.stones), solid=False)
+    put("RW_GROUND", v.middle, 0, ground(*v.middle))
     print("WORKS", count, "hubs", [tuple(h) for h in hubs], flush=True)
     kit.free(*kit.meshes)  # every height here is worked out from the land under the piece
 
@@ -1795,21 +2254,6 @@ def line_spots(v, off):
             n = np.array([-d[1], d[0]])
             out += [(a + n * s_ * (half + off + e), face(-n * s_)) for s_ in (-1, 1) for e in (0, 6, 14, 24)]
     return sorted((q for q in out if 70 < np.hypot(*(q[0] - v.middle)) < 215), key=lambda q: np.hypot(*(q[0] - v.middle)))
-
-
-def part_of(shape, half):
-    """One of two halves of a big laid shape, west and east of the middle, so that neither mesh is too large."""
-    s = Shape()
-    index = {}
-    for f, c in zip(shape.faces, shape.colors):
-        if (np.mean([shape.verts[k][0] for k in f]) > 0) == bool(half):
-            for k in f:
-                if k not in index:
-                    index[k] = len(s.verts)
-                    s.verts.append(shape.verts[k])
-            s.faces.append(tuple(index[k] for k in f))
-            s.colors.append(c)
-    return s
 
 
 def d_out(v, p):
@@ -1829,11 +2273,24 @@ def views(kit, v, gate, out, spot, front, hubs, boards):
     look("room", spot + front * 15.5, spot - front * 8, 6.5, 8)
 
     def near(name, mesh, far, off, to):
+        if mesh not in at:  # the green had no room for it
+            return
         p = at[mesh]
         d = (m - p) / np.hypot(*(m - p))
         look(name, p + d * far + np.array([d[1], -d[0]]) * off, p, 7, to)
     near("held boat", "RW_HELD_FRAME", 21, 12, 10)
     near("looking water", "RW_MIRROR", 22, -7, 9)
+    if hasattr(v, "wave"):
+        m_, yaw = v.wave
+        look("wave", m_ + turn((-30, 0, 30), yaw)[[0, 2]], m_, 5, 11)
+        look("wave under", m_ + turn((-19, 0, 10.8), yaw)[[0, 2]], m_ + turn((8, 0, 7), yaw)[[0, 2]], 5, 10)
+        look("wave back", m_ + turn((20, 0, -44), yaw)[[0, 2]], m_, 5, 10)
+    for mesh in ("RW_FENCE", "RW_TIDE", "RW_SHED", "RW_STOOKS", "RW_HULL", "RW_RACK"):
+        p = next((p for p in kit.placements if p["mesh"] == mesh), None)
+        if p:
+            q = np.array(p["at"])[[0, 2]]
+            look(mesh[3:].lower(), q + turn((5, 0, 17), p["yaw"])[[0, 2]], q, 5, 5)
+    look("pool", m + side * 30 + front * 8, m, 5, 17)
     look("market", m + side * 4 - front * 24, at["RW_STALL"], 6, 11)
     ring = np.array(v.plan["waters"][5]["at"])
     look("ring", ring - d_out(v, ring) * 34, ring + np.array([-1.0, 26.0]), 5.5, 11)

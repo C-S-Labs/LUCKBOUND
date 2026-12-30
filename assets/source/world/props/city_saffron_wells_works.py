@@ -17,6 +17,8 @@ from prop_tools import ROOT, Set, Shape, ground, turn
 from build_land import paving  # noqa: E402
 from city_wayhaven import hoop, lathe, shade, star
 from city_wayhaven_walls import block
+import city_saffron_wells_houses as homes  # its cases, casks and bales, and what joins two houses
+import water
 
 BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 C = TOWNS["saffron_wells"]
@@ -605,78 +607,116 @@ def banner():
 
 # ---------------------------------------------------------------- the three wells
 TWIN = 25  # how high over a well its mirage hangs
-HUB = 43
+HUB = 31  # and how high the star that gathers their water
+POOL = 4.3  # the water in a well, over its foot
 
 
 def bowl(s, up=1):
-    """The well's own shape, or with up = -1 the same upside down."""
-    rings = [(8.6, 0), (8.6, 1.1), (7.4, 1.1), (7.4, 2.1), (6.2, 2.1), (6, 4.2), (6.5, 4.6), (6.5, 5.2), (5, 5.2), (4.9, 3)]
-    colors = (STONE, PALE, CLAY, PALE, CLAY, GOLD, PALE, PALE, DEEP)
-    pick = lambda i, k: shade((colors if up > 0 else colors[::-1])[i], (1, 0.93)[k % 2])  # noqa: E731
-    lathe(s, (0, 0, 0), rings if up > 0 else [(r, -y) for r, y in rings][::-1], pick, 12)
-    for k in range(8):
-        a = math.radians(45 * k)
-        s.hull([(math.sin(a + e) * r, up * y, math.cos(a + e) * r) for e, r, y in ((-0.13, 6, 2.6), (0.13, 6, 2.6), (0, 6.9, 2.4), (0, 6.2, 4), (0, 6, 1.8))], GOLD)
+    """The well's own shape, or with up = -1 the same upside down: two steps, a drum of small deep arches, a lip worn by buckets."""
+    rings = [(8.6, 0), (8.6, 1.0), (8.4, 1.15), (7.5, 1.15), (7.5, 2.1), (7.3, 2.25), (6.3, 2.25), (6.1, 4.3), (6.6, 4.7), (6.75, 5.0), (6.6, 5.3), (5.3, 5.3), (5.1, 5.0), (5.0, 2.6)]
+    colors = (STONE, PALE, PALE, CLAY, PALE, PALE, CLAY, GOLD, PALE, PALE, PALE, STONE, DEEP)
+    pick = lambda i, k: tone(shade((colors if up > 0 else colors[::-1])[i], (1, 0.93)[k % 2]), 0.04)  # noqa: E731
+    lathe(s, (0, 0, 0), rings if up > 0 else [(r, -y) for r, y in rings][::-1], pick, 24)
+    for k in range(12):
+        one, a = Shape(), 30 * k
+        w, h0, h1 = 1.0, 2.5, 4.1
+        pts = [(-w, h0), (w, h0), (w, h1 - 0.7), (w * 0.6, h1 - 0.2), (0, h1), (-w * 0.6, h1 - 0.2), (-w, h1 - 0.7)]
+        one.poly([(x, up * y, 6.22 + 0.02 * (h1 - y)) for x, y in pts], [tuple(range(7))[::up]], DEEP)
+        one.hull([(x, up * y, z) for x in (1.2, 1.9) for y, z in ((2.3, 6.2), (2.3, 6.95), (4.2, 6.1), (4.2, 6.6))], PALE)
+        s.add(one, yaw=a)
+    for k in range(6):  # iron rings that ropes have run through for a thousand years
+        a = math.radians(60 * k + 15)
+        s.hull([(math.sin(a + e) * r, up * y, math.cos(a + e) * r) for e, r, y in ((-0.06, 6.7, 5.0), (0.06, 6.7, 5.0), (0, 7.15, 4.8), (0, 7.0, 4.2), (0, 6.6, 4.3))], GOLD)
     return s
 
 
 def well():
     s = Shape()
-    lathe(s, (0, 0, 0), [(8.4, -7), (9.4, -1.2), (9.4, 0.02)], lambda i, k: FOOT if i == 0 else STONE, 12)
+    lathe(s, (0, 0, 0), [(8.4, -7), (9.4, -1.2), (9.4, 0.02)], lambda i, k: FOOT if i == 0 else STONE, 24)
     return bowl(s)
 
 
 def twin():
-    """y = 0 is the lip of the first well's mirage; it hangs mouth down, crowned with a star."""
+    """y = 0 is the lip of the first well's mirage; it hangs mouth down, and from the cup on its back the water leaps to the star."""
     s = bowl(Shape(), -1)
-    s.verts = [(x, y + 5.2, z) for x, y, z in s.verts]
-    lathe(s, (0, 0, 0), [(8.4, 5.2), (7, 6.4), (3.6, 7.2), (1.4, 9), (0.1, 12.6)], lambda i, k: (GOLD, SAND if k % 2 else HONEY, CLAY, GOLD)[i], 8)
+    s.verts = [(x, y + 5.3, z) for x, y, z in s.verts]
+    lathe(s, (0, 0, 0), [(8.4, 5.3), (7.6, 6.2), (5.2, 6.9), (3.0, 7.7), (1.8, 9.0), (1.5, 10.2), (2.6, 11.4), (2.9, 12.0), (2.5, 12.0), (0.1, 11.2)], lambda i, k: tone((GOLD, SAND if k % 2 else HONEY, CLAY, SAND, GOLD, PALE, PALE, GOLD, DEEP)[i], 0.04), 18)
+    for k in range(4):  # shackles for the chains
+        a = math.radians(90 * k + 45)
+        s.hull([(math.sin(a + e) * r, y, math.cos(a + e) * r) for e, r, y in ((-0.16, 7.2, 5.6), (0.16, 7.2, 5.6), (-0.1, 8.6, 6.4), (0.1, 8.6, 6.4), (0, 7.0, 7.2))], GOLD)
     return s
 
 
 def rising():
-    """Water that climbs from the well into its twin, narrow in the middle, with strands wound round it."""
-    s = Shape()
-    lathe(s, (0, 0, 0), [(4.95, 3.4), (4.9, 4.1), (3, 4.4), (1.7, 6.4), (1.1, 10), (0.95, 14), (1.15, 18.6), (1.9, 22.4), (3.4, 25), (4.8, 26)],
-          lambda i, k: shade(WATER, (0.8, 0.95, 1.05, 1.0, 1.1, 1.05, 1.1, 1, 0.9)[i] * (1.06 if (i + k) % 3 == 0 else 1)), 10)
-    for c in range(3):
-        n = 14
+    """Water that climbs from the well into its twin against its own weight: a twisted stem, wide where it leaves and where it arrives."""
+    s, n, m = Shape(), 14, 26
+    pts, faces, colors = [], [], []
+    for j in range(m + 1):
+        u = j / m
+        r = 0.62 + 2.6 * max(0, 1 - u * 5) ** 2 + 2.4 * max(0, u * 5 - 4) ** 2
         for k in range(n):
-            pts = []
-            for e in (k, k + 1):
-                u = e / n
-                a, r, w = 2 * math.pi * (c / 3 + u * 1.1), 1.5 + 2.7 * abs(2 * u - 1) ** 2, 0.5 * math.sin(math.pi * (0.1 + 0.8 * u)) + 0.08
-                y = 4.4 + 20.6 * u
-                pts += [(math.sin(a) * r, y + w, math.cos(a) * r), (math.sin(a) * r, y - w, math.cos(a) * r), (math.sin(a) * (r + w * 0.7), y, math.cos(a) * (r + w * 0.7))]
-            s.hull(pts, shade(WATER, 1.18 if k % 2 else 1.02))
-    return s
+            a = 2 * math.pi * k / n + 5.2 * u
+            q = r * (1 + 0.24 * math.cos(3 * (a - 9.0 * u)))
+            pts.append((math.sin(a) * q, POOL - 0.3 + 21.6 * u, math.cos(a) * q))
+    for j in range(m):
+        for k in range(n):
+            faces.append((j * n + k, j * n + (k + 1) % n, j * n + n + (k + 1) % n, j * n + n + k))
+            ridge = math.cos(3 * (2 * math.pi * (k + 0.5) / n + 5.2 * j / m - 9.0 * j / m))
+            colors.append(water.LIGHT if ridge > 0.55 else water.MID if ridge > -0.3 else water.DEEP)
+    return s.poly(pts, faces, colors)
+
+
+def pool(r, waves=3, high=0.0):
+    """A round of water, paler where it is stirred."""
+    s, n = Shape(), 32
+    radii = [r * q for q in (1, 0.86, 0.66, 0.4)]
+    pts = [(math.sin(2 * math.pi * k / n) * q, high * (1 - (q / r) ** 2) + 0.07 * math.sin(waves * 2 * math.pi * k / n + 2.2 * i) * (i > 0), math.cos(2 * math.pi * k / n) * q) for i, q in enumerate(radii) for k in range(n)] + [(0, high, 0)]
+    faces = [(i * n + k, i * n + (k + 1) % n, i * n + n + (k + 1) % n, i * n + n + k) for i in range(3) for k in range(n)] + [(3 * n + k, 3 * n + (k + 1) % n, 4 * n) for k in range(n)]
+    return s.poly(pts, faces, [mix(c, water.LIGHT, 0.12 * ((k * 7 + i) % 3)) for i, c in enumerate((water.DEEP, water.DEEP, water.MID, water.LIGHT)) for k in range(n)])
 
 
 def hub():
-    """A star of two squares that hangs over the middle of the square and turns."""
-    s = khatam(Shape(), 14, -0.6, 1.5, 1.3, (GOLD, shade(GOLD, 0.8)))
+    """The star that hangs over the middle of the square: two squares of old bronze laid across each other, stone teeth below, held by chains
+    from the three wells. It does not move; the water in it does."""
+    s = khatam(Shape(), 15.4, -0.9, 2.2, 2.2, (GOLD, shade(GOLD, 0.8)))
+    lathe(s, (0, 0, 0), [(8.8, -1.5), (9.6, -1.8), (10.4, -0.9), (10.4, 1.3), (9.6, 1.9), (8.9, 1.5), (8.8, -1.5)], lambda i, k: tone((PALE, STONE, SAND if k % 2 else HONEY, PALE, STONE, DEEP)[i], 0.05), 32)
+    for k in range(16):
+        a = math.radians(22.5 * k)
+        big = k % 2 == 0
+        s.hull([(math.sin(a + e) * r, y, math.cos(a + e) * r) for e, r, y in ((-0.1, 9.4, -1.5), (0.1, 9.4, -1.5), (-0.08, 10.3, -1.2), (0.08, 10.3, -1.2), (0, 9.7, -6.2 if big else -3.6))], tone(CLAY if big else STONE, 0.05))
     for k in range(8):
         a = math.radians(45 * k)
-        s.hull([(math.sin(a + e) * r, y, math.cos(a + e) * r) for e, r, y in ((-0.07, 13.6, 0.2), (0.07, 13.6, 0.2), (0, 13.6, 1.6), (0, 13.6, -1.2), (0, 17.2 if k % 2 else 19, 0.2))], GOLD)
+        s.hull([(math.sin(a + e) * r, y, math.cos(a + e) * r) for e, r, y in ((-0.09, 14.6, 0.2), (0.09, 14.6, 0.2), (0, 14.6, 2.1), (0, 14.6, -1.8), (0, 20.4, 0.2))], tone(GOLD, 0.06))
+        s.beam((math.sin(a) * 10.0, 0.2, math.cos(a) * 10.0), (math.sin(a) * 15.0, 0.2, math.cos(a) * 15.0), 1.1, GOLD, 6)
     return s
 
 
-def hub_water(ends):
-    """The pool in the star and the streams that reach it from the three wells. ends are the twins' tops from the pool's middle."""
+def held_water():
+    """The water the star holds, bulging under its own weight. It is seen from below."""
+    s, n = Shape(), 32
+    rows = [(8.95, 0.9), (8.95, -0.6), (8.2, -2.2), (6.4, -3.6), (3.8, -4.6), (0.05, -5.0)]
+    pts = [(math.sin(2 * math.pi * k / n) * r, y + 0.16 * math.sin(6 * math.pi * k / n + 1.7 * i) * (0 < i < 5), math.cos(2 * math.pi * k / n) * r) for i, (r, y) in enumerate(rows) for k in range(n)]
+    s.poly(pts, [(i * n + k, i * n + n + k, i * n + n + (k + 1) % n, i * n + (k + 1) % n) for i in range(5) for k in range(n)], [mix((water.DEEP, water.DEEP, water.MID, water.MID, water.LIGHT)[i], water.LIGHT, 0.14 * ((k * 5 + i) % 3)) for i in range(5) for k in range(n)])
+    return s.add(pool(8.95, 5, 0.3), (0, 0.9, 0))
+
+
+def moorings(ends):
+    """The chains the star hangs by, from the shackles of the three twins. ends: where each leaves its twin, from the star's middle."""
     s = Shape()
-    lathe(s, (0, 0, 0), [(0.05, -9), (0.9, -5.4), (2.6, -2.6), (6.4, -1), (8.4, 0), (8.2, 0.9), (4, 1.4), (0.05, 1.2)], lambda i, k: shade(WATER, 0.88 + 0.05 * i + 0.07 * (k % 2)), 12)
     for ex, ey, ez in ends:
         far = math.hypot(ex, ez)
-        d, side = np.array((ex, ez)) / far, np.array((-ez, ex)) / far
-        n = 12
-        for k in range(n):
-            pts = []
-            for e in (k, k + 1):
-                u = e / n
-                q, y = 7.4 + (far - 7.4) * u, 0.3 + (ey - 0.3) * u + 11 * math.sin(math.pi * u) * (1 - 0.35 * u)
-                w = 0.75 + 0.5 * abs(2 * u - 1)
-                pts += [(*(d * q + side * a * w), y + b * w) for a, b in ((-1, 0), (1, 0), (0, 0.6), (0, -0.6))]
-            s.hull([(x, y, z) for x, z, y in pts], shade(WATER, 1.14 if k % 2 else 1))
+        a = np.array((ex / far * 16.6, 0.4, ez / far * 16.6))
+        b = np.array((ex, ey, ez))
+        n = 17
+        at = [a + (b - a) * u - np.array((0, 3.0 * 4 * u * (1 - u), 0)) for u in np.linspace(0, 1, n + 1)]
+        side = np.array((-ez / far, 0, ex / far))
+        for k, (p, q) in enumerate(zip(at, at[1:])):
+            d = q - p
+            p, q = p - d * 0.14, q + d * 0.14
+            w = side * 0.62 if k % 2 else np.cross(side, d / np.linalg.norm(d)) * 0.62
+            v = np.cross(w, d / np.linalg.norm(d)) * 0.4
+            for e in (-1, 1):  # two cheeks to a link, so light comes through
+                s.hull([tuple(p + v * f) for f in (-0.5, 0.5)] + [tuple(q + v * f) for f in (-0.5, 0.5)] + [tuple(p + (q - p) * u + w * e + v * f) for u in (0.28, 0.72) for f in (-0.5, 0.5)] + [tuple(p + (q - p) * u + w * e * 0.45) for u in (0.3, 0.7)], tone(FOOT if k % 3 else mix(FOOT, GOLD, 0.4), 0.1))
     return s
 
 
@@ -807,6 +847,374 @@ def fire():
     return s
 
 
+# ---------------------------------------------------------------- the caravan's camp: it travels armed, and it stands like a fort
+def spoked(r, wide=0.7, spokes=8):
+    """A cart wheel about its middle, its axle along X: iron tyre, felloes, turned hub with a spike."""
+    s, n = Shape(), 16
+    ring = lambda q, x: [(x, math.cos(2 * math.pi * k / n) * q, math.sin(2 * math.pi * k / n) * q) for k in range(n)]  # noqa: E731
+    rows = [ring(r * 0.82, -wide / 2), ring(r, -wide / 2), ring(r, wide / 2), ring(r * 0.82, wide / 2)]
+    s.poly([p for row in rows for p in row], [(j * n + k, j * n + (k + 1) % n, (j + 1) % 4 * n + (k + 1) % n, (j + 1) % 4 * n + k) for j in range(4) for k in range(n)], [(tone(WOOD, 0.1), FOOT, tone(WOOD, 0.1), shade(WOOD, 0.8))[j] for j in range(4) for k in range(n)])
+    for k in range(spokes):
+        a = 2 * math.pi * k / spokes
+        s.beam((0, math.cos(a) * 0.3, math.sin(a) * 0.3), (0, math.cos(a) * r * 0.86, math.sin(a) * r * 0.86), 0.34, tone(shade(WOOD, 1.25), 0.1), 4)
+    for q in (-1, 1):
+        s.hull([(q * x, math.cos(a) * w, math.sin(a) * w) for x, w in ((0, 0.62), (wide * 0.8, 0.5), (wide * 1.1, 0.24)) for a in np.arange(6) * math.pi / 3] + [(q * wide * 2.1, 0, 0)], GOLD if q > 0 else FOOT)
+    return s
+
+
+def tarp(s, xs, zs, high, color, foot):
+    """A hide drawn over a load and roped down: high(x, z) is the load under it."""
+    pts = [(x, high(x, z), z) for z in zs for x in xs]
+    m = len(xs)
+    s.poly(pts, [(j * m + m + k, j * m + m + k + 1, j * m + k + 1, j * m + k) for j in range(len(zs) - 1) for k in range(m - 1)], [tone(color, 0.05) for _ in range((len(zs) - 1) * (m - 1))])
+    for q in (0, m - 1):  # its sides hang down to the boards
+        for j in range(len(zs) - 1):
+            a, b = pts[j * m + q], pts[j * m + m + q]
+            quad(s, [a, b, (b[0], foot, b[2]), (a[0], foot, a[2])], tone(shade(color, 0.86), 0.05), (1 if q else -1, 0.2, 0))
+    for j, way in ((0, -1), (len(zs) - 1, 1)):
+        quad(s, [pts[j * m + k] for k in range(m)] + [(xs[-1], foot, zs[j]), (xs[0], foot, zs[j])], shade(color, 0.8), (0, 0, way))
+    for z in zs[1:-1:2]:
+        line = [(xs[0] - 0.1, foot, z), *((x, high(x, z) + 0.1, z) for x in xs), (xs[-1] + 0.1, foot, z)]
+        for a, b in zip(line, line[1:]):
+            s.beam(a, b, 0.2, homes.HAY, 4)
+    return s
+
+
+def wagon():
+    """A freight wagon of the desert road, 17 long, its wheels as tall as a man: plank walls to shoot from behind, shields on them, a load under
+    hide. Drawn up side by side they are the camp's wall. Its foot is y = 0."""
+    s = Shape()
+    for x in (-3.9, 3.9):
+        for z in (-5.2, 5.0):
+            s.add(moved(spoked(2.6), (x, 2.55, z), yaw=0 if x > 0 else 180))
+    for z in (-5.2, 5.0):
+        s.beam((-4.4, 2.55, z), (4.4, 2.55, z), 0.7, FOOT, 8)
+        block(s, (-2.6, 2.6), (2.4, 3.5), (z - 0.5, z + 0.5), WOOD)
+    for x in (-2.0, 2.0):
+        s.beam((x, 3.6, -8.6), (x, 3.6, 8.6), 0.8, WOOD, 6)
+    for k in range(9):
+        block(s, (-3.2, 3.2), (3.9, 4.25), (-8.5 + 1.9 * k, -6.66 + 1.9 * k), tone(shade(WOOD, 1.2), 0.1))
+    for q in (-1, 1):
+        for r in range(3):  # side planks, leaning out, the top one broken by loopholes
+            for k in range(4):
+                z0, z1 = -8.5 + 4.27 * k, -8.5 + 4.27 * (k + 1) - 0.08 - (1.0 if r == 2 else 0)
+                y0, y1 = 4.3 + 1.15 * r, 5.38 + 1.15 * r
+                s.hull([(q * (3.15 + 0.16 * (y - 4.3) + w), y, z) for y in (y0, y1) for z in (z0, z1) for w in (0, 0.26)], tone((WOOD, shade(WOOD, 1.25))[(r + k) % 2], 0.1))
+        for z in np.linspace(-8.2, 8.2, 5):  # iron-shod stakes that hold them, sharpened
+            s.hull([(q * (3.42 + 0.16 * (y - 4.0) + w), y, z + e) for y in (3.6, 8.0) for w in (0, 0.36) for e in (-0.26, 0.26)] + [(q * 4.5, 9.3, z)], FOOT)
+        for z, c in ((-6.1, RED), (-1.9, TEAL), (2.3, BLUE), (6.4, RED)):  # shields hung ready
+            one = Shape()
+            lathe(one, (0, 0, 0), [(1.45, 0), (1.35, 0.22), (0.5, 0.42), (0.02, 0.75)], lambda i, k, c=c: (GOLD, tone(c, 0.06), GOLD)[i], 11)  # noqa: B023
+            s.add(moved(one, (q * 3.95, 5.7, z), pitch=0, roll=-90 * q - 9 * q))
+    for z in (-8.6, 8.6):
+        block(s, (-3.3, 3.3), (4.2, 6.4), (z - 0.16, z + 0.16), tone(WOOD))
+        for x in (-2.4, 0, 2.4):
+            block(s, (x - 0.2, x + 0.2), (3.8, 6.8), (z - 0.26, z + 0.26), FOOT)
+    bulge = lambda x, z: 6.6 + 3.0 * (1 - (abs(x) / 3.6) ** 2.6) * (0.82 + 0.18 * math.sin(z * 1.05 + 1)) * (1 - 0.35 * max(0, (z - 4) / 4))  # noqa: E731
+    tarp(s, np.linspace(-3.3, 3.3, 7), np.linspace(-8.2, 5.6, 8), bulge, mix(homes.HAY, WOOD, 0.35), 6.2)
+    for q in (-1, 1):  # the shafts, dropped to the ground, and the chain that joined them to the next
+        s.beam((q * 1.3, 3.2, 8.4), (q * 0.9, 0.4, 14.2), 0.5, WOOD, 6)
+    s.beam((-1.6, 0.5, 13.6), (1.6, 0.5, 13.6), 0.5, FOOT, 6)
+    homes.chain(s, (0, 3.6, 8.7), (0, 0.2, 12.4), 0.7, FOOT)
+    for x in (-3.3, 3.3):  # water slung under the bed
+        homes.cask(s, (x * 0.35, 1.3, -1.6 + x * 0.3), 0.8, 2.1, WOOD)
+    block(s, (-2.8, 2.8), (6.4, 6.8), (6.0, 7.8), shade(WOOD, 1.2))
+    for k in range(3):  # spears in a rest behind the seat
+        s.beam((-1.6 + 1.6 * k, 6.6, 7.9), (-2.0 + 1.9 * k, 12.6, 7.4), 0.2, WOOD, 5)
+        s.hull([(-2.0 + 1.9 * k + a, 12.5 + b, 7.4 + c) for a, b, c in ((-0.26, 0.2, 0), (0.26, 0.2, 0), (0, 0.2, 0.09), (0, 0.2, -0.09), (0, 1.6, 0), (0, -0.2, 0))], homes.STEEL)
+    return s
+
+
+def lance():
+    """A sun lance, the caravan's one great weapon: a dish that catches the day and five rings that narrow it to a needle. It points along +Z and is
+    chained to the ground, for it kicks. y = 0 is the ground."""
+    s = Shape()
+    aim = math.radians(17)
+    along, up = np.array((0, math.sin(aim), math.cos(aim))), np.array((0, math.cos(aim), -math.sin(aim)))
+    mid = np.array((0, 7.4, 0))
+    at = lambda x, y, z: tuple(mid + np.array((x, 0, 0)) + up * y + along * z)  # noqa: E731
+    for x in (-3.8, 3.8):
+        s.add(moved(spoked(3.5, 0.9, 10), (x, 3.45, 0), yaw=0 if x > 0 else 180))
+        s.hull([(x * 0.72 + a, y, z) for a in (-0.4, 0.4) for y, z in ((2.6, -2.4), (2.6, 2.4), (7.0, -0.9), (7.0, 0.9), (8.2, 0))], tone(WOOD))
+        for y0 in (3.2, 5.2):
+            block(s, (x * 0.72 - 0.5, x * 0.72 + 0.5), (y0, y0 + 0.5), (-2.3 + (y0 - 2.6) * 0.33, 2.3 - (y0 - 2.6) * 0.33), FOOT)
+        s.beam((x * 0.7, 3.4, -0.6), (x * 0.45, 0.5, -10.6), 0.95, WOOD, 6)  # the trail
+        s.hull([(x * 0.45 + a, y, -10.6 + z) for a, y, z in ((-0.6, 0.9, 0), (0.6, 0.9, 0), (-0.5, -1.6, -0.7), (0.5, -1.6, -0.7), (0, 0.2, -1.5))], FOOT)
+    s.beam((-4.6, 3.45, 0), (4.6, 3.45, 0), 0.9, FOOT, 8)
+    s.beam((-2.0, 1.6, -7.0), (2.0, 1.6, -7.0), 0.6, WOOD, 6)
+    s.beam((-3.3, 7.4, 0), (3.3, 7.4, 0), 0.8, GOLD, 8)
+    for a in np.arange(4) * math.pi / 2 + math.pi / 4:  # four long rails, and what they hold
+        s.beam(at(math.sin(a) * 2.9, math.cos(a) * 2.9, -4.2), at(math.sin(a) * 0.95, math.cos(a) * 0.95, 12.6), 0.42, FOOT, 5)
+    for z, r, w in ((-3.4, 2.9, 0.9), (0, 2.4, 1.2), (4.0, 2.0, 0.8), (8.0, 1.5, 0.8), (12.2, 1.1, 1.3)):
+        n = 16
+        pts = [at(math.sin(2 * math.pi * k / n) * q, math.cos(2 * math.pi * k / n) * q, z + d) for q, d in ((r, -w / 2), (r + 0.5, -w / 2 + 0.12), (r + 0.5, w / 2 - 0.12), (r, w / 2)) for k in range(n)]
+        s.poly(pts, [(j * n + k, j * n + (k + 1) % n, (j + 1) % 4 * n + (k + 1) % n, (j + 1) % 4 * n + k)[::-1] for j in range(4) for k in range(n)], [tone(GOLD if j else shade(GOLD, 0.8), 0.07) for j in range(4) for _ in range(n)])
+        for k in range(8):
+            a = math.pi * k / 4
+            s.hull([at(math.sin(a + e) * q, math.cos(a + e) * q, z + d) for e, q, d in ((-0.1, r + 0.4, 0), (0.1, r + 0.4, 0), (0, r + 0.4, 0.3), (0, r + 0.4, -0.3), (0, r + 1.0, 0))], FOOT)
+    for k in range(3):  # claws round the muzzle
+        a = 2 * math.pi * k / 3
+        s.hull([at(math.sin(a + e) * q, math.cos(a + e) * q, z) for e, q, z in ((-0.35, 1.5, 12.0), (0.35, 1.5, 12.0), (0, 1.9, 12.6), (-0.2, 1.7, 14.0), (0.2, 1.7, 14.0), (0, 0.7, 16.2))], shade(GOLD, 0.7))
+    big = dish(5.4)
+    s.add(moved(big, at(0, 0, -6.6), pitch=-math.degrees(aim)))
+    for x in (-1, 1):  # chained to stakes at four corners
+        for z in (-6.0, 5.4):
+            homes.chain(s, (x * 3.2, 3.4, z * 0.35), (x * 7.0, 0.1, z), 0.62, FOOT)
+            s.hull([(x * 7.0 + a, y, z + b) for a, b, y in ((-0.4, 0, 0.3), (0.4, 0, 0.3), (0, 0.4, 0.3), (0, -0.4, 0.3), (0, 0, -3), (x * 0.3, 0, 1.5))], FOOT)
+    return s
+
+
+def windbreak():
+    """Hide on leaning poles against sand and arrows, 14 long, its foot buried. The camp is on +Z, the desert on -Z."""
+    s = Shape()
+    xs = np.linspace(-7, 7, 6)
+    top = lambda x, k: 7.2 + (0.7 if k % 2 else -0.2)  # noqa: E731
+    for k, x in enumerate(xs):
+        s.beam((x, -5, 1.1), (x + 0.25 * (-1) ** k, top(x, k) + 1.5, -1.3), 0.5, tone(WOOD, 0.12), 6)
+        s.hull([(x + 0.25 * (-1) ** k + a, top(x, k) + 1.4 + b, -1.3 + c) for a, b, c in ((-0.3, 0, 0), (0.3, 0, 0), (0, 0, 0.3), (0, 0, -0.3), (0, 1.5, -0.4))], FOOT)
+        s.beam((x, top(x, k) - 0.4, -1.0), (x * 1.04, -0.4, -6.2), 0.16, homes.HAY, 4)
+        s.beam((x * 1.04, 0.9, -6.5), (x * 1.04, -1.4, -5.9), 0.36, WOOD, 5)
+        s.beam((x - 0.6, top(x, k) - 0.5, -0.95), (x + 0.6, top(x, k) - 0.2, -0.95), 0.4, homes.HAY, 5)  # lashing
+    for k, (a, b) in enumerate(zip(xs, xs[1:])):
+        c = (homes.CRIMSON, mix(homes.HAY, WOOD, 0.3), homes.CRIMSON, homes.BLUE, homes.CRIMSON)[k]
+        us, vs = np.linspace(a, b, 4), np.linspace(0, 1, 4)
+        grid = [[(u, -0.6 + (top(u, k + (i == 3)) - 0.2 + 0.6 - 0.5 * math.sin(math.pi * i / 3)) * v, 1.0 - 2.2 * v + 0.55 * math.sin(math.pi * i / 3) * math.sin(math.pi * v)) for i, u in enumerate(us)] for v in vs]
+        homes.swept(s, grid[::-1], (c, shade(c, 0.94)), 0.1)
+        if k in (1, 3):  # patched
+            m = (a + b) / 2
+            s.hull([(m + u, 3.4 + v, 0.72 - 0.3 * v + w) for u in (-0.7, 0.7) for v in (-0.7, 0.7) for w in (0, 0.14)], shade(c, 0.7))
+    s.hull([(x, y, z) for x in (-7.4, 7.4) for y, z in ((-4, 0.6), (-4, -2.4), (0.9, 0.5), (-0.2, -2.2), (1.0, -0.2))], homes.HONEY)  # sand banked on its foot
+    return s
+
+
+def freight():
+    """A stack waiting for its wagon: cases, bales, casks, roped under a net, higher than a player and good to fight round. 9 by 6."""
+    s = Shape()
+    block(s, (-4.6, 4.6), (-4, 0.25), (-3.0, 3.0), FOOT)
+    for k in range(6):
+        block(s, (-4.7 + 1.58 * k, -3.3 + 1.58 * k), (0.25, 0.5), (-3.1, 3.1), tone(WOOD, 0.12))
+    for x, y, z, w, h, c, a in ((-3.0, 0.5, -1.0, 3.0, 2.5, homes.TIMBER, 3), (0.2, 0.5, -1.3, 2.9, 2.5, WOOD, -4), (3.1, 0.5, -1.2, 2.6, 2.1, homes.TIMBER, 5), (-1.6, 3.1, -1.2, 2.8, 2.2, WOOD, 8), (1.4, 3.1, -1.3, 2.5, 2.0, homes.TIMBER, -7), (-0.2, 5.4, -1.2, 2.3, 1.7, homes.TIMBER, 14), (3.0, 0.5, 1.6, 2.2, 1.8, WOOD, -10)):
+        homes.box(s, x, y, z, w, h, w * 0.9, tone(c, 0.06), a)
+    for x, y, z, c, a in ((-3.0, 0.5, 1.7, homes.CRIMSON, 0), (-3.0, 1.9, 1.5, homes.BLUE, 4), (-3.2, 3.1, -1.0, homes.CRIMSON, 80), (3.2, 2.7, -1.0, homes.HAY, 86)):
+        homes.bale(s, x, y, z, 2.8, 1.45, 1.8, c, a)
+    homes.cask(s, (0.2, 0.5, 1.7), 1.0, 2.8, WOOD)
+    for a, b in (((-4.4, 0.5, 1.0), (-3.2, 4.7, -0.8)), ((4.4, 0.5, 0.6), (1.4, 5.3, 0.1)), ((-3.2, 4.7, -0.8), (-0.2, 7.2, -0.2)), ((-0.2, 7.2, -0.2), (1.4, 5.3, 0.1)), ((-0.2, 7.2, -0.2), (0.2, 3.1, 0.3)), ((0.2, 3.1, 0.3), (0.2, 0.5, 0.5))):
+        s.beam(a, b, 0.2, homes.HAY, 5)
+    for k in range(4):  # spare tent poles leaning on it
+        s.beam((4.4 - 0.2 * k, 0.4, 2.6), (4.4 - 0.3 * k, 6.6 + 0.3 * k, -2.4), 0.2, tone(WOOD, 0.14), 5)
+    return s
+
+
+def stakes():
+    """A trunk run through with sharpened poles, 10 long: nothing rides into this camp. Bound in iron, sunk a little."""
+    s = Shape()
+    s.beam((-5, 1.9, 0), (5, 1.9, 0), 0.95, tone(WOOD), 8)
+    for x in (-4.7, 4.7):
+        block(s, (x - 0.25, x + 0.25), (1.3, 2.5), (-0.6, 0.6), FOOT)
+    for k in range(9):
+        x, q = -4.0 + k, 1 if k % 2 else -1
+        a, b = np.array((x, -0.8, -q * 2.6)), np.array((x + 0.3 * q, 4.9, q * 2.9))
+        s.beam(tuple(a), tuple(b), 0.42, tone(shade(WOOD, 1.15), 0.12), 6)
+        d = (b - a) / np.linalg.norm(b - a)
+        s.hull([tuple(b + v) for v in ((-0.24, 0, 0), (0.24, 0, 0), (0, 0.2, -0.2 * q), (0, -0.2, 0.2 * q))] + [tuple(b + d * 1.5)], FOOT)
+        s.beam((x - 0.35, 2.35, 0.3), (x + 0.35, 1.5, -0.3), 0.2, homes.HAY, 4)
+    return s
+
+
+def rope(s, a, b, sag=0.08, thick=0.24, n=8, color=None):
+    a, b = np.array(a, float), np.array(b, float)
+    low = np.linalg.norm(b - a) * sag
+    line = [a + (b - a) * u - np.array((0, 4 * low * u * (1 - u), 0)) for u in np.linspace(0, 1, n + 1)]
+    for p, q in zip(line, line[1:]):
+        s.beam(tuple(p), tuple(q), thick, color or homes.HAY, 3)
+    return line
+
+
+def shade_cloth(s, a, b, wide, color, sag=1.6, n=5, bars=True):
+    """A long cloth hung level across a way from a to b, sagging, on a pole at either end."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    side = np.array((d[2], 0, -d[0])) / math.hypot(d[0], d[2]) * wide / 2
+    us = np.linspace(0, 1, n + 1)
+    grid = [[tuple(a + d * u + side * v - np.array((0, 4 * sag * u * (1 - u) * (1 - 0.25 * v * v), 0))) for v in (-1, -0.33, 0.33, 1)] for u in us]
+    for r0, r1 in zip(grid, grid[1:]):
+        t = tone(color, 0.05)
+        for k in range(3):
+            pts = [r0[k], r0[k + 1], r1[k + 1], r1[k]]
+            quad(s, pts, t, (0, 1, 0))
+            quad(s, [(x, y - 0.12, z) for x, y, z in pts], shade(t, 0.8), (0, -1, 0))
+        for k in (0, 3):  # its hem, thick enough to see
+            p, q = r0[k], r1[k]
+            s.beam(p, q, 0.22, shade(color, 0.7), 3)
+    if bars:
+        for p in (a, b):
+            s.beam(tuple(p - side * 1.12), tuple(p + side * 1.12), 0.42, WOOD, 6)
+    return s
+
+
+def camp(kit, city, camps):
+    """Closes the camp's back: between two tents a wagon, a stack of freight or a wall of hide, stakes outside, ropes over all of it."""
+    lots_ = [h for h in city.plan["lots"] if np.hypot(*(np.array(h["at"]) - city.P)) > homes.OLD_QUARTER]
+    corner = lambda h, x, z: np.array(homes.spot(h, x, z))  # noqa: E731
+    count = {}
+
+    def clear(p, r):
+        """Off the roads, the paving and every plot."""
+        if city.street(p) < r + 0.5 or paving(*p) > -r - 0.5 or any(np.hypot(*(p - q)) < d + r for q, d in city.used):
+            return False
+        for h in city.plan["lots"]:
+            x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
+            if abs(x) < h["wide"] / 2 + r and abs(z) < h["deep"] / 2 + r or (0 < z - h["deep"] / 2 < (26 if h["kind"] == "shop" else 12) and abs(x) < h["wide"] / 2 + r):
+                return False
+        return all(np.hypot(p[0] - w["at"][0], p[1] - w["at"][1]) > 16 + r for w in city.plan["walls"])
+
+    def level(p, yaw, half, deep):
+        g = [ground(*(p + turn((x, 0, z), yaw)[[0, 2]])) for x in np.linspace(-half, half, 5) for z in (-deep, 0, deep)]
+        return min(g), max(g)
+
+    def stand(mesh, p, yaw, half, deep, most, r=None, up=0.5):
+        """Put it there if the land lets it; long pieces take several circles of room."""
+        spots = [p + turn((x, 0, 0), yaw)[[0, 2]] for x in np.linspace(-half + deep, half - deep, max(1, round(half / deep)))]
+        if not all(clear(q, deep if r is None else r) for q in spots):
+            return False
+        low, high = level(p, yaw, half, deep)
+        if high - low > most:
+            return False
+        put_y = low + (high - low) * up
+        kit.place(mesh, p[0], p[1], yaw, y=put_y)
+        for q in spots:
+            city.take(q, deep)
+        count[mesh] = count.get(mesh, 0) + 1
+        return True
+
+    def search(mesh, p, yaw, half, deep, most, reach, turns=(0,), up=0.5):
+        for far in np.arange(0, reach, 2.0):
+            for a in np.arange(0, 2 * math.pi, max(0.35, 2.4 / max(far, 2.4))):
+                for q in turns:
+                    if stand(mesh, np.array(p) + (math.sin(a) * far, math.cos(a) * far), yaw + q, half, deep, most, None, up):
+                        return True
+                if far == 0:
+                    break
+        return False
+    middles = [np.array(c) for c in camps]
+    for n, c in enumerate(middles):  # the lance looks out over the desert, away from the town
+        if n in (1, 3):
+            out = (c - city.P) / np.hypot(*(c - city.P))
+            yaw = math.degrees(math.atan2(*out))
+            search("SW_LANCE", c + out * 44, yaw, 7.5, 7.0, 3.6, 60, (0, 20, -20), 0.45)
+    pairs = []
+    for i, a in enumerate(lots_):
+        for b in lots_:
+            if a is not b and abs(math.remainder(a["yaw"] - b["yaw"], 360)) < 75:
+                p, q = corner(a, a["wide"] / 2, -a["deep"] / 2 + 2), corner(b, -b["wide"] / 2, -b["deep"] / 2 + 2)
+                if np.hypot(*(p - q)) < 62 and np.hypot(*(corner(a, a["wide"] / 2, 0) - corner(b, -b["wide"] / 2, 0))) < 27:
+                    pairs.append((p, q))
+    for n, (p, q) in enumerate(pairs):
+        long = np.hypot(*(q - p))
+        m, d = (p + q) / 2, (q - p) / long
+        c = min(middles, key=lambda c: np.hypot(*(c - m)))
+        out = (m - c) / np.hypot(*(m - c))
+        yaw = math.degrees(math.atan2(-out[0], -out[1]))  # +Z looks into the camp
+        if long > 24:
+            if count.get("SW_WAGON", 0) < 5:
+                search("SW_WAGON", m + out * 2, yaw + 90 * (-1) ** n, 8.6, 4.4, 3.4, 16, (0, 15, -15), 0.4)
+            search("SW_FREIGHT", m - out * 7, yaw + 12, 4.6, 3.1, 3.4, 14, (0, 90))
+            search("SW_STAKES", m + out * 13 + d * 7, yaw, 5.2, 2.8, 4.0, 14, (0, 25, -25))
+        for side in (-0.3, 0.3) if long > 34 else (0,):
+            search("SW_WINDBREAK", m + d * long * side + out * 3, yaw, 7.2, 2.0, 5.0, 10, (0, 20, -20), 0.3)
+    for n, h in enumerate(lots_):
+        if h["kind"] in ("craft", "store") and n % 2 and count.get("SW_FREIGHT", 0) < 8:
+            search("SW_FREIGHT", corner(h, h["wide"] / 2 + 5, 0), h["yaw"], 4.6, 3.1, 3.4, 16, (0, 90))
+        elif count.get("SW_STAKES", 0) < 9:
+            back = corner(h, 0, -h["deep"] / 2 - 7)
+            search("SW_STAKES", back, h["yaw"], 5.2, 2.8, 4.0, 10, (0, 30, -30))
+    print("CAMP PIECES", count, flush=True)
+
+
+def camp_ropes(kit, city):
+    """What holds the camp together: ropes from mast to mast, and long cloths from each tent's porch to the sail over the fire, so that the
+    court between them lies in shade. The tents are the houses set's: they stand where it last put them."""
+    path = ROOT / "assets/export/world/props/city_saffron_wells_houses/placements.json"
+    if not path.exists():
+        return
+    masts, porches = [], []
+    for p in json.loads(path.read_text(encoding="utf-8"))["placements"]:
+        at = lambda x, y, z, p=p: np.array(p["at"]) + turn((x * p["scale"], y * p["scale"], z * p["scale"]), p["yaw"])  # noqa: E731
+        if p["mesh"].startswith("SH_TENT_"):
+            masts.append((at(0, 22.8, 0), len(porches)))
+            porches.append((at(0, 13.9, 10.6), p["yaw"]))
+        elif p["mesh"].startswith("SH_HALL_"):
+            masts += [(at(-8, 22.6, -2), len(porches)), (at(8, 22.6, -2), len(porches))]
+            porches.append((at(0, 15.0, 12.6), p["yaw"]))
+    decks = [(np.array(p["at"]), p["yaw"], p["scale"]) for p in kit.placements if p["mesh"] == "SW_CAMP_DECK"]
+    s, done = Shape(), set()
+    O = np.array((masts[0][0][0], 0, masts[0][0][2]))
+    for i, (a, u) in enumerate(masts):
+        near = sorted((float(np.linalg.norm(a - b)), j) for j, (b, v) in enumerate(masts) if v != u)
+        for far, j in near[:2]:
+            if far < 66 and (min(i, j), max(i, j)) not in done:
+                done.add((min(i, j), max(i, j)))
+                rope(s, a - O, masts[j][0] - O, 0.06, 0.34)
+    kit.mesh("SW_CAMP_ROPES", s, solid=False)
+    kit.place("SW_CAMP_ROPES", O[0], O[2], 0, y=0)
+    s = Shape()
+    for n, (p, yaw) in enumerate(porches):
+        deck, turned, k = min(decks, key=lambda d: np.hypot(*(d[0] - p)[[0, 2]]))
+        way = (p - deck) * (1, 0, 1)
+        far = np.linalg.norm(way)
+        if not 20 < far < 48:
+            continue
+        tip = deck + way / far * 14.2 * k + (0, 17.4 * k, 0)
+        low = min(tip[1], p[1]) - 1.5 - max(ground(*(tip + (p - tip) * u)[[0, 2]]) for u in np.linspace(0, 1, 7))
+        if low < 8.5 or abs(tip[1] - p[1]) > 14:
+            print("NO SHADE over", np.round(p), round(float(low), 1), round(float(tip[1] - p[1]), 1))
+            continue
+        shade_cloth(s, tip - O, p - O, 6.4, (homes.CRIMSON, homes.SAFFRON, homes.BLUE)[n % 3], 1.5)
+    kit.mesh("SW_CAMP_SHADE", s, solid=False)
+    kit.place("SW_CAMP_SHADE", O[0], O[2], 0, y=0)
+
+
+def lanes(kit, city):
+    """The lane between the two rings of houses, kept in shade: cloths from the fronts of one ring to the backs of the other."""
+    path = ROOT / "assets/export/world/props/city_saffron_wells_houses/placements.json"
+    if not path.exists():
+        return
+    floors = [p["at"] for p in json.loads(path.read_text(encoding="utf-8"))["placements"] if p["mesh"] == "SH_FOOT"]
+    rows = [h for h in city.plan["lots"] if h["kind"] == "home" and np.hypot(*(np.array(h["at"]) - city.P)) < homes.OLD_QUARTER]
+    for h in rows:
+        near = [f[1] for f in floors if math.hypot(f[0] - h["at"][0], f[2] - h["at"][1]) < 8]
+        h["floor"] = near[0] if near else h["high"]
+    s, m, O = Shape(), 0, np.array((city.P[0], 0, city.P[1]))
+    for h in rows:
+        k = h["wide"] / 28
+        for x in (-7.5, 0.5, 8.0):
+            a = homes.spot(h, x * k, h["deep"] / 2 - 4.6 * k)
+            best = None
+            for o in rows:
+                if o is h:
+                    continue
+                q = o["wide"] / 28
+                for u in (-7.5, 0, 7.5):
+                    b = homes.spot(o, u * q, -o["deep"] / 2 + 0.9 * q)
+                    far = math.hypot(a[0] - b[0], a[1] - b[1])
+                    look = turn((0, 0, 1), h["yaw"])
+                    if 9 < far < 30 and ((b[0] - a[0]) * look[0] + (b[1] - a[1]) * look[2]) / far > 0.93 and (best is None or far < best[0]):
+                        best = (far, b, o["floor"] + 9.6 * q, o)
+            if best is None:
+                continue
+            y0, y1 = h["floor"] + 9.9 * k, best[2]
+            A, B = np.array((a[0], y0, a[1])), np.array((best[1][0], y1, best[1][1]))
+            low = min((A + (B - A) * u)[1] - 6.0 * u * (1 - u) - ground(*(A + (B - A) * u)[[0, 2]]) for u in np.linspace(0.05, 0.95, 9))
+            if low < 7.6 or abs(y0 - y1) > 9:
+                continue
+            shade_cloth(s, A - O, B - O, 4.6, (homes.HAY, homes.CRIMSON, homes.HAY, homes.BLUE, homes.SAFFRON)[m % 5], 1.5)
+            m += 1
+    print("LANE CLOTHS", m, flush=True)
+    if m:
+        kit.mesh("SW_LANE_SHADE", s, solid=False)
+        kit.place("SW_LANE_SHADE", O[0], O[2], 0, y=0)
+
+
 # ---------------------------------------------------------------- street furniture
 def lamp():
     """A post a little out of true, with an arm braced in bronze that the light hangs from."""
@@ -873,6 +1281,10 @@ class City:
             p = np.array([(q[0] * 16, -q[1] * 16) for q in r["points"]])
             if np.hypot(*(p - self.P).T).min() < 500:
                 self.lines.append((p, r["width"] / 2))
+        self.streets = []  # the town's own, which run on through the camp
+        for town in json.loads((folder / "towns.json").read_text(encoding="utf-8")):
+            if town["name"] == "Saffron Wells":
+                self.streets = [(np.array(q["points"], float).reshape(-1, 2), q["half"]) for q in town["streets"]]
         self.used = []
         for kind in ("walls", "gates"):  # face away from what they guard
             for w in self.plan[kind]:
@@ -880,10 +1292,14 @@ class City:
                 if (np.array(w["at"]) - self.P) @ (math.sin(a), math.cos(a)) < 0:
                     w["yaw"] = (w["yaw"] + 360) % 360 - 180
 
-    def road(self, p):
+    def street(self, p):
+        """Distance past the edge of the nearest road or street of the town."""
+        return self.road(p, [*self.lines, *self.streets])
+
+    def road(self, p, lines=None):
         """Distance past the nearest road's edge."""
         best = 1e9
-        for line, half in self.lines:
+        for line, half in lines or self.lines:
             a, b = line[:-1], line[1:]
             d = b - a
             t = np.clip(((p - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-6), 0, 1)
@@ -893,7 +1309,7 @@ class City:
     def free(self, p, r, level=2.6, road=1.2):
         """Room round p for something this wide, off every road, plot, wall and doorway, on fairly level ground."""
         p = np.array(p, float)
-        if self.road(p) < r + road or (r >= 3 and self.road(p) > BESIDE and paving(*p) > -min(r, 14)) or any(np.hypot(*(p - q)) < d + r + 1.5 for q, d in self.used):
+        if self.street(p) < r + road or (r >= 3 and self.road(p) > BESIDE and paving(*p) > -min(r, 14)) or any(np.hypot(*(p - q)) < d + r + 1.5 for q, d in self.used):
             return False
         for h in [*self.plan["lots"], *(dict(m, kind="landmark") for m in self.plan["landmark"])]:
             x, _, z = turn((p[0] - h["at"][0], 0, p[1] - h["at"][1]), -h["yaw"])
@@ -1028,7 +1444,7 @@ def main():
     dome("SW_SUN_GLOW", 0, SUN_Y, 0)
     dome("SW_SUN_RING", 0, SUN_Y, 0)
     dome("SW_SUN_HOOP", 0, SUN_Y, 0)
-    dome("SW_LAMP_GLOW", 0, LENS_Y, 0, 0, 3.2)
+    dome("SW_LAMP_GLOW", 0, LENS_Y, 0, 0, 2.3)
     dome("SW_SUN_HOOP", 0, LENS_Y, 0, 0, 0.42)
 
     # The half wall: its mirage hangs over it, and a tower stands at each end and at every fifth pier.
@@ -1079,10 +1495,18 @@ def main():
     put("SW_GATE_SUN_GLOW", G, yaw, base + GATE_TOP + 6)
 
     # Three wells round the square, and the star over it that their water runs to.
-    kit.mesh("SW_WELL", well())
-    kit.mesh("SW_WELL_TWIN", twin(), solid=False, anim="Float")
-    kit.mesh("SW_WELL_WATER", rising(), solid=False, effect="Flow")
+    kit.mesh("SW_WELL", well(), smooth=40)
+    kit.mesh("SW_WELL_TWIN", twin(), solid=False, smooth=40)
+    water.mesh(kit, "SW_WELL_WATER", rising(), effect="Flow", smooth=70)
+    for k in range(4):  # what climbs in the middle comes down all round it
+        a = 2 * math.pi * k / 4 + 0.3
+        water.fall(kit, "SW_WELL_FALLS", (math.sin(a) * 3.3, TWIN + 0.8, math.cos(a) * 3.3), yaw=math.degrees(a), out=0.9, drop=TWIN + 0.8 - POOL, wide=3.9, thick=3.0, piece="TONGUE", land=1.7 if k % 2 else 0, phase=k * 0.39 % 1)
+    water.mesh(kit, "SW_WELL_FALLS", smooth=70, effect="Fall")
+    water.rings(kit, "SW_WELL_POOL", (0, POOL + 0.06, 0), 1.2, 4.9, 3, 1.7)
+    water.mesh(kit, "SW_WELL_POOL", moved(pool(5.06), (0, POOL, 0)), smooth=80, effect="Water")
     kit.fit("SW_WELL", "SW_WELL_WATER")
+    kit.fit("SW_WELL", "SW_WELL_FALLS")
+    kit.fit("SW_WELL", "SW_WELL_POOL")
     kit.fit("SW_WELL", "SW_WELL_TWIN", (0, TWIN, 0))
     angles = [a for a in np.radians(np.arange(0, 360, 4)) if any(city.free(P + np.array((math.sin(a), math.cos(a))) * r, 9.2, 4) for r in (46, 49, 52))]
     apart = lambda t: min(abs(math.remainder(a - b, 2 * math.pi)) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])))  # noqa: E731
@@ -1095,10 +1519,16 @@ def main():
         put("SW_WELL", w, 0, y)
         city.take(w, 9.4)
         wells.append((w[0] - P[0], y + TWIN + 11.6 - level - HUB, w[1] - P[1]))
-    kit.mesh("SW_HUB", hub(), solid=False, anim="Spin")
-    kit.mesh("SW_HUB_WATER", hub_water(wells), solid=False, effect="Flow")
-    put("SW_HUB", P, 0, level + HUB)
-    put("SW_HUB_WATER", P, 0, level + HUB)
+    kit.mesh("SW_HUB", hub(), solid=False, smooth=32)
+    kit.mesh("SW_HUB_CHAINS", moorings([(x * (1 - 8.2 / math.hypot(x, z)), y - 5.2, z * (1 - 8.2 / math.hypot(x, z))) for x, y, z in wells]), solid=False)
+    for k, (x, y, z) in enumerate(wells):  # a jet from the back of each twin into the star
+        far, up, low = math.hypot(x, z) - 5.2, 27, y - 1.0
+        water.fall(kit, "SW_HUB_JETS", (x, y, z), yaw=math.degrees(math.atan2(-x, -z)), out=far / water.flight(0, up, low), up=up, drop=low, wide=2.4, piece="TONGUE", land=1.9, phase=0.31 * k)
+    water.mesh(kit, "SW_HUB_JETS", smooth=70, effect="Fall")
+    water.glints(kit, "SW_HUB_WATER", (0, -3.4, 0), 6)
+    water.mesh(kit, "SW_HUB_WATER", held_water(), smooth=80, effect="Water")
+    for mesh in ("SW_HUB", "SW_HUB_WATER", "SW_HUB_JETS", "SW_HUB_CHAINS"):
+        put(mesh, P, 0, level + HUB)
     s = square(P)
     s.verts = [(x - P[0], y - level, z - P[1]) for x, y, z in s.verts]
     kit.mesh("SW_SQUARE", s, solid=False)
@@ -1157,6 +1587,15 @@ def main():
     kit.mesh("SW_BEAMS_GLOW", beams([(np.array(a) - O, np.array(b) - O) for a, b in lines]), solid=False, anim="Pulse")
     put("SW_BEAMS_GLOW", P, 0, level)
     print("BEAMS clear the roofs by", [round(float(room(a, b)), 1) for a, b in lines], flush=True)
+
+    # What joins the houses, and what closes the camp.
+    homes.join(kit, city.street)
+    for name, make in dict(WAGON=wagon, LANCE=lance, WINDBREAK=windbreak, FREIGHT=freight, STAKES=stakes).items():
+        kit.mesh(f"SW_{name}", homes.worked(make()))
+    kit.fit("SW_LANCE", "SW_LAMP_GLOW", tuple(np.array((0, 7.4, 0)) + np.array((0, math.sin(math.radians(17)), math.cos(math.radians(17)))) * 12.4), scale=0.9)
+    camp(kit, city, camps)
+    camp_ropes(kit, city)
+    lanes(kit, city)
 
     # Shade sails across the roads, wherever both sides have room for a mast.
     kit.mesh("SW_MAST", mast())
@@ -1226,9 +1665,9 @@ def main():
         spots.append((q, q, h["yaw"]))
     spots.sort(key=lambda v: np.hypot(*(v[0] - P)))
     for near, back, to in spots:
-        stand("SW_LAMP", near, to, 1.8, 42, 26)
+        stand("SW_LAMP", near, to, 1.8, 52, 17)
     for near, back, to in spots:
-        stand("SW_PALM", back, to, 4.6, 30, 12)
+        stand("SW_PALM", back, to, 4.6, 44, 5)
     for near, back, to in spots:
         stand("SW_BENCH", back if city.free(back, 4) else near, to, 4, 40, 10)
     print("STANDS", count, flush=True)

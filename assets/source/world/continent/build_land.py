@@ -37,6 +37,7 @@ TILE, FINE, EDGE = 1024, 8, 16
 STREET_ERR = 0.16  # studs the land may stray from a street's level
 MAX_TRIS = 9000  # the project cap is 10,000 with the skirt
 SKIRT = 30       # border walls going down, so no gap shows if Roblox simplifies two tiles differently
+SERVES = 14  # studs from a street's edge to a house it still leads to
 HILL_TOWNS = {"Bellmeadow": 330, "Cinder Quay": 390, "Saffron Wells": 390, "Tideharbor": 330}  # how far the hilltop reaches
 LEDGE, BANK = 6, 0.7  # level ground kept round a building's walls, and how far soil is banked against them
 YARDS = {"Bellmeadow": 0x5C7458, "Reedwick": 0x4C5F45, "Tideharbor": 0x6C8257, "Highwatch": 0x68715A}  # the trodden ground between a town's houses, duller than open country
@@ -156,20 +157,51 @@ class Survey:
             much = ramp((far - 70) / 50) * (1 - ramp((far - HILL_TOWNS[t["name"]] - 40 * noise(gx, gz, 170, 107.0)) / 80)) * ramp((old - 10) / 14)
             self.h[cells] = old + (top - old) * much
 
+    def lead_somewhere(self, plan, ways):
+        """The streets were drawn for the town before this plan. Every end that reaches no house, road or other street is cut back to where one does."""
+        lots = plan["lots"] + plan["landmark"]
+        fine = []
+        for pts, half in ways:
+            run = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]
+            u = np.linspace(0, run[-1], max(2, round(run[-1] / 6) + 1))
+            fine.append([np.stack([np.interp(u, run, pts[:, k]) for k in (0, 1)], -1), half])
+
+        def served(k, p):
+            for r in lots:
+                a, d = math.radians(r["yaw"]), p - r["at"]
+                u, v = d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a)
+                if math.hypot(max(abs(u) - r["wide"] / 2, 0), max(abs(v) - r["deep"] / 2, 0)) < fine[k][1] + SERVES:
+                    return True
+            if self.road(p[:1], p[1:])[0][0] < 6:
+                return True
+            return any(len(q) and np.hypot(*(q - p).T).min() < half + 4 for j, (q, half) in enumerate(fine) if j != k)
+        cut = True
+        while cut:
+            cut = False
+            for k in range(len(fine)):
+                for side in (1, -1):
+                    pts, n = fine[k][0][::side], 0
+                    while n < len(pts) and not served(k, pts[n]):
+                        n += 1
+                    if n:
+                        fine[k][0], cut = pts[n:][::side], True
+        return [(pts, half) for pts, half in fine if len(pts) > 2]
+
     def streets(self, at):
         """Add every town street to the roads, and return how much each survey cell belongs to a town's built-up part."""
         mask, extra = np.zeros((GRID, GRID)), []
         for t in self.towns:
             marks = [(q["x"], q["z"]) for q in t["lots"]]
+            ways = []
             for street in t["streets"]:
                 marks += [tuple(p) for p in np.array(street["points"], float)[::2]]
-                for pts in self.clear(t["name"], np.array(street["points"], float).reshape(-1, 2), street["half"]):
-                    pts = straighten(pts)
-                    x, z = pts.T
-                    past, road = self.road(x, z)
-                    # On the hill's own easy line, and at the road's height where it joins one.
-                    y = road + (self.bilinear(self.eased, x, z) - road) * ramp(past / 60)
-                    extra += [[x[k], z[k], y[k], x[k + 1], z[k + 1], y[k + 1], street["half"]] for k in range(len(x) - 1)]
+                ways += [(straighten(pts), street["half"]) for pts in self.clear(t["name"], np.array(street["points"], float).reshape(-1, 2), street["half"])]
+            for pts, half in self.lead_somewhere(self.plans[t["name"]], ways) if t["name"] in self.plans else ways:
+                x, z = pts.T
+                past, road = self.road(x, z)
+                # On the hill's own easy line, and at the road's height where it joins one.
+                y = road + (self.bilinear(self.eased, x, z) - road) * ramp(past / 60)
+                extra += [[x[k], z[k], y[k], x[k + 1], z[k + 1], y[k + 1], half] for k in range(len(x) - 1)]
             if not marks:
                 continue
             m = np.array(marks)
@@ -596,7 +628,7 @@ def paint(s, pts, y, tri):
         if name in YARDS:
             dull, yard = np.where(here, 0.72 * ramp((0.95 - out) / 0.4), dull), np.where(here[:, None], rgb(YARDS[name]), yard)
         town |= here
-        past = np.where(here, np.where(deep > 3.5, np.minimum(past, -1), 1), past if name in WETLAND else np.minimum(past, -deep))
+        past = np.where(here, np.where(deep > 7, np.minimum(past, -1), 1), past if name in WETLAND else np.minimum(past, -deep))
         # In a town the paving is modelled (props/town_paving.py). Only the ground well under it has the road's colour, or a rim of sand shows beside it.
     for k, biome in enumerate(LAND):
         here = kind == k
