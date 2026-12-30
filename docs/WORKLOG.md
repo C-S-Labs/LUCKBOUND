@@ -83,7 +83,8 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Anything online. A phone. Long play in the combined file.
 
 ### Next
-1. Upload the clips and fill `Content/Animations/Player.luau`, or nothing is animated in the live app.
+1. Work on the player animations with the owner: they still need work (owner, 2026-12-30). Upload them only after that, and fill
+   `Content/Animations/Player.luau`; until then nothing is animated in the live app.
 2. The owners settle one difference: a sword swing follows the camera while it is thrown (`Face = false`), while the camera
    work was made for a swing that keeps its direction (`Face = true`). It is one word per attack in `Content/Weapons/Sword.luau`.
 
