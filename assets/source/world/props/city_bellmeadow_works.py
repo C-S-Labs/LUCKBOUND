@@ -1,9 +1,11 @@
 """Bellmeadow's common ground: the bell tower, the paved court at the middle, two cisterns, resonators on their frames, lamps, field walls.
 The houses are city_bellmeadow_houses.py.
 
-A hill town under old bronze. The upper half of its tower came apart long ago and never fell: the sound of the great bell, which has no
-clapper and no ringer, holds every stone where it broke off. The same is done by hand elsewhere: a dark bell hung low on an oak frame, and
-under it a slab of stone, or of turf, that hangs in the air and does not move. Lines of light, thin as wire, show where the sound is.
+A hill town that one note tore apart. The greatest bell ever cast burst over its square, and its shell hangs where it broke: plates of
+green metal between eight fangs, over the stumps of the claws that bore it. Its tower was a tuning fork, two prongs of bronze that stand
+taller than anything in the town; the wall between them came off and never fell, because the bell inside, which has no clapper and no
+ringer, still sounds. The same is done by hand elsewhere: a dark bell slung low between horns, and under it a slab that hangs in the air and
+does not move. Lines of light, thin as wire, show where the sound is.
 
 Positions come from continent/bellmeadow.json. Models face +Z; y = 0 is the ground a piece stands on, or the point it hangs from. In parts of
 a circle an angle of 0 is +Z and 90 is +X, as a yaw turns.
@@ -17,14 +19,16 @@ import fittings as ft
 from build_land import paving  # noqa: E402
 from palettes import TOWNS, WARM
 from cover_tools import blob, tuft
-from sculpt_tools import curve, mix, stone, tube
+from sculpt_tools import curve, mix, stone, tine, tube
 from town_wayhaven import lathe, shade
 
 BESIDE = 14  # further from the road than this, nothing wide may stand on the paving
 C = TOWNS["bellmeadow"]
 PALE, FOOT, STONE, METAL, DEEP, WOOD, LIGHT = (C[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
-WALLS, (GREEN_LEAD, LEAD, _, SLATE), (OXBLOOD, RUST) = C["WALLS"], C["ROOFS"], C["ACCENT"]
-BRONZE, VERDIGRIS, IRON = mix(METAL, 0x2A2A24, 0.5), mix(GREEN_LEAD, 0x7FA08E, 0.35), 0x303031
+(GREEN_LEAD, LEAD, _, SLATE), (OXBLOOD, RUST) = C["ROOFS"], C["ACCENT"]
+STONE, WALLS = 0x595E69, (0x7A747B, 0x566468, 0x6F655C, 0x4B4F5B)  # scorched stone: ash, sea-dark, bone, near black
+BRONZE, VERDIGRIS, IRON = 0x6E5430, 0x4F8573, 0x2C3036
+PRONG, BRIGHT, PLATE = 0x96703A, 0xDDB868, 0x31353F  # forks, fangs and horns, their worn edges, and black plate
 MOSS, GRASS, GRASS2, HEATHER, SOIL, WATER = 0x4C6148, 0x5A9474, 0x7C9A66, 0x75657F, 0x4A3F33, 0x2F4A50
 COURT = 31.0  # the flat middle
 LANDING, TREAD, DROP = 9.0, 2.4, 1.1  # the ring round it for seats and frames, then each step down
@@ -32,7 +36,7 @@ HALL = 13.0  # half the width the tower was drawn for
 RISE = 19.4  # the terrace over the tower's room
 FRONT, SHOP_FRONT, SIDE = 14, 26, 4  # what stays clear before a door, before a counter and beside a house
 VAULT, SPRING, CROWN, EYE = 28.6, 17.5, 24.0, 7.4  # the fallen hall's dome: its radius, where it began, its rise, the opening at its top
-COPING, YARD = mix(WALLS[2], METAL, 0.32), 0.76  # what tops a yard wall, and how much darker than a house such a wall is
+COPING, YARD = 0x7A623C, 0.86  # what tops a yard wall, and how much darker than a house such a wall is
 EARTH = 0x5A4A38  # what an old wall takes on from the ground
 LAMP = 6.2  # how high the light of a street lamp stands
 rng = np.random.default_rng(27)
@@ -158,7 +162,7 @@ def resonator(r, h, n=20, seed=1, runes=True):
         if i < len(ins):
             return shade(BRONZE, 0.42 + 0.1 * i + 0.05 * (k % 2))
         y = -form[i][1]
-        return mix(BRONZE, VERDIGRIS, 0.12 + 0.62 * streak[k] * min(1, 0.35 + y) + 0.4 * (y > 0.93) + 0.35 * (y < 0.1) + worn[i, k])
+        return mix(BRONZE, VERDIGRIS, 0.12 + 0.62 * streak[k] * min(1, 0.35 + y) + 0.35 * (y < 0.1) + worn[i, k]) if y < 0.93 else tone(BRIGHT, 0.08)
     lathe(s, (0, 0, 0), [(a * r, b * h) for a, b in form], paint, n)
     if runes:
         count = n + 6
@@ -254,14 +258,10 @@ def slit_light():
 
 
 def buttress():
-    """Leans against the wall at a joint; the origin is the tower's middle."""
-    s, row = Shape(), -7.0
-    for i, up in enumerate((5, 2.6, 2.6, 2.5, 2.4, 2.3, 2.2)):
-        out = float(np.interp(row, (-7, 0, 4, 14), (17.2, 16.7, 16.2, 14.9)))
-        half = float(np.interp(row, (-7, 0, 14), (7.4, 6.6, 5.2)))
-        ashlar(s, (-half, half), (12.9, out + rng.uniform(-0.12, 0.12)), (row, row + up), aged(max(row, 0)), 0.3)
-        row += up
-    s.hull([on(a, r, h) for a in (-5.4, 5.4) for r, h in ((13.5, 12.5), (15.2, 12.5), (13.5, 15.6))], tone(LEAD))
+    """A claw that grips the tower and rises past its terrace; the origin is the tower's middle."""
+    s = Shape().add(tine([on(0, 17.6, -7), on(0, 17.0, 0), on(0, 15.6, 9), on(0, 15.5, 17), on(0, 16.8, 24), on(0, 19.2, 31)], [2.5, 2.3, 1.9, 1.6, 1.2, 0.06], PRONG, BRIGHT, 6, steps=4, worn=0.22))
+    for y, r, w in ((3.2, 16.5, 2.5), (12.6, 15.4, 2.1)):  # and what binds it to the wall
+        s.hull([(x * w, y + h, z) for x in (-1, 1) for h, z in ((0, 13.4), (0, r + w * 0.75), (1.1, r + w * 0.6), (1.1, 13.4))], tone(PLATE))
     return s
 
 
@@ -357,13 +357,21 @@ def stub(a, high, seed):
 
 
 def pier(seed, high):
-    """One of the two sides that still stand. The bell's beam rests on them. The origin is the tower's middle, and the pier is on +Z."""
-    s = masonry((-26, 26), (11.4, 15.1), (RISE - 0.35, high), seed, 0.42, (8, 8), 2.55, 0.0)
-    s.add(masonry((-13, 13), (11.6, 14.7), (high, high + 2.4), seed + 1, 0.0))
-    for h in (RISE + 11, RISE + 23):
-        for k in range(-2, 3):  # iron cramps, put in when they still thought it would fall
-            a = k * 7 + 1.5 * (-1) ** k
-            s.box(on(a, 15.2, h), (0.35, 1.9, 0.3), IRON, yaw=a)
+    """One of the fork's two prongs: a blade of bronze out of a broken collar of wall. The bell's beam goes through both. The origin is the
+    tower's middle, and the prong is on +Z."""
+    s = masonry((-27, 27), (11.4, 15.1), (RISE - 0.35, RISE + 8.5), seed, 0.5, (9, 9), 2.4, 0.0)
+    s.add(masonry((-21, 19), (11.6, 14.9), (RISE + 8.5, RISE + 13), seed + 1, 0.7, (6, 9), 2.2))
+    rows = ((RISE - 0.3, 13.2, 1.9, 5.7), (30, 13.5, 1.9, 5.0), (43, 13.8, 1.8, 4.5), (high + 4.6, 14.0, 1.8, 4.2), (66, 14.6, 1.6, 3.7), (76, 15.7, 1.3, 2.9), (86, 17.4, 0.9, 1.8), (95, 19.8, 0.12, 0.2))
+    cut = ((0, 1.35), (0.62, 0.8), (1, 0.05), (0.7, -0.75), (-0.7, -0.75), (-1, 0.05), (-0.62, 0.8))
+    pts = [(u * w, y, r + v * d) for y, r, d, w in rows for u, v in cut]
+    n, m = len(cut), len(rows)
+    look = (1.12, 0.9, 0.72, 0.6, 0.74, 0.96, 1.2)
+    faces = [(i * n + k, i * n + (k + 1) % n, i * n + n + (k + 1) % n, i * n + n + k) for i in range(m - 1) for k in range(n)]
+    pick = np.random.default_rng(seed)
+    s.poly(pts, faces, [shade(BRIGHT if i > m - 3 else mix(PRONG, VERDIGRIS, 0.5 * pick.random() ** 2 * (i < 4)), look[k]) for i in range(m - 1) for k in range(n)])
+    for y, r, d, w in ((31.5, 13.55, 2.2, 5.3), (44.5, 13.85, 2.1, 4.8), (62.5, 14.35, 1.95, 4.2)):  # the bands it was forged in
+        s.hull([(u * w, y + h, r + v * d) for u, v in cut for h in (0, 1.1)], tone(PLATE))
+        s.hull([(u * (w + 0.12), y + h, r + v * (d + 0.12)) for u, v in cut for h in (0.42, 0.68)], BRIGHT)
     return s
 
 
@@ -375,27 +383,27 @@ def bell_frame():
     s = Shape()
     for z in (-1.5, 1.5):
         a, b = (-16.2, BEAM, z), (16.4, BEAM, z)
-        timber(s, a, b, 1.9, 2.8, WOOD, 0.35, 3)
+        timber(s, a, b, 1.9, 2.8, PLATE, 0.35, 3)
         for t in (0.08, 0.36, 0.64, 0.92):
             strap(s, a, b, t, 1.95, 3.0, 0.8)
     for x in (-10.5, 10.5):  # what they rest on, wedged level
-        s.box((x * 1.24, BEAM - 1.9, 0), (4.0, 0.9, 6.4), shade(WOOD, 0.8))
+        s.box((x * 1.24, BEAM - 1.9, 0), (4.0, 0.9, 6.4), shade(PLATE, 0.8))
         for z in (-1.5, 1.5):
-            s.hull([(x + d, h, z + e) for d in (-0.6, 0.6) for h, e in ((BEAM - 1.5, -1.3), (BEAM - 1.5, 1.3), (BEAM - 1.1, 1.3))], shade(WOOD, 1.2))
-    timber(s, (-4.6, BEAM + 2.3, 0), (4.6, BEAM + 2.3, 0), 3.0, 1.9, shade(WOOD, 0.85), seed=2)  # the headstock
+            s.hull([(x + d, h, z + e) for d in (-0.6, 0.6) for h, e in ((BEAM - 1.5, -1.3), (BEAM - 1.5, 1.3), (BEAM - 1.1, 1.3))], shade(PLATE, 1.2))
+    timber(s, (-4.6, BEAM + 2.3, 0), (4.6, BEAM + 2.3, 0), 3.0, 1.9, shade(PLATE, 0.85), seed=2)  # the headstock
     for x in (-3.2, 0, 3.2):
         for z in (-1, 1):
-            s.beam((x, BEAM + 3.2, z * 1.9), (x * 0.6, BEAM - 4.2, z * 1.0), 0.42, IRON, 6)
-        s.box((x, BEAM + 3.35, 0), (0.7, 0.35, 4.6), IRON)
-    s.box((0, BEAM - 4.2, 0), (5.2, 0.6, 2.8), IRON)
+            s.beam((x, BEAM + 3.2, z * 1.9), (x * 0.6, BEAM - 4.2, z * 1.0), 0.42, PRONG, 6)
+        s.box((x, BEAM + 3.35, 0), (0.7, 0.35, 4.6), PRONG)
+    s.box((0, BEAM - 4.2, 0), (5.2, 0.6, 2.8), PRONG)
     return s
 
 
 def hung_tower():
     """The top of the tower, as it came apart: pieces of wall, the ring beam and the roof, each a little off its place."""
     s = Shape()
-    for k, (a, wide, y, high, out, pitch, roll) in enumerate(((8, 44, 58.2, 6.6, 1.0, -5, 4), (62, 38, 57.4, 7.2, 0.3, 3, -3), (128, 54, 58.4, 5.8, 0.9, -4, -5), (196, 40, 57.2, 7.0, 0.4, 4, 3),
-                                                              (249, 34, 58.8, 5.8, 1.3, -6, -2), (305, 46, 57.2, 6.6, 0.2, 2, 4))):
+    for k, (a, wide, y, high, out, pitch, roll) in enumerate(((0, 40, 58.2, 6.6, 1.0, -5, 4), (46, 34, 57.4, 7.2, 0.3, 3, -3), (133, 38, 58.4, 5.8, 0.9, -4, -5), (180, 36, 57.2, 7.0, 0.4, 4, 3),
+                                                              (227, 34, 58.8, 5.8, 1.3, -6, -2), (313, 38, 57.2, 6.6, 0.2, 2, 4))):
         one = masonry((-wide / 2, wide / 2), (10.4, 13.2), (0, high), 60 + k, 0.34, high=1.95)
         one.verts = [(x, h, z - 11.8) for x, h, z in one.verts]
         s.add(tilt(one, on(a, 11.8 + out, y), a, pitch, roll))
@@ -405,36 +413,52 @@ def hung_tower():
         s.add(tilt(one, on(a, 14.2 + 0.6 * (k % 3), y), a, pitch, roll))
     pick = np.random.default_rng(5)
     for k in range(34):  # single stones, thick near the breaks
-        a, y = pick.choice((62, 118, 240, 298)) + pick.normal(0, 12), pick.uniform(24, 58)
+        a, y = pick.choice((42, 138, 222, 318)) + pick.normal(0, 12), pick.uniform(24, 58)
         w = pick.uniform(0.8, 1.9)
         s.box(on(a, pick.uniform(12.4, 16.6), y), (w * 1.5, w, w * 1.1), aged(), pick.uniform(0, 90), pick.uniform(-25, 25), pick.uniform(-25, 25), 0.88)
     return s
 
 
+def petal(s, a, form, thick, color, rough=0.0, seed=0, n=3):
+    """A piece of a cast bell between two angles: form is (radius, height) from its lip up. Its edges are where it tore."""
+    pick, rows = np.random.default_rng(seed), []
+    for i, (r, y) in enumerate(form):
+        e = [pick.uniform(-1, 1) * rough * (0 < i < len(form) - 1) for _ in (0, 1)]
+        rows.append([(a[0] + e[0] + (a[1] + e[1] - a[0] - e[0]) * k / n, r, y - (pick.uniform(0, rough * 0.25) if i == 0 else 0)) for k in range(n + 1)])
+    pts = [on(t, r - d, y) for d in (0, thick) for row in rows for t, r, y in row]
+    m, half = n + 1, len(form) * (n + 1)
+    faces, cols = [], []
+    for i in range(len(form) - 1):
+        for k in range(n):
+            p = i * m + k
+            faces += [(p, p + 1, p + m + 1, p + m), (half + p + 1, half + p, half + p + m, half + p + m + 1)]
+            cols += [color(i, k), shade(BRONZE, 0.5)]
+        p, q = i * m, i * m + n
+        faces += [(half + p, p, p + m, half + p + m), (q, half + q, half + q + m, q + m)]
+        cols += [BRIGHT if i % 2 else PRONG] * 2
+    for k in range(n):
+        q = (len(form) - 1) * m + k
+        faces += [(k + 1, k, half + k, half + k + 1), (q, q + 1, half + q + 1, half + q)]
+        cols += [BRIGHT, shade(PRONG, 0.8)]
+    return s.poly(pts, faces, cols)
+
+
 def hung_roof():
-    """Lead over oak, with a hole on one side where its rafters show."""
-    s, n = Shape(), 20
-    rows = [(14.6, 0.0), (12.6, 1.15), (10.7, 2.5), (8.8, 4.1), (6.9, 6.0), (4.9, 8.2), (2.9, 10.3), (1.0, 12.0)]
-    pick = np.random.default_rng(9)
-    lathe(s, (0, 0, 0), [(0.05, 1.6), (12.2, -0.5), (12.4, 0.1), (0.05, 10.6)], lambda i, k: shade(WOOD, (0.55, 0.8, 0.5)[i]), n)
-    for i, ((r0, y0), (r1, y1)) in enumerate(zip(rows, rows[1:])):
-        count = max(6, n - 2 * i)
-        for k in range(count):
-            a = 360 * (k + 0.5 * (i % 2)) / count
-            gone = 40 - 5 * i
-            if i < 4 and abs((a - 330 + 180) % 360 - 180) < gone:
-                continue
-            w = 180 / count
-            lift = pick.uniform(0, 0.12)
-            c = mix(tone((LEAD, LEAD, SLATE, GREEN_LEAD)[pick.integers(4)], 0.08), VERDIGRIS, 0.35 * (pick.random() < 0.2))
-            s.hull([on(a + e * w, r, y + d + lift) for e in (-1.02, 1.02) for r, y in ((r0 + 0.35, y0 - 0.2), (r1 - 0.2, y1)) for d in (0, 0.38)], c)
-    for k in range(5):
-        a = 303 + 13.5 * k
-        timber(s, on(a, 14.2, 0.0), on(a, 5.6, 7.0), 0.6, 0.75, shade(WOOD, 0.9), seed=k)
-    for k in range(10):  # feet of the rafters all round
-        a = 36 * k + 6
-        timber(s, on(a, 11.0, -0.3), on(a, 15.2, -0.7), 0.7, 0.8, shade(WOOD, 0.85), seed=k)
-    s.beam((0, 11.6, 0), (0.1, 14.2, 0), 0.34, IRON, 6)
+    """The tower's crown, cast like a bell and burst like one: petals that stand apart, two of them gone, and the horns that held it."""
+    s, pick = Shape(), np.random.default_rng(9)
+    form = [(11.8, 0), (11.2, 1.0), (10.3, 3.2), (9.2, 6.4), (8.6, 9.6), (7.4, 12.8), (5.0, 15.0), (2.4, 15.8)]
+    for k in range(8):
+        a = 45 * k + 22.5
+        if k == 6:
+            continue
+        one, w = Shape(), pick.uniform(0, 1, 8)
+        petal(one, (a - 20.5, a + 20.5), form if k != 3 else form[3:], 0.55, lambda i, j: tone(mix(BRONZE, VERDIGRIS, 0.25 + 0.6 * w[(i + j) % 8] ** 2), 0.05), 3.0, k)  # noqa: B023
+        away = pick.uniform(0.0, 0.5) if k not in (3, 5, 7) else 1.2
+        s.add(tilt(one, on(a, away, pick.uniform(-0.5, 0.5) + (2.2 if k == 3 else 0)), 0, pick.uniform(-3, 3), pick.uniform(-3, 3)))
+    for k in range(4):
+        a = 90 * k + 45
+        s.add(tine([on(a, 6.8, 12.6), on(a, 5.6, 16.4), on(a, 5.2, 20.0), on(a, 6.6, 25.0)], [0.7, 0.75, 0.6, 0.04], PRONG, BRIGHT, 5, worn=0.3))
+    lathe(s, (0, 15.4, 0), [(1.6, -0.5), (6.2, -0.5), (6.5, 0.2), (6.0, 1.0), (2.0, 1.2), (1.6, -0.5)], lambda i, k: PLATE if i != 1 else BRIGHT, 16)
     return s
 
 
@@ -540,7 +564,7 @@ def lectern():
 # ---------------------------------------------------------------- the court
 def shell(a, t, out=0.0):
     """A point of the dome: angle round it, angle up it, and how far outside its inner face."""
-    r, y = VAULT * math.cos(math.radians(t)), CROWN * math.sin(math.radians(t))
+    r, y = VAULT * math.cos(math.radians(t)) + 3.4 * max(0.0, 1 - t / 24) ** 2, CROWN * math.sin(math.radians(t))  # its lip flares
     n = np.array((r / VAULT ** 2, y / CROWN ** 2))
     n /= np.linalg.norm(n)
     return np.array(on(a, r + n[0] * out, SPRING + y + n[1] * out))
@@ -556,42 +580,63 @@ def vault_stone(s, a, t, thick, color, moved=(0, 0, 0), roll=0.0, c=0.3):
     for i, face_ in enumerate(one.faces):  # what looks down and in lies in its own shadow
         p = np.mean([one.verts[j] for j in face_], 0)
         if np.dot(p, mid - np.array((0, SPRING - 6, 0))) < 0:
-            one.colors[i] = shade(color, 0.72)
+            one.colors[i] = shade(color, 0.5)
     v = Shape._set(one.verts, (0, 0, 0), 0, roll * 0.7, roll)
     one.verts = [tuple(p + mid + np.array(moved)) for p in v]
     return s.add(one)
 
 
+def fang(s, a, t0, t1, away=(0, 0, 0), roll=0.0, tips=(False, False)):
+    """A piece of one of the shell's eight fangs, from t0 up to t1. An end that is a tip runs out to a point; any other was broken."""
+    one, cut = Shape(), ((0, 3.3), (0.75, 2.2), (1, 0.4), (0.7, -0.9), (-0.7, -0.9), (-1, 0.4), (-0.75, 2.2))
+    ts = np.linspace(t0, t1, max(3, round((t1 - t0) / 9) + 1))
+    n, m, pts = len(cut), len(ts), []
+    for i, t in enumerate(ts):
+        k = 0.06 if (i == 0 and tips[0]) or (i == m - 1 and tips[1]) else 1.0
+        for u, v in cut:
+            half = math.degrees(1.75 * k / (VAULT * math.cos(math.radians(t))))
+            pts.append(shell(a + u * half, t + (0 if k < 1 else (i in (0, m - 1)) * 1.6 * u), 0.9 + (v - 0.9) * k))
+    look = (1.1, 0.88, 0.7, 0.52, 0.7, 0.92, 1.16)
+    mid = np.mean(pts, 0)
+    faces = [(i * n + k, i * n + (k + 1) % n, i * n + n + (k + 1) % n, i * n + n + k) for i in range(m - 1) for k in range(n)]
+    cols = [shade(BRIGHT if (i == 0 and tips[0]) else mix(PRONG, VERDIGRIS, 0.35 * ((i * 5 + int(a)) % 3 == 0)), look[k]) for i in range(m - 1) for k in range(n)]
+    one.poly([p - mid for p in pts], [*faces, tuple(range(n))[::-1], tuple(range((m - 1) * n, m * n))], [*cols, BRIGHT, BRIGHT])
+    v = Shape._set(one.verts, (0, 0, 0), 0, roll * 0.7, roll)
+    one.verts = [tuple(p + mid + np.array(away)) for p in v]
+    return s.add(one)
+
+
 def vault(torn):
-    """The hall that stood on the square fell, and its dome never came down. Eight ribs and the stones between them, a hand apart, and on the
-    side `torn` flung wide. Two meshes: the ribs, and what lay between. y = 0 is the square."""
+    """The great bell that burst over the square, and never came down. Eight fangs and the plates between them, a hand apart, and on the side
+    `torn` flung wide. Two meshes: the fangs, and what lay between. y = 0 is the square."""
     ribs, web, pick = Shape(), Shape(), np.random.default_rng(61)
     top = math.degrees(math.acos(EYE / VAULT))
     wound = lambda a: max(0.0, 1 - abs((a - torn + 180) % 360 - 180) / 62)  # noqa: E731
     for k in range(8):
         a, w = 45 * k + 22.5, wound(45 * k + 22.5)
-        cuts = np.linspace(0, top - 2, 10)
-        for i, (t0, t1) in enumerate(zip(cuts, cuts[1:])):
-            half = math.degrees(1.9 / (VAULT * math.cos(math.radians((t0 + t1) / 2))))
-            q = w * max(0, 1 - i / 7)
-            if q > 0.55 and i % 3 == 1:
-                continue
-            away = np.array(on(a, 1)) * q * pick.uniform(3, 9) + (0, -q * pick.uniform(0, 5), 0) + pick.uniform(-1.6, 1.6, 3) * q
-            vault_stone(ribs, (a - half, a + half), (t0 + 0.5, t1 - 0.5), 3.4, tone((mix(PALE, METAL, 0.3), mix(WALLS[2], METAL, 0.25))[i % 2], 0.07), away, q * pick.uniform(-35, 35), 0.4)
-    rows = np.linspace(4, top - 3, 8)
+        if w < 0.3:
+            fang(ribs, a, -5, top - 1, tips=(True, False))
+            continue
+        for t0, t1, out, down in ((-3, 16, 1.0, 1.0), (22, 40, 0.55, 0.5), (45, top - 1, 0.0, 0.0)):
+            away = np.array(on(a, 1)) * w * 8 * out + (0, -w * 4 * down, 0)
+            fang(ribs, a, t0, t1, away, w * out * pick.uniform(18, 34) * pick.choice((-1, 1)), (t0 < 0, False))
+    rows = np.linspace(1, top - 3, 8)
+    streak = pick.uniform(0, 1, 40)
     for i, (t0, t1) in enumerate(zip(rows, rows[1:])):
         r = VAULT * math.cos(math.radians((t0 + t1) / 2))
-        rib = math.degrees(2.2 / r)
+        rib = math.degrees(2.1 / r)
         for k in range(8):
             a0, a1 = 45 * k + 22.5 + rib, 45 * k + 67.5 - rib
-            n = max(1, round(math.radians(a1 - a0) * r / 4.6))
+            n = max(1, round(math.radians(a1 - a0) * r / 6.2))
             for j in range(n):
                 p, q = a0 + (a1 - a0) * j / n, a0 + (a1 - a0) * (j + 1) / n
-                w, e = wound((p + q) / 2), math.degrees(0.16 / r)
-                if pick.random() < 0.1 + 0.75 * w + 0.2 * (i == 0):
+                w, e = wound((p + q) / 2), math.degrees(0.12 / r)
+                if pick.random() < 0.05 + 0.6 * w + 0.12 * (i == 0):
                     continue
-                away = np.array(on((p + q) / 2, 1)) * w * pick.uniform(2, 11) + (0, pick.uniform(-0.5, 0.35) - w * pick.uniform(0, 6), 0)
-                vault_stone(web, (p + e, q - e), (t0 + 0.4, t1 - 0.4), pick.uniform(1.3, 2.0), aged(9), away, w * pick.uniform(-40, 40) + pick.uniform(-2, 2), 0.25)
+                away = np.array(on((p + q) / 2, 1)) * (w * pick.uniform(2, 11) + pick.uniform(-0.3, 0.5)) + (0, pick.uniform(-0.3, 0.3) - w * pick.uniform(0, 6), 0)
+                green = 0.2 + 0.7 * streak[int((p + q) / 2 % 360 / 9)] ** 1.5
+                c = tone(BRIGHT, 0.08) if i == 0 else tone(mix(BRONZE, VERDIGRIS, green), 0.08)
+                vault_stone(web, (p + e, q - e), (t0 + 0.25, t1 - 0.25), 1.5 if i == 0 else pick.uniform(0.7, 1.0), c, away, w * pick.uniform(-40, 40) + pick.uniform(-2, 2), 0.18)
     # the ring at the crown, in bronze, and the chains that the bell hangs by
     y = SPRING + CROWN * math.sin(math.radians(top))
     lathe(ribs, (0, y, 0), [(EYE - 1.2, -0.7), (EYE + 1.0, -0.7), (EYE + 1.3, 0.2), (EYE + 0.9, 1.5), (EYE - 0.8, 1.7), (EYE - 1.3, 0.8), (EYE - 1.2, -0.7)], lambda i, k: mix(BRONZE, VERDIGRIS, pick.uniform(0.1, 0.7)), 24)
@@ -601,21 +646,18 @@ def vault(torn):
 
 
 def vault_foot(high, seed):
-    """What is left of a pier that carried the dome: a stump of great stones, broken off, the last ones still over it. Cover for one or two."""
+    """What is left of a claw that bore the great bell: a stump of bronze out of a block of black stone, leaning in. Cover for one or two."""
     s, pick = Shape(), np.random.default_rng(seed)
-    s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((-3, 3.2), (1.1, 3.1), (1.5, 2.8))], shade(aged(1), 0.85))
-    y, w = 1.45, 2.55
-    while y < high:
-        h = pick.uniform(1.7, 2.2)
-        for x in (-1, 1):
-            for z in (-1, 1):
-                if y + h > high and pick.random() < 0.4:
-                    continue
-                a, b = w * pick.uniform(0.98, 1.06), 0.06
-                s.hull([(x * p, y + q, z * r) for p, r in ((b, b), (a, b), (b, a), (a - 0.3, a - 0.3), (a, a - 0.5), (a - 0.5, a)) for q in (0.04, h - 0.05)], aged(y))
-        y, w = y + h, w - 0.07
-    for k in range(5):  # the next stones up: they know where they belong
-        stone(s, on(72 * k + pick.uniform(-20, 20), pick.uniform(0.6, 2.2), y + 0.5 + 0.75 * k + pick.uniform(0, 0.3)), (pick.uniform(1.0, 2.0), pick.uniform(0.7, 1.2), pick.uniform(1.0, 1.7)), aged(9), pick, 9, pick.uniform(0, 90), 0.4)
+    s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((-3, 3.2), (1.0, 3.1), (1.5, 2.7))], WALLS[3])
+    s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((1.5, 2.45), (2.5, 2.3), (2.9, 2.0))], PLATE)
+    whole = high > 6
+    path = [(0, 2.4, 0.3), (0, 0.45 * high, 0.7), (0, 0.8 * high, 0.1), (0, 1.12 * high, -1.4), (0, 1.35 * high, -3.0)][: 5 if whole else 3]
+    s.add(tine(path, [1.95, 1.8, 1.45, 0.9, 0.05][: len(path)], mix(PRONG, VERDIGRIS, 0.12), BRIGHT, 7, worn=0.25 if whole else 0.12))
+    y = 0.42 * high
+    lathe(s, (0, y, 0.68), [(1.7, 0), (2.15, 0), (2.15, 0.7), (1.7, 0.7)], PLATE, 7)
+    for k in range(3):  # splinters of it, that know where they belong
+        if not whole:
+            s.add(tilt(Shape().hull([(0, 1.4, 0), (0.6, -0.4, 0.2), (-0.5, -0.5, 0.3), (0.1, -0.7, -0.5)], PRONG), (pick.uniform(-0.8, 0.8), 1.15 * high + 1.5 * k, -0.4 - 0.7 * k), 100 * k, 12, -15))
     return s
 
 
@@ -740,15 +782,19 @@ def breach_stones():
 
 
 def pillar(s, p, y0, y1, half, cap=True, dark=0.86):
-    """A battered post in a wall, with a cap of one stone; p is where it stands (x, z), y0 is below the ground."""
+    """A post in a wall, black stone under a cap of bronze that ends in a point; p is where it stands (x, z), y0 is below the ground."""
     x, z = p
-    n = max(2, round((y1 - y0) / 2.6))
+    n = max(2, round((y1 - y0) / 3.4))
     for k in range(n):
         a, b = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n - 0.06
         w = [half * (1.18 - 0.18 * q / n) * rng.uniform(0.98, 1.03) for q in (k, k + 1)]
-        s.hull([(x + e * q, y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((a, w[0]), (b, w[1]))], shade(mix(aged(b - y1 + 6), EARTH, 0.4), dark * 1.05))
+        s.hull([(x + e * q, y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((a, w[0]), (b, w[1]))], shade(aged(b - y1 + 6), dark))
     if cap:
-        s.hull([(x + e * q, y1 + y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((0, half * 1.12), (0.3, half * 1.22), (0.75, half * 1.1), (1.25, half * 0.35))], tone(COPING, 0.06))
+        s.hull([(x + e * q, y1 + y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((0, half * 1.12), (0.3, half * 1.2), (0.7, half * 0.95))], PLATE)
+        if half > 1.6:  # only a gate's posts carry a spike
+            s.add(tine([(x, y1 + 0.5, z), (x, y1 + 2.0, z), (x, y1 + 5.4, z)], [half * 0.5, half * 0.42, 0.04], PRONG, BRIGHT, 5, worn=0.3))
+        else:
+            s.hull([(x + e * q, y1 + y, z + f * q) for e in (-1, 1) for f in (-1, 1) for y, q in ((0.7, half * 0.8), (1.15, half * 0.3))], tone(PRONG, 0.06))
 
 
 def wall_run(s, line, land, high, base, wide=(1.75, 1.0), torn=False):
@@ -773,7 +819,7 @@ def wall_run(s, line, land, high, base, wide=(1.75, 1.0), torn=False):
             spots = [land(*(p + (q - p) * u + n * w)) for u in (0, 0.5, 1) for w in (-1.6, 1.6)]
             low, top = min(spots) - 1.6, max(spots[2:4]) + high + rng.uniform(-0.25, 0.25)
             at = lambda u, y, w: tuple(np.array((p[0] + (q[0] - p[0]) * u + n[0] * w, y, p[1] + (q[1] - p[1]) * u + n[1] * w)) - base)  # noqa: E731, B023
-            s.hull([at(u, y, e * w) for u in (0, 1) for e in (-1, 1) for y, w in ((low, wide[0]), (top, wide[1]))], shade(mix(aged(3), EARTH, 0.35), 0.58))
+            s.hull([at(u, y, e * w) for u in (0, 1) for e in (-1, 1) for y, w in ((low, wide[0]), (top, wide[1]))], shade(mix(aged(3), WALLS[3], 0.5), 0.66))
             long = np.linalg.norm(q - p)
             lean_ = lambda y: wide[0] + (wide[1] - wide[0]) * (y - low) / (top - low)  # noqa: E731, B023
             share = np.cumsum([0, *((0.42, 0.33, 0.25) if high > 4.4 else (0.58, 0.42) if high > 2.8 else (1.0,))])
@@ -786,12 +832,12 @@ def wall_run(s, line, land, high, base, wide=(1.75, 1.0), torn=False):
                     for u0, u1 in zip(cuts, cuts[1:]):
                         if (u1 - u0) * long < 0.7:
                             continue
-                        c, d, g = shade(mix(aged(row * 1.6 + 1), EARTH, 0.3 - 0.06 * row), YARD), rng.uniform(0.12, 0.42), 0.2 / long
+                        c, d, g = shade(mix(aged(row * 1.6 + 1), WALLS[3], 0.34 - 0.08 * row), YARD), rng.uniform(0.12, 0.42), 0.2 / long
                         y0, y1 = top - high - 0.5 + (high + 0.4) * h0 + 0.05, top - high - 0.5 + (high + 0.4) * h1 - 0.05
                         pts = [at(u0 + 0.05 / long, y0, e * (lean_(y0) - 0.1)), at(u1 - 0.05 / long, y0, e * (lean_(y0) - 0.1)), at(u1 - 0.05 / long, y1, e * (lean_(y1) - 0.1)), at(u0 + 0.05 / long, y1, e * (lean_(y1) - 0.1)),
                                at(u0 + g, y0 + 0.2, e * (lean_(y0) + d)), at(u1 - g, y0 + 0.2, e * (lean_(y0) + d)), at(u1 - g, y1 - 0.2, e * (lean_(y1) + d)), at(u0 + g, y1 - 0.2, e * (lean_(y1) + d))]
                         faces = [(4, 5, 6, 7), (3, 7, 6, 2), (0, 4, 7, 3), (5, 1, 2, 6)]
-                        s.poly(pts, faces if e < 0 else [f_[::-1] for f_ in faces], [c, shade(c, 1.12), shade(c, 0.93), shade(c, 0.93)])
+                        s.poly(pts, faces if e > 0 else [f_[::-1] for f_ in faces], [c, shade(c, 1.12), shade(c, 0.93), shade(c, 0.93)])
             if torn:  # the last stones, loose on its broken top
                 for u in (0.3, 0.72)[: 1 + int(rng.random() < 0.5)]:
                     x, y, z = at(u, top - 0.15, 0)
@@ -800,7 +846,7 @@ def wall_run(s, line, land, high, base, wide=(1.75, 1.0), torn=False):
             m = max(1, round(long / 3.9))
             for j in range(m):  # copings
                 u0, u1, up = (j + 0.02) / m, (j + 0.98) / m, rng.uniform(-0.1, 0.16)
-                s.hull([at(u, top + y_ + up, e * w) for u in (u0, u1) for e in (-1, 1) for y_, w in ((-0.2, wide[1] + 0.35), (0.3, wide[1] + 0.45), (0.75, wide[1] - 0.45))], tone(mix(COPING, STONE, rng.uniform(0, 0.25)), 0.06))
+                s.hull([at(u, top + y_ + up, e * w) for u in (u0, u1) for e in (-1, 1) for y_, w in ((-0.2, wide[1] + 0.3), (0.2, wide[1] + 0.4), (0.95, 0.16))], tone(mix(COPING, PLATE, 0.75 * (j % 2)), 0.06))
 
 
 def along(line, step):
@@ -822,11 +868,11 @@ def yard_wall(s, line, land, kind, high, base, clear):
         wall_run(s, line, land, 2.2, base, (1.6, 1.15))
         for p, q, t in along(line, 6.2):
             up = lambda w, h: (w[0] - o[0], land(*w) - o[1] + h, w[1] - o[2])  # noqa: E731
-            s.beam(up(p, 1.0), up(p, high), 1.05, tone(shade(WOOD, 0.8), 0.08), 4)
+            s.beam(up(p, 1.0), up(p, high), 0.95, tone(PLATE, 0.08), 4)
             x, y, z = up(p, high)
-            s.hull([(x + e * w, y + h, z + f * w) for e in (-1, 1) for f in (-1, 1) for h, w in ((0, 0.72), (0.3, 0.72), (0.65, 0.2))], tone(shade(WOOD, 0.62), 0.06))
+            s.hull([(x + e * w, y + h, z + f * w) for e in (-1, 1) for f in (-1, 1) for h, w in ((0, 0.62), (0.3, 0.62), (2.2, 0.04))], tone(PRONG, 0.06))
             for h in (3.35, high - 0.55):
-                s.beam(up(p, h), up(q, h), 0.72, tone(shade(WOOD, 1.12), 0.1), 4)
+                s.beam(up(p, h), up(q, h), 0.6, tone(PRONG, 0.08), 4)
     elif kind == "TERRACE":  # broad and low, held up by buttresses, with a top to sit on
         wall_run(s, line, land, high, base, (2.3, 1.6))
         for p, q, t in along(line, 7.0):
@@ -1163,6 +1209,48 @@ def court():
     return s
 
 
+def shard(tops, wide, r, seed):
+    """A piece of the great bell where it struck: curved plate stood on its edge in the ground, green where the rain runs and bright where it
+    tore. Cover for whoever is behind it. tops are the heights along its torn edge; its hollow side is -Z. y = 0 is the ground."""
+    s, pick, n, thick = Shape(), np.random.default_rng(seed), len(tops) - 1, 0.95
+    lean_ = [pick.uniform(-0.25, 0.25) for _ in tops]
+    ribs = []
+    for k, top in enumerate(tops):
+        u = -wide + 2 * wide * k / n + lean_[k]
+        rows = [(-3.0, 0.0), (0.3 * top + 0.4, 0.0), (0.3 * top + 0.6, 0.42), (0.3 * top + 1.3, 0.42), (0.3 * top + 1.5, 0.0), (0.66 * top + 0.6, -0.15), (top, -0.5)]
+        ribs.append([(u, y, out) for y, out in rows])
+    m = len(ribs[0])
+    at = lambda u, y, q: (math.sin(u / r) * (r + q), y, math.cos(u / r) * (r + q) - r)  # noqa: E731
+    pts = [at(u, y, q) for rib in ribs for u, y, q in rib] + [at(u, y, -thick) for rib in ribs for u, y, _ in rib]
+    faces, cols, h = [], [], m * (n + 1)
+    for k in range(n):
+        green = pick.uniform(0.15, 1.0)
+        for i in range(m - 1):
+            a, b = k * m + i, (k + 1) * m + i
+            faces += [(a, b, b + 1, a + 1), (h + b, h + a, h + a + 1, h + b + 1)]
+            cols += [tone(BRIGHT if i == 2 else PRONG if i in (1, 3) else mix(BRONZE, VERDIGRIS, green * (1 - 0.08 * i)), 0.07), shade(BRONZE, pick.uniform(0.55, 0.72))]
+        a, b = k * m + m - 1, (k + 1) * m + m - 1
+        faces.append((a, b, h + b, h + a))
+        cols.append(BRIGHT)
+    for i in range(m - 1):
+        a, b = i, n * m + i
+        faces += [(h + a, a, a + 1, h + a + 1), (b, h + b, h + b + 1, b + 1)]
+        cols += [BRIGHT] * 2
+    s.poly(pts, faces, cols)
+    tilt(s, (0, 0, 0), 0, 9, 4)
+    for k in range(9):  # what it threw up
+        x, w = pick.uniform(-1.05, 1.05) * wide, pick.uniform(1.0, 2.6)
+        s.rock((x, 0.1, (math.cos(x / r) - 1) * r + pick.choice((-1, 1)) * pick.uniform(0.9, 2.4)), (w * 1.3, w, w), aged(4), k + seed * 10, 9)
+    return s
+
+
+SHARDS = (  # the torn edge, half the width and the bend of each piece
+    ((4.5, 7.2, 6.1, 10.8, 9.2, 13.8, 8.6, 9.9, 5.2), 7.2, 20),
+    ((5.0, 8.4, 12.6, 11.2, 17.6, 12.0, 6.4), 5.2, 24),
+    ((3.2, 6.8, 5.0, 6.2, 4.6, 7.6, 5.4, 4.4, 2.6), 8.8, 22),
+)
+
+
 def bench():
     """A long stone on two short ones; faces +Z."""
     s, r = Shape(), np.random.default_rng(3)
@@ -1174,29 +1262,21 @@ def bench():
 
 # ---------------------------------------------------------------- what the bells hold
 def bell_gallows():
-    """A resonator hung low on oak that could carry four of it. Sixteen studs clear between the feet; what it holds is another mesh."""
+    """A resonator slung low between four horns that close over it. Sixteen studs clear between the feet; what it holds is another mesh."""
     s, r = Shape(), np.random.default_rng(8)
     s.add(tilt(resonator(4.6, 7.0, 20, 6), (0, 13.4, 0)))
     for x in (-1, 1):
         for z in (-1, 1):
-            foot, head = (x * 9.6, 0.4, z * 3.4), (x * 7.4, 16.6, z * 0.75)
-            for y, high, wide in ((-3.6, 5.0, 4.4), (-0.35, 1.9, 3.3)):
-                s.box((x * 9.7, y, z * 3.5), (wide, high, wide * 0.94), aged(1 + y + high / 2), r.uniform(-3, 3), top=0.84)
-            timber(s, foot, head, 1.45, 1.45, WOOD, 0.2, int(x + 3 * z + 9))
-            strap(s, foot, head, 0.1, 1.5, 1.5, 0.8)
-            strap(s, foot, head, 0.9, 1.4, 1.4, 0.7)
-        timber(s, (x * 8.85, 5.6, -3.2), (x * 8.85, 5.6, 3.2), 0.9, 1.1, shade(WOOD, 0.9), seed=3)
-        timber(s, (x * 8.0, 11.0, 0), (x * 4.4, 16.4, 0), 1.0, 1.0, shade(WOOD, 0.88), seed=5)
-    a, b = (-10.8, 17.3, 0), (10.8, 17.5, 0)
-    timber(s, a, b, 2.1, 2.3, WOOD, 0.3, 1)
-    timber(s, (-9.2, 19.0, 0), (9.0, 19.1, 0), 1.5, 1.2, shade(WOOD, 0.86), 0.1, 2)
-    for t in (0.16, 0.4, 0.6, 0.84):
-        strap(s, a, b, t, 2.1, 2.5, 0.7)
+            for y, high, wide in ((-3.6, 5.0, 4.2), (-0.35, 1.5, 3.2)):
+                s.box((x * 9.9, y, z * 3.4), (wide, high, wide * 0.94), (WALLS[3], PLATE)[high < 2], r.uniform(-3, 3), top=0.84)
+            s.add(tine([(x * 9.9, 0.2, z * 3.4), (x * 10.7, 4.5, z * 3.3), (x * 10.2, 9.5, z * 2.7), (x * 7.4, 14.8, z * 1.9), (x * 3.6, 18.6, z * 1.25), (x * 1.5, 24.0, z * 0.8)], [1.05, 1.1, 1.0, 0.85, 0.68, 0.04], PRONG, BRIGHT, 6, steps=4, worn=0.24))
+        s.hull([(x * u, y, z) for z in (-2.7, 2.7) for u, y in ((9.75, 9.0), (10.75, 9.0), (10.6, 10.0), (9.6, 10.0))], PLATE)
+        s.hull([(x * u, y, z) for z in (-1.5, 1.5) for u, y in ((3.0, 17.5), (5.2, 17.5), (4.6, 19.3), (2.6, 19.3))], PLATE)
+    s.hull([(x, y, z) for x in (-4.6, 4.6) for y in (17.7, 19.0) for z in (-0.75, 0.75)], shade(PLATE, 1.2))
     for x in (-1.5, 1.5):
-        s.beam((x, 19.8, 0.95), (x * 0.4, 14.0, 0.35), 0.34, IRON, 6).beam((x, 19.8, -0.95), (x * 0.4, 14.0, -0.35), 0.34, IRON, 6)
-        s.box((x, 19.8, 0), (0.6, 0.3, 2.5), IRON)
-    for z in (-1.0, 1.0):  # lead over the end of the grain
-        s.hull([(x, y, z * e) for x in (-10.0, 10.0) for y, e in ((19.75, 1.2), (20.25, 0.02), (19.55, 0.02), (19.6, 1.25))], tone(LEAD))
+        for z in (-1, 1):
+            s.beam((x, 19.2, 0.9 * z), (x * 0.4, 14.0, 0.35 * z), 0.34, IRON, 6)
+        s.box((x, 19.2, 0), (0.7, 0.4, 2.3), BRIGHT)
     return s
 
 
@@ -1211,15 +1291,15 @@ def held_stone():
 
 
 def lamp():
-    """A squat pillar of battered stone with a light in its head. The capstone hangs over the flame and touches nothing. The light is its own mesh,
-    at (0, LAMP, 0)."""
-    s, pick = Shape(), np.random.default_rng(2)
-    for y0, y1, a, b in ((-2.5, 0.9, 1.65, 1.55), (0.9, 2.5, 1.3, 1.22), (2.55, 4.1, 1.2, 1.12), (4.15, 5.6, 1.1, 1.02), (5.6, 6.2, 1.45, 1.5)):
-        s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((y0, a), (y1 - 0.15, b), (y1, b - 0.15))], aged(1 + y0))
-    for x in (-0.95, 0.95):
-        for z in (-0.95, 0.95):
-            s.beam((x, 6.15, z), (x * 0.92, 8.0, z * 0.92), 0.22, IRON, 4)
-    s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((8.3, 1.25), (8.55, 1.4), (9.6, 1.3), (10.2, 0.85))], mix(tone(WALLS[3], 0.05), EARTH, 0.15))
+    """A tuning fork as tall as two men on a block of black stone, with a light between its prongs that touches neither. The light is its own
+    mesh, at (0, LAMP, 0)."""
+    s = Shape()
+    for y0, y1, a, b, c in ((-2.5, 0.8, 1.6, 1.5, WALLS[3]), (0.8, 1.7, 1.25, 0.9, PLATE)):
+        s.hull([(x * w, y, z * w) for x in (-1, 1) for z in (-1, 1) for y, w in ((y0, a), (y1 - 0.15, b), (y1, b - 0.15))], c)
+    s.add(tine([(0, 1.5, 0), (0, 3.0, 0), (0, 4.6, 0)], [0.55, 0.42, 0.62], PRONG, PRONG, 6, worn=0))
+    for q in (-1, 1):
+        s.add(tine([(0, 4.4, 0), (q * 0.95, 4.9, 0), (q * 1.25, 6.2, 0), (q * 1.15, 8.6, 0), (q * 1.55, 11.4, 0)], [0.55, 0.5, 0.42, 0.36, 0.03], PRONG, BRIGHT, 5, steps=3, worn=0.32))
+    lathe(s, (0, 3.4, 0), [(0.4, 0), (0.75, 0.1), (0.75, 0.45), (0.4, 0.55)], PLATE, 7)
     return s
 
 
@@ -1406,7 +1486,7 @@ def raise_tower(kit, v):
         put("BW_HALL_SLIT_GLOW", yaw=45 * n)
         if n in (3, 4, 5):
             put("BW_HALL_SEAT", yaw=45 * n)
-    for a in (-67.5, -112.5, -157.5, 157.5):
+    for a in (-60, -120, -157.5, 157.5):
         put("BW_HALL_BUTTRESS", yaw=a)
     for a, mesh in ((-41, "LOW"), (0, "LOW"), (41, "LOW"), (222, "LOW"), (182, "HIGH")):  # open at 112 to 160, where the stair comes in
         put(f"BW_STUB_{mesh}", yaw=a)
@@ -1579,6 +1659,23 @@ def main():
     for name, make in dict(SHED=shed, STOCK=stock, OVEN=oven, WELL=well).items():
         kit.mesh(f"BW_{name}", make())
     yards.furnish(kit, ("BW_SHED", "BW_STOCK", "BW_OVEN", "BW_WELL"))
+
+    # Pieces of the great bell, where they fell on open grass: cover on ground that had none. None stands near a way, a door or a wall.
+    for n, form in enumerate(SHARDS):
+        kit.mesh(f"BW_SHARD_{n + 1}", shard(*form, 90 + n))
+    cloud = []
+    for p in kit.placements:
+        a, w = math.radians(p["yaw"]), np.array([(c.co.x, c.co.z, -c.co.y) for c in kit.meshes[p["mesh"]]["object"].data.vertices[:]][::3]) * p["scale"]
+        cloud.append(np.column_stack([w[:, 0] * math.cos(a) + w[:, 2] * math.sin(a) + p["at"][0], -w[:, 0] * math.sin(a) + w[:, 2] * math.cos(a) + p["at"][2]]))
+    cloud, pick, shards = np.concatenate(cloud), np.random.default_rng(12), []
+    spots_ = [m + np.array(on(a, r))[[0, 2]] for r in np.arange(48, 190, 6) for a in np.arange(0, 360, 300 / r)]
+    for p in pick.permutation(np.array(spots_)):
+        if len(shards) < 11 and v.free(p, 8) and np.ptp(level(p, 7)) < 3.2 and np.hypot(*(cloud - p).T).min() > 9.5 and all(np.hypot(*(p - q)) > 34 for q in shards):
+            yaw = math.degrees(math.atan2(*(p - m))) + pick.uniform(-35, 35)  # its hollow side towards the square it came from
+            kit.place(f"BW_SHARD_{len(shards) % 3 + 1}", *p, yaw, y=min(level(p, 5)) + 0.1)
+            shards.append(p)
+            v.take(p, 9)
+    print("SHARDS", [np.round(p).tolist() for p in shards], flush=True)
 
     # A few heavy lamps where ways meet and by the doors off them.
     kit.mesh("BW_LAMP", lamp())

@@ -26,7 +26,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   with two tunnels, three gates, four faster PvP routes** (`WORLD_FRAMEWORK.md` §2, "The castle"). **Session 269 put square, upper city and castle on one
   line, the lower wall round all of it, the two colour schemes in one family, and the houses in street fronts on shared foundations** (same section, "X, Y, Z"; waiting for
   the owner's walk; violet grass inside the wall stays, owner 2026-12-29). **Walkways are level and lead up to every door in all eight towns, and Wayhaven's water moves
-  (2026-12-29); the map outside the towns stays as it is for now (owner); moving sea and rivers are on since the owner's yes.** **All eight towns had a second pass with paved streets (Session 270); in the five towns tested with game collision every door can be reached.** The other seven towns are
+  (2026-12-29); the map outside the towns stays as it is for now (owner); moving sea and rivers are on since the owner's yes.** **All eight towns had a second pass with paved streets (Session 270); Bellmeadow was then remade in bell metal (Session 271, waiting for the owner's look); in the five towns tested with game collision every door can be reached.** The other seven towns are
   **modelled, waiting for the owner's walk**: all lost their first, cartoon-like shapes on 2026-12-25 (owner: "Don't actually do the bikini
   bottom"), and no layout but Wayhaven's is approved. Detail to reach: the sample `props/city_wayhaven_garden.py`, and for buildings
   Wayhaven's smithy (`props/city_wayhaven_smithy.py`). **Players will all be 5 studs tall (owner, 2026-12-25). All of Wayhaven is sized for that, restyled, and split into an outer town and an inner kingdom on a cliff (2026-12-28, Session 267,

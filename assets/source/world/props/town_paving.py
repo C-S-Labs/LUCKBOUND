@@ -24,7 +24,7 @@ SNOW = 0xD9E2EC
 # way: how the stones lie. deep and wide: one stone, along and across the street. hole: the round piece in the middle of the square that the town's works
 # set already lays. gone: share of stones missing. bed: what shows between them. kerb: edge stones, None for none.
 STYLES = {
-    "bellmeadow": dict(tag="BP", way="flags", deep=5.2, wide=5.2, hole=33.0, gone=0.03, bed=0x55583F, tones=(0x8B8D80, 0x7F8480, 0x9C9682, 0x747A74), odd=0x64704A, kerb=0x8E8C7C),
+    "bellmeadow": dict(tag="BP", way="flags", deep=5.2, wide=5.2, hole=33.0, gone=0.03, bed=0x3A3E38, tones=(0x74727A, 0x666A73, 0x83796F, 0x5B606A), odd=0x7A6242, kerb=0x474C57),
     "reedwick": dict(tag="RP", way="planks", deep=1.55, wide=8.5, hole=32.5, gone=0.03, bed=0x231F19, tones=(0x5B4835, 0x66523D, 0x4C3D2F, 0x6B5E49), odd=0x4A5236, kerb=0x3F3226),
     "tideharbor": dict(tag="TP", way="courses", deep=2.9, wide=4.4, hole=0.0, gone=0.012, bed=0x333A40, tones=(0x7B8286, 0x6C757B, 0x8A8B84, 0x5F6A72), odd=0x54665F, kerb=0x8F928E, rail=0x3A3634),
     "saffron_wells": dict(tag="SP", way="courses", deep=3.7, wide=3.9, hole=32.0, gone=0.02, bed=0xB08A5A, tones=(0xCDB083, 0xBE9A6C, 0xD6BE90, 0xB98C62), odd=0xC9A15E, kerb=0xC9AC80, band=0x9A5A40),

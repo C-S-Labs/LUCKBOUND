@@ -1,10 +1,11 @@
 """Bellmeadow's thirty lots: eighteen homes, five shops, three workshops, three stores and the inn.
 
-A quiet hill town of old stone under lead, slate and green bronze, kept like a monastery. Sound holds weight up here, and nobody remarks
-on it: the roof of a hall lies a little above its walls with slack chains between them, the upper storey of a tower house stands clear of
-the lower one, and a slab hangs in the air under each great bell. Four homes: LOW (broad, under a loose roof), GABLE (its end to the
-street, a lower wing and a bell in the yard), TALL (the parted tower) and LONG, which can be entered. Shops, workshops, stores, the inn and
-LONG homes stand in one hall shell of separate walls, drawn 36 wide and scaled, so that a way in always lies between meshes.
+A town that rang itself apart and was put back by the same note. Its roofs are bells: flared, cast in dark metal, cracked. Bronze tuning
+forks crown them, organ pipes stand where a chimney would, and fins of metal hold the corners. Sound holds weight up here, and nobody remarks
+on it: the upper storey of a tower house stands clear of the lower one, and a slab hangs in the air under each great bell. Four homes: LOW
+(broad, under a long bell), GABLE (its end to the street, a lower wing), TALL (the parted tower) and LONG, which can be entered. Shops,
+workshops, stores, the inn and LONG homes stand in one hall shell of separate walls, drawn 36 wide and scaled, so that a way in always lies
+between meshes.
 
 Hall axes: y = 0 is the floor, the front line is z = FRONT, +Z the street. Where all stand comes from continent/bellmeadow.json. The
 terrace under each lot reaches deep, because some lots fall 14 studs from side to side. The town's works: city_bellmeadow_works.py.
@@ -15,30 +16,31 @@ import numpy as np
 import fittings as ft
 from palettes import TOWNS, WARM
 from prop_tools import ROOT, Set, Shape, ground, turn
-from sculpt_tools import mix
+from sculpt_tools import mix, tine
 from town_wayhaven import lathe, shade
 
 T = TOWNS["bellmeadow"]
 PALE, FOOT, STONE, METAL, DEEP, WOOD, LIGHT = (T[k] for k in ("PALE", "FOOT", "STONE", "METAL", "DEEP", "WOOD", "LIGHT"))
 CREAM, MINT, LILAC, BLUSH = T["WALLS"]
-GREEN, BLUE, TEAL, VIOLET = (shade(c, 0.86) for c in T["ROOFS"])  # dark, so that they stand apart from every wall
+GREEN, BLUE, TEAL, VIOLET = 0x3F7264, 0x343B49, 0x27504F, 0x7D5630  # cast metal: green with age, black, sea-dark, raw bronze
 CORAL, CORAL2 = T["ACCENT"]
 BRASS2, LEAF, SOIL, STRAW, TURF = shade(METAL, 0.78), 0x52644A, 0x4E4534, 0x978761, 0x68774F
-BRONZE, IRON, LEAD, HEATHER = 0x3E4B40, 0x3A3D40, shade(BLUE, 0.92), 0x716B86
-BASE, DRESSED = mix(STONE, 0x5A4A38, 0.42), mix(CREAM, STONE, 0.3)  # what goes into the ground, and what a mason has worked
-GABLE_END = shade(WOOD, 1.3)  # boards close the roofs' ends, whatever the wall under them is
+BRONZE, IRON, LEAD, HEATHER = 0x3E4B40, 0x2C3036, 0x3B4354, 0x716B86
+BASE, DRESSED = 0x3F444C, mix(CREAM, STONE, 0.3)  # what goes into the ground, and what a mason has worked
+PRONG, BRIGHT, PLATE = 0x96703A, 0xDDB868, 0x31353F  # forks and pipes, their worn edges, and the plates that armour a wall
+GABLE_END = 0x2A2D34  # the dark behind the pipes that close a roof's end
 
 
 def _family(body, stone, dressed, green=TEAL):
     """The colours that one neighbourhood builds with, under the names the builders use."""
-    return dict(CREAM=body, MINT=shade(body, 0.92), LILAC=shade(body, 0.96), BLUSH=shade(body, 1.05), STONE=stone, BASE=mix(stone, 0x5A4A38, 0.42), DRESSED=dressed, TEAL=green)
+    return dict(CREAM=body, MINT=shade(body, 0.92), LILAC=shade(body, 0.96), BLUSH=shade(body, 1.05), STONE=stone, BASE=mix(stone, 0x23262E, 0.62), DRESSED=dressed, TEAL=green)
 
 
-HONEY_, SAGE_ = shade(mix(PALE, METAL, 0.45), 1.1), mix(MINT, T["ROOFS"][0], 0.2)
-FAMILIES = {  # warm limestone round the west of the square; green-grey stone in the north; pale lime plaster over rubble in the east and south
-    "HONEY": _family(HONEY_, mix(STONE, HONEY_, 0.5), shade(HONEY_, 1.12)),
-    "SAGE": _family(SAGE_, mix(STONE, SAGE_, 0.4), mix(SAGE_, PALE, 0.42), BLUE),
-    "LIME": _family(shade(PALE, 1.08), shade(LILAC, 0.92), mix(LILAC, PALE, 0.3)),
+BONE_, ASH_, SLATE_ = mix(PALE, 0x9A8E7C, 0.3), 0x8C8894, 0x6C7C7E
+FAMILIES = {  # bone in the west of the square, sea-dark slate in the north, ash in the east and south
+    "HONEY": _family(BONE_, mix(STONE, BONE_, 0.5), shade(BONE_, 1.1)),
+    "SAGE": _family(SLATE_, mix(STONE, SLATE_, 0.4), mix(SLATE_, PALE, 0.35), BLUE),
+    "LIME": _family(ASH_, mix(STONE, ASH_, 0.5), mix(ASH_, PALE, 0.4)),
 }
 FAMILY_ROOFS = dict(HONEY=("GREEN", "BLUE", "TEAL"), SAGE=("VIOLET", "BLUE"), LIME=("GREEN", "VIOLET", "TEAL"))  # a green roof never on green stone
 
@@ -218,9 +220,9 @@ def flower(s, at, c, high=1.0):
 
 
 def lancet(r, grow=0.0):
-    """The outline of a narrow round-headed window, about 2 r high, its middle at y = 0."""
+    """The outline of a narrow pointed window, about 2 r high, its middle at y = 0."""
     w = r * 0.6 + grow
-    return [(x, y - r * 0.95) for x, y in arch(w, r * 1.25, w, 5)]
+    return [(x, y - r * 0.95) for x, y in arch(w, r * 1.05, w * 1.5, 2)]
 
 
 def lean(k, batter):
@@ -232,16 +234,16 @@ def eye(s, g, at, r, yaw=0, box=False, sill=True, lit=True):
     """A small window deep in thick stone: splayed cheeks, a heavy sill, a lattice of iron. box gives it shutters that stand open. g takes
     its light; a room where nobody sits has none (lit False), and with g None the pane is made elsewhere."""
     one, w, low = Shape(), r * 0.6, -r * 0.95
-    frame(one, lancet(r), lancet(r, 0.8), -0.3, 1.0, lambda i, k: tone(DRESSED if i else BASE, 0.1), False)
+    frame(one, lancet(r), lancet(r, 0.8), -0.3, 1.0, lambda i, k: tone(PRONG if i == 1 else PLATE, 0.1), False)
     slab(one, (-0.08, 0.08), (low, r * 0.85), (0.3, 0.46), IRON)
     for y in (low + r * 0.55, low + r * 1.1):
         slab(one, (-w, w), (y - 0.08, y + 0.08), (0.27, 0.5), IRON)
     if sill:
-        one.hull([(x, low + y, z) for x in (-w - 1.15, w + 1.15) for y, z in ((-0.7, -0.1), (-0.7, 1.05), (0, -0.1), (-0.15, 1.35))], tone(BASE, 0.05))
+        one.hull([(x, low + y, z) for x in (-w - 1.15, w + 1.15) for y, z in ((-0.7, -0.1), (-0.7, 0.8), (0, -0.1), (-0.15, 1.35))], tone(PLATE, 0.05))
     if box:
         for q in (-1, 1):
             a = w + 0.9 if q > 0 else -w - 0.9 - w * 1.15
-            slab(one, (a, a + w * 1.15), (low + 0.1, r * 0.72), (0.02, 0.3), tone(WOOD, 0.08))
+            slab(one, (a, a + w * 1.15), (low + 0.1, r * 0.72), (0.02, 0.3), tone(PLATE, 0.08))
             for y in (low + r * 0.35, low + r * 1.3):
                 slab(one, (a - 0.05 * q, a + w * 1.15 - 0.05 * q), (y, y + 0.26), (0.26, 0.42), IRON)
     if g is not None:
@@ -293,51 +295,104 @@ def slates(s, a, b, c, d, rows, cols, color, thick=0.24, first=0):
     return s
 
 
-def roof(hw, hd, rise, ridge, color, wall=None, cols=(11, 9), rows=7, beams=True):
-    """A slated roof whose rim is y = 0 and hw by hd. It is hipped to a ridge of half length ridge, or gabled with ends of stone in
-    the colour wall. Its foot sweeps out over a dark board; below that is a boarded ceiling."""
-    s, gable = Shape(), wall is not None
-    top = hw if gable else ridge
+BELL = ((1.0, 0.0), (0.985, 0.05), (0.9, 0.12), (0.79, 0.24), (0.715, 0.4), (0.665, 0.58), (0.6, 0.74), (0.47, 0.88), (0.26, 0.97), (0.0, 1.0))  # half width, height
 
-    def level(q, y):
-        x, z = hw + (top - hw) * q, hd * (1 - q)
-        return [(-x, y, z), (x, y, z), (x, y, -z), (-x, y, -z)]
-    low, mid, high = level(0, 0.45), level(0.2, 0.45 + rise * 0.14), level(0.985, 0.45 + rise)
-    for k in ((0, 2) if gable else range(4)):
-        e, n = (k + 1) % 4, cols[k % 2]
-        slates(s, low[k], low[e], mid[e], mid[k], 2, n, color)
-        if k % 2:
-            n = max(3, n - 2)
-        slates(s, mid[k], mid[e], high[e], high[k], rows, n, color)
-    rim = level(0, 0)
-    bands(s, [[(x * 0.985, -0.25, z * 0.985) for x, _, z in rim], [(x * 0.99, 0.5, z * 0.99) for x, _, z in rim]], shade(WOOD, 0.75))
+
+def fork(s, at, high, gap, r, yaw=0.0, color=None):
+    """A tuning fork on its stem, y = 0 where its two prongs part. It stands across Z."""
+    c, one = PRONG if color is None else color, Shape()
+    one.add(tine([(0, -0.18 * high, 0), (0, -0.05 * high, 0), (0, 0.06 * high, 0)], [r * 1.1, r * 1.3, r * 1.5], c, c, 6, steps=2, worn=0))
+    for q in (-1, 1):
+        one.add(tine([(0, 0, 0), (0, 0.07 * high, q * gap * 0.75), (0, 0.24 * high, q * gap), (0, 0.65 * high, q * gap * 0.96), (0, high, q * gap * 1.25)], [r * 1.3, r * 1.25, r * 1.1, r, r * 0.1], c, BRIGHT, 5, worn=0.3))
+    return s.add(one, at, yaw)
+
+
+def pipes(s, x, z, y0, y1, along="z", r=0.72):
+    """Three organ pipes in a row, the middle one tallest, each cut slantwise at its mouth and girt where it was cast."""
+    for d, h in ((-1.55, 0.8), (0, 1.0), (1.55, 0.62)):
+        px, pz, top = (x, z + d, y0 + (y1 - y0) * h) if along == "z" else (x + d, z, y0 + (y1 - y0) * h)
+        c = tone(PRONG if d else mix(PRONG, GREEN, 0.4), 0.06)
+        cut = [(px + math.cos(a) * r, top + math.sin(a) * r * 0.9, pz + math.sin(a) * r) for a in np.arange(7) * 2 * math.pi / 7]
+        s.hull([(px + math.cos(a) * r, y0, pz + math.sin(a) * r) for a in np.arange(7) * 2 * math.pi / 7] + cut, c)
+        s.poly([(px + (a - px) * 0.7, b + 0.04, pz + (e - pz) * 0.7) for a, b, e in cut[::-1]], [tuple(range(7))], shade(DEEP, 0.4))
+        for y in (y0 + 1.0, top - 1.5):
+            s.cylinder((px, y, pz), r * 1.22, 0.4, BRIGHT if y > y0 + 1.1 else shade(PRONG, 0.8), 7)
+    return s
+
+
+def echo(s, at, yaw, r=1.7):
+    """Where a note struck a wall: a stud of metal and the waves that ran from it, each wider than the last. at is on its face, which looks
+    along yaw."""
+    one = Shape()
+    one.hull([(x, y, z) for x, y, z in ((0, -r * 0.2, 0), (0, r * 0.2, 0), (-r * 0.2, 0, 0), (r * 0.2, 0, 0), (0, 0, 0.5))], BRIGHT)
+    for n, q in enumerate((0.55, 0.95, 1.35, 1.75)):
+        wide = 34 + 5 * n
+        for e in (90, -90):  # up and down from it, so that it reads as a sound and not as a letter
+            a = [math.radians(e - wide + 2 * wide * k / 5) for k in range(6)]
+            for b, c in zip(a, a[1:]):
+                one.poly([(math.cos(t) * r * q * 0.8, math.sin(t) * r * q * 0.8 + d, 0.26) for t, d in ((b, -0.11), (b, 0.11), (c, 0.11), (c, -0.11))], [(0, 1, 2, 3) if math.sin(b) > 0 else (3, 2, 1, 0)], tone(PRONG, 0.08))
+    return s.add(one, at, yaw)
+
+
+def roof(hw, hd, rise, ridge, color, wall=None, cols=(11, 9), rows=7, beams=True):
+    """A roof cast as a bell; its rim is y = 0 and hw by hd. With an end colour, wall, it is one long bell whose ends are closed by organ
+    pipes; without, it narrows on all sides to a crown of half length ridge, and is cracked. Below its lip is a boarded ceiling."""
+    s, gable, high = Shape(), wall is not None, [0.45 + rise * b for _, b in BELL]
+    streak = rng.uniform(0, 1, 40) ** 2
+
+    def cast(i, k):  # green where the rain runs, bright at the lip where the note leaves
+        return tone(BRIGHT if i == 0 else mix(color, GREEN if color != GREEN else BRONZE, 0.55 * streak[k % 40] * (1 - 0.07 * i)), 0.06)
+    rim = [(-hw, hd), (hw, hd), (hw, -hd), (-hw, -hd)]
+    bands(s, [[(x * 0.96, -0.3, z * 0.96) for x, z in rim], [(x * 0.99, 0.5, z * 0.99) for x, z in rim]], shade(PLATE, 0.8))
     for k in range(8):  # boards overhead
-        x0, x1 = (hw * 0.985 * (-1 + 2 * (k + e) / 8) for e in (0, 1))
-        z = hd * 0.985
+        x0, x1 = (hw * 0.975 * (-1 + 2 * (k + e) / 8) for e in (0, 1))
+        z = hd * 0.975
         s.poly([(x0, -0.25, z), (x0, -0.25, -z), (x1, -0.25, -z), (x1, -0.25, z)], [(0, 1, 2, 3)], tone(shade(WOOD, 0.95), 0.08))
     if beams:
         for q in (-0.55, -0.18, 0.18, 0.55):
             slab(s, (q * hw - 0.45, q * hw + 0.45), (-1.05, -0.22), (-hd * 0.74, hd * 0.62), shade(WOOD, 0.8))
     if gable:
+        half = [(hd * a, y) for (a, _), y in zip(BELL, high)]
+        line_ = half + [(-z, y) for z, y in half[-2::-1]]
+        n, m = max(4, round(cols[0] * 0.6)), len(half) - 1
+        for k in range(n):
+            x0, x1 = (-hw + 2 * hw * (k + e) / n for e in (0, 1))
+            bands(s, [[(x, y, z) for z, y in line_] for x in (x0, x1)], lambda _, i: cast(min(i, 2 * m - 1 - i), k * 3 + (i > m)), False, True)  # noqa: B023
+        for k in range(0, n + 1, 1 if n < 5 else 2):  # the hoops it was cast in
+            x = -hw + 2 * hw * k / n
+            x = max(-hw + 0.3, min(hw - 0.3, x))
+            sweep(s, [(x, y + 0.02, z) for z, y in line_], [(0.24, 0.34)] * len(line_), tone(PRONG if k in (0, n) else shade(color, 0.7), 0.05), 4, (1, 0, 0))
         for q in (-1, 1):
             x = q * (hw - 0.75)
-            edge = [(hd * 0.95, 0.3), (hd * 0.78, 0.4 + rise * 0.14), (0, rise * 0.985)]
-            tri = [(x, y, z) for z, y in edge] + [(x, y, -z) for z, y in edge[1::-1]]
-            s.poly(tri, [tuple(range(5))[::1 if q < 0 else -1], tuple(range(5))[::-1 if q < 0 else 1]], [shade(WOOD, 0.8), wall])
-            for i in range(4):  # stones that show in the gable
-                y = rise * (0.12 + 0.19 * i)
-                half = hd * 0.72 * (1 - y / rise)
-                for z in np.arange(-half + 0.8, half - 0.4, 2.1):
-                    if rng.random() < 0.6:
-                        s.box((x, y + 0.7, z), (0.44, 1.2, 1.9), tone(wall, 0.1), top=0.94)
-            for z in (-1, 1):  # barge boards
-                p = [(q * (hw - 0.1), 0.35, z * hd * 0.99), (q * (hw - 0.1), 0.4 + rise * 0.14, z * hd * 0.8), (q * (hw - 0.1), 0.42 + rise, 0)]
-                sweep(s, p, [(0.32, 0.2)] * 3, shade(WOOD, 0.8), 4, (1, 0, 0))
-    else:
-        for k in range(4):
-            sweep(s, [low[k], mid[k], high[k]], [0.34, 0.32, 0.34], tone(LEAD, 0.05), 5)
-    x = top + (0.1 if gable else 0.3)
-    s.beam((-x, rise + 0.5, 0), (x, rise + 0.5, 0), 0.85, LEAD, 6)
+            for (z0, y0), (z1, y1) in zip(half, half[1:]):
+                s.poly([(x, y0, -z0), (x, y0, z0), (x, y1, z1), (x, y1, -z1)], [(3, 2, 1, 0) if q > 0 else (0, 1, 2, 3)], wall)
+            r = hd * 0.092
+            for j in range(-3, 4):  # pipes, each as long as the bell lets it be
+                z = j * r * 2.12
+                top = float(np.interp(-(abs(z) + r), [-a for a, _ in half], [y for _, y in half])) - 0.7
+                pts = [(x + q * (0.55 * math.sin(a)), z + math.cos(a) * r) for a in np.linspace(0, math.pi, 4)]
+                s.hull([(a, h + (0.5 if h > 1 else 0) * (1 if a == pts[1][0] else 0), b) for a, b in pts for h in (0.6, top)], tone((PRONG, shade(PRONG, 0.82))[j % 2], 0.07))
+                y = 0.6 + (top - 0.6) * (0.2 + 0.07 * abs(j))
+                s.hull([(x + q * d, y + h, z + e * r * 0.5) for e in (-1, 1) for d, h in ((0.3, 0), (0.62, 0), (0.62, 0.32), (0.3, 0.7))], shade(DEEP, 0.45))
+        for q in (-1, 1):
+            fork(s, (q * (hw - 1.7), high[-1] + 0.35, 0), rise * 0.5, hd * 0.11, hd * 0.035)
+        return s
+    size = lambda a: (ridge + (hw - ridge) * a, max(0.4, hd * a))  # noqa: E731
+    loops = [ring(rounded(*size(a), 0.32 * min(size(a)), 1, (2, 1)), y) for (a, _), y in zip(BELL[:-1], high)]
+    loft(s, loops, cast, shade(color, 0.8), False)
+    for i in range(0, len(loops[0]), 5 if len(loops[0]) % 5 == 0 else 7):  # fins on its shoulders
+        sweep(s, [loop[i] for loop in loops], [(0.3, 0.42)] * len(loops), tone(PRONG, 0.05), 4, (loops[0][i][2], 0, -loops[0][i][0]))
+    for i, out in ((1, 0.12), (4, 0.1)):  # two girdles
+        a = BELL[i][0]
+        edge = [ring(rounded(size(a)[0] + e, size(a)[1] + e, 0.32 * min(size(a)), 1, (2, 1)), high[i] + h) for e, h in ((-0.2, -0.3), (out + 0.2, -0.2), (out + 0.2, 0.3), (-0.4, 0.45))]
+        bands(s, edge, lambda b, k: tone(BRIGHT if b == 2 else PRONG, 0.06))
+    x, zig = size(1.0)[0] * 0.34, (0, 0.9, -0.5, 1.0, -0.1, 0.6, 0.3)
+    for i in range(6):  # the crack it was silenced by
+        w0, w1 = (0.62 * (1 - e / 6) ** 0.7 for e in (i, i + 1))
+        (z0, y0), (z1, y1) = ((size(BELL[e][0])[1] + 0.09, high[e]) for e in (i, i + 1))
+        s.poly([(x + zig[i] - w0, y0, z0), (x + zig[i] + w0, y0, z0), (x + zig[i + 1] + w1, y1, z1), (x + zig[i + 1] - w1, y1, z1)], [(0, 1, 2, 3)], shade(DEEP, 0.4))
+    for q in (-1, 1) if ridge > 2 else (0,):
+        fork(s, (q * (ridge + 0.4), high[-2] + 0.6, 0), rise * (0.45 if q else 0.62), hd * (0.1 if q else 0.15), hd * (0.032 if q else 0.05), 0 if q else 90)
     return s
 
 
@@ -347,19 +402,17 @@ def line(g, outline, y):
 
 
 def belfry():
-    """Four posts astride a hall's ridge, y = 0, with a cap of their own. The bell hangs low between them, from y = 6."""
+    """Four horns astride a hall's ridge, y = 0, that close over a yoke. The bell hangs low between them, from y = 6."""
     s = Shape()
-    for x in (-3.3, 3.3):
-        for z in (-2.9, 2.9):
-            s.hull([(x + a * q, y, z * k + b * q) for y, k, q in ((-4.2, 1.06, 0.55), (6.2, 0.95, 0.42)) for a in (-1, 1) for b in (-1, 1)], tone(WOOD, 0.06))
-            for d in (-1, 1):
-                s.beam((x, 3.9, z * 0.96), (x - (1.6 * np.sign(x) if d > 0 else 0), 5.9, z * 0.95 - (0 if d > 0 else 1.6 * np.sign(z))), 0.42, shade(WOOD, 0.85), 4)
-        slab(s, (x - 0.42, x + 0.42), (5.8, 6.7), (-3.5, 3.5), shade(WOOD, 0.9))
-        slab(s, (x - 0.5, x + 0.5), (-0.6, 0.2), (-3.6, 3.6), shade(WOOD, 0.8))
-    slab(s, (-4.1, 4.1), (6.0, 7.0), (-0.55, 0.55), WOOD)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            s.add(tine([(x * 3.5, -4.2, z * 3.1), (x * 4.1, 0.5, z * 3.3), (x * 3.9, 4.4, z * 2.7), (x * 2.7, 7.6, z * 1.3), (x * 1.9, 11.4, z * 0.9)], [0.62, 0.66, 0.6, 0.5, 0.05], PRONG, BRIGHT, 5))
+        slab(s, (x * 3.3 - 0.42, x * 3.3 + 0.42), (6.1, 6.9), (-2.2, 2.2), PLATE)
+        slab(s, (x * 3.5 - 0.5, x * 3.5 + 0.5), (-0.6, 0.2), (-3.5, 3.5), PLATE)
+    slab(s, (-3.8, 3.8), (6.0, 7.0), (-0.55, 0.55), shade(PLATE, 0.85))
     for x in (-2.2, 2.2):
-        slab(s, (x - 0.25, x + 0.25), (5.9, 7.08), (-0.66, 0.66), IRON)
-    return s.add(roof(4.6, 4.2, 3.8, 0.6, shade(METAL, 0.8), cols=(4, 4), rows=3, beams=False), (0, 7.0, 0))
+        slab(s, (x - 0.25, x + 0.25), (5.9, 7.08), (-0.66, 0.66), BRIGHT)
+    return s
 
 
 # ---------------------------------------------------------------- ground
@@ -374,8 +427,8 @@ def terrace(hw, hd, r, turf):
          lambda i, k: tone(FOOT if i < 2 else shade(FOOT, 0.85) if i == 2 else SOIL, 0.1), shade(BASE, 0.62), False)
     pillows(s, edge(0.5), -8.1, -4.5, 6.2, shade(BASE, 0.75), 0.45)
     pillows(s, edge(0.64), -4.5, -1.3, 5.2, shade(BASE, 0.88), 0.42)
-    pillows(s, edge(0.62), -1.35, 0.06, 4.6, DRESSED, 0.5, 0.1)
-    bands(s, [ring(edge(0.62), 0.0), ring(edge(1.5), 0.0)], lambda i, k: tone(DRESSED, 0.07))
+    pillows(s, edge(0.62), -1.35, 0.06, 4.6, shade(BASE, 1.2), 0.5, 0.1)
+    bands(s, [ring(edge(0.62), 0.0), ring(edge(1.5), 0.0)], lambda i, k: tone(shade(BASE, 1.2), 0.07))
     nx, nz = (7, 6) if turf else (9, 7)
     for i in range(nx):  # flags in rows, each a little different; round a home some are missing and earth shows
         for j in range(nz):
@@ -421,11 +474,8 @@ def brass_bell():
 
 # ---------------------------------------------------------------- closed cottages. Their middle is the origin, the door faces +Z
 def bare(s, at, yaw, stones=6):
-    """Where the render has come away and the wall's own stones show; at is on its face, which looks along yaw."""
-    one = Shape()
-    for x, y, w in ((-1.3, 0, 1.9), (0.8, 0.05, 2.0), (-0.3, 1.15, 2.1), (1.6, 1.2, 1.5), (0.2, -1.1, 1.7), (-0.9, 2.3, 1.4))[:stones]:
-        one.box((x, y, 0), (w, 1.05, 0.5), tone(STONE, 0.1), top=0.94)
-    return s.add(one, at, yaw)
+    """The mark a wall bears where the great note struck it; at is on its face, which looks along yaw."""
+    return echo(s, at, yaw, 1.25 + 0.1 * stones)
 
 
 def house(s, at, hw, hd, high, color, y0=0.02, batter=1.35, belt=8.6, corbels=True, door=None):
@@ -445,32 +495,30 @@ def house(s, at, hw, hd, high, color, y0=0.02, batter=1.35, belt=8.6, corbels=Tr
     if belt:
         q = grow(belt)
         edge = lambda e, y: ring(rounded(hw + q + e, hd + q + e, 0.4, 1, (2, 2), at), y)  # noqa: E731
-        bands(s, [edge(-0.1, belt - 0.35), edge(0.42, belt), edge(0.42, belt + 0.5), edge(-0.1, belt + 0.85)], lambda i, k: tone((BASE, DRESSED, shade(DRESSED, 1.1))[i], 0.07))
-    foot = 3.1 if batter > 0.5 else 0.1
-    for cx in (-1, 1):  # dressed corners
+        bands(s, [edge(-0.1, belt - 0.25), edge(0.36, belt), edge(0.36, belt + 0.35), edge(-0.1, belt + 0.6)], lambda i, k: tone((PLATE, PRONG, BRIGHT)[i], 0.07))
+    top = high - 0.15
+    for cx in (-1, 1):  # a fin of metal up each corner
         for cz in (-1, 1):
-            n = round((high - y0 - foot) / 1.9)
-            for k in range(n):
-                a, b = (y0 + foot + (high - y0 - foot) * (k + e) / n for e in (0.03, 0.97))
-                q = grow(a) + 0.2
-                w, d = (2.3, 1.3) if k % 2 else (1.3, 2.3)
-                p = [at[0] + cx * (hw + q), at[0] + cx * (hw + q - w)], [at[1] + cz * (hd + q), at[1] + cz * (hd + q - d)]
-                slab(s, sorted(p[0]), (a, b), sorted(p[1]), tone(DRESSED, 0.09))
+            at_ = lambda y, u, v: (at[0] + cx * (hw + grow(y) + u), y, at[1] + cz * (hd + grow(y) + v))  # noqa: E731, B023
+            s.hull([at_(y0, 0.95, 0.95), at_(y0, 0.4, -2.3), at_(y0, -2.3, 0.4), at_(top, 0.5, 0.5), at_(top, 0.25, -1.1), at_(top, -1.1, 0.25), at_(top, -0.6, -0.6), at_(y0, -0.6, -0.6)], tone(PLATE, 0.05))
+            s.hull([at_(y, u, v) for y, e in ((y0 + 0.3, 1.02), (top, 0.55)) for u, v in ((e, e), (e - 0.3, e - 0.02), (e - 0.02, e - 0.3))], PRONG)
     if corbels:
         for half, deep, yaws in ((hw, hd, (0, 180)), (hd, hw, (90, -90))):
             n = max(3, round(half * 2 / 3.0))
             for yaw in yaws:
                 for k in range(n):
                     x = -half + 0.9 + (half * 2 - 1.8) * k / (n - 1)
-                    s.add(Shape().hull([(x + e, y, deep + z) for e in (-0.36, 0.36) for y, z in ((high - 1.7, -0.1), (high - 1.05, 0.75), (high - 0.1, 1.0), (high - 0.1, -0.1))], tone(shade(WOOD, 0.85), 0.08)), (at[0], 0, at[1]), yaw)
+                    s.add(Shape().hull([(x + e, y, deep + z) for e in (-0.36, 0.36) for y, z in ((high - 0.9, -0.1), (high - 0.7, 0.8), (high - 0.1, 1.0), (high - 0.1, -0.1))] + [(0, high - 2.7, deep + 0.75)], tone(PRONG if k % 2 else PLATE, 0.08)), (at[0], 0, at[1]), yaw)
     return grow
 
 
 def prop(s, at, yaw, high, out=2.6, wide=1.15):
-    """A buttress of three great stones against a wall; at is the foot of the wall's face, which looks along yaw."""
+    """A fin that braces a wall: dark metal under a worn edge; at is the foot of the wall's face, which looks along yaw."""
     one = Shape()
-    for a, b, p, q in ((0.02, 0.4, out, out * 0.86), (0.4, 0.74, out * 0.8, out * 0.56), (0.74, 1.0, out * 0.5, 0.1)):
-        one.hull([(x * wide, y * high, z) for x in (-1, 1) for y, z in ((a, -0.5), (a, p), (b - 0.05, q), (b, q - 0.2), (b, -0.5))], tone(BASE, 0.09))
+    edge = ((0.02, out), (0.3, out * 0.72), (0.66, out * 0.42), (1.0, 0.0))
+    for (a, p), (b, q) in zip(edge, edge[1:]):
+        one.hull([(x * w, y * high, z) for x in (-1, 1) for y, z, w in ((a, -0.5, wide), (a, p, wide * 0.4), (b, q, wide * 0.36), (b, -0.5, wide * 0.9))], tone(PLATE, 0.09))
+        one.hull([(x * wide * 0.2, y * high, z) for x in (-1, 1) for y, z in ((a, p - 0.2), (a, p + 0.22), (b, q + 0.22), (b, q - 0.2))], PRONG)
     return s.add(one, at, yaw)
 
 
@@ -482,20 +530,18 @@ def wing_wall(s, x0, x1, z, high=5.0, gate=False):
     for k in range(n):
         u, v = a + (b - a) * k / n + 0.05, a + (b - a) * (k + 1) / n - 0.05
         up = rng.uniform(-0.12, 0.2)
-        s.hull([(x, y + up, z + q * d) for x in (u, v) for q in (-1, 1) for y, d in ((high - 0.15, 1.25), (high + 0.35, 1.2), (high + 0.75, 0.35))], tone(DRESSED, 0.09))
+        s.hull([(x, y + up, z + q * d) for x in (u, v) for q in (-1, 1) for y, d in ((high - 0.15, 1.25), (high + 0.3, 1.25), (high + 0.95, 0.16))], tone(PLATE if k % 2 else mix(PRONG, PLATE, 0.25), 0.06))
         for q in (-1, 1):  # two or three faces of stone that stand out of it
             y = rng.uniform(0.8, high - 1.7)
             d = 1.35 - 0.5 * y / high
-            s.hull([(x, y + e, z + q * (d + w)) for x in (u + 0.2, v - 0.2) for e, w in ((0, -0.2), (0, 0.16), (1.2, 0.02), (1.2, -0.3))], tone(DRESSED, 0.1))
+            s.hull([(x, y + e, z + q * (d + w)) for x in (u + 0.2, v - 0.2) for e, w in ((0, -0.2), (0, 0.16), (1.2, 0.02), (1.2, -0.3))], tone(shade(BASE, 1.25), 0.08))
     return s
 
 
 def pots(s, x, y, z):
-    """The top of a flue: a weathered cap and two pots."""
-    s.hull([(x + a * w, y + b, z + c * d) for a in (-1, 1) for c in (-1, 1) for b, w, d in ((0, 1.5, 1.6), (0.45, 1.6, 1.7), (0.9, 1.1, 1.2))], tone(DRESSED, 0.05))
-    for d in (-0.6, 0.6):
-        s.cylinder((x, y + 0.85, z + d), 0.44, 1.5, shade(CORAL2, 0.7), 7, top=0.36)
-    return s
+    """The top of a flue: a dark cap, and pipes for the draught to sing in."""
+    s.hull([(x + a * w, y + b, z + c * d) for a in (-1, 1) for c in (-1, 1) for b, w, d in ((0, 1.3, 2.3), (0.45, 1.4, 2.4), (0.9, 1.0, 2.0))], tone(PLATE, 0.05))
+    return pipes(s, x, z, y + 0.8, y + 6.5, r=0.6)
 
 
 def mirrored(pair):
@@ -511,30 +557,27 @@ def chimney(s, x, z, high, reach, color=STONE):
     q = -1 if x > 0 else 1
     for (y0, o0, d0), (y1, o1, d1) in zip(((0.02, 1.5, 3.1), (4.2, 1.35, 2.9), (7.6, 1.2, 2.2)), ((4.15, 1.35, 2.9), (7.55, 1.2, 2.2), (10.2, 1.0, 1.25))):
         s.hull([(x + a, y, z + b) for y, out, d in ((y0, o0, d0), (y1, o1, d1)) for a in (-q * out, q * reach) for b in (-d, d)], tone(color, 0.09))
-    pier(s, (x, z), 1.05, 1.15, 6, high, 8, color, 0.2)
-    return pots(s, x, high, z)
+    s.hull([(x + a, y, z + b) for a in (-1.25, 1.25) for b, y in ((-2.6, 9.9), (2.6, 9.9), (-2.4, 11.0), (2.4, 11.0))], PLATE)
+    return pipes(s, x, z, 10.5, high + 2.5, r=0.86)
 
 
 def way_in(s, g, z, x=0.0, deep=2.4, door=CORAL):
-    """A closed door as tall as a man needs, deep in an arch of heavy stones. The slab over it is not laid on anything: it hangs a hand
-    above the arch. z is the wall's face."""
+    """A closed door as tall as a man needs, deep in a pointed frame of plates between two horns. z is the wall's face."""
     one, lit, out = Shape(), Shape(), 1.8
-    inner, outer = arch(2.6, 5.6, 2.6, 7), arch(4.5, 5.9, 3.9, 7)
-    frame(one, inner, outer, -deep, out, lambda i, k: tone((BASE, DRESSED, shade(BASE, 0.75))[i], 0.1), False)
-    for q in (-1, 1):  # the stones the arch springs from, broader than it
-        one.hull([(q * a, y, b) for a in (2.72, 4.95) for y, b in ((0.02, 0), (0.02, out + 0.45), (1.5, out + 0.35), (1.7, out + 0.1), (1.7, 0))], tone(shade(BASE, 0.85), 0.06))
-    for k in range(4):  # planks
+    inner, outer = arch(2.6, 5.6, 3.2, 2), arch(4.2, 5.4, 5.4, 2)
+    frame(one, inner, outer, -deep, out, lambda i, k: tone((PLATE, PRONG, shade(PLATE, 0.7))[i], 0.08), False)
+    for q in (-1, 1):  # the horns that hold it
+        one.add(tine([(q * 4.7, 0, out * 0.5), (q * 5.0, 3.0, out * 0.6), (q * 4.5, 6.4, out * 0.6), (q * 3.3, 9.4, out * 0.7), (q * 2.2, 13.2, out * 1.1)], [0.75, 0.7, 0.55, 0.42, 0.04], PRONG, BRIGHT, 5))
+    for k in range(4):  # plates
         a, b = -2.58 + 1.29 * k, -2.58 + 1.29 * (k + 1) - 0.07
-        top = [5.6 + 2.6 * math.sqrt(max(0, 1 - (v / 2.6) ** 2)) for v in (a, min(b, 2.6))]
+        top = [5.6 + 3.2 * (1 - abs(v) / 2.6) for v in (a, min(b, 2.6))]
         one.poly([(a, 0.1, 0.16), (b, 0.1, 0.16), (b, top[1], 0.16), (a, top[0], 0.16)], [(0, 1, 2, 3)], tone(door, 0.1))
-    for y in (1.5, 5.2):
-        one.hull([(u, v, w) for u, v, w in ((-2.55, y, 0.1), (-2.55, y + 0.5, 0.1), (-2.55, y, 0.32), (-2.55, y + 0.5, 0.32), (1.9, y + 0.25, 0.1), (1.9, y + 0.25, 0.3))], IRON)
-        for u in (-2.1, -1.0, 0.1):
-            one.hull([(u + e, y + 0.25 + f_, 0.3) for e in (-0.15, 0.15) for f_ in (-0.15, 0.15)] + [(u, y + 0.25, 0.46)], shade(IRON, 1.35))
+    for y in (1.4, 5.3):  # chevrons across both leaves
+        for q in (-1, 1):
+            one.hull([(q * u, y + v + e, w) for u, v in ((0.05, 0.9), (2.55, 0)) for e, w in ((0, 0.1), (0.5, 0.1), (0.05, 0.36), (0.45, 0.36))], PRONG)
     lathe(one, (1.75, 3.3, 0.42), [(0.34, 0), (0.38, 0.1), (0.34, 0.2)], IRON, 7)
-    one.hull([(q * w, y, u) for q in (-1, 1) for w, y, u in ((4.7, 10.2, -1.2), (4.9, 10.35, out + 0.9), (4.9, 11.2, -1.2), (4.5, 11.3, out + 0.8), (4.0, 11.6, -0.6))], tone(DRESSED, 0.05))
-    one.hull([(u, y, v) for u in (-2.9, 2.9) for y, v in ((0.02, 0), (0.42, 0), (0.42, out + 0.6), (0.02, out + 0.9))], shade(DRESSED, 0.95))
-    one.beam((3.7, 10.3, out + 0.2), (3.7, 9.1, out + 0.2), 0.12, IRON, 4)
+    one.hull([(u, y, v) for u in (-2.9, 2.9) for y, v in ((0.02, 0), (0.42, 0), (0.42, out + 0.6), (0.02, out + 0.9))], shade(BASE, 1.25))
+    one.beam((3.7, 9.4, out - 0.9), (3.7, 9.1, out + 0.55), 0.12, IRON, 4)
     for y in (7.5, 9.0):
         one.box((3.7, y, out + 0.55), (0.95, 0.2, 0.95), IRON)
     lit.box((3.7, 8.25, out + 0.55), (0.55, 1.2, 0.55), WARM)
@@ -601,7 +644,7 @@ def gable_home(color=BLUSH, door=CORAL):
     # the yard before the wing
     wing_wall(s, 3.6, 12.2, 11.0, 3.6)
     s.hull([(13.4 + q * w, y, 10.9 + e * w) for q in (-1, 1) for e in (-1, 1) for y, w in ((0.02, 1.25), (5.4, 0.95))], tone(BASE, 0.06))
-    s.hull([(13.4 + q * w, y, 10.9 + e * w) for q in (-1, 1) for e in (-1, 1) for y, w in ((5.4, 1.35), (5.9, 1.35), (6.6, 0.4))], tone(DRESSED, 0.06))
+    s.hull([(13.4 + q * w, y, 10.9 + e * w) for q in (-1, 1) for e in (-1, 1) for y, w in ((5.4, 1.2), (5.8, 1.2), (8.4, 0.05))], tone(PRONG, 0.06))
     one = Shape()
     wing_wall(one, -9.2, 7.0, 0, 3.6)
     s.add(one, (13.4, 0, 1.4), 90)
@@ -681,13 +724,13 @@ def wall(half, bow, color, high=HIGH, thick=1.05, cornice=True, n=6, foot=0.9, b
         look.append(color)
     if cornice:
         loops += [at(0.6, high, 0.25)]
-        look += [DRESSED]
+        look += [PLATE]
     inside = [shade(WOOD, 0.85), shade(WOOD, 0.65), *[shade(PALE, 0.88)] * 3, shade(WOOD, 0.8)]
     loft(s, loops, lambda i, k: tone(look[i] if k < n else inside[i] if k == n + 1 else shade(PALE, 0.85), 0.055))
     if belt:
         q = foot * 0.5 * (1 - (belt - 3.15) / (top - 3.15)) ** 1.5
-        rows = [[(x, belt + h, z + thick + q + e) for x, z in line] for h, e in ((-0.35, -0.1), (0, 0.4), (0.5, 0.4), (0.85, -0.1))]
-        bands(s, rows, lambda i, k: tone((BASE, DRESSED, shade(DRESSED, 1.1))[i], 0.07), False)
+        rows = [[(x, belt + h, z + thick + q + e) for x, z in line] for h, e in ((-0.25, -0.1), (0, 0.36), (0.35, 0.36), (0.6, -0.1))]
+        bands(s, rows, lambda i, k: tone((PLATE, PRONG, BRIGHT)[i], 0.07), False)
     for k in range(round(half / 1.6)):  # stones that show at the foot
         x, y = rng.uniform(-half + 1.4, half - 1.4), rng.choice((0.3, 1.5))
         s.hull([(x + e, y + h, bow + thick + foot * (1 - 0.09 * (y + h)) + w) for e in (-1.2, 1.2) for h, w in ((0, -0.2), (0, 0.2), (1.1, 0.18), (1.1, -0.2))], tone(shade(BASE, 0.9), 0.12))
@@ -703,7 +746,7 @@ def transom():
         slab(s, (x - 0.14, x + 0.14), (TRANSOM + 1.3, 15.6), (-0.4, 0.45), IRON)
     slab(s, (-w, w), (13.6, 13.9), (-0.42, 0.47), IRON)
     for q in (-1, 1):
-        s.hull([(q * x, y, z) for x, y in ((w, TRANSOM - 2.2), (w, TRANSOM + 0.02), (w - 1.7, TRANSOM + 0.02), (w - 1.2, TRANSOM - 0.7)) for z in (-0.4, 1.3)], tone(DRESSED, 0.05))
+        s.hull([(q * x, y, z) for x, y in ((w, TRANSOM - 2.2), (w, TRANSOM + 0.02), (w - 1.7, TRANSOM + 0.02), (w - 1.2, TRANSOM - 0.7)) for z in (-0.4, 1.3)], tone(PLATE, 0.05))
     return s
 
 
@@ -730,7 +773,9 @@ def hall_side(color):
         face(one, lancet(1.3), 0.17, shade(DEEP, 0.75))
         s.add(one, (x, 15.2, 1.7))
     for x in (-10.1, 10.1):  # corner piers of big stones, leaning in
-        pier(s, (x, 0.65), 1.45, 1.35, 0.03, HIGH - 0.2, 8, BASE, 0.45)
+        q = np.sign(x)
+        s.hull([(x + q * u, y, 0.65 + v) for y, e in ((0.03, 1.0), (HIGH - 0.2, 0.72)) for u, v in ((1.9 * e, 2.0 * e), (1.45, -1.3), (-1.45, -1.3), (-1.6 * e, 1.5 * e))], tone(PLATE, 0.05))
+        s.hull([(x + q * (u + e_), y, 0.65 + v + f_) for y, u, v in ((0.3, 1.85, 1.95), (HIGH - 0.2, 1.33, 1.4)) for e_, f_ in ((0.14, 0.14), (-0.3, 0.05), (0.05, -0.3))], PRONG)
     for x in (-5.0, 5.0):  # buttresses between
         prop(s, (x, 0, 1.55), 0, 13.6, 2.1, 1.0)
     return bare(s, (0.4, 15.4, 1.62), 0, 5)
@@ -751,19 +796,22 @@ def hall_back():
 
 
 def hall_head():
-    """Over the front: a great oak beam with stone on it, and a pentice of lead slates. It and the walls are apart."""
+    """Over the front: a beam cased in metal, and a hood that flares like a bell's lip on four horns. It and the walls are apart."""
     s, w = Shape(), INNER - 0.05
-    slab(s, (-w, w), (15.7, 17.5), (7.3, 9.25), shade(WOOD, 0.85))
-    slab(s, (-w, w), (17.5, HIGH - 0.02), (7.5, 8.9), shade(WOOD, 1.2))
+    slab(s, (-w, w), (15.7, 17.5), (7.3, 9.25), PLATE)
+    slab(s, (-w, w), (17.5, HIGH - 0.02), (7.5, 8.9), shade(PLATE, 1.2))
     for x in (-10.4, -3.5, 3.5, 10.4):
-        slab(s, (x - 0.35, x + 0.35), (15.6, 17.6), (7.2, 9.36), IRON)
-    for q in (-1, 1):  # corbels under the beam's ends
-        s.hull([(q * x, y, z) for x, y in ((w, 15.68), (w - 1.9, 15.68), (w - 1.6, 14.9), (w, 13.6)) for z in (7.5, 9.0)], tone(STONE, 0.05))
-    slates(s, (-w - 0.6, 17.1, 12.7), (w + 0.6, 17.1, 12.7), (w + 0.6, 19.7, 8.95), (-w - 0.6, 19.7, 8.95), 3, 15, LEAD)
-    s.poly([(-w - 0.6, 17.0, 12.7), (w + 0.6, 17.0, 12.7), (w + 0.6, 19.6, 8.95), (-w - 0.6, 19.6, 8.95)], [(3, 2, 1, 0)], shade(WOOD, 0.7))
-    slab(s, (-w - 0.5, w + 0.5), (16.7, 17.15), (12.15, 12.6), shade(WOOD, 0.8))
+        slab(s, (x - 0.35, x + 0.35), (15.6, 17.6), (7.2, 9.36), PRONG)
+    for q in (-1, 1):  # what the beam's ends rest on
+        s.hull([(q * x, y, z) for x, y in ((w, 15.68), (w - 1.9, 15.68), (w, 13.0)) for z in (7.5, 9.0)], tone(PRONG, 0.05))
+    n, line_ = 9, ((8.95, 19.75), (10.1, 18.5), (11.5, 17.75), (12.9, 17.25))  # a hood with the flare of a bell's lip
+    for k in range(n):
+        x0, x1 = (-w - 0.6 + (2 * w + 1.2) * (k + e) / n for e in (0, 1))
+        for d, flip in ((0.12 * (k % 2), False), (-0.2, True)):
+            bands(s, [[(x, y + d, z) for z, y in line_[::-1]] for x in (x0, x1)], lambda _, i: tone(BRIGHT if i == 0 and not flip else shade(LEAD, (1.1, 0.9)[k % 2]), 0.06), False, not flip)  # noqa: B023
+    slab(s, (-w - 0.6, w + 0.6), (16.95, 17.4), (12.55, 12.95), PRONG)
     for x in (-13.6, -4.6, 4.6, 13.6):
-        s.beam((x, 15.95, 9.2), (x, 17.0, 12.2), 0.5, shade(WOOD, 0.9), 4)
+        s.add(tine([(x, 15.2, 9.1), (x, 15.5, 10.6), (x, 16.6, 12.3), (x, 18.6, 13.4)], [0.42, 0.42, 0.34, 0.04], PRONG, BRIGHT, 5))
     return s
 
 

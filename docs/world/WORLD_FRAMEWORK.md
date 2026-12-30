@@ -68,7 +68,7 @@ Grandeur grows by height, material, light and landmark more than by number of ho
 | Order | Town | Kind | Radius now → proposed | Landmark height | Layout | Defence |
 |---|---|---|---|---|---|---|
 | 1 | Wayhaven | **Kingdom** | 366 → 400, and the castle hill | **340** | Seven layers climbing from the plaza to the throne (below) | Barrier of light, dark wall, chasm with a bridge fort, pale wall, white wall |
-| 2 | Bellmeadow | Village | 291 → 240 | 80 | Loose cottages round a green | None. No gates |
+| 2 | Bellmeadow | Village | 291 → 240 | 95 | Bell-roofed houses loose round a green, under a burst bell | None. No gates |
 | 3 | Reedwick | Village | 361 → 280 | 90 | Boardwalk islands on stilts | Water. One drawbridge |
 | 4 | Tideharbor | Town | 282 → 300 | 110 | Terraces stepping down to the harbour | Sea wall on the water side only |
 | 5 | Saffron Wells | City | 306 → 380 | 140 | Old walled quarter, open caravan camp outside | Half wall round the old quarter, one great gate |
@@ -83,7 +83,7 @@ are light on a low base, bridges switch off, power runs overhead. Each town bend
 | Town | What is abnormal, and what people do with it |
 |---|---|
 | Wayhaven | Fate itself. Stone that floats, light that is solid, a core that feeds the whole city |
-| Bellmeadow | Sound. Bells that ring with no hand and hold the lamps and gardens up. The gentlest |
+| Bellmeadow | Sound, and what it broke. The greatest bell ever cast burst over the square and its shell still hangs there; tuning forks, horns and organ pipes everywhere; what the note holds does not fall |
 | Reedwick | Still water that stands on edge as walls and windows; lanterns lit from below |
 | Tideharbor | Tides that stay where they are put: docks at three heights, a ship moored in the air |
 | Saffron Wells | Solid mirages and sun engines. Some buildings are only there at the right angle |

@@ -36,6 +36,41 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 271 — 2026-12-29 — Bellmeadow remade in bell metal
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passed before; no `src/` or `tests/` content changed since, so not run again
+
+### Done
+- **The town's story and look changed** (owner: "Do Bellmeadow"; it was the closest to medieval). The greatest bell ever cast burst over the square: its shell
+  hangs there in plates between eight fangs, over claw stumps where stone piers stood. All in `props/city_bellmeadow_works.py`.
+- **The tower is a tuning fork:** two bronze prongs to 95 studs, broken wall between them, a burst bell for a roof, four claws up its sides.
+- **Houses** (`props/city_bellmeadow_houses.py`): roofs cast like bells (flared, some cracked), organ pipes for gable ends and chimneys, forks on the ridges,
+  black metal fins at the corners, pointed doors between horns. Same lots, doors, shop slots and separate stands.
+- Oak bell frames are now four horns; street lamps are forks with the light between their prongs; yard walls are black stone under bronze.
+- **Ten shards of the bell** stand in the open grass as cover (`shard`). None is near a way, a door or a wall.
+- **Yard walls had been inside out:** every raised stone faced inwards, so Roblox did not draw it and the walls looked smooth. Turned round (`wall_run`).
+- Paving is darker (`props/town_paving.py`). `tine` in `props/sculpt_tools.py` makes every prong and horn.
+
+### Checked
+- Moving parts over their whole motion: none cuts into a wall. Bells and the bell rope only touch where they hang.
+- All 5 shop counters can be seen from the street, nothing stands before a door, every yard gate is wide enough to walk.
+- In Studio with game collision: a player-sized body reaches all 31 doors; a real character walked the square and the main street; 60 fps.
+- **Not checked:** a phone.
+
+### Found, not fixed
+- The same fault in small pieces elsewhere (a scan of all town models): details on Highwatch's roof tops (`HH_TOP_*`), Wayhaven's flowers, lilies, crown and
+  some house skins, Reedwick's lantern, line and heron, Bellmeadow's carpenter shop (one piece). Blender shows both sides of a face, Roblox does not.
+
+### Left behind
+- Nothing to delete: the old shapes were replaced in the same files under the same names.
+
+### Stopped at
+Waiting for the owner's remarks on Bellmeadow's pictures.
+
+### Next
+1. The owner's remarks, then the next town.
+
+---
+
 ## Session 270 — 2026-12-29 — A second pass over all eight towns, seen in Studio
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passed before this pass; no `src/` or `tests/` content changed since, so not run again
 

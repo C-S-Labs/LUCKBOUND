@@ -54,6 +54,16 @@ def curve(points, steps=8):
     return [*out, p[-2]]
 
 
+def tine(path, radii, body, tip, sides=6, flat=1.0, steps=3, worn=0.2):
+    """A prong of cast metal: a smooth curve through the points that ends in a sharp edge, worn bright over its last share. Each face has its own tone."""
+    p = curve(path, steps)
+    r = np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(radii)), radii)
+    one, n = tube(p, r, 0, sides, flat), len(p) - 1
+    look = [mix(body, 0x000000, 0.34 * (0.5 + 0.5 * math.cos(2 * math.pi * k / sides + 0.7))) for k in range(sides)]
+    one.colors = [mix(look[k], tip, 0.85) if j >= n * (1 - worn) else look[k] for j in range(n) for k in range(sides)] + [body, tip]
+    return one
+
+
 def sculpt(lumps, color, grain=0.5, soften=8, triangles=6000, bumps=0.0, seed=0):
     """Melts overlapping closed shapes into one skin. grain is the size of the finest detail kept; soften rounds the joints; bumps roughens the skin by
     that many studs. color(point, normal) gives each face its colour, both in the shape's own axes."""
