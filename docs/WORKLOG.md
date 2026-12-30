@@ -36,6 +36,45 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 260 — 2026-12-30 — One game out of both developers' code, for the shared development place
+**Branch:** agent/shared-dev-place (on top of agent/online-test-place), local only   **Tests:** 1649 passing
+
+### Done
+- Rocken5000's combat, weapons and movement existed only inside the Team Create place LUCKBOUND - Development. Saved as they
+  stood there on `agent/shared-place-combat` (27 new scripts, 134 clips), then merged with the camera, lens and feel work.
+- The dev commands for it, their server side, its tests, `docs/COMBAT_FOUNDATION.md` and spec 7.9 / 7.10 come from
+  `agent/fixture-rig-foundation` (October). The tests were brought up to the newer timings.
+- The open world test place starts that combat in place of `PracticeSwing` (removed). Everybody spawns with the sword, put away.
+- `build.py --online --out luckbound_development.rbxl`: the file for the shared place, 83 MB as saved by Studio.
+
+### Decided
+- The camera controller alone owns the view, the zoom and the mouse. Combat owns where an attack goes; in the
+  over-the-shoulder view it aims by the camera. `LocomotionController.strike` is gone.
+- Look, leans, weapon carry and footwork are layered on one pose per frame (`CharacterAnimator`, `freshPose` / `notePose`).
+- A jump attack counts a stopped fall as a landing, because this map's server has no ground.
+- Slow walk is B in the test place: X, C and V are kept for abilities. Left Alt still frees the mouse.
+- The live game does not start combat; `/equipweapon` and the rest answer "not available" there.
+
+### Checked in Studio, on a small flat floor
+- Draw, light, heavy, jump attack, roll, sprint, slow walk, staff and greatsword: no script errors, a hit took 20 health, no
+  bad or snapping pose in 500 frames. Camera turned 70 degrees: head 70, chest 31, body still; on the attack the body turns to 70.
+- On the real map, from the 83 MB file: walkable in 4.5 seconds, everything in after 19. Sword, jump attack and spear heavy
+  took 20, 20 and 36 health on sloping ground; after dying the player is back at the start in full health with the weapon.
+
+### Not checked
+- Two players together. Whether each sees the other's clips. Anything online. A phone. Long play in the combined file.
+
+### Next
+1. The owner puts the file into LUCKBOUND - Development and both try it with Team Test.
+2. Upload the clips and fill `Content/Animations/Player.luau`, or nothing is animated in the live app.
+3. The owners settle one difference: a sword swing follows the camera while it is thrown (`Face = false`), while the camera
+   work was made for a swing that keeps its direction (`Face = true`). It is one word per attack in `Content/Weapons/Sword.luau`.
+
+**Leftovers:** `assets/rbxm/shared_place_animations.rbxm` holds newer copies of many clips in `assets/rbxm/animations/`, which the
+live game still uses. Fold it in once both have tried the combined place. The October branches `agent/combat-r3-*` stay.
+
+---
+
 ## Session 259 — 2026-12-30 — A smaller open world map for a private online test
 **Branch:** agent/online-test-place (on top of claude/loving-kepler-0dc06d), local only   **Tests:** no game code changed
 

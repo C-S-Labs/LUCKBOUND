@@ -1,6 +1,6 @@
 --!strict
 -- TEST PLACE ONLY. Number keys, or a tap, that set up something for the camera
--- to react to: enemies, a hit, a new place.
+-- to react to: enemies, a hit, a new place, another weapon.
 
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -10,10 +10,12 @@ local Workspace = game:GetService("Workspace")
 
 local UIKit = require(script.Parent.UI.UIKit)
 
-local Constants = require(ReplicatedStorage:WaitForChild("Luckbound").Core.Constants)
+local Root = ReplicatedStorage:WaitForChild("Luckbound")
+local Constants = require(Root.Core.Constants)
 
 local TryKeys = {}
 
+local START_WEAPON = "FIXTURE_SWEEP" -- what OpenWorld.server hands out
 local WIDTH, LINE, PAD = 270, 26, 8
 local DUMMY_WAIT_SECONDS = 0.6 -- for the server to make them and send them
 local GROUND_ABOVE, GROUND_BELOW = 60, 160 -- studs, looking for the grass
@@ -25,23 +27,34 @@ local function groundDummies()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
 	for _, dummy in CollectionService:GetTagged(Constants.NAMES.LOCK_ON_TAG) do
-		if dummy:IsA("BasePart") and dummy:IsDescendantOf(Workspace) then
+		local body = if dummy:IsA("Model") then dummy.PrimaryPart else nil
+		if body and dummy:IsDescendantOf(Workspace) then
 			params.FilterDescendantsInstances = { dummy, Players.LocalPlayer.Character :: Instance }
-			local from = dummy.Position + Vector3.yAxis * GROUND_ABOVE
+			local at = body.Position
+			local from = at + Vector3.yAxis * GROUND_ABOVE
 			local hit = Workspace:Raycast(from, Vector3.yAxis * -GROUND_BELOW, params)
 			if hit then
-				dummy.CFrame += Vector3.yAxis * (hit.Position.Y + dummy.Size.Y / 2 - dummy.Position.Y)
+				-- The pillar is a cylinder lying on its side: X is its height.
+				local up = hit.Position.Y + body.Size.X / 2 - at.Y
+				dummy:PivotTo(dummy:GetPivot() + Vector3.yAxis * up)
 			end
 		end
 	end
 end
 
 function TryKeys.init(feel: any, runLine: (string) -> ()): ()
+	local weapons, held = {}, 1
+	for id in require(Root.Content.Weapons) :: any do
+		table.insert(weapons, id)
+	end
+	table.sort(weapons, function(a, b)
+		return (a == START_WEAPON) and b ~= START_WEAPON or (b ~= START_WEAPON and a < b)
+	end)
 	local lines = {
 		{
 			text = "Put enemies in front of you",
 			go = function()
-				runLine("/dummies 3")
+				runLine("/combatdummies 3")
 				task.delay(DUMMY_WAIT_SECONDS, groundDummies)
 			end,
 		},
@@ -50,11 +63,24 @@ function TryKeys.init(feel: any, runLine: (string) -> ()): ()
 		{
 			text = "Take the enemies away",
 			go = function()
-				runLine("/dummies 0")
+				runLine("/combatdummies 0")
+			end,
+		},
+		{
+			text = "Next weapon",
+			go = function()
+				held = held % #weapons + 1
+				runLine("/equipweapon " .. weapons[held])
 			end,
 		},
 	}
-	local keys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
+	local keys = {
+		Enum.KeyCode.One,
+		Enum.KeyCode.Two,
+		Enum.KeyCode.Three,
+		Enum.KeyCode.Four,
+		Enum.KeyCode.Five,
+	}
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LuckboundTryKeys"

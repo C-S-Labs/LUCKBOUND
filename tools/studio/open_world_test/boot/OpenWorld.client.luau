@@ -1,5 +1,5 @@
 --!strict
--- TEST PLACE ONLY. Starts the game's own movement, camera, lock-on and
+-- TEST PLACE ONLY. Starts the game's own movement, combat, camera, lock-on and
 -- developer panel in the open world. Controllers/ and UI/ are mounted beneath
 -- this script from src/client by build.py, so what runs here is the game's
 -- code, not a copy. Modelled on src/client/init.client.luau, without the
@@ -24,12 +24,15 @@ local LocomotionController = require(Controllers.LocomotionController)
 local LockOnController = require(Controllers.LockOnController)
 local LensController = require(Controllers.LensController)
 local FeelController = require(Controllers.FeelController)
+local EquipmentController = require(Controllers.EquipmentController)
+local CombatController = require(Controllers.CombatController)
+local WeaponDissolveController = require(Controllers.WeaponDissolveController)
 local DebugCommands = require(Controllers.DebugCommands)
 local DevPanel = require(UI.DevPanel)
 local Vitals = require(UI.Vitals)
 local KeyList = require(script.KeyList)
 local TryKeys = require(script.TryKeys)
-local PracticeSwing = require(script.PracticeSwing)
+local SlowWalk = require(script.SlowWalk)
 
 local WORLD_TIMEOUT_SECONDS = 120
 -- Where the camera rises the first time the player comes near: the middle of
@@ -73,10 +76,14 @@ FeelController.setPlaces(NEW_PLACES)
 -- On trial here only: the game itself starts with it off. /lens switches it.
 LensController.setQuality("FULL")
 LensController.init({ Fighting = LocomotionController.fighting, Target = LockOnController.aim })
+EquipmentController.init()
+WeaponDissolveController.init()
+CombatController.init({ Locomotion = LocomotionController, Equipment = EquipmentController })
+CombatController.onHit(FeelController.hit)
 DebugCommands.init()
 DevPanel.init()
 KeyList.init()
 TryKeys.init(FeelController, DebugCommands.runLine)
-PracticeSwing.init(LocomotionController, FeelController.hit)
+SlowWalk.init(LocomotionController)
 
 print("[OpenWorldTest] client ready")

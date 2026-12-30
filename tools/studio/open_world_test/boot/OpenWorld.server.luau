@@ -1,6 +1,6 @@
 --!strict
 -- TEST PLACE ONLY. The server half of the open world test place: the game's
--- remotes and developer commands, and a respawn for the valley study, which
+-- remotes, weapons, combat and developer commands, and a respawn for the valley study, which
 -- has none of its own. Systems/ is mounted beneath this script from
 -- src/server/Systems by build.py; nothing here is a copy of game code.
 
@@ -10,10 +10,15 @@ local Workspace = game:GetService("Workspace")
 
 local Root = ReplicatedStorage:WaitForChild("Luckbound")
 local Constants = require(Root.Core.Constants)
+local GameConfig = require(Root.Core.GameConfig)
 local Net = require(Root.Core.Net)
+local AvatarStandard = require(Root.Util.AvatarStandard)
+local EquipmentSystem = require(script.Systems.EquipmentSystem)
+local CombatSystem = require(script.Systems.CombatSystem)
 local DebugSystem = require(script.Systems.DebugSystem)
 
 local PLACE = "the open world test place"
+local START_WEAPON = "FIXTURE_SWEEP" -- the sword; everybody starts with it put away
 local RESPAWN_SECONDS = 2
 -- The land's walking surface is made on the player's computer round the
 -- character, so a respawned one is held this long before it is let go.
@@ -25,10 +30,13 @@ Net.buildRemotes()
 -- controller waits for the mark.
 Workspace:SetAttribute(Constants.NAMES.SIZING_ATTRIBUTE, true)
 
--- Only the developer commands exist here. The systems behind the others are
--- stand-ins that answer "not available".
+EquipmentSystem.init()
+CombatSystem.init(EquipmentSystem)
+
+-- The systems behind the other developer commands are stand-ins that answer
+-- "not available".
 local absent = DebugSystem.unavailable(PLACE)
-DebugSystem.init(absent, absent, absent, absent, absent, absent)
+DebugSystem.init(absent, absent, absent, absent, absent, absent, EquipmentSystem, CombatSystem)
 
 -- === the edge of the online map =======================================
 
@@ -87,8 +95,24 @@ local function settle(player: Player, character: Model, start: CFrame)
 	end
 end
 
+--- The weapon stays with the player from then on, respawns included.
+local function arm(player: Player, character: Model)
+	character:WaitForChild(GameConfig.Combat.GripHandPartName, SIZED_TIMEOUT_SECONDS)
+	if EquipmentSystem.getEquippedWeapon(player).Weapon then
+		return
+	end
+	local given = EquipmentSystem.equipWeapon(player, START_WEAPON)
+	if given.ok then
+		given = EquipmentSystem.setSheathed(player, true)
+	end
+	if not given.ok then
+		warn(`[OpenWorldTest] no weapon for {player.Name}: {given.err}`)
+	end
+end
+
 local function watch(player: Player)
 	local function onCharacter(character: Model)
+		task.spawn(arm, player, character)
 		local start = starts[player]
 		if start then
 			task.spawn(settle, player, character, start)
@@ -103,7 +127,7 @@ local function watch(player: Player)
 			task.wait(RESPAWN_SECONDS)
 			-- /respawn may already have replaced it.
 			if player.Parent and player.Character == character then
-				player:LoadCharacterAsync()
+				AvatarStandard.load(player)
 			end
 		end
 		local humanoid = character:WaitForChild("Humanoid", 10)

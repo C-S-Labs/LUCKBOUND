@@ -313,9 +313,10 @@ trying in the open world test place, or with `/camera shoulder`. Speeds, rolls, 
   75° round, the feet step round.
 - **Leaning into a turn:** running forward, the body follows the camera almost at once, so while the camera is turning
   the head and chest look a little ahead of it (`AnimationCore.turnLead`, up to 30°) and settle when it stops.
-- **Fighting:** `LocomotionController.strike(spec)` turns the whole body to the camera's direction (or the lock-on
-  target) and holds that direction for the move, however the camera turns. Then the body keeps facing the camera and
-  strafes for 4 seconds after the last strike. Sprinting turns back to the run. No weapon calls it yet.
+- **Fighting:** combat (`CombatController`) aims by the camera in this view, as it does in the Ctrl shoulder camera, or at the
+  lock-on target. An attack whose content says `Face = true` keeps the direction it was thrown in; the sword's ground swings
+  say `Face = false`, so they follow the body, and the body follows the camera. The body faces the camera and strafes for 4
+  seconds after the last attack. Sprinting turns back to the run.
 - **Only this client sees the head and chest turn.** Showing it to opponents needs a remote, so build spec §4 first.
 - **Joints:** rigs with Roblox's Avatar Joint Upgrade (`AnimationConstraint`) and older `Motor6D` rigs both bend.
 - **Live tuning:** `/camera distance|side|height|fov|chest|head|lead <number>`, `/camera reset`.

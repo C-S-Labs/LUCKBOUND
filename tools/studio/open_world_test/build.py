@@ -110,6 +110,9 @@ def patch():
     server = once(server, "\t\tcharacter:PivotTo(START)\n",
         "\t\tcharacter:PivotTo(START * CFrame.new((#Players:GetPlayers() - 1) % 5 * 4, 0, 0)) -- open world test place: side by side\n",
         "Valley.server.luau")
+    server = once(server, "\tplayer:LoadCharacterAsync()\n",
+        '\trequire(game:GetService("ReplicatedStorage"):WaitForChild("Luckbound").Util.AvatarStandard).load(player) -- open world test place: weapons fit this body\n',
+        "Valley.server.luau")
     (to / "Valley.server.luau").write_text(server, "utf-8", newline="\n")
     # The study keeps its first character's root for good, so after a respawn the land would load round the old body.
     client = (SNAP / "src" / "Valley.client.luau").read_text("utf-8")
@@ -186,7 +189,7 @@ def project(online):
     boot = lambda name: repo(f"tools/studio/open_world_test/boot/{name}")
     storage = p["tree"]["ReplicatedStorage"]
     storage["Luckbound"] = {"$path": repo("src/shared")}
-    storage["LuckboundAnimations"] = {"$path": repo("assets/rbxm/animations")}
+    storage["LuckboundAnimations"] = {"$path": repo("assets/rbxm/shared_place_animations.rbxm")}
     scripts = p["tree"]["StarterPlayer"]["StarterPlayerScripts"]
     del scripts["WorldCamera"]  # the game's CameraController does this
     scripts["Valley"] = {"$path": "patched/Valley.client.luau"}
@@ -194,7 +197,7 @@ def project(online):
         "$path": boot("OpenWorld.client.luau"),
         "KeyList": {"$path": boot("KeyList.luau")},
         "TryKeys": {"$path": boot("TryKeys.luau")},
-        "PracticeSwing": {"$path": boot("PracticeSwing.luau")},
+        "SlowWalk": {"$path": boot("SlowWalk.luau")},
         "Controllers": {"$path": repo("src/client/Controllers")},
         "UI": {"$path": repo("src/client/UI")},
     }

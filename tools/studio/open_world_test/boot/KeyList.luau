@@ -10,12 +10,16 @@ local UIKit = require(script.Parent.UI.UIKit)
 local KeyList = {}
 
 local KEYS = {
-	{ "Click", "swing" },
-	{ "Left Alt", "free the mouse" },
-	{ "Ctrl", "face the camera" },
-	{ "Shift", "sprint" },
+	{ "Click", "draw, then attack" },
+	{ "Right click", "heavy attack" },
+	{ "H", "put the weapon away" },
+	{ "Z", "one or two hands" },
 	{ "Q", "roll" },
+	{ "Shift", "sprint" },
+	{ "B", "slow walk" },
+	{ "Ctrl", "face the camera" },
 	{ "Middle mouse", "lock on" },
+	{ "Left Alt", "free the mouse" },
 	{ "F4", "dev panel" },
 }
 local WIDTH, LINE, PAD = 190, 18, 8

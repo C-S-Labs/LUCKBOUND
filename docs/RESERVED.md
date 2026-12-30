@@ -81,12 +81,11 @@ loot pools are constructed").
 
 | Declaration | Status | Consumer |
 |---|---|---|
-| `LocomotionController.lock` / `unlock` | RESERVED | Weapon moves rooting or slowing the player for a swing (`PLAYER_ABILITIES.md` §6). The rules behind them, `LocomotionCore.lock`/`unlock`, are consumed by the tests. Blocked by build spec §7.6 (combat not opened). |
-| `LocomotionController.strike` / `fighting` | RESERVED | Weapon moves aiming a swing: the body turns to the camera (or the lock-on target), the direction stays fixed for the move, and the fighting stance starts (`PLAYER_ABILITIES.md` §2.65). Direction only, no damage. Used today by the open world test place alone. Same block. |
-| `LocomotionController.mode` | CONSUMED | `FeelController` reads GROUND for the camera's steps and drift. The weapon layer will read it to pick a move. |
-| `FeelController.hit` | RESERVED | A weapon move telling the camera its hit landed (the shake). Used today by the open world test's practice swing alone. Blocked by build spec §7.6 (combat not opened). |
+| `LocomotionController.lock` / `unlock` / `mode` | **CONSUMED** (build spec §7.9, 2026-10-05) | `CombatController`: every attack locks movement for its Timeline with its authored policy; `mode` gates attacks during a roll. Plus the additive hooks `setLockPermissions`, `setActionListener`, `trySpendStamina`, `lockTargetPosition` and the lock fields `AllowAirDash`, `FaceX/FaceZ`, `StepSpeed/StepSeconds/StepStartAt` (`PLAYER_ABILITIES.md` §6). |
+| `LocomotionCore.isInvulnerable` + `Roll/BackstepInvulnerableFrom/To` | RESERVED | Combat's hit resolution skipping a rolling player. Needs the PLAYER as a damage target (enemies deal damage, §7.6); `CombatSystem` only registers targets that call `receive`, and the player is not one yet. |
+| `LocomotionController.mode` | CONSUMED | `FeelController` reads GROUND for the camera's steps and drift. `CombatController` refuses an attack during a roll. |
 | `FeelController.setPlaces` | RESERVED | Naming the places where the camera rises on a first visit. Used today by the open world test alone; the live open world names its own when it lands. |
-| `LocomotionCore.isInvulnerable` + `Roll/BackstepInvulnerableFrom/To` | RESERVED | Combat's hit resolution skipping a rolling player. Declared so the roll's feel is tuned with its window in mind; tested, but nothing is invulnerable yet. Same block. |
+| `FeelController.hit` | RESERVED in the live game | The camera's shake when the player's own hit lands. The open world test place gives it to `CombatController.onHit`; the live game does not start combat yet. |
 | `LocomotionCore.tuning(…, upgrades)` | RESERVED | Fate Tree stamina and movement nodes, as per-field multipliers (`PLAYER_ABILITIES.md` §2, §3). Tested; no caller passes it yet. |
 | `LocomotionCore` lock `Source` | RESERVED | The dev panel showing which move holds movement. Stored, not yet displayed. |
 
@@ -115,3 +114,25 @@ The boat flyers are fully removed (2026-10-05): docking config and code, the shi
 | `Content/Entrances` | RESERVED | The live entrance system. The owner decided on 2026-12-23 that entrances replace roll-then-enter; it still needs its own spec amendment, and how the alpha enters dungeons is open. Read today by the tests and `WorldBuilder` (`Name`, `Candidates`). |
 | `Content/WorldSites` `Region`, `Road`, `ApproachStuds`, `Screen`, `Name` | RESERVED | Same. Position is read by `WorldBuilder` and the entrance-review place, `Yaw` by the entrance-review place. |
 | `GameConfig.WorldEntrance` | RESERVED in the live game | Read by `EntranceCore`, its tests and the entrance-review place; `grounds.py` and `build_entrances.py` read the sizes by name. |
+
+## Combat, weapons, stances and equipment — build spec §7.9
+
+Declared by the foundation so the four real weapons, enemies, inventory and Fate land without redesign. Anything unread is
+listed; nothing else in this area is unread.
+
+| Declaration | Status | Consumer |
+|---|---|---|
+| `Attack.Impact` (`StaggerWeight`, `ReactionId`) | RESERVED | Carried in every `DamageEvent` and in `Combat_HitConfirmed`. Read by enemy / boss stagger and hit reactions (`ENEMY_AI.md` §10) and by hit-stop / camera impulse. Nothing consumes it yet. |
+| `DamageEvent.ModifierContext` and the `modifiers` list of `DamageCore.amount` | RESERVED | The one seam Fate and persistent weapon attributes plug into. Always empty today; the arithmetic is the identity. |
+| `EquipmentCore.resolveWeapon` effective stats (`DamageBase`, `DamageType`) | RESERVED seam | A future owned weapon (`ItemInstance`: `Uid`, `ItemId`, `RolledStats`) resolves into the same `ResolvedWeapon` here. Only authored `DamageProfile` is read today. |
+| `PlayerProfile.Inventory`, `PlayerProfile.EquippedSlots`, `ItemInstance.RolledStats` | RESERVED | Inventory and persistence (not built). Equipment is session-only; nothing weapon-related is saved. `LootSystem.grantDrops` stays the loot seam. |
+| `WeaponDefinition.Model.LengthStuds` | RESERVED | Validated only. A future cross-check of melee reach against the model, and sheath placement. |
+| `StanceSet.SlotOverrides` (`AnimationCore.resolveBaseSlot`) | **CONSUMED** (not yet authored) | `CharacterAnimator.bind` applies a stance's whole-slot gait overrides and `setStance` rebuilds the baseline tracks when either side of a swap has them. No fixture uses it yet, so it is only exercised by the pure tests. |
+| `Combat_StateChanged` `Accepted` / `Ended` as seen by OTHER players | RESERVED | Remote players' swing cosmetics (trails, sounds). They are broadcast; clients act only on `Rejected` and projectiles today. |
+| Left hand on a two-handed grip | RESERVED | Not modelled: no IK. A two-handed grip is the stance clips closing the left hand onto the weapon (authored per stance, fitted by the stance probes). `AltGrips.*.Grip` only moves the RIGHT hand's frame. |
+| `GameConfig.Combat.GripIds` beyond `ONE` / `TWO` | RESERVED | Only the two ids are reachable (`Equipment_RequestGrip` takes either). A third grip (off-hand, shield) is a new id here plus content; no System changes. |
+| `Inputs.*` gamepad names (`ButtonR1`, `ButtonR2`, `ButtonY`) | RESERVED | Bound through `ContextActionService`, but no gamepad pass has been done and there are no on-screen touch buttons (`CreateTouchButton = false`). |
+| `Inventory_RequestEquip` (§4 reserved) | RESERVED | The inventory's equip request; it will validate ownership and call `EquipmentSystem.equipWeapon`. |
+| **KNOWN LIMITATION** stamina is client-owned | DECISION (owner to accept) | Movement V2 left stamina in the client's `LocomotionCore`; attacks spend it there. A modified client can skip the cost and so sustain more damage output. Damage, targets, aim and hits stay server-side and attack cadence is bounded by the authored Timeline. Fix = a server shadow of `LocomotionCore` fed by validated movement intents (out of scope, would reopen Movement V2). |
+| **KNOWN LIMITATION** `Combat_RequestAttack.Mode` is client-reported | DECISION | The server has no authoritative air state. `Mode` only chooses between the weapon's own authored GROUND / AIR entries. |
+| **KNOWN LIMITATION** a stance speed multiplier | DEFERRED | `PLAYER_ABILITIES.md` §6.1 promised a persistent stance speed multiplier; it is not built (it would change normal movement semantics). Weight is expressed by attack `Movement` policy and clips. |

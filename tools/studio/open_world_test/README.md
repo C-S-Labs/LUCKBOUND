@@ -1,6 +1,6 @@
 # Open world test place
 
-The valley study's open world with the **game's own** movement, camera, lock-on and developer panel running in it, so
+The valley study's open world with the **game's own** movement, combat, camera, lock-on and developer panel running in it, so
 the owner can try them there. It is a test place: nothing in this folder ships, and the live game does not load it.
 
 ## Build
@@ -23,13 +23,13 @@ this checkout, never copied, so there is one version of every game module.
 | File | What it does |
 |---|---|
 | `OpenWorld.client.luau` | waits for the world, then starts the controllers with the `SHOULDER` view and the lens look at `FULL` (`/lens off` to compare) |
-| `OpenWorld.server.luau` | builds the remotes, starts `DebugSystem`, respawns a player at the start |
-| `PracticeSwing.luau` | click, R2 or the Swing button: `LocomotionController.strike`, a stock slash and a flat marker along the locked direction. A dummy in front counts as hit for the camera's shake; no damage |
+| `OpenWorld.server.luau` | builds the remotes, starts `EquipmentSystem`, `CombatSystem` and `DebugSystem`, gives everybody the sword, put away, respawns a player at the start |
+| `SlowWalk.luau` | hold B to stroll, until the game has a control for it (X, C and V are kept for abilities) |
 | `KeyList.luau` | the keys, on screen |
-| `TryKeys.luau` | keys 1 to 4 set up something for the camera to react to: enemies, a hit, the new-place shot, no enemies |
+| `TryKeys.luau` | keys 1 to 5: dummies that take damage, a hit, the new-place shot, no dummies, the next weapon |
 
-Three lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
-the server marks a character `LuckboundSized` after resizing it and starts players side by side, and the client loads the land round a respawned player
+Four lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
+the server marks a character `LuckboundSized` after resizing it, starts players side by side and loads them on the standard body the weapons fit, and the client loads the land round a respawned player
 instead of the first body. The study's `WorldCamera` script is left out; the game's `CameraController` replaces it.
 
 ## Online, for a private test
@@ -50,7 +50,19 @@ python tools/studio/open_world_test/build.py --keep --online
 4. Leave the audience on Playtest. Join alone first, then **File > Invite early testers** (up to 10 friends).
 
 What differs online: the player clips are not uploaded, so characters use Roblox's own walk and run; nobody but the creator
-has the developer panel, and keys 1 and 4 need it. Not yet tried online, with two players, or on a phone.
+has the developer panel, and keys 1, 4 and 5 need it. Not yet tried online, with two players, or on a phone.
+
+## In the shared place, LUCKBOUND - Development
+
+Both developers work in one Team Create place owned by the group. `--online --out luckbound_development.rbxl` builds the file
+for it: the smaller map with both people's code. Whoever puts it there opens the file, then **File > Publish to Roblox As**
+and picks that place, while nobody else has it open. The version before stays in its version history.
+
+- **The land shows only in Play.** Each player's computer builds it, so the place is empty while editing. Meshes made that
+  way are never saved or shared; showing them in Edit would mean uploading them.
+- To play together there: **Test > Team Test**. It runs in Studio, so the clips and the developer panel work for both.
+- **Allow Mesh / Image APIs** has to be on for that experience.
+- In the live app a group's place gives nobody the developer panel, and the clips do not play until they are uploaded.
 
 ## Limits
 

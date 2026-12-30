@@ -474,6 +474,12 @@ Created by `Core/Net.luau` and nowhere else.
 | `Loot_Result` | RemoteEvent | S→C | `{Source, Drops, KeyGained?, KeySpent?, Message?}` | per player; opening is a server-side `ProximityPrompt` (§7.5) |
 | `Debug_Command` | RemoteEvent | C→S | `{Name, Args}` | **Studio or place creator, + `Debug.AllowCommands`** |
 | `Debug_Reply` | RemoteEvent | S→C | `{Ok, Text}` | — |
+| `Combat_RequestAttack` | RemoteEvent | C→S | `{RequestId, Input = "LIGHT"\|"HEAVY", Aim = Vector3, Mode = "GROUND"\|"AIR"\|"AIR_RUN"}` (§7.9; AIR_RUN §7.10) | exact shape; finite non-zero aim (`Combat.MaxAimDeviationDegrees` is now 180: only a sanity bound); per-player token budget; equipped weapon + revision; legality decided by the server's own `CombatCore` on its own clock; **never carries damage, a target or a position** |
+| `Combat_RequestDodge` | RemoteEvent | C→S | `{RequestId, Action = "ROLL"\|"BACKSTEP"\|"AIRDASH"\|"JUMP"\|"SPRINT"}` (§7.9) | a cancel NOTICE for the player's CURRENT attack (RequestId must match it); honoured only inside that attack's authored cancel window (+ `Combat.CancelToleranceSeconds`); ignored otherwise; same token budget |
+| `Combat_StateChanged` | RemoteEvent | S→C | tagged by `Kind`: `Accepted {RequestId, AttackInstanceId, SourceId, WeaponId, AttackId, ServerNow}` / `Rejected {RequestId, Reason}` (owner only) / `Ended {AttackInstanceId, SourceId, Reason}` / `ProjectileLaunched {ProjectileId, SourceId, WeaponId, AttackId, Origin, Direction, Speed, Radius, LifetimeSeconds, ServerNow}` / `ProjectileEnded {ProjectileId, Reason, Position}` (§7.9) | server only; presentation facts, never state a client needs to be correct |
+| `Combat_HitConfirmed` | RemoteEvent | S→C | `{AttackInstanceId, TargetId, AppliedAmount, HitPosition, Direction, Impact, Killed}` (§7.9) | to the attacker only; committed damage only |
+| `Equipment_RequestGrip` | RemoteEvent | C→S | `{Grip = "ONE"\|"TWO"}` (§7.9) | the explicit TARGET grip, never a toggle; exact shape (one field); a member of `Combat.GripIds` and of the equipped weapon's `SupportedGrips`; per-player `Combat.GripSwitchCooldownSeconds`; refused while attacking, unarmed or dead; silent on refusal (the replicated `EquippedWeaponGrip` / revision attributes are the answer) |
+| `Equipment_RequestSheath` | RemoteEvent | C→S | `{ Sheathed: boolean }` | exact shape; a weapon equipped; not mid-attack; `Combat.SheatheCooldownSeconds` (§7.10) |
 
 The two `Debug_*` remotes always **exist** but are **inert**: `DebugSystem`
 connects no handler unless `GameConfig.Debug.AllowCommands` is true, and every
@@ -511,7 +517,7 @@ attack surface (§5, rule 5).
 
 Declaring these now stops an agent from inventing `CombatHit2` when it needs one.
 
-`Combat_RequestAttack`, `Combat_RequestAbility`, `Combat_RequestDodge`, `Combat_HitConfirmed`, `Combat_EnemyStateChanged`, `Loot_Awarded`, `Discovery_Found`, `Discovery_BookSync`, `Inventory_RequestEquip`, `Inventory_Changed`, `Event_FatebreakStarted`, `Event_FatebreakEnded`.
+`Combat_RequestAbility`, `Combat_EnemyStateChanged`, `Loot_Awarded`, `Discovery_Found`, `Discovery_BookSync`, `Inventory_RequestEquip`, `Inventory_Changed`, `Event_FatebreakStarted`, `Event_FatebreakEnded`.
 
 ### 4.1 Late joiners — the rule that is easy to get wrong
 
@@ -664,6 +670,8 @@ Four lessons worth keeping:
 | **§7.6** | Enemy AI and combat — number reserved, nothing opened yet | 2026-09-26 |
 | **§7.7** | Universal map generation: blueprints, filled junctions, miniboss arenas, backdrop | 2026-09-27 |
 | **§7.8** | Expedition portals: entrance, boss-gated exit, outcome-based rewards | 2026-09-28 |
+| **§7.9** | Player combat, weapons, stances and equipment foundation (no enemies, inventory or loot) | 2026-10-05 |
+| **§7.10** | Jump attacks (airborne light / heavy) and sheathing the weapon | 2026-10-09 |
 | **§7.12** | Discoverable dungeon entrances: shared passages on a fixed continent (isolated test only) | 2026-12-23 |
 
 **Two branches once claimed §7.2 simultaneously**, each green on its own, and
@@ -687,7 +695,7 @@ game these need amendments. Nothing here is opened, and the exclusion list below
 
 Listed so no agent "helpfully" adds them:
 
-Combat of any kind · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
+Combat of any kind *(player combat, weapons, stances and equipment only: see §7.9; enemy and boss combat stay excluded, §7.6)* · enemies · bosses · loot *(its machinery, chests, the vault and its key: see §7.5; what drops is still undecided)* · inventory *(except vault keys, §7.5)* · equipment · the Discovery Book · ~~expedition entry or exit~~ *(see §7.1)* · world modifiers · AFK/idle · trading · leaderboards · monetisation · Fatebreaks beyond the announcement banner · audio beyond a single roll SFX.
 
 If a task seems to require one of these, the task is wrong. Raise it; do not implement it.
 
@@ -1425,3 +1433,55 @@ it). Step 3b waits on the owner's Studio import; step 7 continues.*
 The live game does not read any of this: roll, Fate Engine entry, rifts (§7.8) and parties (§7.2) are unchanged.
 Replacing them, putting the continent in the live place, and any server split for the Crossroads each need the owner's
 decision and their own amendment. Combat, enemies and loot stay under their existing exclusions.
+
+---
+
+## 7.9 Amendment: player combat, weapons, stances and equipment foundation — opened 2026-10-05
+
+**Owner-directed** (orchestrated task `combat-foundation`, after Movement V2 was accepted and frozen). Opens the
+foundation four basic weapons are authored on; the contract is `docs/COMBAT_FOUNDATION.md`. §7.6 still owns enemy AI and
+bosses and stays closed.
+
+### What was opened
+
+| | |
+|---|---|
+| ✅ **Pure cores** | `CombatCore` (attack lifecycle, combo, buffer, cancels), `HitDeliveryCore` (sweep / thrust / projectile geometry), `DamageCore` (one event, one ledger, one resolver), `EquipmentCore` (equip rules and the single effective-stat resolution point); stance resolution in `AnimationCore` |
+| ✅ **Systems** | `EquipmentSystem` and `CombatSystem` (server), `EquipmentController` and `CombatController` (client). Boot: after `ExpeditionSystem`/`HubUISystem`, before `DebugSystem` |
+| ✅ **Remotes** | `Combat_RequestAttack`, `Combat_RequestDodge`, `Combat_StateChanged`, `Combat_HitConfirmed` (the first, second and fourth were reserved in §4 from the beginning; `Combat_StateChanged` is an addition) and `Equipment_RequestGrip` (the grip toggle; an addition, §4 row in the same change) |
+| ✅ **Content** | `Content/Weapons/*` (weapon definitions: model, grip, stance id, moveset of attacks), `Content/Animations/Stances/*`; validated at boot by `Schema.validateWeapons` |
+| ✅ **Config** | `GameConfig.Combat`, the `CharacterAnimation` stance fades, `Locomotion.MaxLockStepSpeed`, and `Combat.StaminaMultiplier` (hub free) |
+| ✅ **Dev tooling** | `/equipweapon`, `/unequipweapon`, `/combatdummies`, `/grip`, `/griptune` — equip goes through the same `EquipmentSystem.equipWeapon` a future inventory will use |
+| ❌ **Not opened** | Enemies and bosses (§7.6), inventory and its UI, loot contents, persistence of anything weapon-related (nothing is saved), Fate modifiers, parry/block logic, `Inventory_RequestEquip`, the player as a damage target (`LocomotionCore.isInvulnerable` stays reserved) |
+
+### Rules this amendment fixes
+
+1. **Ownership.** Locomotion owns movement; the equipped weapon owns the stance (how the body carries itself); combat owns
+   the attack. No weapon has its own movement and no generic module branches on a weapon `Class`.
+2. **The server decides outcomes.** A request is intent; damage, targets, hits and projectiles are server-side. The
+   server runs the same `CombatCore` timeline on its own clock, so a modified client cannot attack faster than the data allows.
+3. **Stamina stays client-owned** (Movement V2's accepted contract); attacks spend it through `LocomotionCore.trySpendStamina`.
+   Known limitation recorded in `docs/RESERVED.md`: a modified client can skip the cost.
+4. **Movement is touched only through additive, inert-when-unused hooks** (`AllowAirDash`, a lock facing and authored step,
+   `setLockPermissions`, an action listener, `trySpendStamina`, a lock-target accessor): see `PLAYER_ABILITIES.md` §6.
+5. **Equipment is session-only.** It survives a respawn on the same server; a rejoin or teleport starts unarmed.
+
+### Build order
+
+Foundation (this amendment): spec and doc, pure cores and tests, content and schema, remotes and systems, client, fixtures,
+docs. **Next (separate task):** author Sword, Greatsword, Spear and Staff as data on this foundation; then Enemy AI V1.
+
+## 7.10 Amendment: jump attacks and sheathing the weapon — opened 2026-10-09
+
+**Owner-directed**, on the §7.9 foundation (`docs/COMBAT_FOUNDATION.md`). Nothing about enemies (§7.6) is opened.
+
+### What was opened
+
+| | |
+|---|---|
+| ✅ **Jump attacks** | `GameConfig.Combat.AllowAirborneAttacks = true`. A moveset's `Entry.AIR = { LIGHT, HEAVY }` names the attack a press starts while airborne (one per grip). The attack runs on the same `CombatCore` timeline; the movement lock keeps gravity, and the attack's own `Movement.SpeedMultiplier` decides how much air drift it keeps. An attack still running at landing simply continues (its clip includes the landing). **Running jump** (owner, 2026-10-09): airborne at ≥ `Combat.RunningJumpSpeedFraction` of the profile's walking speed, the request's `Mode` is `AIR_RUN` and `Entry.AIR_RUN` names the attack (an input it lacks falls back to `Entry.AIR`). `Movement.KeepMomentum` keeps the take-off speed and direction until landing (the lock's `CarrySpeed`, capped by `MaxLockStepSpeed`). |
+| ✅ **Sheathing** | `H` toggles the equipped weapon between drawn and sheathed (`GameConfig.Combat.Inputs.Sheathe`). Sheathed: the weapon model rides a holster on the body (`Weapon.Holster`: part, position, rotation, and when in the sheathe / draw clips the weapon changes hands), the character uses the unarmed animation set, and attacks are refused. An attack press while sheathed draws first, then attacks (client-side sequencing; the server refuses an attack while sheathed). |
+| ✅ **Remote** | `Equipment_RequestSheath` (`{ Sheathed: boolean }`, §4 row in the same change). Server-validated: shape, a weapon equipped, not mid-attack, a cooldown. |
+| ✅ **Content** | `Weapon.Holster` (optional; a weapon without one cannot be sheathed), stance slot `Unequip` (the sheathe clip; `Equip` is the draw), and AIR attack entries. |
+| ❌ **Not opened** | Plunging attacks off ledges, air-to-air combat rules, enemies (§7.6), keybinding UI. **Keys X, C and V are reserved for ability slots** (owner) and must not be bound to anything else. |
+
