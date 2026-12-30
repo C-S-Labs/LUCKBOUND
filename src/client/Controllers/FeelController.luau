@@ -211,8 +211,8 @@ function FeelController.onLand(fallSpeed: number): ()
 	end
 end
 
---- The player's own attack has landed. RESERVED (docs/RESERVED.md): only the
---- open world test's practice swing calls it until combat opens.
+--- The player's own attack has landed. The boot script passes this to
+--- CombatController.onHit.
 function FeelController.hit(): ()
 	if active and SettingsController.screenShake() and not motionReduced() then
 		shaking = 1

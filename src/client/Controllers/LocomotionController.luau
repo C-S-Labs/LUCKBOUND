@@ -56,6 +56,8 @@ local humanoid: Humanoid? = nil
 local rootPart: BasePart? = nil
 local manager: ControllerManager? = nil
 local groundController: GroundController? = nil
+local defaultFriction = 0
+local defaultFrictionWeight = 0
 local airController: AirController? = nil
 local groundSensor: ControllerPartSensor? = nil
 local groundIgnoreUntil = 0
@@ -82,23 +84,37 @@ local vitals: any = nil
 -- direction during a roll, the lock-on target while one is held.
 local facing = Vector3.new(0, 0, -1)
 local rollDirection = Vector3.zero
+local dodgeView: CFrame? = nil
 -- The facing actually on the body: follows `facing` instantly for camera
 -- turns, smoothly for everything else (see step).
 local bodyFacing = Vector3.new(0, 0, -1)
 -- Set when a roll starts: the body turns to its direction at once.
 local snapFacing = false
+-- Attack turns (LocomotionCore.easeTurn): when an attack last held the facing, and the turn out of
+-- it: when it began, its length and where it is heading.
+local attackFacedAt = -math.huge
+local exitTurnFrom: number? = nil
+local exitTurnSeconds = 0
+local exitTurnTo = Vector3.zero
 local lockTarget: Vector3? = nil
 -- Our shift lock, toggled with Left Ctrl.
 local shoulderCamera = false
 -- The fighting stance (SHOULDER view) holds until this time.
 local fightUntil = 0
--- A strike's direction, fixed until this time however the camera turns.
-local strikeFacing = Vector3.new(0, 0, -1)
-local strikeUntil = 0
 -- Standing still and turned far from the camera: stepping round to it.
 local steppingRound = false
 -- Dev overrides (/moveprofile, /stamina): nil = normal behaviour.
 local forcedProfile: string? = nil
+-- The combat layer's ear (docs/COMBAT_FOUNDATION.md section 6): told when a
+-- jump, roll, air dash or sprint ACTUALLY begins. nil = nobody is listening.
+local actionListener: ((string) -> ())? = nil
+
+local function notifyAction(action: string)
+	local listener = actionListener
+	if listener then
+		listener(action)
+	end
+end
 
 -- === input ===========================================================
 
@@ -135,12 +151,13 @@ local function launchJump(now: number)
 	local velocity = root.AssemblyLinearVelocity
 	root.AssemblyLinearVelocity = Vector3.new(velocity.X, tuning.JumpPower, velocity.Z)
 	CharacterAnimator.onJump()
+	notifyAction("JUMP")
 end
 
---- In the fighting stance, facing the camera? Sprinting turns back to face
---- the run, as it does under a lock-on.
+--- In the SHOULDER view's fighting stance, facing the camera? Sprinting turns
+--- back to face the run, as it does under a lock-on.
 local function fightFacing(now: number): boolean
-	return now < fightUntil and not state.Sprinting
+	return now < fightUntil and not state.Sprinting and CameraController.view() == "SHOULDER"
 end
 
 --- Is facing held by something other than the movement (the shoulder
@@ -151,16 +168,77 @@ local function facingHeld(): boolean
 	return shoulderCamera or lockTarget ~= nil or fightFacing(os.clock())
 end
 
+local function cameraDirection(): Vector3?
+	local camera = Workspace.CurrentCamera
+	if not camera or (camera.CameraType == Enum.CameraType.Scriptable and not lockTarget) then
+		return nil
+	end
+	local look = camera.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	return if flat.Magnitude > 1e-3 then flat.Unit else nil
+end
+
+local function flatView(): CFrame?
+	local look = cameraDirection()
+	return if look then CFrame.lookAt(Vector3.zero, look) else nil
+end
+
+-- MoveDirection already includes the player's camera turn. For an automatic
+-- target camera, read changes of input in the frame where the dodge began.
+local function steerDodge(held: Vector3, dt: number)
+	local view, previous = flatView(), dodgeView
+	if lockTarget and previous and view then
+		held = previous:VectorToWorldSpace(view:VectorToObjectSpace(held))
+	else
+		dodgeView = view
+	end
+	local x, z =
+		LocomotionCore.steerDodge(rollDirection.X, rollDirection.Z, held.X, held.Z, dt, tuning)
+	rollDirection = Vector3.new(x, 0, z)
+	if not facingHeld() then
+		if held.Magnitude > 0 then
+			facing = rollDirection
+		elseif view and previous then
+			facing = view:VectorToWorldSpace(previous:VectorToObjectSpace(facing))
+		end
+		-- Ground rolls snap only on launch. Steering is always applied above.
+		if state.RollKind == "AIRDASH" then
+			snapFacing = true
+		end
+	end
+end
+
+local function bendRollVelocity(root: BasePart, previous: Vector3, speed: number)
+	local floor = groundSensor and groundSensor.SensedPart
+	local surface = if floor then floor:GetVelocityAtPosition(root.Position) else Vector3.zero
+	local velocity = root.AssemblyLinearVelocity
+	local relative = velocity - surface
+	local x, z = LocomotionCore.redirectDodge(
+		relative.X,
+		relative.Z,
+		previous.X,
+		previous.Z,
+		rollDirection.X,
+		rollDirection.Z,
+		speed
+	)
+	-- Keep platform motion and gravity. The ground controller still owns
+	-- traction, acceleration, contact response and recovery.
+	root.AssemblyLinearVelocity = Vector3.new(x + surface.X, velocity.Y, z + surface.Z)
+end
+
 local function beginRoll(kind: string)
+	dodgeView = flatView()
 	if kind == "AIRDASH" then
 		airDashWasMoving = true
 	end
 	local now = os.clock()
-	strikeUntil = 0 -- a strike that allows a roll ends with it
 	local relative = "BACKWARD"
-	local yaw = 0
 	local duration = tuning.BackstepDurationSeconds
 	if kind == "ROLL" or kind == "AIRDASH" then
+		if shoulderCamera and not lockTarget then
+			facing = cameraDirection() or facing
+		end
 		local held = moveDirection()
 		rollDirection = if held.Magnitude > 0 then held.Unit else facing
 		if not facingHeld() then
@@ -170,7 +248,6 @@ local function beginRoll(kind: string)
 		local forward, right =
 			AnimationCore.localVelocity(facing.X, facing.Z, rollDirection.X, rollDirection.Z)
 		relative = AnimationCore.rollDirection(forward, right)
-		yaw = AnimationCore.rollYaw(forward, right)
 		duration = if kind == "AIRDASH"
 			then tuning.AirDashDurationSeconds
 			else tuning.RollDurationSeconds
@@ -178,7 +255,8 @@ local function beginRoll(kind: string)
 		-- A backstep keeps facing forward and hops away from it.
 		rollDirection = -facing
 	end
-	CharacterAnimator.onRoll(kind, relative, now, duration, rollDirection, yaw)
+	CharacterAnimator.onRoll(kind, relative, now, duration, rollDirection)
+	notifyAction(kind)
 end
 
 local function onJumpPressed()
@@ -268,7 +346,7 @@ local function bindCharacter(character: Model)
 	jumpHeld = false
 	groundIgnoreUntil = 0
 	snapFacing = false
-	fightUntil, strikeUntil, steppingRound = 0, 0, false
+	fightUntil, steppingRound = 0, false
 	local found = character:WaitForChild("Humanoid", 10)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if not found or not found:IsA("Humanoid") or not root or not root:IsA("BasePart") then
@@ -285,6 +363,7 @@ local function bindCharacter(character: Model)
 	-- character's name plate and seats; it no longer decides how anyone
 	-- moves. WalkSpeed is kept only as an outside multiplier (see step).
 	found.EvaluateStateMachine = false
+	found.AutoRotate = false
 	found.WalkSpeed = GameConfig.Scale.WalkSpeed
 
 	local sensor = Instance.new("ControllerPartSensor")
@@ -304,6 +383,7 @@ local function bindCharacter(character: Model)
 
 	local ground = Instance.new("GroundController")
 	ground.GroundOffset = found.HipHeight
+	defaultFriction, defaultFrictionWeight = ground.Friction, ground.FrictionWeight
 	ground.Parent = cm
 
 	local air = Instance.new("AirController")
@@ -336,6 +416,8 @@ local function bindCharacter(character: Model)
 	end
 	facing = facing.Unit
 	bodyFacing = facing
+	dodgeView = nil
+	attackFacedAt, exitTurnFrom = -math.huge, nil
 
 	state = LocomotionCore.newState(tuning, os.clock())
 	nextProfileCheck = 0
@@ -352,6 +434,56 @@ local function bindCharacter(character: Model)
 		end
 	end)
 	CharacterAnimator.bind(character, found, root)
+end
+
+local function applyFacing(root: BasePart, cm: ControllerManager)
+	cm.FacingDirection = bodyFacing
+	-- Avoid a visible dead band at low mouse speeds. Never translate the root.
+	local look = root.CFrame.LookVector
+	if (Vector3.new(look.X, 0, look.Z) - bodyFacing).Magnitude > 1e-5 then
+		root.CFrame = CFrame.lookAt(Vector3.zero, bodyFacing) + root.Position
+		root.AssemblyAngularVelocity = Vector3.zero
+	end
+end
+
+-- Apply the camera's new heading in the frame it renders, without advancing
+-- movement twice. Rolls and locked facings still have their own rules.
+local function followShoulder()
+	local root, cm = rootPart, manager
+	local camera = Workspace.CurrentCamera
+	if
+		not shoulderCamera
+		or not camera
+		or camera.CameraType == Enum.CameraType.Scriptable
+		or lockTarget
+		or not root
+		or not root.Parent
+		or not cm
+		or not humanoid
+	then
+		return
+	end
+	-- CameraOffset is measured in the root's *previous* local axes by the default camera.
+	-- Rotate that same offset into the rendered view, so the subject doesn't catch up a
+	-- frame later when turning on the spot. Leave scripted cameras alone.
+	local hum = humanoid
+	if hum and camera.CameraType == Enum.CameraType.Custom and camera.CameraSubject == hum then
+		local offset = hum.CameraOffset
+		local correction = camera.CFrame.RightVector * offset.X
+			- root.CFrame:VectorToWorldSpace(offset)
+		camera.CFrame += correction
+		camera.Focus += correction
+	end
+	local now = os.clock()
+	local fixedDodge = LocomotionCore.mode(state, now) == "ROLL" and state.RollKind == "BACKSTEP"
+	if fixedDodge or LocomotionCore.lockFacing(state, now) then
+		return
+	end
+	local look = cameraDirection()
+	if look then
+		facing, bodyFacing = look, look
+		applyFacing(root, cm)
+	end
 end
 
 local function step(dt: number)
@@ -387,6 +519,7 @@ local function step(dt: number)
 	local held = moveDirection()
 	local moving = held.Magnitude > 0
 
+	local wasSprinting = state.Sprinting
 	local updated, events = LocomotionCore.step(state, dt, {
 		WantsSprint = wantsSprint,
 		Moving = moving,
@@ -401,8 +534,11 @@ local function step(dt: number)
 	if events.Rolled then
 		beginRoll(events.Rolled)
 	end
+	if state.Sprinting and not wasSprinting then
+		notifyAction("SPRINT")
+	end
 
-	local mode = LocomotionCore.mode(state, now)
+	local mode = LocomotionCore.motionMode(state, now)
 
 	-- Outside multiplier: the loading screen holds a character at WalkSpeed
 	-- 0, and the /speed dev command scales it. Neither needs to know this
@@ -413,6 +549,13 @@ local function step(dt: number)
 	-- === direction and facing ===
 	local direction: Vector3
 	if LocomotionCore.rollMoving(state, now) then
+		if state.RollKind ~= "BACKSTEP" then
+			local previous = rollDirection
+			steerDodge(held, math.min(dt, now - state.RollStartedAt))
+			if state.RollKind == "ROLL" and (rollDirection - previous).Magnitude > 1e-5 then
+				bendRollVelocity(root, previous, speed)
+			end
+		end
 		direction = rollDirection
 	elseif mode == "ROLL" then
 		direction = Vector3.zero
@@ -425,15 +568,34 @@ local function step(dt: number)
 				facing = held.Unit
 			end
 		end
+		-- An attack's authored step (a lock that carries one) drives the
+		-- body along its own facing; absent, this does nothing.
+		local stepX, stepZ = LocomotionCore.lockStepDirection(state, now)
+		if stepX and stepZ then
+			direction = Vector3.new(stepX, 0, stepZ)
+		end
+		-- An attack begun on the run keeps travelling, slowing into its step.
+		local glideX, glideZ = LocomotionCore.lockGlide(state, now)
+		if glideX and glideZ then
+			direction = Vector3.new(glideX, 0, glideZ)
+		end
+		-- A jump attack's carried momentum keeps going when nothing is held (§7.10).
+		local carryX, carryZ = LocomotionCore.lockCarryDirection(state, now)
+		if carryX and carryZ and not moving then
+			direction = Vector3.new(carryX, 0, carryZ)
+		end
 	end
 	-- Shoulder camera (our shift lock): face where the camera looks.
-	local camera = Workspace.CurrentCamera
-	if shoulderCamera and not lockTarget and mode ~= "ROLL" and camera then
-		local look = camera.CFrame.LookVector
-		local flat = Vector3.new(look.X, 0, look.Z)
-		if flat.Magnitude > 1e-3 then
-			facing = flat.Unit
-		end
+	if
+		shoulderCamera
+		and not lockTarget
+		and (
+			mode ~= "ROLL"
+			or state.RollKind ~= "BACKSTEP"
+			or not LocomotionCore.rollMoving(state, now)
+		)
+	then
+		facing = cameraDirection() or facing
 	end
 	-- The SHOULDER view's two ways of standing. Fighting: face the camera.
 	-- Exploring on the spot with the camera turned far round: step the feet.
@@ -465,11 +627,11 @@ local function step(dt: number)
 		end
 	end
 
-	-- A strike's direction outranks everything: once it is thrown the camera
-	-- may turn, but the blow goes where it was aimed.
-	local striking = now < strikeUntil
-	if striking then
-		facing = strikeFacing
+	-- An attack's own facing outranks everything, for its length: once it is
+	-- thrown the camera may turn, but the blow goes where it was aimed.
+	local lockFaceX, lockFaceZ = LocomotionCore.lockFacing(state, now)
+	if lockFaceX and lockFaceZ then
+		facing = Vector3.new(lockFaceX, 0, lockFaceZ)
 	end
 
 	-- Input controls travel independently of the smooth visual turn below.
@@ -478,45 +640,85 @@ local function step(dt: number)
 	-- Camera-driven (shoulder camera) and a roll's start: instant. Anything
 	-- else -- a new movement direction, a lock-on target, the return after a
 	-- roll -- a quick smooth turn, so changing direction never snaps.
-	local cameraDriven = shoulderCamera and not lockTarget and mode ~= "ROLL"
-	if cameraDriven or snapFacing then
+	local cameraDriven = shoulderCamera
+		and not lockTarget
+		and (mode ~= "ROLL" or state.RollKind ~= "BACKSTEP")
+	local turnFrom, turnSeconds = LocomotionCore.lockTurn(state, now)
+	if turnFrom then
+		attackFacedAt, exitTurnFrom = now, nil
+	elseif mode == "ROLL" or snapFacing or (cameraDriven and not lockFaceX) then
+		attackFacedAt, exitTurnFrom = -math.huge, nil -- a roll out of an attack keeps its own instant turn
+	else
+		-- Just out of an attack: a new direction starts a turn of its own, and a second one restarts it.
+		local gap = math.acos(math.clamp(bodyFacing:Dot(facing), -1, 1))
+		local fresh = now - attackFacedAt < GameConfig.Locomotion.LockExitWindowSeconds
+		local turned = exitTurnFrom ~= nil and exitTurnTo:Dot(facing) < 0.9
+		if (exitTurnFrom == nil and fresh and gap > 0.2) or turned then
+			exitTurnFrom = now - dt
+			exitTurnSeconds = LocomotionCore.exitTurnSeconds(gap, GameConfig.Locomotion)
+			exitTurnTo = facing
+		end
+		local from = exitTurnFrom
+		if from and now - dt >= from + exitTurnSeconds then
+			exitTurnFrom = nil
+		end
+		turnFrom, turnSeconds = exitTurnFrom, exitTurnSeconds
+	end
+	if turnFrom and turnSeconds then
+		local x, z = LocomotionCore.easeTurn(
+			bodyFacing.X,
+			bodyFacing.Z,
+			facing.X,
+			facing.Z,
+			(now - dt - turnFrom) / turnSeconds,
+			(now - turnFrom) / turnSeconds
+		)
+		bodyFacing = Vector3.new(x, 0, z)
+	elseif cameraDriven or snapFacing then
 		bodyFacing = facing
 		snapFacing = false
+	elseif mode == "ROLL" and state.RollKind == "ROLL" and not facingHeld() then
+		local heading = AnimationCore.followRollYaw(
+			math.atan2(bodyFacing.Z, bodyFacing.X),
+			math.atan2(facing.Z, facing.X),
+			dt,
+			GameConfig.CharacterAnimation
+		)
+		bodyFacing = Vector3.new(math.cos(heading), 0, math.sin(heading))
 	else
 		local tune = GameConfig.Locomotion
 		local gap = math.acos(math.clamp(bodyFacing:Dot(facing), -1, 1)) / math.pi -- 0..1
-		local rate = if striking then tune.StrikeTurnDegreesPerSecond else tune.TurnDegreesPerSecond
-		local maxTurn = math.rad(rate) * (1 + gap * tune.ReversalTurnBoost) * dt
+		local maxTurn = math.rad(tune.TurnDegreesPerSecond)
+			* (1 + gap * tune.ReversalTurnBoost)
+			* dt
 		local x, z =
 			LocomotionCore.turnToward(bodyFacing.X, bodyFacing.Z, facing.X, facing.Z, maxTurn)
 		bodyFacing = Vector3.new(x, 0, z)
 	end
 
-	cm.FacingDirection = bodyFacing
+	applyFacing(root, cm)
 	cm.BaseMoveSpeed = speed
-
-	-- The facing is written to the root directly, every frame: the
-	-- controller's own torque lags, and a lag put rolls off-aim. Whatever
-	-- spin the torque had built up is cleared.
-	local position = root.Position
-	local currentLook = root.CFrame.LookVector
-	if Vector3.new(currentLook.X, 0, currentLook.Z).Unit:Dot(bodyFacing) < 0.99999 then
-		root.CFrame = CFrame.lookAt(position, position + bodyFacing)
-		root.AssemblyAngularVelocity = Vector3.zero
-	end
 
 	local ground = groundController
 	local air = airController
+	local freeGround = LocomotionCore.freeGround(state, now)
+	local steerableLock = LocomotionCore.canSteerSlow(state, now)
 	if ground then
 		local rolling = LocomotionCore.rollMoving(state, now)
-		local freeGround = mode == "GROUND"
-			and lockTarget == nil
-			and now >= (state.LandRecoverUntil or 0)
-		ground.AccelerationTime = if rolling
-			then GameConfig.Locomotion.RollAccelerationSeconds
-			elseif freeGround then tuning.FreeGroundAccelerationSeconds
+		-- Player-directed swings use the same response at reduced speed. A
+		-- curving roll also needs traction, but keeps its own speed envelope.
+		local direct = freeGround or steerableLock or state.RollKind == "ROLL"
+		-- Let the ground controller brake and turn against the floor. Preserve contacts,
+		-- slopes and moving platforms instead of overwriting horizontal velocity.
+		ground.Friction = if direct then tuning.FreeGroundFriction else defaultFriction
+		ground.FrictionWeight = if direct
+			then tuning.FreeGroundFrictionWeight
+			else defaultFrictionWeight
+		ground.AccelerationTime = if direct
+			then tuning.FreeGroundAccelerationSeconds
+			elseif rolling then GameConfig.Locomotion.RollAccelerationSeconds
 			else tuning.AccelerationSeconds
-		ground.DecelerationTime = if freeGround
+		ground.DecelerationTime = if direct
 			then tuning.FreeGroundDecelerationSeconds
 			else tuning.DecelerationSeconds
 	end
@@ -525,9 +727,7 @@ local function step(dt: number)
 	end
 	cm.ActiveController = if grounded then ground else air
 
-	-- The air dash drives the body directly: straight along its direction at
-	-- full speed, holding height. The air controller's steering is too soft
-	-- for a burst, and gravity would bend it into an arc.
+	-- The air dash takes the same curved heading at full speed and holds height.
 	local airDashMoving = state.RollKind == "AIRDASH" and LocomotionCore.rollMoving(state, now)
 	if airDashMoving then
 		root.AssemblyLinearVelocity = rollDirection * speed
@@ -539,6 +739,20 @@ local function step(dt: number)
 		root.AssemblyLinearVelocity = held * speed + Vector3.new(0, velocity.Y, 0)
 	end
 	airDashWasMoving = airDashMoving
+
+	-- A jump attack's carried momentum (§7.10) holds its take-off velocity in the air, like the dash: the air
+	-- controller would otherwise ease it toward AirControl x speed (owner 2026-10-09: the running stab "slows the
+	-- character down midair tremendously"). Gravity keeps the vertical; landing hands back to the ground rules.
+	local momentumX, momentumZ, momentumSpeed = LocomotionCore.lockCarryDirection(state, now)
+	if momentumX and momentumZ and momentumSpeed and not grounded and not airDashMoving then
+		local velocity = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(momentumX, 0, momentumZ) * momentumSpeed
+			+ Vector3.new(0, velocity.Y, 0)
+	elseif not grounded and state.Lock and state.Lock.AirMoveSpeed and not airDashMoving then
+		-- Takeoff pace is a cap. Held input controls the horizontal path,
+		-- including brakes and reversals. Gravity still owns the jump arc.
+		root.AssemblyLinearVelocity = held * speed + Vector3.yAxis * root.AssemblyLinearVelocity.Y
+	end
 
 	-- === landings ===
 	-- The downward speed is sampled every airborne frame, because on the
@@ -560,8 +774,14 @@ local function step(dt: number)
 		Sprinting = state.Sprinting,
 		Grounded = grounded,
 		RollMoving = LocomotionCore.rollMoving(state, now),
+		RollDirection = rollDirection,
+		FacingHeld = facingHeld(),
 		LookAt = lockTarget,
-		Striking = striking,
+		Striking = lockFaceX ~= nil,
+		FreeGround = freeGround,
+		SteerableLock = steerableLock,
+		-- Use the intended ground direction immediately. Actual speed still drives the feet.
+		Held = held,
 	}, dt)
 
 	if vitals then
@@ -624,7 +844,13 @@ function LocomotionController.init(deps: any): ()
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.LeftControl)
 
-	RunService.Heartbeat:Connect(step)
+	-- Apply the most recent input before the physics solve for this frame.
+	RunService.PreSimulation:Connect(step)
+	RunService:BindToRenderStep(
+		"LuckboundShoulderFacing",
+		Enum.RenderPriority.Camera.Value + 2,
+		followShoulder
+	)
 end
 
 --- The current movement state, for anything that needs to draw it. Read-only
@@ -640,47 +866,48 @@ function LocomotionController.mode(): string
 end
 
 --- THE WEAPON HOOK. A weapon move holds movement for its own length; see
---- LocomotionCore.lock for the spec. RESERVED (docs/RESERVED.md): no weapon
---- calls it yet.
+--- LocomotionCore.lock for the spec. It also starts the fighting stance
+--- (SHOULDER view), which outlasts the move by FightStanceSeconds.
 function LocomotionController.lock(spec: any): ()
 	state = LocomotionCore.lock(state, os.clock(), spec, tuning)
+	fightUntil = state.Lock.Until + GameConfig.Locomotion.FightStanceSeconds
 end
 
---- Releases a weapon lock early. RESERVED alongside `lock`.
+--- Releases a weapon lock early.
 function LocomotionController.unlock(): ()
 	state = LocomotionCore.unlock(state)
-	strikeUntil = 0
 end
 
---- WHERE AN ATTACK GOES. Turns the whole body quickly to where the camera
---- points at this moment (or to the lock-on target, if one is held) and keeps
---- it on THAT direction for the move's length, however the camera turns, so an
---- opponent can read it. Holds movement with `spec`, exactly as `lock` does,
---- and starts the fighting stance. Returns the flat unit direction.
----
---- Direction only: no damage, no hitbox, no animation. Those are the weapon's,
---- and combat is not opened (build spec §7.6). RESERVED (docs/RESERVED.md).
-function LocomotionController.strike(spec: any): Vector3
-	local now = os.clock()
-	local aim = CameraController.flatLook() or bodyFacing
-	local root = rootPart
-	local target = lockTarget
-	if target and root then
-		local toTarget = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
-		if toTarget.Magnitude > 1e-3 then
-			aim = toTarget.Unit
-		end
-	end
-	state = LocomotionCore.lock(state, now, spec, tuning)
-	strikeFacing = aim
-	strikeUntil = state.Lock.Until -- the clamped length, never the asked one
-	fightUntil = strikeUntil + GameConfig.Locomotion.FightStanceSeconds
-	return aim
+--- The current profile's walking (running) speed, studs/s.
+function LocomotionController.walkSpeed(): number
+	return tuning.WalkSpeed
 end
 
 --- In the fighting stance (facing the camera), or exploring?
 function LocomotionController.fighting(): boolean
 	return os.clock() < fightUntil
+end
+
+--- Changes what the active weapon lock allows (AllowRoll / AllowAirDash /
+--- AllowJump / AllowSprint) without restarting it. Used by CombatController.
+function LocomotionController.setLockPermissions(perms: any): ()
+	state = LocomotionCore.setLockPermissions(state, os.clock(), perms)
+end
+
+--- Listen for a jump / roll / backstep / air dash / sprint that ACTUALLY
+--- begins ("JUMP", "ROLL", "BACKSTEP", "AIRDASH", "SPRINT"). nil to stop.
+function LocomotionController.setActionListener(listener: ((string) -> ())?): ()
+	actionListener = listener
+end
+
+--- Spends stamina for an attack with the same rules as every other action.
+--- `cost` is the attack's authored StaminaCost; the profile's combat
+--- multiplier (free in the hub) is applied here. Returns whether it may start.
+function LocomotionController.trySpendStamina(cost: number): boolean
+	local multiplier = GameConfig.Combat.StaminaMultiplier[tuning.ProfileId] or 1
+	local updated, ok = LocomotionCore.trySpendStamina(state, cost * multiplier, os.clock(), tuning)
+	state = updated
+	return ok
 end
 
 --- DEV: force a movement profile ("HUB" / "EXPEDITION"), or nil for the
@@ -698,6 +925,18 @@ end
 --- The active profile id, for the dev panel.
 function LocomotionController.profile(): string
 	return profileId
+end
+
+--- The lock-on target position held right now, or nil (combat aims at it).
+function LocomotionController.lockTargetPosition(): Vector3?
+	return lockTarget
+end
+
+--- Does the camera say where an attack goes right now: the shoulder camera
+--- (shift lock), or the over-the-shoulder view? True only without a lock-on
+--- target (a target overrides it). Read-only: combat aims by it.
+function LocomotionController.shoulderCameraActive(): boolean
+	return (shoulderCamera or CameraController.view() == "SHOULDER") and lockTarget == nil
 end
 
 --- Where the lock-on target is, or nil. Set every frame by LockOnController;

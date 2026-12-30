@@ -81,6 +81,7 @@ function LocomotionCore.newState(t: any, now: number): any
 		RollStartedAt = 0,
 		RollEndsAt = 0,
 		RollRecoverUntil = 0,
+		RollExitSpeed = t.WalkSpeed,
 		-- Air dashes spent since leaving the floor (refilled on landing).
 		AirDashesUsed = 0,
 		-- A hard landing slows movement until this time (see `land`).
@@ -107,6 +108,37 @@ function LocomotionCore.mode(state: any, now: number): string
 		return "ROLL"
 	end
 	return if state.Grounded then "GROUND" else "AIR"
+end
+
+--- Combat reads mode() through the recovery. A directional roll releases
+--- travel at the end of the tumble, so the next stride can start immediately.
+function LocomotionCore.motionMode(state: any, now: number): string
+	local mode = LocomotionCore.mode(state, now)
+	if mode == "ROLL" and state.RollKind == "ROLL" and now >= state.RollEndsAt then
+		return if state.Grounded then "GROUND" else "AIR"
+	end
+	return mode
+end
+
+--- Target lock changes where the body faces. Only a movement lock, dodge or hard landing
+--- owns ground response instead of the player.
+function LocomotionCore.freeGround(state: any, now: number): boolean
+	return LocomotionCore.motionMode(state, now) == "GROUND"
+		and now >= (state.LandRecoverUntil or 0)
+end
+
+--- A speed-only restriction still lets the player control the ground direction.
+--- This affects controller response only. All action permissions stay locked.
+function LocomotionCore.canSteerSlow(state: any, now: number): boolean
+	local lock = activeLock(state, now)
+	return lock ~= nil
+		and state.Grounded
+		and now >= (state.LandRecoverUntil or 0)
+		and lock.SpeedMultiplier > 0
+		and not lock.FaceX
+		and not lock.StepSpeed
+		and not lock.CarrySpeed
+		and not lock.GlideSpeed
 end
 
 --- Is the player inside a roll's invulnerable window? RESERVED
@@ -159,13 +191,22 @@ end
 --- tests and the dev panel, never shown to a player.
 function LocomotionCore.canRoll(state: any, now: number, t: any): (boolean, string?)
 	local lock = activeLock(state, now)
-	if lock and not lock.AllowRoll then
-		return false, "locked"
+	local onFloor = LocomotionCore.onFloor(state, now, t)
+	if lock then
+		-- A lock may allow a ground roll but not an air dash (or the reverse):
+		-- AllowAirDash, when present, governs the air press; nil follows AllowRoll.
+		local allowed = lock.AllowRoll
+		if not onFloor and lock.AllowAirDash ~= nil then
+			allowed = lock.AllowAirDash
+		end
+		if not allowed then
+			return false, "locked"
+		end
 	end
 	if state.RollKind and now < state.RollRecoverUntil then
 		return false, "rolling"
 	end
-	if not LocomotionCore.onFloor(state, now, t) then
+	if not onFloor then
 		-- In the air the roll button is the AIR DASH, once per airtime.
 		if (state.AirDashesUsed or 0) >= t.AirDashes then
 			return false, "airborne"
@@ -200,6 +241,12 @@ local function startRoll(state: any, now: number, kind: string, t: any): any
 	updated.RollStartedAt = now
 	updated.RollEndsAt = now + duration
 	updated.RollRecoverUntil = now + duration + recovery
+	-- Shape one continuous path at launch. Actual input still owns the
+	-- first post-roll frame, even if Shift changed during travel.
+	updated.RollExitSpeed = if state.Sprinting
+			and LocomotionCore.canStartSprint(updated, now, t)
+		then t.SprintSpeed
+		else t.WalkSpeed
 	updated.Sprinting = false
 	return updated
 end
@@ -207,8 +254,7 @@ end
 --- PRESS ROLL. On the ground: a roll the held way (`hasDirection`) or a
 --- backstep (none). In the air: an AIR DASH, once per airtime, the held way
 --- or forward. Returns the new state and the kind started ("ROLL",
---- "BACKSTEP", "AIRDASH"), or nil. A press during a roll's last moments is
---- buffered, not dropped.
+--- "BACKSTEP", "AIRDASH"), or nil. No repeat press is buffered.
 function LocomotionCore.roll(state: any, now: number, hasDirection: boolean, t: any): (any, string?)
 	local airborne = not LocomotionCore.onFloor(state, now, t)
 	local kind = if airborne then "AIRDASH" elseif hasDirection then "ROLL" else "BACKSTEP"
@@ -313,7 +359,7 @@ function LocomotionCore.step(state: any, dt: number, input: any, t: any): (any, 
 	-- === SPRINT ===
 	-- You must be MOVING to burn stamina, and you cannot sprint mid-roll.
 	local lock = updated.Lock
-	local rolling = updated.RollKind ~= nil
+	local rolling = LocomotionCore.motionMode(updated, now) == "ROLL"
 	local wantsSprint = input.WantsSprint
 		and input.Moving
 		and not rolling
@@ -347,13 +393,29 @@ function LocomotionCore.step(state: any, dt: number, input: any, t: any): (any, 
 	return updated, events
 end
 
---- The speed this state moves at, in studs/s. During a roll this is the
---- roll's own speed; during recovery, a crawl; under a lock, the lock's
---- multiplier of walking speed.
+--- A directional roll hands speed back at the end of travel. The neutral
+--- backstep still settles in place. A weapon lock takes precedence.
 function LocomotionCore.targetSpeed(state: any, now: number, t: any): number
 	local lock = activeLock(state, now)
 	if lock then
-		return t.WalkSpeed * lock.SpeedMultiplier
+		if lock.GlideSpeed and state.Grounded then
+			local _, _, glide = LocomotionCore.lockGlide(state, now)
+			if glide then
+				return glide
+			end
+		end
+		if lock.StepSpeed and now >= lock.StepFrom and now < lock.StepUntil then
+			return lock.StepSpeed
+		end
+		local base = t.WalkSpeed * lock.SpeedMultiplier
+		if lock.AirMoveSpeed and not state.Grounded then
+			return lock.AirMoveSpeed
+		end
+		-- A jump attack keeps its take-off speed until it lands (§7.10).
+		if lock.CarrySpeed and not state.Grounded then
+			return math.max(base, lock.CarrySpeed)
+		end
+		return base
 	end
 	if state.RollKind then
 		if now < state.RollEndsAt then
@@ -364,9 +426,9 @@ function LocomotionCore.targetSpeed(state: any, now: number, t: any): number
 				return t.BackstepSpeed
 			end
 			local progress = (now - state.RollStartedAt) / (state.RollEndsAt - state.RollStartedAt)
-			return LocomotionCore.rollPeakSpeed(t) * LocomotionCore.rollSpeedShape(progress)
+			return LocomotionCore.rollSpeed(progress, t, state.RollExitSpeed)
 		end
-		if now < state.RollRecoverUntil then
+		if state.RollKind == "BACKSTEP" and now < state.RollRecoverUntil then
 			return 0
 		end
 	end
@@ -390,37 +452,29 @@ function LocomotionCore.land(state: any, now: number, fallSpeed: number, t: any)
 	return updated, true
 end
 
---- THE ROLL'S SPEED OVER ITS LENGTH, as a fraction of its peak, at
---- `progress` 0..1. It follows the clip: a gentler start while the body
---- gathers, full speed through the tumble, easing off as it comes up. A flat
---- speed read as a burst before the roll began (owner, 2026-09-28).
-function LocomotionCore.rollSpeedShape(progress: number): number
-	local p = math.clamp(progress, 0, 1)
-	local function smooth(a: number, b: number, x: number): number
-		local u = math.clamp((x - a) / (b - a), 0, 1)
-		return u * u * (3 - 2 * u)
-	end
-	if p < 0.22 then
-		return 0.45 + 0.55 * smooth(0, 0.22, p)
-	elseif p < 0.62 then
-		return 1
-	end
-	return 1 - 0.7 * smooth(0.62, 1, p)
+--- Each smoothstep ramp averages its endpoints. Solve for peak speed so
+--- walking and sprinting rolls cover the same distance in the same time.
+function LocomotionCore.rollPeakSpeed(t: any, exitSpeed: number?): number
+	local tail = (1 - t.RollBrakeAt) / 2
+	local weight = 1 - t.RollRiseUntil * (1 - t.RollLaunchFraction) / 2 - tail
+	return (t.RollDistanceStuds / t.RollDurationSeconds - (exitSpeed or t.WalkSpeed) * tail)
+		/ weight
 end
 
---- The shape's average over the roll, measured once: what turns a distance
---- into a peak speed.
-local SHAPE_MEAN = (function()
-	local total, steps = 0, 400
-	for i = 0, steps - 1 do
-		total += LocomotionCore.rollSpeedShape((i + 0.5) / steps)
+--- Gather, tumble, then come up at stride speed without braking to a stop.
+function LocomotionCore.rollSpeed(progress: number, t: any, exitSpeed: number): number
+	local p = math.clamp(progress, 0, 1)
+	local peak = LocomotionCore.rollPeakSpeed(t, exitSpeed)
+	local function smooth(u: number): number
+		return u * u * (3 - 2 * u)
 	end
-	return total / steps
-end)()
-
---- The peak speed that carries a roll exactly RollDistanceStuds.
-function LocomotionCore.rollPeakSpeed(t: any): number
-	return t.RollDistanceStuds / (t.RollDurationSeconds * SHAPE_MEAN)
+	if p < t.RollRiseUntil then
+		return peak
+			* (t.RollLaunchFraction + (1 - t.RollLaunchFraction) * smooth(p / t.RollRiseUntil))
+	elseif p <= t.RollBrakeAt then
+		return peak
+	end
+	return peak + (exitSpeed - peak) * smooth((p - t.RollBrakeAt) / (1 - t.RollBrakeAt))
 end
 
 --- Is the roll still moving the character (as opposed to recovering)?
@@ -457,10 +511,163 @@ function LocomotionCore.lock(state: any, now: number, spec: any, t: any): any
 		SpeedMultiplier = math.clamp(spec.SpeedMultiplier or 0, 0, 1),
 		AllowJump = spec.AllowJump == true,
 		AllowRoll = spec.AllowRoll == true,
+		-- nil follows AllowRoll; an explicit false stays false.
+		AllowAirDash = spec.AllowAirDash,
 		AllowSprint = spec.AllowSprint == true,
 		Source = spec.Source,
 	}
+	local lockTable = updated.Lock
+	if spec.AirMoveSpeed then
+		lockTable.AirMoveSpeed = math.clamp(spec.AirMoveSpeed, t.WalkSpeed, t.SprintSpeed)
+	end
+	-- FACING (optional): the body faces (FaceX, FaceZ) for the lock's length.
+	if spec.FaceX ~= nil and spec.FaceZ ~= nil then
+		local length = math.sqrt(spec.FaceX * spec.FaceX + spec.FaceZ * spec.FaceZ)
+		if length > 1e-6 then
+			lockTable.FaceX = spec.FaceX / length
+			lockTable.FaceZ = spec.FaceZ / length
+			if spec.WindUpSeconds then
+				lockTable.TurnFrom = now
+				lockTable.TurnSeconds =
+					math.min(spec.WindUpSeconds * t.LockTurnShare, t.LockTurnMaxSeconds)
+			end
+		end
+	end
+	-- CARRIED MOMENTUM (optional): airborne, the lock keeps this speed (capped like a step) along CarryX/Z when
+	-- nothing is held.
+	if (spec.CarrySpeed or 0) > 0 then
+		lockTable.CarrySpeed = math.min(spec.CarrySpeed, t.MaxLockStepSpeed)
+		local cx, cz = spec.CarryX or 0, spec.CarryZ or 0
+		local length = math.sqrt(cx * cx + cz * cz)
+		if length > 1e-6 then
+			lockTable.CarryX, lockTable.CarryZ = cx / length, cz / length
+		end
+	end
+	-- AUTHORED STEP (optional, needs a facing): drives the body along it from
+	-- StepStartAt for StepSeconds, replacing the multiplier's speed while it runs.
+	-- There is no default step: absent means none.
+	if lockTable.FaceX ~= nil and (spec.StepSpeed or 0) > 0 and (spec.StepSeconds or 0) > 0 then
+		local from = now + math.clamp(spec.StepStartAt or 0, 0, duration)
+		lockTable.StepSpeed = math.min(spec.StepSpeed, t.MaxLockStepSpeed)
+		lockTable.StepFrom = from
+		lockTable.StepUntil = math.min(from + spec.StepSeconds, now + duration)
+	end
+	-- GROUND GLIDE (optional, needs a facing): a move begun on the run keeps that speed and bleeds it off into its
+	-- step (or over GlideSeconds without one), turning from the old travel onto the facing. Speed going AGAINST the
+	-- facing is dropped, so swinging behind you never slides you away from the target.
+	if lockTable.FaceX ~= nil and (spec.GlideSpeed or 0) > t.GlideMinSpeed then
+		local gx, gz = spec.GlideX or 0, spec.GlideZ or 0
+		local length = math.sqrt(gx * gx + gz * gz)
+		if length > 1e-6 then
+			gx, gz = gx / length, gz / length
+			local along = gx * lockTable.FaceX + gz * lockTable.FaceZ
+			local kept = math.min(spec.GlideSpeed, t.MaxLockStepSpeed) * t.GlideShare
+			lockTable.GlideSpeed = kept * math.clamp((1 + along) / 2, 0, 1)
+			lockTable.GlideX, lockTable.GlideZ = gx, gz
+			lockTable.GlideFrom = now
+			lockTable.GlideUntil = lockTable.StepFrom
+				or now + math.min(spec.GlideSeconds or t.GlideSeconds, duration)
+			if lockTable.StepSpeed then
+				local lunge =
+					math.min(lockTable.GlideSpeed * t.GlideLungeShare, t.GlideLungeMaxSpeed)
+				lockTable.StepSpeed = math.max(lockTable.StepSpeed, lunge)
+			end
+			lockTable.GlideEndSpeed =
+				math.min(lockTable.GlideSpeed, (lockTable.StepSpeed or 0) * t.GlideIntoStepShare)
+		end
+	end
 	return updated
+end
+
+--- A move begun on the run: its flat direction (x, z) and speed right now, or
+--- nil once the glide has handed over to the step (or there is none).
+function LocomotionCore.lockGlide(state: any, now: number): (number?, number?, number?)
+	local lock = activeLock(state, now)
+	if not lock or not lock.GlideSpeed or not state.Grounded or now >= lock.GlideUntil then
+		return nil, nil, nil
+	end
+	local u =
+		math.clamp((now - lock.GlideFrom) / math.max(lock.GlideUntil - lock.GlideFrom, 1e-3), 0, 1)
+	local x = lock.GlideX + (lock.FaceX - lock.GlideX) * u
+	local z = lock.GlideZ + (lock.FaceZ - lock.GlideZ) * u
+	local length = math.sqrt(x * x + z * z)
+	if length < 1e-3 then
+		x, z, length = lock.FaceX, lock.FaceZ, 1
+	end
+	local left = (1 - u) ^ 1.5
+	return x / length,
+		z / length,
+		lock.GlideEndSpeed + (lock.GlideSpeed - lock.GlideEndSpeed) * left
+end
+
+--- The active lock's facing as a flat unit (x, z), or nil when it has none.
+function LocomotionCore.lockFacing(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if lock and lock.FaceX ~= nil then
+		return lock.FaceX, lock.FaceZ
+	end
+	return nil, nil
+end
+
+--- The active lock's carried momentum while airborne: direction (x, z) and speed, or nil.
+function LocomotionCore.lockCarryDirection(state: any, now: number): (number?, number?, number?)
+	local lock = activeLock(state, now)
+	if lock and lock.CarrySpeed and lock.CarryX ~= nil and not state.Grounded then
+		return lock.CarryX, lock.CarryZ, lock.CarrySpeed
+	end
+	return nil, nil, nil
+end
+
+--- Is an authored step driving the body right now? Returns its flat
+--- direction (x, z) or nil.
+function LocomotionCore.lockStepDirection(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if
+		lock
+		and lock.StepSpeed
+		and lock.FaceX ~= nil
+		and now >= lock.StepFrom
+		and now < lock.StepUntil
+	then
+		return lock.FaceX, lock.FaceZ
+	end
+	return nil, nil
+end
+
+--- Changes WHAT the active lock allows without restarting it. `perms` may carry
+--- AllowRoll / AllowAirDash / AllowJump / AllowSprint (booleans); absent fields
+--- are left alone. The combat layer drives these from an attack's cancel windows.
+function LocomotionCore.setLockPermissions(state: any, now: number, perms: any): any
+	local lock = activeLock(state, now)
+	if not lock then
+		return state
+	end
+	local updatedLock = table.clone(lock)
+	for _, key in { "AllowRoll", "AllowAirDash", "AllowJump", "AllowSprint" } do
+		if perms[key] ~= nil then
+			updatedLock[key] = perms[key] == true
+		end
+	end
+	local updated = table.clone(state)
+	updated.Lock = updatedLock
+	return updated
+end
+
+--- Spend stamina for an action the caller has already priced (an attack).
+--- Same admission rule as every other action: it may start on any stamina
+--- above zero, and the cost may take the bar to zero. Returns (state, ok).
+function LocomotionCore.trySpendStamina(
+	state: any,
+	cost: number,
+	now: number,
+	t: any
+): (any, boolean)
+	if not hasStaminaFor(state, cost) then
+		return state, false
+	end
+	local updated = table.clone(state)
+	spend(updated, cost, now, t)
+	return updated, true
 end
 
 --- Releases the lock early (a move that ended or was cancelled).
@@ -487,6 +694,91 @@ function LocomotionCore.turnToward(
 	local delta = (target - current + math.pi) % (2 * math.pi) - math.pi
 	local angle = current + math.clamp(delta, -maxRadians, maxRadians)
 	return math.cos(angle), math.sin(angle)
+end
+
+--- Steer toward the latest movement input, including camera-relative input.
+--- Rotate the direction on the unit circle so an about-face never brakes to
+--- zero. No stored target remains after the player lets go.
+function LocomotionCore.steerDodge(
+	x: number,
+	z: number,
+	heldX: number,
+	heldZ: number,
+	dt: number,
+	t: any
+): (number, number)
+	if (heldX == 0 and heldZ == 0) or dt <= 0 then
+		return x, z
+	end
+	local seconds = t.DodgeQuarterTurnSeconds
+	local limit = if seconds <= 0 then math.pi else (math.pi / 2) * dt / seconds
+	return LocomotionCore.turnToward(x, z, heldX, heldZ, limit)
+end
+
+--- At dodge speed, ground friction alone can't bend momentum through a
+--- tight arc. Redirect only the component already travelling with the roll.
+--- A collision can remove that component, and steering never adds speed.
+function LocomotionCore.redirectDodge(
+	vx: number,
+	vz: number,
+	oldX: number,
+	oldZ: number,
+	newX: number,
+	newZ: number,
+	speed: number
+): (number, number)
+	local along = math.min(vx * oldX + vz * oldZ, speed)
+	if along <= 0 then
+		return vx, vz
+	end
+	local x = vx + (newX - oldX) * along
+	local z = vz + (newZ - oldZ) * along
+	local before, after = vx * vx + vz * vz, x * x + z * z
+	if after > before then
+		local scale = math.sqrt(before / after)
+		return x * scale, z * scale
+	end
+	return x, z
+end
+
+--- A turn with weight: gathers speed, is fastest halfway and settles on the target. `from` and `to` are how far
+--- through the turn (0..1) this frame starts and ends; a target that moves on the way is still met at 1. Returns the
+--- new (x, z).
+function LocomotionCore.easeTurn(
+	x: number,
+	z: number,
+	targetX: number,
+	targetZ: number,
+	from: number,
+	to: number
+): (number, number)
+	local function remaining(u: number): number
+		local c = math.clamp(u, 0, 1)
+		return 1 - c * c * (3 - 2 * c)
+	end
+	local before = remaining(from)
+	if before <= 1e-4 then
+		return targetX, targetZ
+	end
+	local current = math.atan2(z, x)
+	local target = math.atan2(targetZ, targetX)
+	local gap = (target - current + math.pi) % (2 * math.pi) - math.pi
+	local angle = target - gap * remaining(to) / before
+	return math.cos(angle), math.sin(angle)
+end
+
+--- The active lock's turn onto its facing: when it began and how long it takes, or nil when it has none.
+function LocomotionCore.lockTurn(state: any, now: number): (number?, number?)
+	local lock = activeLock(state, now)
+	if lock and lock.TurnSeconds then
+		return lock.TurnFrom, lock.TurnSeconds
+	end
+	return nil, nil
+end
+
+--- How long the first turn after a weapon move takes: a full about-face LockExitTurnSeconds, a smaller one less.
+function LocomotionCore.exitTurnSeconds(gapRadians: number, t: any): number
+	return t.LockExitTurnSeconds * math.sqrt(math.clamp(math.abs(gapRadians) / math.pi, 0.1, 1))
 end
 
 --- Which profile applies: EXPEDITION inside a loaded stage, HUB otherwise.
