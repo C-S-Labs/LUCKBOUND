@@ -45,7 +45,10 @@ type Run = {
 local rng = Random.new()
 local runs: { [Player]: Run } = {}
 local hidden: { [Model]: boolean } = {} -- models currently put away (real parts hidden locally)
-local authored: { [BasePart]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- Each part's own transparency, kept until its weapon is gone. Weak keys lost
+-- it while a weapon was put away: the part was then taken for invisible, and a
+-- drawn weapon stayed hidden, mostly other players' (2026-12-30).
+local authored: { [Model]: { [BasePart]: number } } = {}
 local folder: Folder? = nil
 
 local function holsterOf(model: Model): any
@@ -80,9 +83,11 @@ local function parts(model: Model): { BasePart }
 end
 
 local function hideReal(model: Model)
+	local own = authored[model] or {}
+	authored[model] = own
 	for _, part in parts(model) do
-		if authored[part] == nil then
-			authored[part] = part.Transparency
+		if own[part] == nil then
+			own[part] = part.Transparency
 		end
 		part.Transparency = 1
 	end
@@ -121,6 +126,7 @@ local function begin(player: Player, model: Model, hide: boolean)
 		Hi = -math.huge,
 		Embers = 0,
 	}
+	local own = authored[model] or {}
 	for _, part in parts(model) do
 		local ball = part:IsA("Part") and part.Shape == Enum.PartType.Ball
 		local centre = root.CFrame:PointToObjectSpace(part.Position).Y
@@ -131,7 +137,7 @@ local function begin(player: Player, model: Model, hide: boolean)
 		proxy:ClearAllChildren()
 		proxy.Anchored = true
 		proxy.CanCollide, proxy.CanQuery, proxy.CanTouch = false, false, false
-		proxy.Transparency = authored[part] or part.Transparency
+		proxy.Transparency = own[part] or part.Transparency
 		proxy.Parent = visual
 		if part == root then
 			visual.PrimaryPart = proxy
@@ -197,6 +203,7 @@ local function step(dt: number)
 			else run.Lo + (run.Hi - run.Lo) * u
 		local frontColor: Color3? = nil
 		local frontWidth = 0
+		local own = authored[model] or {}
 		for _, piece in run.Pieces do
 			local real, proxy = piece.Real, piece.Proxy
 			local lo, hi = piece.Centre - piece.Half, piece.Centre + piece.Half
@@ -205,7 +212,7 @@ local function step(dt: number)
 				proxy.Transparency = 1
 				continue
 			end
-			proxy.Transparency = authored[real] or 0
+			proxy.Transparency = own[real] or 0
 			if piece.Ball then
 				local f = (top - lo) / (hi - lo)
 				proxy.Size = real.Size * f
@@ -248,9 +255,9 @@ local function step(dt: number)
 			hideReal(model)
 		end
 	end
-	for model in hidden do
+	for model in authored do
 		if not model.Parent then
-			hidden[model] = nil
+			authored[model], hidden[model] = nil, nil
 		end
 	end
 end

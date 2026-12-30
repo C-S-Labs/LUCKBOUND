@@ -1065,8 +1065,8 @@ _862 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9649) - LUCKBOUND — Work Log · 2026-12-30
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 260 — 2026-12-30 — One game out of both developers' :39, Done:42, Decided:50, Checked in Studio, on a small flat floor:58, Not checked:78, Next:81, Session 259 — 2026-12-30 — A smaller open world map for a pr:91, Done:94, Checked in Studio:99, Not checked:104, Next:107, Session 258 — 2026-12-30 — The last three camera choices set:116, Decisions made:119, Done:123, Checked in Studio:128, Not checked:132, Next:135, Session 257 — 2026-12-29 — The camera reacts; warm lens, dar:142, Done:145, Decisions made:154, Checked in Studio:158, Not checked:167, Next:170, Session 256 — 2026-12-29 — Lens look with a setting; loading:179, Done:182, Checked in Studio:190, Not checked:196, Found, not fixed:199, Next:203, Session 255 — 2026-12-29 — Camera, body turn and movement on:211, Done:214, Decisions made:223, Known:227, Next:233, ... +1320 more
+- `docs/WORKLOG.md` (9652) - LUCKBOUND — Work Log · 2026-12-30
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 260 — 2026-12-30 — One game out of both developers' :39, Done:42, Decided:50, Checked in Studio, on a small flat floor:58, Not checked:81, Next:84, Session 259 — 2026-12-30 — A smaller open world map for a pr:94, Done:97, Checked in Studio:102, Not checked:107, Next:110, Session 258 — 2026-12-30 — The last three camera choices set:119, Decisions made:122, Done:126, Checked in Studio:131, Not checked:135, Next:138, Session 257 — 2026-12-29 — The camera reacts; warm lens, dar:145, Done:148, Decisions made:157, Checked in Studio:161, Not checked:170, Next:173, Session 256 — 2026-12-29 — Lens look with a setting; loading:182, Done:185, Checked in Studio:193, Not checked:199, Found, not fixed:202, Next:206, Session 255 — 2026-12-29 — Camera, body turn and movement on:214, Done:217, Decisions made:226, Known:230, Next:236, ... +1320 more
 
 ### docs/archive
 
@@ -1202,8 +1202,8 @@ _862 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
   - `StateController.luau`: notify:31, StateController.get:37, StateController.onChanged:41, StateController.setting:55, StateController.applySetting:68, StateController.init:79
 - `src/client/Controllers/ThemeController.luau` (178) - THE LIVE PALETTE, APPLIED. · 2026-09-25
   - `ThemeController.luau`: ThemeController.register:50, ThemeController.palette:59, ThemeController.onChanged:63, differs:74, repaint:83, evaluate:111, ThemeController.district:151, ThemeController.init:155
-- `src/client/Controllers/WeaponDissolveController.luau` (285) - WEAPON DISSOLVE, CLIENT SIDE (build spec §7.10, Holster.Style = "DISSOLVE"): weapons too long to sheathe · 2026-12-30
-  - `WeaponDissolveController.luau`: holsterOf:51, weaponOf:61, parts:72, hideReal:82, endRun:91, begin:100, ember:150, step:178, watch:258, WeaponDissolveController.init:272
+- `src/client/Controllers/WeaponDissolveController.luau` (292) - WEAPON DISSOLVE, CLIENT SIDE (build spec §7.10, Holster.Style = "DISSOLVE"): weapons too long to sheathe · 2026-12-30
+  - `WeaponDissolveController.luau`: holsterOf:54, weaponOf:64, parts:75, hideReal:85, endRun:96, begin:105, ember:156, step:184, watch:265, WeaponDissolveController.init:279
 - `src/client/UI/CSIntro.luau` (401) - THE C&S LABS IDENT (prototype, isolated). Plays ONCE per fresh server join, · 2026-09-29
   - `CSIntro.luau`: tw:30, half:55, CSIntro.play:73
 - `src/client/UI/ChatPanel.luau` (286) - The chat window, in the house style. Replaces TextChatService's default · 2026-09-29

@@ -74,6 +74,9 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   3. The sword started put away, which hides it. It now starts in hand.
 
   The owner published the fixed file and confirmed with Rocken5000 that it all works.
+- **A sword drawn again stayed hidden for the other player** (owner, same evening). `WeaponDissolveController` kept each part's own
+  transparency under weak keys, which were cleared while the weapon was away. Now kept until the weapon is gone. Two test
+  players, four rounds of putting away and drawing: the old code lost the other's sword in most, the new one in none.
 
 ### Not checked
 - Anything online. A phone. Long play in the combined file.
