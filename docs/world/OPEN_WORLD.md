@@ -180,7 +180,8 @@ The owner chose mesh land on 2026-12-23: **"Build it, don't upload"**. Nothing b
 - **Mesh content saved in a place does not reliably draw in play** (2026-12-24). Edit mode shows everything, but a player got only
   the first few hundred shapes; the rest waited in `ContentProvider.RequestQueueSize` for ever and left shadows with no buildings.
   Streaming off, sending slowly and freeing memory did not help. Baking the same shapes on the player's side does. Studio allows a
-  player eight unfinished `EditableMesh`es at once, so bake each one (`CreateDataModelContentAsync`), then destroy it. **Uploaded meshes
+  player eight unfinished `EditableMesh`es at once, so bake each one (`CreateDataModelContentAsync`), then destroy it. Weaker computers
+  allow fewer, and a refused shape must **wait, not give up**: `WorldMesh.editable` does (2026-12-30; a partner saw only white boxes). **Uploaded meshes
   should not need any of this**: `WorldModels` and the packed shapes go if the meshes are uploaded.
 - **Read the ground from `continent/grounds.py`, never from `ground.npz`.** The survey file stays as it was. `grounds.py` adds the
   framework's changes (Frostveil's mountains moved back, level ground for an entrance at every land spot), and the land, the biomes and
