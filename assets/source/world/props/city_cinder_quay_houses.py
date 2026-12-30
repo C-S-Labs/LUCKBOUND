@@ -343,7 +343,7 @@ def lane_gate(half):
         block(s, (x - 0.1, x + 0.1), (y, y + 0.3), (-4.4, -0.7), RUST)
     for k in range(5):
         z = -0.95 - k * 0.82
-        s.poly([(x + q, y, z + w) for y in (0.35, 8.1 - 0.12 * abs(k - 2.5)) for q, w in ((-0.08, 0), (0.08, -0.09), (0.08, 0.09))] + [(x, 8.8 - 0.12 * abs(k - 2.5), z)], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 6), (4, 5, 6), (5, 3, 6)], IRON)
+        s.poly([(x + q, y, z + w) for y in (0.35, 8.1 - 0.12 * abs(k - 2.5)) for q, w in ((-0.08, 0), (0.08, -0.09), (0.08, 0.09))] + [(x, 8.8 - 0.12 * abs(k - 2.5), z)], [(3, 4, 1, 0), (4, 5, 2, 1), (5, 3, 0, 2), (6, 4, 3), (6, 5, 4), (6, 3, 5)], IRON)
     return s
 
 
@@ -548,7 +548,7 @@ def lintel():
     """Over the open front, between the walls. It carries the street's magma main, a hood against falling ash, and the round frame every
     trade shows its sign in."""
     s = Shape()
-    block(s, (-17.45, 17.45), (HEAD, HIGH - 0.04), (-1.8, -0.6), shade(SLATE, 0.8), "tlr")
+    block(s, (-17.45, 17.45), (HEAD, HIGH - 0.04), (-1.8, -0.6), shade(SLATE, 0.8), "lr")
     block(s, (-17.4, 17.4), (HEAD - 0.12, HEAD + 0.9), (-2, -0.35), BRASS, "tlr")
     n = 5
     line = [(18.7, -0.6), (18.2, 1.9), (17.1, 3.9), (HEAD + 0.1, 4.9), (17.3, 1.8), (17.6, -0.6)]
@@ -559,13 +559,14 @@ def lintel():
         faces = [((j + 1) % m, (j + 1) % m + m, j + m, j) for j in range(m - 1)]
         cols = [shade(c, (1.05, 1.0, 0.92, 0.72, 0.72)[j]) for j in range(m - 1)]
         if k in (0, n - 1):
-            faces, cols = faces + [tuple(range(m)) if k == 0 else tuple(range(2 * m - 1, m - 1, -1))], cols + [shade(c, 0.8)]
+            faces, cols = faces + [tuple(range(m - 1, -1, -1)) if k == 0 else tuple(range(m, 2 * m))], cols + [shade(c, 0.8)]
         s.poly(pts, faces, cols)
     tube(s, [(-17.2, 20.2, 0.75), (17.2, 20.2, 0.75)], 0.85, IRON, 6, False)
     for x in (-15.6, 15.6):
         tube(s, [(x - 0.35, 20.2, 0.75), (x + 0.35, 20.2, 0.75)], 1.2, BRASS, 5)
     pane(s, round_(5.1, (0, SIGN_Y), 10), 0.35, DEEP)
     hoop_(s, (0, SIGN_Y, 0.2), 5.6, 0.7, BRASS)
+    pane(s, [(math.cos(t) * 5.6, SIGN_Y + math.sin(t) * 5.6) for t in np.arange(10)[::-1] * math.pi / 5], 0.2, shade(BRASS, 0.6))  # its back
     for a in (-1, 1):  # the pipe feeds the frame
         tube(s, [(a * 9, 20.4, 0.75), (a * 7.4, 22.6, 0.75), (a * 5.4, 23.4, 0.7)], 0.5, IRON, 4, False)
     return s
@@ -649,7 +650,7 @@ def top_saw():
             z0, z1, h = -0.5 - 9.75 * j, -0.5 - 9.75 * (j + 1) + 0.12, rng.uniform(0.3, 0.6)
             (x0, y0), (x1, y1) = slope
             c = tone(UMBER if j % 2 else RUST, 0.08)
-            s.poly([(x0, y0 + h, z0), (x1, y1 + h, z0), (x1, y1 + h, z1), (x0, y0 + h, z1), (x0, y0, z0), (x1, y1, z0), (x1, y1, z1)], [(0, 4, 5, 1), (0, 1, 2, 3), (1, 5, 6, 2)], [c, c, shade(c, 0.85)])
+            s.poly([(x0, y0 + h, z0), (x1, y1 + h, z0), (x1, y1 + h, z1), (x0, y0 + h, z1), (x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)], [(0, 4, 5, 1), (0, 1, 2, 3), (1, 5, 6, 2), (2, 6, 7, 3), (0, 3, 7, 4)], [c, c, shade(c, 0.85), shade(c, 0.9), shade(c, 0.85)])
         one = Shape()
         for j in range(2):
             boss(one, rect(j * 13.8 - 13.5, j * 13.8 - 0.3, 8, 14.6), 0, 0.3, BRASS, 0.04)
@@ -687,9 +688,10 @@ def vault(s, half, high, y, z0, z1, colors, bands=3, n=8, rim=COAL, power=0.8):
             s.poly([(x0, y0, p), (x1, y1, p), (x1, y1, q), (x0, y0, q)], [(0, 1, 2, 3)], sheet(colors))
     for z in ([z0 - 0.6, *zs[1:-1], z1 + 0.6]):  # hoops over the sheets
         inside = [z, 0.99] if z in (z0 - 0.6, z1 + 0.6) else None
-        pts = [(x * m, y + (h - y) * m, z + d) for x, h in line for m, d in ((0.94 if inside else 0.99, 0.4), (1.035, 0.4), (1.035, -0.4), (0.94 if inside else 0.99, -0.4))]
+        a, b = 0.55 if z == z0 - 0.6 else 0.4, -0.55 if z == z1 + 0.6 else -0.4  # the outer ones stand before the end walls
+        pts = [(x * m, y + (h - y) * m, z + d) for x, h in line for m, d in ((0.94 if inside else 0.99, a), (1.035, a), (1.035, b), (0.94 if inside else 0.99, b))]
         faces = [(4 * k + j, 4 * k + 4 + j, 4 * k + 5 + j, 4 * k + 1 + j) for k in range(n) for j in range(3)]
-        s.poly(pts, [f[::-1] for f in faces], rim)
+        s.poly(pts, faces, rim)
     return line
 
 

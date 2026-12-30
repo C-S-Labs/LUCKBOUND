@@ -114,9 +114,9 @@ def mirror(points, x=-1):
     return [(p[0] * x, *p[1:]) for p in points]
 
 
-def strakes(s, grid, colors, middle, lap=0.5, thick=0.7, inner=None, spread=0.09):
+def strakes(s, grid, colors, middle, lap=0.5, thick=0.7, inner=None, spread=0.09, back=None):
     """Planks lapped like a ship's. grid[i][j] runs from eave (i = 0) to ridge and along the hull; middle(p) is a point inside,
-    level with p. inner gives it a second skin, for a roof seen from the room below."""
+    level with p. inner gives it a second skin, for a roof seen from the room below; back a plain one, for what shows under its ends."""
     g = np.array(grid, float)
     for i in range(len(g) - 1):
         low, up, out = g[i], g[i + 1], []
@@ -132,6 +132,8 @@ def strakes(s, grid, colors, middle, lap=0.5, thick=0.7, inner=None, spread=0.09
             face(s, (a[j], a[j + 1], c[j + 1], c[j]) if i == 0 else (a[j], a[j + 1], low[j + 1], low[j]), shade(color, 0.62), low[j] - up[j])
             if inner:
                 face(s, (c[j], c[j + 1], d[j + 1], d[j]), tone(inner, 0.08), -out[j])
+            elif back is not None:
+                face(s, (c[j], c[j + 1], d[j + 1], d[j]), back, -out[j])
         for j, k in ((0, 1), (-1, -2)):
             face(s, (a[j], b[j], d[j], c[j]), shade(colors[0], 0.8), low[j] - low[k])
     return s
@@ -571,7 +573,7 @@ def home_long(a, b, wall, cloth):
     hull = {q: [[at(i, v, q) for v in (0, 0.18, 0.4, 0.7, 1)] for i in range(6)] for q in (-1, 1)}
     s.hull([(q * x, y, z) for q in (-1, 1) for y in (-24, 4) for x, z in ((6.4, -9), (11.6, -1), (10.9, 7.4))], FOOT)
     for q in (-1, 1):
-        strakes(s, hull[q], (a, shade(a, 0.86), b), middle)
+        strakes(s, hull[q], (a, shade(a, 0.86), b), middle, back=shade(WARMWOOD, 0.75))
         for k, v in enumerate((0.36, 0.6, 0.84)):
             p = surface(hull[q], 0.55, v)
             roundshield(s, (p[0] + q * 0.4, p[1], p[2]), 1.65, (cloth, PALE, cloth)[k], q * 90)

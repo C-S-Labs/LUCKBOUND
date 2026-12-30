@@ -1529,6 +1529,7 @@ def bin_():
 def sign():
     """A board of ship's planking on two brackets over the front. What the shop sells is fixed to it, large. y = 0 is its lower edge."""
     s = planks(Shape(), (-3.5, 3.5), (0.3, 6.3), mix(TAR, WOOD, 0.25), 5, (-0.1, 0.15))
+    s.poly([(x, y, -0.1) for x, y in ((-3.5, 0.3), (-3.5, 6.3), (3.5, 6.3), (3.5, 0.3))], [(0, 1, 2, 3)], mix(TAR, WOOD, 0.15))  # its back
     for y in (0, 6.2):
         cut_box(s, (-3.9, 3.9), (y, y + 0.55), (-0.3, 0.5), tone(WOOD, 0.06), 0.12)
     for x in (-3.6, 3.6):

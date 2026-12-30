@@ -401,7 +401,7 @@ def hayrick():
         lo = np.interp(max(y - h, 0), (0, 1.6, 3.6, 5.0, 7.2, 9.0, 9.8), (2.75, 3.0, 3.25, 3.1, 2.2, 1.1, 0.3)) + q.uniform(0.14, 0.34)
         lean = e * q.uniform(-0.3, 0.3)
         c = tone(mix(STRAW, 0xE2CD8C, q.random()), 0.06)
-        s.poly([d * r + e * w + (0, y, 0), d * r - e * w + (0, y, 0), d * lo - e * w + lean + (0, max(y - h, 0), 0), d * lo + e * w + lean + (0, max(y - h, 0), 0)], [(0, 1, 2, 3), (3, 2, 1, 0)], [c, c])
+        s.poly([d * r + e * w + (0, y, 0), d * r - e * w + (0, y, 0), d * lo - e * w + lean + (0, max(y - h, 0), 0), d * lo + e * w + lean + (0, max(y - h, 0), 0)], [(0, 1, 2, 3), (0, 3, 2, 1)], [c, c])
     for y, r in ((3.6, 3.42), (6.0, 2.75)):  # ropes
         turned(s, (0, y, 0), [(r, -0.09), (r + 0.09, 0), (r, 0.09)], 0x8E6A4A, 18)
     return s
@@ -511,7 +511,7 @@ def cart(load=None):
             d = q.normal(size=3) * (1, 0.35, 1)
             d /= np.linalg.norm(d)
             e = np.cross(d, (0, 1, 0)) * 0.12
-            one.poly([p - d * 0.7 + e, p - d * 0.7 - e, p + d * 0.7 - e, p + d * 0.7 + e], [(0, 1, 2, 3), (3, 2, 1, 0)], tone(STRAW, 0.1))
+            one.poly([p - d * 0.7 + e, p - d * 0.7 - e, p + d * 0.7 - e, p + d * 0.7 + e], [(0, 1, 2, 3), (0, 3, 2, 1)], tone(STRAW, 0.1))
     elif load:
         crate(one, (-0.7, 0.2, -1.8), 1.9), crate(one, (0.9, 0.2, 0.4), 1.8, 12), sack(one, (-0.8, 0.2, 0.6), 0.9), sack(one, (0.8, 0.2, -1.9), 0.8, yaw=40), barrel(one, (-0.6, 0.2, 2.2), 0.85, 2.0)
     put(s, one, (0, 1.95, 0), 0, 13)
@@ -539,7 +539,7 @@ def tent(color):
     for k in range(6):  # the back is closed
         x0, x1 = -half * 0.98 + half * 1.96 * k / 6, -half * 0.98 + half * 1.96 * (k + 1) / 6
         y0, y1 = (max(0.05, (high - 0.1) * (1 - abs(x) / half) ** 1.15) for x in (x0, x1))
-        s.poly([(x0, 0, -deep + 0.1), (x1, 0, -deep + 0.1), (x1, y1, -deep + 0.1), (x0, y0, -deep + 0.1)], [(0, 1, 2, 3), (3, 2, 1, 0)], tone(shade(color, 0.8), 0.04))
+        s.poly([(x0, 0, -deep + 0.1), (x1, 0, -deep + 0.1), (x1, y1, -deep + 0.1), (x0, y0, -deep + 0.1)], [(0, 1, 2, 3), (0, 3, 2, 1)], tone(shade(color, 0.8), 0.04))
     block(s, (0, 0.02, 0.4), (6.2, 0.1, 7.8), shade(color, 0.7), 0.03)
     for x in (-1.9, 1.9):  # bedrolls
         block(s, (x, 0.1, -0.6), (1.9, 0.35, 5.6), tone(0xB9A98A), 0.12)

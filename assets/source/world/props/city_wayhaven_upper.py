@@ -1425,7 +1425,7 @@ def warden(kind):
         arm([(-2.0, y0 + 7.9, 0), (-2.4, y0 + 6.2, 0.6), (-1.2, y0 + 5.6, 1.5)], 0.5)
         out = [(-1.5, 6.9), (-1.7, 3.0), (0, 0.1), (1.7, 3.0), (1.5, 6.9), (0, 7.7)]
         for grow, z, d, c_ in ((1.0, 1.75, 0.35, GOLD), (0.86, 2.1, 0.12, INDIGO)):
-            th.tablet(s, [(-0.75 + x * grow, y0 + 3.9 + (y - 3.9) * grow) for x, y in out], z, d, c_, 0.1)
+            th.tablet(s, [(-0.75 + x * grow, y0 + 3.9 + (y - 3.9) * grow) for x, y in out], z, d, c_, 0.1, back=True)
         s.hull([(-0.75 + x, y0 + y, 2.2 + z) for x, y, z in ((-0.16, 0.9, 0), (0.16, 0.9, 0), (-0.16, 7.1, 0), (0.16, 7.1, 0), (0, 1.0, 0.3), (0, 7.0, 0.3))], pale)
         s.add(star(1.25, (GOLD, shade(GOLD, 1.2)), 8, 0.36, 0.3, flat=False), (-0.75, y0 + 4.6, 2.25))
     return s

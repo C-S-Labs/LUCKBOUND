@@ -127,7 +127,7 @@ def port(s, x, y, wide, high, z, frame=EDGE, glass=None, out=0.8, rim=0.4, lean=
     for k in range(4):
         j = (k + 1) % 4
         for i, c in ((0, 0.85), (4, 1), (8, 0.6)):
-            if (i, k) not in ((0, 2), (8, 0)):  # the two edges that only show from straight above
+            if (i, k) != (0, 2):  # the edge that only shows from straight above
                 faces.append((k + i, j + i, j + i + 4, k + i + 4))
                 colors.append(shade(frame, c))
     s.poly(pts, faces + [(12, 13, 14, 15)], colors + [glass])
@@ -225,14 +225,14 @@ def brackets(s, half, y, color=EDGE, step=3.05):
     (y0, y1), (x, z) = y, half
     for r, way in ((0.95, 1), (1.25, -1)):
         s.poly(cut_ring((x - r, z - r), y0, 1) + cut_ring((x - r, z - r), y1, 1), [(k, (k + 1) % 8, (k + 1) % 8 + 8, k + 8)[::way] for k in range(8)], shade(DEEP, 0.7))
-    s.poly(cut_ring((x - 1.25, z - 1.25), y0 + 0.04, 1) + cut_ring((x + 0.1, z + 0.1), y0 + 0.04, 1), [(k, (k + 1) % 8, (k + 1) % 8 + 8, k + 8) for k in range(8)], shade(DEEP, 0.8))
+    s.poly(cut_ring((x - 1.25, z - 1.25), y0 + 0.04, 1) + cut_ring((x + 0.1, z + 0.1), y0 + 0.04, 1), [f for k in range(8) for f in ((k, k + 8, (k + 1) % 8 + 8, (k + 1) % 8), (k, (k + 1) % 8, (k + 1) % 8 + 8, k + 8))], shade(DEEP, 0.8))  # its floor, seen from above and below
     for f in range(4):
         one, (w, d) = Shape(), ((x, z), (z, x))[f % 2]
         n = round((2 * w - 1.6) / step)
         for k in range(n):
             m, a = (k + 0.5 - n / 2) * (2 * w - 1.6) / n, 0.62
             side = [(y1, d - 1), (y1, d + 0.12), (y1 - 0.5, d + 0.12), (y0, d - 0.62), (y0, d - 1)]
-            one.poly([(m + q, *p) for q in (-a, a) for p in side], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5), (1, 6, 7, 2), (2, 7, 8, 3)], [shade(color, 0.8), shade(color, 0.9), tone(color, 0.06), shade(color, 0.7)])
+            one.poly([(m + q, *p) for q in (-a, a) for p in side], [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9), (2, 7, 6, 1), (3, 8, 7, 2)], [shade(color, 0.8), shade(color, 0.9), tone(color, 0.06), shade(color, 0.7)])
         turned(s, one, 90 * f)
     return s
 

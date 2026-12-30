@@ -872,7 +872,7 @@ def tanner():
     for k in range(5):  # finished leather over a beam
         c, x, low = tone((0x8A5A3A, 0x3F7480, 0xB07A4C, 0x9C4A5E, 0x6E3F2C)[k], 0.05), -2.4 + k * 2.0, 3.6 + 0.6 * (k % 2)
         for z in (-0.18, 0.18):
-            s.poly([(x - 0.8, 8.5, -8.8 + z * 0.4), (x + 0.8, 8.5, -8.8 + z * 0.4), (x + 0.9, low, -8.8 + z * 2), (x, low - 0.5, -8.8 + z * 2.4), (x - 0.85, low + 0.2, -8.8 + z * 2)], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], shade(c, 1 if z > 0 else 0.85))
+            s.poly([(x - 0.8, 8.5, -8.8 + z * 0.4), (x + 0.8, 8.5, -8.8 + z * 0.4), (x + 0.9, low, -8.8 + z * 2), (x, low - 0.5, -8.8 + z * 2.4), (x - 0.85, low + 0.2, -8.8 + z * 2)], [(0, 1, 2, 3, 4), (0, 4, 3, 2, 1)], shade(c, 1 if z > 0 else 0.85))
     logs(s, (12.0, 0, -8.6), 3, 3.0, 0.36, 90), table(s, (4.4, 0, -3.8), 4.6, 2.6), stool(s, (4.4, 0, -1.6)), bucket(s, (-11.6, 0, 4.8)), crate(s, (13.2, 0, 5.4), 2.0, -8)
     for k in range(3):
         block(s, (3.2 + 0.1 * k, 2.2 + 0.16 * k, -3.8), (1.5, 0.15, 1.8), tone((0x8A5A3A, 0xB07A4C, 0x6E3F2C)[k]), 0.04, yaw=5 * k)
@@ -958,7 +958,7 @@ def weaver():
     for k in range(5):  # dyed lengths hung to dry
         x, c, low = 2.8 + k * 2.3, (0x9C4A5E, 0xC79A4B, 0x3F7480, 0x6D559A, 0xE2D9C6)[k], 2.4 + 0.8 * (k % 2)
         pts = [(x + (i / 4 - 0.5) * 1.8, y, -7.2 + 0.16 * math.sin(i * 1.8 + y)) for y in (9.1, 5.8, low) for i in range(5)]
-        s.poly(pts, [f for j in (0, 5) for i in range(4) for f in ((j + i, j + 5 + i, j + 6 + i, j + 1 + i), (j + 1 + i, j + 6 + i, j + 5 + i, j + i))], [shade(c, 0.92 + 0.1 * (i % 2)) for _ in (0, 1) for i in range(4) for _ in (0, 1)])
+        s.poly(pts, [f for j in (0, 5) for i in range(4) for f in ((j + i, j + 5 + i, j + 6 + i, j + 1 + i), (j + i, j + 1 + i, j + 6 + i, j + 5 + i))], [shade(c, 0.92 + 0.1 * (i % 2)) for _ in (0, 1) for i in range(4) for _ in (0, 1)])
     for k, c in enumerate((0x9C4A5E, 0x3F7480, 0xC79A4B)):
         basket(s, (7.6 + k * 1.9, 0, 0.6 + 0.5 * (k % 2)), 0.8, inside=c)
     table(s, (12.6, 0, 3.6), 2.6, 4.4), stool(s, (10.4, 0, 3.8)), chest(s, (13.2, 0, -2.4), -90)

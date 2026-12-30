@@ -111,10 +111,10 @@ def parapet(s, x, y, z, high=1.7, color=SAND, band=None):
                   (shade(color, 0.8) if band is None else band, shade(color, 0.92), color, shade(color, 1.06), shade(color, 0.8)))
 
 
-def brick(s, x, y, z, color, c=0.0):
-    """A block that stands on something, so it has no underside. c narrows its top."""
+def brick(s, x, y, z, color, c=0.0, under=False):
+    """A block that stands on something, so it has no underside unless under. c narrows its top."""
     pts = [(x[0], y[0], z[1]), (x[1], y[0], z[1]), (x[1], y[0], z[0]), (x[0], y[0], z[0]), (x[0] + c, y[1], z[1] - c), (x[1] - c, y[1], z[1] - c), (x[1] - c, y[1], z[0] + c), (x[0] + c, y[1], z[0] + c)]
-    return s.poly(pts, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], [color, shade(color, 0.95), shade(color, 0.9), shade(color, 0.95), shade(color, 1.07)])
+    return s.poly(pts, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), *[(3, 2, 1, 0)] * under], [color, shade(color, 0.95), shade(color, 0.9), shade(color, 0.95), shade(color, 1.07), *[shade(color, 0.75)] * under])
 
 
 def proud(s, x, y, z, color, e=0.12):
@@ -191,10 +191,10 @@ def arch(w, h, fill=None, frame=PALE, other=None, thick=0.7, out=0.7):
     """A pointed frame of cut stones in two orders, falling back to what fills it: a wall here is as thick as an arm is long. A window gets a sill."""
     s, line, out = Shape(), arch_line(w, h), max(out, 0.85)
     grow = lambda q: [(x * (1 + 2 * thick * q / w), y if y == 0 else y * (1 + thick * 1.1 * q / h)) for x, y in line]  # noqa: E731
-    rows = [(line, 0.1), (line, out * 0.6), (grow(0.42), out * 0.52), (grow(0.42), out), (grow(1), out * 0.92)]
+    rows = [(line, 0.1), (line, out * 0.6), (grow(0.42), out * 0.52), (grow(0.42), out), (grow(1), out * 0.92), (grow(1), 0.0)]
     n = len(line)
-    s.poly([(x, y, z) for row, z in rows for x, y in row], [(q * n + n + k + 1, q * n + n + k, q * n + k, q * n + k + 1) for k in range(n - 1) for q in range(4)],
-           [shade(c, q) for k in range(n - 1) for c in (shade((other or frame), 1.06) if k in (3, 4) else tone(frame, 0.04),) for q in (0.74, 0.98, 0.84, 1.04)])
+    s.poly([(x, y, z) for row, z in rows for x, y in row], [(q * n + n + k + 1, q * n + n + k, q * n + k, q * n + k + 1) for k in range(n - 1) for q in range(5)],
+           [shade(c, q) for k in range(n - 1) for c in (shade((other or frame), 1.06) if k in (3, 4) else tone(frame, 0.04),) for q in (0.74, 0.98, 0.84, 1.04, 0.86)])
     if fill:
         two = fill if isinstance(fill, tuple) else (fill, shade(fill, 0.93))
         s.poly([(x, y, 0.1) for x, y in line] + [(0, h * 0.52, 0.1)], [(k + 1, k, n) for k in range(n - 1)] + [(0, n - 1, n)], [two[k % 2] for k in range(n)])
@@ -460,7 +460,7 @@ def cloth(s, quads, colors, thick=0.14, lap=0.0):
         q, c = [np.array(p, float) for p in q], colors[k % len(colors)]
         n = np.cross(q[1] - q[0], q[-1] - q[0])
         n = n / np.linalg.norm(n) * thick
-        s.poly([*q, *(p - n for p in q)], [tuple(range(len(q))), tuple(range(2 * len(q) - 1, len(q) - 1, -1))], [c, shade(c, 0.84)])
+        s.poly([*q, *(p - n for p in q)], [tuple(range(len(q))), (len(q), *range(2 * len(q) - 1, len(q), -1)), *((i, i + len(q), (i + 1) % len(q) + len(q), (i + 1) % len(q)) for i in range(len(q)))], [c, shade(c, 0.84), *[shade(c, 0.9)] * len(q)])  # both begin at one corner: a twisted sheet is halved the same way on both sides
     return s
 
 
@@ -762,7 +762,7 @@ GAP = 5.2
 def upper(s, plain=False):
     """The upper floor of the houses that have a double. y = 0 is the top of the walls under it."""
     x, z = (-11.6, 11.6), (-9.1, 5.8)
-    cube(s, x, (1.0, 10.2), z, (SAND, HONEY), 2, 5.2, 0.02)
+    cube(s, x, (1.0, 10.2), z, (SAND, HONEY), 2, 5.2, 0.02, under=plain)  # the mirage hangs with its foot in the air
     parapet(s, (-11.4, 11.4), 10.2, (-8.9, 5.6), 1.2)
     corners(s, (-11.6, 11.6), 11.4, (-9.1, 5.8), 1.5, 2.0)
     if plain:
@@ -1146,6 +1146,10 @@ def swept(s, grid, colors, thick=0.18):
             for f in ((i, i + cols, i + cols + 1), (i, i + cols + 1, i + 1)):
                 faces += [f, tuple(q + n for q in f[::-1])]
                 tones += [tone(t, 0.025), shade(t, 0.8)]
+    edge = [*range(cols), *range(2 * cols - 1, n, cols), *range(n - 2, n - cols - 1, -1), *range(n - 2 * cols, 0, -cols)]
+    for a, b in zip(edge, edge[1:] + edge[:1]):  # its hem
+        faces.append((a, b, b + n, a + n))
+        tones.append(shade(colors[0], 0.7))
     return s.poly(pts, faces, tones)
 
 
@@ -1244,8 +1248,8 @@ def counter():
         s.hull([(x + a, 1.3 + b, 0.96 + c) for a, b, c in ((-0.17, 0, 0), (0.17, 0, 0), (0, 0.24, 0), (0, -0.24, 0), (0, 0, 0.16))], METAL)
     for k in range(9):
         proud(s, (-6.8 + 1.7 * k - 0.16, -6.8 + 1.7 * k + 0.16), (0.5, 2.3), (0.6, 1.14), PALE, 0.05)
-    brick(s, (-6.95, 6.95), (2.35, 2.6), (-1.2, 1.25), shade(PALE, 0.86))
-    brick(s, (-7.2, 7.2), (2.6, 2.9), (-1.45, 1.6), PALE, 0.08)
+    brick(s, (-6.95, 6.95), (2.35, 2.6), (-1.2, 1.25), shade(PALE, 0.86), under=True)
+    brick(s, (-7.2, 7.2), (2.6, 2.9), (-1.45, 1.6), PALE, 0.08, True)
     return s
 
 

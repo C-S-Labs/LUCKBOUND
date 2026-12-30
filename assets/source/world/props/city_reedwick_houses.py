@@ -1039,7 +1039,9 @@ def carpenter():
             timber(s, (x, 3.4, -3 + q * w * 0.75), (x, 6.2, -3 + q * w), 0.4, 0.4, tone(REED, 0.05))
     for q in (-1, 1):
         a, b = (-9.6, 1.2) if q > 0 else (1.2, -9.6)
-        lap(s, quad((a, 3.0, -3 + q * 2.0), (b, 3.0, -3 + q * 2.3), (b, 6.2, -3 + q * 2.95), (a, 6.2, -3 + q * 2.2)), 0.85, 5, WOOD, 0.2, 0.05)
+        side = (a, 3.0, -3 + q * 2.0), (b, 3.0, -3 + q * 2.3), (b, 6.2, -3 + q * 2.95), (a, 6.2, -3 + q * 2.2)
+        lap(s, quad(*side), 0.85, 5, WOOD, 0.2, 0.05)
+        s.poly([(x, y, z - q * 0.08) for x, y, z in side], [(0, 3, 2, 1)], shade(WOOD, 0.7))  # and from inside her
     for x in (-5.6, 3.6):
         for q in (-1, 1):
             timber(s, (x, 0.05, -3 + q * 3), (x, 2.8, -3 + q * 1.2), 0.6, 0.6, PEAT)

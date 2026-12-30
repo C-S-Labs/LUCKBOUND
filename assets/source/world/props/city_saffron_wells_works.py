@@ -50,7 +50,7 @@ def quad(s, pts, color, out):
     """One flat face, turned so that it looks along out."""
     p = np.array(pts, float)
     flip = np.cross(p[1] - p[0], p[2] - p[0]) @ np.array(out, float) < 0
-    return s.poly(pts, [tuple(range(len(pts)))[::-1 if flip else 1]], color)
+    return s.poly(pts, [(0, *range(len(pts) - 1, 0, -1)) if flip else tuple(range(len(pts)))], color)
 
 
 def band(s, half, foot, spring, peak, wide, z, color, n=4, back=False):

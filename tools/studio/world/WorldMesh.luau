@@ -10,6 +10,8 @@ local WorldMesh = {}
 
 WorldMesh.MATT = "Matt" -- SmoothPlastic with no shine (WorldBuilder makes it)
 
+local LONGEST_WAIT = 90 -- seconds a shape waits for room before it gives up
+
 local function joined(folder: Instance): string
 	local parts = folder:GetChildren()
 	table.sort(parts, function(a, b)
@@ -117,8 +119,22 @@ local function rounded(shape: Shape, flat: { Vector3 }, limit: number): { { Vect
 	return out
 end
 
-local function editable(shape: Shape): EditableMesh
-	local mesh = AssetService:CreateEditableMesh()
+-- A player's computer allows only a few unfinished meshes at once: eight on a strong one, fewer on others. Each gives its
+-- room back when it is finished, so a refused shape waits. Giving up at once left white boxes (2026-12-30).
+local function blank(): EditableMesh
+	local since = os.clock()
+	local mesh = AssetService:CreateEditableMesh() :: EditableMesh?
+	while not mesh do
+		if os.clock() - since > LONGEST_WAIT then
+			error(`no room for a new mesh in {LONGEST_WAIT} seconds`)
+		end
+		task.wait(0.1)
+		mesh = AssetService:CreateEditableMesh() :: EditableMesh?
+	end
+	return mesh :: EditableMesh
+end
+
+local function fill(mesh: EditableMesh, shape: Shape)
 	local ids = mesh:BatchAdd(Enum.MeshAttribute.Vertex, shape.points)
 	local count = #shape.faces
 	local corners = table.create(count)
@@ -155,6 +171,15 @@ local function editable(shape: Shape): EditableMesh
 		mesh:BatchSetFaceAttributes(faceIds, paint)
 		mesh:RemoveUnused()
 	end
+end
+
+local function editable(shape: Shape): EditableMesh
+	local mesh = blank()
+	local ok, problem = pcall(fill, mesh, shape)
+	if not ok then
+		mesh:Destroy() -- or its room is lost until the player leaves
+		error(problem)
+	end
 	return mesh
 end
 
@@ -174,8 +199,13 @@ end
 -- Converted content is saved inside the place file; the editable copy is not. Studio converts one mesh a frame, which is
 -- most of the time a build takes.
 local function make(mesh: EditableMesh, collision: Enum.CollisionFidelity): MeshPart
-	local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(mesh))
+	local ok, result, content = pcall(function()
+		return AssetService:CreateDataModelContentAsync(Content.fromObject(mesh))
+	end)
 	mesh:Destroy()
+	if not ok then
+		error(`mesh content: {result}`)
+	end
 	if result ~= Enum.CreateContentResult.Success then
 		error(`mesh content: {result.Name}`)
 	end

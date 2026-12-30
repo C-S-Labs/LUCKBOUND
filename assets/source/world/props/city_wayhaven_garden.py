@@ -127,7 +127,7 @@ def blossom(shape, at, size, color, r):
             x, z = math.cos(a + turned) * d, math.sin(a + turned) * d
             return at + np.array([x, up + x * lean[0] + z * lean[1], z]) * size
         pts = [out(0.08, 0, 0.1), out(0.75, 0.42, 0.28), out(1.0, 0, 0.12), out(0.75, -0.42, 0.28)]
-        shape.poly(pts, [(0, 1, 2, 3), (3, 2, 1, 0)], mix(color, 0xFFFFFF, r.uniform(0, 0.25)))
+        shape.poly(pts, [(0, 1, 2, 3), (0, 3, 2, 1)], mix(color, 0xFFFFFF, r.uniform(0, 0.25)))
     shape.add(ball(at + (0, 0.2 * size, 0), (0.24 * size,) * 3, sides=8))
     shape.colors[-32:] = [GOLD] * 32
 

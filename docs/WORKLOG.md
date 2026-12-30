@@ -36,6 +36,40 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 272 — 2026-12-30 — Faces that pointed inwards turned round in all eight towns, and the white boxes on weaker computers
+**Merged:** none   **Branch:** agent/wayhaven-scale-and-detail; the white-box fix alone also on agent/world-shapes-wait (from `main`)   **Tests:** 1,333 passed before; no `src/` or `tests/` content changed since, so not run again
+
+### Done
+- **Faces pointing inwards** (owner: "Fix them"; Roblox does not draw them, Blender does). Turned round or closed in 17 files under `props/`. The largest:
+  Highwatch's brackets under every upper floor, Cinder Quay's roof hoops, saw roofs and gate spikes, Saffron Wells' tents and mirage house, Tideharbor's hanging signs,
+  Bellmeadow's roof corners, Reedwick's lanterns, Rimeford's long house, and Wayhaven's leaves, flowers, eaves and arcade ends.
+- **Wayhaven's shrines:** the stones of the side walls stood outside the wall, facing in. They are inside now (`city_wayhaven_homes.py`).
+- **White boxes** (a partner's Studio): the cause and the fix are in `tools/studio/world/WorldMesh.luau`. Roblox lets a player's computer hold only a few unfinished
+  meshes; a refused shape was dropped for good and the next refused at once. A refused shape now waits for room.
+
+### Decisions made
+- **The back of a twisted four-cornered sheet starts at the same corner as its front: `(0, 3, 2, 1)`, never `(3, 2, 1, 0)`.** Otherwise the two sides are split along
+  different diagonals, cut through each other, and half of the sheet vanishes.
+
+### Checked
+- A scan from eye height counted 23,011 looks that met the back of a face before, 11,792 after. Most of the rest are false: looks from under a street,
+  from inside a sealed attic, or at water, which is one-sided on purpose.
+- In Studio: Highwatch, Saffron Wells, Cinder Quay, Bellmeadow, Reedwick and Wayhaven. Rimeford and Tideharbor were only scanned.
+- With room for one unfinished mesh instead of eight: 11 of 8,237 pieces drew before, all 8,237 after.
+- **Not checked:** a phone; the partner's own computer; moving parts were not measured again (their shapes hardly changed).
+
+### Found, not fixed
+- Small ones left: slips behind Cinder Quay's shelves, undersides of Saffron Wells' shelves, small triangles under the mirage houses' battlements,
+  snow edges on Rimeford's banks, ends of Wayhaven's bean poles. Paths and banks outside the towns were left alone on purpose.
+
+### Left behind
+- Nothing to delete: every shape was corrected in place.
+
+### Next
+1. The partner tries the new `WorldMesh.luau`. Then the owner's remarks and the next town.
+
+---
+
 ## Session 271 — 2026-12-29 — Bellmeadow remade in bell metal
 **Merged:** none   **Branch:** agent/wayhaven-scale-and-detail   **Tests:** 1,333 passed before; no `src/` or `tests/` content changed since, so not run again
 

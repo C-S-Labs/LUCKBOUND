@@ -26,8 +26,8 @@ def reseed(n):
 
 
 # ---------------------------------------------------------------- faces
-def tablet(s, pts, z, proud, color, cut=0.07):
-    """A flat piece standing `proud` of the wall at z, its edge cut all round. pts are (x, y)."""
+def tablet(s, pts, z, proud, color, cut=0.07, back=False):
+    """A flat piece standing `proud` of the wall at z, its edge cut all round. pts are (x, y). back closes it behind, where it stands free."""
     p, n = np.array(pts, float), len(pts)
     mid = p.mean(0)
     far = np.maximum(np.linalg.norm(p - mid, axis=1), 0.01)[:, None]
@@ -37,7 +37,7 @@ def tablet(s, pts, z, proud, color, cut=0.07):
         up = -(b - a)[0] / max(np.linalg.norm(b - a), 1e-6)
         sides.append(shade(color, 1.0 + (0.22 if up > 0 else 0.26) * up))
     return s.poly([(x, y, z - 0.02) for x, y in p] + [(x, y, z + proud) for x, y in q],
-                  [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], [color, *sides])
+                  [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n))[::-1]] * back, [color, *sides] + [shade(color, 0.8)] * back)
 
 
 def slip(s, x0, x1, y0, y1, z, proud, color, cut=0.07):
@@ -225,7 +225,7 @@ BLOOMS = (0xD98FA6, 0xEFE6F0, 0xA58AD0, 0xE4BE68)
 
 
 def greens(v, line, leaves, blooms, reach=0.6, size=0.5, colors=(0x3F7041, 0x8AA653)):
-    """Leaves and blossom along a line, each a leaf that faces out and up."""
+    """Leaves and blossom along a line, each a leaf that faces out and up and is seen from both sides."""
     p = np.array(line, float)
     for k in range(leaves + blooms):
         i = rng.integers(len(p) - 1)
@@ -238,12 +238,12 @@ def greens(v, line, leaves, blooms, reach=0.6, size=0.5, colors=(0x3F7041, 0x8AA
         r = size * rng.uniform(0.7, 1.2)
         if k < leaves:
             c = mix(*colors, rng.random())
-            v.poly([o - a * r, o - b * r * 0.42 + n * 0.08, o + a * r, o + b * r * 0.42 + n * 0.08], [(0, 1, 2), (0, 2, 3)], [c, shade(c, 0.86)])
+            v.poly([o - a * r, o - b * r * 0.42 + n * 0.08, o + a * r, o + b * r * 0.42 + n * 0.08], [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.86), shade(c, 0.8), shade(c, 0.74)])
         else:
             c = BLOOMS[rng.integers(4)]
             o = o + n * 0.18
             r *= 0.62
-            v.poly([o, *[o + (a * math.cos(t) + b * math.sin(t)) * r + n * 0.09 for t in np.arange(5) * 1.2566]], [(0, k, k % 5 + 1) for k in range(1, 6)], [c, shade(c, 0.93)] * 2 + [shade(c, 0.97)])
+            v.poly([o, *[o + (a * math.cos(t) + b * math.sin(t)) * r + n * 0.09 for t in np.arange(5) * 1.2566]], [(0, k, k % 5 + 1) for k in range(1, 6)] + [(0, k % 5 + 1, k) for k in range(1, 6)], [c, shade(c, 0.93)] * 2 + [shade(c, 0.97)] + [shade(c, 0.84)] * 5)
     return v
 
 
@@ -459,7 +459,7 @@ def oriel(s, g, v, body, x, y, z, wide, high, out, look, light=WARM, loose=0.0, 
         for k in range(3):
             (a, p), (b, q), (c, r), (d, t) = edge[k], edge[k + 1], ridge[k], ridge[k + 1]
             slope(s, None, (x + a, y + high, z + p), (x + b, y + high, z + q), (x + c, y + high + cap, z + r), (x + d, y + high + cap, z + t), look["roof"], 0.4, 0.9, 1.1)
-        s.poly([(x + a, y + high - 0.02, z + q) for a, q in edge], [(0, 1, 2, 3)], shade(OAK_DARK, 0.9))
+        s.poly([(x + a, y + high - 0.02, z + q) for a, q in edge], [(3, 2, 1, 0)], shade(OAK_DARK, 0.9))
         s.poly([(x + a, y + high + b, z - 0.02) for a, b in ((edge[0][0], 0), (ridge[0][0], cap), (ridge[3][0], cap), (edge[3][0], 0))], [(0, 1, 2, 3)], look["roof"][2])
 
 
@@ -515,7 +515,11 @@ def slope(s, core, a0, a1, b0, b1, colors, sag=0.45, row=1.45, wide=1.7, patch=N
             continue
         pts = [on(u, t) + (0, d, 0) for t in ts for u in (0, 1)]
         faces = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(3)]
-        to.poly(pts, faces if to is core else [f[::-1] for f in faces[:1 if core is not None else 3]], colors[0] if to is core else under)
+        if d:  # closed along the eave, and at both ends where the roof stands out past its walls
+            pts += [on(u, t) for t in ts for u in (0, 1)]
+            ends = [(0, 1, 9, 8)] + [f for k in (0, 2, 4) for f in ((k + 2, k, k + 8, k + 10), (k + 1, k + 3, k + 11, k + 9))] * (core is not None)
+            faces = [f[::-1] for f in faces] + ends
+        to.poly(pts, faces, colors[0] if d == 0 else under)
     return on
 
 
@@ -1031,7 +1035,7 @@ def ring(s, at, r, thick, color=BRASS, sides=24, studs=6):
     """A level brass hoop with a few studs on it, so that one can see it turn."""
     p = [(math.sin(a), math.cos(a)) for a in np.arange(sides) * 2 * math.pi / sides]
     s.poly([(at[0] + a * (r + q), at[1] + y, at[2] + c * (r + q)) for q, y in ((-thick, 0), (0, thick * 0.6), (thick, 0), (0, -thick * 0.6)) for a, c in p],
-           [(j * sides + i, j * sides + (i + 1) % sides, (j + 1) % 4 * sides + (i + 1) % sides, (j + 1) % 4 * sides + i) for j in range(4) for i in range(sides)], color)
+           [(j * sides + i, (j + 1) % 4 * sides + i, (j + 1) % 4 * sides + (i + 1) % sides, j * sides + (i + 1) % sides) for j in range(4) for i in range(sides)], color)
     for k in range(studs):
         a = 2 * math.pi * k / studs
         x, z = at[0] + math.sin(a) * r, at[2] + math.cos(a) * r

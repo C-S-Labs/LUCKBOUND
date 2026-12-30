@@ -1361,7 +1361,7 @@ def footprints(dark, light, start, end):
             for ahead, long, wide in ((0.65, 1.35, 0.85), (-1.35, 0.75, 0.62)):
                 rim = [p + n * side * 1.7 + d * (ahead + math.cos(a) * long * small) + n * math.sin(a) * wide * small for a in (2 * math.pi * j / 9 for j in range(9))]
                 pts = [(q[0], float(ground(*q)) + h, q[1]) for h in (-0.2, up) for q in rim]
-                s.poly(pts, [(j, (j + 1) % 9, (j + 1) % 9 + 9, j + 9) for j in range(9)] + [tuple(range(9, 18))], c)
+                s.poly(pts, [(j + 9, (j + 1) % 9 + 9, (j + 1) % 9, j) for j in range(9)] + [tuple(range(17, 8, -1))], c)
 
 
 def bound_stone():

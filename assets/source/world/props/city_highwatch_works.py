@@ -1104,9 +1104,8 @@ def shard(s, a, b, r0, r1, sides=7, seed=0):
             c = [GLASS[int(q.integers(4))] for _ in range(2)]
             faces += [(i * sides + k, i * sides + j, (i + 1) * sides + j), (i * sides + k, (i + 1) * sides + j, (i + 1) * sides + k)]
             colors += c
-    m = np.mean(rings, 0)
-    p = [np.array(rings[i]) for i in faces[0]]
-    if np.cross(p[1] - p[0], p[2] - p[0]) @ (np.mean(p, 0) - m) < 0:
+    p = np.array(rings)[np.array(faces)] - np.mean(rings, 0)
+    if np.einsum("ij,ij", p[:, 0], np.cross(p[:, 1], p[:, 2])) < 0:
         faces = [f[::-1] for f in faces]
     s.poly(rings, faces, colors)
     return s

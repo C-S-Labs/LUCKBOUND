@@ -342,12 +342,14 @@ def roof(hw, hd, rise, ridge, color, wall=None, cols=(11, 9), rows=7, beams=True
 
     def cast(i, k):  # green where the rain runs, bright at the lip where the note leaves
         return tone(BRIGHT if i == 0 else mix(color, GREEN if color != GREEN else BRONZE, 0.55 * streak[k % 40] * (1 - 0.07 * i)), 0.06)
-    rim = [(-hw, hd), (hw, hd), (hw, -hd), (-hw, -hd)]
+    cut = lambda a: 0.32 - 0.2 * max(0, a - 0.79) / 0.21  # noqa: E731  # how far its corners are cut: little at the lip, or the walls would look out
+    r = 0 if gable else cut(1) * min(hw, hd)  # a cracked bell has its corners cut, and so has the ceiling under it
+    rim = [(-hw, hd), (hw, hd), (hw, -hd), (-hw, -hd)] if gable else [(r - hw, hd), (hw - r, hd), (hw, hd - r), (hw, r - hd), (hw - r, -hd), (r - hw, -hd), (-hw, r - hd), (-hw, hd - r)]
     bands(s, [[(x * 0.96, -0.3, z * 0.96) for x, z in rim], [(x * 0.99, 0.5, z * 0.99) for x, z in rim]], shade(PLATE, 0.8))
     for k in range(8):  # boards overhead
-        x0, x1 = (hw * 0.975 * (-1 + 2 * (k + e) / 8) for e in (0, 1))
-        z = hd * 0.975
-        s.poly([(x0, -0.25, z), (x0, -0.25, -z), (x1, -0.25, -z), (x1, -0.25, z)], [(0, 1, 2, 3)], tone(shade(WOOD, 0.95), 0.08))
+        x0, x1 = (hw * 0.955 * (-1 + 2 * (k + e) / 8) for e in (0, 1))
+        z, w = (0.955 * (hd - max(0, abs(x) / 0.955 - hw + r)) for x in (x0, x1))
+        s.poly([(x0, -0.25, z), (x0, -0.25, -z), (x1, -0.25, -w), (x1, -0.25, w)], [(0, 1, 2, 3)], tone(shade(WOOD, 0.95), 0.08))
     if beams:
         for q in (-0.55, -0.18, 0.18, 0.55):
             slab(s, (q * hw - 0.45, q * hw + 0.45), (-1.05, -0.22), (-hd * 0.74, hd * 0.62), shade(WOOD, 0.8))
@@ -363,6 +365,8 @@ def roof(hw, hd, rise, ridge, color, wall=None, cols=(11, 9), rows=7, beams=True
             x = max(-hw + 0.3, min(hw - 0.3, x))
             sweep(s, [(x, y + 0.02, z) for z, y in line_], [(0.24, 0.34)] * len(line_), tone(PRONG if k in (0, n) else shade(color, 0.7), 0.05), 4, (1, 0, 0))
         for q in (-1, 1):
+            x0, x1, z = *sorted((q * (hw - 0.8), q * hw * 0.98)), hd * 0.98  # the ledge before the pipes
+            s.poly([(x0, 0.3, z), (x1, 0.3, z), (x1, 0.3, -z), (x0, 0.3, -z)], [(0, 1, 2, 3)], shade(PLATE, 0.8))
             x = q * (hw - 0.75)
             for (z0, y0), (z1, y1) in zip(half, half[1:]):
                 s.poly([(x, y0, -z0), (x, y0, z0), (x, y1, z1), (x, y1, -z1)], [(3, 2, 1, 0) if q > 0 else (0, 1, 2, 3)], wall)
@@ -378,13 +382,13 @@ def roof(hw, hd, rise, ridge, color, wall=None, cols=(11, 9), rows=7, beams=True
             fork(s, (q * (hw - 1.7), high[-1] + 0.35, 0), rise * 0.5, hd * 0.11, hd * 0.035)
         return s
     size = lambda a: (ridge + (hw - ridge) * a, max(0.4, hd * a))  # noqa: E731
-    loops = [ring(rounded(*size(a), 0.32 * min(size(a)), 1, (2, 1)), y) for (a, _), y in zip(BELL[:-1], high)]
+    loops = [ring(rounded(*size(a), cut(a) * min(size(a)), 1, (2, 1)), y) for (a, _), y in zip(BELL[:-1], high)]
     loft(s, loops, cast, shade(color, 0.8), False)
     for i in range(0, len(loops[0]), 5 if len(loops[0]) % 5 == 0 else 7):  # fins on its shoulders
         sweep(s, [loop[i] for loop in loops], [(0.3, 0.42)] * len(loops), tone(PRONG, 0.05), 4, (loops[0][i][2], 0, -loops[0][i][0]))
     for i, out in ((1, 0.12), (4, 0.1)):  # two girdles
         a = BELL[i][0]
-        edge = [ring(rounded(size(a)[0] + e, size(a)[1] + e, 0.32 * min(size(a)), 1, (2, 1)), high[i] + h) for e, h in ((-0.2, -0.3), (out + 0.2, -0.2), (out + 0.2, 0.3), (-0.4, 0.45))]
+        edge = [ring(rounded(size(a)[0] + e, size(a)[1] + e, cut(a) * min(size(a)), 1, (2, 1)), high[i] + h) for e, h in ((-0.2, -0.3), (out + 0.2, -0.2), (out + 0.2, 0.3), (-0.4, 0.45))]
         bands(s, edge, lambda b, k: tone(BRIGHT if b == 2 else PRONG, 0.06))
     x, zig = size(1.0)[0] * 0.34, (0, 0.9, -0.5, 1.0, -0.1, 0.6, 0.3)
     for i in range(6):  # the crack it was silenced by
@@ -1108,7 +1112,6 @@ def carpenter():
     s = Shape()
     outline = [(2.6, 0), (2.9, 1.6), (2.2, 3.2), (1.5, 4.4), (1.9, 5.6), (2.0, 6.8), (1.2, 7.8)]
     body = [(x, z) for x, z in outline] + [(-x, z) for x, z in outline[::-1]]
-    body = [(x, z) for x, z in body[::-1]]
     one = Shape()  # laid flat, its neck to the right
     loops = [[(z - 4, y, x) for x, z in body] for y in (3.4, 4.9)]
     bands(one, loops, lambda i, k: shade(WOOD, 0.85))

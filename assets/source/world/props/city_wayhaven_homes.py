@@ -219,7 +219,7 @@ def shrine_side(side):
     flank.block(s, flank.a, flank.b, -0.38, 21, -1.4, 0, shade(MIST, 0.94))
     flank.stones(s, 1, 19.6, 4, [], MIST, 8, 0.14, 0.05)
     inside = Front(flank.p[::-1])  # the same wall seen from the room
-    inside.stones(s, 1, 19.6, 4, [], PALE, 7, -1.12, 0.05, inside.a + 1, inside.b - 1)
+    inside.stones(s, 1, 19.6, 4, [], PALE, 7, 1.55, 0.05, inside.a + 1, inside.b - 1)  # its own face lies 1.4 in from the line
     flank.line(s, 19.6, 21.1, -1.7, 0.2, GOLD)
     for z, k in ((ZF + 0.4, 1), (-9.6, 0.8)):
         one = Shape()
@@ -470,6 +470,8 @@ def arcade_home(k, plan=None):
     h.door, h.door_z = -5.2, back
     s.poly([(-e, 0.03, back), (-e, 0.03, F), (e, 0.03, F), (e, 0.03, back)], [(0, 1, 2, 3)], 0xB9B2C8)
     s.poly([(-e, GROUND - 1.52, back), (e, GROUND - 1.52, back), (e, GROUND - 1.52, F), (-e, GROUND - 1.52, F)], [(0, 1, 2, 3)], shade(OAK, 0.8))
+    for q in (-1, 1):  # the two ends of the walk, as those under the arches see them
+        s.poly([(q * (e - 0.02), y, z) for y, z in ((0.03, back), (0.03, F - 1.6), (GROUND - 1.5, F - 1.6), (GROUND - 1.5, back))], [(0, 1, 2, 3) if q > 0 else (3, 2, 1, 0)], shade(k["wall_stone"], 0.92))
     piers, half = (-e, -e / 3, e / 3, e), (2 * e / 3 - 1.7) / 2
     for x in piers:
         a, b = max(-e, x - 0.85), min(e, x + 0.85)
@@ -718,7 +720,7 @@ def planter():
             a = np.cross(n, r.normal(size=3))
             a /= np.linalg.norm(a)
             b, o, c = np.cross(n, a), np.array((0, y, 0)) + n * q, mix(0x3F6A41, 0x86A352, 0.5 + 0.4 * n[1] + r.uniform(-0.15, 0.15))
-            v.poly([o - a * 0.42, o - b * 0.24 + n * 0.1, o + a * 0.42, o + b * 0.24 + n * 0.1], [(0, 1, 2), (0, 2, 3)], [c, shade(c, 0.88)])
+            v.poly([o - a * 0.42, o - b * 0.24 + n * 0.1, o + a * 0.42, o + b * 0.24 + n * 0.1], [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], [c, shade(c, 0.88), shade(c, 0.76), shade(c, 0.7)])
     th.greens(v, [(-0.9, 2.1, 0.6), (0.9, 2.1, 0.6)], 14, 6, 0.6, 0.4)
     th.greens(v, [(-0.9, 2.1, -0.4), (0.9, 2.1, -0.4)], 10, 3, 0.6, 0.4)
     return s, v
