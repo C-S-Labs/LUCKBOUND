@@ -1060,8 +1060,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9448) - LUCKBOUND — Work Log · 2026-12-25
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 254 — 2026-12-25 — All of Wayhaven and first models :39, Done:42, Decisions made:51, Stopped at:56, Next:60, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :71, Done:74, Decisions made:80, Stopped at:83, Next:86, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:92, Done:95, Decisions made:101, Stopped at:104, Next:107, Session 251 — 2026-12-24 — Dungeons become world events (des:115, Done:118, Decisions made:121, Stopped at:127, Next:130, Session 250 — 2026-12-24 — Land shaped for the framework, an:138, Done:141, Decisions made:151, Stopped at:158, Next:161, Session 249 — 2026-12-24 — The continent built and playable :168, Done:171, Decisions made:180, Stopped at:185, Next:188, Session 248 — 2026-12-23 — The continent in Studio, and terr:195, Done:198, Decisions made:204, Stopped at:209, ... +1286 more
+- `docs/WORKLOG.md` (9468) - LUCKBOUND — Work Log · 2026-12-25
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 272 — 2026-12-30 — The open world no longer loads as:39, Done:42, Checked:48, Next:52, Session 254 — 2026-12-25 — All of Wayhaven and first models :59, Done:62, Decisions made:71, Stopped at:76, Next:80, Session 253 — 2026-12-24 — Wayhaven's castle gate, wall and :91, Done:94, Decisions made:100, Stopped at:103, Next:106, Session 252 — 2026-12-24 — Wayhaven rebuilt in seven layers:112, Done:115, Decisions made:121, Stopped at:124, Next:127, Session 251 — 2026-12-24 — Dungeons become world events (des:135, Done:138, Decisions made:141, Stopped at:147, Next:150, Session 250 — 2026-12-24 — Land shaped for the framework, an:158, Done:161, Decisions made:171, Stopped at:178, Next:181, Session 249 — 2026-12-24 — The continent built and playable :188, Done:191, Decisions made:200, Stopped at:205, Next:208, ... +1290 more
 
 ### docs/archive
 
@@ -1129,8 +1129,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/world
 
-- `docs/world/OPEN_WORLD.md` (277) - Open world and dungeon entrances · 2026-12-24
-  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:133, How the land is made:164, Buildings on slopes:208, Towns and shops:217, Moving parts:236, Before entrances reach the live game:244, Remaining scope, in order:262, Updating the tracker:274
+- `docs/world/OPEN_WORLD.md` (278) - Open world and dungeon entrances · 2026-12-24
+  - `OPEN_WORLD.md`: Settled by the owner:11, Open, owner decides:21, Dungeon breaches (owner direction, 2026-12-24):40, How an entrance works:79, Terrain screen, 57 land sites:94, Transition families:108, Testing it:120, The continent:129, Rebuild it from a fresh checkout:133, How the land is made:164, Buildings on slopes:209, Towns and shops:218, Moving parts:237, Before entrances reach the live game:245, Remaining scope, in order:263, Updating the tracker:275
 - `docs/world/WORLD_FRAMEWORK.md` (202) - World framework · 2026-12-25
   - `WORLD_FRAMEWORK.md`: What the owner has said:10, What was measured:20, Proposal:41, 1. One journey round a central kingdom, in the order of the :43, 2. Town size, grandeur and defences:64, 3. Fill the empty land, do not shrink the full land:130, 4. Dungeons in every biome:139, 5. Room for people:152, 6. Detail in bands:170, 7. Rules every town must pass:179, 8. A second kingdom (idea, owner undecided):188, Order of work:197
 
@@ -1595,8 +1595,8 @@ _822 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
   - `WorldLooks.client.luau`: kindOf:45, groupsOf:85, dress:138, lamp:179, sparks:195, liven:206, onModel:284
 - `tools/studio/world/WorldLooks.server.luau` (192) - Review place only: an experiment, not the game's style. Chat "/looks" to stand in front of two Wayhaven buildings, each · 2026-12-24
   - `WorldLooks.server.luau`: piecesOf:52, label:70, copy:87, build:119, visit:167
-- `tools/studio/world/WorldMesh.luau` (188) - Turns the shapes packed by tools/build_world.py into mesh parts, without uploading anything. Used in edit mode by · 2026-12-25
-  - `WorldMesh.luau`: joined:13, unpackBytes:24, read:36, normalOf:79, rounded:86, editable:120, partOf:161, make:176
+- `tools/studio/world/WorldMesh.luau` (218) - Turns the shapes packed by tools/build_world.py into mesh parts, without uploading anything. Used in edit mode by · 2026-12-25
+  - `WorldMesh.luau`: joined:15, unpackBytes:26, read:38, normalOf:81, rounded:88, blank:124, fill:137, editable:176, partOf:186, make:201
 - `tools/studio/world/WorldModels.client.luau` (115) - Review place only: gives every model its shape again on this player's side, nearest first. Studio stops handing out mesh · 2026-12-24
   - `WorldModels.client.luau`: dress:20, onPart:27, build:45, nearest:62
 - `tools/studio/world/WorldProps.client.luau` (493) - Review place only: moves the props that have moving parts and plays their effects, near the camera. The motions are the · 2026-12-23

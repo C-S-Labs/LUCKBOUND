@@ -36,6 +36,26 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 272 — 2026-12-30 — The open world no longer loads as white boxes on weaker computers
+**Merged:** none   **Branch:** agent/world-shapes-wait   **Tests:** no `src/` or `tests/` content changed
+
+### Done
+- **Fault** (a partner's Studio, 2026-12-30): white boxes for land and buildings, and "Failed to create empty EditableMesh ... memory budget limits".
+  Roblox lets a player's computer hold only a few unfinished meshes. A refused shape was dropped for good and the next one was tried at once and refused too,
+  so nearly the whole world was thrown away within seconds.
+- **Fix**, in `tools/studio/world/WorldMesh.luau` only: a refused shape waits for room (up to 90 seconds), and a shape that fails gives its room back.
+
+### Checked
+- In Studio with room for one mesh instead of eight: 11 of 8,237 pieces drew before, all 8,237 after (about 100 seconds, no warnings from `WorldModels`).
+- **Not checked:** the partner's own computer. If Roblox gives it no room at all, the Output says "no room for a new mesh in 90 seconds".
+
+### Next
+1. The partner tries again. A place that is already built needs only this one module replaced; its world does not have to be rebuilt.
+
+**Leftovers:** none.
+
+---
+
 ## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
 **Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 
