@@ -37,7 +37,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 ---
 
 ## Session 260 — 2026-12-30 — One game out of both developers' code, for the shared development place
-**Branch:** agent/shared-dev-place (on top of agent/online-test-place), local only   **Tests:** 1649 passing
+**Branch:** agent/shared-dev-place (on top of PR 168)   **Tests:** 1649 passing
 
 ### Done
 - Rocken5000's combat, weapons and movement existed only inside the Team Create place LUCKBOUND - Development. Saved as they
