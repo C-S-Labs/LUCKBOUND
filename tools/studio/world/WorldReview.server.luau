@@ -1,9 +1,5 @@
 --!strict
--- Isolated owner walk of the continent. Not part of the live game: no saves, no rolls, no dungeons.
--- Players start at Wayhaven. Chat "/go <place>" moves to a town or landmark, "/fast" and "/walk" change speed. "/props off",
--- "/props on", "/grass off" and "/grass on" switch the moving parts and the grass for everyone. "/plan off" shows today's
--- towns; "/plan on" shows the plain outlines of the proposed ones (docs/world/WORLD_FRAMEWORK.md), which is how it starts.
--- "/looks" is WorldLooks.server.luau: two buildings with other surfaces, glass, light and motion.
+-- Local movement test on the review continent. No live boot, saves, or hub.
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
@@ -14,14 +10,63 @@ local TextChatService = game:GetService("TextChatService")
 local Workspace = game:GetService("Workspace")
 
 local WorldFloor = require(ReplicatedStorage.WorldFloor) :: any
-local GameConfig = require(ReplicatedStorage.Luckbound.Core.GameConfig) :: any
-local HOME = "Wayhaven"
+if not RunService:IsStudio() then
+	return
+end
+Players.CharacterAutoLoads = false
+local Root = ReplicatedStorage:WaitForChild("Luckbound")
+local GameConfig = require(Root.Core.GameConfig)
+local Net = require(Root.Core.Net)
+local Schema = require(Root.Util.Schema)
+local AvatarStandard = require(Root.Util.AvatarStandard)
+local Worlds = require(Root.Content.Worlds)
+local AssetManifest = require(Root.Content.AssetManifest)
+local Chunks = require(Root.Content.Chunks)
+local Props = require(Root.Content.Props)
+local Fixtures = require(Root.Content.Fixtures)
+local LootPools = require(Root.Content.LootPools)
+local PlayerAnimations = require(Root.Content.Animations.Player)
+local Crossroads = require(Root.Content.Hub.Crossroads)
+local Menu = require(Root.Content.Hub.Menu)
+local Cinematics = require(Root.Content.Hub.Cinematics)
+local Codes = require(Root.Content.Codes)
+local Palettes = require(Root.Content.Hub.Palettes)
+local Events = require(Root.Content.Events)
+local Scenarios = require(Root.Content.Scenarios)
+local Weapons = require(Root.Content.Weapons)
+local Stances = require(Root.Content.Animations.Stances)
+Schema.validateAll({
+	worlds = Worlds,
+	config = GameConfig,
+	hub = Crossroads,
+	chunks = Chunks,
+	manifest = AssetManifest,
+	menu = Menu,
+	codes = Codes,
+	cinematics = Cinematics,
+	palettes = Palettes,
+	events = Events,
+	scenarios = Scenarios,
+	props = Props,
+	fixtures = Fixtures,
+	portals = require(Root.Content.Portals),
+	lootPools = LootPools,
+	skyCreatures = require(Root.Content.Hub.SkyCreatures),
+	animations = PlayerAnimations,
+	weapons = Weapons,
+	stances = Stances,
+})
+Net.buildRemotes()
+local systems = script.Parent.Systems
+local Equipment = require(systems.EquipmentSystem)
+Equipment.init()
+require(systems.CombatSystem).init(Equipment)
+
+local HOME = "East road"
 
 local world = Workspace:FindFirstChild("World") :: any
 if not world then
-	warn(
-		"[WorldReview] The continent has not been built in this file. See docs/world/OPEN_WORLD.md."
-	)
+	warn("[WorldReview] The continent has not been built in this file. See docs/world/OPEN_WORLD.md.")
 	return
 end
 
@@ -40,9 +85,7 @@ if plan then
 			for _, part in model:GetChildren() do
 				local at = (part :: BasePart).Position
 				for _, town in towns do
-					if
-						math.sqrt((at.X - town.at[1]) ^ 2 + (at.Z - town.at[2]) ^ 2) < town.radius
-					then
+					if math.sqrt((at.X - town.at[1]) ^ 2 + (at.Z - town.at[2]) ^ 2) < town.radius then
 						swapped[part] = model
 						break
 					end
@@ -63,6 +106,14 @@ local function showPlan(on: boolean)
 	end
 end
 showPlan(true)
+
+-- The wide road east of Wayhaven, from the survey of road HK.
+local start = Instance.new("Part")
+start.Name = HOME
+start.Anchored, start.CanCollide, start.CanQuery, start.CanTouch = true, false, false, false
+start.Transparency = 1
+start.Position = Vector3.new(264, assert(WorldFloor.height(264, 562)), 562)
+start.Parent = world
 
 local function find(text: string): BasePart?
 	local wanted = string.lower(text)
@@ -86,8 +137,7 @@ end
 local function clearSpot(marker: BasePart): Vector3
 	local props = OverlapParams.new()
 	props.FilterType = Enum.RaycastFilterType.Include
-	props.FilterDescendantsInstances =
-		{ world:FindFirstChild("Props"), world:FindFirstChild("Plan") }
+	props.FilterDescendantsInstances = { world:FindFirstChild("Props"), world:FindFirstChild("Plan") }
 	for radius = 14, 134, 12 do
 		for turn = 0, 330, 30 do
 			local angle = math.rad(turn)
@@ -110,12 +160,22 @@ local function go(player: Player, marker: BasePart)
 	if not character then
 		return
 	end
-	local spot = clearSpot(marker)
+	local spot = if marker == start then start.Position else clearSpot(marker)
 	pcall(function()
 		player:RequestStreamAroundAsync(spot, 8)
 	end)
 	local to = Vector3.new(marker.Position.X, spot.Y, marker.Position.Z)
-	character:PivotTo(CFrame.lookAt(spot, to) + Vector3.new(0, 5, 0))
+	if marker == start then
+		to = spot + Vector3.new(-156, 0, 26)
+	elseif (spot - to).Magnitude < 0.01 then
+		to = spot - Vector3.zAxis
+	end
+	if character.Parent then
+		character:PivotTo(CFrame.lookAt(spot, to) + Vector3.new(0, 4, 0))
+		if character.PrimaryPart then
+			character.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
+		end
+	end
 end
 
 local function command(name: string, action: (Player, string) -> ())
@@ -161,11 +221,7 @@ command("plan", function(_, text)
 		local at = player.Character and player.Character:GetPivot().Position
 		for _, town in HttpService:JSONDecode((plan :: any):GetAttribute("Towns")) do
 			local marker = find(town.name)
-			if
-				at
-				and marker
-				and (Vector3.new(town.at[1], at.Y, town.at[2]) - at).Magnitude < town.radius
-			then
+			if at and marker and (Vector3.new(town.at[1], at.Y, town.at[2]) - at).Magnitude < town.radius then
 				go(player, marker)
 			end
 		end
@@ -198,6 +254,12 @@ local function onPlayer(player: Player)
 			return
 		end
 		humanoid.WalkSpeed = GameConfig.Scale.WalkSpeed
+		if not Equipment.getEquippedWeapon(player).Weapon then
+			local result = Equipment.equipWeapon(player, "FIXTURE_SWEEP")
+			assert(result.ok, result.err)
+			local sheath = Equipment.setSheathed(player, true)
+			assert(sheath.ok, sheath.err)
+		end
 		local home = find(HOME)
 		if home then
 			go(player, home)
@@ -205,11 +267,11 @@ local function onPlayer(player: Player)
 		humanoid.Died:Once(function()
 			task.wait(3)
 			if player.Parent then
-				player:LoadCharacterAsync()
+				AvatarStandard.load(player)
 			end
 		end)
 	end)
-	player:LoadCharacterAsync()
+	AvatarStandard.load(player)
 end
 Players.PlayerAdded:Connect(onPlayer)
 for _, player in Players:GetPlayers() do

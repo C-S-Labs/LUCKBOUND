@@ -16,6 +16,7 @@ type Model = { waiting: { MeshPart }, made: MeshPart?, busy: boolean }
 local models: { [string]: Model } = {}
 local pending: { [string]: Model } = {}
 local working = 0
+local requested, drawn = 0, 0
 
 local function dress(part: MeshPart, made: MeshPart)
 	local size = part.Size
@@ -33,6 +34,8 @@ local function onPart(part: Instance)
 	if not model then
 		model = { waiting = {}, busy = false }
 		models[key] = model
+		requested += 1
+		script:SetAttribute("Requested", requested)
 	end
 	if model.made then
 		dress(part, model.made)
@@ -47,11 +50,10 @@ local function build(key: string, model: Model)
 	for _, name in string.split(key, "/") do
 		folder = folder:WaitForChild(name)
 	end
-	local made = WorldMesh.make(
-		WorldMesh.editable(WorldMesh.read(folder)),
-		model.waiting[1].CollisionFidelity
-	)
+	local made = WorldMesh.make(WorldMesh.editable(WorldMesh.read(folder)), model.waiting[1].CollisionFidelity)
 	model.made = made
+	drawn += 1
+	script:SetAttribute("Drawn", drawn)
 	for _, part in model.waiting do
 		dress(part, made)
 	end
