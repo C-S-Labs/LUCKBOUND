@@ -51,6 +51,9 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - **The walkable place starts players where there is land** (`start()` in `tools/studio/world/WorldReview.server.luau`). A file with only some towns used to drop
   them out of the world at Wayhaven.
 
+### Decisions made
+- **The violet grass inside Wayhaven's wall stays** (owner, 2026-12-29). It was a concept until now.
+
 ### Checked
 - Every town's parts that move were tested over their whole motion: none cuts into anything.
 - In Studio, by camera at street height and from above. Wayhaven, Reedwick and Cinder Quay in the walkable valley place; Bellmeadow, Rimeford, Highwatch, Saffron
@@ -66,7 +69,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - Cinder Quay's hammer gates hang over the road on purpose (23.8 studs clear).
 
 ### Stopped at
-Waiting for the owner's look at the pictures, and for a decision on the violet grass inside Wayhaven's wall.
+Waiting for the owner's remarks on the pictures of the towns.
 
 ### Next
 1. The owner's remarks on the towns.

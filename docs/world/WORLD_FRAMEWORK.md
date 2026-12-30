@@ -115,7 +115,7 @@ the castle's prow, so the way in is seen from the first step.
 - **One stepped foundation carries up to four houses** (`base` and `block` in `wayhaven.json`, `foundations()` in `props/townhouse.py`). It steps where the
   street rises 3 studs. The land is cut to each floor (`terraces()` in `build_land.py`), so no house sinks into a slope and most doors are a step or
   two up. The plan is made on the uncut land: `build_land.py --uncut`, then the plan, then `build_land.py`.
-- **Touched ground (a concept, the owner has not decided):** inside the wall soil is dark like the stone, and grass turns from green in the town to slate and
+- **Touched ground (decided: it stays, owner 2026-12-29):** inside the wall soil is dark like the stone, and grass turns from green in the town to slate and
   deep violet at the moat, with sharp dark blades in drifts, low violet turf and dusk-coloured trees. Nothing outside the wall changes. `touched()` and `touch()` in `castle_hill.py`;
   to drop the violet but keep the dark soil, take the first `col =` line out of `touch()` and set `TOUCHED = False` in `props/city_wayhaven_outside.py`.
 - **The called stones** (owner: the stones outside the wall "should look intentional, almost as if … something … conjured something there"). One ring, one
