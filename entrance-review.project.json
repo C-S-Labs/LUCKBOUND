@@ -1,0 +1,33 @@
+{
+  "name": "LUCKBOUND Entrance Review",
+  "servePort": 34876,
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": { "StreamingEnabled": true, "StreamingTargetRadius": 1024, "FallenPartsDestroyHeight": -2000 }
+    },
+    "Players": { "$className": "Players", "$properties": { "CharacterAutoLoads": false } },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Luckbound": { "$path": "src/shared" },
+      "LuckboundProps": { "$path": "assets/rbxm/props" }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "LuckboundChunkKits": { "$path": "assets/rbxm/chunks" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "EntranceReview": { "$path": "tools/studio/entrance_review/EntranceReview.server.luau" },
+      "ReviewTerrain": { "$path": "tools/studio/entrance_review/ReviewTerrain.luau" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "EntranceSlide": { "$path": "tools/studio/entrance_review/EntranceSlide.client.luau" }
+      }
+    }
+  }
+}

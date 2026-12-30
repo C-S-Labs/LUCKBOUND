@@ -270,7 +270,7 @@ P1-8 and P1-9 are still unverified. See `docs/TOOLCHAIN_ACCESS.md` §5.1.
 
 **Publishing is not required to test map generation.** The expedition system
 does not touch DataStores; a local `.rbxl` with Rojo connected is enough to roll
-Ethereal Scape, walk through the Gate and stand in a generated map. Publish when
+Ethereal Scape, enter at the Fate Engine and stand in a generated map. Publish when
 you want saving, cross-server events, or other people in the place.
 
 ---

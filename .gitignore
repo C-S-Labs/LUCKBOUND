@@ -15,3 +15,14 @@ __pycache__/
 
 # Local validation executables (e.g. downloaded Luau CLI)
 .tools/
+
+# packed by tools/build_world.py for the world review place
+tools/studio/world/data/
+tools/studio/world/land/
+tools/studio/world/props/
+tools/studio/world/check.json
+tools/studio/world/shops.json
+
+# open-world models: large, and rebuilt from their scripts by tools/export_world.py
+assets/export/world/
+assets/source/world/**/*.blend

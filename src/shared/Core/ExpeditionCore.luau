@@ -62,8 +62,8 @@ function ExpeditionCore.destinationFrom(profile: any): string?
 end
 
 --- True when `worldId` has at least one chunk, i.e. a map can be assembled.
---- A world with no kit is not a bug -- Sky Citadel has none by design today --
---- but it must be refused at the door rather than crashing the assembler.
+--- A world with no kit is not a bug -- Emberfall and Astral Reach are waiting
+--- for theirs -- but it must be refused at the door rather than crashing the assembler.
 function ExpeditionCore.hasKit(chunks: { [string]: any }, worldId: string): boolean
 	for _, chunk in chunks do
 		if chunk.WorldId == worldId then
@@ -77,8 +77,8 @@ end
 ---
 --- THE TWO WAYS A WORLD GETS A MAP. Generated worlds declare a kit and the
 --- assembler lays it out; authored worlds declare one composed scene and the
---- loader clones it. Ethereal Scape is the first of the second kind, because
---- its art is a composed traverse -- see the comment on its PrebuiltMap.
+--- loader clones it. No world uses the second route today: Ethereal Scape did
+--- until it got its own kit (2026-09-26).
 ---
 --- Which kind a world is, is DATA. Nothing downstream branches on a world id.
 function ExpeditionCore.hasPrebuiltMap(world: any): boolean
@@ -93,8 +93,8 @@ end
 
 --- Every world a player can currently roll that has no map by either route.
 ---
---- This is the Sky Citadel debt made visible: it is printed at boot, so the
---- gap between "rollable" and "enterable" can never quietly grow. Sorted, so
+--- Emberfall and Astral Reach today. It is printed at boot, so the gap
+--- between "rollable" and "enterable" can never quietly grow. Sorted, so
 --- the boot log is stable across restarts.
 function ExpeditionCore.worldsWithoutMaps(
 	worlds: { [string]: any },

@@ -16,10 +16,11 @@ interpretation added to make it buildable and are labelled as such.
 
 | | |
 |---|---|
-| World id | `ASTRAL_REACH` (rarity Mythic, weight 300 = 3%: build spec §7, `MASTER_DESIGN.md`) |
+| World id | `ASTRAL_REACH` (rarity Mythic, weight 300 = 3%: build spec §3.1, `MASTER_DESIGN.md`) |
 | Status | design locked 2026-09-29, **not built** |
-| Ambient hour | midnight (`0`), already reserved in the world-hour uniqueness test (`biomes/README.md`) |
+| Ambient hour | midnight (`0`), this world's `ClockTime` (`biomes/README.md`) |
 | Event tie-in | *Astral Alignment* (`EVENTS.md`), Tier IV |
+| In the open world | An **optional dungeon inside the Astral Realm** biome, which is reached through a surface fracture (`world/OPEN_WORLD.md`; not started). Access is never tied to a boss kill. **Open:** what its Mythic rarity means once players can walk to it |
 | Bosses | The Astral Seraph (Legendary), The Celestial Dancer (Mythic) |
 | Contract when built | [`CHUNK_AUTHORING.md`](../CHUNK_AUTHORING.md), [`MODULAR_MAPS.md`](../MODULAR_MAPS.md), [`ENEMY_FRAMEWORK.md`](../ENEMY_FRAMEWORK.md), [`ENEMY_AI.md`](../ENEMY_AI.md) |
 

@@ -2,6 +2,15 @@
 **Version 0.1 (Draft) — Future Development Reference**
 **Status: Not in active scope.** Current build phase is a pure skeleton focused on gameplay loop functionality (roll → enter → fight → discover → return → roll again). No model/asset generation work begins from this point forward until the loop is proven. This addendum exists so the target architecture is documented and doesn't need to be re-derived later.
 
+> **2026-12-24 — largely adopted; kept as the original reasoning.** Asset work began long ago: three world kits, the hub,
+> enemies and the open-world continent are authored in Blender. What changed from this draft:
+>
+> - **§A3 terrain:** the open-world land is **modelled mesh, not Roblox voxel terrain** (owner, 2026-12-23). Roblox terrain
+>   makes only its sea and seabed. See `world/OPEN_WORLD.md`.
+> - **§A4 composition:** built. It is the chunk system (`MODULAR_MAPS.md`); the pathfinding pass (step 4) is not.
+> - **§A5 sequencing:** superseded.
+> - The loop named above, roll → enter, is the live game today. Discoverable entrances are decided to replace that entry.
+
 ---
 
 ## A1. Model & Asset Import Pipeline

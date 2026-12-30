@@ -1,0 +1,51 @@
+{
+  "name": "LUCKBOUND World Review",
+  "servePort": 34877,
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 256,
+        "StreamingTargetRadius": 2048,
+        "StreamingIntegrityMode": "MinimumRadiusPause",
+        "FallenPartsDestroyHeight": -2000
+      },
+      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": false } }
+    },
+    "Players": { "$className": "Players", "$properties": { "CharacterAutoLoads": false } },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Luckbound": { "$path": "src/shared" },
+      "WorldMesh": { "$path": "tools/studio/world/WorldMesh.luau" },
+      "WorldFloor": { "$path": "tools/studio/world/WorldFloor.luau" }
+    },
+    "TextChatService": {
+      "$className": "TextChatService",
+      "$properties": { "ChatVersion": "TextChatService" }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "WorldBuilder": { "$path": "tools/studio/world/WorldBuilder.luau" },
+      "WorldData": { "$path": "tools/studio/world/data" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "WorldCamera": { "$path": "tools/studio/world/WorldCamera.client.luau" },
+        "WorldModels": { "$path": "tools/studio/world/WorldModels.client.luau" },
+        "WorldGround": { "$path": "tools/studio/world/WorldGround.client.luau" },
+        "WorldGrass": { "$path": "tools/studio/world/WorldGrass.client.luau" },
+        "WorldProps": { "$path": "tools/studio/world/WorldProps.client.luau" },
+        "WorldLooks": { "$path": "tools/studio/world/WorldLooks.client.luau" }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "WorldReview": { "$path": "tools/studio/world/WorldReview.server.luau" },
+      "WorldLooks": { "$path": "tools/studio/world/WorldLooks.server.luau" }
+    }
+  }
+}

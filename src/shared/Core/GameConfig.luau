@@ -1192,6 +1192,49 @@ local GameConfig = {
 		},
 	},
 
+	-- Discoverable dungeon entrances, build spec §7.12. Read by EntranceCore and
+	-- the isolated entrance-review place; nothing in the live game uses it yet.
+	-- continent/grounds.py and tools/build_entrances.py read the sizes from this
+	-- file by name: rename one there too, and rebuild the land after changing one.
+	WorldEntrance = {
+		-- Passage shape, studs. Openness is tested: see openSightlines.
+		LeadStuds = 64, -- mouth to first bend
+		CrossStuds = 92, -- between the bends; the seam is at its middle
+		ExitStuds = 84, -- second bend to the first generated piece
+		FlareStuds = 28, -- where the exit leg starts to widen
+		MouthWidth = 30,
+		PathWidth = 22,
+		ExitWidth = 48, -- a PATH socket's width
+		TreadWidth = 10,
+		EdgeWidth = 4,
+		EdgeRise = 0.5,
+		WallThickness = 8,
+		WallHeight = 46,
+		-- Stair entrances: how far the cross leg climbs or drops, and one step.
+		StairRise = 24,
+		StepRise = 1,
+		OutcropStuds = 14,
+		OutcropHeight = 58,
+		FloorThickness = 2,
+		-- The seam. The dead band stops a player standing on it from flickering.
+		SeamDeadBand = 2,
+		SeamReach = 34,
+		-- Camera zoom limit inside the passage; sightlines are proven for it.
+		CameraReach = 20,
+		CameraEaseStuds = 40,
+		-- Surface copy only: the rocky rise that hides the passage walls.
+		ShoulderStuds = 72,
+		ShoulderHeight = 44,
+		-- Server: build the dungeon this far out, drop it this long after the
+		-- last player leaves, and allow this much lag when checking a slide.
+		PrepareStuds = 260,
+		EmptySeconds = 12,
+		SlideSlackStuds = 24,
+		SettleSeconds = 0.5, -- how long an arrival may take to settle before it is judged
+		-- Walk-plane drop that counts as having fallen out of a dungeon.
+		FallStuds = 160,
+	},
+
 	-- THE EXPEDITION RIFTS (build spec §7.8): the entrance and the exit. The
 	-- meshes are the shape; everything below is the motion and the light, so a
 	-- designer tunes how a rift feels without touching a System.

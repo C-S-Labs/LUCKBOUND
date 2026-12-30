@@ -99,8 +99,8 @@ do
 end
 
 -- The gap between "rollable" and "enterable", named out loud on every boot.
--- Sky Citadel is in the roll pool at 7% with no map of either kind, so a player who
--- rolls it reaches the Gate and is turned away. That is handled gracefully by
+-- Emberfall and Astral Reach are in the roll pool with no map of either kind, so a
+-- player who rolls one reaches the Gate and is turned away. That is handled gracefully by
 -- ExpeditionCore rather than crashing -- but it is debt, and debt that prints
 -- itself at boot cannot quietly grow.
 do

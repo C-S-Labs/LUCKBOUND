@@ -1,0 +1,49 @@
+{
+ "centre": [
+  [-4864.0, -2080.0]
+ ],
+ "lots": [
+  {"kind": "inn", "name": "Inn", "tall": 30, "at": [-4839.78, -1991.25], "yaw": -164.73, "wide": 40, "deep": 32, "low": 353.4, "high": 361.6, "door": 358.8},
+  {"kind": "shop", "name": "Weapons", "tall": 20, "at": [-4955.56, -2070.99], "yaw": 95.62, "wide": 28, "deep": 22, "low": 350.3, "high": 355.2, "door": 355.2},
+  {"kind": "shop", "name": "Armour", "tall": 20, "at": [-4950.84, -2110.39], "yaw": 70.71, "wide": 28, "deep": 22, "low": 349.7, "high": 355.2, "door": 354.0},
+  {"kind": "shop", "name": "Potions", "tall": 20, "at": [-4929.95, -2144.14], "yaw": 45.8, "wide": 28, "deep": 22, "low": 349.7, "high": 352.9, "door": 352.7},
+  {"kind": "shop", "name": "Food", "tall": 20, "at": [-4857.55, -2171.77], "yaw": -4.02, "wide": 28, "deep": 22, "low": 351.9, "high": 356.0, "door": 356.0},
+  {"kind": "craft", "name": "Smith", "tall": 24, "at": [-4999.72, -2152.85], "yaw": 27.83, "wide": 38, "deep": 30, "low": 332.8, "high": 346.6, "door": 341.0},
+  {"kind": "craft", "name": "Carpenter", "tall": 24, "at": [-4899.18, -2205.83], "yaw": 10.35, "wide": 38, "deep": 30, "low": 339.9, "high": 350.3, "door": 347.9},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-5048.77, -2067.47], "yaw": 110.1, "wide": 28, "deep": 24, "low": 327.2, "high": 333.7, "door": 333.7},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-5045.89, -1947.68], "yaw": 145.98, "wide": 28, "deep": 24, "low": 318.9, "high": 330.1, "door": 327.2},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4641.27, -2039.57], "yaw": -91.01, "wide": 28, "deep": 24, "low": 349.2, "high": 351.4, "door": 351.5},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4887.61, -2286.34], "yaw": 36.11, "wide": 28, "deep": 24, "low": 327.8, "high": 333.8, "door": 335.5},
+  {"kind": "craft", "name": "Mason", "tall": 24, "at": [-4853.58, -1923.38], "yaw": 172.02, "wide": 38, "deep": 30, "low": 340.3, "high": 351.5, "door": 349.7},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4835.79, -2287.88], "yaw": 6.88, "wide": 28, "deep": 24, "low": 332.0, "high": 338.6, "door": 337.9},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4798.47, -2294.82], "yaw": -19.83, "wide": 28, "deep": 24, "low": 339.7, "high": 347.7, "door": 346.7},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4899.49, -1892.4], "yaw": -168.57, "wide": 28, "deep": 24, "low": 335.0, "high": 335.8, "door": 335.7},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4690.8, -2128.93], "yaw": -37.94, "wide": 28, "deep": 24, "low": 353.8, "high": 361.7, "door": 355.8},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4974.65, -1941.98], "yaw": 149.76, "wide": 28, "deep": 24, "low": 329.5, "high": 333.6, "door": 333.3},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4731.04, -2259.85], "yaw": -68.48, "wide": 28, "deep": 24, "low": 350.4, "high": 356.3, "door": 351.4},
+  {"kind": "store", "name": "Storehouse", "tall": 20, "at": [-4946.65, -2180.59], "yaw": 2.83, "wide": 36, "deep": 26, "low": 335.0, "high": 348.9, "door": 348.9},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4979.38, -2218.13], "yaw": 40.68, "wide": 28, "deep": 24, "low": 332.9, "high": 335.1, "door": 335.1},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4633.71, -2125.9], "yaw": -96.38, "wide": 28, "deep": 24, "low": 350.0, "high": 355.1, "door": 352.3},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4919.22, -1953.89], "yaw": -173.69, "wide": 28, "deep": 24, "low": 333.2, "high": 346.1, "door": 343.0},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4770.21, -1912.6], "yaw": -174.0, "wide": 28, "deep": 24, "low": 349.8, "high": 354.2, "door": 352.5},
+  {"kind": "store", "name": "Stables", "tall": 20, "at": [-4795.73, -2195.65], "yaw": 7.68, "wide": 36, "deep": 26, "low": 352.2, "high": 361.6, "door": 361.7},
+  {"kind": "store", "name": "Granary", "tall": 20, "at": [-4736.51, -2079.1], "yaw": -88.55, "wide": 36, "deep": 26, "low": 355.0, "high": 361.9, "door": 358.9},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4892.12, -2246.94], "yaw": 22.37, "wide": 28, "deep": 24, "low": 333.9, "high": 344.3, "door": 344.3},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-4789.21, -2239.53], "yaw": -41.54, "wide": 28, "deep": 24, "low": 346.1, "high": 352.3, "door": 349.4},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-5075.73, -1996.51], "yaw": 86.25, "wide": 28, "deep": 24, "low": 319.1, "high": 324.0, "door": 322.6},
+  {"kind": "home", "name": "Home", "tall": 24, "at": [-5049.62, -2187.21], "yaw": 49.18, "wide": 28, "deep": 24, "low": 321.6, "high": 327.2, "door": 327.1},
+  {"kind": "shop", "name": "Maps", "tall": 20, "at": [-4982.3, -1985.12], "yaw": 163.33, "wide": 28, "deep": 22, "low": 333.3, "high": 337.8, "door": 337.7}
+ ],
+ "walls": [
+
+ ],
+ "gates": [
+
+ ],
+ "waters": [
+
+ ],
+ "landmark": [
+  {"name": "Bell tower", "tall": 80, "floor": 362.0, "at": [-4780.0, -2080.0], "yaw": -90.0, "wide": 26, "deep": 26, "low": 361.6, "high": 362.0, "door": 361.8}
+ ]
+}

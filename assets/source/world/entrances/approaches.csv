@@ -1,0 +1,61 @@
+site,biome,departure,x,y,z,length_studs,alternate
+V0,Verdant Valley,VG,-96,18,23.752,96,False
+V1,Verdant Valley,HK,44,-72,15.808,709,False
+V2,Verdant Valley,JH,-12,-110,19.0809,1943,True
+V3,Verdant Valley,HG,-42,10,13.609,320,False
+V4,Verdant Valley,JH,-54,-96,15.529,482,False
+V5,Verdant Valley,JH,-60,-146,17.443,1297,False
+V6,Verdant Valley,VG,-102,76,20.867,518,False
+E0,Ethereal Scape,EF,-198,210,8.0,160,False
+E1,Ethereal Scape,BE,-250,166,17.525,256,False
+E2,Ethereal Scape,WB,-236,114,25.772,776,False
+E3,Ethereal Scape,BE,-204,152,16.953,1252,False
+E4,Ethereal Scape,EF,-134,220,25.743,904,False
+E5,Ethereal Scape,BE,-182,150,17.4865,1768,True
+E6,Ethereal Scape,UW,-172,118,21.09,1222,False
+F0,Frostveil,FN,-98,270,15.619,256,False
+F1,Frostveil,NT,88,200,19.635,964,False
+F2,Frostveil,NT,60,240,21.882,418,False
+F3,Frostveil,NT,104,260,12.398,450,False
+F4,Frostveil,NT,46,282,16.253,902,False
+F5,Frostveil,GA,74,154,15.105,322,False
+F6,Frostveil,NT,32,216,19.9127,322,True
+S0,Stormreach,TS,250,178,20.181,128,False
+S1,Stormreach,TS,202,182,26.683,257,False
+S2,Stormreach,TS,190,226,29.618,578,False
+S3,Stormreach,TA,130,166,24.392,224,False
+S4,Stormreach,TS,234,222,29.449,549,False
+S5,Stormreach,SI,256,156,22.9164,583,True
+S6,Stormreach,SI,240,142,22.68,1063,False
+M0,Emberfall,IM,244,14,21.948,128,False
+M1,Emberfall,GA,194,76,28.187,976,False
+M2,Emberfall,MR,248,-36,22.071,322,False
+M3,Emberfall,IM,196,10,27.708,1002,False
+M4,Emberfall,IM,422,34,18.675,739,False
+M5,Emberfall,AK,146,8,20.815,356,False
+M6,Emberfall,IM,396,76,24.344,258,False
+D0,Sunscar,DP,152,-214,16.524,96,False
+D1,Sunscar,KD,104,-190,14.157,321,False
+D2,Sunscar,DP,102,-234,15.584,777,False
+D3,Sunscar,KD,108,-144,15.386,226,False
+D4,Sunscar,DR,172,-152,20.281,484,False
+D5,Sunscar,MR,232,-130,14.949,841,False
+D6,Sunscar,KD,156,-92,13.893,256,False
+C0,Azure Coast,CO,-154,-242,11.844,128,False
+C1,Azure Coast,JC,-178,-180,21.644,546,False
+C2,Azure Coast,JC,-112,-176,13.827,611,False
+C3,Azure Coast,LW,-252,-122,8.876,489,False
+C4,Azure Coast,CO,-50,-208,18.144,192,False
+C5,Azure Coast,JC,-146,-142,18.47,386,False
+C6,Azure Coast,LW,-330,-124,19.867,902,False
+H0,Hollowfen,UW,-250,46,20.107,128,False
+H1,Hollowfen,HU,-178,20,16.36,256,False
+H2,Hollowfen,WB,-302,18,11.576,4750,False
+H3,Hollowfen,WB,-334,56,14.454,963,False
+H4,Hollowfen,WB,-266,78,15.886,324,False
+H5,Hollowfen,WB,-338,100,17.226,995,False
+H6,Hollowfen,WB,-376,40,14.5,1700,False
+N0,Frostveil,FN,10,246,20.581,128,False
+L1,Inland Sea,West pier,18,52,0,384,False
+L2,Inland Sea,North pier,52,64,0,896,False
+L3,Inland Sea,North pier,88,86,0,480,False

@@ -6,6 +6,20 @@ kit, and the rules about when any of it is on screen.
 (`UI/ExpeditionHud`), global announcements. Those predate this document and
 are unchanged by it.
 
+> **SIGIL overhaul, 2026-09-29: read this first.** The visual language moved to SIGIL (`client/UI/Sigil/`), and **the side
+> rail is retired and hidden**. What opens what now:
+>
+> - **Fate Engine menu** (`UI/FateEngineMenu.luau`, key **G**, or the emblem at bottom right): Fate Tree, Rebirth, Shop,
+>   Archive and Party around the Engine. Archive has no panel yet.
+> - **Universal menu** (`UI/UniversalMenu.luau`, a small ring at top right): Settings and Codes.
+> - **Panel keys still work** (`Hotkey` in `Content/Hub/Menu`). **Travel** is in neither menu, so its key, **T**, is the
+>   only way to open it. A touch player has none.
+> - `UI/FateHud.luau` (level), `UI/Vitals.luau` (stamina and health), `UI/CSIntro.luau` (studio ident) and
+>   `UI/DevPanel.luau` (developer panel) are also newer than the text below.
+>
+> The panels, their rules and the server half are still as described here. The rail, its arrow and its resting position
+> (§3) are history.
+
 ---
 
 ## 1. The shape of it
@@ -19,7 +33,10 @@ src/shared/Core/SettingsCore.luau   settings schema + validation      (pure, tes
 src/shared/Content/Hub/Menu.luau    which panels and destinations EXIST
 src/shared/Content/Hub/Cinematics.luau  the loading screen's camera shots
 src/client/UI/UIKit.luau            buttons, toggles, sliders, tweens (widgets)
-src/client/UI/HubMenu.luau          the rail and the panels           (pixels only)
+src/client/UI/HubMenu.luau          the panels, and the retired rail  (pixels only)
+src/client/UI/FateEngineMenu.luau   the main menu; opens panels
+src/client/UI/UniversalMenu.luau    Settings and Codes; opens panels
+src/client/UI/Sigil/                the SIGIL look, shared pieces
 src/client/Controllers/EventController.luau  what is happening to the world (self-expiring)
 src/client/Controllers/ThemeController.luau  paints the live palette onto instances
 src/client/UI/LoadingScreen.luau    title, camera tour, PLAY
@@ -63,8 +80,8 @@ writes WalkSpeed every frame and would otherwise simply undo the hold.
 **Why the shots are all hub shots.** An expedition map is built 20000 studs up
 and only while somebody is inside one, so a shot of Ethereal Scape today would
 be a shot of empty sky. `WorldId` exists on the shot schema and the client
-skips any shot whose world is not loaded, so biome shots can be added the day
-expeditions move to their own place — a shot added early degrades to being
+skips any shot whose world is not loaded. Expeditions run on their own server
+now (build spec §7.2), so a hub still never has one loaded; a shot added early degrades to being
 absent, never to a black screen. A test pins that every shipped shot is a hub
 shot.
 
@@ -84,7 +101,7 @@ It also hides during a roll (`GameConfig.HubMenu.HideDuringRoll`), because the
 reveal is the four seconds the whole game rests on and must not be framed by a
 side rail.
 
-### The arrow
+### The arrow (retired with the rail)
 
 The collapse arrow is the one thing a collapse leaves on screen. Collapsing
 slides the **whole rail off the left edge** — not down to a strip of glyphs,
@@ -226,8 +243,8 @@ View Avatar. Clicking outside the menu closes it.
 **The columns are data.** `GameConfig.Leaderboard.Columns` lists `{ Header, Source, Width }`. `Source` is `"RANK"`,
 `"NAME"`, or the name of any **Player attribute**, and a row redraws whenever that player's attributes change. To add
 a stat, have the server `player:SetAttribute("FateLevel", n)` and add a config row. No UI code changes. `SortBy`
-names the attribute to rank by (highest first); while it is unset, rank is alphabetical. Today's columns are rank
-and name only, as the owner asked on 2026-09-27.
+names the attribute to rank by (highest first); if it is unset, rank is alphabetical. Today `SortBy` is `FateLevel` and
+the columns are **LVL** and **PLAYER**.
 
 **Chat** (`client/UI/ChatPanel.luau`) sits **top-left**, under Roblox's top bar, and **/** focuses it. Opening it
 collapses the hub rail (`HubMenu.collapse`, wired in `init.client.luau`). The rail sits `GameConfig.HubMenu.RailOffsetY`
@@ -262,12 +279,12 @@ directions is what makes a menu feel rubbery.
 
 | Item | Severity | Notes |
 |---|---|---|
-| **None of this has been seen in Studio** | **Open** | Every number below is reasoned, not observed. First-walk priorities are in `TESTING.md` |
-| Rail position on a phone in portrait | Medium | The rail is left-anchored and centred; on a tall narrow screen it may want to be a bottom bar instead. Judge it on a device |
+| ~~None of this has been seen in Studio~~ | **Closed** | The owner walked the SIGIL interface in Studio (2026-09-29, `STATUS.md`) |
+| Travel has no button | **Open** | The rail that opened it is retired and neither new menu lists it. Only the **T** key opens it, so touch players cannot travel. What travel is for in the open world is also undecided |
+| ~~Rail position on a phone in portrait~~ | Closed: rail retired | The new menus have not been checked on a real phone. The old note: the rail is left-anchored and centred; on a tall narrow screen it may want to be a bottom bar instead. Judge it on a device |
 | ~~The loading screen's instance target~~ | **Fixed 2026-09-21** | It waited for 380 instances against a hub that builds 357, so the bar stuck at 94% and every player timed out. Replication is now judged by SETTLING — instances arrive, then stop arriving — which needs no number and survives the art changing |
-| Shop / Tree / Party / Rebirth are copy | Expected | Deliberate. They ship designed and labelled |
-| **Five settings drive nothing** — see below | Medium | (unchanged) |
+| Shop / Tree / Rebirth are copy | Expected | Deliberate. They ship designed and labelled. Party is live |
+| One setting drives nothing | Low | Screen shake; see §3.6 |
 | The live tint is unseen | **High** | Hue-shift-at-constant-luminance is correct on paper and has never been looked at. On dark surfaces it is subtle by construction — it may need to be stronger, and `Strength` in `Content/Hub/Palettes` is the only dial |
-| No sound | Low | Every one of these beats wants a sound: the rail opening, PLAY, a code accepted. There is no audio system yet |
-| No audio at all | Medium | The `SoundGroup`s exist and the sliders drive them, but the game plays no sound. Every beat in the UI wants one — the rail opening, PLAY, a code accepted |
+| No interface sound | Medium | The `SoundGroup`s exist and the sliders drive them, but only movement plays sounds, and `CharacterAnimator` does not put those in a group, so the Effects slider does not reach them. Every beat in the UI wants one — a menu opening, PLAY, a code accepted |
 | The travel fade is open-loop | Low | The client fades out, *then* sends the request. If the server refuses mid-fade, the player gets a brief black screen and a refusal rather than no fade at all. The fade is ~0.5s end to end, so the cost of being wrong is small |

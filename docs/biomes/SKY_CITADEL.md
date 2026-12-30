@@ -201,7 +201,9 @@ makes white architecture read as both clean and precious is a **low sun**: gold
 on every face that turns east, cool blue in every shadow, a sky running from
 cobalt overhead to rose at the horizon, and the last few stars still out.
 
-It is also the one hour nobody else holds. Verdant Valley is midday, Ethereal
+It is also the one hour nobody else holds, and a test keeps it so. *(When this was
+chosen Ethereal Scape was an afternoon world; it has been twilight, 18.35, since
+2026-10-01.)* Verdant Valley is midday, Ethereal
 Scape a white afternoon and deliberately the brightest world, Emberfall an
 ash-red dusk, Astral Reach midnight. **Dusk here would have read as a paler
 Emberfall; full morning sun, as a second Ethereal Scape.**
