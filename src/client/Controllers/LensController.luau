@@ -4,19 +4,21 @@
 -- LensCore, choice in the player's LensQuality setting.
 --
 --   OFF    nothing: no instances, nothing run each frame. The default.
---   LIGHT  a small colour grade. Still nothing each frame.
---   FULL   the grade, and only the far distance goes soft. A restrained bloom
---          too, but only where the world has none.
+--   LIGHT  a small, warm colour grade. Still nothing each frame.
+--   FULL   the grade, slightly darker edges, glare when looking at the sun,
+--          and only the far distance goes soft. A restrained bloom too, but
+--          only where the world has none.
 --
 -- IT ADDS, IT NEVER EDITS. Each world has its own grade, bloom, atmosphere and
 -- exposure in Lighting; this never writes to Lighting or to anything in it.
 -- Its effects sit under the camera because AmbienceController sets aside every
 -- effect in Lighting on entering a world. Roblox adds two grades together, and
 -- two blooms, so bloom gives way to the world's own. What two depth-of-field
--- effects do together is not documented, so that gives way as well.
+-- effects do together is not documented, so that gives way as well. So do the
+-- sun's rays.
 --
 -- NOTHING MAY HIDE A FIGHT CUE: locked on or fighting, the far distance is
--- sharp (LensCore.farIntensity).
+-- sharp (LensCore.farIntensity) and the sun's glare goes.
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -29,6 +31,8 @@ local GameConfig = require(Root.Core.GameConfig)
 local LensCore = require(Root.Core.LensCore)
 
 local StateController = require(script.Parent.StateController)
+local ScreenEdges = require(script.Parent.Parent.UI.ScreenEdges)
+local SunSpots = require(script.Parent.Parent.UI.SunSpots)
 
 local LensController = {}
 
@@ -54,6 +58,10 @@ local overrides: { [string]: number } = {}
 local effects: { Instance } = {}
 local depth: DepthOfFieldEffect? = nil
 local fullFar = 0
+local edges: ScreenEdges.Edges? = nil
+local spots: SunSpots.Spots? = nil
+local rays: SunRaysEffect? = nil
+local fullSun = 0
 local stepping = false
 local lightingWatch: { RBXScriptConnection } = {}
 
@@ -63,6 +71,11 @@ local far = 0
 local focus = 0
 local writtenFar = 0
 local writtenFocus = 0
+local sun = 0
+local sunHidden = true
+local nextSunCheck = 0
+local sunParams = RaycastParams.new()
+sunParams.FilterType = Enum.RaycastFilterType.Exclude
 
 local function fightingNow(): boolean
 	return isFighting() or lockedPoint() ~= nil
@@ -92,12 +105,7 @@ local function wantedFocus(camera: Camera): number
 	)
 end
 
-local function step(dt: number)
-	local camera = Workspace.CurrentCamera
-	local effect = depth
-	if not camera or not effect then
-		return
-	end
+local function stepDepth(camera: Camera, effect: DepthOfFieldEffect, dt: number)
 	local tune = GameConfig.Lens
 	far = LensCore.farIntensity(far, fullFar, fightingNow(), dt, tune)
 	focus = LensCore.ease(focus, wantedFocus(camera), dt, tune.FocusSeconds, tune.FocusEpsilon)
@@ -116,6 +124,60 @@ local function step(dt: number)
 	end
 end
 
+--- Is the sun set, not drawn in this sky, or behind something?
+local function sunBlocked(camera: Camera, toward: Vector3): boolean
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if toward.Y < GameConfig.Lens.Sun.LeastHeight or (sky and not sky.CelestialBodiesShown) then
+		return true
+	end
+	sunParams.FilterDescendantsInstances = if player.Character then { player.Character } else {}
+	local reach = toward * GameConfig.Lens.Sun.CheckStuds
+	return Workspace:Raycast(camera.CFrame.Position, reach, sunParams) ~= nil
+end
+
+local function stepSun(camera: Camera, drawn: SunSpots.Spots, dt: number)
+	local tune = GameConfig.Lens.Sun
+	local toward = Lighting:GetSunDirection()
+	local at = camera:WorldToViewportPoint(camera.CFrame.Position + toward * 1000)
+	local size = camera.ViewportSize
+	local x, y = at.X / size.X, at.Y / size.Y
+	local goal = 0
+	if not fightingNow() then
+		goal = LensCore.glare(x, y, at.Z > 0, false)
+		local now = os.clock()
+		-- Asked only while the sun is in view, and not every frame.
+		if goal > 0 and now >= nextSunCheck then
+			nextSunCheck = now + tune.CheckSeconds
+			sunHidden = sunBlocked(camera, toward)
+		end
+		if sunHidden then
+			goal = 0
+		end
+	end
+	local before = sun
+	sun = LensCore.ease(sun, goal * fullSun, dt, tune.FadeSeconds, 0.005)
+	if sun > 0 or before > 0 then
+		drawn.set(sun, x, y)
+		if rays then
+			rays.Intensity = tune.RaysIntensity * sun
+			rays.Enabled = sun > 0
+		end
+	end
+end
+
+local function step(dt: number)
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	if depth then
+		stepDepth(camera, depth, dt)
+	end
+	if spots then
+		stepSun(camera, spots, dt)
+	end
+end
+
 local function clear()
 	if stepping then
 		RunService:UnbindFromRenderStep(STEP_NAME)
@@ -125,12 +187,20 @@ local function clear()
 		effect:Destroy()
 	end
 	table.clear(effects)
-	depth = nil
+	depth, rays = nil, nil
+	if edges then
+		edges.destroy()
+		edges = nil
+	end
+	if spots then
+		spots.destroy()
+		spots = nil
+	end
 end
 
 local rebuild: (keepBlur: boolean) -> ()
 
---- FULL gives way when the world gains a bloom or depth of field of its own,
+--- FULL gives way when the world gains a bloom, rays or depth of its own,
 --- and fills in again when it loses one.
 local function watchLighting(on: boolean)
 	if on == (#lightingWatch > 0) then
@@ -144,7 +214,11 @@ local function watchLighting(on: boolean)
 		return
 	end
 	local function changed(child: Instance)
-		if child:IsA("BloomEffect") or child:IsA("DepthOfFieldEffect") then
+		if
+			child:IsA("BloomEffect")
+			or child:IsA("DepthOfFieldEffect")
+			or child:IsA("SunRaysEffect")
+		then
 			rebuild(true)
 		end
 	end
@@ -159,14 +233,35 @@ function rebuild(keepBlur: boolean)
 	clear()
 	drawnLevel = LensController.quality()
 	local look = LensCore.resolve(GameConfig.Lens, drawnLevel, overrides)
-	watchLighting(look ~= nil and (look.Bloom ~= nil or look.DepthOfField ~= nil))
+	watchLighting(
+		look ~= nil and (look.Bloom ~= nil or look.DepthOfField ~= nil or look.Sun ~= nil)
+	)
 	local camera = Workspace.CurrentCamera
 	if not look or not camera then
 		return
 	end
 
 	if look.Grade then
-		make("ColorCorrectionEffect", "LuckboundLensGrade", look.Grade :: any, camera)
+		local grade = make("ColorCorrectionEffect", "LuckboundLensGrade", look.Grade :: any, camera)
+		if look.Tint then
+			grade.TintColor = Color3.new(look.Tint.R, look.Tint.G, look.Tint.B)
+		end
+	end
+	if look.Edges then
+		local drawn = ScreenEdges.new("LuckboundLensEdges", Color3.new(0, 0, 0), -6)
+		drawn.set(look.Edges)
+		edges = drawn
+	end
+	if look.Sun then
+		fullSun, sun, nextSunCheck, sunHidden = look.Sun, 0, 0, true
+		spots = SunSpots.new("LuckboundLensSun", GameConfig.Lens.Sun.Spots)
+		if not Lighting:FindFirstChildOfClass("SunRaysEffect") then
+			rays = make("SunRaysEffect", "LuckboundLensRays", {
+				Intensity = 0,
+				Spread = GameConfig.Lens.Sun.RaysSpread,
+				Enabled = false,
+			}, camera)
+		end
 	end
 	if look.Bloom and not Lighting:FindFirstChildOfClass("BloomEffect") then
 		make("BloomEffect", "LuckboundLensBloom", look.Bloom :: any, camera)
@@ -183,6 +278,8 @@ function rebuild(keepBlur: boolean)
 			FocusDistance = focus,
 			Enabled = far > 0,
 		}, camera)
+	end
+	if depth or spots then
 		-- After CameraController has placed the camera.
 		RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value + 3, step)
 		stepping = true

@@ -16,15 +16,14 @@
 --                              that ships ignoring the volume slider.
 --   Interface size          -> a UIScale on every Luckbound ScreenGui.
 --   Others' rolls           -> whether another player's roll banner is shown.
---   Reduce motion           -> read by UIKit.tween and ThemeController.
+--   Reduce motion           -> read by UIKit.tween, ThemeController and
+--                              FeelController (the camera's reactions).
 --   Start with menu hidden  -> read by HubMenu at load.
 --   Lens look               -> read by LensController: Off draws nothing (the
 --                              default), Light a small colour grade, Full
 --                              the grade and a soft far distance.
---   Screen shake            -> NOTHING SHAKES YET. The setting is stored and
---                              readable (SettingsController.screenShake) so
---                              that whoever builds a shake honours it from
---                              its first frame instead of adding it after.
+--   Screen shake            -> read by FeelController. Whoever builds another
+--                              shake must read SettingsController.screenShake.
 --
 -- That list is the whole contract. If a setting is not in it, it is stored
 -- and inert, and saying so plainly is better than a panel that pretends.

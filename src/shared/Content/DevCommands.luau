@@ -182,6 +182,21 @@ local COMMANDS: { Command } = {
 		},
 	},
 	{
+		Name = "feel",
+		Category = "PLAYER",
+		Side = "CLIENT",
+		Summary = "How the camera reacts: no option moves a choice to its next one. rise plays the new-place shot.",
+		Args = {
+			{
+				Name = "what",
+				Type = "choice",
+				Options = { "weight", "hits", "fights", "rise" },
+				Optional = true,
+			},
+			{ Name = "option", Type = "text", Optional = true },
+		},
+	},
+	{
 		Name = "lens",
 		Category = "PLAYER",
 		Side = "CLIENT",
@@ -200,6 +215,9 @@ local COMMANDS: { Command } = {
 					"blur",
 					"radius",
 					"bloom",
+					"warmth",
+					"edges",
+					"sun",
 					"reset",
 				},
 				Optional = true,

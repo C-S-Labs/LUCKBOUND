@@ -36,6 +36,43 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 249 — 2026-12-29 — The camera reacts; warm lens, dark edges and sun glare
+**Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,365 headless passing
+
+### Done
+- The owner finds looks hard to describe, so they picked from 16 moving demos on a private page ("Camera taste test";
+  its source is `build/camera_taste/`, git-ignored). The picks are the table in `PLAYER_ABILITIES.md` 2.65.
+- `FeelCore` + `FeelController`: sprint, steps, landing, getting hit, standing still, a rising shot at a new place.
+  Applied by `CameraController`, SHOULDER view only. `Reduce motion` and `Screen shake` are obeyed.
+- Lens: warm gold tint, darker edges (`ScreenEdges`), sun glare and spots (`SunSpots`).
+- Test map: keys 1 to 3 compare the three undecided choices; 4 to 7 set up something to try them on. New places: the
+  castle, the mill, Reedwick, Cinder Quay.
+
+### Decisions made
+- No turn lean, no freeze on a hit, no finishing-blow shot, no blur when turning: the owner said none.
+- The rising shot leaves the player in control, instead of taking the camera away.
+
+### Checked in Studio
+- Open world, measured each frame: sprint 60° to 74° and back; dip on landing; red edges gone in about a second; the
+  rising shot starts by itself near the castle, reaches 21 studs up and returns to exactly the tilt it left.
+- Each fight framing, the shake on a hit, and R3 lock-on with them. Sun glare. Dummies on the grass with key 4.
+- In the DEFAULT view none of it runs: field of view stays 70, no roll, no red edges.
+- This PC: all of the camera 0.14 ms of script a frame, 0.05 of it the reactions; the lens 0.013 ms.
+- First numbers changed after looking: the rising shot saw mostly grass (now further back, less tilt), the warm tint
+  turned the sky green (now less yellow), sun rays cut from 0.2 to 0.12.
+
+### Not checked
+- A phone. Falling damage in the live game. An expedition world's lighting with the warm tint.
+
+### Next
+1. The owner's three words: camera weight, your hits, in a fight. Then make them the defaults and drop the rest.
+2. Phone test, then whether the live game gets the view by default.
+
+**Leftovers:** once the three choices are settled, the unused options in `GameConfig.Camera.Feel.Choices`, `/feel` and
+`FeelChoices.luau` can go. `build/camera_study/` (190 MB) can still go once the angle is settled.
+
+---
+
 ## Session 248 — 2026-12-29 — Lens look with a setting; loading tour through the one camera owner
 **Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,350 headless passing
 

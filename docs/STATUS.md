@@ -13,8 +13,11 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
   and chest look, a locked attack direction. Test it in the open world map: `tools/studio/open_world_test/`. The live
   game keeps Roblox's camera (`GameConfig.Camera.DefaultView`). The loading tour now goes through the same owner. See
   `PLAYER_ABILITIES.md` 2.65.
-- **Lens look on trial (2026-12-29, same branch):** setting Off / Light / Full, **default Off**. Waiting on the owner's
-  reference picture and feel notes; phone test open.
+- **Lens look on trial (2026-12-29, same branch):** setting Off / Light / Full, **default Off**. Now warm, with darker
+  edges and sun glare (owner's picks). Phone test open.
+- **Camera reactions on trial (2026-12-29, same branch):** sprint, steps, landing, getting hit, standing still, new
+  places, from the owner's taste test. Shoulder view only. **Three choices wait on the owner:** camera weight, shake on
+  a hit, and where the camera stands in a fight (keys 1 to 3 in the open world test).
 - **Open (found 2026-12-29, not fixed): dying in the Crossroads leaves the player dead.** `CharacterAutoLoads` is off
   since 2026-09-21 and `init.server.luau` loads a character once, on BEGIN. Falling off the hub does the same.
 

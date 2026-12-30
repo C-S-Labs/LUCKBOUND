@@ -133,6 +133,7 @@ def project():
     scripts["LuckboundClient"] = {
         "$path": boot("OpenWorld.client.luau"),
         "KeyList": {"$path": boot("KeyList.luau")},
+        "FeelChoices": {"$path": boot("FeelChoices.luau")},
         "PracticeSwing": {"$path": boot("PracticeSwing.luau")},
         "Controllers": {"$path": repo("src/client/Controllers")},
         "UI": {"$path": repo("src/client/UI")},

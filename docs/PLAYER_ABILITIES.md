@@ -325,19 +325,41 @@ trying in the open world test place, or with `/camera shoulder`. Speeds, rolls, 
 
 All numbers: `GameConfig.Camera`, and the exploring and fighting block of `GameConfig.Locomotion`.
 
+### How the view reacts (on trial, SHOULDER view only)
+
+`FeelController` (rules in `FeelCore`, numbers in `GameConfig.Camera.Feel`) says each frame how the view reacts, and
+`CameraController` applies it. The owner picked these on a tap-through taste test, 2026-12-29:
+
+| Moment | Pick | What it does |
+|---|---|---|
+| Sprint | medium | the view opens from 60° to 74°, a stud further back and half a stud lower |
+| Footsteps | a little | rises and falls with distance covered, not with the clock |
+| Landing | a little | a short dip, more after a big fall |
+| Getting hit | a little | red screen edges and a small jolt |
+| Standing still | gentle drift | after 2.5 s; gone the moment anything happens |
+| New place | rises up high | up and back for about 6 s; the player keeps moving and looking. A fight ends it |
+| Turn lean, freeze on a hit, finishing blow, blur when turning | none | not built, on purpose |
+| **Camera weight, shake on your own hit, where it stands in a fight** | **not decided** | every option is built; `/feel weight\|hits\|fights`, or keys 1 to 3 in the open world test |
+
+- A fight is: an enemy within 32 studs, a swing in the last few seconds, or a lock-on. Lock-on uses the fight framing too.
+- **Reduce motion** stops all of it but the red edges. **Screen shake** off stops the shaking and the jolt.
+- The tilt is taken out again before Roblox's camera runs. Left in, it added up each frame.
+
 ### The lens look (on trial, off by default)
 
 Setting **Lens look** (`LensQuality`: OFF, LIGHT, FULL), drawn by `LensController`, rules in `LensCore`.
 
-- **LIGHT:** a small lift in contrast and colour. **FULL:** that, and only the far land goes soft: everything within
-  about 200 studs stays sharp. It adds a light bloom only where the world has none.
+- **LIGHT:** a small lift in contrast and colour, and a warm gold tint (the owner's pick). **FULL:** that, and only the
+  far land goes soft: everything within about 200 studs stays sharp. The screen edges are a little darker, and looking at
+  the sun gives glare and faint spots. It adds bloom and sun rays only where the world has none.
 - **It never edits the world.** Its effects sit under the camera, so each biome's own lighting stays as authored.
 - **Fights stay clear:** locked on or fighting, the blur is gone in about a quarter of a second, and returns slowly.
+  The sun's glare goes too.
 - **Measured** at top graphics quality: the sharp radius sets how soft the distance looks (at 300 studs the blur is
   nearly invisible), and the strength is almost on or off, stepping between 0.2 and 0.25.
 - **Cost on the owner's PC:** about 0.006 ms of script a frame at FULL; graphics card time showed no difference above
   noise. **Not tried on a phone.**
-- **Live tuning:** `/lens off|light|full|setting`, `/lens contrast|saturation|blur|radius|bloom <number>`,
+- **Live tuning:** `/lens off|light|full|setting`, `/lens contrast|saturation|blur|radius|bloom|warmth|edges|sun <number>`,
   `/lens reset`. Numbers: `GameConfig.Lens`.
 
 ---

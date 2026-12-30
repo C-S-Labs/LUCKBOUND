@@ -16,6 +16,8 @@
 --   kick              degrees of field of view on top (a roll)
 --   setShoulder       the Left Ctrl shoulder camera
 --   holdCursor        free the mouse while something clickable is open
+--   setFeel           who says, each frame, how the SHOULDER view reacts to
+--                     the player (FeelController). Never in the DEFAULT view.
 --
 -- PUSHED AGAINST A WALL, the SHOULDER view and lock-on fade the player's own
 -- body so it does not fill the picture. Never in the DEFAULT view, where
@@ -34,11 +36,15 @@ local Workspace = game:GetService("Workspace")
 local Root = ReplicatedStorage:WaitForChild("Luckbound")
 local CameraCore = require(Root.Core.CameraCore)
 local Constants = require(Root.Core.Constants)
+local FeelCore = require(Root.Core.FeelCore)
 local GameConfig = require(Root.Core.GameConfig)
 
 local CameraController = {}
 
 local player = Players.LocalPlayer
+
+-- The name the feel's field of view goes under.
+local FEEL_KICK = "FEEL"
 
 local viewName = "DEFAULT"
 -- Live tuning from /camera, laid over the view's numbers. Never saved.
@@ -60,6 +66,24 @@ local blendStartedAt = 0
 local blendSeconds = 0
 
 local kicks: { [string]: number } = {}
+
+--- How the view is moved off its resting place this frame: studs, radians, and
+--- degrees of field of view. `Frame...` is where the camera goes to stand (a
+--- fight, a new place); the rest is laid over the finished picture.
+export type Feel = {
+	Side: number,
+	Up: number,
+	Roll: number,
+	Fov: number,
+	FrameUp: number,
+	FrameBack: number,
+	FramePitch: number,
+	TrailSeconds: number,
+}
+local askFeel: ((dt: number, on: boolean) -> Feel)? = nil
+local feel: Feel? = nil
+-- The camera's rotation without our tilt, for Roblox's camera to carry on from.
+local untilted: CFrame? = nil
 local cursorHolders: { [string]: boolean } = {}
 local shoulder = false
 local mouseCaptured = false
@@ -74,6 +98,9 @@ local savedZoom: { Min: number, Max: number }? = nil
 local settleFrames = 0
 local wantPitch = false
 local followedY: number? = nil
+local followedX, followedZ = 0, 0
+-- How much of the small movements to show: less where a wall is close.
+local room = 1
 local reach = 0
 local sideReach = 0
 -- Straight behind the player: there is a wall behind the shoulder.
@@ -130,6 +157,21 @@ end
 --- view, shifts the camera to the right.
 function CameraController.setShoulder(on: boolean): ()
 	shoulder = on
+end
+
+--- Who answers, every frame, how the SHOULDER view reacts to the player.
+function CameraController.setFeel(ask: (dt: number, on: boolean) -> Feel): ()
+	askFeel = ask
+end
+
+--- How much further back and up a fight has the camera stand, for a driver
+--- that frames the fight itself (lock-on). 0, 0 in the DEFAULT view.
+function CameraController.fightFrame(): (number, number)
+	local now = feel
+	if viewName ~= "SHOULDER" or not now then
+		return 0, 0
+	end
+	return now.FrameBack, now.FrameUp
 end
 
 --- Takes the whole camera for this frame and until `release`. With a
@@ -360,6 +402,7 @@ local function shoulderPose(camera: Camera, dt: number): (CFrame?, CFrame?)
 		return nil, nil
 	end
 	local tune = GameConfig.Camera
+	local now = feel
 	refreshFilter(os.clock())
 
 	local rotation = camera.CFrame.Rotation
@@ -370,6 +413,9 @@ local function shoulderPose(camera: Camera, dt: number): (CFrame?, CFrame?)
 	end
 
 	local target = root.Position
+	local trail = if now and followedY then now.TrailSeconds else 0
+	followedX = FeelCore.trail(followedX, target.X, dt, trail, tune.Feel.TrailMaxStuds)
+	followedZ = FeelCore.trail(followedZ, target.Z, dt, trail, tune.Feel.TrailMaxStuds)
 	followedY = CameraCore.followHeight(
 		followedY or target.Y,
 		target.Y,
@@ -377,7 +423,13 @@ local function shoulderPose(camera: Camera, dt: number): (CFrame?, CFrame?)
 		tune.HeightSmoothSeconds,
 		tune.HeightMaxLag
 	)
-	local pivot = Vector3.new(target.X, (followedY :: number) + settings.Height, target.Z)
+	local pivot = Vector3.new(followedX, (followedY :: number) + settings.Height, followedZ)
+	if now and now.FrameUp > 0 then
+		-- Up only as far as a ceiling allows.
+		pivot += Vector3.yAxis * clearAlong(pivot, Vector3.yAxis * now.FrameUp)
+	elseif now then
+		pivot += Vector3.yAxis * now.FrameUp
+	end
 
 	-- Out to the shoulder, then back: a wall beside the player narrows the
 	-- shoulder, a wall behind shortens the reach.
@@ -390,6 +442,9 @@ local function shoulderPose(camera: Camera, dt: number): (CFrame?, CFrame?)
 	local _, high = CameraCore.zoomRange(settings)
 	local zoom = (camera.CFrame.Position - camera.Focus.Position).Magnitude
 	local wanted = if settleFrames > 0 then settings.Distance else math.min(zoom, high)
+	if now then
+		wanted = math.max(wanted + now.FrameBack, settings.MinDistance)
+	end
 	local back = -rotation.LookVector
 	local clear = clearAlong(at, back * wanted)
 	reach = CameraCore.reach(reach, clear, dt, tune.ReturnSeconds)
@@ -408,7 +463,18 @@ local function shoulderPose(camera: Camera, dt: number): (CFrame?, CFrame?)
 		)
 	end
 
+	-- Pushed in by a wall, the small movements shrink so none of them reaches it.
+	local blocked = clear < wanted - 0.05 or sideClear < math.abs(settings.Side) - 0.05
+	room = FeelCore.ease(room, if blocked then tune.Feel.RoomByWall else 1, dt, tune.ReturnSeconds)
+
 	return CFrame.new(at + back * reach) * rotation, CFrame.new(at)
+end
+
+--- The small movements, laid over a finished picture.
+local function withFeel(pose: CFrame, now: Feel, share: number, pitch: number): CFrame
+	return pose
+		* CFrame.new(now.Side * share, now.Up * share, 0)
+		* CFrame.Angles(pitch, 0, now.Roll)
 end
 
 -- === seeing through the player ========================================
@@ -559,6 +625,11 @@ local function step(dt: number)
 	end
 	stepMouse()
 	stepShoulderOffset()
+	untilted = nil
+	if askFeel then
+		feel = askFeel(dt, viewName == "SHOULDER" and driverFov == nil)
+		CameraController.kick(FEEL_KICK, (feel :: Feel).Fov)
+	end
 
 	if driver and driverCFrame then
 		if driverFov and applied then
@@ -568,7 +639,10 @@ local function step(dt: number)
 		-- the type back to Custom and starts following it. That is what once
 		-- "locked" the tour partway through loading.
 		camera.CameraType = Enum.CameraType.Scriptable
-		camera.CFrame = driverCFrame
+		local now = feel
+		camera.CFrame = if now and driverFov == nil
+			then withFeel(driverCFrame, now, GameConfig.Camera.Feel.RoomByWall, 0)
+			else driverCFrame
 		stepFieldOfView(camera)
 		stepFade(camera, driverFov == nil)
 		return
@@ -585,6 +659,14 @@ local function step(dt: number)
 		end
 		local pose, focus = shoulderPose(camera, dt)
 		if pose and focus then
+			local now = feel
+			if now then
+				-- Roblox's camera carries on from where the last frame looked,
+				-- so a tilt left in would add up. It is taken out again just
+				-- before that camera runs.
+				untilted = if now.FramePitch ~= 0 then pose else nil
+				pose = withFeel(pose, now, room, now.FramePitch)
+			end
 			camera.CFrame = pose
 			camera.Focus = focus
 		end
@@ -624,6 +706,16 @@ function CameraController.init(): ()
 		nextFilterAt = 0
 		wantFollow()
 	end)
+	RunService:BindToRenderStep(
+		"LuckboundCameraUntilt",
+		Enum.RenderPriority.Camera.Value - 1,
+		function()
+			local camera = Workspace.CurrentCamera
+			if untilted and camera then
+				camera.CFrame = untilted
+			end
+		end
+	)
 	RunService:BindToRenderStep("LuckboundCamera", Enum.RenderPriority.Camera.Value + 2, step)
 end
 

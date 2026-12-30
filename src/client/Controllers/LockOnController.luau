@@ -321,7 +321,10 @@ local function update(dt: number)
 
 	local back = (aimAt - shoulder)
 	local backDir = if back.Magnitude > 1e-3 then back.Unit else forward
-	local wanted = shoulder - backDir * tuning.CameraDistance + Vector3.yAxis * tuning.CameraLift
+	local moreBack, moreUp = CameraController.fightFrame()
+	local wanted = shoulder
+		- backDir * (tuning.CameraDistance + moreBack)
+		+ Vector3.yAxis * (tuning.CameraLift + moreUp)
 
 	-- A wall between the shoulder and the camera pulls the camera in.
 	local params = RaycastParams.new()

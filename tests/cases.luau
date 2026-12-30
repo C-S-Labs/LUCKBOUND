@@ -6695,6 +6695,177 @@ do
 	)
 end
 
+-- === camera feel ====================================================
+do
+	group("Camera feel")
+	local FeelCore = __require("FeelCore")
+	local LensCore = __require("LensCore")
+	local F = GameConfig.Camera.Feel
+	local FRAME = 1 / 60
+
+	check(
+		"a shot rises, holds and comes all the way back",
+		FeelCore.envelope(-1, 1, 1, 1) == 0
+			and FeelCore.envelope(0, 1, 1, 1) == 0
+			and FeelCore.envelope(0.5, 1, 1, 1) == 0.5
+			and FeelCore.envelope(1.5, 1, 1, 1) == 1
+			and FeelCore.envelope(3, 1, 1, 1) == 0
+			and FeelCore.envelope(math.huge, 1, 1, 1) == 0
+	)
+	check(
+		"an ordinary jump's landing dips a little and settles exactly",
+		(function()
+			local at, speed = 0, FeelCore.landing(50, F.Landing)
+			local lowest = 0
+			for _ = 1, 120 do
+				at, speed = FeelCore.spring(at, speed, FRAME, F.Landing)
+				lowest = math.min(lowest, at)
+			end
+			return at == 0 and speed == 0 and lowest < -0.15 and lowest > -0.6
+		end)()
+	)
+	check(
+		"one very slow frame cannot throw the camera",
+		(function()
+			local at = FeelCore.spring(0, FeelCore.landing(500, F.Landing), 2, F.Landing)
+			return math.abs(at) < 1
+		end)()
+	)
+	check(
+		"a step down does not dip, and a great fall dips only so much more",
+		FeelCore.landing(F.Landing.LeastFallSpeed - 1, F.Landing) == 0
+			and FeelCore.landing(1000, F.Landing) == -F.Landing.Push * F.Landing.MostTimes
+	)
+	check(
+		"steps are still when standing and never bigger than authored",
+		(function()
+			for i = 0, 40 do
+				local side, up, roll = FeelCore.steps(i / 5, 1, F.Steps)
+				local s0, u0, r0 = FeelCore.steps(i / 5, 0, F.Steps)
+				if s0 ~= 0 or u0 ~= 0 or r0 ~= 0 then
+					return false
+				end
+				if
+					math.abs(side) > F.Steps.Side
+					or math.abs(up) > F.Steps.Up
+					or math.abs(roll) > math.rad(F.Steps.RollDegrees)
+				then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"steps keep time with the ground covered, not with the clock",
+		(function()
+			local a = FeelCore.stride(1, 3, F.Steps)
+			local b = FeelCore.stride(FeelCore.stride(1, 1, F.Steps), 2, F.Steps)
+			return math.abs(a - b) < 1e-9
+				and math.abs(FeelCore.stride(1, F.Steps.StudsPerStride, F.Steps) - 1) < 1e-9
+		end)()
+	)
+	check(
+		"a shake stays inside its size",
+		(function()
+			for i = 1, 400 do
+				local x, y, r = FeelCore.shake(i * 0.0137)
+				if math.abs(x) > 1 or math.abs(y) > 1 or math.abs(r) > 1 then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"the drift starts from rest, so it never jumps",
+		(function()
+			local side, up = FeelCore.drift(0, F.Drift)
+			return side == 0 and up == 0
+		end)()
+	)
+	check(
+		"locked to you means exactly on you; looser is never further than the limit",
+		FeelCore.trail(0, 30, FRAME, 0, F.TrailMaxStuds) == 30
+			and FeelCore.trail(0, 3000, FRAME, 0.2, F.TrailMaxStuds) == 3000 - F.TrailMaxStuds
+			and FeelCore.trail(0, 1, FRAME, 0.2, F.TrailMaxStuds) < 1
+	)
+	check(
+		"every open choice starts on a real option and goes round them all",
+		(function()
+			for name, entry in F.Choices do
+				if not FeelCore.option(F, name, entry.Default) then
+					return false
+				end
+				local id, seen = entry.Default, {}
+				for _ = 1, #entry.Options do
+					if seen[id] then
+						return false
+					end
+					seen[id] = true
+					id = FeelCore.nextOption(F, name, id)
+				end
+				if id ~= entry.Default then
+					return false
+				end
+			end
+			return FeelCore.option(F, "Weight", "NOPE") == nil
+				and FeelCore.option(F, "Nope", "LOCKED") == nil
+				and FeelCore.nextOption(F, "Nope", "LOCKED") == nil
+				and FeelCore.nextOption(F, "Weight", "NOPE") == F.Choices.Weight.Default
+		end)()
+	)
+	local places = { { Id = "A", X = 0, Z = -100, Radius = 150 } }
+	check(
+		"a new place is found once, when near it and looking at it",
+		FeelCore.arrival(places, {}, 0, 0, 0, -1, F.NewPlace) == "A"
+			and FeelCore.arrival(places, {}, 0, 0, 0, 1, F.NewPlace) == nil
+			and FeelCore.arrival(places, {}, 0, 100, 0, -1, F.NewPlace) == nil
+			and FeelCore.arrival(places, { A = true }, 0, 0, 0, -1, F.NewPlace) == nil
+	)
+	check(
+		"leaving a fight takes more distance than starting one",
+		F.Fight.LeaveStuds > F.Fight.NearStuds
+	)
+
+	-- The lens half of the same picks.
+	check(
+		"no warmth is no tint, and no tint is ever out of range",
+		(function()
+			local none = LensCore.tint(GameConfig.Lens.WarmTint, 0)
+			local most = LensCore.tint({ R = 1, G = 0.5, B = 0.2 }, 1.5)
+			return none.R == 1
+				and none.G == 1
+				and none.B == 1
+				and most.B == 0
+				and most.G == 0.25
+				and most.R == 1
+		end)()
+	)
+	check(
+		"the sun glares in view, not behind the camera, hidden or well off screen",
+		LensCore.glare(0.5, 0.5, true, false) == 1
+			and LensCore.glare(0.5, 0.5, false, false) == 0
+			and LensCore.glare(0.5, 0.5, true, true) == 0
+			and LensCore.glare(1.2, 0.5, true, false) == 0
+	)
+	check(
+		"light stays a grade only; full adds the edges and the sun",
+		(function()
+			local light = LensCore.resolve(GameConfig.Lens, "LIGHT", {})
+			local full = LensCore.resolve(GameConfig.Lens, "FULL", {})
+			local without = LensCore.resolve(GameConfig.Lens, "FULL", { Edges = 0, Sun = 0 })
+			return light.Tint ~= nil
+				and light.Edges == nil
+				and light.Sun == nil
+				and full.Edges == GameConfig.Lens.Look.Edges
+				and full.Sun == GameConfig.Lens.Look.Sun
+				and without.Edges == nil
+				and without.Sun == nil
+		end)()
+	)
+end
+
 -- === camera =========================================================
 do
 	group("Camera")

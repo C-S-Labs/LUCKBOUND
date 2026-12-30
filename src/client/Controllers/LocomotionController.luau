@@ -37,6 +37,7 @@ local LocomotionCore = require(Root.Core.LocomotionCore)
 local AnimationCore = require(Root.Core.AnimationCore)
 local CameraController = require(script.Parent.CameraController)
 local CharacterAnimator = require(script.Parent.CharacterAnimator)
+local FeelController = require(script.Parent.FeelController)
 
 local LocomotionController = {}
 
@@ -546,6 +547,7 @@ local function step(dt: number)
 	if landed then
 		state = LocomotionCore.land(state, now, airFallSpeed, tuning)
 		CharacterAnimator.onLand(airFallSpeed, now)
+		FeelController.onLand(airFallSpeed)
 		airFallSpeed = 0
 	elseif not grounded then
 		airFallSpeed = math.max(0, -velocity.Y)
@@ -632,7 +634,7 @@ function LocomotionController.get(): any
 end
 
 --- The current movement mode: "GROUND", "AIR", "ROLL" or "LOCKED".
---- RESERVED (docs/RESERVED.md): read by the weapon layer once it exists.
+--- Read by FeelController; the weapon layer will read it too.
 function LocomotionController.mode(): string
 	return LocomotionCore.mode(state, os.clock())
 end

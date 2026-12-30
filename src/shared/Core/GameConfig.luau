@@ -2037,6 +2037,129 @@ local GameConfig = {
 		},
 		-- Waiting this long for a body to follow is worth a warning.
 		FollowWarnSeconds = 4,
+
+		-- HOW THE SHOULDER VIEW REACTS (FeelController). The owner's picks on the
+		-- camera taste test, 2026-12-29: a strong sprint, little of everything
+		-- else, no lean, no freeze on a hit, no blur when turning.
+		Feel = {
+			-- "Sprint: medium."
+			Sprint = {
+				FovDegrees = 14,
+				Back = 1, -- studs
+				Down = 0.5,
+				Seconds = 0.28,
+				LeastSpeed = 8, -- studs/s; pushing at a wall is not sprinting
+			},
+			-- "Footsteps: a little."
+			Steps = {
+				Up = 0.09, -- studs
+				Side = 0.05,
+				RollDegrees = 0.25,
+				StudsPerStride = 10, -- two steps
+				FullSpeed = 15, -- studs/s
+				Seconds = 0.15,
+			},
+			-- "Landing: a little." Push is studs/s for a landing at
+			-- UsualFallSpeed, about an ordinary jump's.
+			Landing = {
+				Push = 9,
+				UsualFallSpeed = 50,
+				LeastFallSpeed = 22,
+				MostTimes = 1.8,
+				Stiffness = 170,
+				Damping = 17,
+			},
+			-- "Getting hit: a little."
+			Hurt = {
+				RedStrength = 0.4,
+				FadeSeconds = 0.4,
+				Studs = 0.1,
+				RollDegrees = 0.5,
+				LeastDamage = 1,
+			},
+			-- "Standing still: gentle drift."
+			Drift = {
+				AfterSeconds = 2.5,
+				StillSpeed = 0.5, -- studs/s
+				Side = 0.5, -- studs
+				Up = 0.25,
+				SideSeconds = 9,
+				UpSeconds = 6,
+				InSeconds = 1.2,
+				OutSeconds = 0.2,
+			},
+			-- "A new place: rises up high." It plays when the player is within a
+			-- place's radius and looking at least this near to it.
+			NewPlace = {
+				Up = 16, -- studs
+				Back = 20,
+				DownDegrees = 6,
+				RiseSeconds = 2.4,
+				HoldSeconds = 2,
+				FallSeconds = 1.6,
+				FacingDegrees = 30,
+			},
+			-- An enemy this near counts as a fight, until it is LeaveStuds away.
+			Fight = { NearStuds = 32, LeaveStuds = 42, Seconds = 0.45 },
+			-- "Can't decide", all three: every option is built, switched live in
+			-- the open world test. Default is a guess until the owner picks.
+			Choices = {
+				-- How far the camera trails the player.
+				Weight = {
+					Default = "LITTLE",
+					Options = {
+						{ Id = "LOCKED", Label = "Locked to you", Seconds = 0 },
+						{ Id = "LITTLE", Label = "A little loose", Seconds = 0.05 },
+						{ Id = "LOOSE", Label = "Loose", Seconds = 0.11 },
+						{ Id = "VERY_LOOSE", Label = "Very loose", Seconds = 0.2 },
+					},
+				},
+				-- The shake when the player's own hit lands.
+				Hits = {
+					Default = "LITTLE",
+					Options = {
+						{ Id = "NONE", Label = "None", Studs = 0, RollDegrees = 0 },
+						{ Id = "LITTLE", Label = "A little", Studs = 0.1, RollDegrees = 0.5 },
+						{ Id = "MEDIUM", Label = "Medium", Studs = 0.24, RollDegrees = 1.2 },
+						{ Id = "LOT", Label = "A lot", Studs = 0.48, RollDegrees = 2.4 },
+					},
+				},
+				-- Where the camera stands in a fight.
+				Fights = {
+					Default = "BACK",
+					Options = {
+						{
+							Id = "SAME",
+							Label = "Stays the same",
+							Back = 0,
+							Up = 0,
+							DownDegrees = 0,
+						},
+						{
+							Id = "CLOSER",
+							Label = "Moves closer",
+							Back = -4.2,
+							Up = -0.5,
+							DownDegrees = 0,
+						},
+						{
+							Id = "BACK",
+							Label = "Backs up a little",
+							Back = 4,
+							Up = 0.8,
+							DownDegrees = 2,
+						},
+						{ Id = "WIDE", Label = "Wide and high", Back = 9, Up = 4, DownDegrees = 9 },
+					},
+				},
+			},
+			TrailMaxStuds = 5,
+			ShakeSeconds = 0.13, -- how fast a shake dies away
+			-- Beside a wall, and while locked on, only this share of the steps,
+			-- drift and shake is shown.
+			RoomByWall = 0.4,
+			LookRoundSeconds = 0.25, -- how often it looks for enemies and places
+		},
 	},
 
 	-- === LENS LOOK (on trial) ===
@@ -2047,12 +2170,18 @@ local GameConfig = {
 		Levels = {
 			OFF = {},
 			LIGHT = { Grade = true },
-			FULL = { Grade = true, DepthOfField = true, Bloom = true },
+			FULL = { Grade = true, DepthOfField = true, Bloom = true, Edges = true, Sun = true },
 		},
 		Look = {
 			-- On top of the world's own grade, so both stay small.
 			Contrast = 0.05,
 			Saturation = 0.05,
+			-- How far the picture turns to WarmTint: 0 not at all, 1 all the way.
+			Warmth = 1,
+			-- How dark the very edge of the screen gets.
+			Edges = 0.3,
+			-- Glare and spots of light when looking at the sun.
+			Sun = 0.35,
 			-- Only the far distance softens: nothing near, and nothing within
 			-- InFocusRadius studs of what is in focus. Measured in Studio at top
 			-- quality (2026-12-29): the radius sets how soft the far land gets
@@ -2067,8 +2196,34 @@ local GameConfig = {
 			BloomSize = 18,
 			BloomThreshold = 1.2,
 		},
+		-- "Colour mood: warm gold" (owner, 2026-12-29). A tint can only take
+		-- light away, so WarmBrightness gives some back. Any yellower turns blue
+		-- sky green (Studio, 2026-12-29).
+		WarmTint = { R = 1, G = 0.925, B = 0.84 },
+		WarmBrightness = 0.04,
+		-- Looking at the sun. Strength 1 is the most of each.
+		Sun = {
+			RaysIntensity = 0.12,
+			RaysSpread = 0.6,
+			-- Spots along the line from the sun through the middle of the
+			-- picture: how far along (1 = the middle), size as a share of the
+			-- picture's height, and how solid.
+			Spots = {
+				{ Along = 0.7, Size = 0.09, Solid = 0.3, Color = { R = 0.6, G = 0.85, B = 1 } },
+				{ Along = 1.25, Size = 0.17, Solid = 0.2, Color = { R = 1, G = 0.78, B = 0.55 } },
+				{ Along = 1.6, Size = 0.06, Solid = 0.32, Color = { R = 0.75, G = 1, B = 0.8 } },
+				{ Along = 2.05, Size = 0.24, Solid = 0.13, Color = { R = 0.85, G = 0.75, B = 1 } },
+			},
+			CheckSeconds = 0.15, -- how often it asks whether the sun is hidden
+			CheckStuds = 3000,
+			FadeSeconds = 0.18,
+			LeastHeight = 0.03, -- the sun's height, 0 to 1, below which it has set
+		},
 		-- What /lens may change live, and how far.
 		TuneLimits = {
+			Warmth = { Min = 0, Max = 1.5 },
+			Edges = { Min = 0, Max = 1 },
+			Sun = { Min = 0, Max = 1 },
 			Contrast = { Min = -0.2, Max = 0.4 },
 			Saturation = { Min = -0.5, Max = 0.5 },
 			FarIntensity = { Min = 0, Max = 1 },

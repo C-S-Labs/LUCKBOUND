@@ -2,13 +2,18 @@
 -- TEST PLACE ONLY. A swing that hits nothing: it exists so the owner can feel
 -- where an attack would go. The direction is taken once, when the swing
 -- starts, and a flat marker stays on the ground along it, so turning the
--- screen mid-swing shows that the direction does not move. No damage, no hit
--- detection. Combat itself is closed (build spec §7).
+-- screen mid-swing shows that the direction does not move. A practice dummy in
+-- front counts as hit, so the camera's shake can be felt; no damage is done.
+-- Combat itself is closed (build spec §7).
 
+local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
+
+local Constants = require(ReplicatedStorage:WaitForChild("Luckbound").Core.Constants)
 
 local PracticeSwing = {}
 
@@ -27,9 +32,13 @@ local MARKER_AHEAD = 1.5 -- studs from the player to the near end
 local MARKER_SECONDS = 1
 local MARKER_COLOR = Color3.fromRGB(236, 232, 220)
 local GROUND_REACH = 12 -- studs down from the root
+local HIT_AFTER_SECONDS = 0.18 -- when the slash arrives
+local HIT_REACH = 11 -- studs to the middle of a dummy
+local HIT_FACING = 0.6 -- how straight ahead it must be, 1 = dead ahead
 
 local player = Players.LocalPlayer
 local locomotion: any = nil
+local onHit: () -> () = function() end
 local busyUntil = 0
 local track: AnimationTrack? = nil
 local trackOwner: Model? = nil
@@ -89,6 +98,19 @@ local function showMarker(character: Model, root: BasePart, direction: Vector3)
 	Debris:AddItem(marker, MARKER_SECONDS)
 end
 
+local function hitsSomething(root: BasePart, direction: Vector3): boolean
+	for _, tagged in CollectionService:GetTagged(Constants.NAMES.LOCK_ON_TAG) do
+		if tagged:IsA("PVInstance") and tagged:IsDescendantOf(Workspace) then
+			local to = tagged:GetPivot().Position - root.Position
+			local flat = Vector3.new(to.X, 0, to.Z)
+			if flat.Magnitude < HIT_REACH and flat.Unit:Dot(direction) > HIT_FACING then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function swing()
 	local now = os.clock()
 	local character = player.Character
@@ -110,10 +132,16 @@ local function swing()
 		end
 	end
 	showMarker(character, root, direction.Unit)
+	task.delay(HIT_AFTER_SECONDS, function()
+		if root.Parent and hitsSomething(root, direction.Unit) then
+			onHit()
+		end
+	end)
 end
 
-function PracticeSwing.init(movement: any): ()
-	locomotion = movement
+--- `hit` is told when a swing reaches a dummy.
+function PracticeSwing.init(movement: any, hit: () -> ()): ()
+	locomotion, onHit = movement, hit
 	-- A click on a button or panel never arrives here: the interface takes it.
 	ContextActionService:BindAction("LuckboundPracticeSwing", function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then

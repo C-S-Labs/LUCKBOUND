@@ -14,7 +14,10 @@ local LensCore = {}
 LensCore.LEVELS = { "OFF", "LIGHT", "FULL" }
 
 export type Look = {
-	Grade: { Contrast: number, Saturation: number }?,
+	Grade: { Contrast: number, Saturation: number, Brightness: number }?,
+	Tint: { R: number, G: number, B: number }?,
+	Edges: number?,
+	Sun: number?,
 	DepthOfField: { NearIntensity: number, FarIntensity: number, InFocusRadius: number }?,
 	Bloom: { Intensity: number, Size: number, Threshold: number }?,
 }
@@ -42,6 +45,24 @@ function LensCore.numbers(config: any, overrides: { [string]: number }): { [stri
 	return out
 end
 
+--- White turned `warmth` of the way to `full`, each colour kept in range.
+function LensCore.tint(full: any, warmth: number): { R: number, G: number, B: number }
+	local function toward(value: number): number
+		return math.clamp(1 + (value - 1) * warmth, 0, 1)
+	end
+	return { R = toward(full.R), G = toward(full.G), B = toward(full.B) }
+end
+
+--- How much glare the sun gives, 0 to 1, from where it is on screen (0 to 1
+--- across and down). Full while well inside, gone a little past the edge.
+function LensCore.glare(x: number, y: number, inFront: boolean, hidden: boolean): number
+	if not inFront or hidden then
+		return 0
+	end
+	local out = math.max(math.abs(x - 0.5), math.abs(y - 0.5)) * 2
+	return math.clamp((1.15 - out) / 0.3, 0, 1)
+end
+
 --- What `level` draws, or nil for nothing at all.
 function LensCore.resolve(config: any, level: string, overrides: { [string]: number }): Look?
 	local parts = config.Levels[level]
@@ -50,7 +71,16 @@ function LensCore.resolve(config: any, level: string, overrides: { [string]: num
 	end
 	local n = LensCore.numbers(config, overrides)
 	return {
-		Grade = if parts.Grade then { Contrast = n.Contrast, Saturation = n.Saturation } else nil,
+		Grade = if parts.Grade
+			then {
+				Contrast = n.Contrast,
+				Saturation = n.Saturation,
+				Brightness = config.WarmBrightness * n.Warmth,
+			}
+			else nil,
+		Tint = if parts.Grade then LensCore.tint(config.WarmTint, n.Warmth) else nil,
+		Edges = if parts.Edges and n.Edges > 0 then n.Edges else nil,
+		Sun = if parts.Sun and n.Sun > 0 then n.Sun else nil,
 		DepthOfField = if parts.DepthOfField
 			then {
 				NearIntensity = n.NearIntensity,

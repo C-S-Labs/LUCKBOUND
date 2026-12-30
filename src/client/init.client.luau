@@ -22,6 +22,7 @@ local CameraController = require(Controllers.CameraController)
 local LocomotionController = require(Controllers.LocomotionController)
 local LockOnController = require(Controllers.LockOnController)
 local LensController = require(Controllers.LensController)
+local FeelController = require(Controllers.FeelController)
 local EventController = require(Controllers.EventController)
 local ThemeController = require(Controllers.ThemeController)
 local SkyController = require(Controllers.SkyController)
@@ -107,6 +108,7 @@ LoadingScreen.onFinished(function()
 	LocomotionController.init({ Vitals = Vitals })
 	LockOnController.init({ Locomotion = LocomotionController })
 	-- Draws nothing until the player's Lens look setting asks for it.
+	FeelController.init({ Movement = LocomotionController, Target = LockOnController.aim })
 	LensController.init({
 		Fighting = LocomotionController.fighting,
 		Target = LockOnController.aim,

@@ -23,13 +23,23 @@ local CameraController = require(Controllers.CameraController)
 local LocomotionController = require(Controllers.LocomotionController)
 local LockOnController = require(Controllers.LockOnController)
 local LensController = require(Controllers.LensController)
+local FeelController = require(Controllers.FeelController)
 local DebugCommands = require(Controllers.DebugCommands)
 local DevPanel = require(UI.DevPanel)
 local Vitals = require(UI.Vitals)
 local KeyList = require(script.KeyList)
+local FeelChoices = require(script.FeelChoices)
 local PracticeSwing = require(script.PracticeSwing)
 
 local WORLD_TIMEOUT_SECONDS = 120
+-- Where the camera rises the first time the player comes near: the middle of
+-- each town in the study, and how near counts, in studs.
+local NEW_PLACES = {
+	{ Id = "WAYHAVEN", X = 9, Z = 1376, Radius = 1150 }, -- the castle
+	{ Id = "FOXGLOVE_MILL", X = -1722, Z = 1387, Radius = 320 },
+	{ Id = "REEDWICK", X = -2935, Z = -975, Radius = 600 },
+	{ Id = "CINDER_QUAY", X = 2420, Z = -900, Radius = 800 },
+}
 
 -- The valley builds itself round the player first and says when it can be
 -- walked on; until then the character is held still.
@@ -58,12 +68,15 @@ CameraController.setView("SHOULDER")
 Vitals.init()
 LocomotionController.init({ Vitals = Vitals })
 LockOnController.init({ Locomotion = LocomotionController })
+FeelController.init({ Movement = LocomotionController, Target = LockOnController.aim })
+FeelController.setPlaces(NEW_PLACES)
 -- On trial here only: the game itself starts with it off. /lens switches it.
 LensController.setQuality("FULL")
 LensController.init({ Fighting = LocomotionController.fighting, Target = LockOnController.aim })
 DebugCommands.init()
 DevPanel.init()
 KeyList.init()
-PracticeSwing.init(LocomotionController)
+FeelChoices.init(FeelController, DebugCommands.runLine)
+PracticeSwing.init(LocomotionController, FeelController.hit)
 
 print("[OpenWorldTest] client ready")
