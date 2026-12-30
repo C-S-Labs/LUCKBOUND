@@ -28,7 +28,7 @@ this checkout, never copied, so there is one version of every game module.
 | `KeyList.luau` | the keys, on screen |
 | `TryKeys.luau` | keys 1 to 5: dummies that take damage, a hit, the new-place shot, no dummies, the next weapon |
 
-Four lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
+A few lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
 the server marks a character `LuckboundSized` after resizing it, starts players side by side and loads them on the standard body the weapons fit, and the client loads the land round a respawned player
 instead of the first body. The study's `WorldCamera` script is left out; the game's `CameraController` replaces it.
 
@@ -65,6 +65,10 @@ and picks that place, while nobody else has it open. The version before stays in
 - In the live app a group's place gives nobody the developer panel, and the clips do not play until they are uploaded.
 
 ## Limits
+
+- A computer allows only so much unfinished mesh at once, about 10 MB for each shape: eight shapes on the owner's, perhaps fewer
+  on a weak one. A refused shape waits. With room for two (one, after the far trees' picture takes its 4 MB) the whole map
+  still came, in 50 seconds instead of 20. With room for exactly one, nothing came: only sky.
 
 - Commands that need a missing system (`/roll`, `/enter`, `/event`, loot and so on) answer that they are not available
   here. `/showboss` finds no boss models, because they are not mounted.

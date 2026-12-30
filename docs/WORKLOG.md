@@ -60,6 +60,9 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
   bad or snapping pose in 500 frames. Camera turned 70 degrees: head 70, chest 31, body still; on the attack the body turns to 70.
 - On the real map, from the 83 MB file: walkable in 4.5 seconds, everything in after 19. Sword, jump attack and spear heavy
   took 20, 20 and 36 health on sloping ground; after dying the player is back at the start in full health with the weapon.
+- **White boxes in the older world** (another session's finding: `WorldMesh.luau` dropped refused shapes): this map does not use
+  that file and its loader waits. Squeezed to room for two shapes, all 1,752 pieces came, with the study's loader too.
+  Its 20-second limit is removed as a precaution (`build.py`, `Parcel.luau` patch). With room for one shape nothing comes.
 
 ### Not checked
 - Two players together. Whether each sees the other's clips. Anything online. A phone. Long play in the combined file.

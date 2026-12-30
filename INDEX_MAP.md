@@ -875,7 +875,7 @@ _861 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/COMBAT_FOUNDATION.md
 
-- `docs/COMBAT_FOUNDATION.md` (352) - LUCKBOUND — Combat + Weapon Foundation · new
+- `docs/COMBAT_FOUNDATION.md` (352) - LUCKBOUND — Combat + Weapon Foundation · 2026-12-30
   - `COMBAT_FOUNDATION.md`: 1. Ownership (locked by the owner, 2026-10-05):12, 2. Content contracts (data only; `Schema.validateWeapons` ru:25, 3. Combat lifecycle (`CombatCore`, pure, deterministic):111, 4. Hit delivery and damage:143, 5. Network (build spec §4 rows are added in the same change):174, 6. Combat ↔ movement (the only movement-file touches):206, 7. Stance resolution (`AnimationCore` pure + `CharacterAnima:232, 8. Equipment:264, 9. Boundaries deliberately deferred:293, 9b. Fixture clips and references:311, Grip geometry (settled; verified against a live R15 rig):328, 10. How to add a weapon (after this foundation):337, Weapon carry phase sync (2026-10-09):345
 
 ### docs/CROSSROADS_BLENDER_PROMPT.md
@@ -890,7 +890,7 @@ _861 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/DEV_TOOLS.md
 
-- `docs/DEV_TOOLS.md` (66) - Developer tools — commands and the dev panel · 2026-10-05
+- `docs/DEV_TOOLS.md` (66) - Developer tools — commands and the dev panel · 2026-12-30
   - `DEV_TOOLS.md`: Using it:8, Commands:26, Adding a command:41, Where it lives:59
 
 ### docs/ENEMY_AI.md
@@ -960,12 +960,12 @@ _861 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PROTOTYPE_BUILD_SPEC.md
 
-- `docs/PROTOTYPE_BUILD_SPEC.md` (1487) - LUCKBOUND — Prototype Build Specification · 2026-12-24
+- `docs/PROTOTYPE_BUILD_SPEC.md` (1487) - LUCKBOUND — Prototype Build Specification · 2026-12-30
   - `PROTOTYPE_BUILD_SPEC.md`: Phase 1: Foundation · v0.1 · AI-Executable:4, 0. What Phase 1 Is:12, Phase 1 Definition of Done:22, 1. Canonical Architecture:45, 1.1 Repository → Roblox Explorer mapping:55, 1.2 Bootstrap order — fixed, not negotiable:133, 2. Type & Data Schemas:192, 2.1 Rarity (Constants):196, 2.2 WorldDefinition:212, 2.3 ItemDefinition / DiscoveryDefinition / EnemyDefinition /:275, 2.4 PlayerProfile — save schema v1:286, 3. The Fate Roll — full specification:308, 3.1 Weights:312, 3.2 First-roll rule:352, 3.3 TRUE RNG — the roll is never weighted by the player:356, 3.3.1 Scripted onboarding — the first 15 rolls:371, 3.4 Server authority and anti-exploit:406, 3.5 Roll sequence (canonical):417, 4. Network Contract:441, Live remotes — this is the complete list:447, Reserved — declared now, implemented in Phase 2/3:516, 4.1 Late joiners — the rule that is easy to get wrong:522, 4.2 Event scope and precedence — added 2026-09-20:532, Universal remote rules:568, 5. Phase 1 Task List — AI-executable:577, 6. Tunables Requiring Your Sign-Off:610, 6.1 Bugs Found Building Phase 1:630, 7. What Phase 1 Deliberately Excludes:659, Amendment index — claim a number here, in the same change:661, 7.1 Amendment: expedition entry, opened 2026-09-16:704, What was opened, and what was not:712, Why it was opened now:726, The switch:735, What it added:741, Anti-exploit, same standard as §3.4:752, The gap this exposes:767, 7.2 Amendment: parties, and expeditions as their own server :781, What was opened:789, The rules:799, How the instance works:813, ... +50 more
 
 ### docs/RESERVED.md
 
-- `docs/RESERVED.md` (138) - Reserved and unconsumed declarations · 2026-12-29
+- `docs/RESERVED.md` (138) - Reserved and unconsumed declarations · 2026-12-30
   - `RESERVED.md`: World definition — `Core/Types.WorldDefinition`:28, Chunk definition — `Core/Types.ChunkDefinition`:40, Remotes — `Core/Net`, build spec §4:49, Generation options:59, Loot, fixtures and vault keys — build spec §7.5:67, Movement hooks for weapons and upgrades:80, Expedition rifts — build spec §7.8:92, The living sky — `Content/Hub/SkyCreatures`, `GameConfig.Hub:100, Discoverable entrances — build spec §7.12:110, Combat, weapons, stances and equipment — build spec §7.9:118
 
 ### docs/SKY_CITADEL_WEAPONS_BLENDER_PROMPT.md
@@ -1065,8 +1065,8 @@ _861 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9636) - LUCKBOUND — Work Log · 2026-12-30
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 260 — 2026-12-30 — One game out of both developers' :39, Done:42, Decided:50, Checked in Studio, on a small flat floor:58, Not checked:64, Next:67, Session 259 — 2026-12-30 — A smaller open world map for a pr:78, Done:81, Checked in Studio:86, Not checked:91, Next:94, Session 258 — 2026-12-30 — The last three camera choices set:103, Decisions made:106, Done:110, Checked in Studio:115, Not checked:119, Next:122, Session 257 — 2026-12-29 — The camera reacts; warm lens, dar:129, Done:132, Decisions made:141, Checked in Studio:145, Not checked:154, Next:157, Session 256 — 2026-12-29 — Lens look with a setting; loading:166, Done:169, Checked in Studio:177, Not checked:183, Found, not fixed:186, Next:190, Session 255 — 2026-12-29 — Camera, body turn and movement on:198, Done:201, Decisions made:210, Known:214, Next:220, ... +1320 more
+- `docs/WORKLOG.md` (9639) - LUCKBOUND — Work Log · 2026-12-30
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 260 — 2026-12-30 — One game out of both developers' :39, Done:42, Decided:50, Checked in Studio, on a small flat floor:58, Not checked:67, Next:70, Session 259 — 2026-12-30 — A smaller open world map for a pr:81, Done:84, Checked in Studio:89, Not checked:94, Next:97, Session 258 — 2026-12-30 — The last three camera choices set:106, Decisions made:109, Done:113, Checked in Studio:118, Not checked:122, Next:125, Session 257 — 2026-12-29 — The camera reacts; warm lens, dar:132, Done:135, Decisions made:144, Checked in Studio:148, Not checked:157, Next:160, Session 256 — 2026-12-29 — Lens look with a setting; loading:169, Done:172, Checked in Studio:180, Not checked:186, Found, not fixed:189, Next:193, Session 255 — 2026-12-29 — Camera, body turn and movement on:201, Done:204, Decisions made:213, Known:217, Next:223, ... +1320 more
 
 ### docs/archive
 
@@ -1641,20 +1641,20 @@ _861 text files, 1018 binary assets. Regenerate with `python tools/gen_index.py`
 - `tools/studio/entrance_review/EntranceSlide.client.luau` (80) - Client half of the entrance test (build spec §7.12): slides the local player across the seam in one frame. · 2026-12-23
   - `EntranceSlide.client.luau`: add:27
 - `tools/studio/entrance_review/ReviewTerrain.luau` (288) - GENERATED by tools/build_entrances.py. Do not edit by hand. · 2026-12-24
-- `tools/studio/open_world_test/README.md` (73) - Open world test place · 2026-12-30
+- `tools/studio/open_world_test/README.md` (77) - Open world test place · 2026-12-30
   - `README.md`: Build:6, Test-only parts (`boot/`):21, Online, for a private test:35, In the shared place, LUCKBOUND - Development:55, Limits:67
-- `tools/studio/open_world_test/boot/KeyList.luau` (48) - TEST PLACE ONLY. The keys, on screen, so nobody has to remember them. Not · 2026-12-29
+- `tools/studio/open_world_test/boot/KeyList.luau` (48) - TEST PLACE ONLY. The keys, on screen, so nobody has to remember them. Not · 2026-12-30
   - `KeyList.luau`: KeyList.init:27
 - `tools/studio/open_world_test/boot/OpenWorld.client.luau` (89) - TEST PLACE ONLY. Starts the game's own movement, combat, camera, lock-on and · 2026-12-30
   - `OpenWorld.client.luau`: standing:51
 - `tools/studio/open_world_test/boot/OpenWorld.server.luau` (161) - TEST PLACE ONLY. The server half of the open world test place: the game's · 2026-12-30
   - `OpenWorld.server.luau`: settle:81, arm:99, watch:113
-- `tools/studio/open_world_test/boot/SlowWalk.luau` (65) - TEST PLACE ONLY. Hold B to stroll: a preview of a slow walk, until the game · new
+- `tools/studio/open_world_test/boot/SlowWalk.luau` (65) - TEST PLACE ONLY. Hold B to stroll: a preview of a slow walk, until the game · 2026-12-30
   - `SlowWalk.luau`: release:23, SlowWalk.init:36
 - `tools/studio/open_world_test/boot/TryKeys.luau` (113) - TEST PLACE ONLY. Number keys, or a tap, that set up something for the camera · 2026-12-30
   - `TryKeys.luau`: groundDummies:25, TryKeys.init:45
-- `tools/studio/open_world_test/build.py` (235) - Build the open world test place: the valley study with the game's own movement, camera and dev panel in it. · 2026-12-30
-  - `build.py`: listing:28, paths:42, check:50, snapshot:69, once:95, patch:102, gap:128, towns:134, trim:144, project:175, main:212
+- `tools/studio/open_world_test/build.py` (243) - Build the open world test place: the valley study with the game's own movement, camera and dev panel in it. · 2026-12-30
+  - `build.py`: listing:28, paths:42, check:50, snapshot:69, once:95, patch:102, gap:135, towns:141, trim:151, project:182, main:220
 - `tools/studio/world/WorldBuilder.luau` (769) - Builds the continent once, in Studio's edit mode, for owner review. Not part of the live game; nothing is uploaded. · 2026-12-25
   - `WorldBuilder.luau`: rgb:46, breathe:57, setMatt:68, group:93, buildLand:102, vector:154, setMoving:159, setSlots:173, buildProps:186, buildGrass:302, sea:342, buildSea:356, floorAt:455, buildDecks:464, buildPlan:525, buildMarkers:571, WorldBuilder.light:630, WorldBuilder.strays:652, WorldBuilder.run:713
 - `tools/studio/world/WorldCamera.client.luau` (32) - The movement review has invisible terrain collision. Start the clearance · 2026-12-30

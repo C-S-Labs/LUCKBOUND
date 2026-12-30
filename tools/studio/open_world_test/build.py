@@ -123,6 +123,13 @@ def patch():
         '\treturn if typeof(fixed) == "Vector3" then fixed else root.Position\n',
         "Valley.client.luau")
     (to / "Valley.client.luau").write_text(client, "utf-8", newline="\n")
+    # The study gave up on a piece of land after 1,200 frames without room, about 20 seconds.
+    parcel = (SNAP / "src" / "Parcel.luau").read_text("utf-8")
+    parcel = once(parcel, "\tfor _ = 1, 1200 do -- Roblox allows only so much unfinished mesh at once\n",
+        "\twhile true do -- open world test place: wait for room as long as it takes\n", "Parcel.luau")
+    parcel = once(parcel, "\t\ttask.wait()\n\tend\n\terror(", "\t\ttask.wait(0.05) -- each try writes a warning\n\tend\n\terror(", "Parcel.luau")
+    parcel = once(parcel, '\terror("no mesh to spare")\n', "", "Parcel.luau")
+    (to / "Parcel.luau").write_text(parcel, "utf-8", newline="\n")
 
 
 def gap(i, j, wide):
@@ -188,6 +195,7 @@ def project(online):
     repo = lambda path: os.path.relpath(REPO / path, OUT).replace("\\", "/")
     boot = lambda name: repo(f"tools/studio/open_world_test/boot/{name}")
     storage = p["tree"]["ReplicatedStorage"]
+    storage["Parcel"] = {"$path": "patched/Parcel.luau"}
     storage["Luckbound"] = {"$path": repo("src/shared")}
     storage["LuckboundAnimations"] = {"$path": repo("assets/rbxm/shared_place_animations.rbxm")}
     scripts = p["tree"]["StarterPlayer"]["StarterPlayerScripts"]
