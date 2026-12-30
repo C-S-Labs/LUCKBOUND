@@ -1087,8 +1087,8 @@ _839 text files, 1017 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9889) - LUCKBOUND — Work Log · 2026-12-29
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 270 — 2026-12-29 — A second pass over all eight town:39, Done:42, Checked:54, Left as it is:62, Stopped at:68, Next:71, Leftovers:75, Session 269 — 2026-12-28 — Wayhaven in one line: square, upp:78, Done:81, Decisions made:107, Checked:114, Know this:129, Stopped at:133, Next:136, Leftovers:141, Session 268 — 2026-12-28 — The castle laid out anew: three s:147, Done:150, Decisions made:157, Checked:160, Know this:165, Leftovers:170, Stopped at:174, Next:177, Session 267 — 2026-12-28 — Wayhaven split in two: a cliff, t:182, Done:185, Decisions made:194, Checked:199, Stopped at:204, Next:207, Session 266 — 2026-12-28 — Wayhaven rebuilt at player size, :212, Done:215, Checked:225, Stopped at:230, Next:233, ... +1362 more
+- `docs/WORKLOG.md` (9892) - LUCKBOUND — Work Log · 2026-12-29
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 270 — 2026-12-29 — A second pass over all eight town:39, Done:42, Decisions made:54, Checked:57, Left as it is:65, Stopped at:71, Next:74, Leftovers:78, Session 269 — 2026-12-28 — Wayhaven in one line: square, upp:81, Done:84, Decisions made:110, Checked:117, Know this:132, Stopped at:136, Next:139, Leftovers:144, Session 268 — 2026-12-28 — The castle laid out anew: three s:150, Done:153, Decisions made:160, Checked:163, Know this:168, Leftovers:173, Stopped at:177, Next:180, Session 267 — 2026-12-28 — Wayhaven split in two: a cliff, t:185, Done:188, Decisions made:197, Checked:202, Stopped at:207, Next:210, Session 266 — 2026-12-28 — Wayhaven rebuilt at player size, :215, Done:218, Checked:228, Stopped at:233, ... +1363 more
 
 ### docs/archive
 
