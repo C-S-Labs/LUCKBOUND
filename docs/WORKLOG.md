@@ -77,6 +77,7 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 - **A sword drawn again stayed hidden for the other player** (owner, same evening). `WeaponDissolveController` kept each part's own
   transparency under weak keys, which were cleared while the weapon was away. Now kept until the weapon is gone. Two test
   players, four rounds of putting away and drawing: the old code lost the other's sword in most, the new one in none.
+  Put straight into LUCKBOUND - Development (that one script); the owner confirmed it with Rocken5000 in Team Test.
 
 ### Not checked
 - Anything online. A phone. Long play in the combined file.
