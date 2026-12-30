@@ -37,12 +37,6 @@ local lockedPoint: () -> Vector3? = function()
 	return nil
 end
 
--- The choices the owner has not settled: which option each one is on.
-local chosen: { [string]: string } = {}
-for name, entry in FEEL.Choices do
-	chosen[name] = entry.Default
-end
-
 local answer: CameraController.Feel = {
 	Side = 0,
 	Up = 0,
@@ -67,10 +61,6 @@ local nextLookRound = 0
 
 local places: { FeelCore.Place } = {}
 local seen: { [string]: boolean } = {}
-
-local function numbers(choice: string): any
-	return FeelCore.option(FEEL, choice, chosen[choice])
-end
 
 local function motionReduced(): boolean
 	return StateController.setting("ReduceMotion") == true
@@ -165,15 +155,14 @@ local function update(dt: number, on: boolean): CameraController.Feel
 	up += dip
 
 	-- Hits given and taken.
-	local hits = numbers("Hits")
 	shaking = FeelCore.ease(shaking, 0, dt, FEEL.ShakeSeconds)
 	jolt = FeelCore.ease(jolt, 0, dt, FEEL.ShakeSeconds)
 	if shaking > 0 or jolt > 0 then
 		local x, y, r = FeelCore.shake(now)
-		local studs = shaking * hits.Studs + jolt * FEEL.Hurt.Studs
+		local studs = shaking * FEEL.Hit.Studs + jolt * FEEL.Hurt.Studs
 		side += x * studs
 		up += y * studs
-		roll += r * math.rad(shaking * hits.RollDegrees + jolt * FEEL.Hurt.RollDegrees)
+		roll += r * math.rad(shaking * FEEL.Hit.RollDegrees + jolt * FEEL.Hurt.RollDegrees)
 	end
 
 	-- Standing still: a slow drift, gone the moment anything happens.
@@ -201,16 +190,15 @@ local function update(dt: number, on: boolean): CameraController.Feel
 	local height =
 		FeelCore.envelope(risingFor, rising.RiseSeconds, rising.HoldSeconds, rising.FallSeconds)
 
-	-- A fight nearby: the camera goes where the chosen framing says.
-	local framing = numbers("Fights")
+	-- A fight nearby: the camera backs up to show more of it.
 	fight = FeelCore.ease(fight, if fighting and not still then 1 else 0, dt, FEEL.Fight.Seconds)
 
 	answer.Side, answer.Up, answer.Roll = side, up, roll
 	answer.Fov = sprint * FEEL.Sprint.FovDegrees
-	answer.FrameUp = height * rising.Up + fight * framing.Up - sprint * FEEL.Sprint.Down
-	answer.FrameBack = height * rising.Back + fight * framing.Back + sprint * FEEL.Sprint.Back
-	answer.FramePitch = -math.rad(height * rising.DownDegrees + fight * framing.DownDegrees)
-	answer.TrailSeconds = if still then 0 else numbers("Weight").Seconds
+	answer.FrameUp = height * rising.Up + fight * FEEL.Fight.Up - sprint * FEEL.Sprint.Down
+	answer.FrameBack = height * rising.Back + fight * FEEL.Fight.Back + sprint * FEEL.Sprint.Back
+	answer.FramePitch = -math.rad(height * rising.DownDegrees + fight * FEEL.Fight.DownDegrees)
+	answer.TrailSeconds = if still then 0 else FEEL.TrailSeconds
 	return answer
 end
 
@@ -255,24 +243,6 @@ end
 function FeelController.setPlaces(list: { FeelCore.Place }): ()
 	places = list
 	table.clear(seen)
-end
-
--- === the open choices ================================================
-
---- The option a choice is on now ("Weight", "Hits" or "Fights").
-function FeelController.choice(name: string): any
-	return numbers(name)
-end
-
---- Puts a choice on an option, or on the next one along. nil = no such thing.
-function FeelController.choose(name: string, id: string?): any?
-	local want = id or FeelCore.nextOption(FEEL, name, chosen[name] or "")
-	local option = want and FeelCore.option(FEEL, name, want)
-	if not option then
-		return nil
-	end
-	chosen[name] = option.Id
-	return option
 end
 
 local function watchHealth(character: Model)

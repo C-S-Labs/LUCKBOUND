@@ -102,36 +102,6 @@ function FeelCore.trail(
 	return math.clamp(eased, target - most, target + most)
 end
 
--- === the choices still open ==========================================
-
---- The numbers of one option, or nil for a choice or option that is not real.
-function FeelCore.option(config: any, choice: string, id: string): any?
-	local entry = config.Choices[choice]
-	if not entry then
-		return nil
-	end
-	for _, option in entry.Options do
-		if option.Id == id then
-			return option
-		end
-	end
-	return nil
-end
-
---- The option after `id`, round to the first again.
-function FeelCore.nextOption(config: any, choice: string, id: string): string?
-	local entry = config.Choices[choice]
-	if not entry then
-		return nil
-	end
-	for i, option in entry.Options do
-		if option.Id == id then
-			return entry.Options[i % #entry.Options + 1].Id
-		end
-	end
-	return entry.Default
-end
-
 -- === new places ======================================================
 
 export type Place = { Id: string, X: number, Z: number, Radius: number }

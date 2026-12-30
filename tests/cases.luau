@@ -6790,31 +6790,6 @@ do
 			and FeelCore.trail(0, 3000, FRAME, 0.2, F.TrailMaxStuds) == 3000 - F.TrailMaxStuds
 			and FeelCore.trail(0, 1, FRAME, 0.2, F.TrailMaxStuds) < 1
 	)
-	check(
-		"every open choice starts on a real option and goes round them all",
-		(function()
-			for name, entry in F.Choices do
-				if not FeelCore.option(F, name, entry.Default) then
-					return false
-				end
-				local id, seen = entry.Default, {}
-				for _ = 1, #entry.Options do
-					if seen[id] then
-						return false
-					end
-					seen[id] = true
-					id = FeelCore.nextOption(F, name, id)
-				end
-				if id ~= entry.Default then
-					return false
-				end
-			end
-			return FeelCore.option(F, "Weight", "NOPE") == nil
-				and FeelCore.option(F, "Nope", "LOCKED") == nil
-				and FeelCore.nextOption(F, "Nope", "LOCKED") == nil
-				and FeelCore.nextOption(F, "Weight", "NOPE") == F.Choices.Weight.Default
-		end)()
-	)
 	local places = { { Id = "A", X = 0, Z = -100, Radius = 150 } }
 	check(
 		"a new place is found once, when near it and looking at it",

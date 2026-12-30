@@ -788,8 +788,8 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/PLAYER_ABILITIES.md
 
-- `docs/PLAYER_ABILITIES.md` (551) - LUCKBOUND — Player Abilities & Upgrades · 2026-12-29
-  - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:172, Adding real animations: where and how:219, 2.55 Built: the shoulder camera (our shift lock):253, 2.6 Built: lock-on (optional):262, 2.65 On trial: one camera owner, the shoulder view, and aim :294, How the view reacts (on trial, SHOULDER view only):328, The lens look (on trial, off by default):348, 3. Planned: the Fate Tree:367, FORTUNE — what the roll can reach:383, ENDURANCE — how long you last out there:396, DISCOVERY — what a world yields:407, CRAFT — what your gear becomes:419, Node shapes worth having:429, 4. Planned: movement abilities beyond the two:440, 5. Where these would live:461, 6. How fighting drives movement (the weapon contract):476, 6.1 Weapon stances: how holding a weapon changes the body (d:502, 7. Planned: player combat, the next major system (owner, 202:534
+- `docs/PLAYER_ABILITIES.md` (554) - LUCKBOUND — Player Abilities & Upgrades · 2026-12-29
+  - `PLAYER_ABILITIES.md`: 0. The line this document exists to hold:11, 1. Built: our own character controller:34, 2. Built: two profiles, one stamina bar:78, 2.5 Built: jump, roll and backstep:124, 2.7 Built: how the body moves (`CharacterAnimator`, `Animati:172, Adding real animations: where and how:219, 2.55 Built: the shoulder camera (our shift lock):253, 2.6 Built: lock-on (optional):262, 2.65 On trial: one camera owner, the shoulder view, and aim :294, How the view reacts (on trial, SHOULDER view only):328, The lens look (on trial, off by default):351, 3. Planned: the Fate Tree:370, FORTUNE — what the roll can reach:386, ENDURANCE — how long you last out there:399, DISCOVERY — what a world yields:410, CRAFT — what your gear becomes:422, Node shapes worth having:432, 4. Planned: movement abilities beyond the two:443, 5. Where these would live:464, 6. How fighting drives movement (the weapon contract):479, 6.1 Weapon stances: how holding a weapon changes the body (d:505, 7. Planned: player combat, the next major system (owner, 202:537
 
 ### docs/PLAYER_ANIMATION_BRIEF.md
 
@@ -818,8 +818,8 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/STATUS.md
 
-- `docs/STATUS.md` (520) - LUCKBOUND — Project Status · 2026-12-29
-  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:96, 3. Decisions locked in:418, Why true RNG matters downstream:444, 4. Open items (one line each; details are in the archive und:457, 5. Environment:502, Startup:510
+- `docs/STATUS.md` (519) - LUCKBOUND — Project Status · 2026-12-29
+  - `STATUS.md`: 1. Where the project stands:10, 2. Next — pick up here:95, 3. Decisions locked in:417, Why true RNG matters downstream:443, 4. Open items (one line each; details are in the archive und:456, 5. Environment:501, Startup:509
 
 ### docs/TESTING.md
 
@@ -908,8 +908,8 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### docs/WORKLOG.md
 
-- `docs/WORKLOG.md` (9332) - LUCKBOUND — Work Log · 2026-12-29
-  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 249 — 2026-12-29 — The camera reacts; warm lens, dar:39, Done:42, Decisions made:51, Checked in Studio:55, Not checked:64, Next:67, Session 248 — 2026-12-29 — Lens look with a setting; loading:76, Done:79, Checked in Studio:87, Not checked:93, Found, not fixed:96, Next:100, Session 247 — 2026-12-29 — Camera, body turn and movement on:108, Done:111, Decisions made:120, Known:124, Next:130, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:139, Done:143, Decisions made:150, Stopped at:154, Next:157, Leftovers:160, Session 245 — 2026-10-08 — Emberfall preservation-first prod:165, Done:169, Decisions made:175, Stopped at:179, Next:182, Leftovers:185, Session 244 — 2026-10-05 — Accept movement baseline and prep:190, Done:193, Decisions made:198, Stopped at:202, Next:205, ... +1261 more
+- `docs/WORKLOG.md` (9358) - LUCKBOUND — Work Log · 2026-12-29
+  - `WORKLOG.md`: Template:18, Session N — YYYY-MM-DD — <short title>:21, Done:24, Decisions made:27, Stopped at:30, Next:33, Session 250 — 2026-12-30 — The last three camera choices set:39, Decisions made:42, Done:46, Checked in Studio:51, Not checked:55, Next:58, Session 249 — 2026-12-29 — The camera reacts; warm lens, dar:65, Done:68, Decisions made:77, Checked in Studio:81, Not checked:90, Next:93, Session 248 — 2026-12-29 — Lens look with a setting; loading:102, Done:105, Checked in Studio:113, Not checked:119, Found, not fixed:122, Next:126, Session 247 — 2026-12-29 — Camera, body turn and movement on:134, Done:137, Decisions made:146, Known:150, Next:156, Session 246 — 2026-10-08 — Emberfall final pre-PR preservati:165, Done:169, Decisions made:176, Stopped at:180, Next:183, Leftovers:186, Session 245 — 2026-10-08 — Emberfall preservation-first prod:191, Done:195, Decisions made:201, Stopped at:205, Next:208, ... +1267 more
 
 ### docs/archive
 
@@ -993,14 +993,14 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `CameraController.luau`: CameraController.view:125, CameraController.settings:130, CameraController.flatLook:135, CameraController.kick:147, CameraController.holdCursor:152, CameraController.setShoulder:158, CameraController.setFeel:163, CameraController.fightFrame:169, CameraController.drive:179, follow:195, wantFollow:210, stepFollow:215, stepFieldOfView:226, CameraController.release:254, applyZoomLimits:286, enterShoulder:299, leaveShoulder:311, CameraController.setView:323, CameraController.tune:338, CameraController.resetTuning:357, refreshFilter:366, clearAlong:386, shoulderPose:398, withFeel:474, fadeTo:488, forgetBody:502, addPiece:514, watchBody:525, stepFade:547, stepMouse:576, stepShoulderOffset:602, step:618, CameraController.init:699
 - `src/client/Controllers/CharacterAnimator.luau` (971) - HOW THE PLAYER'S BODY MOVES: clips, blending and the procedural layer. · 2026-12-29
   - `CharacterAnimator.luau`: bend:133, findJoint:137, pose:150, applyBends:162, makeSound:177, loadTrack:187, stockId:209, CharacterAnimator.bind:252, CharacterAnimator.unbind:421, playOneShot:453, CharacterAnimator.onJump:475, CharacterAnimator.onLand:484, slotDirection:502, CharacterAnimator.onRoll:511, windPart:546, setWeight:611, CharacterAnimator.update:631, CharacterAnimator.overrideSlot:924, CharacterAnimator.describeSlots:958
-- `src/client/Controllers/DebugCommands.luau` (1077) - Developer commands, client half. Testing tooling, not a feature. · 2026-12-29
-  - `DebugCommands.luau`: DebugCommands.onOutput:49, emit:53, say:67, fail:71, stopFlying:82, startFlying:98, toggleFly:172, setSpeed:185, teleport:227, currentStage:271, currentChunks:300, toggleNoclip:332, setOverlay:376, setStats:438, setProps:489, sorted:512, DebugCommands.sources:606, DebugCommands.describeChunk:611, onOff:622, DebugCommands.bindPanel:630, locomotion:644, DebugCommands.run:990, DebugCommands.runLine:1017, DebugCommands.init:1024
+- `src/client/Controllers/DebugCommands.luau` (1047) - Developer commands, client half. Testing tooling, not a feature. · 2026-12-29
+  - `DebugCommands.luau`: DebugCommands.onOutput:49, emit:53, say:67, fail:71, stopFlying:82, startFlying:98, toggleFly:172, setSpeed:185, teleport:227, currentStage:271, currentChunks:300, toggleNoclip:332, setOverlay:376, setStats:438, setProps:489, sorted:512, DebugCommands.sources:606, DebugCommands.describeChunk:611, onOff:622, DebugCommands.bindPanel:630, locomotion:644, DebugCommands.run:960, DebugCommands.runLine:987, DebugCommands.init:994
 - `src/client/Controllers/EventController.luau` (167) - The client's mirror of what is happening to the world. Build spec §4.1. · 2026-09-20
   - `EventController.luau`: list:40, notify:51, EventController.active:59, EventController.dominant:66, EventController.onChanged:70, apply:81, EventController.init:135
 - `src/client/Controllers/ExpeditionController.luau` (245) - Client side of an expedition: lighting, the local countdown, and the Gate's · 2026-10-01
   - `ExpeditionController.luau`: snapshotHubLighting:45, restoreHubLighting:51, notify:59, ExpeditionController.onChanged:67, ExpeditionController.get:78, ExpeditionController.remaining:84, labelGateFor:94, mapCentre:111, ExpeditionController.init:118, ExpeditionController.onEnded:243
-- `src/client/Controllers/FeelController.luau` (307) - HOW THE CAMERA REACTS: to sprinting, steps, landings, hits, being hurt, a · new
-  - `FeelController.luau`: numbers:71, motionReduced:75, reset:79, lookForEnemies:95, lookForPlaces:108, update:122, FeelController.onLand:220, FeelController.hit:228, FeelController.hurt:236, FeelController.arrive:247, FeelController.setPlaces:255, FeelController.choice:263, FeelController.choose:268, watchHealth:278, FeelController.init:293
+- `src/client/Controllers/FeelController.luau` (277) - HOW THE CAMERA REACTS: to sprinting, steps, landings, hits, being hurt, a · 2026-12-29
+  - `FeelController.luau`: motionReduced:65, reset:69, lookForEnemies:85, lookForPlaces:98, update:112, FeelController.onLand:208, FeelController.hit:216, FeelController.hurt:224, FeelController.arrive:235, FeelController.setPlaces:243, watchHealth:248, FeelController.init:263
 - `src/client/Controllers/FixtureController.luau` (153) - The client half of fixtures (build spec §7.5, CHUNK_AUTHORING.md · 2026-09-23
   - `FixtureController.luau`: partPose:43, animate:52, track:98, FixtureController.init:116
 - `src/client/Controllers/HubEffects.luau` (548) - Drives every animated element in the Crossroads. Biome Blueprint §2.2. · 2026-10-05
@@ -1053,7 +1053,7 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `Leaderboard.luau`: layCells:40, cellText:80, sortedPlayers:90, refresh:105, closeMenu:133, prompt:141, isBlocked:149, openMenu:157, addRow:246, removeRow:305, setOpen:318, build:326, Leaderboard.init:391
 - `src/client/UI/LoadingScreen.luau` (607) - THE FIRST THING ANYONE SEES. Owner-directed (STATUS §4, "First-join intro · 2026-12-29
   - `LoadingScreen.luau`: LoadingScreen.onFinished:69, LoadingScreen.isFinished:77, LoadingScreen.isReady:82, playableShots:91, shotFrame:102, film:124, openingFrame:129, playShot:141, runTour:173, countHub:198, countParts:213, preloadAll:227, setReady:259, watchProgress:269, holdCharacter:356, releaseCharacter:370, finish:380, build:426, passingThrough:566, LoadingScreen.init:576
-- `src/client/UI/ScreenEdges.luau` (72) - A soft tint round the edges of the screen: four gradient strips, no image to · new
+- `src/client/UI/ScreenEdges.luau` (72) - A soft tint round the edges of the screen: four gradient strips, no image to · 2026-12-29
   - `ScreenEdges.luau`: ScreenEdges.new:22
 - `src/client/UI/Sigil/Sigil.luau` (1021) - SIGIL components (prototype): panel, button, tabs, notifier, tooltip, header, · 2026-09-29
   - `Sigil.luau`: mk:16, box:25, tween:33, paint:44, label:55, caption:78, line:97, fadeIn:118, Sigil.ring:129, diamond:146, orbit:159, spin:191, Sigil.panel:207, Sigil.button:296, Sigil.tabs:349, Sigil.notifier:398, Sigil.tooltip:455, Sigil.header:517, Sigil.engine:586, thinBar:747, Sigil.hud:776, Sigil.menu:856, Sigil.titleScreen:908
@@ -1061,7 +1061,7 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `SigilShowcase.luau`: build:14, SigilShowcase.init:155
 - `src/client/UI/Sigil/SigilStyle.luau` (99) - SIGIL: the LUCKBOUND UI visual language (prototype). Tokens only, no Instances. · 2026-09-29
   - `SigilStyle.luau`: Style.accent:69, Style.tone:74, Style.setState:79, Style.bind:87
-- `src/client/UI/SunSpots.luau` (63) - The spots of light a lens shows when it looks at the sun: a few faint · new
+- `src/client/UI/SunSpots.luau` (63) - The spots of light a lens shows when it looks at the sun: a few faint · 2026-12-29
   - `SunSpots.luau`: SunSpots.new:14
 - `src/client/UI/UIKit.luau` (527) - THE WIDGET LIBRARY. Every hub screen is built from these, so there is one · 2026-12-29
   - `UIKit.luau`: UIKit.formatClock:36, UIKit.reduceMotion:41, UIKit.duration:45, UIKit.tween:54, UIKit.surface:79, UIKit.label:128, UIKit.button:158, UIKit.setEnabled:221, UIKit.list:233, UIKit.divider:243, UIKit.toggle:254, UIKit.choice:304, UIKit.slider:366, UIKit.textbox:455, UIKit.previewBadge:488, UIKit.revealFrom:511
@@ -1121,7 +1121,7 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 - `src/shared/Content/Chunks/init.luau` (19) - Chunk registry. Each module returns a LIST of chunks -- one file per world's · 2026-09-16
 - `src/shared/Content/Codes.luau` (41) - REDEEMABLE CODES, AS DATA. Adding one is one row; no System changes. · 2026-09-20
   - `Codes.luau`: LAUNCH:18, FIRSTROLL:25, TESTER:32
-- `src/shared/Content/DevCommands.luau` (544) - THE DEVELOPER COMMAND REGISTRY. Testing tooling, not a feature. · 2026-12-29
+- `src/shared/Content/DevCommands.luau` (529) - THE DEVELOPER COMMAND REGISTRY. Testing tooling, not a feature. · 2026-12-29
 - `src/shared/Content/Events/AuroraVeil.luau` (47) - AURORA VEIL -- weather, and nothing but weather. · 2026-09-20
 - `src/shared/Content/Events/CatalystStar.luau` (62) - THE CATALYST STAR — one of ten that will ever exist. · 2026-09-20
 - `src/shared/Content/Events/Starfall.luau` (55) - STARFALL — the Fatebreak sky. Master Spec §12. · 2026-09-20
@@ -1177,14 +1177,14 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `ExpeditionCore.luau`: ExpeditionCore.canUsePortal:14, ExpeditionCore.destinationFrom:55, ExpeditionCore.hasKit:67, ExpeditionCore.hasPrebuiltMap:84, ExpeditionCore.hasMap:90, ExpeditionCore.worldsWithoutMaps:99, ExpeditionCore.pathLengthFor:120, ExpeditionCore.durationFor:124, ExpeditionCore.seedFor:138, ExpeditionCore.streamFor:150, ExpeditionCore.remaining:164, ExpeditionCore.freeSlot:170, ExpeditionCore.stageOffset:181, ExpeditionCore.entryChunk:187, ExpeditionCore.evaluateEntry:201, ExpeditionCore.refusalMessage:270, ExpeditionCore.outcomeFor:302, ExpeditionCore.payoutFor:314, ExpeditionCore.instanceMode:332, ExpeditionCore.isExpeditionServer:346, ExpeditionCore.placeFor:355, ExpeditionCore.isTestDestination:360, ExpeditionCore.buildManifest:378, ExpeditionCore.validateManifest:407, ExpeditionCore.isManifestMember:453, ExpeditionCore.arrivalOffset:461
 - `src/shared/Core/FateCore.luau` (114) - Pure roll logic. No Roblox globals, no player objects, no side effects -- · 2026-09-15
   - `FateCore.luau`: FateCore.buildPool:20, FateCore.effectiveWeight:40, FateCore.scriptedWorldId:63, FateCore.isOnboarding:72, FateCore.roll:77, FateCore.expeditionDuration:107
-- `src/shared/Core/FeelCore.luau` (165) - The pure half of the camera's feel: how it reacts to steps, landings, hits, · new
-  - `FeelCore.luau`: smooth:14, FeelCore.envelope:20, FeelCore.ease:34, FeelCore.spring:41, FeelCore.landing:57, FeelCore.steps:66, FeelCore.stride:73, FeelCore.shake:78, FeelCore.drift:85, FeelCore.trail:91, FeelCore.option:108, FeelCore.nextOption:122, FeelCore.arrival:141
+- `src/shared/Core/FeelCore.luau` (135) - The pure half of the camera's feel: how it reacts to steps, landings, hits, · 2026-12-29
+  - `FeelCore.luau`: smooth:14, FeelCore.envelope:20, FeelCore.ease:34, FeelCore.spring:41, FeelCore.landing:57, FeelCore.steps:66, FeelCore.stride:73, FeelCore.shake:78, FeelCore.drift:85, FeelCore.trail:91, FeelCore.arrival:111
 - `src/shared/Core/FixtureCore.luau` (55) - The pure half of fixtures (CHUNK_AUTHORING.md convention 7, build spec · 2026-09-23
   - `FixtureCore.luau`: CHEST:15, VAULT:16, FORCEFIELD:17, smooth:23, FixtureCore.lidAngle:31, FixtureCore.doorSpin:38, FixtureCore.doorRecess:44, FixtureCore.fieldTransparency:50
 - `src/shared/Core/FlightCore.luau` (1537) - THE FLIGHT OF THE SKY CREATURES: the pure half of SkyTraffic. · 2026-10-05
   - `FlightCore.luau`: wrap:126, clamp:130, approach:134, rangeOf:138, distTo:145, FlightCore.heading:153, FlightCore.velocity:159, FlightCore.turnRate:166, maxTurnRate:174, FlightCore.advance:184, floorOf:280, FlightCore.inKeepOut:292, FlightCore.segmentHitsKeepOut:317, FlightCore.keepOutSteer:366, FlightCore.separation:426, FlightCore.obstacleHitsPoint:452, FlightCore.obstacleHitsSegment:468, centreOffset:511, FlightCore.blockedAt:524, FlightCore.legBlocked:537, FlightCore.obstacleSteer:562, angleOf:633, planPass:643, takeRoutePoint:737, FlightCore.pickWaypoint:756, FlightCore.relocate:880, FlightCore.spawn:928, FlightCore.enter:1038, FlightCore.beginPerch:1070, endPerchAttempt:1086, FlightCore.presenceStep:1102, stuckLimit:1183, FlightCore.tick:1191, FlightCore.updateInterval:1475, FlightCore.gait:1487
 - `src/shared/Core/Freeze.luau` (25) - Deep-freeze a content or config table, so a System cannot mutate the data · 2026-09-22
-- `src/shared/Core/GameConfig.luau` (2452) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-29
+- `src/shared/Core/GameConfig.luau` (2415) - EVERY tunable number in LUCKBOUND lives here. Build spec §6. · 2026-12-29
 - `src/shared/Core/HubMenuCore.luau` (190) - THE HUB MENU'S RULES, WITH NO ROBLOX IN THEM. · 2026-09-25
   - `HubMenuCore.luau`: HubMenuCore.panels:20, HubMenuCore.panelById:31, HubMenuCore.destinations:41, HubMenuCore.destinationById:52, HubMenuCore.landingPoint:64, HubMenuCore.isVisible:71, HubMenuCore.newState:80, HubMenuCore.reduce:98, HubMenuCore.canTravel:149, HubMenuCore.travelTiming:180
 - `src/shared/Core/KeyCore.luau` (58) - The pure half of vault keys (build spec §7.5). Owner-directed 2026-09-23: · 2026-09-23
@@ -1268,7 +1268,7 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 
 ### tests/cases.luau
 
-- `tests/cases.luau` (12914) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-29
+- `tests/cases.luau` (12889) - LUCKBOUND test suite. Run: python3 tests/build_suite.py && luau tests/generated_suite.luau · 2026-12-29
   - `cases.luau`: group:52, check:57, throws:70, lcg:76, profile:87, cfg:95
 
 ### tests/check_chunk_loader.py
@@ -1410,8 +1410,6 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
 - `tools/studio/emberfall_walkthrough/scenery_measurements.json` (373) · 2026-10-08
 - `tools/studio/open_world_test/README.md` (41) - Open world test place · 2026-12-29
   - `README.md`: Build:6, Test-only parts (`boot/`):21, Limits:35
-- `tools/studio/open_world_test/boot/FeelChoices.luau` (114) - TEST PLACE ONLY. The three camera choices the owner could not decide on, on · new
-  - `FeelChoices.luau`: groundDummies:24, FeelChoices.init:40
 - `tools/studio/open_world_test/boot/KeyList.luau` (44) - TEST PLACE ONLY. The keys, on screen, so nobody has to remember them. Not · 2026-12-29
   - `KeyList.luau`: KeyList.init:23
 - `tools/studio/open_world_test/boot/OpenWorld.client.luau` (82) - TEST PLACE ONLY. Starts the game's own movement, camera, lock-on and · 2026-12-29
@@ -1420,6 +1418,8 @@ _727 text files, 1008 binary assets. Regenerate with `python tools/gen_index.py`
   - `OpenWorld.server.luau`: settle:47, watch:64
 - `tools/studio/open_world_test/boot/PracticeSwing.luau` (155) - TEST PLACE ONLY. A swing that hits nothing: it exists so the owner can feel · 2026-12-29
   - `PracticeSwing.luau`: slashTrack:46, showMarker:74, hitsSomething:101, swing:114, PracticeSwing.init:143
+- `tools/studio/open_world_test/boot/TryKeys.luau` (87) - TEST PLACE ONLY. Number keys, or a tap, that set up something for the camera · new
+  - `TryKeys.luau`: groundDummies:23, TryKeys.init:39
 - `tools/studio/open_world_test/build.py` (171) - Build the open world test place: the valley study with the game's own movement, camera and dev panel in it. · 2026-12-29
   - `build.py`: listing:20, paths:34, check:42, snapshot:61, once:87, patch:94, project:114, main:149
 

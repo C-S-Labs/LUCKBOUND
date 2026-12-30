@@ -1,7 +1,6 @@
 --!strict
--- TEST PLACE ONLY. The three camera choices the owner could not decide on, on
--- screen, so each can be switched while moving and compared. Number keys, or a
--- tap. The last three lines set up something to try them on.
+-- TEST PLACE ONLY. Number keys, or a tap, that set up something for the camera
+-- to react to: enemies, a hit, a new place.
 
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -13,7 +12,7 @@ local UIKit = require(script.Parent.UI.UIKit)
 
 local Constants = require(ReplicatedStorage:WaitForChild("Luckbound").Core.Constants)
 
-local FeelChoices = {}
+local TryKeys = {}
 
 local WIDTH, LINE, PAD = 270, 26, 8
 local DUMMY_WAIT_SECONDS = 0.6 -- for the server to make them and send them
@@ -37,42 +36,28 @@ local function groundDummies()
 	end
 end
 
-function FeelChoices.init(feel: any, runLine: (string) -> ()): ()
-	local function choice(name: string, title: string)
-		return {
-			text = function(): string
-				return `{title}: <b>{feel.choice(name).Label}</b>`
-			end,
-			go = function()
-				feel.choose(name)
-			end,
-		}
-	end
-	local function act(title: string, go: () -> ())
-		return {
-			text = function(): string
-				return title
-			end,
-			go = go,
-		}
-	end
+function TryKeys.init(feel: any, runLine: (string) -> ()): ()
 	local lines = {
-		choice("Weight", "Camera weight"),
-		choice("Hits", "Your hits"),
-		choice("Fights", "In a fight"),
-		act("Put enemies in front of you", function()
-			runLine("/dummies 3")
-			task.delay(DUMMY_WAIT_SECONDS, groundDummies)
-		end),
-		act("Get hit", feel.hurt),
-		act("See a new place", feel.arrive),
-		act("Take the enemies away", function()
-			runLine("/dummies 0")
-		end),
+		{
+			text = "Put enemies in front of you",
+			go = function()
+				runLine("/dummies 3")
+				task.delay(DUMMY_WAIT_SECONDS, groundDummies)
+			end,
+		},
+		{ text = "Get hit", go = feel.hurt },
+		{ text = "See a new place", go = feel.arrive },
+		{
+			text = "Take the enemies away",
+			go = function()
+				runLine("/dummies 0")
+			end,
+		},
 	}
+	local keys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
 
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "LuckboundFeelChoices"
+	gui.Name = "LuckboundTryKeys"
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local card = UIKit.surface(gui, "PANEL")
@@ -80,35 +65,23 @@ function FeelChoices.init(feel: any, runLine: (string) -> ()): ()
 	card.Position = UDim2.new(1, -12, 0.5, 0)
 	card.Size = UDim2.fromOffset(WIDTH, #lines * LINE + PAD * 2)
 
-	local labels: { TextLabel } = {}
-	local function show()
-		for i, line in lines do
-			labels[i].Text = `<b>{i}</b>   {line.text()}`
-		end
-	end
 	for i, line in lines do
-		local label = UIKit.label(card, "", 14, "SECONDARY")
+		local label = UIKit.label(card, `<b>{i}</b>   {line.text}`, 14, "SECONDARY")
 		label.Position = UDim2.fromOffset(PAD, PAD + (i - 1) * LINE)
 		label.Size = UDim2.new(1, -PAD * 2, 0, LINE)
-		labels[i] = label
-		local function press()
-			line.go()
-			show()
-		end
 		local tap = Instance.new("TextButton")
 		tap.BackgroundTransparency = 1
 		tap.Text = ""
 		tap.Size = UDim2.fromScale(1, 1)
 		tap.Parent = label
-		tap.Activated:Connect(press)
-		ContextActionService:BindAction(`LuckboundFeel{i}`, function(_, inputState)
+		tap.Activated:Connect(line.go)
+		ContextActionService:BindAction(`LuckboundTry{i}`, function(_, inputState)
 			if inputState == Enum.UserInputState.Begin then
-				press()
+				line.go()
 			end
 			return Enum.ContextActionResult.Pass
-		end, false, Enum.KeyCode[({ "One", "Two", "Three", "Four", "Five", "Six", "Seven" })[i]])
+		end, false, keys[i])
 	end
-	show()
 end
 
-return FeelChoices
+return TryKeys

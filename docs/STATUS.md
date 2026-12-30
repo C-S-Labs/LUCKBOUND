@@ -16,8 +16,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 - **Lens look on trial (2026-12-29, same branch):** setting Off / Light / Full, **default Off**. Now warm, with darker
   edges and sun glare (owner's picks). Phone test open.
 - **Camera reactions on trial (2026-12-29, same branch):** sprint, steps, landing, getting hit, standing still, new
-  places, from the owner's taste test. Shoulder view only. **Three choices wait on the owner:** camera weight, shake on
-  a hit, and where the camera stands in a fight (keys 1 to 3 in the open world test).
+  places, camera weight, own hits and fights. All settled by the owner (2026-12-30). Shoulder view only. Phone test open.
 - **Open (found 2026-12-29, not fixed): dying in the Crossroads leaves the player dead.** `CharacterAutoLoads` is off
   since 2026-09-21 and `init.server.luau` loads a character once, on BEGIN. Falling off the hub does the same.
 

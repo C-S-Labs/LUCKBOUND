@@ -26,7 +26,7 @@ this checkout, never copied, so there is one version of every game module.
 | `OpenWorld.server.luau` | builds the remotes, starts `DebugSystem`, respawns a player at the start |
 | `PracticeSwing.luau` | click, R2 or the Swing button: `LocomotionController.strike`, a stock slash and a flat marker along the locked direction. A dummy in front counts as hit for the camera's shake; no damage |
 | `KeyList.luau` | the keys, on screen |
-| `FeelChoices.luau` | keys 1 to 3 switch the camera choices the owner has not settled; 4 to 7 set up enemies, a hit and the new-place shot |
+| `TryKeys.luau` | keys 1 to 4 set up something for the camera to react to: enemies, a hit, the new-place shot, no enemies |
 
 Two lines of the study are changed in the build output (`build/open_world/patched`), each checked to occur exactly once:
 the server marks a character `LuckboundSized` after resizing it, and the client loads the land round a respawned player
@@ -37,5 +37,5 @@ instead of the first body. The study's `WorldCamera` script is left out; the gam
 - Commands that need a missing system (`/roll`, `/enter`, `/event`, loot and so on) answer that they are not available
   here. `/showboss` finds no boss models, because they are not mounted.
 - The walking surface exists only on the player's computer, so the server cannot find the ground: `/dummies` stand at
-  the height of the player's feet, not on the slope (key 4 stands them on the grass), and a dead body drops through the ground before respawning.
+  the height of the player's feet, not on the slope (key 1 stands them on the grass), and a dead body drops through the ground before respawning.
 - One player at a time has been considered. Not tried on a phone.

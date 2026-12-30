@@ -768,36 +768,6 @@ CLIENT.lens = function(args)
 		"usage: /lens [off|light|full|setting|contrast|saturation|blur|radius|bloom|warmth|edges|sun|reset] [number]"
 	)
 end
--- What /feel calls each open choice, and its name in GameConfig.Camera.Feel.
-local FEEL_CHOICES = { weight = "Weight", hits = "Hits", fights = "Fights" }
-CLIENT.feel = function(args)
-	local feel = require(script.Parent.FeelController)
-	local what = args[1] and string.lower(args[1])
-	if what == nil then
-		say(
-			`weight is {feel.choice("Weight").Label}, hits is {feel.choice("Hits").Label}, fights is {feel.choice(
-				"Fights"
-			).Label}`
-		)
-		return
-	end
-	if what == "rise" then
-		feel.arrive()
-		say("the camera rises, as at a new place")
-		return
-	end
-	local choice = FEEL_CHOICES[what]
-	if not choice then
-		fail("usage: /feel [weight|hits|fights|rise] [option]")
-		return
-	end
-	local option = feel.choose(choice, args[2] and string.upper(args[2]))
-	if option then
-		say(`{what} is {option.Label} (not saved)`)
-	else
-		fail(`'{args[2]}' is not an option for {what}`)
-	end
-end
 CLIENT.stamina = function(args)
 	local state = locomotion().get()
 	if not args[1] then

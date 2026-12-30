@@ -36,6 +36,32 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 250 — 2026-12-30 — The last three camera choices settled
+**Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,364 headless passing
+
+### Decisions made
+- The owner kept the three working values: camera weight a little loose, own hits a little shake, and the camera backs
+  up a little in a fight.
+
+### Done
+- They are now plain numbers in `GameConfig.Camera.Feel` (`TrailSeconds`, `Hit`, `Fight`). The unused options, the code
+  that switched them, `/feel` and its test are gone. The camera behaves as it did.
+- Test map: `FeelChoices.luau` became `TryKeys.luau`. Keys: 1 enemies, 2 get hit, 3 a new place, 4 no enemies.
+
+### Checked in Studio
+- Rebuilt open world, measured each frame: the camera goes from 11.7 to 15.6 studs back beside enemies and returns; red
+  edges on a hit; the rising shot reaches 21 studs up and returns to its tilt. Keys 1 to 4 work, no script errors.
+
+### Not checked
+- A phone. The reactions with a wall behind the player. "Reduce motion" and "Screen shake" with them.
+
+### Next
+1. Phone test, then the owner decides whether the live game gets the view and the look by default.
+
+**Leftovers:** none in the repo. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
 ## Session 249 — 2026-12-29 — The camera reacts; warm lens, dark edges and sun glare
 **Branch:** claude/loving-kepler-0dc06d, local only   **Tests:** 1,365 headless passing
 

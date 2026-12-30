@@ -2099,60 +2099,23 @@ local GameConfig = {
 				FallSeconds = 1.6,
 				FacingDegrees = 30,
 			},
-			-- An enemy this near counts as a fight, until it is LeaveStuds away.
-			Fight = { NearStuds = 32, LeaveStuds = 42, Seconds = 0.45 },
-			-- "Can't decide", all three: every option is built, switched live in
-			-- the open world test. Default is a guess until the owner picks.
-			Choices = {
-				-- How far the camera trails the player.
-				Weight = {
-					Default = "LITTLE",
-					Options = {
-						{ Id = "LOCKED", Label = "Locked to you", Seconds = 0 },
-						{ Id = "LITTLE", Label = "A little loose", Seconds = 0.05 },
-						{ Id = "LOOSE", Label = "Loose", Seconds = 0.11 },
-						{ Id = "VERY_LOOSE", Label = "Very loose", Seconds = 0.2 },
-					},
-				},
-				-- The shake when the player's own hit lands.
-				Hits = {
-					Default = "LITTLE",
-					Options = {
-						{ Id = "NONE", Label = "None", Studs = 0, RollDegrees = 0 },
-						{ Id = "LITTLE", Label = "A little", Studs = 0.1, RollDegrees = 0.5 },
-						{ Id = "MEDIUM", Label = "Medium", Studs = 0.24, RollDegrees = 1.2 },
-						{ Id = "LOT", Label = "A lot", Studs = 0.48, RollDegrees = 2.4 },
-					},
-				},
-				-- Where the camera stands in a fight.
-				Fights = {
-					Default = "BACK",
-					Options = {
-						{
-							Id = "SAME",
-							Label = "Stays the same",
-							Back = 0,
-							Up = 0,
-							DownDegrees = 0,
-						},
-						{
-							Id = "CLOSER",
-							Label = "Moves closer",
-							Back = -4.2,
-							Up = -0.5,
-							DownDegrees = 0,
-						},
-						{
-							Id = "BACK",
-							Label = "Backs up a little",
-							Back = 4,
-							Up = 0.8,
-							DownDegrees = 2,
-						},
-						{ Id = "WIDE", Label = "Wide and high", Back = 9, Up = 4, DownDegrees = 9 },
-					},
-				},
+			-- The last three were "can't decide": the owner tried every option in
+			-- the open world test and kept these (2026-12-30).
+			-- In a fight the camera backs up a little. An enemy this near counts
+			-- as one, until it is LeaveStuds away.
+			Fight = {
+				NearStuds = 32,
+				LeaveStuds = 42,
+				Seconds = 0.45,
+				Back = 4, -- studs
+				Up = 0.8,
+				DownDegrees = 2,
 			},
+			-- The player's own hit landing: a little shake.
+			Hit = { Studs = 0.1, RollDegrees = 0.5 },
+			-- The camera follows a little loosely, never further behind than
+			-- TrailMaxStuds.
+			TrailSeconds = 0.05,
 			TrailMaxStuds = 5,
 			ShakeSeconds = 0.13, -- how fast a shake dies away
 			-- Beside a wall, and while locked on, only this share of the steps,

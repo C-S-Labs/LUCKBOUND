@@ -28,7 +28,7 @@ local DebugCommands = require(Controllers.DebugCommands)
 local DevPanel = require(UI.DevPanel)
 local Vitals = require(UI.Vitals)
 local KeyList = require(script.KeyList)
-local FeelChoices = require(script.FeelChoices)
+local TryKeys = require(script.TryKeys)
 local PracticeSwing = require(script.PracticeSwing)
 
 local WORLD_TIMEOUT_SECONDS = 120
@@ -76,7 +76,7 @@ LensController.init({ Fighting = LocomotionController.fighting, Target = LockOnC
 DebugCommands.init()
 DevPanel.init()
 KeyList.init()
-FeelChoices.init(FeelController, DebugCommands.runLine)
+TryKeys.init(FeelController, DebugCommands.runLine)
 PracticeSwing.init(LocomotionController, FeelController.hit)
 
 print("[OpenWorldTest] client ready")

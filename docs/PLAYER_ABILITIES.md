@@ -328,7 +328,8 @@ All numbers: `GameConfig.Camera`, and the exploring and fighting block of `GameC
 ### How the view reacts (on trial, SHOULDER view only)
 
 `FeelController` (rules in `FeelCore`, numbers in `GameConfig.Camera.Feel`) says each frame how the view reacts, and
-`CameraController` applies it. The owner picked these on a tap-through taste test, 2026-12-29:
+`CameraController` applies it. The owner picked these on a tap-through taste test, 2026-12-29, and settled
+camera weight, own hits and fights on 2026-12-30:
 
 | Moment | Pick | What it does |
 |---|---|---|
@@ -338,8 +339,10 @@ All numbers: `GameConfig.Camera`, and the exploring and fighting block of `GameC
 | Getting hit | a little | red screen edges and a small jolt |
 | Standing still | gentle drift | after 2.5 s; gone the moment anything happens |
 | New place | rises up high | up and back for about 6 s; the player keeps moving and looking. A fight ends it |
+| Camera weight | a little loose | trails the player by a twentieth of a second, never more than 5 studs |
+| Your hit lands | a little | a small shake |
+| In a fight | backs up a little | 4 studs back, slightly higher |
 | Turn lean, freeze on a hit, finishing blow, blur when turning | none | not built, on purpose |
-| **Camera weight, shake on your own hit, where it stands in a fight** | **not decided** | every option is built; `/feel weight\|hits\|fights`, or keys 1 to 3 in the open world test |
 
 - A fight is: an enemy within 32 studs, a swing in the last few seconds, or a lock-on. Lock-on uses the fight framing too.
 - **Reduce motion** stops all of it but the red edges. **Screen shake** off stops the shaking and the jolt.
