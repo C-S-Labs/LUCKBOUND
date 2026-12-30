@@ -548,6 +548,16 @@ local SOURCES: { [string]: any } = {
 		table.insert(ids, 1, "BASE")
 		return ids
 	end,
+	WEAPONS = function()
+		local ids = {}
+		local ok, weapons = pcall(require, Root.Content.Weapons)
+		if ok then
+			for id in weapons :: any do
+				table.insert(ids, id)
+			end
+		end
+		return sorted(ids)
+	end,
 	COLOSSALS = function()
 		local ids = {}
 		local ok, creatures = pcall(require, Root.Content.Hub.SkyCreatures)
@@ -659,6 +669,114 @@ CLIENT.moveprofile = function(args)
 	else
 		fail("usage: /moveprofile <hub|expedition|auto>")
 	end
+end
+-- What /camera calls each number, and its name in GameConfig.Camera.
+local CAMERA_KEYS = {
+	{ "distance", "Distance" },
+	{ "side", "Side" },
+	{ "height", "Height" },
+	{ "fov", "Fov" },
+	{ "chest", "MaxChestYawDegrees" },
+	{ "head", "MaxHeadYawDegrees" },
+	{ "lead", "MaxTurnLeadDegrees" },
+}
+CLIENT.camera = function(args)
+	local camera = require(script.Parent.CameraController)
+	local what = args[1] and string.lower(args[1])
+	if what == nil then
+		local parts = {}
+		for _, pair in CAMERA_KEYS do
+			table.insert(parts, `{pair[1]} {camera.settings()[pair[2]]}`)
+		end
+		say(`camera view is {camera.view()} ({table.concat(parts, ", ")})`)
+		return
+	end
+	if what == "shoulder" or what == "default" then
+		camera.setView(string.upper(what))
+		say(`camera view is {camera.view()}`)
+		return
+	end
+	if what == "reset" then
+		camera.resetTuning()
+		say("camera numbers are back to the authored ones")
+		return
+	end
+	for _, pair in CAMERA_KEYS do
+		if pair[1] == what then
+			if not args[2] then
+				say(`{what} is {camera.settings()[pair[2]]}`)
+				return
+			end
+			local value = tonumber(args[2])
+			local now = value and camera.tune(pair[2], value)
+			if now then
+				say(`{what} is {now} (live only; /camera reset undoes it)`)
+			else
+				fail(`'{args[2]}' is not a number`)
+			end
+			return
+		end
+	end
+	fail(
+		"usage: /camera [shoulder|default|distance|side|height|fov|chest|head|lead|reset] [number]"
+	)
+end
+-- What /lens calls each number, and its name in GameConfig.Lens.Look.
+local LENS_KEYS = {
+	{ "contrast", "Contrast" },
+	{ "saturation", "Saturation" },
+	{ "blur", "FarIntensity" },
+	{ "radius", "InFocusRadius" },
+	{ "bloom", "BloomIntensity" },
+	{ "warmth", "Warmth" },
+	{ "edges", "Edges" },
+	{ "sun", "Sun" },
+}
+CLIENT.lens = function(args)
+	local lens = require(script.Parent.LensController)
+	local what = args[1] and string.lower(args[1])
+	if what == nil then
+		local parts = {}
+		for _, pair in LENS_KEYS do
+			table.insert(parts, `{pair[1]} {lens.settings()[pair[2]]}`)
+		end
+		say(`lens look is {lens.quality()} ({table.concat(parts, ", ")})`)
+		return
+	end
+	if what == "off" or what == "light" or what == "full" then
+		lens.setQuality(string.upper(what))
+		say(`lens look is {lens.quality()} (not saved; /lens setting undoes it)`)
+		return
+	end
+	if what == "setting" then
+		lens.setQuality(nil)
+		say(`lens look follows your setting: {lens.quality()}`)
+		return
+	end
+	if what == "reset" then
+		lens.resetTuning()
+		say("lens numbers are back to the authored ones")
+		return
+	end
+	for _, pair in LENS_KEYS do
+		if pair[1] == what then
+			if not args[2] then
+				say(`{what} is {lens.settings()[pair[2]]}`)
+				return
+			end
+			local value = tonumber(args[2])
+			local now = value and lens.tune(pair[2], value)
+			if now then
+				say(`{what} is {now} (live only; /lens reset undoes it)`)
+			else
+				fail(`'{args[2]}' is not a number`)
+			end
+			return
+		end
+	end
+	fail(
+		"usage: /lens [off|light|full|setting|contrast|saturation|blur|radius|bloom|warmth|edges|sun|reset] [number]"
+	)
 end
 CLIENT.stamina = function(args)
 	local state = locomotion().get()

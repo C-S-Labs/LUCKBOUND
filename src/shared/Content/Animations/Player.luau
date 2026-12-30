@@ -30,8 +30,11 @@ return {
 	RunLeft = "",
 	RunRight = "",
 
-	-- Sprinting. Forward only: sprint always faces the way it runs.
+	-- Optional side and backward strides for sprinting while facing the camera.
 	Sprint = "",
+	SprintBackward = "",
+	SprintLeft = "",
+	SprintRight = "",
 
 	-- Airborne: the take-off (one-shot), the rise and fall (loops).
 	JumpStart = "",
@@ -64,4 +67,22 @@ return {
 	-- Turning on the spot, one-shot, played when standing and turning fast.
 	TurnLeft = "",
 	TurnRight = "",
+
+	-- Locomotion transitions, one-shot, over the gait. Stops are named by the
+	-- foot that is PLANTED when the stop begins (the clip starts on it).
+	WalkStart = "",
+	WalkStopLeft = "",
+	WalkStopRight = "",
+	WalkBackwardStopLeft = "",
+	WalkBackwardStopRight = "",
+	WalkLeftStopLeft = "",
+	WalkLeftStopRight = "",
+	WalkRightStopLeft = "",
+	WalkRightStopRight = "",
+	RunStopLeft = "",
+	RunStopRight = "",
+	-- The 180-degree turn while moving. Authored in place, facing forward
+	-- throughout: the controller turns the body.
+	WalkPivot = "",
+	RunPivot = "",
 }

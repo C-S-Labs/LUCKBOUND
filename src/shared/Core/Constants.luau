@@ -93,6 +93,11 @@ local Constants = {
 		-- CollectionService tag for anything the player can lock on to. The
 		-- spawner adds it; an enemy asset never needs to know it exists.
 		LOCK_ON_TAG = "LuckboundLockOn",
+		-- A place that resizes characters after they spawn sets the first on
+		-- Workspace, and the second on each character once it is its final
+		-- size. Movement waits for it, because it measures hips and joints.
+		SIZING_ATTRIBUTE = "LuckboundSizesCharacters",
+		SIZED_ATTRIBUTE = "LuckboundSized",
 		-- CollectionService tag on every rift (spec §7.8); RiftController animates
 		-- whatever carries it, streamed in or out.
 		RIFT_TAG = "ExpeditionRift",

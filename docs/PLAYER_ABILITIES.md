@@ -291,6 +291,81 @@ takes the best target in view; press again to release.
 
 All numbers: `GameConfig.Locomotion` and `GameConfig.LockOn`.
 
+## 2.65 On trial: one camera owner, the shoulder view, and aim (owner, 2026-12-29)
+
+**The live game still opens on Roblox's camera** (`GameConfig.Camera.DefaultView = "DEFAULT"`). The rest is for
+trying in the open world test place, or with `/camera shoulder`. Speeds, rolls, stamina and the dash are untouched.
+
+- **One owner.** `CameraController` is the only thing that moves the camera, widens it or captures the mouse, from the
+  first frame. Lock-on asks with `drive` / `release`, the roll with `kick`, Left Ctrl with `setShoulder`, a clickable panel
+  with `holdCursor`. Rules: `CameraCore`.
+- **The loading tour** also asks with `drive`, bringing its own field of view. That marks it as a shot, not play: the
+  mouse stays free for BEGIN and no play camera acts under it. On release the last frame holds until there is a body to
+  follow, then every new body is followed by name.
+- **SHOULDER view** (option B): 11.5 studs back, 2.4 right, 2.3 above the root, 60° field of view, opening tilted 6°
+  down. Roblox's camera still does the turning, zoom, touch and gamepad; ours only decides where the camera stands.
+  The mouse turns the view; hold **Left Alt** for the cursor. It stops at anything solid, seen or unseen, and passes
+  through players and expedition boundaries.
+- **Against a wall** it keeps a small gap, and stands straight behind the player when that gives clearly more room than
+  the shoulder. Very close, the player's own body fades (here and in lock-on, never in the DEFAULT view).
+- **Exploring:** the legs go where you run. The head turns to the camera first, the chest follows less and later
+  (`AnimationCore.lookTwist`). Past 105° behind, both ease back to straight. Standing still with the camera more than
+  75° round, the feet step round.
+- **Leaning into a turn:** running forward, the body follows the camera almost at once, so while the camera is turning
+  the head and chest look a little ahead of it (`AnimationCore.turnLead`, up to 30°) and settle when it stops.
+- **Fighting:** combat (`CombatController`) aims by the camera in this view, as it does in the Ctrl shoulder camera, or at the
+  lock-on target. An attack whose content says `Face = true` keeps the direction it was thrown in; the sword's ground swings
+  say `Face = false`, so they follow the body, and the body follows the camera. The body faces the camera and strafes for 4
+  seconds after the last attack. Sprinting turns back to the run.
+- **Only this client sees the head and chest turn.** Showing it to opponents needs a remote, so build spec §4 first.
+- **Joints:** rigs with Roblox's Avatar Joint Upgrade (`AnimationConstraint`) and older `Motor6D` rigs both bend.
+- **Live tuning:** `/camera distance|side|height|fov|chest|head|lead <number>`, `/camera reset`.
+
+- **R3 lock-on** (live game too): Roblox's camera took the button back after the first release, so it worked once. Lock-on
+  now binds it above Roblox's camera, which also stops R3 zooming.
+
+All numbers: `GameConfig.Camera`, and the exploring and fighting block of `GameConfig.Locomotion`.
+
+### How the view reacts (on trial, SHOULDER view only)
+
+`FeelController` (rules in `FeelCore`, numbers in `GameConfig.Camera.Feel`) says each frame how the view reacts, and
+`CameraController` applies it. The owner picked these on a tap-through taste test, 2026-12-29, and settled
+camera weight, own hits and fights on 2026-12-30:
+
+| Moment | Pick | What it does |
+|---|---|---|
+| Sprint | medium | the view opens from 60° to 74°, a stud further back and half a stud lower |
+| Footsteps | a little | rises and falls with distance covered, not with the clock |
+| Landing | a little | a short dip, more after a big fall |
+| Getting hit | a little | red screen edges and a small jolt |
+| Standing still | gentle drift | after 2.5 s; gone the moment anything happens |
+| New place | rises up high | up and back for about 6 s; the player keeps moving and looking. A fight ends it |
+| Camera weight | a little loose | trails the player by a twentieth of a second, never more than 5 studs |
+| Your hit lands | a little | a small shake |
+| In a fight | backs up a little | 4 studs back, slightly higher |
+| Turn lean, freeze on a hit, finishing blow, blur when turning | none | not built, on purpose |
+
+- A fight is: an enemy within 32 studs, a swing in the last few seconds, or a lock-on. Lock-on uses the fight framing too.
+- **Reduce motion** stops all of it but the red edges. **Screen shake** off stops the shaking and the jolt.
+- The tilt is taken out again before Roblox's camera runs. Left in, it added up each frame.
+
+### The lens look (on trial, off by default)
+
+Setting **Lens look** (`LensQuality`: OFF, LIGHT, FULL), drawn by `LensController`, rules in `LensCore`.
+
+- **LIGHT:** a small lift in contrast and colour, and a warm gold tint (the owner's pick). **FULL:** that, and only the
+  far land goes soft: everything within about 200 studs stays sharp. The screen edges are a little darker, and looking at
+  the sun gives glare and faint spots. It adds bloom and sun rays only where the world has none.
+- **It never edits the world.** Its effects sit under the camera, so each biome's own lighting stays as authored.
+- **Fights stay clear:** locked on or fighting, the blur is gone in about a quarter of a second, and returns slowly.
+  The sun's glare goes too.
+- **Measured** at top graphics quality: the sharp radius sets how soft the distance looks (at 300 studs the blur is
+  nearly invisible), and the strength is almost on or off, stepping between 0.2 and 0.25.
+- **Cost on the owner's PC:** about 0.006 ms of script a frame at FULL; graphics card time showed no difference above
+  noise. **Not tried on a phone.**
+- **Live tuning:** `/lens off|light|full|setting`, `/lens contrast|saturation|blur|radius|bloom|warmth|edges|sun <number>`,
+  `/lens reset`. Numbers: `GameConfig.Lens`.
+
 ---
 
 ## 3. Planned: the Fate Tree

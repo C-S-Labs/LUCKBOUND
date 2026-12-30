@@ -36,6 +36,212 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
 
 ---
 
+## Session 260 — 2026-12-30 — One game out of both developers' code, for the shared development place
+**Branch:** agent/shared-dev-place (on top of PR 168)   **Tests:** 1649 passing
+
+### Done
+- Rocken5000's combat, weapons and movement existed only inside the Team Create place LUCKBOUND - Development. Saved as they
+  stood there on `agent/shared-place-combat` (27 new scripts, 134 clips), then merged with the camera, lens and feel work.
+- The dev commands for it, their server side, its tests, `docs/COMBAT_FOUNDATION.md` and spec 7.9 / 7.10 come from
+  `agent/fixture-rig-foundation` (October). The tests were brought up to the newer timings.
+- The open world test place starts that combat in place of `PracticeSwing` (removed). Everybody spawns with the sword, put away.
+- `build.py --online --out luckbound_development.rbxl`: the file for the shared place, 83 MB as saved by Studio.
+
+### Decided
+- The camera controller alone owns the view, the zoom and the mouse. Combat owns where an attack goes; in the
+  over-the-shoulder view it aims by the camera. `LocomotionController.strike` is gone.
+- Look, leans, weapon carry and footwork are layered on one pose per frame (`CharacterAnimator`, `freshPose` / `notePose`).
+- A jump attack counts a stopped fall as a landing, because this map's server has no ground.
+- Slow walk is B in the test place: X, C and V are kept for abilities. Left Alt still frees the mouse.
+- The live game does not start combat; `/equipweapon` and the rest answer "not available" there.
+
+### Checked in Studio, on a small flat floor
+- Draw, light, heavy, jump attack, roll, sprint, slow walk, staff and greatsword: no script errors, a hit took 20 health, no
+  bad or snapping pose in 500 frames. Camera turned 70 degrees: head 70, chest 31, body still; on the attack the body turns to 70.
+- On the real map, from the 83 MB file: walkable in 4.5 seconds, everything in after 19. Sword, jump attack and spear heavy
+  took 20, 20 and 36 health on sloping ground; after dying the player is back at the start in full health with the weapon.
+- **White boxes in the older world** (another session's finding: `WorldMesh.luau` dropped refused shapes): this map does not use
+  that file and its loader waits. Squeezed to room for two shapes, all 1,752 pieces came, with the study's loader too.
+  Its 20-second limit is removed as a precaution (`build.py`, `Parcel.luau` patch). With room for one shape nothing comes.
+
+- **Two players** (the owner and Rocken5000 in Team Test): the one who joined second saw no animations and no sword. Three causes,
+  each reproduced with two test players and gone in the same test after the fix:
+  1. Clips that are not uploaded were registered after the other character had arrived, and Roblox never looks for a missing clip
+     again, not even for the player's own body. `boot/Clips.client.luau` registers them from ReplicatedFirst. They must be the
+     same instances the game loads later: a copy gets other ids.
+  2. Roblox sends a newcomer only 20 of a character's running clips and ours runs 22, so the standing pose was missing.
+     `CharacterAnimator` starts the loops again after somebody joins (`NewcomerReplaySeconds`). The live game had this too.
+  3. The sword started put away, which hides it. It now starts in hand.
+
+  The owner published the fixed file and confirmed with Rocken5000 that it all works.
+- **A sword drawn again stayed hidden for the other player** (owner, same evening). `WeaponDissolveController` kept each part's own
+  transparency under weak keys, which were cleared while the weapon was away. Now kept until the weapon is gone. Two test
+  players, four rounds of putting away and drawing: the old code lost the other's sword in most, the new one in none.
+  Put straight into LUCKBOUND - Development (that one script); the owner confirmed it with Rocken5000 in Team Test.
+
+### Not checked
+- Anything online. A phone. Long play in the combined file.
+
+### Next
+1. Work on the player animations with the owner: they still need work (owner, 2026-12-30). Upload them only after that, and fill
+   `Content/Animations/Player.luau`; until then nothing is animated in the live app.
+2. The owners settle one difference: a sword swing follows the camera while it is thrown (`Face = false`), while the camera
+   work was made for a swing that keeps its direction (`Face = true`). It is one word per attack in `Content/Weapons/Sword.luau`.
+
+**Leftovers:** `assets/rbxm/shared_place_animations.rbxm` holds newer copies of many clips in `assets/rbxm/animations/`, which the
+live game still uses. Fold it in once both have tried the combined place. The October branches `agent/combat-r3-*` stay.
+
+---
+
+## Session 259 — 2026-12-30 — A smaller open world map for a private online test
+**Branch:** agent/online-test-place (on top of claude/loving-kepler-0dc06d), local only   **Tests:** no game code changed
+
+### Done
+- `build.py --online`: the start, the road and all of Wayhaven, with an unseen wall at 1,000 studs. 86 MB as saved by Studio
+  (Roblox's limit is 100 MB; the whole map is about 191 MB). Players start side by side. Steps to put it online: the tool's README.
+- The test map snapshot now holds the towns as of 2026-12-29 evening.
+
+### Checked in Studio
+- Walkable in about 5 seconds, everything in after 18, about 4.4 GB of memory. Ground at 12 points round the wall, a sprint
+  stopped by it, the castle and a Wayhaven street. No square a player could need is left out.
+- Studio applied Roblox's mesh memory limit three times during fast jumps across the map; the map waited and carried on.
+
+### Not checked
+- Anything online: joining, loading time, the mesh limit there. Two players. A phone.
+
+### Next
+1. The owner puts it online privately and joins alone, then invites friends.
+2. Upload the player clips and fill `Content/Animations/Player.luau`, or characters use Roblox's own walk online.
+3. A dungeon doorway in this map (the owner wants one; online came first).
+
+**Leftovers:** none replaced.
+
+---
+
+## Session 258 — 2026-12-30 — The last three camera choices settled
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,364 headless passing; 1,394 with `main` merged in
+
+### Decisions made
+- The owner kept the three working values: camera weight a little loose, own hits a little shake, and the camera backs
+  up a little in a fight.
+
+### Done
+- They are now plain numbers in `GameConfig.Camera.Feel` (`TrailSeconds`, `Hit`, `Fight`). The unused options, the code
+  that switched them, `/feel` and its test are gone. The camera behaves as it did.
+- Test map: `FeelChoices.luau` became `TryKeys.luau`. Keys: 1 enemies, 2 get hit, 3 a new place, 4 no enemies.
+
+### Checked in Studio
+- Rebuilt open world, measured each frame: the camera goes from 11.7 to 15.6 studs back beside enemies and returns; red
+  edges on a hit; the rising shot reaches 21 studs up and returns to its tilt. Keys 1 to 4 work, no script errors.
+
+### Not checked
+- A phone. The reactions with a wall behind the player. "Reduce motion" and "Screen shake" with them.
+
+### Next
+1. Phone test, then the owner decides whether the live game gets the view and the look by default.
+
+**Leftovers:** none in the repo. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
+## Session 257 — 2026-12-29 — The camera reacts; warm lens, dark edges and sun glare
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,365 headless passing
+
+### Done
+- The owner finds looks hard to describe, so they picked from 16 moving demos on a private page ("Camera taste test";
+  its source is `build/camera_taste/`, git-ignored). The picks are the table in `PLAYER_ABILITIES.md` 2.65.
+- `FeelCore` + `FeelController`: sprint, steps, landing, getting hit, standing still, a rising shot at a new place.
+  Applied by `CameraController`, SHOULDER view only. `Reduce motion` and `Screen shake` are obeyed.
+- Lens: warm gold tint, darker edges (`ScreenEdges`), sun glare and spots (`SunSpots`).
+- Test map: keys 1 to 3 compare the three undecided choices; 4 to 7 set up something to try them on. New places: the
+  castle, the mill, Reedwick, Cinder Quay.
+
+### Decisions made
+- No turn lean, no freeze on a hit, no finishing-blow shot, no blur when turning: the owner said none.
+- The rising shot leaves the player in control, instead of taking the camera away.
+
+### Checked in Studio
+- Open world, measured each frame: sprint 60° to 74° and back; dip on landing; red edges gone in about a second; the
+  rising shot starts by itself near the castle, reaches 21 studs up and returns to exactly the tilt it left.
+- Each fight framing, the shake on a hit, and R3 lock-on with them. Sun glare. Dummies on the grass with key 4.
+- In the DEFAULT view none of it runs: field of view stays 70, no roll, no red edges.
+- This PC: all of the camera 0.14 ms of script a frame, 0.05 of it the reactions; the lens 0.013 ms.
+- First numbers changed after looking: the rising shot saw mostly grass (now further back, less tilt), the warm tint
+  turned the sky green (now less yellow), sun rays cut from 0.2 to 0.12.
+
+### Not checked
+- A phone. Falling damage in the live game. An expedition world's lighting with the warm tint.
+
+### Next
+1. The owner's three words: camera weight, your hits, in a fight. Then make them the defaults and drop the rest.
+2. Phone test, then whether the live game gets the view by default.
+
+**Leftovers:** once the three choices are settled, the unused options in `GameConfig.Camera.Feel.Choices`, `/feel` and
+`FeelChoices.luau` can go. `build/camera_study/` (190 MB) can still go once the angle is settled.
+
+---
+
+## Session 256 — 2026-12-29 — Lens look with a setting; loading tour through the one camera owner
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,350 headless passing
+
+### Done
+- `LensCore` + `LensController`: Off / Light / Full (`LensQuality`, default Off), a new "option" kind of setting with its
+  row in the hub menu, and `/lens`. Effects sit under the camera and never touch a world's lighting.
+- `LoadingScreen` no longer writes to the camera: it asks `CameraController`, which now starts first.
+- Shoulder view: a gap from walls, straight behind the player when tight, and the player's body fades up close.
+- Fixed: R3 lock-on worked once only (live game too). `/dummies` landed under the open world.
+- Built by two subagents on separate files, then reviewed and joined.
+
+### Checked in Studio
+- Crossroads: tour, BEGIN, hand-back, field of view, roll, first person, new body, settings row, Full and Off.
+- Open world: R3 lock three times running, blur clears in about 0.25 s, cliff and full restore of the fade, `/lens`.
+- First blur numbers drew almost nothing (300 studs); now 200 studs and 0.3, chosen from measured captures.
+- This PC: lens 0.006 ms, camera 0.09 ms of script a frame while running. Card time: no difference above noise.
+
+### Not checked
+- A phone. Coming back from an expedition. The mouse wheel click for lock-on (only R3 could be pressed by the tools).
+
+### Found, not fixed
+- Dying or falling in the Crossroads leaves the player dead (see STATUS). Present since 2026-09-21.
+- The dev panel's `/roll` card shows raw `<font>` markup: `<world>` in its usage text is not escaped.
+
+### Next
+1. The owner's feel notes and one reference picture for the lens; then numbers.
+2. Phone test. Then decide whether the live game gets the view and the look by default.
+
+**Leftovers:** none replaced. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
+---
+
+## Session 255 — 2026-12-29 — Camera, body turn and movement on trial in the open world map
+**Branch:** claude/loving-kepler-0dc06d (see its PR)   **Tests:** 1,319 headless passing
+
+### Done
+- `CameraController` + `CameraCore`: one owner for the camera in play. Lock-on, the roll's widening and Left Ctrl ask
+  it. View SHOULDER = the owner's pick "more towards B". The live game still opens on Roblox's camera.
+- Exploring: head, then chest, turn toward the camera and lean into a turn. Fighting: `LocomotionController.strike`
+  fixes an attack's direction and keeps the body facing the camera for a few seconds. No damage, no combat.
+- `tools/studio/open_world_test/`: builds the open world map with the game's own movement, lock-on, bars and dev panel,
+  a practice swing and respawning. `/camera` tunes the view live; commands without their system answer plainly.
+- Built by two subagents on separate files, then reviewed and joined.
+
+### Decisions made
+- For the test only: nothing changes by default in the live game. Owner is unsure of the exact feel; tune by playing.
+- The head and chest turn is drawn on the player's own screen only. Showing opponents needs a remote (spec section 4).
+
+### Known
+- The live game's characters may use Roblox's newer joints (`AnimationConstraint`), as this map's do. The lean, head
+  look and landing dips never worked on those; they do now, so they may appear in the live game too. Check it there.
+- The loading tour still drives its own camera. The lens look and its off / light / full setting are not started.
+- `/dummies` stands at the player's height, not on the slope; `/showboss` has no boss models in this map.
+
+### Next
+1. The owner's feel notes on camera, turn and swing; then numbers.
+2. One reference picture for the lens look, then the lens layer and its setting.
+3. Loading tour through `CameraController`; phone test.
+
+**Leftovers:** none replaced. `build/camera_study/` (git-ignored, 190 MB) can go once the angle is settled.
+
 ## Session 254 — 2026-12-25 — All of Wayhaven and first models of the seven other towns; open world handed over
 **Merged:** none (PR to `main` from this branch)   **Branch:** claude/luckbound-world-dungeon-integration-bb1c45   **Tests:** 1,329 passing
 

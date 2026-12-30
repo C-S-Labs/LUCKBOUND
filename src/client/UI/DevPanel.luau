@@ -409,8 +409,21 @@ end
 
 -- === window =========================================================
 
+--- Frees the mouse while the panel is open, for a view that captures it.
+--- Required here, not at module scope, and allowed to fail: the panel must
+--- never depend on the camera, nor the camera on the panel.
+local function holdCursor(held: boolean)
+	pcall(function()
+		(require(script.Parent.Parent.Controllers.CameraController) :: any).holdCursor(
+			"DevPanel",
+			held
+		)
+	end)
+end
+
 local function toggle()
 	window.Visible = not window.Visible
+	holdCursor(window.Visible)
 	if window.Visible then
 		showCategory(currentCategory) -- live lists (the map's chunks) refresh on open
 	else
