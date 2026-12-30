@@ -73,13 +73,14 @@ Integration history: main-only Sessions 91–120 retain their numbers; the main 
      `CharacterAnimator` starts the loops again after somebody joins (`NewcomerReplaySeconds`). The live game had this too.
   3. The sword started put away, which hides it. It now starts in hand.
 
+  The owner published the fixed file and confirmed with Rocken5000 that it all works.
+
 ### Not checked
-- The fixed file with two people. Anything online. A phone. Long play in the combined file.
+- Anything online. A phone. Long play in the combined file.
 
 ### Next
-1. The owner puts the file into LUCKBOUND - Development and both try it with Team Test.
-2. Upload the clips and fill `Content/Animations/Player.luau`, or nothing is animated in the live app.
-3. The owners settle one difference: a sword swing follows the camera while it is thrown (`Face = false`), while the camera
+1. Upload the clips and fill `Content/Animations/Player.luau`, or nothing is animated in the live app.
+2. The owners settle one difference: a sword swing follows the camera while it is thrown (`Face = false`), while the camera
    work was made for a swing that keeps its direction (`Face = true`). It is one word per attack in `Content/Weapons/Sword.luau`.
 
 **Leftovers:** `assets/rbxm/shared_place_animations.rbxm` holds newer copies of many clips in `assets/rbxm/animations/`, which the

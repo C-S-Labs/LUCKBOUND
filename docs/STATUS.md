@@ -11,7 +11,7 @@ report, is `docs/archive/STATUS_HISTORY.md`. Read it only by section, when an it
 
 - **Player combat merged, not live (2026-12-30, `agent/shared-dev-place`, local):** sword, greatsword, spear and staff with
   hits, combos, sheathing and dissolving weapons, taken from the shared Team Create place and joined with the camera work.
-  Runs only in the open world test place. Next: both developers try it together. `docs/COMBAT_FOUNDATION.md`.
+  Runs only in the open world test place. Both developers tried it together in LUCKBOUND - Development (Team Test) and it works. Next: upload the clips. `docs/COMBAT_FOUNDATION.md`.
 - **Camera and aim on trial (2026-12-29):** one camera owner, an over-the-shoulder view, head
   and chest look, a locked attack direction. Test it in the open world map: `tools/studio/open_world_test/`. The live
   game keeps Roblox's camera (`GameConfig.Camera.DefaultView`). The loading tour now goes through the same owner. See
